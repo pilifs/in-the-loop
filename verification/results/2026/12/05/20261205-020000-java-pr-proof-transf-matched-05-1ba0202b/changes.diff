@@ -1,0 +1,857 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/matched/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json
+@@ -0,0 +1,854 @@
++{
++  "schema": "transfer-execution/v1",
++  "job": "20261205-020000-java-pr-proof-transf-matched-05-1ba0202b",
++  "position": 5,
++  "arm": "matched",
++  "statementSha256": "05914d782aaeba544539e90d966b4e2624be1972181b87b985898d2948406a14",
++  "sourceSha256": "d346cdaa8885e7939bbdf43b63374d4a75400b9d365482006f8549968afa834b",
++  "jdk": {
++    "id": "jdk-21.0.13-9-LTS",
++    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  },
++  "sides": {
++    "fix": {
++      "revision": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "commons-collections4-4.6.1-SNAPSHOT.jar",
++          "sha256": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a",
++          "receipt": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
++          "kind": "own"
++        },
++        {
++          "file": "commons-codec-1.22.1.jar",
++          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
++          "receipt": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "mode=0 bulkMatchesRepeatedPut=true\nmode=1 bulkMatchesRepeatedPut=true\nmode=2 bulkMatchesRepeatedPut=true\nmode=3 bulkMatchesRepeatedPut=true\n",
++          "stderr": "",
++          "seconds": 0.083,
++          "cpuSeconds": 0.11,
++          "peakMB": 42.0,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpxh72vi9t",
++            "-cp",
++            "/tmp/tmpxh72vi9t/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
++            "M05"
++          ]
++        }
++      ],
++      "stock": {
++        "property": {
++          "exit": -9,
++          "killed": true,
++          "seconds": 120.448,
++          "cpuSeconds": 120.425,
++          "peakMB": 4099.0,
++          "argv": [
++            "/usr/bin/jbmc",
++            "M05",
++            "--classpath",
++            "/tmp/tmpxh72vi9t/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar:/usr/lib/core-models.jar",
++            "--function",
++            "M05.check",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "2b64d16ae11a14dc78b66e5540a26092a639418129bf946eb54d7980cc8db36b",
++          "stderr": "",
++          "diagnostic": "ion java::org.apache.commons.collections4.iterators.EmptyIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        },
++        "falseControl": {
++          "exit": -9,
++          "killed": true,
++          "seconds": 120.401,
++          "cpuSeconds": 120.392,
++          "peakMB": 4007.6,
++          "argv": [
++            "/usr/bin/jbmc",
++            "M05",
++            "--classpath",
++            "/tmp/tmpxh72vi9t/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar:/usr/lib/core-models.jar",
++            "--function",
++            "M05.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "f2540f54f2d85583db92e374c3ca40f62daf10008a3cae908b1897070ed3a2a3",
++          "stderr": "",
++          "diagnostic": "recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        }
++      },
++      "native": {
++        "property": {
++          "exit": 1,
++          "killed": false,
++          "seconds": 0.051,
++          "cpuSeconds": 0.041,
++          "peakMB": 39.4,
++          "argv": [
++            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
++            "prove",
++            "--classes",
++            "/tmp/tmpxh72vi9t/caller",
++            "M05#property",
++            "--classpath",
++            "/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
++            "--assert",
++            "result",
++            "--assume",
++            "mode >= 0 && mode <= 3",
++            "--engine",
++            "native",
++            "--gaps",
++            "strict",
++            "--unwind",
++            "32",
++            "--max-array-length",
++            "16",
++            "--timeout",
++            "120",
++            "--work",
++            "/tmp/tmpxh72vi9t/fixproperty",
++            "--json"
++          ],
++          "stdoutSha256": "0014559d80501e695cd027fe9dcb36dd890745d2a6513c27adebf3664076755f",
++          "stderr": "",
++          "outcomes": [
++            {
++              "wire_version": 1,
++              "verdict": "unverifiable",
++              "target": "M05#property",
++              "domain": "mode: int",
++              "assume": "mode >= 0 && mode <= 3",
++              "assert": "result",
++              "throws": [],
++              "throws_checked": [],
++              "counterexample": null,
++              "proof": null,
++              "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.util.Map.keySet()Ljava/util/Set;@jdk-25.0.5 (java.util.Map.keySet() at org.apache.commons.collections4.multimap.AbstractMultiValuedMap.keySet:747). With --gaps assume it assumes instead that java.util.Map.keySet() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption",
++              "statement": "/tmp/tmpxh72vi9t/fixproperty/harness/PropertyHarness.java",
++              "findings": [
++                {
++                  "rule_id": "unverifiable",
++                  "message": "M05#property cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.util.Map.keySet()Ljava/util/Set;@jdk-25.0.5 (java.util.Map.keySet() at org.apache.commons.collections4.multimap.AbstractMultiValuedMap.keySet:747). With --gaps assume it assumes instead that java.util.Map.keySet() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption",
++                  "uri": null,
++                  "line": 27
++                }
++              ],
++              "output": "✗ M05#property cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.util.Map.keySet()Ljava/util/Set;@jdk-25.0.5 (java.util.Map.keySet() at org.apache.commons.collections4.multimap.AbstractMultiValuedMap.keySet:747). With --gaps assume it assumes instead that java.util.Map.keySet() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption\n",
++              "work": "/tmp/tmpxh72vi9t/fixproperty",
++              "stated": {
++                "kind": "property",
++                "domain": {
++                  "parameters": [
++                    {
++                      "name": "mode",
++                      "type": "int",
++                      "kind": "primitive",
++                      "null": false
++                    }
++                  ],
++                  "shared_arrays": false,
++                  "text": "mode: int"
++                },
++                "assumptions": [
++                  {
++                    "kind": "precondition",
++                    "text": "mode >= 0 && mode <= 3",
++                    "basis": "stated"
++                  },
++                  {
++                    "kind": "initialization",
++                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++                    "basis": "engine"
++                  }
++                ],
++                "observations": {
++                  "result": "the result and the parameters, against result",
++                  "exceptions": "none may be thrown"
++                },
++                "bounds": {
++                  "unwind": 32,
++                  "max_array_length": null,
++                  "complete": false
++                },
++                "models": {
++                  "used": true,
++                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++                  "classes": 40,
++                  "jdk": "25.0.5"
++                },
++                "checker": {
++                  "engine": "native",
++                  "name": "jvmcontract's own checker (CaDiCaL)",
++                  "solver": "CaDiCaL 1.9.5 (bundled)",
++                  "fallback": null,
++                  "sat": {
++                    "solver": "CaDiCaL",
++                    "version": "1.9.5",
++                    "source": "bundled by the Rust crate cadical 0.1.16",
++                    "configuration": [
++                      "CaDiCaL's default options",
++                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                      "the run's deadline through CaDiCaL's terminate callback",
++                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++                    ]
++                  }
++                },
++                "gap_mode": "strict",
++                "confirmation": null
++              }
++            }
++          ],
++          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
++          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
++        },
++        "falseControl": {
++          "exit": 1,
++          "killed": false,
++          "seconds": 0.051,
++          "cpuSeconds": 0.049,
++          "peakMB": 39.4,
++          "argv": [
++            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
++            "prove",
++            "--classes",
++            "/tmp/tmpxh72vi9t/caller",
++            "M05#property",
++            "--classpath",
++            "/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
++            "--assert",
++            "false",
++            "--assume",
++            "mode >= 0 && mode <= 3",
++            "--engine",
++            "native",
++            "--gaps",
++            "strict",
++            "--unwind",
++            "32",
++            "--max-array-length",
++            "16",
++            "--timeout",
++            "120",
++            "--work",
++            "/tmp/tmpxh72vi9t/fixfalseControl",
++            "--json"
++          ],
++          "stdoutSha256": "3a1b2761ff6907cdd3caef4db0add317bae3f86ea7d717b196645f7ddb444bbd",
++          "stderr": "",
++          "outcomes": [
++            {
++              "wire_version": 1,
++              "verdict": "violation",
++              "target": "M05#property",
++              "domain": "mode: int",
++              "assume": "mode >= 0 && mode <= 3",
++              "assert": "false",
++              "throws": [],
++              "throws_checked": [],
++              "counterexample": {
++                "input": "property(mode=3)",
++                "outcome": "true",
++                "values": [
++                  "3"
++                ],
++                "shrink_runs": 3,
++                "inputs": [
++                  {
++                    "name": "mode",
++                    "type": "int",
++                    "value": 3
++                  }
++                ],
++                "call": {
++                  "class": "M05",
++                  "class_file": "M05.class",
++                  "classes": "after",
++                  "method": "property",
++                  "descriptor": "(I)Z",
++                  "static": true,
++                  "arguments": [
++                    {
++                      "name": "mode",
++                      "type": "int",
++                      "value": 3,
++                      "from": "mode"
++                    }
++                  ]
++                }
++              },
++              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain mode: int",
++              "problem": null,
++              "statement": "/tmp/tmpxh72vi9t/fixfalseControl/harness/PropertyHarness.java",
++              "findings": [
++                {
++                  "rule_id": "property-violated",
++                  "message": "Property of M05#property violated: `false` where mode >= 0 && mode <= 3:\n  property(mode=3)\n    outcome: true",
++                  "uri": null,
++                  "line": 27
++                }
++              ],
++              "output": "✗ Property of M05#property violated: `false` where mode >= 0 && mode <= 3:\n  property(mode=3)\n    outcome: true\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain mode: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
++              "work": "/tmp/tmpxh72vi9t/fixfalseControl",
++              "replay": {
++                "by": "interpreter",
++                "reproduced": true
++              },
++              "stated": {
++                "kind": "property",
++                "domain": {
++                  "parameters": [
++                    {
++                      "name": "mode",
++                      "type": "int",
++                      "kind": "primitive",
++                      "null": false
++                    }
++                  ],
++                  "shared_arrays": false,
++                  "text": "mode: int"
++                },
++                "assumptions": [
++                  {
++                    "kind": "precondition",
++                    "text": "mode >= 0 && mode <= 3",
++                    "basis": "stated"
++                  },
++                  {
++                    "kind": "initialization",
++                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++                    "basis": "engine"
++                  }
++                ],
++                "observations": {
++                  "result": "the result and the parameters, against false",
++                  "exceptions": "none may be thrown"
++                },
++                "bounds": {
++                  "unwind": 32,
++                  "max_array_length": null,
++                  "complete": false
++                },
++                "models": {
++                  "used": true,
++                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++                  "classes": 40,
++                  "jdk": "25.0.5"
++                },
++                "checker": {
++                  "engine": "native",
++                  "name": "jvmcontract's own checker (CaDiCaL)",
++                  "solver": "CaDiCaL 1.9.5 (bundled)",
++                  "fallback": null,
++                  "sat": {
++                    "solver": "CaDiCaL",
++                    "version": "1.9.5",
++                    "source": "bundled by the Rust crate cadical 0.1.16",
++                    "configuration": [
++                      "CaDiCaL's default options",
++                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                      "the run's deadline through CaDiCaL's terminate callback",
++                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++                    ]
++                  }
++                },
++                "gap_mode": "strict",
++                "confirmation": null
++              }
++            }
++          ],
++          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
++          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
++        }
++      }
++    },
++    "parent": {
++      "revision": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "commons-collections4-4.6.1-SNAPSHOT.jar",
++          "sha256": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6",
++          "receipt": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
++          "kind": "own"
++        },
++        {
++          "file": "commons-codec-1.22.1.jar",
++          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
++          "receipt": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "mode=0 bulkMatchesRepeatedPut=false\nmode=1 bulkMatchesRepeatedPut=true\nmode=2 bulkMatchesRepeatedPut=false\nmode=3 bulkMatchesRepeatedPut=true\n",
++          "stderr": "",
++          "seconds": 0.082,
++          "cpuSeconds": 0.11,
++          "peakMB": 41.0,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpxh72vi9t",
++            "-cp",
++            "/tmp/tmpxh72vi9t/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
++            "M05"
++          ]
++        }
++      ],
++      "stock": {
++        "property": {
++          "exit": -9,
++          "killed": true,
++          "seconds": 120.54,
++          "cpuSeconds": 120.523,
++          "peakMB": 4408.5,
++          "argv": [
++            "/usr/bin/jbmc",
++            "M05",
++            "--classpath",
++            "/tmp/tmpxh72vi9t/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar:/usr/lib/core-models.jar",
++            "--function",
++            "M05.check",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "6ffe7e82331f3b61c0f42621ca37448ea39d5145b6a0f1e8a9b848ab0d979183",
++          "stderr": "",
++          "diagnostic": "recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        },
++        "falseControl": {
++          "exit": -9,
++          "killed": true,
++          "seconds": 120.396,
++          "cpuSeconds": 120.384,
++          "peakMB": 4494.5,
++          "argv": [
++            "/usr/bin/jbmc",
++            "M05",
++            "--classpath",
++            "/tmp/tmpxh72vi9t/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar:/usr/lib/core-models.jar",
++            "--function",
++            "M05.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "df577b35e9252a9ad81edd9fc8e30f5319d00fb1e31c8a75341883e3dd014150",
++          "stderr": "",
++          "diagnostic": "ageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.apache.commons.collections4.FluentIterable.iterator() iteration 31\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Not unwinding recursion org.apache.commons.collections4.IterableUtils$10.iterator() iteration 33\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        }
++      },
++      "native": {
++        "property": {
++          "exit": 1,
++          "killed": false,
++          "seconds": 0.061,
++          "cpuSeconds": 0.054,
++          "peakMB": 43.8,
++          "argv": [
++            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
++            "prove",
++            "--classes",
++            "/tmp/tmpxh72vi9t/caller",
++            "M05#property",
++            "--classpath",
++            "/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
++            "--assert",
++            "result",
++            "--assume",
++            "mode >= 0 && mode <= 3",
++            "--engine",
++            "native",
++            "--gaps",
++            "strict",
++            "--unwind",
++            "32",
++            "--max-array-length",
++            "16",
++            "--timeout",
++            "120",
++            "--work",
++            "/tmp/tmpxh72vi9t/parentproperty",
++            "--json"
++          ],
++          "stdoutSha256": "f035c8d4170c8bc0edf51f2a3eb073a406c451d0cec83879cc8331a91f9eacc7",
++          "stderr": "",
++          "outcomes": [
++            {
++              "wire_version": 1,
++              "verdict": "violation",
++              "target": "M05#property",
++              "domain": "mode: int",
++              "assume": "mode >= 0 && mode <= 3",
++              "assert": "result",
++              "throws": [],
++              "throws_checked": [],
++              "counterexample": {
++                "input": "property(mode=0)",
++                "outcome": "false",
++                "values": [
++                  "0"
++                ],
++                "shrink_runs": 0,
++                "inputs": [
++                  {
++                    "name": "mode",
++                    "type": "int",
++                    "value": 0
++                  }
++                ],
++                "call": {
++                  "class": "M05",
++                  "class_file": "M05.class",
++                  "classes": "after",
++                  "method": "property",
++                  "descriptor": "(I)Z",
++                  "static": true,
++                  "arguments": [
++                    {
++                      "name": "mode",
++                      "type": "int",
++                      "value": 0,
++                      "from": "mode"
++                    }
++                  ]
++                }
++              },
++              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain mode: int",
++              "problem": null,
++              "statement": "/tmp/tmpxh72vi9t/parentproperty/harness/PropertyHarness.java",
++              "findings": [
++                {
++                  "rule_id": "property-violated",
++                  "message": "Property of M05#property violated: `result` where mode >= 0 && mode <= 3:\n  property(mode=0)\n    outcome: false",
++                  "uri": null,
++                  "line": 27
++                }
++              ],
++              "output": "✗ Property of M05#property violated: `result` where mode >= 0 && mode <= 3:\n  property(mode=0)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain mode: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
++              "work": "/tmp/tmpxh72vi9t/parentproperty",
++              "replay": {
++                "by": "interpreter",
++                "reproduced": true
++              },
++              "stated": {
++                "kind": "property",
++                "domain": {
++                  "parameters": [
++                    {
++                      "name": "mode",
++                      "type": "int",
++                      "kind": "primitive",
++                      "null": false
++                    }
++                  ],
++                  "shared_arrays": false,
++                  "text": "mode: int"
++                },
++                "assumptions": [
++                  {
++                    "kind": "precondition",
++                    "text": "mode >= 0 && mode <= 3",
++                    "basis": "stated"
++                  },
++                  {
++                    "kind": "initialization",
++                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++                    "basis": "engine"
++                  }
++                ],
++                "observations": {
++                  "result": "the result and the parameters, against result",
++                  "exceptions": "none may be thrown"
++                },
++                "bounds": {
++                  "unwind": 32,
++                  "max_array_length": null,
++                  "complete": false
++                },
++                "models": {
++                  "used": true,
++                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++                  "classes": 40,
++                  "jdk": "25.0.5"
++                },
++                "checker": {
++                  "engine": "native",
++                  "name": "jvmcontract's own checker (CaDiCaL)",
++                  "solver": "CaDiCaL 1.9.5 (bundled)",
++                  "fallback": null,
++                  "sat": {
++                    "solver": "CaDiCaL",
++                    "version": "1.9.5",
++                    "source": "bundled by the Rust crate cadical 0.1.16",
++                    "configuration": [
++                      "CaDiCaL's default options",
++                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                      "the run's deadline through CaDiCaL's terminate callback",
++                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++                    ]
++                  }
++                },
++                "gap_mode": "strict",
++                "confirmation": null
++              }
++            }
++          ],
++          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
++          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
++        },
++        "falseControl": {
++          "exit": 1,
++          "killed": false,
++          "seconds": 0.061,
++          "cpuSeconds": 0.059,
++          "peakMB": 43.8,
++          "argv": [
++            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
++            "prove",
++            "--classes",
++            "/tmp/tmpxh72vi9t/caller",
++            "M05#property",
++            "--classpath",
++            "/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
++            "--assert",
++            "false",
++            "--assume",
++            "mode >= 0 && mode <= 3",
++            "--engine",
++            "native",
++            "--gaps",
++            "strict",
++            "--unwind",
++            "32",
++            "--max-array-length",
++            "16",
++            "--timeout",
++            "120",
++            "--work",
++            "/tmp/tmpxh72vi9t/parentfalseControl",
++            "--json"
++          ],
++          "stdoutSha256": "7f80a267d9eeed9ed8324f64a892924b53550287fc19c6a21d311c7f0b0baeb7",
++          "stderr": "",
++          "outcomes": [
++            {
++              "wire_version": 1,
++              "verdict": "violation",
++              "target": "M05#property",
++              "domain": "mode: int",
++              "assume": "mode >= 0 && mode <= 3",
++              "assert": "false",
++              "throws": [],
++              "throws_checked": [],
++              "counterexample": {
++                "input": "property(mode=0)",
++                "outcome": "false",
++                "values": [
++                  "0"
++                ],
++                "found": "property(mode=3)",
++                "shrink_runs": 1,
++                "inputs": [
++                  {
++                    "name": "mode",
++                    "type": "int",
++                    "value": 0
++                  }
++                ],
++                "found_inputs": [
++                  {
++                    "name": "mode",
++                    "type": "int",
++                    "value": 3
++                  }
++                ],
++                "call": {
++                  "class": "M05",
++                  "class_file": "M05.class",
++                  "classes": "after",
++                  "method": "property",
++                  "descriptor": "(I)Z",
++                  "static": true,
++                  "arguments": [
++                    {
++                      "name": "mode",
++                      "type": "int",
++                      "value": 0,
++                      "from": "mode"
++                    }
++                  ]
++                }
++              },
++              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as property(mode=3), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain mode: int",
++              "problem": null,
++              "statement": "/tmp/tmpxh72vi9t/parentfalseControl/harness/PropertyHarness.java",
++              "findings": [
++                {
++                  "rule_id": "property-violated",
++                  "message": "Property of M05#property violated: `false` where mode >= 0 && mode <= 3:\n  property(mode=0)\n    outcome: false",
++                  "uri": null,
++                  "line": 27
++                }
++              ],
++              "output": "✗ Property of M05#property violated: `false` where mode >= 0 && mode <= 3:\n  property(mode=0)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as property(mode=3), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain mode: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
++              "work": "/tmp/tmpxh72vi9t/parentfalseControl",
++              "replay": {
++                "by": "interpreter",
++                "reproduced": true
++              },
++              "stated": {
++                "kind": "property",
++                "domain": {
++                  "parameters": [
++                    {
++                      "name": "mode",
++                      "type": "int",
++                      "kind": "primitive",
++                      "null": false
++                    }
++                  ],
++                  "shared_arrays": false,
++                  "text": "mode: int"
++                },
++                "assumptions": [
++                  {
++                    "kind": "precondition",
++                    "text": "mode >= 0 && mode <= 3",
++                    "basis": "stated"
++                  },
++                  {
++                    "kind": "initialization",
++                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++                    "basis": "engine"
++                  }
++                ],
++                "observations": {
++                  "result": "the result and the parameters, against false",
++                  "exceptions": "none may be thrown"
++                },
++                "bounds": {
++                  "unwind": 32,
++                  "max_array_length": null,
++                  "complete": false
++                },
++                "models": {
++                  "used": true,
++                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++                  "classes": 40,
++                  "jdk": "25.0.5"
++                },
++                "checker": {
++                  "engine": "native",
++                  "name": "jvmcontract's own checker (CaDiCaL)",
++                  "solver": "CaDiCaL 1.9.5 (bundled)",
++                  "fallback": null,
++                  "sat": {
++                    "solver": "CaDiCaL",
++                    "version": "1.9.5",
++                    "source": "bundled by the Rust crate cadical 0.1.16",
++                    "configuration": [
++                      "CaDiCaL's default options",
++                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                      "the run's deadline through CaDiCaL's terminate callback",
++                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++                    ]
++                  }
++                },
++                "gap_mode": "strict",
++                "confirmation": null
++              }
++            }
++          ],
++          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
++          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
++        }
++      }
++    }
++  },
++  "compile": {
++    "exit": 0,
++    "killed": false,
++    "stdout": "",
++    "stderr": "",
++    "seconds": 0.668,
++    "cpuSeconds": 1.285,
++    "peakMB": 99.7,
++    "argv": [
++      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
++      "-proc:none",
++      "-g",
++      "-parameters",
++      "--release",
++      "17",
++      "-cp",
++      "/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
++      "-d",
++      "/tmp/tmpxh72vi9t/caller",
++      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/001-da305e/work/verification/experiments/java-pr-proof-transfer-20/matched/M05.java"
++    ]
++  },
++  "callerClasses": {
++    "M05$1.class": "a0852c29e869c8c33d2c862d6e74b32bad1fe79c28e4e089d9a0864cc62b7d0d",
++    "M05.class": "d98658e8739efca58a8fd0530b13e214d5467de1f3a7c0b8746b0af49f79c95c"
++  },
++  "registrationSha256": "4a316dba20dd8fb85ff78d6aabea3b8b48c425b8c48fd15a3137a4468db9700d"
++}

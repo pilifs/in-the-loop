@@ -1,0 +1,342 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-020000-java-pr-proof-transf-matched-10-9686d17b",
+  "title": "Java proof transfer matched-10 on the pinned original pair",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 8m02s, peak 3.3 GiB (estimated 12m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-020000-java-pr-proof-transf-matched-10-9686d17b.json",
+    "sha256": "c8677f7f15738642485847e6936aceaa677386d05ff7aab939d52ab9557ba827",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-020000-java-pr-proof-transf-matched-10-9686d17b",
+      "title": "Java proof transfer matched-10 on the pinned original pair",
+      "description": "Measure the matched caller and its registered controls at position 10. Bind each side to its original inventory. Retain the first failed operation and both side results.",
+      "purpose": "test",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "original-jvm",
+          "source:provenance",
+          "jvmcontract:prove"
+        ]
+      },
+      "case": "java-pr-proof-transfer-20",
+      "batch": {
+        "id": "java-pr-proof-transfer-20-matched",
+        "row": "matched-10",
+        "work": "9686d17b1f0801342b9b4e816f98e72346c6323da2ba79405ed8d5cc8afe62aa"
+      },
+      "submitted": {
+        "at": "2026-12-05T02:00:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "python3",
+        "jbmc",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Recover original artifacts and measure both sides",
+          "phase": "other",
+          "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/matched/10.json 253bc4979b34b510fed6d0a4d0d8c7cf612627ddaf9783f3ed592f835f6348d5"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/java-pr-proof-transfer-20/measurements/matched/10"
+      ]
+    }
+  },
+  "sourceCommit": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+  "startedAt": "2026-12-05T02:33:15+00:00",
+  "finishedAt": "2026-12-05T02:41:38+00:00",
+  "wallSeconds": 503.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2720410,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "2f4707499cc7eba489a39581bdabcb6c3768d12b",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 2880.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 720.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3494051840,
+    "wallSeconds": 482.9,
+    "cpuSeconds": 485.8,
+    "memoryOfEstimate": 0.81,
+    "durationOfEstimate": 0.67
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Recover original artifacts and measure both sides",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/matched/10.json 253bc4979b34b510fed6d0a4d0d8c7cf612627ddaf9783f3ed592f835f6348d5",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2880.0,
+      "cancelled": false,
+      "wallSeconds": 482.905,
+      "cpuSeconds": 485.797,
+      "cpuThrottledSeconds": 0.194,
+      "peakMemoryBytes": 3494051840,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-recover-original-artifacts-and.log",
+        "lines": 1,
+        "bytes": 54,
+        "sha256": "7ce830bb7aebb780515da313e52d1761e540cc45a1c9476afd7597b9c043e552",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[('fix', 'measured', ''), ('parent', 'measured', '')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/10/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json",
+      "change": "added",
+      "bytes": 88728,
+      "sha256": "564b03b4a082b32247adab53a66cf8e0f6220d4661d8e38854c79fb2646830f0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T02:48:11+00:00",
+    "applied": [
+      "verification/experiments/java-pr-proof-transfer-20/measurements/matched/10/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "b31675b9da1bdbb0bdf1942c59fc09dfa7232041601593ed0c29b7564a804474",
+    "disk": {
+      "resultBytes": 114688,
+      "retainedBytes": 253952
+    }
+  },
+  "attempt": {
+    "id": "20261205-020000-java-pr-proof-transf-matched-10-9686d17b.001.9e6d7b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/001-9e6d7b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 20.5,
+  "declared": [
+    {
+      "path": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/10",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-020000-java-pr-proof-transf-matched-10-9686d17b.001.9e6d7b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1995.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 503.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 482.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 485.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 482.9
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T02:18:15+00:00",
+      "seenAt": "2026-12-05T02:17:57+00:00",
+      "admittedAt": "2026-12-05T02:33:15+00:00",
+      "startedAt": "2026-12-05T02:33:15+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 918.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-05T02:17:58+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T024138Z-747347ab2f7651a6",
+      "outputs": "20261205T024138Z-8303736e2f5aa1b9",
+      "diff": "20261205T024138Z-8925589bff1856d8"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 685759954944,
+    "peakBytes": 2868551680,
+    "endBytes": 2868551680,
+    "retainedBytes": 241664,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

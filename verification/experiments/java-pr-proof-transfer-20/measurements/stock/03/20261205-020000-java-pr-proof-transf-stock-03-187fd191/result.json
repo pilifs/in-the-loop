@@ -1,0 +1,491 @@
+{
+  "schema": "transfer-execution/v1",
+  "job": "20261205-020000-java-pr-proof-transf-stock-03-187fd191",
+  "position": 3,
+  "arm": "stock",
+  "statementSha256": "942e13379034fdd649beba7297ec1251b7ae6709645c8d8a9019a49de4f2fc55",
+  "sourceSha256": "e7935acba5e2edabe454f7781e3d4b329d79e80e637499bb32a13b6082afdc0a",
+  "jdk": {
+    "id": "jdk-21.0.13-9-LTS",
+    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+  },
+  "sides": {
+    "fix": {
+      "revision": "211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "jackson-core-2.18.11-SNAPSHOT.jar",
+          "sha256": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb",
+          "receipt": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
+          "kind": "own"
+        },
+        {
+          "file": "fastdoubleparser-1.0.90.jar",
+          "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f",
+          "receipt": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "valid_data_input_token=VALUE_TRUE\nreader_control_token=VALUE_FALSE\n",
+          "stderr": "",
+          "seconds": 0.075,
+          "cpuSeconds": 0.094,
+          "peakMB": 42.6,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpy8lpb5zs",
+            "-cp",
+            "/tmp/tmpy8lpb5zs/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "P03"
+          ]
+        }
+      ],
+      "jvmReplays": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "replayed=property\n",
+          "stderr": "",
+          "seconds": 0.081,
+          "cpuSeconds": 0.105,
+          "peakMB": 42.6,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpy8lpb5zs",
+            "-cp",
+            "/tmp/tmpy8lpb5zs/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "P03",
+            "property"
+          ]
+        },
+        {
+          "exit": 1,
+          "killed": false,
+          "stdout": "",
+          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P03 false after ordinary DataInput\n\tat P03.falseControl(P03.java:32)\n\tat P03.main(P03.java:40)\n",
+          "seconds": 0.081,
+          "cpuSeconds": 0.105,
+          "peakMB": 42.7,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpy8lpb5zs",
+            "-cp",
+            "/tmp/tmpy8lpb5zs/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "P03",
+            "falseControl"
+          ]
+        }
+      ],
+      "stock": {
+        "property": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 2.799,
+          "cpuSeconds": 2.792,
+          "peakMB": 213.0,
+          "argv": [
+            "/usr/bin/jbmc",
+            "P03",
+            "--classpath",
+            "/tmp/tmpy8lpb5zs/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar:/usr/lib/core-models.jar",
+            "--function",
+            "P03.property",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "51b7aa4adfa6ac6f527fff2a52c90879fd9bc7dd7cd51bb1ddd8a96c13863d34",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::P03.property:()V.1",
+              "status": "SUCCESS",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "P03.java",
+                "function": "java::P03.property:()V",
+                "line": "26",
+                "propertyId": "java::P03.property:()V.1"
+              }
+            },
+            {
+              "property": "java::P03.property:()V.assertion.1",
+              "status": "SUCCESS",
+              "description": "assertion at file P03.java line 27 function java::P03.property:()V bytecode-index 12",
+              "sourceLocation": {
+                "bytecodeIndex": "12",
+                "comment": "assertion at file P03.java line 27 function java::P03.property:()V bytecode-index 12",
+                "file": "P03.java",
+                "function": "java::P03.property:()V",
+                "line": "27",
+                "propertyClass": "assertion",
+                "propertyId": "java::P03.property:()V.assertion.1"
+              }
+            },
+            {
+              "property": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1",
+              "status": "FAILURE",
+              "description": "unwinding assertion loop 1",
+              "sourceLocation": {
+                "bytecodeIndex": "49",
+                "file": "com/fasterxml/jackson/core/io/CharTypes.java",
+                "function": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V",
+                "line": "33"
+              },
+              "inputs": []
+            }
+          ],
+          "propertyCount": 7,
+          "messages": []
+        },
+        "falseControl": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 3.01,
+          "cpuSeconds": 3.001,
+          "peakMB": 213.3,
+          "argv": [
+            "/usr/bin/jbmc",
+            "P03",
+            "--classpath",
+            "/tmp/tmpy8lpb5zs/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar:/usr/lib/core-models.jar",
+            "--function",
+            "P03.falseControl",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "f0241bcfb122b11d981f52c4dc03d44284ca1709149977b83ea54c3a1acce937",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::P03.falseControl:()V.1",
+              "status": "SUCCESS",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "P03.java",
+                "function": "java::P03.falseControl:()V",
+                "line": "31",
+                "propertyId": "java::P03.falseControl:()V.1"
+              }
+            },
+            {
+              "property": "java::P03.falseControl:()V.assertion.1",
+              "status": "SUCCESS",
+              "description": "assertion at file P03.java line 32 function java::P03.falseControl:()V bytecode-index 12",
+              "sourceLocation": {
+                "bytecodeIndex": "12",
+                "comment": "assertion at file P03.java line 32 function java::P03.falseControl:()V bytecode-index 12",
+                "file": "P03.java",
+                "function": "java::P03.falseControl:()V",
+                "line": "32",
+                "propertyClass": "assertion",
+                "propertyId": "java::P03.falseControl:()V.assertion.1"
+              }
+            },
+            {
+              "property": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1",
+              "status": "FAILURE",
+              "description": "unwinding assertion loop 1",
+              "sourceLocation": {
+                "bytecodeIndex": "49",
+                "file": "com/fasterxml/jackson/core/io/CharTypes.java",
+                "function": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V",
+                "line": "33"
+              },
+              "inputs": []
+            }
+          ],
+          "propertyCount": 7,
+          "messages": []
+        }
+      }
+    },
+    "parent": {
+      "revision": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "jackson-core-2.18.11-SNAPSHOT.jar",
+          "sha256": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238",
+          "receipt": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
+          "kind": "own"
+        },
+        {
+          "file": "fastdoubleparser-1.0.90.jar",
+          "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f",
+          "receipt": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "valid_data_input_token=VALUE_TRUE\nreader_control_token=VALUE_FALSE\n",
+          "stderr": "",
+          "seconds": 0.061,
+          "cpuSeconds": 0.086,
+          "peakMB": 58.7,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpy8lpb5zs",
+            "-cp",
+            "/tmp/tmpy8lpb5zs/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "P03"
+          ]
+        }
+      ],
+      "jvmReplays": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "replayed=property\n",
+          "stderr": "",
+          "seconds": 0.071,
+          "cpuSeconds": 0.088,
+          "peakMB": 58.7,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpy8lpb5zs",
+            "-cp",
+            "/tmp/tmpy8lpb5zs/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "P03",
+            "property"
+          ]
+        },
+        {
+          "exit": 1,
+          "killed": false,
+          "stdout": "",
+          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P03 false after ordinary DataInput\n\tat P03.falseControl(P03.java:32)\n\tat P03.main(P03.java:40)\n",
+          "seconds": 0.071,
+          "cpuSeconds": 0.095,
+          "peakMB": 58.7,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpy8lpb5zs",
+            "-cp",
+            "/tmp/tmpy8lpb5zs/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "P03",
+            "falseControl"
+          ]
+        }
+      ],
+      "stock": {
+        "property": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 2.977,
+          "cpuSeconds": 2.972,
+          "peakMB": 212.8,
+          "argv": [
+            "/usr/bin/jbmc",
+            "P03",
+            "--classpath",
+            "/tmp/tmpy8lpb5zs/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar:/usr/lib/core-models.jar",
+            "--function",
+            "P03.property",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "aafbb5d21087a09317806f88194fb52e28fba08d59a21d94aec2aaf525cbdc44",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::P03.property:()V.1",
+              "status": "SUCCESS",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "P03.java",
+                "function": "java::P03.property:()V",
+                "line": "26",
+                "propertyId": "java::P03.property:()V.1"
+              }
+            },
+            {
+              "property": "java::P03.property:()V.assertion.1",
+              "status": "SUCCESS",
+              "description": "assertion at file P03.java line 27 function java::P03.property:()V bytecode-index 12",
+              "sourceLocation": {
+                "bytecodeIndex": "12",
+                "comment": "assertion at file P03.java line 27 function java::P03.property:()V bytecode-index 12",
+                "file": "P03.java",
+                "function": "java::P03.property:()V",
+                "line": "27",
+                "propertyClass": "assertion",
+                "propertyId": "java::P03.property:()V.assertion.1"
+              }
+            },
+            {
+              "property": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1",
+              "status": "FAILURE",
+              "description": "unwinding assertion loop 1",
+              "sourceLocation": {
+                "bytecodeIndex": "49",
+                "file": "com/fasterxml/jackson/core/io/CharTypes.java",
+                "function": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V",
+                "line": "33"
+              },
+              "inputs": []
+            }
+          ],
+          "propertyCount": 7,
+          "messages": []
+        },
+        "falseControl": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 2.977,
+          "cpuSeconds": 2.968,
+          "peakMB": 212.7,
+          "argv": [
+            "/usr/bin/jbmc",
+            "P03",
+            "--classpath",
+            "/tmp/tmpy8lpb5zs/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar:/usr/lib/core-models.jar",
+            "--function",
+            "P03.falseControl",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "ccb6d5e2b36870d6b5dfc51bb8752f769c5aff8c4471f2593ca23f0417cfca17",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::P03.falseControl:()V.1",
+              "status": "SUCCESS",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "P03.java",
+                "function": "java::P03.falseControl:()V",
+                "line": "31",
+                "propertyId": "java::P03.falseControl:()V.1"
+              }
+            },
+            {
+              "property": "java::P03.falseControl:()V.assertion.1",
+              "status": "SUCCESS",
+              "description": "assertion at file P03.java line 32 function java::P03.falseControl:()V bytecode-index 12",
+              "sourceLocation": {
+                "bytecodeIndex": "12",
+                "comment": "assertion at file P03.java line 32 function java::P03.falseControl:()V bytecode-index 12",
+                "file": "P03.java",
+                "function": "java::P03.falseControl:()V",
+                "line": "32",
+                "propertyClass": "assertion",
+                "propertyId": "java::P03.falseControl:()V.assertion.1"
+              }
+            },
+            {
+              "property": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1",
+              "status": "FAILURE",
+              "description": "unwinding assertion loop 1",
+              "sourceLocation": {
+                "bytecodeIndex": "49",
+                "file": "com/fasterxml/jackson/core/io/CharTypes.java",
+                "function": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V",
+                "line": "33"
+              },
+              "inputs": []
+            }
+          ],
+          "propertyCount": 7,
+          "messages": []
+        }
+      }
+    }
+  },
+  "compile": {
+    "exit": 0,
+    "killed": false,
+    "stdout": "",
+    "stderr": "warning: [options] source value 8 is obsolete and will be removed in a future release\nwarning: [options] target value 8 is obsolete and will be removed in a future release\nwarning: [options] To suppress warnings about obsolete options, use -Xlint:-options.\n3 warnings\n",
+    "seconds": 0.586,
+    "cpuSeconds": 1.073,
+    "peakMB": 97.4,
+    "argv": [
+      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
+      "-proc:none",
+      "-g",
+      "-parameters",
+      "--release",
+      "8",
+      "-cp",
+      "/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+      "-d",
+      "/tmp/tmpy8lpb5zs/caller",
+      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-stock-03-187fd191/001-596727/work/verification/experiments/java-pr-proof-transfer-20/first/stock/callers/P03.java"
+    ]
+  },
+  "callerClasses": {
+    "P03.class": "9b0b9fde49d34fc003ac1d12387b70679f90aa91681dd8d5ebce663098f4f640"
+  },
+  "registrationSha256": "59611ef3bd33824b66ce7467327567c020f4bdb68e2e6cb922d7783ff5046ab8"
+}

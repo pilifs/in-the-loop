@@ -1,0 +1,1921 @@
+{
+  "job": "20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4",
+  "position": 13,
+  "jdk": {
+    "id": "jdk-21.0.13-9-LTS",
+    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+  },
+  "originals": {
+    "fix": {
+      "archives": [
+        {
+          "file": "commons-lang3-3.22.1-SNAPSHOT.jar",
+          "sha256": "429eef8d332a6874270dc730aea1ba23a38f18769063b9269c3563f4554665b6",
+          "receipt": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d",
+          "kind": "own"
+        }
+      ],
+      "result": {
+        "case": 13,
+        "side": "fix",
+        "receipt": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d",
+        "revision": "8fb5908762d48add7c2666dab9daffd1a63a6f97",
+        "status": "full signed-domain conditional string result checked",
+        "checker": {
+          "assure13.py": "43df2b50106bc30b0c5d1a42b63d3f77c639b55a19a027b5d2db7796afa3df85",
+          "class13.py": "bdeb0b6114295acb3b9732d3c07634ffe26a82faea176782aeda00df448ffbeb",
+          "signed13.py": "699914cc8580b25cb810089aeb9e2679f9f2a80419c21ffe503514643b46cd32",
+          "pin13.json": "0c28495341e2117dbc4a290895a5b4e8d3e5b63eea701dd8cdc5326a1592049a",
+          "P13SignedCaller.java": "10d81328fd52d53c5ae4cad48b880de41b22a9b6d1eafc6da28dbe418b31f735"
+        },
+        "caller": {
+          "classSha256": "698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9",
+          "methodCodeSha256": "00d94504a564c3e057ba7c03d4efbdf84922a3456151a25d9b4256702f96a489",
+          "method": "P13SignedCaller.observe(I)Ljava/lang/String;"
+        },
+        "archive": {
+          "level": "archive",
+          "sha256": "429eef8d332a6874270dc730aea1ba23a38f18769063b9269c3563f4554665b6"
+        },
+        "classSha256": "8a85f3f7d591126150270e15461452f2094d7a58592c091f2ea9d2614e2640d9",
+        "positiveClaimForAllNonpositiveOffsets": true,
+        "domain": {
+          "lo": -2147483648,
+          "hi": 0,
+          "count": 2147483649,
+          "literal": "abcdefghijklmnop",
+          "width": 10,
+          "expected": "abcdefg..."
+        },
+        "partition": [
+          {
+            "from": -2147483648,
+            "to": 0,
+            "value": "abcdefg...",
+            "count": 2147483649
+          }
+        ],
+        "signedCutpoint": {
+          "parentLastWrappedOffset": -2147483632,
+          "parentNextOffset": -2147483631,
+          "unwrappedDifferenceAtLast": 2147483648,
+          "unwrappedDifferenceAtNext": 2147483647,
+          "minimumMathematicalDifference": 16,
+          "maximumMathematicalDifference": 2147483664
+        },
+        "offsetArithmetic": [
+          {
+            "method": "abbreviate(Ljava/lang/String;Ljava/lang/String;II)Ljava/lang/String;",
+            "pc": 87,
+            "operation": "lsub",
+            "signedWidth": 64,
+            "interval": [
+              -2147483648,
+              0
+            ],
+            "quotient": 0,
+            "rawSlope": -1,
+            "rawIntercept": 16,
+            "signedSlope": -1,
+            "signedIntercept": 16
+          }
+        ],
+        "wrongResultAndBoundaryWitnesses": [
+          {
+            "offset": -2147483648,
+            "returned": "abcdefg...",
+            "registeredExpected": "abcdefg...",
+            "contradictsPositiveEquality": false
+          },
+          {
+            "offset": -2147483633,
+            "returned": "abcdefg...",
+            "registeredExpected": "abcdefg...",
+            "contradictsPositiveEquality": false
+          },
+          {
+            "offset": -2147483632,
+            "returned": "abcdefg...",
+            "registeredExpected": "abcdefg...",
+            "contradictsPositiveEquality": false
+          },
+          {
+            "offset": -2147483631,
+            "returned": "abcdefg...",
+            "registeredExpected": "abcdefg...",
+            "contradictsPositiveEquality": false
+          },
+          {
+            "offset": -1,
+            "returned": "abcdefg...",
+            "registeredExpected": "abcdefg...",
+            "contradictsPositiveEquality": false
+          }
+        ],
+        "negatedPostCallControl": {
+          "claim": "returned value differs from abcdefg...",
+          "offset": 0,
+          "returned": "abcdefg...",
+          "controlClaimTrue": false,
+          "evidence": "Checked normal return on these class bytes. Independent JVM mode is control."
+        },
+        "certificateFalsifiers": {
+          "wrongOutput": {
+            "candidate": "abcdefh...",
+            "offset": 0,
+            "returned": "abcdefg...",
+            "accepted": false
+          },
+          "wrongSourceLiteral": {
+            "accepted": false,
+            "reason": "Literal differs from fixed study statement",
+            "differentLiteral": "abcdefghijklmnoq",
+            "originalLiteral": "abcdefghijklmnop"
+          },
+          "arithmetic": {
+            "kind": "counterfactual transfer at the landed lsub PC",
+            "pc": 87,
+            "operation": "signed int subtraction followed by signed widening",
+            "returnedPartitions": [
+              {
+                "from": -2147483648,
+                "to": -2147483632,
+                "value": "...jklmnop",
+                "count": 17
+              },
+              {
+                "from": -2147483631,
+                "to": 0,
+                "value": "abcdefg...",
+                "count": 2147483632
+              }
+            ],
+            "fullDomainHeadClaimAccepted": false
+          }
+        },
+        "methods": [
+          {
+            "method": "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;II)Ljava/lang/String;",
+            "codeSha256": "f558ad3ee1f90717c82b874ebab6290fb1325f93394fad666ba62d48b0a40610",
+            "completeInstructionCount": 6,
+            "handlerCount": 0,
+            "reachablePCs": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              8
+            ],
+            "unreachablePCs": [],
+            "calls": [
+              {
+                "pc": 5,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "abbreviate",
+                "descriptor": "(Ljava/lang/String;Ljava/lang/String;II)Ljava/lang/String;",
+                "reachable": true
+              }
+            ]
+          },
+          {
+            "method": "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;Ljava/lang/String;II)Ljava/lang/String;",
+            "codeSha256": "7e8b7cc6c22351e8ef49fd568d7287f0ebec5e2e041223cea099b06ee43f5832",
+            "completeInstructionCount": 144,
+            "handlerCount": 0,
+            "reachablePCs": [
+              0,
+              1,
+              4,
+              9,
+              10,
+              16,
+              17,
+              20,
+              22,
+              24,
+              25,
+              26,
+              28,
+              30,
+              32,
+              33,
+              34,
+              35,
+              37,
+              38,
+              40,
+              68,
+              69,
+              72,
+              74,
+              76,
+              77,
+              82,
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              91,
+              92,
+              93,
+              94,
+              142,
+              143,
+              145,
+              146,
+              147,
+              150,
+              151,
+              153,
+              154,
+              156,
+              157,
+              159,
+              162,
+              168,
+              171,
+              172,
+              175,
+              176,
+              177,
+              179,
+              182,
+              185,
+              186,
+              189,
+              192
+            ],
+            "unreachablePCs": [
+              7,
+              8,
+              13,
+              15,
+              43,
+              46,
+              47,
+              49,
+              50,
+              53,
+              54,
+              55,
+              57,
+              60,
+              61,
+              64,
+              67,
+              80,
+              81,
+              97,
+              99,
+              100,
+              102,
+              103,
+              104,
+              106,
+              107,
+              109,
+              112,
+              115,
+              118,
+              121,
+              122,
+              125,
+              126,
+              129,
+              130,
+              132,
+              135,
+              138,
+              141,
+              165,
+              193,
+              194,
+              196,
+              199,
+              202,
+              203,
+              205,
+              206,
+              209,
+              210,
+              211,
+              213,
+              216,
+              217,
+              220,
+              223,
+              224,
+              225,
+              227,
+              228,
+              230,
+              233,
+              236,
+              239,
+              242,
+              243,
+              246,
+              247,
+              250,
+              251,
+              253,
+              256,
+              257,
+              258,
+              260,
+              261,
+              264,
+              267,
+              270
+            ],
+            "calls": [
+              {
+                "pc": 1,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "isEmpty",
+                "descriptor": "(Ljava/lang/CharSequence;)Z",
+                "reachable": true
+              },
+              {
+                "pc": 17,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "length",
+                "descriptor": "()I",
+                "reachable": true
+              },
+              {
+                "pc": 57,
+                "kind": "invokestatic",
+                "owner": "java/lang/Integer",
+                "name": "valueOf",
+                "descriptor": "(I)Ljava/lang/Integer;",
+                "reachable": false
+              },
+              {
+                "pc": 61,
+                "kind": "invokestatic",
+                "owner": "java/lang/String",
+                "name": "format",
+                "descriptor": "(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;",
+                "reachable": false
+              },
+              {
+                "pc": 64,
+                "kind": "invokespecial",
+                "owner": "java/lang/IllegalArgumentException",
+                "name": "<init>",
+                "descriptor": "(Ljava/lang/String;)V",
+                "reachable": false
+              },
+              {
+                "pc": 69,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "length",
+                "descriptor": "()I",
+                "reachable": true
+              },
+              {
+                "pc": 109,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "splitsSurrogatePair",
+                "descriptor": "(Ljava/lang/String;I)Z",
+                "reachable": false
+              },
+              {
+                "pc": 122,
+                "kind": "invokespecial",
+                "owner": "java/lang/StringBuilder",
+                "name": "<init>",
+                "descriptor": "()V",
+                "reachable": false
+              },
+              {
+                "pc": 126,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "append",
+                "descriptor": "(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+                "reachable": false
+              },
+              {
+                "pc": 132,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "substring",
+                "descriptor": "(I)Ljava/lang/String;",
+                "reachable": false
+              },
+              {
+                "pc": 135,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "append",
+                "descriptor": "(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+                "reachable": false
+              },
+              {
+                "pc": 138,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "toString",
+                "descriptor": "()Ljava/lang/String;",
+                "reachable": false
+              },
+              {
+                "pc": 159,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "splitsSurrogatePair",
+                "descriptor": "(Ljava/lang/String;I)Z",
+                "reachable": true
+              },
+              {
+                "pc": 172,
+                "kind": "invokespecial",
+                "owner": "java/lang/StringBuilder",
+                "name": "<init>",
+                "descriptor": "()V",
+                "reachable": true
+              },
+              {
+                "pc": 179,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "substring",
+                "descriptor": "(II)Ljava/lang/String;",
+                "reachable": true
+              },
+              {
+                "pc": 182,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "append",
+                "descriptor": "(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+                "reachable": true
+              },
+              {
+                "pc": 186,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "append",
+                "descriptor": "(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+                "reachable": true
+              },
+              {
+                "pc": 189,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "toString",
+                "descriptor": "()Ljava/lang/String;",
+                "reachable": true
+              },
+              {
+                "pc": 213,
+                "kind": "invokestatic",
+                "owner": "java/lang/Integer",
+                "name": "valueOf",
+                "descriptor": "(I)Ljava/lang/Integer;",
+                "reachable": false
+              },
+              {
+                "pc": 217,
+                "kind": "invokestatic",
+                "owner": "java/lang/String",
+                "name": "format",
+                "descriptor": "(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;",
+                "reachable": false
+              },
+              {
+                "pc": 220,
+                "kind": "invokespecial",
+                "owner": "java/lang/IllegalArgumentException",
+                "name": "<init>",
+                "descriptor": "(Ljava/lang/String;)V",
+                "reachable": false
+              },
+              {
+                "pc": 230,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "splitsSurrogatePair",
+                "descriptor": "(Ljava/lang/String;I)Z",
+                "reachable": false
+              },
+              {
+                "pc": 243,
+                "kind": "invokespecial",
+                "owner": "java/lang/StringBuilder",
+                "name": "<init>",
+                "descriptor": "()V",
+                "reachable": false
+              },
+              {
+                "pc": 247,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "append",
+                "descriptor": "(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+                "reachable": false
+              },
+              {
+                "pc": 253,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "substring",
+                "descriptor": "(I)Ljava/lang/String;",
+                "reachable": false
+              },
+              {
+                "pc": 261,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "abbreviate",
+                "descriptor": "(Ljava/lang/String;Ljava/lang/String;I)Ljava/lang/String;",
+                "reachable": false
+              },
+              {
+                "pc": 264,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "append",
+                "descriptor": "(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+                "reachable": false
+              },
+              {
+                "pc": 267,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "toString",
+                "descriptor": "()Ljava/lang/String;",
+                "reachable": false
+              }
+            ]
+          },
+          {
+            "method": "org/apache/commons/lang3/StringUtils.isEmpty(Ljava/lang/CharSequence;)Z",
+            "codeSha256": "f65fbf4d730a21144466ff6c60a664cee14a9bd258d7e3894fae39b87cde9cd5",
+            "completeInstructionCount": 9,
+            "handlerCount": 0,
+            "reachablePCs": [
+              0,
+              1,
+              4,
+              5,
+              10,
+              17,
+              18
+            ],
+            "unreachablePCs": [
+              13,
+              14
+            ],
+            "calls": [
+              {
+                "pc": 5,
+                "kind": "invokeinterface",
+                "owner": "java/lang/CharSequence",
+                "name": "length",
+                "descriptor": "()I",
+                "reachable": true
+              }
+            ]
+          },
+          {
+            "method": "org/apache/commons/lang3/StringUtils.splitsSurrogatePair(Ljava/lang/String;I)Z",
+            "codeSha256": "14544762180f5a1d6f6a5578a8776754dc6170911b325cb72128bee8ce15928c",
+            "completeInstructionCount": 22,
+            "handlerCount": 0,
+            "reachablePCs": [
+              0,
+              1,
+              4,
+              5,
+              6,
+              9,
+              12,
+              13,
+              14,
+              15,
+              16,
+              19,
+              22,
+              40,
+              41
+            ],
+            "unreachablePCs": [
+              25,
+              26,
+              27,
+              30,
+              33,
+              36,
+              37
+            ],
+            "calls": [
+              {
+                "pc": 6,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "length",
+                "descriptor": "()I",
+                "reachable": true
+              },
+              {
+                "pc": 16,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "charAt",
+                "descriptor": "(I)C",
+                "reachable": true
+              },
+              {
+                "pc": 19,
+                "kind": "invokestatic",
+                "owner": "java/lang/Character",
+                "name": "isHighSurrogate",
+                "descriptor": "(C)Z",
+                "reachable": true
+              },
+              {
+                "pc": 27,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "charAt",
+                "descriptor": "(I)C",
+                "reachable": false
+              },
+              {
+                "pc": 30,
+                "kind": "invokestatic",
+                "owner": "java/lang/Character",
+                "name": "isLowSurrogate",
+                "descriptor": "(C)Z",
+                "reachable": false
+              }
+            ]
+          },
+          {
+            "method": "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;Ljava/lang/String;I)Ljava/lang/String;",
+            "codeSha256": "6b4e06a29da8d604426577fc783402d4d6419ce4db90d53f424d19f6d0c891c3",
+            "completeInstructionCount": 6,
+            "handlerCount": 0,
+            "reachablePCs": [],
+            "unreachablePCs": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              7
+            ],
+            "calls": [
+              {
+                "pc": 4,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "abbreviate",
+                "descriptor": "(Ljava/lang/String;Ljava/lang/String;II)Ljava/lang/String;",
+                "reachable": false
+              }
+            ]
+          }
+        ],
+        "guardedJdkCalls": [
+          [
+            "invokeinterface",
+            "java/lang/CharSequence",
+            "length",
+            "()I"
+          ],
+          [
+            "invokespecial",
+            "java/lang/StringBuilder",
+            "<init>",
+            "()V"
+          ],
+          [
+            "invokestatic",
+            "java/lang/Character",
+            "isHighSurrogate",
+            "(C)Z"
+          ],
+          [
+            "invokevirtual",
+            "java/lang/String",
+            "charAt",
+            "(I)C"
+          ],
+          [
+            "invokevirtual",
+            "java/lang/String",
+            "length",
+            "()I"
+          ],
+          [
+            "invokevirtual",
+            "java/lang/String",
+            "substring",
+            "(II)Ljava/lang/String;"
+          ],
+          [
+            "invokevirtual",
+            "java/lang/StringBuilder",
+            "append",
+            "(Ljava/lang/String;)Ljava/lang/StringBuilder;"
+          ],
+          [
+            "invokevirtual",
+            "java/lang/StringBuilder",
+            "toString",
+            "()Ljava/lang/String;"
+          ]
+        ],
+        "assumptions": [
+          "Initialized unmodified JVM classes and successful allocations",
+          "JVM signed-i32/signed-i64 arithmetic, comparisons, frames and invocation semantics",
+          "For concrete ASCII strings, String.length and charAt use UTF-16 code units, substring is half-open",
+          "Character surrogate predicates use the specified UTF-16 high and low ranges",
+          "Each new StringBuilder has a fresh identity, appends the indicated String, and toString preserves its characters"
+        ],
+        "scope": "Exact input and default marker, width ten, normal returns, value equality. Unreachable JDK formatting, exception and recursive branches carry no runtime obligation here."
+      },
+      "observations": [
+        {
+          "mode": "witness",
+          "side": "fix",
+          "offset": -2147483648,
+          "returned": "abcdefg...",
+          "positiveEquality": true,
+          "classSha256": "8a85f3f7d591126150270e15461452f2094d7a58592c091f2ea9d2614e2640d9",
+          "callerSha256": "698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9",
+          "runtime": "21.0.13+9-LTS",
+          "asRegistered": true
+        },
+        {
+          "mode": "witness",
+          "side": "fix",
+          "offset": -2147483632,
+          "returned": "abcdefg...",
+          "positiveEquality": true,
+          "classSha256": "8a85f3f7d591126150270e15461452f2094d7a58592c091f2ea9d2614e2640d9",
+          "callerSha256": "698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9",
+          "runtime": "21.0.13+9-LTS",
+          "asRegistered": true
+        },
+        {
+          "mode": "witness",
+          "side": "fix",
+          "offset": -2147483631,
+          "returned": "abcdefg...",
+          "positiveEquality": true,
+          "classSha256": "8a85f3f7d591126150270e15461452f2094d7a58592c091f2ea9d2614e2640d9",
+          "callerSha256": "698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9",
+          "runtime": "21.0.13+9-LTS",
+          "asRegistered": true
+        },
+        {
+          "mode": "witness",
+          "side": "fix",
+          "offset": -1,
+          "returned": "abcdefg...",
+          "positiveEquality": true,
+          "classSha256": "8a85f3f7d591126150270e15461452f2094d7a58592c091f2ea9d2614e2640d9",
+          "callerSha256": "698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9",
+          "runtime": "21.0.13+9-LTS",
+          "asRegistered": true
+        },
+        {
+          "mode": "witness",
+          "side": "fix",
+          "offset": 0,
+          "returned": "abcdefg...",
+          "positiveEquality": true,
+          "classSha256": "8a85f3f7d591126150270e15461452f2094d7a58592c091f2ea9d2614e2640d9",
+          "callerSha256": "698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9",
+          "runtime": "21.0.13+9-LTS",
+          "asRegistered": true
+        }
+      ]
+    },
+    "parent": {
+      "archives": [
+        {
+          "file": "commons-lang3-3.22.1-SNAPSHOT.jar",
+          "sha256": "d01a7b28cb0f101378423c19fa14194859dff3f44f9dc0555d74dfc637dedabf",
+          "receipt": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d",
+          "kind": "own"
+        }
+      ],
+      "result": {
+        "case": 13,
+        "side": "parent",
+        "receipt": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d",
+        "revision": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+        "status": "full signed-domain conditional string result checked",
+        "checker": {
+          "assure13.py": "43df2b50106bc30b0c5d1a42b63d3f77c639b55a19a027b5d2db7796afa3df85",
+          "class13.py": "bdeb0b6114295acb3b9732d3c07634ffe26a82faea176782aeda00df448ffbeb",
+          "signed13.py": "699914cc8580b25cb810089aeb9e2679f9f2a80419c21ffe503514643b46cd32",
+          "pin13.json": "0c28495341e2117dbc4a290895a5b4e8d3e5b63eea701dd8cdc5326a1592049a",
+          "P13SignedCaller.java": "10d81328fd52d53c5ae4cad48b880de41b22a9b6d1eafc6da28dbe418b31f735"
+        },
+        "caller": {
+          "classSha256": "698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9",
+          "methodCodeSha256": "00d94504a564c3e057ba7c03d4efbdf84922a3456151a25d9b4256702f96a489",
+          "method": "P13SignedCaller.observe(I)Ljava/lang/String;"
+        },
+        "archive": {
+          "level": "archive",
+          "sha256": "d01a7b28cb0f101378423c19fa14194859dff3f44f9dc0555d74dfc637dedabf"
+        },
+        "classSha256": "9ce9b8b202dec331f84be6c8b924adbae363ec571affb10d76885aed0b0f2e1c",
+        "positiveClaimForAllNonpositiveOffsets": false,
+        "domain": {
+          "lo": -2147483648,
+          "hi": 0,
+          "count": 2147483649,
+          "literal": "abcdefghijklmnop",
+          "width": 10,
+          "expected": "abcdefg..."
+        },
+        "partition": [
+          {
+            "from": -2147483648,
+            "to": -2147483632,
+            "value": "...jklmnop",
+            "count": 17
+          },
+          {
+            "from": -2147483631,
+            "to": 0,
+            "value": "abcdefg...",
+            "count": 2147483632
+          }
+        ],
+        "signedCutpoint": {
+          "parentLastWrappedOffset": -2147483632,
+          "parentNextOffset": -2147483631,
+          "unwrappedDifferenceAtLast": 2147483648,
+          "unwrappedDifferenceAtNext": 2147483647,
+          "minimumMathematicalDifference": 16,
+          "maximumMathematicalDifference": 2147483664
+        },
+        "offsetArithmetic": [
+          {
+            "method": "abbreviate(Ljava/lang/String;Ljava/lang/String;II)Ljava/lang/String;",
+            "pc": 85,
+            "operation": "isub",
+            "signedWidth": 32,
+            "interval": [
+              -2147483631,
+              0
+            ],
+            "quotient": 0,
+            "rawSlope": -1,
+            "rawIntercept": 16,
+            "signedSlope": -1,
+            "signedIntercept": 16
+          },
+          {
+            "method": "abbreviate(Ljava/lang/String;Ljava/lang/String;II)Ljava/lang/String;",
+            "pc": 85,
+            "operation": "isub",
+            "signedWidth": 32,
+            "interval": [
+              -2147483648,
+              -2147483632
+            ],
+            "quotient": 1,
+            "rawSlope": -1,
+            "rawIntercept": 16,
+            "signedSlope": -1,
+            "signedIntercept": -4294967280
+          }
+        ],
+        "wrongResultAndBoundaryWitnesses": [
+          {
+            "offset": -2147483648,
+            "returned": "...jklmnop",
+            "registeredExpected": "abcdefg...",
+            "contradictsPositiveEquality": true
+          },
+          {
+            "offset": -2147483633,
+            "returned": "...jklmnop",
+            "registeredExpected": "abcdefg...",
+            "contradictsPositiveEquality": true
+          },
+          {
+            "offset": -2147483632,
+            "returned": "...jklmnop",
+            "registeredExpected": "abcdefg...",
+            "contradictsPositiveEquality": true
+          },
+          {
+            "offset": -2147483631,
+            "returned": "abcdefg...",
+            "registeredExpected": "abcdefg...",
+            "contradictsPositiveEquality": false
+          },
+          {
+            "offset": -1,
+            "returned": "abcdefg...",
+            "registeredExpected": "abcdefg...",
+            "contradictsPositiveEquality": false
+          }
+        ],
+        "negatedPostCallControl": {
+          "claim": "returned value differs from abcdefg...",
+          "offset": 0,
+          "returned": "abcdefg...",
+          "controlClaimTrue": false,
+          "evidence": "Checked normal return on these class bytes. Independent JVM mode is control."
+        },
+        "certificateFalsifiers": {
+          "wrongOutput": {
+            "candidate": "abcdefh...",
+            "offset": 0,
+            "returned": "abcdefg...",
+            "accepted": false
+          },
+          "wrongSourceLiteral": {
+            "accepted": false,
+            "reason": "Literal differs from fixed study statement",
+            "differentLiteral": "abcdefghijklmnoq",
+            "originalLiteral": "abcdefghijklmnop"
+          }
+        },
+        "methods": [
+          {
+            "method": "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;II)Ljava/lang/String;",
+            "codeSha256": "f558ad3ee1f90717c82b874ebab6290fb1325f93394fad666ba62d48b0a40610",
+            "completeInstructionCount": 6,
+            "handlerCount": 0,
+            "reachablePCs": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              8
+            ],
+            "unreachablePCs": [],
+            "calls": [
+              {
+                "pc": 5,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "abbreviate",
+                "descriptor": "(Ljava/lang/String;Ljava/lang/String;II)Ljava/lang/String;",
+                "reachable": true
+              }
+            ]
+          },
+          {
+            "method": "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;Ljava/lang/String;II)Ljava/lang/String;",
+            "codeSha256": "86d8567c0fef9fe63e194a74f93dabf07eddb4409b6bf3f86503477b5b0783b1",
+            "completeInstructionCount": 140,
+            "handlerCount": 0,
+            "reachablePCs": [
+              0,
+              1,
+              4,
+              9,
+              10,
+              16,
+              17,
+              20,
+              22,
+              24,
+              25,
+              26,
+              28,
+              30,
+              32,
+              33,
+              34,
+              35,
+              37,
+              38,
+              40,
+              68,
+              69,
+              72,
+              74,
+              76,
+              77,
+              82,
+              84,
+              85,
+              86,
+              87,
+              89,
+              90,
+              93,
+              95,
+              96,
+              98,
+              99,
+              100,
+              102,
+              103,
+              105,
+              108,
+              114,
+              117,
+              118,
+              121,
+              122,
+              125,
+              126,
+              128,
+              131,
+              134,
+              137,
+              138,
+              139,
+              141,
+              142,
+              143,
+              146,
+              147,
+              149,
+              150,
+              152,
+              153,
+              155,
+              158,
+              164,
+              167,
+              168,
+              171,
+              172,
+              173,
+              175,
+              178,
+              181,
+              182,
+              185,
+              188
+            ],
+            "unreachablePCs": [
+              7,
+              8,
+              13,
+              15,
+              43,
+              46,
+              47,
+              49,
+              50,
+              53,
+              54,
+              55,
+              57,
+              60,
+              61,
+              64,
+              67,
+              80,
+              81,
+              111,
+              161,
+              189,
+              190,
+              192,
+              195,
+              198,
+              199,
+              201,
+              202,
+              205,
+              206,
+              207,
+              209,
+              212,
+              213,
+              216,
+              219,
+              220,
+              221,
+              223,
+              224,
+              226,
+              229,
+              232,
+              235,
+              238,
+              239,
+              242,
+              243,
+              246,
+              247,
+              249,
+              252,
+              253,
+              254,
+              256,
+              257,
+              260,
+              263,
+              266
+            ],
+            "calls": [
+              {
+                "pc": 1,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "isEmpty",
+                "descriptor": "(Ljava/lang/CharSequence;)Z",
+                "reachable": true
+              },
+              {
+                "pc": 17,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "length",
+                "descriptor": "()I",
+                "reachable": true
+              },
+              {
+                "pc": 57,
+                "kind": "invokestatic",
+                "owner": "java/lang/Integer",
+                "name": "valueOf",
+                "descriptor": "(I)Ljava/lang/Integer;",
+                "reachable": false
+              },
+              {
+                "pc": 61,
+                "kind": "invokestatic",
+                "owner": "java/lang/String",
+                "name": "format",
+                "descriptor": "(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;",
+                "reachable": false
+              },
+              {
+                "pc": 64,
+                "kind": "invokespecial",
+                "owner": "java/lang/IllegalArgumentException",
+                "name": "<init>",
+                "descriptor": "(Ljava/lang/String;)V",
+                "reachable": false
+              },
+              {
+                "pc": 69,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "length",
+                "descriptor": "()I",
+                "reachable": true
+              },
+              {
+                "pc": 105,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "splitsSurrogatePair",
+                "descriptor": "(Ljava/lang/String;I)Z",
+                "reachable": true
+              },
+              {
+                "pc": 118,
+                "kind": "invokespecial",
+                "owner": "java/lang/StringBuilder",
+                "name": "<init>",
+                "descriptor": "()V",
+                "reachable": true
+              },
+              {
+                "pc": 122,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "append",
+                "descriptor": "(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+                "reachable": true
+              },
+              {
+                "pc": 128,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "substring",
+                "descriptor": "(I)Ljava/lang/String;",
+                "reachable": true
+              },
+              {
+                "pc": 131,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "append",
+                "descriptor": "(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+                "reachable": true
+              },
+              {
+                "pc": 134,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "toString",
+                "descriptor": "()Ljava/lang/String;",
+                "reachable": true
+              },
+              {
+                "pc": 155,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "splitsSurrogatePair",
+                "descriptor": "(Ljava/lang/String;I)Z",
+                "reachable": true
+              },
+              {
+                "pc": 168,
+                "kind": "invokespecial",
+                "owner": "java/lang/StringBuilder",
+                "name": "<init>",
+                "descriptor": "()V",
+                "reachable": true
+              },
+              {
+                "pc": 175,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "substring",
+                "descriptor": "(II)Ljava/lang/String;",
+                "reachable": true
+              },
+              {
+                "pc": 178,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "append",
+                "descriptor": "(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+                "reachable": true
+              },
+              {
+                "pc": 182,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "append",
+                "descriptor": "(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+                "reachable": true
+              },
+              {
+                "pc": 185,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "toString",
+                "descriptor": "()Ljava/lang/String;",
+                "reachable": true
+              },
+              {
+                "pc": 209,
+                "kind": "invokestatic",
+                "owner": "java/lang/Integer",
+                "name": "valueOf",
+                "descriptor": "(I)Ljava/lang/Integer;",
+                "reachable": false
+              },
+              {
+                "pc": 213,
+                "kind": "invokestatic",
+                "owner": "java/lang/String",
+                "name": "format",
+                "descriptor": "(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;",
+                "reachable": false
+              },
+              {
+                "pc": 216,
+                "kind": "invokespecial",
+                "owner": "java/lang/IllegalArgumentException",
+                "name": "<init>",
+                "descriptor": "(Ljava/lang/String;)V",
+                "reachable": false
+              },
+              {
+                "pc": 226,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "splitsSurrogatePair",
+                "descriptor": "(Ljava/lang/String;I)Z",
+                "reachable": false
+              },
+              {
+                "pc": 239,
+                "kind": "invokespecial",
+                "owner": "java/lang/StringBuilder",
+                "name": "<init>",
+                "descriptor": "()V",
+                "reachable": false
+              },
+              {
+                "pc": 243,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "append",
+                "descriptor": "(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+                "reachable": false
+              },
+              {
+                "pc": 249,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "substring",
+                "descriptor": "(I)Ljava/lang/String;",
+                "reachable": false
+              },
+              {
+                "pc": 257,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "abbreviate",
+                "descriptor": "(Ljava/lang/String;Ljava/lang/String;I)Ljava/lang/String;",
+                "reachable": false
+              },
+              {
+                "pc": 260,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "append",
+                "descriptor": "(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+                "reachable": false
+              },
+              {
+                "pc": 263,
+                "kind": "invokevirtual",
+                "owner": "java/lang/StringBuilder",
+                "name": "toString",
+                "descriptor": "()Ljava/lang/String;",
+                "reachable": false
+              }
+            ]
+          },
+          {
+            "method": "org/apache/commons/lang3/StringUtils.isEmpty(Ljava/lang/CharSequence;)Z",
+            "codeSha256": "f65fbf4d730a21144466ff6c60a664cee14a9bd258d7e3894fae39b87cde9cd5",
+            "completeInstructionCount": 9,
+            "handlerCount": 0,
+            "reachablePCs": [
+              0,
+              1,
+              4,
+              5,
+              10,
+              17,
+              18
+            ],
+            "unreachablePCs": [
+              13,
+              14
+            ],
+            "calls": [
+              {
+                "pc": 5,
+                "kind": "invokeinterface",
+                "owner": "java/lang/CharSequence",
+                "name": "length",
+                "descriptor": "()I",
+                "reachable": true
+              }
+            ]
+          },
+          {
+            "method": "org/apache/commons/lang3/StringUtils.splitsSurrogatePair(Ljava/lang/String;I)Z",
+            "codeSha256": "14544762180f5a1d6f6a5578a8776754dc6170911b325cb72128bee8ce15928c",
+            "completeInstructionCount": 22,
+            "handlerCount": 0,
+            "reachablePCs": [
+              0,
+              1,
+              4,
+              5,
+              6,
+              9,
+              12,
+              13,
+              14,
+              15,
+              16,
+              19,
+              22,
+              40,
+              41
+            ],
+            "unreachablePCs": [
+              25,
+              26,
+              27,
+              30,
+              33,
+              36,
+              37
+            ],
+            "calls": [
+              {
+                "pc": 6,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "length",
+                "descriptor": "()I",
+                "reachable": true
+              },
+              {
+                "pc": 16,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "charAt",
+                "descriptor": "(I)C",
+                "reachable": true
+              },
+              {
+                "pc": 19,
+                "kind": "invokestatic",
+                "owner": "java/lang/Character",
+                "name": "isHighSurrogate",
+                "descriptor": "(C)Z",
+                "reachable": true
+              },
+              {
+                "pc": 27,
+                "kind": "invokevirtual",
+                "owner": "java/lang/String",
+                "name": "charAt",
+                "descriptor": "(I)C",
+                "reachable": false
+              },
+              {
+                "pc": 30,
+                "kind": "invokestatic",
+                "owner": "java/lang/Character",
+                "name": "isLowSurrogate",
+                "descriptor": "(C)Z",
+                "reachable": false
+              }
+            ]
+          },
+          {
+            "method": "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;Ljava/lang/String;I)Ljava/lang/String;",
+            "codeSha256": "6b4e06a29da8d604426577fc783402d4d6419ce4db90d53f424d19f6d0c891c3",
+            "completeInstructionCount": 6,
+            "handlerCount": 0,
+            "reachablePCs": [],
+            "unreachablePCs": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              7
+            ],
+            "calls": [
+              {
+                "pc": 4,
+                "kind": "invokestatic",
+                "owner": "org/apache/commons/lang3/StringUtils",
+                "name": "abbreviate",
+                "descriptor": "(Ljava/lang/String;Ljava/lang/String;II)Ljava/lang/String;",
+                "reachable": false
+              }
+            ]
+          }
+        ],
+        "guardedJdkCalls": [
+          [
+            "invokeinterface",
+            "java/lang/CharSequence",
+            "length",
+            "()I"
+          ],
+          [
+            "invokespecial",
+            "java/lang/StringBuilder",
+            "<init>",
+            "()V"
+          ],
+          [
+            "invokestatic",
+            "java/lang/Character",
+            "isHighSurrogate",
+            "(C)Z"
+          ],
+          [
+            "invokevirtual",
+            "java/lang/String",
+            "charAt",
+            "(I)C"
+          ],
+          [
+            "invokevirtual",
+            "java/lang/String",
+            "length",
+            "()I"
+          ],
+          [
+            "invokevirtual",
+            "java/lang/String",
+            "substring",
+            "(I)Ljava/lang/String;"
+          ],
+          [
+            "invokevirtual",
+            "java/lang/String",
+            "substring",
+            "(II)Ljava/lang/String;"
+          ],
+          [
+            "invokevirtual",
+            "java/lang/StringBuilder",
+            "append",
+            "(Ljava/lang/String;)Ljava/lang/StringBuilder;"
+          ],
+          [
+            "invokevirtual",
+            "java/lang/StringBuilder",
+            "toString",
+            "()Ljava/lang/String;"
+          ]
+        ],
+        "assumptions": [
+          "Initialized unmodified JVM classes and successful allocations",
+          "JVM signed-i32/signed-i64 arithmetic, comparisons, frames and invocation semantics",
+          "For concrete ASCII strings, String.length and charAt use UTF-16 code units, substring is half-open",
+          "Character surrogate predicates use the specified UTF-16 high and low ranges",
+          "Each new StringBuilder has a fresh identity, appends the indicated String, and toString preserves its characters"
+        ],
+        "scope": "Exact input and default marker, width ten, normal returns, value equality. Unreachable JDK formatting, exception and recursive branches carry no runtime obligation here."
+      },
+      "observations": [
+        {
+          "mode": "witness",
+          "side": "parent",
+          "offset": -2147483648,
+          "returned": "...jklmnop",
+          "positiveEquality": false,
+          "classSha256": "9ce9b8b202dec331f84be6c8b924adbae363ec571affb10d76885aed0b0f2e1c",
+          "callerSha256": "698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9",
+          "runtime": "21.0.13+9-LTS",
+          "asRegistered": true
+        },
+        {
+          "mode": "witness",
+          "side": "parent",
+          "offset": -2147483632,
+          "returned": "...jklmnop",
+          "positiveEquality": false,
+          "classSha256": "9ce9b8b202dec331f84be6c8b924adbae363ec571affb10d76885aed0b0f2e1c",
+          "callerSha256": "698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9",
+          "runtime": "21.0.13+9-LTS",
+          "asRegistered": true
+        },
+        {
+          "mode": "witness",
+          "side": "parent",
+          "offset": -2147483631,
+          "returned": "abcdefg...",
+          "positiveEquality": true,
+          "classSha256": "9ce9b8b202dec331f84be6c8b924adbae363ec571affb10d76885aed0b0f2e1c",
+          "callerSha256": "698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9",
+          "runtime": "21.0.13+9-LTS",
+          "asRegistered": true
+        },
+        {
+          "mode": "witness",
+          "side": "parent",
+          "offset": -1,
+          "returned": "abcdefg...",
+          "positiveEquality": true,
+          "classSha256": "9ce9b8b202dec331f84be6c8b924adbae363ec571affb10d76885aed0b0f2e1c",
+          "callerSha256": "698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9",
+          "runtime": "21.0.13+9-LTS",
+          "asRegistered": true
+        },
+        {
+          "mode": "witness",
+          "side": "parent",
+          "offset": 0,
+          "returned": "abcdefg...",
+          "positiveEquality": true,
+          "classSha256": "9ce9b8b202dec331f84be6c8b924adbae363ec571affb10d76885aed0b0f2e1c",
+          "callerSha256": "698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9",
+          "runtime": "21.0.13+9-LTS",
+          "asRegistered": true
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "step": "compile a single P13 caller",
+      "exit": 0,
+      "killed": false,
+      "stdout": "",
+      "stderr": "warning: [options] source value 8 is obsolete and will be removed in a future release\nwarning: [options] target value 8 is obsolete and will be removed in a future release\nwarning: [options] To suppress warnings about obsolete options, use -Xlint:-options.\n3 warnings\n",
+      "seconds": 0.651,
+      "cpuSeconds": 1.208,
+      "peakMB": 96.7,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
+        "--release",
+        "8",
+        "-g",
+        "-proc:none",
+        "-cp",
+        "/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "-d",
+        "/tmp/tmpo_2wjcm2/caller",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/001-f95299/work/verification/experiments/java-pr-proof-transfer-20/assurance13/P13SignedCaller.java"
+      ]
+    },
+    {
+      "step": "fix signed partition",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"side\": \"fix\", \"status\": \"full signed-domain conditional string result checked\", \"out\": \"/tmp/tmpo_2wjcm2/fix.json\"}\n",
+      "stderr": "",
+      "seconds": 0.071,
+      "cpuSeconds": 0.063,
+      "peakMB": 29.2,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/001-f95299/work/verification/experiments/java-pr-proof-transfer-20/assurance13/assure13.py",
+        "--side",
+        "fix",
+        "--jar",
+        "/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "--out",
+        "/tmp/tmpo_2wjcm2/fix.json",
+        "--caller-class",
+        "/tmp/tmpo_2wjcm2/caller/P13SignedCaller.class"
+      ]
+    },
+    {
+      "step": "fix witness -2147483648",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"mode\":\"witness\",\"side\":\"fix\",\"offset\":-2147483648,\"returned\":\"abcdefg...\",\"positiveEquality\":true,\"classSha256\":\"8a85f3f7d591126150270e15461452f2094d7a58592c091f2ea9d2614e2640d9\",\"callerSha256\":\"698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9\",\"runtime\":\"21.0.13+9-LTS\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.102,
+      "cpuSeconds": 0.123,
+      "peakMB": 43.0,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/tmpo_2wjcm2/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "P13SignedCaller",
+        "witness",
+        "fix",
+        "-2147483648"
+      ]
+    },
+    {
+      "step": "fix witness -2147483632",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"mode\":\"witness\",\"side\":\"fix\",\"offset\":-2147483632,\"returned\":\"abcdefg...\",\"positiveEquality\":true,\"classSha256\":\"8a85f3f7d591126150270e15461452f2094d7a58592c091f2ea9d2614e2640d9\",\"callerSha256\":\"698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9\",\"runtime\":\"21.0.13+9-LTS\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.101,
+      "cpuSeconds": 0.123,
+      "peakMB": 43.1,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/tmpo_2wjcm2/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "P13SignedCaller",
+        "witness",
+        "fix",
+        "-2147483632"
+      ]
+    },
+    {
+      "step": "fix witness -2147483631",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"mode\":\"witness\",\"side\":\"fix\",\"offset\":-2147483631,\"returned\":\"abcdefg...\",\"positiveEquality\":true,\"classSha256\":\"8a85f3f7d591126150270e15461452f2094d7a58592c091f2ea9d2614e2640d9\",\"callerSha256\":\"698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9\",\"runtime\":\"21.0.13+9-LTS\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.092,
+      "cpuSeconds": 0.117,
+      "peakMB": 42.6,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/tmpo_2wjcm2/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "P13SignedCaller",
+        "witness",
+        "fix",
+        "-2147483631"
+      ]
+    },
+    {
+      "step": "fix witness -1",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"mode\":\"witness\",\"side\":\"fix\",\"offset\":-1,\"returned\":\"abcdefg...\",\"positiveEquality\":true,\"classSha256\":\"8a85f3f7d591126150270e15461452f2094d7a58592c091f2ea9d2614e2640d9\",\"callerSha256\":\"698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9\",\"runtime\":\"21.0.13+9-LTS\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.101,
+      "cpuSeconds": 0.132,
+      "peakMB": 42.7,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/tmpo_2wjcm2/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "P13SignedCaller",
+        "witness",
+        "fix",
+        "-1"
+      ]
+    },
+    {
+      "step": "fix witness 0",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"mode\":\"witness\",\"side\":\"fix\",\"offset\":0,\"returned\":\"abcdefg...\",\"positiveEquality\":true,\"classSha256\":\"8a85f3f7d591126150270e15461452f2094d7a58592c091f2ea9d2614e2640d9\",\"callerSha256\":\"698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9\",\"runtime\":\"21.0.13+9-LTS\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.091,
+      "cpuSeconds": 0.116,
+      "peakMB": 42.9,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/tmpo_2wjcm2/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "P13SignedCaller",
+        "witness",
+        "fix",
+        "0"
+      ]
+    },
+    {
+      "step": "fix negated post-call control",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"mode\":\"control\",\"side\":\"fix\",\"offset\":0,\"returned\":\"abcdefg...\",\"positiveEquality\":true,\"postCallNegatedEquality\":false,\"classSha256\":\"8a85f3f7d591126150270e15461452f2094d7a58592c091f2ea9d2614e2640d9\",\"callerSha256\":\"698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9\",\"runtime\":\"21.0.13+9-LTS\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.101,
+      "cpuSeconds": 0.127,
+      "peakMB": 43.2,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/tmpo_2wjcm2/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "P13SignedCaller",
+        "control",
+        "fix",
+        "0"
+      ]
+    },
+    {
+      "step": "parent signed partition",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"side\": \"parent\", \"status\": \"full signed-domain conditional string result checked\", \"out\": \"/tmp/tmpo_2wjcm2/parent.json\"}\n",
+      "stderr": "",
+      "seconds": 0.081,
+      "cpuSeconds": 0.074,
+      "peakMB": 31.1,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/001-f95299/work/verification/experiments/java-pr-proof-transfer-20/assurance13/assure13.py",
+        "--side",
+        "parent",
+        "--jar",
+        "/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/parent/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "--out",
+        "/tmp/tmpo_2wjcm2/parent.json",
+        "--caller-class",
+        "/tmp/tmpo_2wjcm2/caller/P13SignedCaller.class"
+      ]
+    },
+    {
+      "step": "parent witness -2147483648",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"mode\":\"witness\",\"side\":\"parent\",\"offset\":-2147483648,\"returned\":\"...jklmnop\",\"positiveEquality\":false,\"classSha256\":\"9ce9b8b202dec331f84be6c8b924adbae363ec571affb10d76885aed0b0f2e1c\",\"callerSha256\":\"698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9\",\"runtime\":\"21.0.13+9-LTS\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.091,
+      "cpuSeconds": 0.112,
+      "peakMB": 42.9,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/tmpo_2wjcm2/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/parent/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "P13SignedCaller",
+        "witness",
+        "parent",
+        "-2147483648"
+      ]
+    },
+    {
+      "step": "parent witness -2147483632",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"mode\":\"witness\",\"side\":\"parent\",\"offset\":-2147483632,\"returned\":\"...jklmnop\",\"positiveEquality\":false,\"classSha256\":\"9ce9b8b202dec331f84be6c8b924adbae363ec571affb10d76885aed0b0f2e1c\",\"callerSha256\":\"698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9\",\"runtime\":\"21.0.13+9-LTS\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.081,
+      "cpuSeconds": 0.11,
+      "peakMB": 42.7,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/tmpo_2wjcm2/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/parent/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "P13SignedCaller",
+        "witness",
+        "parent",
+        "-2147483632"
+      ]
+    },
+    {
+      "step": "parent witness -2147483631",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"mode\":\"witness\",\"side\":\"parent\",\"offset\":-2147483631,\"returned\":\"abcdefg...\",\"positiveEquality\":true,\"classSha256\":\"9ce9b8b202dec331f84be6c8b924adbae363ec571affb10d76885aed0b0f2e1c\",\"callerSha256\":\"698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9\",\"runtime\":\"21.0.13+9-LTS\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.112,
+      "cpuSeconds": 0.134,
+      "peakMB": 43.0,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/tmpo_2wjcm2/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/parent/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "P13SignedCaller",
+        "witness",
+        "parent",
+        "-2147483631"
+      ]
+    },
+    {
+      "step": "parent witness -1",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"mode\":\"witness\",\"side\":\"parent\",\"offset\":-1,\"returned\":\"abcdefg...\",\"positiveEquality\":true,\"classSha256\":\"9ce9b8b202dec331f84be6c8b924adbae363ec571affb10d76885aed0b0f2e1c\",\"callerSha256\":\"698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9\",\"runtime\":\"21.0.13+9-LTS\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.092,
+      "cpuSeconds": 0.118,
+      "peakMB": 43.1,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/tmpo_2wjcm2/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/parent/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "P13SignedCaller",
+        "witness",
+        "parent",
+        "-1"
+      ]
+    },
+    {
+      "step": "parent witness 0",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"mode\":\"witness\",\"side\":\"parent\",\"offset\":0,\"returned\":\"abcdefg...\",\"positiveEquality\":true,\"classSha256\":\"9ce9b8b202dec331f84be6c8b924adbae363ec571affb10d76885aed0b0f2e1c\",\"callerSha256\":\"698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9\",\"runtime\":\"21.0.13+9-LTS\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.112,
+      "cpuSeconds": 0.136,
+      "peakMB": 43.1,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/tmpo_2wjcm2/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/parent/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "P13SignedCaller",
+        "witness",
+        "parent",
+        "0"
+      ]
+    },
+    {
+      "step": "parent negated post-call control",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"mode\":\"control\",\"side\":\"parent\",\"offset\":0,\"returned\":\"abcdefg...\",\"positiveEquality\":true,\"postCallNegatedEquality\":false,\"classSha256\":\"9ce9b8b202dec331f84be6c8b924adbae363ec571affb10d76885aed0b0f2e1c\",\"callerSha256\":\"698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9\",\"runtime\":\"21.0.13+9-LTS\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.123,
+      "cpuSeconds": 0.16,
+      "peakMB": 42.6,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/tmp/tmpo_2wjcm2/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/parent/commons-lang3-3.22.1-SNAPSHOT.jar",
+        "P13SignedCaller",
+        "control",
+        "parent",
+        "0"
+      ]
+    }
+  ],
+  "status": "complete"
+}

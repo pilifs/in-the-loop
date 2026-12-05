@@ -1,0 +1,811 @@
+{
+  "schema": "transfer-execution/v1",
+  "job": "20261205-020000-java-pr-proof-transf-matched-07-d1367456",
+  "position": 7,
+  "arm": "matched",
+  "statementSha256": "c094e707b020280cf64de128a8ec2815ef73a1362eca4a0855e2381721bd7a0d",
+  "sourceSha256": "b7a052850534284f100b0ecea0f405afb0e3285fd0e2badd4a01f3b64d596e7a",
+  "jdk": {
+    "id": "jdk-21.0.13-9-LTS",
+    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+  },
+  "sides": {
+    "fix": {
+      "revision": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "jsoup-1.24.1-SNAPSHOT.jar",
+          "sha256": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
+          "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
+          "kind": "own"
+        },
+        {
+          "file": "re2j-1.8.jar",
+          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+          "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "[0.002s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/23 because it is locked by another process (errno = 11)\nscenario=0 nameAndValuesMatch=true\nscenario=1 nameAndValuesMatch=true\nscenario=2 nameAndValuesMatch=true\nscenario=3 nameAndValuesMatch=true\n",
+          "stderr": "",
+          "seconds": 0.172,
+          "cpuSeconds": 0.266,
+          "peakMB": 47.8,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpochowmhi",
+            "-cp",
+            "/tmp/tmpochowmhi/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
+            "M07"
+          ]
+        }
+      ],
+      "stock": {
+        "property": {
+          "exit": -9,
+          "killed": true,
+          "seconds": 120.061,
+          "cpuSeconds": 120.047,
+          "peakMB": 1361.2,
+          "argv": [
+            "/usr/bin/jbmc",
+            "M07",
+            "--classpath",
+            "/tmp/tmpochowmhi/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar:/usr/lib/core-models.jar",
+            "--function",
+            "M07.check",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "65a963c78fcd20bcd22ab5268f4affb18dc37cc7c651ca3a3baca4dcffd3354f",
+          "stderr": "",
+          "diagnostic": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+        },
+        "falseControl": {
+          "exit": -9,
+          "killed": true,
+          "seconds": 120.055,
+          "cpuSeconds": 120.037,
+          "peakMB": 1361.4,
+          "argv": [
+            "/usr/bin/jbmc",
+            "M07",
+            "--classpath",
+            "/tmp/tmpochowmhi/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar:/usr/lib/core-models.jar",
+            "--function",
+            "M07.falseControl",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "65a963c78fcd20bcd22ab5268f4affb18dc37cc7c651ca3a3baca4dcffd3354f",
+          "stderr": "",
+          "diagnostic": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+        }
+      },
+      "native": {
+        "property": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.041,
+          "cpuSeconds": 0.032,
+          "peakMB": 31.4,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmpochowmhi/caller",
+            "M07#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
+            "--assert",
+            "result",
+            "--assume",
+            "scenario >= 0 && scenario <= 3",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmpochowmhi/fixproperty",
+            "--json"
+          ],
+          "stdoutSha256": "8299297061e49d9457d215f305365f27fdd551864baaa8bd418cafcabe7b5a89",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "M07#property",
+              "domain": "scenario: int",
+              "assume": "scenario >= 0 && scenario <= 3",
+              "assert": "result",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174); jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.jsoup.internal.StringUtil.<clinit>:300). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation",
+              "statement": "/tmp/tmpochowmhi/fixproperty/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "M07#property cannot be verified: the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174); jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.jsoup.internal.StringUtil.<clinit>:300). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation",
+                  "uri": null,
+                  "line": 8
+                }
+              ],
+              "output": "✗ M07#property cannot be verified: the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174); jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.jsoup.internal.StringUtil.<clinit>:300). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation\n",
+              "work": "/tmp/tmpochowmhi/fixproperty",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "scenario",
+                      "type": "int",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "scenario: int"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "scenario >= 0 && scenario <= 3",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against result",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        },
+        "falseControl": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.031,
+          "cpuSeconds": 0.025,
+          "peakMB": 31.4,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmpochowmhi/caller",
+            "M07#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
+            "--assert",
+            "false",
+            "--assume",
+            "scenario >= 0 && scenario <= 3",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmpochowmhi/fixfalseControl",
+            "--json"
+          ],
+          "stdoutSha256": "1b2401a50c901c80e57d23c5328cd943f5183c2bd76e3ce7795380f4d9d0526c",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "M07#property",
+              "domain": "scenario: int",
+              "assume": "scenario >= 0 && scenario <= 3",
+              "assert": "false",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174); jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.jsoup.internal.StringUtil.<clinit>:300). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation",
+              "statement": "/tmp/tmpochowmhi/fixfalseControl/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "M07#property cannot be verified: the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174); jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.jsoup.internal.StringUtil.<clinit>:300). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation",
+                  "uri": null,
+                  "line": 8
+                }
+              ],
+              "output": "✗ M07#property cannot be verified: the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174); jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.jsoup.internal.StringUtil.<clinit>:300). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation\n",
+              "work": "/tmp/tmpochowmhi/fixfalseControl",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "scenario",
+                      "type": "int",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "scenario: int"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "scenario >= 0 && scenario <= 3",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against false",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        }
+      }
+    },
+    "parent": {
+      "revision": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "jsoup-1.24.1-SNAPSHOT.jar",
+          "sha256": "643b65216131a9b6e39c9ea965b60c580258768396ad4730c14d0f44dbf39ef1",
+          "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
+          "kind": "own"
+        },
+        {
+          "file": "re2j-1.8.jar",
+          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+          "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "scenario=0 nameAndValuesMatch=false\nscenario=1 nameAndValuesMatch=true\nscenario=2 nameAndValuesMatch=false\nscenario=3 nameAndValuesMatch=false\n",
+          "stderr": "",
+          "seconds": 0.152,
+          "cpuSeconds": 0.226,
+          "peakMB": 48.3,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpochowmhi",
+            "-cp",
+            "/tmp/tmpochowmhi/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
+            "M07"
+          ]
+        }
+      ],
+      "stock": {
+        "property": {
+          "exit": -9,
+          "killed": true,
+          "seconds": 120.076,
+          "cpuSeconds": 120.055,
+          "peakMB": 1359.4,
+          "argv": [
+            "/usr/bin/jbmc",
+            "M07",
+            "--classpath",
+            "/tmp/tmpochowmhi/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar:/usr/lib/core-models.jar",
+            "--function",
+            "M07.check",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "65a963c78fcd20bcd22ab5268f4affb18dc37cc7c651ca3a3baca4dcffd3354f",
+          "stderr": "",
+          "diagnostic": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+        },
+        "falseControl": {
+          "exit": -9,
+          "killed": true,
+          "seconds": 120.068,
+          "cpuSeconds": 120.047,
+          "peakMB": 1359.7,
+          "argv": [
+            "/usr/bin/jbmc",
+            "M07",
+            "--classpath",
+            "/tmp/tmpochowmhi/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar:/usr/lib/core-models.jar",
+            "--function",
+            "M07.falseControl",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "65a963c78fcd20bcd22ab5268f4affb18dc37cc7c651ca3a3baca4dcffd3354f",
+          "stderr": "",
+          "diagnostic": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+        }
+      },
+      "native": {
+        "property": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.112,
+          "cpuSeconds": 0.105,
+          "peakMB": 37.6,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmpochowmhi/caller",
+            "M07#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
+            "--assert",
+            "result",
+            "--assume",
+            "scenario >= 0 && scenario <= 3",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmpochowmhi/parentproperty",
+            "--json"
+          ],
+          "stdoutSha256": "6fae1455cdbcb5dc841182500363fddd90193aabad85debffae6596d87181044",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "violation",
+              "target": "M07#property",
+              "domain": "scenario: int",
+              "assume": "scenario >= 0 && scenario <= 3",
+              "assert": "result",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": {
+                "input": "property(scenario=2)",
+                "outcome": "false",
+                "values": [
+                  "2"
+                ],
+                "shrink_runs": 0,
+                "inputs": [
+                  {
+                    "name": "scenario",
+                    "type": "int",
+                    "value": 2
+                  }
+                ],
+                "call": {
+                  "class": "M07",
+                  "class_file": "M07.class",
+                  "classes": "after",
+                  "method": "property",
+                  "descriptor": "(I)Z",
+                  "static": true,
+                  "arguments": [
+                    {
+                      "name": "scenario",
+                      "type": "int",
+                      "value": 2,
+                      "from": "scenario"
+                    }
+                  ]
+                }
+              },
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], run on a JVM (JDK 25.0.5), since the interpreter cannot run it; domain scenario: int",
+              "problem": null,
+              "statement": "/tmp/tmpochowmhi/parentproperty/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "property-violated",
+                  "message": "Property of M07#property violated: `result` where scenario >= 0 && scenario <= 3:\n  property(scenario=2)\n    outcome: false",
+                  "uri": null,
+                  "line": 8
+                }
+              ],
+              "output": "✗ Property of M07#property violated: `result` where scenario >= 0 && scenario <= 3:\n  property(scenario=2)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], run on a JVM (JDK 25.0.5), since the interpreter cannot run it; domain scenario: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+              "work": "/tmp/tmpochowmhi/parentproperty",
+              "replay": {
+                "by": "jvm",
+                "reproduced": true
+              },
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "scenario",
+                      "type": "int",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "scenario: int"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "scenario >= 0 && scenario <= 3",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against result",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        },
+        "falseControl": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.101,
+          "cpuSeconds": 0.095,
+          "peakMB": 37.9,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmpochowmhi/caller",
+            "M07#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
+            "--assert",
+            "false",
+            "--assume",
+            "scenario >= 0 && scenario <= 3",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmpochowmhi/parentfalseControl",
+            "--json"
+          ],
+          "stdoutSha256": "982ec542177129c8dc1536d0de452abf071d60ffd7f5ccebb489facd51907761",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "violation",
+              "target": "M07#property",
+              "domain": "scenario: int",
+              "assume": "scenario >= 0 && scenario <= 3",
+              "assert": "false",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": {
+                "input": "property(scenario=2)",
+                "outcome": "false",
+                "values": [
+                  "2"
+                ],
+                "shrink_runs": 0,
+                "inputs": [
+                  {
+                    "name": "scenario",
+                    "type": "int",
+                    "value": 2
+                  }
+                ],
+                "call": {
+                  "class": "M07",
+                  "class_file": "M07.class",
+                  "classes": "after",
+                  "method": "property",
+                  "descriptor": "(I)Z",
+                  "static": true,
+                  "arguments": [
+                    {
+                      "name": "scenario",
+                      "type": "int",
+                      "value": 2,
+                      "from": "scenario"
+                    }
+                  ]
+                }
+              },
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], run on a JVM (JDK 25.0.5), since the interpreter cannot run it; domain scenario: int",
+              "problem": null,
+              "statement": "/tmp/tmpochowmhi/parentfalseControl/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "property-violated",
+                  "message": "Property of M07#property violated: `false` where scenario >= 0 && scenario <= 3:\n  property(scenario=2)\n    outcome: false",
+                  "uri": null,
+                  "line": 8
+                }
+              ],
+              "output": "✗ Property of M07#property violated: `false` where scenario >= 0 && scenario <= 3:\n  property(scenario=2)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], run on a JVM (JDK 25.0.5), since the interpreter cannot run it; domain scenario: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+              "work": "/tmp/tmpochowmhi/parentfalseControl",
+              "replay": {
+                "by": "jvm",
+                "reproduced": true
+              },
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "scenario",
+                      "type": "int",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "scenario: int"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "scenario >= 0 && scenario <= 3",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against false",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        }
+      }
+    }
+  },
+  "compile": {
+    "exit": 0,
+    "killed": false,
+    "stdout": "[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/4 because it is locked by another process (errno = 11)\n",
+    "stderr": "",
+    "seconds": 0.82,
+    "cpuSeconds": 1.543,
+    "peakMB": 99.9,
+    "argv": [
+      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
+      "-proc:none",
+      "-g",
+      "-parameters",
+      "--release",
+      "17",
+      "-cp",
+      "/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
+      "-d",
+      "/tmp/tmpochowmhi/caller",
+      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-matched-07-d1367456/001-ea9ba2/work/verification/experiments/java-pr-proof-transfer-20/matched/M07.java"
+    ]
+  },
+  "callerClasses": {
+    "M07.class": "1bc0fddc24f18cb50edc61eaf143db6e0438b8d2510f3beb745c4573b1822683"
+  },
+  "registrationSha256": "1267f68b602a0645b6f906a75d2027c1c059ef88ca48ad170633cb5d6b2cf194"
+}
