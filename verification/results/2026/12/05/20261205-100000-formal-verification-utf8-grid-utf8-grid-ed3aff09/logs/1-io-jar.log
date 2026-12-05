@@ -1,0 +1,76 @@
+case=utf8-grid step=io-jar door=http://127.0.0.1:18480/ phase=offline
+PASS catalog-names-this-revision
++ git -c init.defaultBranch=pin init -q /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09/001-db2e81/work/.fvo-work/commons-io
+
++ git -C /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09/001-db2e81/work/.fvo-work/commons-io fetch -q --no-tags --depth=1 --upload-pack=git -c uploadpack.allowAnySHA1InWant=true upload-pack /home/filip/.cache/in-the-loop/git-mirrors/commons-io.git 4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce
+
++ git -C /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09/001-db2e81/work/.fvo-work/commons-io -c advice.detachedHead=false checkout -q --detach FETCH_HEAD
+
++ git -C /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09/001-db2e81/work/.fvo-work/commons-io rev-parse HEAD
+4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce
+PASS recipe-is-maven-on-jdk-21: mvn --batch-mode --no-transfer-progress -Dmaven.test.skip=true -Dmaven.javadoc.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true package
++ /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B --no-transfer-progress -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09/001-db2e81/work/.fvo-work/m2 -s /home/filip/.m2/settings.xml -Dmaven.test.skip=true -Dmaven.javadoc.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true package
+    at org.spdx.utility.DownloadCache.getUrlInputStreamDirect (DownloadCache.java:248)
+    at org.spdx.utility.DownloadCache.getUrlInputStream (DownloadCache.java:231)
+    at org.spdx.utility.DownloadCache.getUrlInputStream (DownloadCache.java:177)
+    at org.spdx.storage.listedlicense.SpdxListedLicenseWebStore.getUrlInputStream (SpdxListedLicenseWebStore.java:42)
+    at org.spdx.storage.listedlicense.SpdxListedLicenseWebStore.getTocInputStream (SpdxListedLicenseWebStore.java:47)
+    at org.spdx.storage.listedlicense.SpdxListedLicenseModelStore.loadIds (SpdxListedLicenseModelStore.java:161)
+    at org.spdx.storage.listedlicense.SpdxListedLicenseModelStore.<init> (SpdxListedLicenseModelStore.java:117)
+    at org.spdx.storage.listedlicense.SpdxListedLicenseWebStore.<init> (SpdxListedLicenseWebStore.java:38)
+    at org.spdx.library.ListedLicenses.initializeLicenseModelStore (ListedLicenses.java:93)
+    at org.spdx.library.ListedLicenses.<init> (ListedLicenses.java:74)
+    at org.spdx.library.ListedLicenses.getListedLicenses (ListedLicenses.java:137)
+    at org.spdx.library.LicenseInfoFactory.isSpdxListedLicenseId (LicenseInfoFactory.java:350)
+    at org.spdx.utility.license.LicenseExpressionParser.parseSimpleLicenseTokenCompatV2 (LicenseExpressionParser.java:588)
+    at org.spdx.utility.license.LicenseExpressionParser.parseLicenseExpressionCompatV2 (LicenseExpressionParser.java:331)
+    at org.spdx.utility.license.LicenseExpressionParser.parseLicenseExpressionCompatV2 (LicenseExpressionParser.java:164)
+    at org.spdx.library.LicenseInfoFactory.parseSPDXLicenseStringCompatV2 (LicenseInfoFactory.java:112)
+    at org.spdx.maven.utils.SpdxV2LicenseManager.mavenLicenseToSpdxLicense (SpdxV2LicenseManager.java:207)
+    at org.spdx.maven.utils.SpdxV2LicenseManager.mavenLicenseListToSpdxLicense (SpdxV2LicenseManager.java:162)
+    at org.spdx.maven.utils.SpdxV2DocumentBuilder.mavenLicenseListToSpdxLicenseExpression (SpdxV2DocumentBuilder.java:484)
+    at org.spdx.maven.CreateSpdxMojo.getSpdxProjectInfoFromParameters (CreateSpdxMojo.java:978)
+    at org.spdx.maven.CreateSpdxMojo.execute (CreateSpdxMojo.java:600)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:127)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:336)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:324)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:220)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:181)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.access$000 (MojoExecutor.java:79)
+    at org.apache.maven.lifecycle.internal.MojoExecutor$1.run (MojoExecutor.java:169)
+    at org.apache.maven.plugin.DefaultMojosExecutionStrategy.execute (DefaultMojosExecutionStrategy.java:39)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:166)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:106)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:74)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:121)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:267)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:179)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:1017)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:299)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:219)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-io ---
+[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09/001-db2e81/work/.fvo-work/commons-io/target/moditect --multi-release=9 /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09/001-db2e81/work/.fvo-work/commons-io/target/commons-io-2.23.0-SNAPSHOT.jar
+writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09/001-db2e81/work/.fvo-work/commons-io/target/moditect/org.apache.commons.io/versions/9/module-info.java
+[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09/001-db2e81/work/.fvo-work/commons-io/target/moditect/generated-sources/org.apache.commons.io/module-info.java
+[INFO] 
+[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-io ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  36.162 s
+[INFO] Finished at: 2026-12-05T05:53:45Z
+[INFO] ------------------------------------------------------------------------
+PASS one-main-jar: commons-io-2.23.0-SNAPSHOT.jar
+PASS bom-class-in-jar
+PASS jar-digest-is-the-catalogs: built a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4, catalog a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4
+utf8-grid io-jar: passed (5/5 checks)

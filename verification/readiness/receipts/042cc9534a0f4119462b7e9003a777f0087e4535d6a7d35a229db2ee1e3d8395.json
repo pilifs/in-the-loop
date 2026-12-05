@@ -1,0 +1,267 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by its commit id, every Maven artifact through the door (this machine's S-batch mirror first, then Central), and each JDK and tool tree is read at its path against the lock's digest."
+    },
+    "view": {
+      "env": "FVO_VIEW"
+    },
+    "schema": "itl-readiness-operation/v1",
+    "title": "matched-checker: the baseline jvmcontract built offline at the pinned commit with the pinned Rust toolchain, with the identities of its bundled solver, model set, Z3, Bitwuzla, JBMC and both historical JDK images",
+    "consumer": "matched-checker",
+    "describes": {
+      "batch": "formal-verification-opportunities",
+      "case": "matched-checker",
+      "project": "https://github.com/pilifs/in-the-loop.git",
+      "revisions": {
+        "baseline": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f"
+      },
+      "task": "matched-checker",
+      "jdk": "jdk-21.0.13-9",
+      "platform": "linux-x86_64"
+    },
+    "level": "builds",
+    "repositories": [
+      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+      "https://repo.maven.apache.org/maven2/"
+    ],
+    "reads": [
+      "~/.cargo/registry",
+      "~/code/in-the-loop/.git",
+      {
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      {
+        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      },
+      {
+        "path": "~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu",
+        "sha256": "33fc8c6cca64dbab44206dd20b56221b3cc848d6bc7518c41e860dde772844f5"
+      },
+      {
+        "path": "~/tools/z3/z3-5.3.3-x64-glibc-2.39",
+        "sha256": "3916939f4bd155693acef39798409113993d2caee3745ad83bd154bb9bc3464d"
+      },
+      {
+        "path": "~/tools/bitwuzla/bitwuzla-0.8.2",
+        "sha256": "b2f8a1faa6cc2730f443874bb6f890d3e21d74bb42a7c0f2c1fc70f76c912aff"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/formal-verification-opportunities/input-lock.json",
+      "entries": [
+        "revision:in-the-loop@0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+        "tool:bitwuzla-0.8.2",
+        "tool:jdk-21.0.13-9",
+        "tool:jdk-25.0.5-8",
+        "tool:rust-stable",
+        "tool:z3-5.3.3"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "build",
+          "run": "python3 -I verification/setups/formal-verification-opportunities/step.py matched-checker build"
+        }
+      ],
+      "timeout": 3600
+    },
+    "outputs": [
+      "build.json",
+      "checker/jvmcontract"
+    ],
+    "resources": {
+      "cpus": 4,
+      "memory": "8G",
+      "duration": "40m"
+    }
+  },
+  "level": "builds",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395",
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "files": []
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/042cc9534a0f4119-6be80ece",
+          "/home/filip/.cargo/registry",
+          "/home/filip/code/in-the-loop/.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "/home/filip/.rustup/toolchains/stable-x86_64-unknown-linux-gnu",
+          "/home/filip/tools/z3/z3-5.3.3-x64-glibc-2.39",
+          "/home/filip/tools/bitwuzla/bitwuzla-0.8.2"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "build",
+        "run": "python3 -I verification/setups/formal-verification-opportunities/step.py matched-checker build",
+        "exitCode": 0,
+        "seconds": 245.7
+      }
+    ],
+    "round": 1,
+    "log": "/home/filip/.cache/in-the-loop/readiness/work/042cc9534a0f4119-fd435292/consumer-1.log",
+    "outputs": [
+      {
+        "path": "build.json",
+        "sha256": "1b2f32e25713f49d3e8224b8a2ae099dfcb59cd4c41043f6ff6185692b75709f"
+      },
+      {
+        "path": "checker/jvmcontract",
+        "sha256": "f6903d8d20a6c297b42ef973a446ebffd1318dd10821813cb0d8e739a85dc635"
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 245.7,
+      "askedNew": 0
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": []
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by its commit id, every Maven artifact through the door (this machine's S-batch mirror first, then Central), and each JDK and tool tree is read at its path against the lock's digest."
+  },
+  "reads": [
+    {
+      "path": "~/.cargo/registry",
+      "verified": false
+    },
+    {
+      "path": "~/code/in-the-loop/.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "verified": true,
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "files": 454,
+      "bytes": 361757417
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "verified": true,
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "files": 399,
+      "bytes": 316636509
+    },
+    {
+      "path": "~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu",
+      "verified": true,
+      "sha256": "33fc8c6cca64dbab44206dd20b56221b3cc848d6bc7518c41e860dde772844f5",
+      "files": 154,
+      "bytes": 621105178
+    },
+    {
+      "path": "~/tools/z3/z3-5.3.3-x64-glibc-2.39",
+      "verified": true,
+      "sha256": "3916939f4bd155693acef39798409113993d2caee3745ad83bd154bb9bc3464d",
+      "files": 41,
+      "bytes": 223038427
+    },
+    {
+      "path": "~/tools/bitwuzla/bitwuzla-0.8.2",
+      "verified": true,
+      "sha256": "b2f8a1faa6cc2730f443874bb6f890d3e21d74bb42a7c0f2c1fc70f76c912aff",
+      "files": 13,
+      "bytes": 5724432
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261205-054839-resolve-042cc9534a0f-matched-checker-the",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-05T05:51:02+00:00",
+  "at": "2026-12-05T05:55:10+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/formal-verification-opportunities/input-lock.json",
+    "entries": [
+      "revision:in-the-loop@0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+      "tool:bitwuzla-0.8.2",
+      "tool:jdk-21.0.13-9",
+      "tool:jdk-25.0.5-8",
+      "tool:rust-stable",
+      "tool:z3-5.3.3"
+    ]
+  },
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  },
+  "resolution": {
+    "rounds": 1,
+    "fetchRuns": 0,
+    "ceiling": 50,
+    "ceilingFrom": "the resolver's backstop",
+    "askedNew": [
+      0
+    ],
+    "stopped": "ran-through",
+    "why": "round 1 ran through with no network and asked for nothing new"
+  },
+  "disk": {
+    "peakBytes": 18288640,
+    "endBytes": 18288640,
+    "samples": 18,
+    "seconds": 15.0,
+    "of": "the resolution's work folder and what it staged",
+    "bundleBytes": 8192
+  }
+}

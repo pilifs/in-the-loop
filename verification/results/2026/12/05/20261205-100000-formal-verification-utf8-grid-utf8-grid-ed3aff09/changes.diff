@@ -1,0 +1,53 @@
+--- /dev/null
++++ b/verification/setups/formal-verification-opportunities/out/utf8-grid/utf8-grid/io-jar.json
+@@ -0,0 +1,50 @@
++{
++  "step": "io-jar",
++  "checks": [
++    {
++      "name": "catalog-names-this-revision",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "recipe-is-maven-on-jdk-21",
++      "passed": true,
++      "detail": "mvn --batch-mode --no-transfer-progress -Dmaven.test.skip=true -Dmaven.javadoc.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true package"
++    },
++    {
++      "name": "one-main-jar",
++      "passed": true,
++      "detail": "commons-io-2.23.0-SNAPSHOT.jar"
++    },
++    {
++      "name": "bom-class-in-jar",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "jar-digest-is-the-catalogs",
++      "passed": true,
++      "detail": "built a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4, catalog a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4"
++    }
++  ],
++  "ioFix": {
++    "revision": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
++    "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c",
++    "jar": "io-fix/commons-io-2.23.0-SNAPSHOT.jar",
++    "sha256": "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4",
++    "catalogSha256": "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4",
++    "jdk": "21.0.13+9-LTS",
++    "argv": [
++      "mvn",
++      "--batch-mode",
++      "--no-transfer-progress",
++      "-Dmaven.test.skip=true",
++      "-Dmaven.javadoc.skip=true",
++      "-Drat.skip=true",
++      "-Dcheckstyle.skip=true",
++      "-Dspotbugs.skip=true",
++      "package"
++    ],
++    "entries": 437
++  }
++}

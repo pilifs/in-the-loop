@@ -1,0 +1,566 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8",
+  "title": "xxh32-stream: xxh32-stream on the prepared inputs",
+  "status": "failed",
+  "summary": "failed: 1 failed, 2 skipped step(s) in 0.2s, peak 35.0 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed; not fulfilled: 0 test(s) executed, and the step promised at least 10 (no file matches reports/**/TEST-*.xml, and the log has no test summary of this repository's test runner, cargo, unittest, pytest, Maven or Gradle) (and 2 more)",
+  "attention": [
+    "declared output verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/side-1.7.1.json was not produced",
+    "declared output verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/side-1.8.0.json was not produced",
+    "step 1 (spec) exited as expected and did not keep what it promised: 0 test(s) executed, and the step promised at least 10 (no file matches reports/**/TEST-*.xml, and the log has no test summary of this repository's test runner, cargo, unittest, pytest, Maven or Gradle)",
+    "required output verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/side-1.7.1.json is not there (never-reached): the job is not fulfilled without it",
+    "required output verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/side-1.8.0.json is not there (never-reached): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8.json",
+    "sha256": "987eb7c263ce5cafdd0c6c616652f3f327d7149f217995ee948802ad9014c18a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8",
+      "title": "xxh32-stream: xxh32-stream on the prepared inputs",
+      "description": "A task of the setup formal-verification-opportunities (request verification/setups/formal-verification-opportunities/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "formal-verification-opportunities"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "xxh32-stream",
+      "batch": {
+        "id": "formal-verification-opportunities",
+        "row": "xxh32-stream-xxh32-stream",
+        "work": "9710f9f8a2260ea5c5d3a79d27c6560e84ee239ff83e428b6834310d9ebbe06f"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/formal-verification-opportunities-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-05T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "spec",
+          "run": "mkdir -p verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py xxh32-stream spec",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "reports/**/TEST-*.xml"
+              ],
+              "min": 10
+            }
+          }
+        },
+        {
+          "name": "side-1.7.1",
+          "run": "mkdir -p verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py xxh32-stream side-1.7.1",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "reports/**/TEST-*.xml"
+              ],
+              "min": 10
+            }
+          }
+        },
+        {
+          "name": "side-1.8.0",
+          "run": "mkdir -p verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py xxh32-stream side-1.8.0",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "reports": [
+                "reports/**/TEST-*.xml"
+              ],
+              "min": 10
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/spec.json",
+        "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/spec/xxhash_spec.md",
+        "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/side-1.7.1.json",
+        "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/side-1.8.0.json"
+      ]
+    }
+  },
+  "sourceCommit": "c7663358c6c64c8361b8b52b43252917a62cf54d",
+  "runnerRoles": {
+    "source": "c7663358c6c64c8361b8b52b43252917a62cf54d",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "1639c1723072c6b15dc869bac37e12b17d802f38",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab",
+          "bundleDigest": "6014f8dc61852aa9647ede8ed90fb829d2713f748f80bb5a502b6b21c60027c5",
+          "resolvedBy": {
+            "job": "20261205-054839-resolve-f6a03a02680d-xxh32-stream-both-p",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "1639c1723072c6b15dc869bac37e12b17d802f38",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T05:56:04+00:00",
+  "finishedAt": "2026-12-05T05:56:17+00:00",
+  "wallSeconds": 13.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 876730,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+      "commit": "1639c1723072c6b15dc869bac37e12b17d802f38",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 36704256,
+    "wallSeconds": 0.2,
+    "cpuSeconds": 0.1,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "spec",
+      "run": "mkdir -p verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py xxh32-stream spec",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.109,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 36704256,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-spec.log",
+        "lines": 3,
+        "bytes": 142,
+        "sha256": "07cc9d8381dc2539d6a79042fed90649d1e6c9ee27bc3866528dc9b6172a6915",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "case=xxh32-stream step=spec door=http://127.0.0.1:18480/ phase=offline",
+        "PASS spec-has-xxh32-description",
+        "xxh32-stream spec: passed (1/1 checks)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "none",
+          "why": "no file matches reports/**/TEST-*.xml, and the log has no test summary of this repository's test runner, cargo, unittest, pytest, Maven or Gradle",
+          "suites": [],
+          "executed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 10
+          },
+          "unmet": [
+            "0 test(s) executed, and the step promised at least 10 (no file matches reports/**/TEST-*.xml, and the log has no test summary of this repository's test runner, cargo, unittest, pytest, Maven or Gradle)"
+          ]
+        }
+      ],
+      "unmet": [
+        "0 test(s) executed, and the step promised at least 10 (no file matches reports/**/TEST-*.xml, and the log has no test summary of this repository's test runner, cargo, unittest, pytest, Maven or Gradle)"
+      ]
+    },
+    {
+      "index": 2,
+      "name": "side-1.7.1",
+      "run": "mkdir -p verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py xxh32-stream side-1.7.1",
+      "cwd": ".",
+      "status": "skipped",
+      "why": "an earlier step failed"
+    },
+    {
+      "index": 3,
+      "name": "side-1.8.0",
+      "run": "mkdir -p verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py xxh32-stream side-1.8.0",
+      "cwd": ".",
+      "status": "skipped",
+      "why": "an earlier step failed"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/spec.json",
+      "change": "added",
+      "bytes": 418,
+      "sha256": "b440902cfa42d26545bb10b5d4ab276275ccebff94236d5434f6e6740658374b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/spec/xxhash_spec.md",
+      "change": "added",
+      "bytes": 35240,
+      "sha256": "61c47af338b2feefcc7621700ef6b941bcf9b1dd33899c503f68cb797e7ef333",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T05:56:46+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/spec.json",
+      "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/spec/xxhash_spec.md"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "be2c6b5d307ed1a9d334b892e4fa8b6cb09792b47105ae23a31cb77103914185",
+    "disk": {
+      "resultBytes": 147456,
+      "retainedBytes": 5353472
+    }
+  },
+  "attempt": {
+    "id": "20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8.001.931aad",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8/001-931aad",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8/001-931aad/readiness/f6a03a02680dffaf",
+      "env": "FVO_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8/001-931aad/readiness/f6a03a02680dffaf/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8/001-931aad/readiness/f6a03a02680dffaf/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8/001-931aad/readiness/f6a03a02680dffaf/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "6014f8dc61852aa9647ede8ed90fb829d2713f748f80bb5a502b6b21c60027c5",
+      "receiptAt": "2026-12-05T05:55:39+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/xxHash.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/lz4-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261205-054839-resolve-f6a03a02680d-xxh32-stream-both-p",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 12.1,
+  "declared": [
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/spec.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8.001.931aad"
+    },
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/spec/xxhash_spec.md",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8.001.931aad"
+    },
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/side-1.7.1.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": "20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8.001.931aad"
+    },
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/side-1.8.0.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": "20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8.001.931aad"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 2
+    },
+    "skipped": [
+      {
+        "step": 2,
+        "why": "an earlier step failed"
+      },
+      {
+        "step": 3,
+        "why": "an earlier step failed"
+      }
+    ],
+    "stopped": {
+      "step": 1,
+      "name": "spec",
+      "reason": "unmet-promise",
+      "exitCode": 0
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "promise",
+        "step": 1,
+        "why": "0 test(s) executed, and the step promised at least 10 (no file matches reports/**/TEST-*.xml, and the log has no test summary of this repository's test runner, cargo, unittest, pytest, Maven or Gradle)"
+      },
+      {
+        "kind": "skipped",
+        "steps": [
+          2,
+          3
+        ],
+        "why": "an earlier step failed"
+      },
+      {
+        "kind": "output",
+        "path": "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/side-1.7.1.json",
+        "state": "never-reached",
+        "why": "required output verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/side-1.7.1.json is not there (never-reached)"
+      },
+      {
+        "kind": "output",
+        "path": "verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/side-1.8.0.json",
+        "state": "never-reached",
+        "why": "required output verification/setups/formal-verification-opportunities/out/xxh32-stream/xxh32-stream/side-1.8.0.json is not there (never-reached)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.2,
+      "state": "partial",
+      "ran": 1,
+      "planned": 3
+    },
+    "cpuSeconds": 0.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 0.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-05T05:47:34+00:00",
+      "announcedAt": "2026-12-05T05:48:06+00:00",
+      "seenAt": "2026-12-05T05:50:49+00:00",
+      "admittedAt": "2026-12-05T05:56:04+00:00",
+      "startedAt": "2026-12-05T05:56:04+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 32.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 163.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 315.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 510.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261205-054839-resolve-f6a03a02680d-xxh32-stream-both-p for readiness f6a03a02680d has not finished",
+          "at": "2026-12-05T05:50:49+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T055617Z-2307160ef4ab3431",
+      "outputs": "20261205T055617Z-2552211654bbc5f4",
+      "diff": "20261205T055617Z-271740d16f9a8730",
+      "workdir": "20261205T055625Z-143072b6cbc43627"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8/001-931aad/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 682857541632,
+    "peakBytes": 2885042176,
+    "endBytes": 2885042176,
+    "retainedBytes": 2885042176,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
