@@ -6,13 +6,13 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**80 candidates** from 53 reviews of 53 pull requests: 25 regression candidate(s) on a merged revision, 36 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
+**83 candidates** from 54 reviews of 53 pull requests: 28 regression candidate(s) on a merged revision, 36 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (25)
+### Changed by the merge, not yet classified (28)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -50,6 +50,18 @@ The merge changed each of these. One classified a regression is ready to be conf
   Parent generic reason as before. Landed is predicted to fall back to “Not in top 3 doc(s)” and lose the missing-vector reason that the single-segment case supplies.
   Parent `8f47440d6290` returned `[false:0:not in top 3 docs]`. Merge `4b982fffe24f` returned `[false:0:Not in top 3 doc(s)]`.
   [Review](projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/review.md#remaining-defect--q5) · [Evidence](projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/runs/20261201-142000-java-pr-project-dept-lucene-16271-79933161/observations.json)
+- <a id="rc-5fd391e90c"></a>**`RC-5fd391e90c`** · [apache/maven #12744](https://github.com/apache/maven/pull/12744) · `keep` (Intent) · the fix side did not behave as predicted
+  A WAR-only profile survives publication unchanged as the PR description predicts.
+  Parent `24d371b52b97` gave `true`. Merge `dedca8ce7a66` gave `false`.
+  [Review](projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/review.md#intent--keep) · [Evidence](projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/measurements/20261203-203600-guided-java-pr-calib-maven-12744-flatten-9f9d6bf7/result.json)
+- <a id="rc-50b970859c"></a>**`RC-50b970859c`** · [apache/maven #12744](https://github.com/apache/maven/pull/12744) · `drop` (Intent) · the fix side did not behave as predicted
+  Landed omits that nonmatching profile as its implementation predicts.
+  Parent `24d371b52b97` gave `true`. Merge `dedca8ce7a66` gave `true`.
+  [Review](projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/review.md#intent--drop) · [Evidence](projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json) · not in the [newest review](projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/review.md) of this pair of revisions
+- <a id="rc-45db2288b0"></a>**`RC-45db2288b0`** · [apache/maven #12744](https://github.com/apache/maven/pull/12744) · `matching` (Variation) · the fix side did not behave as predicted
+  The plain match contributes its sentinel and the mixed match keeps its JDK gate.
+  Parent `24d371b52b97` gave `false`. Merge `dedca8ce7a66` gave `false`.
+  [Review](projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/review.md#variation--matching) · [Evidence](projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/measurements/20261203-203600-guided-java-pr-calib-maven-12744-4cf15068/result.json) · not in the [newest review](projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/review.md) of this pair of revisions
 - <a id="rc-d65b6c8189"></a>**`RC-d65b6c8189`** · [assertj/assertj #4280](https://github.com/assertj/assertj/pull/4280) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent resolves the type and both public methods. Merge loses the old names, starting with `ClassNotFoundException` for the old enum. Existing code naming them requires migration.
   Parent `74383c3c521f` returned `both methods`. Merge `c7c7e93047ce` returned `ClassNotFoundException`.
@@ -148,7 +160,7 @@ Nobody has decided what these are.
 - <a id="rc-d747826b41"></a>**`RC-d747826b41`** · [apache/commons-imaging #558](https://github.com/apache/commons-imaging/pull/558) · `558.5` (Remaining defect) · registered as a defect; the same on both revisions
   Both pins are predicted to return true. The documented extension criterion calls for false.
   Parent `ebe0572d828c` returned `true`. Merge `cb880244831a` returned `true`.
-  [Review](projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/review.md#remaining-defect--5585) · [Evidence](projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/observations.json)
+  [Review](projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/review.md#remaining-defect--5585) · [Evidence](projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/runs/20261203-224538-pr-commons-imaging-5-review-7ef17716/observations.json) · not in the [newest review](projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/assessments/consumer-evidence/review.md) of this pair of revisions
 - <a id="rc-ef4f850691"></a>**`RC-ef4f850691`** · [apache/commons-io #887](https://github.com/apache/commons-io/pull/887) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both are predicted to read back [30,20] at length 2. Reading APPEND in its standard end-of-content sense would produce [10,20,30].
   Parent `e92868f9f146` returned `1|1|2|2|[30, 20]`. Merge `a3fa2e73455b` returned `1|1|2|2|[30, 20]`.
