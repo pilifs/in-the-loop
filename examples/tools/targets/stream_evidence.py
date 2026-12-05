@@ -98,22 +98,25 @@ def check_binding(repo, study, registration, claim, job, b):
             or b["jdkModulesSha256"]!=registration["jdkModulesSha256"] or b["checkerSha256"]!=registration["checkerSha256"]
             or b["task"]!=claim["task"] or b["entry"]["entry"]!=claim["entry"]):
         raise ValueError("original subject, selector, toolchain or bounds differ")
-    if claim["example"]=="341":
-        folder=next((repo/"examples").glob("341-*"))
+    if target["preparation"]["route"] == "fixture":
         cp=json.loads((folder/"records/partitions.json").read_bytes())[claim["side"]]["classpath"]
         if [(r["sha256"],r["role"]) for r in cp]!=[(r["sha256"],r["role"]) for r in b["classpath"]]:
             raise ValueError("foreign decoder or BOM JAR")
     else:
-        folder=next((repo/"examples").glob(claim["example"]+"-*"))
-        target=json.loads((folder/"target.json").read_bytes())
         rev="v"+claim["side"].replace(".","-")
         archive=next(x for x in target["preparation"]["artifacts"] if x["revision"]==rev)
         if (b["revision"] != claim["revision"] or target["history"]["revisions"][rev]["commit"]!=claim["revision"]
                 or [a["sha256"] for a in b["classpath"] if a["role"]=="original"]!=[archive["sha256"]]):
             raise ValueError("released classpath or Revision differs")
-        if claim["example"]=="648" and job["trial"] in ("setup-class","confirm-setup","whole-setup"):
-            expected=json.loads((study/"setup-caller.json").read_bytes())["classSha256"]
-            if b["entry"]["classSha256"] != expected:raise ValueError("original setup caller class differs")
+        if job["trial"] in ("setup-class", "confirm-setup", "whole-setup", "kernel-identity"):
+            spec = json.loads((study / "setup-caller.json").read_bytes())
+            if claim["id"] not in spec["cases"] or b["entry"]["classSha256"] != spec["classSha256"]:
+                raise ValueError("original setup caller class differs")
+        if job["trial"] == "numbered-observer":
+            spec = json.loads((study / "numbered-observer.json").read_bytes())["targets"][claim["example"]]
+            contents(folder / "target.json", spec["numberedTargetSha256"])
+            contents(below(folder, spec["driver"]), spec["driverSha256"])
+            contents(folder / "controls/replay.py", spec["oracleSha256"])
 
 
 def ranges(attempt, claim, files, expected):
@@ -151,6 +154,22 @@ def handoff(folder, plan, name):
         if record["task"]!=name or str(record["example"])!=plan.example:raise ValueError("foreign target row")
         for ref in record["sources"]:
             contents(below(root,ref["path"]),ref["sha256"])
+        # A refreshed page and its index cannot turn a foreign raw packet into evidence.
+        study = index.parent
+        registration = json.loads((study/"registration.json").read_bytes())
+        inventory = {row["job"]: row for row in json.loads((study/"collected.json").read_bytes())["jobs"]}
+        questions = {row["id"]: row for row in registration["claims"]}
+        question = questions[name]
+        for arm, records in record["methods"].items():
+            for observed in records:
+                job = inventory[observed["job"]]
+                other = questions[job["task"]]
+                if (job["arm"] != arm or other["example"] != question["example"]
+                        or (arm == "jvm" and other["side"] != question["side"])
+                        or (arm not in ("jvm", "controls", "pilots", "kernel") and other["id"] != name)):
+                    raise ValueError("another deployment's evidence was attached to this task")
+                if job.get("packSha256"):
+                    read_attempt(root, study, job, other, registration)
         return {"status":record["qualified"],"reason":record["firstOpen"],"review":entry["review"],
                 "comparison":entry["comparison"],"methods":record["methods"]}
     except (ValueError,OSError,KeyError,TypeError) as exc:

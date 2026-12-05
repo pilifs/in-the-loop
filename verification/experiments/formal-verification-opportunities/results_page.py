@@ -51,10 +51,31 @@ def write():
             "Reopen the original UTF-8 claim with `python3 examples/tools/targets/workflow_handoff.py handoff 341 --claim claims/eof.json --markdown`. Use `handoff 648 --markdown` for MurmurHash3 and `handoff 649 --markdown` for XXH32. Reopen the collector bytes and regenerate the per-comparison reviews with `python3 verification/experiments/formal-verification-opportunities/review.py`.","",
             link(PAGE.parent,HERE/'comparison.json','Every per-arm verdict, exact residual interval and first attempt')+" · "+link(PAGE.parent,HERE/'costs.csv','Measured costs, including retries')+" · "+link(PAGE.parent,HERE/'registration.json','Original frozen registration')+" · "+link(PAGE.parent,HERE/'setup-caller.json','Exact setup-caller rebinding'),"",
             "One CPU, 4 GiB and a 600-second envelope were registered per arm. The cost table reports queue wait, export and setup, JVM or checker invocation, solver calls and seconds when emitted, step CPU and runner-sampled process-tree peak bytes. The whole elapsed column includes pipeline preparation. Runs above 600 whole seconds are marked over budget. OS page-cache temperature and authoring time are unknown. No reusable speed or memory claim is made.",""]
+    lines+=["## Controls and first operations",""]
+    for side in ("1-14","1-15"):
+        rows=claims["chunks-"+side]["methods"].get("controls",[])
+        latest=next((r for r in reversed(rows) if "observations" in r),None)
+        if latest:
+            obs=latest["observations"]
+            lines.append(f"- Codec {side.replace('-', '.')} independently loaded the original and each altered archive. Original: `{obs['released']['observed']}`. Stale restart: `{obs['stale-codec']['observed']}`. Corrupted high byte: `{obs['high-bit']['observed']}`. "+link(PAGE.parent,HERE/latest["receipt"],"Original and altered public calls"))
+    for side in ("1-7-1","1-8-0"):
+        r=claims["history-"+side]
+        ctrl=next((q for q in reversed(r['methods'].get('controls',[])) if 'observations' in q),None)
+        if ctrl:
+            o=ctrl['observations']; profile=o.get('startup-profile');extra=''
+            if profile:
+                jvm=next((x for x in r['methods'].get('jvm',[]) if x.get('cost',{}).get('measuredCommandSeconds')),None)
+                share=100*profile['factoryNanos']/1e9/jvm['cost']['measuredCommandSeconds'] if jvm else None
+                extra=f" The cold safe factory took {profile['factoryNanos']/1e6:.3f} ms in the profiling launch, and the subsequent single stripe history took {profile['warmHistoryNanos']/1e6:.3f} ms."
+                if share is not None:extra+=f" Factory startup was {share:.2f}% of the separately measured census JVM invocation. This sample supplies no basis for a shared-startup performance claim."
+            lines.append(f"- lz4-java {side.replace('-', '.')} detected a stale reset at selector 0 and the missing stripe byte at selector 49,152. The false assertion was reached after a normal return. Flipping the factory's own equality check threw before the receiver was returned."+extra+" "+link(PAGE.parent,HERE/ctrl['receipt'],"Factory and caller controls"))
+    eof=next((x for x in claims['eof-stream']['methods'].get('controls',[]) if x['status']=='controls observed'),None)
+    if eof:lines.append("- The EOF-only control returned correct text on all 5,578 histories and reported another character on all 5,578 subsequent reads. "+link(PAGE.parent,HERE/eof['receipt'],"Second-read control"))
+    lines.append("")
     lines+=["## Prior inputs and first attempts","",
             "- UTF-8 reuses the original example 341 source, oracle, JDK 21 classpath and the repair JAR with digest `a9c4200fce16`. Only the BOM subject loads that JAR. The streaming and per-chunk subjects are repository fixtures. The old data already identified 5,448 text mismatches in the per-chunk decoder.",
             "- Codec reuses the 1.14 and 1.15 release JARs, original Incremental source, archived Lean model and kernel receipt. The historical 120-second timeouts belong to 1.15. The first numbered caller class and the setup class differed. Separate registrations retain the two first attempts. The exact setup-class arm requires class digest `2b190de09b60`.",
-            "- XXH32 builds on the setup’s signed or digest-checked release inputs and its published empty vector. No prior partition proof was supplied. The authored family has two seeds, 18 lengths and one deterministic payload per length. Arbitrary payloads and seeds are outside it.",
+            "- XXH32 builds on the setup’s digest-checked release JARs and its published empty vector. No prior partition proof was supplied. The authored family has two seeds, 18 lengths and one deterministic payload per length. Arbitrary payloads and seeds are outside it.",
             "- The four offline readiness receipts were ready. The first UTF-8 and XXH32 task jobs nevertheless failed on test-count promises attached to preparation-only steps. The published checker intake uses the offline receipt and release digests. Their original task failures and the earlier Codec setup attempts remain recorded.",
             "",link(PAGE.parent,ROOT/reg['setup'],'Setup record')+" · "+link(PAGE.parent,ROOT/reg['inputLock']['path'],'Input lock')+" · "+link(PAGE.parent,HERE/'collected.json','Collector commits and full archived outputs'),""]
     lines+=["## Stopping point",""]
@@ -66,7 +87,7 @@ def write():
         lines+=["**Product outcome open.** The phase records finite JVM coverage, checked transition evidence where available, and strict cold-entry results separately. The conditions for promoting an original-scope proof or a matched performance improvement have not all been established."]
     pending=len(index['waiting'])
     if pending:lines+=["",f"{pending} registered job receipts await collection in this snapshot."]
-    lines+=["","The first cold XXH32 operation still requiring semantics is `XXHashFactory.classInstance:164 → ClassLoader.loadClass(String)` on both releases. Cold preservation additionally needs the randomized factory self-checks, their throws and the actual per-release selection. The per-claim table retains the first outstanding cut or transition for each attempt. [Product finding](../../verification/findings.md#vf-new-stream-safe-factory-loader-strict-cold-execution-stops-at-the-safe-xxh-factorys-class-lookup)"]
+    lines+=["","The first cold XXH32 operation still requiring semantics is `ClassLoader.loadClass(String)` at `XXHashFactory.classInstance`, line 164 on 1.7.1 and line 166 on 1.8.0. Cold preservation additionally needs the randomized factory self-checks, their throws and the actual per-release selection. The per-claim table retains the first outstanding cut or transition for each attempt. [Product finding](../../verification/findings.md#vf-new-stream-safe-factory-loader-strict-cold-execution-stops-at-the-safe-xxh-factorys-class-lookup)"]
     PAGE.write_text('\n'.join(lines)+'\n')
     with (HERE/'costs.csv').open('w',newline='') as out:
         fields=['task','trial','arm','job','status','queueSeconds','wholeElapsedSeconds','exportAndSetupSeconds',

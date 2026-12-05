@@ -142,7 +142,7 @@ def prepared(row, reg, work, trial):
     made = runtime.prepare(plan, revision, directory)
     if getattr(made, "stage", None) != "artifacts-ready":
         raise ValueError(f"target preparation {getattr(made, 'failedStage', '')}: {getattr(made, 'diagnostic', made)}")
-    if trial in ("setup-class", "confirm-setup", "whole-setup"):
+    if trial in ("setup-class", "confirm-setup", "whole-setup", "kernel-identity"):
         made = recorded_caller(row,folder,home,directory,made)
     cp = [directory / name for name in made.classpath]
     artifacts = {a.path: a for a in made.artifacts}
