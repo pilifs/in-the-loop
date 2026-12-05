@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a246f0-5da6-7280-a0ed-fbfe06318adf",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-05T16:01:27.470Z",
+  "ended": "2026-12-05T16:08:28.031Z",
+  "duration_seconds": 421,
+  "stats": {
+    "turns": 0,
+    "api_calls": 10,
+    "tool_calls": 26,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 82763,
+    "usage": {
+      "input_tokens": 21224,
+      "output_tokens": 2912,
+      "cache_read_input_tokens": 644480,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 13,
+    "exec": 8,
+    "send_message": 3,
+    "spawn_agent": 2
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-05T16:01:27.470Z",
+      "ended": "2026-12-05T16:08:28.031Z",
+      "turns": 0,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 21224,
+        "output_tokens": 2912,
+        "cache_read_input_tokens": 644480,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 82763
+    }
+  ],
+  "log": {
+    "sha256": "55c12ed4cdeaae47258d87e4b1870d52a943fa157bfb275dff3774b2b5122e8e",
+    "bytes": 598561,
+    "lines": 108,
+    "gzip_bytes": 134741,
+    "path": "llm-dlc/traces/01a246f0-5da6-7280-a0ed-fbfe06318adf/logs/55c12ed4cdeaae47258d87e4b1870d52a943fa157bfb275dff3774b2b5122e8e.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "myptooyyzzwqolmxrxnymvonxrtolkuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register Kafka share-session callback ownership histories",
+      "body": "Freeze seven public disconnect histories for Kafka #24425. The brief distinguishes the original owner from its replacement, follows partition accounting through callback return and retry, and registers predictions for a stranded session and repeated empty-group notifications.\n\nChecked all six landed blobs against the pull request, confirmed callback offsets in both retained server class files, and validated the routing, plan, links and claim rows. The four selected repository test files passed all 111 tests. The next setup handoff must bind the current input lock.",
+      "log_sha256": "55c12ed4cdeaae47258d87e4b1870d52a943fa157bfb275dff3774b2b5122e8e"
+    }
+  ],
+  "logs": {
+    "55c12ed4cdeaae47258d87e4b1870d52a943fa157bfb275dff3774b2b5122e8e": {
+      "bytes": 598561,
+      "lines": 108,
+      "gzip_bytes": 134741,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-184837f2ef06b194d9"
+}
