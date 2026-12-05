@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-05T08:56:12.764Z",
-  "duration_seconds": 960322,
+  "ended": "2026-12-05T13:37:45.274Z",
+  "duration_seconds": 977214,
   "stats": {
-    "turns": 79,
-    "api_calls": 12689,
-    "tool_calls": 30323,
-    "tool_errors": 636,
+    "turns": 80,
+    "api_calls": 12720,
+    "tool_calls": 30413,
+    "tool_errors": 642,
     "compactions": 54,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 17653873,
-      "output_tokens": 7448349,
-      "cache_read_input_tokens": 3534113664,
+      "input_tokens": 17830450,
+      "output_tokens": 7467346,
+      "cache_read_input_tokens": 3539480832,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 16192,
-    "exec": 12129,
-    "apply_patch": 1638,
+    "Bash": 16249,
+    "exec": 12160,
+    "apply_patch": 1640,
     "wait": 175,
     "sleep": 125,
     "send_message": 43,
@@ -490,6 +490,7 @@
     "verification/blind-caller/timezones.py",
     "verification/blind-caller/trace-policy.json",
     "verification/blind-caller/trace_control.py",
+    "verification/experiments/concurrency-proof-library/commission.py",
     "verification/experiments/guided-java-pr-calibration-10/evaluate.py",
     "verification/experiments/guided-java-pr-calibration-10/measure.py",
     "verification/experiments/java-pr-fast-follow/audit.py",
@@ -1728,24 +1729,24 @@
     {
       "index": 54,
       "started": "2026-12-05T08:51:23.473Z",
-      "ended": "2026-12-05T08:56:12.764Z",
-      "turns": 1,
-      "api_calls": 11,
+      "ended": "2026-12-05T13:37:45.274Z",
+      "turns": 2,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 68298,
-        "output_tokens": 11753,
-        "cache_read_input_tokens": 676096,
+        "input_tokens": 244875,
+        "output_tokens": 30750,
+        "cache_read_input_tokens": 6043264,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 87797
+      "peak_context_tokens": 206770
     }
   ],
   "log": {
-    "sha256": "ae08dbb46b85cb023aca5f803eef61bcb8fdb9e40579448ad712eaa1e62ba475",
-    "bytes": 209426887,
-    "lines": 99275,
-    "gzip_bytes": 38291490,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/ae08dbb46b85cb023aca5f803eef61bcb8fdb9e40579448ad712eaa1e62ba475.jsonl.gz"
+    "sha256": "ef9eed5bdf38fb680ded65d870f5db01da603b9c24823fa7652aba240ae22952",
+    "bytes": 210606597,
+    "lines": 99525,
+    "gzip_bytes": 38566828,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/ef9eed5bdf38fb680ded65d870f5db01da603b9c24823fa7652aba240ae22952.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -7999,6 +8000,30 @@
       "summary": "Keep sealed collector identities across trace-only rewrites",
       "body": "A local merge may expose another Git ID for the same collector receipt. Prefer the original recorded commit whenever it still contains the exact bytes. Identical redelivery is harmless. A different receipt cannot replace an existing first attempt, and new immutable packets use the repository’s atomic publication routine.\n\nReopened all 97 measurement packets and the three audit records from the integrated, packed checkout. The four JSON and Markdown comparison reviews, cost table, results page and their indexes reproduced byte for byte. All three numbered targets passed validation, the 77 target-runtime tests passed, all eight script-inventory tests passed after the normal projection, and the generated candidate register contains RC-f9513f7408.",
       "log_sha256": "81be3fb08e97a5f5c7c09467194cdf2f11353cbae07797bd78d26912d7f8a6e0"
+    },
+    {
+      "change_id": "pwktszswolxqwowkrvyxmvzyqstyvszy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-parent-child-assembly on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-parent-child-assembly`: {\"holdAfter\": \"no\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "ef9eed5bdf38fb680ded65d870f5db01da603b9c24823fa7652aba240ae22952"
+    },
+    {
+      "change_id": "rkvnvnslxsrousmpxkunylpryrympyww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume the brief queue after the parent-child landing",
+      "body": "At the user's word: the hold the queue set after in-the-loop-parent-child-assembly (holdAfter=yes, so the user could add the proposed CLAUDE.md line) is lifted, and in-the-loop-concurrency-proof-library is next.",
+      "log_sha256": "ef9eed5bdf38fb680ded65d870f5db01da603b9c24823fa7652aba240ae22952"
+    },
+    {
+      "change_id": "rzpumtrrwmswynmqontlkslmrmrsyklt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Freeze the concurrency commissioning baseline (verification pending)",
+      "body": "Reopen the 14 original ticket, reservation and seat claims and retain two observed false acceptances in the public schedule record reader. The monitor reader published a record missing overlap and the seat reader accepted an empty case list. Every baseline input digest was checked, the two monitor claim oracles reproduced all 12 registered outcomes from the archived packets, and the changed-test selector found no affected suites.\n\nJobs 20261205-133646-concurrency-library-342-816f325d, 20261205-133646-concurrency-library-343-133bdc55 and 20261205-133646-concurrency-library-344-c50ffdea repeat the normal numbered target commands at the pinned original method hashes. Each writes a fresh receipt and its own summary, preserving earlier results.",
+      "log_sha256": "ef9eed5bdf38fb680ded65d870f5db01da603b9c24823fa7652aba240ae22952"
     }
   ],
   "logs": {
@@ -9484,12 +9509,6 @@
       "gzip_bytes": 34014481,
       "url": null
     },
-    "ae08dbb46b85cb023aca5f803eef61bcb8fdb9e40579448ad712eaa1e62ba475": {
-      "bytes": 209426887,
-      "lines": 99275,
-      "gzip_bytes": 38291490,
-      "url": null
-    },
     "ae9b09b336114530a132817a61eb9e66e4dcde6f58d7780f6da6dd2428141efe": {
       "bytes": 185826020,
       "lines": 88315,
@@ -10083,6 +10102,12 @@
       "lines": 22675,
       "gzip_bytes": 7653977,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/ef4f9102eabcad84e2a0e2193d69ae42d22b0ad84a4c948f5444e81b47ecf684.jsonl.gz"
+    },
+    "ef9eed5bdf38fb680ded65d870f5db01da603b9c24823fa7652aba240ae22952": {
+      "bytes": 210606597,
+      "lines": 99525,
+      "gzip_bytes": 38566828,
+      "url": null
     },
     "f02a9f4cd9336044ed39ce730be5610c1ac5fbcac7787369ab404fa7dd4d6518": {
       "bytes": 8745843,

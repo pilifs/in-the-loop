@@ -1,0 +1,86 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "concurrency-library-original-commission",
+  "created": "2026-12-05T13:36:46+00:00",
+  "title": "Repeat the original ticket, reservation and seat commissioning claims",
+  "template": {
+    "case": "concurrency-proof-library",
+    "purpose": "verify",
+    "workload": "generic",
+    "description": "Reopen each registered fixture claim on its compiled original using the numbered target. Retain fresh JVM controls, schedule records, distinct outcomes and the registered worker bounds. Pin the starting implementation by digest.",
+    "labels": {
+      "capability": [
+        "native:monitor-histories",
+        "target:replay"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "resources": {
+      "cpus": 2,
+      "memory": "2G",
+      "memoryLimit": "4G",
+      "duration": "3m",
+      "timeout": "12m"
+    }
+  },
+  "rows": [
+    {
+      "row": "342",
+      "override": {
+        "title": "Repeat the original concurrency fixture claims on example 342",
+        "steps": [
+          {
+            "name": "Run numbered targets and check observations",
+            "phase": "proof",
+            "run": "python3 verification/experiments/concurrency-proof-library/commission.py baseline 342"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/concurrency-proof-library/runs/baseline/342/summary.json",
+          "verification/experiments/concurrency-proof-library/runs/baseline/342/tickets-method.json",
+          "verification/experiments/concurrency-proof-library/runs/baseline/342/tickets-block.json",
+          "verification/experiments/concurrency-proof-library/runs/baseline/342/tickets-split.json"
+        ]
+      }
+    },
+    {
+      "row": "343",
+      "override": {
+        "title": "Repeat the original concurrency fixture claims on example 343",
+        "steps": [
+          {
+            "name": "Run numbered targets and check observations",
+            "phase": "proof",
+            "run": "python3 verification/experiments/concurrency-proof-library/commission.py baseline 343"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/concurrency-proof-library/runs/baseline/343/summary.json",
+          "verification/experiments/concurrency-proof-library/runs/baseline/343/reservations-whole.json",
+          "verification/experiments/concurrency-proof-library/runs/baseline/343/reservations-split.json"
+        ]
+      }
+    },
+    {
+      "row": "344",
+      "override": {
+        "title": "Repeat the original concurrency fixture claims on example 344",
+        "steps": [
+          {
+            "name": "Run numbered targets and check observations",
+            "phase": "proof",
+            "run": "python3 verification/experiments/concurrency-proof-library/commission.py baseline 344"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/concurrency-proof-library/runs/baseline/344/summary.json",
+          "verification/experiments/concurrency-proof-library/runs/baseline/344/2-workers.json",
+          "verification/experiments/concurrency-proof-library/runs/baseline/344/3-workers.json",
+          "verification/experiments/concurrency-proof-library/runs/baseline/344/owners-named.json"
+        ]
+      }
+    }
+  ]
+}
