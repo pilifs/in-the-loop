@@ -23,6 +23,8 @@ SUBJECTS = {
     "documentation": ("API readers", "pinned-source", "scope", "changed source blobs"),
     "repository-test": ("upstream test authors", "pinned-source", "scope", "test invocation or oracle in the pinned blobs"),
     "ci-build": ("build and CI users", "artifact-check", "focused", "pinned configuration and its reader"),
+    "runtime-deployment": ("downstream JVM users of the published artifact", "artifact-check", "build-proof",
+                           "the published artifacts, their ordered runtime classpath and an independent caller control"),
     "shipped-resource": ("consumers of the packaged resource", "artifact-check", "focused", "packaged resource and its reader"),
     "published-test-tooling": ("downstream suite authors", "artifact-check", "focused", "published tester, shared generator and consumer"),
     "shipped-runtime": ("callers of the shipped API", "original-jvm", "build-proof", "original module, ordered dependencies and observation JVM"),
@@ -239,10 +241,58 @@ def subject(item, both_comments, packaging, component=None):
     return "unresolved", "Identify this file's consumer from the pinned packaging or a built artifact."
 
 
+def maven_runtime_inputs(text):
+    """Direct production dependencies and service merging declared in the module's own build."""
+    try:
+        pom = ET.fromstring(text or "")
+    except ET.ParseError:
+        return None
+    if pom.tag.rsplit("}", 1)[-1] != "project":
+        return None
+    dependencies = set()
+    for dep in pom.findall("{*}dependencies/{*}dependency"):
+        scope = dep.findtext("{*}scope", "compile").strip()
+        if scope in ("compile", "runtime") and dep.findtext("{*}optional", "false").strip() == "false":
+            dependencies.add(tuple(dep.findtext("{*}" + k, "").strip() for k in
+                                   ("groupId", "artifactId", "type", "classifier", "version")) + (scope,))
+    mergers = set()
+    for plugin in pom.findall("{*}build/{*}plugins/{*}plugin"):
+        if (plugin.findtext("{*}artifactId") != "maven-shade-plugin"
+                or plugin.findtext("{*}groupId", "org.apache.maven.plugins") != "org.apache.maven.plugins"):
+            continue
+        for config in [plugin, *plugin.findall("{*}executions/{*}execution")]:
+            if config is not plugin and (config.findtext("{*}phase") == "none" or
+                    "shade" not in [g.text for g in config.findall("{*}goals/{*}goal")]):
+                continue
+            for transformer in config.findall("{*}configuration/{*}transformers/{*}transformer"):
+                if transformer.get("implementation") == "org.apache.maven.plugins.shade.resource.ServicesResourceTransformer":
+                    mergers.add(config.findtext("{*}id", "plugin configuration"))
+    return dependencies, mergers
+
+
+def consumer_checks(old, new):
+    """Nominate observations from a change to packaging. Actual class origin must still be measured."""
+    if not old or not new or old["path"] != new["path"] or PurePosixPath(old["path"]).name != "pom.xml":
+        return []
+    before, after = (maven_runtime_inputs(i.get("text")) for i in (old, new))
+    if before is None or after is None:
+        return []
+    checks = []
+    if before[1] != after[1]:
+        checks.append("Read the shipped service descriptor, enumerate and instantiate its provider from the "
+                      "bundle, check its defining archive and load an unchanged provider from the same bundle.")
+    if before[0] != after[0]:
+        modules = sorted({f"{dep[0]}:{dep[1]}" for dep in before[0] ^ after[0]})
+        checks.append("Resolve the published module as a downstream consumer. Identify the loaded class and "
+                      "defining archive for " + ", ".join(modules) + " and exercise an unchanged public operation.")
+    return checks
+
+
 def classify(packet, *, audit=False):
     rows = {}
     for change in packet["files"]:
         old, new = change["parent"], change["fix"]
+        checks = consumer_checks(old, new)
         comments = False
         if (old and new and old["path"] == new["path"] and old["mode"] == new["mode"]
                 and old["path"].endswith(".java") and old.get("text") != new.get("text")):
@@ -261,6 +311,8 @@ def classify(packet, *, audit=False):
             pom = pom_artifact(manifest, maven_test_input(item["path"]))
             component = packet["packaging"].get(item.get("antora"))
             kind, why = subject(item, comments, pom, component)
+            if kind == "ci-build" and checks:
+                kind, why = "runtime-deployment", "The pinned Maven declarations change the downstream runtime deployment."
             # Preserve both consumers when a rename crosses source sets or a module's packaging changes.
             if old and new and old["mode"] != new["mode"]:
                 kind, why = "unresolved", "Determine the effect of the changed Git mode before concluding scope."
@@ -277,6 +329,8 @@ def classify(packet, *, audit=False):
                              "relation": "contract-audit" if audit and kind == "documentation" else "intent",
                              "method": method, "decision": route, "minimumInput": need, "rationale": [], "files": []}
             row = rows[key]
+            if kind == "runtime-deployment":
+                row["consumerChecks"] = list(dict.fromkeys(row.get("consumerChecks", []) + checks))
             path = PurePosixPath(item["path"])
             if pom and pom.get("testArchive") and kind == "published-test-tooling":
                 row.update(consumer="downstream consumers of the attached test JAR",
@@ -312,7 +366,8 @@ def classify(packet, *, audit=False):
     else:
         route = "scope"
     for row in result:
-        row["question"] = ("Which source contract or test invocation changed?" if row["decision"] == "scope" else
+        row["question"] = (" ".join(row["consumerChecks"]) if row.get("consumerChecks") else
+                           "Which source contract or test invocation changed?" if row["decision"] == "scope" else
                            f"What does the change to {row['subject']} mean for {row['consumer']}?")
     return {"schema": "project-routing/v1", "url": packet["url"], "revisions": packet["revisions"],
             "trees": packet["trees"], "changedFiles": len(packet["files"]) if not packet.get("unknown") else None,

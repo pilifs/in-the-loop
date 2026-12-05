@@ -2232,8 +2232,8 @@
     },
     {
       "change_id": "xsnmuwywxmlvyoqkvttzsuvqokmsxwzy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9f20deed2b56a77bf56c851f269a8d033265a53b",
+      "immutable": true,
       "summary": "Ask for the proof-transfer-20 setup and pin its first round (verification pending)",
       "body": "The setup request for llm-dlc/loops/java-pr-proof-transfer-20-brief.md covers position 2 (Spring #37003, which had no setup of its own) and the guided cases 13-20. Each case uses the landed-tests template at tests-run, with its runtime closure. Positions 1 and 3-12 reuse their complete Proof Workflow setups (J1). Five merges the mirrors here lack (Commons Lang #1875 and #1519, Agrona #385, Reactor #4440, H2 #4572) are fetched by id in this first pin round, so that their parents can be read before the second round (J4). Agrona is named at its moved home, aeron-io, which is outside the machine's source list (J3).\n\nPin job: 20261204-230517-java-pr-proof-transf-pin-d22bd169 (batch java-pr-proof-transfer-20-pin). Checked with setup.py check and expand; nothing was built inline.",
       "log_sha256": "219c5c2f25ccc60abae102c09078808963b7ad5a52bceb6afe61eaf9bdcb67f8"

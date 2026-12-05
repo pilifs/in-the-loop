@@ -42,6 +42,8 @@ The watcher admits resolution jobs on the consumer revision that contains the ve
 
 A public caller can return to the standard target route with a larger loop unwind limit. The registration records the earlier checker receipts, both limits and the reason for the retry. The publisher checks the original caller and JAR bytes, array bound, predicate and JVM controls before assigning either revision a strict verdict. [Caller target qualification](llm-dlc/tools/project_caller_qualification.py)
 
+The pinned-tree classifier distinguishes a Maven deployment change from changes confined to the build. Changes to direct runtime dependencies or the shade plugin's service merger select a downstream JVM consumer. Its proposed observation checks the defining archive and an independent control. [Classifier](llm-dlc/tools/project_routing.py)
+
 ## How a change is proven
 
 ### 1. Register an observable claim
