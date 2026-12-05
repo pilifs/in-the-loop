@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a246b1-bff4-7a22-94d9-52a4a7623b83",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessment",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-05T14:53:05.105Z",
+  "ended": "2026-12-05T15:05:45.398Z",
+  "duration_seconds": 760,
+  "stats": {
+    "turns": 1,
+    "api_calls": 51,
+    "tool_calls": 166,
+    "tool_errors": 6,
+    "compactions": 0,
+    "peak_context_tokens": 137494,
+    "usage": {
+      "input_tokens": 106011,
+      "output_tokens": 23331,
+      "cache_read_input_tokens": 4899840,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 112,
+    "exec": 44,
+    "apply_patch": 6,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-generation.md",
+    "llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief.md",
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-1/plan.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-05T14:53:05.105Z",
+      "ended": "2026-12-05T15:05:45.398Z",
+      "turns": 1,
+      "api_calls": 51,
+      "usage": {
+        "input_tokens": 106011,
+        "output_tokens": 23331,
+        "cache_read_input_tokens": 4899840,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 137494
+    }
+  ],
+  "log": {
+    "sha256": "9622016f1e7d418ed53e8b76b2760acd6f4ce4404edc55c97ee5be4a53dbf6d4",
+    "bytes": 1397593,
+    "lines": 443,
+    "gzip_bytes": 300990,
+    "path": "llm-dlc/traces/01a246b1-bff4-7a22-94d9-52a4a7623b83/logs/9622016f1e7d418ed53e8b76b2760acd6f4ce4404edc55c97ee5be4a53dbf6d4.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ukrpykmopxkusypulkmlknpkqzvoovxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Jackson recycler pool-link verification brief",
+      "body": "Freeze the four-file comparison and nine predictions for Jackson Core #1825. The brief distinguishes callback entry from completion, reverses the competing releases, and records the linked-null exception precedence as a compatibility candidate. The assessment registers the original public caller, schedule controls and the separate bounded and arbitrary-history obligations.\n\nMatched the four submitted paths and blobs to the landed diff, validated the plan and its agreement with the brief, and checked fixture reuse, links and rule counts. All 149 tests in the four selected repository test files passed. Product execution belongs to the verification phase.",
+      "log_sha256": "9622016f1e7d418ed53e8b76b2760acd6f4ce4404edc55c97ee5be4a53dbf6d4"
+    }
+  ],
+  "logs": {
+    "9622016f1e7d418ed53e8b76b2760acd6f4ce4404edc55c97ee5be4a53dbf6d4": {
+      "bytes": 1397593,
+      "lines": 443,
+      "gzip_bytes": 300990,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-ac36890e5191dab21c"
+}
