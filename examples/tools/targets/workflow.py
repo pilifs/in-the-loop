@@ -230,6 +230,8 @@ def artifact_sources(folder, target, revisions):
             return (f"revision {name}: the {route} route and a {'fixture' if fixture else 'commit'} revision"
                     f"{' (the base of a mutant)' if source != name else ''}: only the fixture route builds fixture "
                     "sources, and it builds nothing else")
+        if prep.get("controlVmFlags"):
+            entry["controlVmFlags"] = list(prep["controlVmFlags"])
         entry["adapters"] = list(prep.get("adapters", []))
         entry["jdks"] = list(prep.get("jdks", []))
         out.append(entry)
@@ -670,6 +672,10 @@ def handoff(folder, example, target, task):
     if any(item["id"] == task and item.get("kind") == "prove" for item in target["tasks"]):
         from targets import native_selectors
         planned = plan_task(folder, example, target, task)
+        if isinstance(planned, TaskPlan) and (Path(folder) / "records/stream-evidence.json").is_file():
+            from targets import stream_evidence
+            if stream := stream_evidence.handoff(Path(folder), planned, task):
+                packet["streamEvidence"] = stream
         if (isinstance(planned, TaskPlan) and (planned.claim.get("assert") or "").strip() == "result == 1"
                 and (cases := native_selectors.evidence(Path(folder), planned))):
             packet["nativeSelectors"] = cases

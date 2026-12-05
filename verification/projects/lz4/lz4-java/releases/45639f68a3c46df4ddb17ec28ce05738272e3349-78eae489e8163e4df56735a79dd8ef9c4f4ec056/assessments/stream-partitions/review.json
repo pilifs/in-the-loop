@@ -1,0 +1,317 @@
+{
+  "schema": "stream-project-review/v1",
+  "state": "reported",
+  "url": "https://github.com/lz4/lz4-java/compare/45639f68a3c46df4ddb17ec28ce05738272e3349...78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+  "kind": "release",
+  "assessment": "stream-partitions",
+  "revisions": {
+    "parent": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+    "fix": "78eae489e8163e4df56735a79dd8ef9c4f4ec056"
+  },
+  "claims": [
+    {
+      "id": "history-1-7-1",
+      "role": "Preservation",
+      "statement": "After a 15-byte prefix, reset, empty update and every indicated partition, prefix, empty and both final digests agree with scalar XXH32 and both complete input frames survive.",
+      "subject": "xxh32-stream",
+      "boundSide": "1.7.1",
+      "qualified": "covered on the finite original JVM domain",
+      "firstOpen": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:164",
+      "independentControl": "published empty vector 02cc5d05; unchanged scalar spec, sentinel bytes and selected original JavaSafe archive",
+      "falsifier": "wrong digest on either end, throw on a valid path, or changed input byte",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "toolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      },
+      "sides": {
+        "parent": {
+          "conclusion": "matched",
+          "observation": {
+            "histories": 262144,
+            "disagreements": 0,
+            "receiver": "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
+            "seeds": [
+              0,
+              -1
+            ],
+            "lengths": [
+              0,
+              17
+            ]
+          },
+          "qualified": "covered on the finite original JVM domain",
+          "firstOpen": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:164",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-jvm-history-1-7-1-bde88edb/result.json"
+        },
+        "fix": {
+          "conclusion": "matched",
+          "observation": {
+            "histories": 262144,
+            "disagreements": 0,
+            "receiver": "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
+            "seeds": [
+              0,
+              -1
+            ],
+            "lengths": [
+              0,
+              17
+            ]
+          },
+          "qualified": "covered on the finite original JVM domain",
+          "firstOpen": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:166",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-jvm-history-1-8-0-58268cc5/result.json"
+        }
+      }
+    },
+    {
+      "id": "history-1-8-0",
+      "role": "Preservation",
+      "statement": "After a 15-byte prefix, reset, empty update and every indicated partition, prefix, empty and both final digests agree with scalar XXH32 and both complete input frames survive.",
+      "subject": "xxh32-stream",
+      "boundSide": "1.8.0",
+      "qualified": "covered on the finite original JVM domain",
+      "firstOpen": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:166",
+      "independentControl": "published empty vector 02cc5d05; unchanged scalar spec, sentinel bytes and selected original JavaSafe archive",
+      "falsifier": "wrong digest on either end, throw on a valid path, or changed input byte",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "toolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      },
+      "sides": {
+        "parent": {
+          "conclusion": "matched",
+          "observation": {
+            "histories": 262144,
+            "disagreements": 0,
+            "receiver": "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
+            "seeds": [
+              0,
+              -1
+            ],
+            "lengths": [
+              0,
+              17
+            ]
+          },
+          "qualified": "covered on the finite original JVM domain",
+          "firstOpen": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:164",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-jvm-history-1-7-1-bde88edb/result.json"
+        },
+        "fix": {
+          "conclusion": "matched",
+          "observation": {
+            "histories": 262144,
+            "disagreements": 0,
+            "receiver": "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
+            "seeds": [
+              0,
+              -1
+            ],
+            "lengths": [
+              0,
+              17
+            ]
+          },
+          "qualified": "covered on the finite original JVM domain",
+          "firstOpen": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:166",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-jvm-history-1-8-0-58268cc5/result.json"
+        }
+      }
+    }
+  ],
+  "maintainerQuestions": [],
+  "summary": "Streaming XXH32 across every partition through 17 bytes",
+  "primaryOutcome": "covered",
+  "assurance": "exhaustive original JVM on the two registered finite deployments",
+  "broaderObligation": "Cold factory selection, randomized self-tests, exceptional startup and arbitrary inputs remain open.",
+  "firstAttempts": {
+    "history-1-7-1": {
+      "jvm": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c",
+          "trial": "first",
+          "status": "observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-jvm-history-1-7-1-bde88edb",
+          "trial": "confirm",
+          "status": "observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-jvm-history-1-7-1-bde88edb/result.json"
+        }
+      ],
+      "monolith": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-monolith-history-1-7-436a0eec",
+          "trial": "first",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-7-436a0eec/result.json"
+        }
+      ],
+      "controls": [
+        {
+          "job": "20261205-070248-formal-stream-method-controls-history-1-7-dd271a68",
+          "trial": "first",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-history-1-7-dd271a68/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-controls-history-1-7-fa1ad843",
+          "trial": "confirm",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-controls-history-1-7-fa1ad843/result.json"
+        }
+      ],
+      "ranges": [
+        {
+          "job": "20261205-070248-formal-stream-method-ranges-history-1-7-1-10cbc4d4",
+          "trial": "first",
+          "status": "open",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-history-1-7-1-10cbc4d4/result.json"
+        }
+      ],
+      "replay": [
+        {
+          "job": "20261205-070248-formal-stream-method-replay-history-1-7-1-0611f9a3",
+          "trial": "first",
+          "status": "tool-error",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-replay-history-1-7-1-0611f9a3/result.json"
+        },
+        {
+          "job": "20261205-072638-formal-stream-number-replay-history-1-7-1-ff3b6820",
+          "trial": "declared-replay",
+          "status": "open",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-072638-formal-stream-number-replay-history-1-7-1-ff3b6820/result.json"
+        },
+        {
+          "job": "20261205-073258-formal-stream-struct-replay-history-1-7-1-9e3032a9",
+          "trial": "numbered-observer",
+          "status": "completed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-073258-formal-stream-struct-replay-history-1-7-1-9e3032a9/result.json"
+        }
+      ],
+      "mapping": [
+        {
+          "job": "20261205-075307-formal-stream-compil-mapping-history-1-7-c9a14944",
+          "trial": "selector-prefix",
+          "status": "checked selector mapping",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-075307-formal-stream-compil-mapping-history-1-7-c9a14944/result.json"
+        }
+      ],
+      "pair-replay": [
+        {
+          "job": "20261205-080456-formal-stream-paired-pair-replay-history-35f42072",
+          "trial": "paired-replay",
+          "status": "completed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-080456-formal-stream-paired-pair-replay-history-35f42072/result.json"
+        }
+      ]
+    },
+    "history-1-8-0": {
+      "jvm": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff",
+          "trial": "first",
+          "status": "observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-jvm-history-1-8-0-58268cc5",
+          "trial": "confirm",
+          "status": "observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-jvm-history-1-8-0-58268cc5/result.json"
+        }
+      ],
+      "monolith": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4",
+          "trial": "first",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4/result.json"
+        }
+      ],
+      "controls": [
+        {
+          "job": "20261205-070248-formal-stream-method-controls-history-1-8-71a191ae",
+          "trial": "first",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-history-1-8-71a191ae/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1",
+          "trial": "confirm",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1/result.json"
+        }
+      ],
+      "ranges": [
+        {
+          "job": "20261205-070248-formal-stream-method-ranges-history-1-8-0-8405141c",
+          "trial": "first",
+          "status": "open",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-history-1-8-0-8405141c/result.json"
+        }
+      ],
+      "replay": [
+        {
+          "job": "20261205-070248-formal-stream-method-replay-history-1-8-0-73db8c79",
+          "trial": "first",
+          "status": "tool-error",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-replay-history-1-8-0-73db8c79/result.json"
+        },
+        {
+          "job": "20261205-072638-formal-stream-number-replay-history-1-8-0-380a57f1",
+          "trial": "declared-replay",
+          "status": "open",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-072638-formal-stream-number-replay-history-1-8-0-380a57f1/result.json"
+        },
+        {
+          "job": "20261205-073258-formal-stream-struct-replay-history-1-8-0-6efca521",
+          "trial": "numbered-observer",
+          "status": "open",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-073258-formal-stream-struct-replay-history-1-8-0-6efca521/result.json"
+        }
+      ],
+      "mapping": [
+        {
+          "job": "20261205-075307-formal-stream-compil-mapping-history-1-8-d63f6a4d",
+          "trial": "selector-prefix",
+          "status": "checked selector mapping",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-075307-formal-stream-compil-mapping-history-1-8-d63f6a4d/result.json"
+        }
+      ],
+      "pair-replay": [
+        {
+          "job": "20261205-080456-formal-stream-paired-pair-replay-history-35f42072",
+          "trial": "paired-replay",
+          "status": "completed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-080456-formal-stream-paired-pair-replay-history-35f42072/result.json"
+        }
+      ]
+    }
+  },
+  "setupRecord": "../../../../../../../setups/formal-verification-opportunities/setup-record.json",
+  "inputLock": {
+    "path": "../../../../../../../setups/formal-verification-opportunities/input-lock.json",
+    "sha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+  },
+  "readiness": {
+    "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab": "../../../../../../../readiness/receipts/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab.json"
+  },
+  "findings": []
+}

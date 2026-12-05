@@ -1,0 +1,83 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "formal-stream-paired-targets",
+  "created": "2026-12-05T08:04:56+00:00",
+  "title": "Qualify the original paired numbered release replays",
+  "template": {},
+  "rows": [
+    {
+      "row": "pair-replay-chunks-1-15",
+      "override": {
+        "title": "Validate both releases together for example 648",
+        "description": "Regenerate the numbered release-preservation replay on both original artifacts, with both released inputs in the checked cache. Retain the structured direct and adapter readings and require the paired expectation to hold. The diagnostic JVM perf counter is explicitly disabled and recorded on these controls.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "Qualify the numbered positive release pair",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 pair-replay --trial paired-replay"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/paired-replay/pair-replay/chunks-1-15",
+          "examples/648-codec-streaming-murmur/receipts/replay-releases"
+        ]
+      }
+    },
+    {
+      "row": "pair-replay-history-1-8-0",
+      "override": {
+        "title": "Validate both releases together for example 649",
+        "description": "Regenerate the numbered release-preservation replay on both original artifacts, with both released inputs in the checked cache. Retain the structured direct and adapter readings and require the paired expectation to hold. The diagnostic JVM perf counter is explicitly disabled and recorded on these controls.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "Qualify the numbered positive release pair",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py history-1-8-0 pair-replay --trial paired-replay"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/paired-replay/pair-replay/history-1-8-0",
+          "examples/649-lz4-streaming-xxh32/receipts/replay-releases"
+        ]
+      }
+    }
+  ]
+}

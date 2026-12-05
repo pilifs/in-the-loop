@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e",
+  "title": "Example 341 eof-separate: ranges on the frozen original deployment",
+  "description": "Run the preregistered ranges comparison at chunks.Inputs#eof(I)I with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-methods",
+    "row": "ranges-eof-separate",
+    "work": "10b8a12e3fb817c1eb93ce5d5e82599b406bad5ac884cd52d9bcc42c0cb07b64"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:02:48+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "ranges eof-separate",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py eof-separate ranges"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/first/ranges/eof-separate"
+  ]
+}

@@ -1,0 +1,685 @@
+{
+  "schema": "stream-project-review/v1",
+  "state": "reported",
+  "url": "https://github.com/apache/commons-codec/compare/af7b94750e2178b8437d9812b28e36ac87a455f2...c89d2af770f05457fbefa5fb4713c888bf177fb2",
+  "kind": "release",
+  "assessment": "stream-partitions",
+  "revisions": {
+    "parent": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+    "fix": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
+  },
+  "claims": [
+    {
+      "id": "chunks-1-14",
+      "role": "Preservation",
+      "statement": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "subject": "codec-stream",
+      "boundSide": "1.14",
+      "qualified": "bounded caller established by released bytecode transitions",
+      "firstOpen": "Cold JVM bootstrap and arrays beyond eight lie outside this proof.",
+      "independentControl": "signed 0xff, empty scalar vector and valid tuple past the guard",
+      "falsifier": "wrong digest on either end, throw on a valid path, or changed input byte",
+      "methods": [
+        "strict monolith",
+        "checked transitions",
+        "original JVM"
+      ],
+      "toolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      },
+      "sides": {
+        "parent": {
+          "conclusion": "matched",
+          "observation": {
+            "combinedControlChecks": 990,
+            "checksForThisCaller": 495,
+            "controlDisagreements": 0
+          },
+          "qualified": "bounded caller established by released bytecode transitions",
+          "firstOpen": "Cold JVM bootstrap and arrays beyond eight lie outside this proof.",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e/result.json",
+          "boundedProof": {
+            "shapes": 495,
+            "symbolic": "all bytes and all 32-bit seeds",
+            "formula": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5",
+            "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c/result.json"
+          }
+        },
+        "fix": {
+          "conclusion": "matched",
+          "observation": {
+            "combinedControlChecks": 990,
+            "checksForThisCaller": 495,
+            "controlDisagreements": 0
+          },
+          "qualified": "bounded caller established by released bytecode transitions",
+          "firstOpen": "Cold JVM bootstrap and arrays beyond eight lie outside this proof.",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56/result.json",
+          "boundedProof": {
+            "shapes": 495,
+            "symbolic": "all bytes and all 32-bit seeds",
+            "formula": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5",
+            "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f/result.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "chunks-1-15",
+      "role": "Preservation",
+      "statement": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "subject": "codec-stream",
+      "boundSide": "1.15",
+      "qualified": "bounded caller established by released bytecode transitions",
+      "firstOpen": "Cold JVM bootstrap and arrays beyond eight lie outside this proof.",
+      "independentControl": "signed 0xff, empty scalar vector and valid tuple past the guard",
+      "falsifier": "wrong digest on either end, throw on a valid path, or changed input byte",
+      "methods": [
+        "strict monolith",
+        "checked transitions",
+        "original JVM"
+      ],
+      "toolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      },
+      "sides": {
+        "parent": {
+          "conclusion": "matched",
+          "observation": {
+            "combinedControlChecks": 990,
+            "checksForThisCaller": 495,
+            "controlDisagreements": 0
+          },
+          "qualified": "bounded caller established by released bytecode transitions",
+          "firstOpen": "Cold JVM bootstrap and arrays beyond eight lie outside this proof.",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e/result.json",
+          "boundedProof": {
+            "shapes": 495,
+            "symbolic": "all bytes and all 32-bit seeds",
+            "formula": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5",
+            "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c/result.json"
+          }
+        },
+        "fix": {
+          "conclusion": "matched",
+          "observation": {
+            "combinedControlChecks": 990,
+            "checksForThisCaller": 495,
+            "controlDisagreements": 0
+          },
+          "qualified": "bounded caller established by released bytecode transitions",
+          "firstOpen": "Cold JVM bootstrap and arrays beyond eight lie outside this proof.",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56/result.json",
+          "boundedProof": {
+            "shapes": 495,
+            "symbolic": "all bytes and all 32-bit seeds",
+            "formula": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5",
+            "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f/result.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "resetthree-1-14",
+      "role": "Preservation",
+      "statement": "For a non-null array of length at most eight, consume the prefix with the complemented seed, restart, and compare three updates and two ends to the independent one-shot hash for every ordered pair of cuts and int seed. Invalid cuts return true as in the caller.",
+      "subject": "codec-stream",
+      "boundSide": "1.14",
+      "qualified": "bounded caller established by released bytecode transitions",
+      "firstOpen": "Cold JVM bootstrap and arrays beyond eight lie outside this proof.",
+      "independentControl": "signed 0xff, empty scalar vector and valid tuple past the guard",
+      "falsifier": "wrong digest on either end, throw on a valid path",
+      "methods": [
+        "strict monolith",
+        "checked transitions",
+        "original JVM"
+      ],
+      "toolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      },
+      "sides": {
+        "parent": {
+          "conclusion": "matched",
+          "observation": {
+            "combinedControlChecks": 990,
+            "checksForThisCaller": 495,
+            "controlDisagreements": 0
+          },
+          "qualified": "bounded caller established by released bytecode transitions",
+          "firstOpen": "Cold JVM bootstrap and arrays beyond eight lie outside this proof.",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e/result.json",
+          "boundedProof": {
+            "shapes": 165,
+            "symbolic": "all bytes and all 32-bit seeds",
+            "formula": "0fef42a6e5820b36fe1b34449310be1850fcc9d60e2cdd162c044ad054b5fb1c",
+            "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-transition-resetthre-b6f0cc55/result.json"
+          }
+        },
+        "fix": {
+          "conclusion": "matched",
+          "observation": {
+            "combinedControlChecks": 990,
+            "checksForThisCaller": 495,
+            "controlDisagreements": 0
+          },
+          "qualified": "bounded caller established by released bytecode transitions",
+          "firstOpen": "Cold JVM bootstrap and arrays beyond eight lie outside this proof.",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56/result.json",
+          "boundedProof": {
+            "shapes": 165,
+            "symbolic": "all bytes and all 32-bit seeds",
+            "formula": "0fef42a6e5820b36fe1b34449310be1850fcc9d60e2cdd162c044ad054b5fb1c",
+            "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-transition-resetthre-25d3400e/result.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "resetthree-1-15",
+      "role": "Preservation",
+      "statement": "For a non-null array of length at most eight, consume the prefix with the complemented seed, restart, and compare three updates and two ends to the independent one-shot hash for every ordered pair of cuts and int seed. Invalid cuts return true as in the caller.",
+      "subject": "codec-stream",
+      "boundSide": "1.15",
+      "qualified": "bounded caller established by released bytecode transitions",
+      "firstOpen": "Cold JVM bootstrap and arrays beyond eight lie outside this proof.",
+      "independentControl": "signed 0xff, empty scalar vector and valid tuple past the guard",
+      "falsifier": "wrong digest on either end, throw on a valid path",
+      "methods": [
+        "strict monolith",
+        "checked transitions",
+        "original JVM"
+      ],
+      "toolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      },
+      "sides": {
+        "parent": {
+          "conclusion": "matched",
+          "observation": {
+            "combinedControlChecks": 990,
+            "checksForThisCaller": 495,
+            "controlDisagreements": 0
+          },
+          "qualified": "bounded caller established by released bytecode transitions",
+          "firstOpen": "Cold JVM bootstrap and arrays beyond eight lie outside this proof.",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e/result.json",
+          "boundedProof": {
+            "shapes": 165,
+            "symbolic": "all bytes and all 32-bit seeds",
+            "formula": "0fef42a6e5820b36fe1b34449310be1850fcc9d60e2cdd162c044ad054b5fb1c",
+            "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-transition-resetthre-b6f0cc55/result.json"
+          }
+        },
+        "fix": {
+          "conclusion": "matched",
+          "observation": {
+            "combinedControlChecks": 990,
+            "checksForThisCaller": 495,
+            "controlDisagreements": 0
+          },
+          "qualified": "bounded caller established by released bytecode transitions",
+          "firstOpen": "Cold JVM bootstrap and arrays beyond eight lie outside this proof.",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56/result.json",
+          "boundedProof": {
+            "shapes": 165,
+            "symbolic": "all bytes and all 32-bit seeds",
+            "formula": "0fef42a6e5820b36fe1b34449310be1850fcc9d60e2cdd162c044ad054b5fb1c",
+            "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-transition-resetthre-25d3400e/result.json"
+          }
+        }
+      }
+    }
+  ],
+  "maintainerQuestions": [],
+  "summary": "Streaming MurmurHash3 across updates and restart",
+  "primaryOutcome": "covered",
+  "assurance": "bounded released bytecode transitions and original caller under prepared JDK bootstrap",
+  "broaderObligation": "Arrays longer than eight and unbounded Java receiver composition remain open.",
+  "firstAttempts": {
+    "chunks-1-14": {
+      "jvm": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349",
+          "trial": "first",
+          "status": "observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e",
+          "trial": "setup-class",
+          "status": "observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e/result.json"
+        }
+      ],
+      "monolith": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-monolith-chunks-1-14-a63adad4",
+          "trial": "first",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-14-a63adad4/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-monolith-chunks-1-14-9dc3e3ac",
+          "trial": "setup-class",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-monolith-chunks-1-14-9dc3e3ac/result.json"
+        },
+        {
+          "job": "20261205-073811-formal-stream-whole-monolith-chunks-1-14-b69d79f9",
+          "trial": "whole-setup",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-073811-formal-stream-whole-monolith-chunks-1-14-b69d79f9/result.json"
+        }
+      ],
+      "controls": [
+        {
+          "job": "20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801",
+          "trial": "first",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-controls-chunks-1-14-900721ed",
+          "trial": "setup-class",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-controls-chunks-1-14-900721ed/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-controls-chunks-1-14-38f9b604",
+          "trial": "confirm-setup",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-controls-chunks-1-14-38f9b604/result.json"
+        }
+      ],
+      "replay": [
+        {
+          "job": "20261205-070248-formal-stream-method-replay-chunks-1-14-aaea6768",
+          "trial": "first",
+          "status": "tool-error",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-replay-chunks-1-14-aaea6768/result.json"
+        },
+        {
+          "job": "20261205-072638-formal-stream-number-replay-chunks-1-14-63fcf1a3",
+          "trial": "declared-replay",
+          "status": "open",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-072638-formal-stream-number-replay-chunks-1-14-63fcf1a3/result.json"
+        },
+        {
+          "job": "20261205-073258-formal-stream-struct-replay-chunks-1-14-0ec6a948",
+          "trial": "numbered-observer",
+          "status": "completed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-073258-formal-stream-struct-replay-chunks-1-14-0ec6a948/result.json"
+        }
+      ],
+      "transition": [
+        {
+          "job": "20261205-070248-formal-stream-method-transition-chunks-1-cbccc395",
+          "trial": "first",
+          "status": "checked transitions and caller",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-transition-chunks-1-cbccc395/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-transition-chunks-1-74238272",
+          "trial": "setup-class",
+          "status": "checked transitions and caller",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-transition-chunks-1-74238272/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c",
+          "trial": "confirm-setup",
+          "status": "checked transitions and caller",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c/result.json"
+        }
+      ],
+      "pilots": [
+        {
+          "job": "20261205-072043-formal-stream-receiv-pilot-chunks-1-14-co-25b302db",
+          "trial": "confirm-setup",
+          "status": "established",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-072043-formal-stream-receiv-pilot-chunks-1-14-co-25b302db/result.json"
+        },
+        {
+          "job": "20261205-072043-formal-stream-receiv-pilot-chunks-1-14-se-3a7ddf28",
+          "trial": "setup-class",
+          "status": "established",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-072043-formal-stream-receiv-pilot-chunks-1-14-se-3a7ddf28/result.json"
+        }
+      ],
+      "pair-replay": [
+        {
+          "job": "20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167",
+          "trial": "paired-replay",
+          "status": "completed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167/result.json"
+        }
+      ]
+    },
+    "chunks-1-15": {
+      "jvm": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b",
+          "trial": "first",
+          "status": "observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56",
+          "trial": "setup-class",
+          "status": "observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56/result.json"
+        }
+      ],
+      "monolith": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-monolith-chunks-1-15-a58c8ab1",
+          "trial": "first",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-15-a58c8ab1/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-monolith-chunks-1-15-583649c5",
+          "trial": "setup-class",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-monolith-chunks-1-15-583649c5/result.json"
+        },
+        {
+          "job": "20261205-073811-formal-stream-whole-monolith-chunks-1-15-c1f91039",
+          "trial": "whole-setup",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-073811-formal-stream-whole-monolith-chunks-1-15-c1f91039/result.json"
+        }
+      ],
+      "controls": [
+        {
+          "job": "20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a",
+          "trial": "first",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-controls-chunks-1-15-0dc2bee4",
+          "trial": "setup-class",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-controls-chunks-1-15-0dc2bee4/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-controls-chunks-1-15-7fa0f0fe",
+          "trial": "confirm-setup",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-controls-chunks-1-15-7fa0f0fe/result.json"
+        }
+      ],
+      "replay": [
+        {
+          "job": "20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e",
+          "trial": "first",
+          "status": "tool-error",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e/result.json"
+        },
+        {
+          "job": "20261205-072638-formal-stream-number-replay-chunks-1-15-ff1d96d7",
+          "trial": "declared-replay",
+          "status": "open",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-072638-formal-stream-number-replay-chunks-1-15-ff1d96d7/result.json"
+        },
+        {
+          "job": "20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5",
+          "trial": "numbered-observer",
+          "status": "completed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5/result.json"
+        }
+      ],
+      "transition": [
+        {
+          "job": "20261205-070248-formal-stream-method-transition-chunks-1-47893c69",
+          "trial": "first",
+          "status": "checked transitions and caller",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-transition-chunks-1-47893c69/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-transition-chunks-1-a5438979",
+          "trial": "setup-class",
+          "status": "checked transitions and caller",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-transition-chunks-1-a5438979/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f",
+          "trial": "confirm-setup",
+          "status": "checked transitions and caller",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f/result.json"
+        }
+      ],
+      "kernel": [
+        {
+          "job": "20261205-071653-formal-stream-clean-kernel-chunks-1-15-5565e9fd",
+          "trial": "confirm-setup",
+          "status": "open",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-kernel-chunks-1-15-5565e9fd/result.json"
+        },
+        {
+          "job": "20261205-074448-formal-stream-kernel-kernel-chunks-1-15-22aca63e",
+          "trial": "kernel-identity",
+          "status": "open",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-074448-formal-stream-kernel-kernel-chunks-1-15-22aca63e/result.json"
+        },
+        {
+          "job": "20261205-081430-formal-stream-kernel-kernel-chunks-1-15-af3f598a",
+          "trial": "kernel-congruence",
+          "status": "established",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-081430-formal-stream-kernel-kernel-chunks-1-15-af3f598a/result.json"
+        }
+      ],
+      "pilots": [
+        {
+          "job": "20261205-072043-formal-stream-receiv-pilot-chunks-1-15-co-8b4bf3af",
+          "trial": "confirm-setup",
+          "status": "established",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-072043-formal-stream-receiv-pilot-chunks-1-15-co-8b4bf3af/result.json"
+        },
+        {
+          "job": "20261205-072043-formal-stream-receiv-pilot-chunks-1-15-se-e7c63de2",
+          "trial": "setup-class",
+          "status": "established",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-072043-formal-stream-receiv-pilot-chunks-1-15-se-e7c63de2/result.json"
+        }
+      ],
+      "pair-replay": [
+        {
+          "job": "20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167",
+          "trial": "paired-replay",
+          "status": "completed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167/result.json"
+        }
+      ]
+    },
+    "resetthree-1-14": {
+      "monolith": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-monolith-resetthree-0fd1baa5",
+          "trial": "first",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-resetthree-0fd1baa5/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-monolith-resetthree-1ed16211",
+          "trial": "setup-class",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-monolith-resetthree-1ed16211/result.json"
+        },
+        {
+          "job": "20261205-073811-formal-stream-whole-monolith-resetthree-55d71e17",
+          "trial": "whole-setup",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-073811-formal-stream-whole-monolith-resetthree-55d71e17/result.json"
+        }
+      ],
+      "transition": [
+        {
+          "job": "20261205-070248-formal-stream-method-transition-resetthre-95ce84dc",
+          "trial": "first",
+          "status": "checked transitions and caller",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-transition-resetthre-95ce84dc/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-transition-resetthre-301056ae",
+          "trial": "setup-class",
+          "status": "checked transitions and caller",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-transition-resetthre-301056ae/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-transition-resetthre-b6f0cc55",
+          "trial": "confirm-setup",
+          "status": "checked transitions and caller",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-transition-resetthre-b6f0cc55/result.json"
+        }
+      ],
+      "pair-replay": [
+        {
+          "job": "20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167",
+          "trial": "paired-replay",
+          "status": "completed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167/result.json"
+        }
+      ],
+      "controls": [
+        {
+          "job": "20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801",
+          "trial": "first",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-controls-chunks-1-14-900721ed",
+          "trial": "setup-class",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-controls-chunks-1-14-900721ed/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-controls-chunks-1-14-38f9b604",
+          "trial": "confirm-setup",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-controls-chunks-1-14-38f9b604/result.json"
+        }
+      ],
+      "jvm": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349",
+          "trial": "first",
+          "status": "observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e",
+          "trial": "setup-class",
+          "status": "observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e/result.json"
+        }
+      ]
+    },
+    "resetthree-1-15": {
+      "monolith": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-monolith-resetthree-b09f99dd",
+          "trial": "first",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-resetthree-b09f99dd/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-monolith-resetthree-9b21d0c8",
+          "trial": "setup-class",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-monolith-resetthree-9b21d0c8/result.json"
+        },
+        {
+          "job": "20261205-073811-formal-stream-whole-monolith-resetthree-2612be60",
+          "trial": "whole-setup",
+          "status": "unverifiable",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-073811-formal-stream-whole-monolith-resetthree-2612be60/result.json"
+        }
+      ],
+      "transition": [
+        {
+          "job": "20261205-070248-formal-stream-method-transition-resetthre-bd2c5a4a",
+          "trial": "first",
+          "status": "checked transitions and caller",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-transition-resetthre-bd2c5a4a/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-transition-resetthre-ffabdd12",
+          "trial": "setup-class",
+          "status": "checked transitions and caller",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-transition-resetthre-ffabdd12/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-transition-resetthre-25d3400e",
+          "trial": "confirm-setup",
+          "status": "checked transitions and caller",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-transition-resetthre-25d3400e/result.json"
+        }
+      ],
+      "pair-replay": [
+        {
+          "job": "20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167",
+          "trial": "paired-replay",
+          "status": "completed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167/result.json"
+        }
+      ],
+      "controls": [
+        {
+          "job": "20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a",
+          "trial": "first",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-controls-chunks-1-15-0dc2bee4",
+          "trial": "setup-class",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-controls-chunks-1-15-0dc2bee4/result.json"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-controls-chunks-1-15-7fa0f0fe",
+          "trial": "confirm-setup",
+          "status": "controls observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-controls-chunks-1-15-7fa0f0fe/result.json"
+        }
+      ],
+      "jvm": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b",
+          "trial": "first",
+          "status": "observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b/result.json"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56",
+          "trial": "setup-class",
+          "status": "observed",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56/result.json"
+        }
+      ]
+    }
+  },
+  "setupRecord": "../../../../../../../setups/formal-verification-opportunities/setup-record.json",
+  "inputLock": {
+    "path": "../../../../../../../setups/formal-verification-opportunities/input-lock.json",
+    "sha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+  },
+  "readiness": {
+    "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5": "../../../../../../../readiness/receipts/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json"
+  },
+  "findings": []
+}

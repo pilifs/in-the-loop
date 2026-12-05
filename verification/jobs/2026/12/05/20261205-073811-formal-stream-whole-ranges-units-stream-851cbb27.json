@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-073811-formal-stream-whole-ranges-units-stream-851cbb27",
+  "title": "Whole-job 600-second envelope for units-stream (ranges)",
+  "description": "Include repository export and setup from the authenticated runner attempt start in the 600-second deadline, including capture reserve. Preserve the first run and its actual larger elapsed total. Use the same JDK, caller and method on both arms.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-whole-envelope",
+    "row": "ranges-units-stream",
+    "work": "851cbb272ce5f6f93abd34ac4870d5c336963735ddc288aec0c47c1490118847"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:38:11+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Bound the whole comparison from the original runner start",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-stream ranges --trial whole-job"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-stream"
+  ]
+}

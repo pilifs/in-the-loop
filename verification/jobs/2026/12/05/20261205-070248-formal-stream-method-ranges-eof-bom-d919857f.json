@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-070248-formal-stream-method-ranges-eof-bom-d919857f",
+  "title": "Example 341 eof-bom: ranges on the frozen original deployment",
+  "description": "Run the preregistered ranges comparison at chunks.Inputs#eof(I)I with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-methods",
+    "row": "ranges-eof-bom",
+    "work": "d919857f02fec933f0155bb3ff8c3705354eca83b6b3e9f24a1b18a2a5e0dbd4"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:02:48+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "ranges eof-bom",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py eof-bom ranges"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/first/ranges/eof-bom"
+  ]
+}

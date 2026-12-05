@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-074448-formal-stream-kernel-kernel-chunks-1-15-22aca63e",
+  "title": "Close the explicit zero-tail XOR identity in the original Lean model",
+  "description": "Run the preregistered transition comparison at Incremental#chunks([BIIII)Z with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-kernel-identity",
+    "row": "kernel-chunks-1-15",
+    "work": "22aca63e997bf87b0811941d4320a477e97db1ea0ec2ed5273bfd76ca15cbc9a"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:44:48+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run both kernel checks on their pinned sources",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 kernel --trial kernel-identity"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/kernel-identity/kernel/chunks-1-15"
+  ]
+}

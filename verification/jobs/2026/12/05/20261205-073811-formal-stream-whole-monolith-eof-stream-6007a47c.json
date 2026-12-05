@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-073811-formal-stream-whole-monolith-eof-stream-6007a47c",
+  "title": "Whole-job 600-second envelope for eof-stream (monolith)",
+  "description": "Include repository export and setup from the authenticated runner attempt start in the 600-second deadline, including capture reserve. Preserve the first run and its actual larger elapsed total. Use the same JDK, caller and method on both arms.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-whole-envelope",
+    "row": "monolith-eof-stream",
+    "work": "6007a47c51708b428a075a91468ce857468c97d6a30f9d442a9873b6285ca516"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:38:11+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Bound the whole comparison from the original runner start",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py eof-stream monolith --trial whole-job"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/whole-job/monolith/eof-stream"
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "schema": "example-target/v1",
+  "identity": {
+    "case": "codec-streaming-murmur",
+    "family": "codec-streaming-murmur",
+    "role": "calibration",
+    "sourceConfidence": "checked-upstream"
+  },
+  "history": {
+    "repository": "https://github.com/apache/commons-codec",
+    "revisions": {
+      "v1-14": {
+        "commit": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "release": "1.14"
+      },
+      "v1-15": {
+        "commit": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+        "release": "1.15"
+      }
+    },
+    "pairs": [
+      {
+        "name": "releases",
+        "kind": "release",
+        "before": "v1-14",
+        "after": "v1-15"
+      }
+    ]
+  },
+  "preparation": {
+    "route": "published-artifact",
+    "jdks": [
+      "21"
+    ],
+    "artifacts": [
+      {
+        "revision": "v1-14",
+        "coordinates": "commons-codec:commons-codec:1.14",
+        "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9"
+      },
+      {
+        "revision": "v1-15",
+        "coordinates": "commons-codec:commons-codec:1.15",
+        "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63"
+      }
+    ],
+    "adapters": [
+      "adapter/Incremental.java"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "replay-1-14",
+      "kind": "replay",
+      "revision": "v1-14",
+      "relation": "calibration",
+      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I"
+    },
+    {
+      "id": "replay-1-15",
+      "kind": "replay",
+      "revision": "v1-15",
+      "relation": "calibration",
+      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I"
+    },
+    {
+      "id": "chunks-1-14",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+      "claim": "claims/chunks.json",
+      "engine": "native",
+      "gaps": "strict",
+      "revision": "v1-14",
+      "requires": [
+        "replay-1-14"
+      ],
+      "expected": "established"
+    },
+    {
+      "id": "chunks-1-15",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+      "claim": "claims/chunks.json",
+      "engine": "native",
+      "gaps": "strict",
+      "revision": "v1-15",
+      "requires": [
+        "replay-1-15"
+      ],
+      "expected": "established"
+    },
+    {
+      "id": "resetthree-1-14",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+      "claim": "claims/resetThree.json",
+      "engine": "native",
+      "gaps": "strict",
+      "revision": "v1-14",
+      "requires": [
+        "replay-1-14"
+      ],
+      "expected": "established"
+    },
+    {
+      "id": "resetthree-1-15",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+      "claim": "claims/resetThree.json",
+      "engine": "native",
+      "gaps": "strict",
+      "revision": "v1-15",
+      "requires": [
+        "replay-1-15"
+      ],
+      "expected": "established"
+    }
+  ],
+  "controls": [
+    {
+      "id": "driver",
+      "kind": "driver",
+      "path": "replay/CodecReplay.java"
+    },
+    {
+      "id": "finite-oracle",
+      "kind": "oracle",
+      "path": "controls/replay.py"
+    }
+  ],
+  "$schema": "../schema/target.schema.json"
+}

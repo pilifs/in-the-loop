@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1",
+  "title": "Clean reproduction of history-1-8-0 with controls",
+  "description": "Run the preregistered controls comparison at streams.Partitions#history(I)I with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-clean",
+    "row": "controls-history-1-8-0",
+    "work": "f7f1e8e1e45dda71dd710a515f13547682f0a1e8f017cc56922fe575b6e7fc6c"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:16:53+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Clean controls history-1-8-0",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py history-1-8-0 controls --trial confirm"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0"
+  ]
+}

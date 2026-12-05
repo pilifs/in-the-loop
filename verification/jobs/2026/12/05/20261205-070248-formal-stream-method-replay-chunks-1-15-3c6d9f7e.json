@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e",
+  "title": "Example 648 chunks-1-15: replay on the frozen original deployment",
+  "description": "Run the preregistered replay comparison at Incremental#chunks([BIIII)Z with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-methods",
+    "row": "replay-chunks-1-15",
+    "work": "3c6d9f7e01299854cff0228fada5c1900f787123ac30d52e35f0bc389a34d137"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:02:48+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "replay chunks-1-15",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 replay"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/first/replay/chunks-1-15",
+    "examples/648-codec-streaming-murmur/receipts/replay-1-15"
+  ]
+}

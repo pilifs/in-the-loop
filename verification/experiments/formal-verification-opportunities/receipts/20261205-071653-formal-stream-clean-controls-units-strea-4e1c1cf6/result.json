@@ -1,0 +1,371 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6",
+  "title": "Clean reproduction of units-stream with controls",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 56.2s, peak 161.8 MiB (estimated 10m00s, 4.0 GiB); 7 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6.json",
+    "sha256": "40843ae8557eb52ade4c043434b99f4477d48621f4397a5f4f9e83860029c5c5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6",
+      "title": "Clean reproduction of units-stream with controls",
+      "description": "Run the preregistered controls comparison at chunks.Inputs#units(I)I with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "source:provenance"
+        ]
+      },
+      "case": "formal-verification-opportunities",
+      "batch": {
+        "id": "formal-stream-clean",
+        "row": "controls-units-stream",
+        "work": "4e1c1cf654c13bd689f703bb89841fa12f058a7474874eeeeb650a774a5c03e3"
+      },
+      "submitted": {
+        "at": "2026-12-05T07:16:53+00:00"
+      },
+      "resources": {
+        "cpus": 1,
+        "memory": "4G",
+        "memoryLimit": "4G",
+        "duration": "10m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Clean controls units-stream",
+          "phase": "other",
+          "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-stream controls --trial confirm"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream"
+      ]
+    }
+  },
+  "sourceCommit": "1e7ce03b2748aa3f8ed14c43c9bb429553c6db28",
+  "runnerRoles": {
+    "source": "1e7ce03b2748aa3f8ed14c43c9bb429553c6db28",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T07:32:11+00:00",
+  "finishedAt": "2026-12-05T07:34:11+00:00",
+  "wallSeconds": 120.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1339971,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+      "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 169693184,
+    "wallSeconds": 56.2,
+    "cpuSeconds": 6.5,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Clean controls units-stream",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-stream controls --trial confirm",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 56.213,
+      "cpuSeconds": 6.486,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 169693184,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-clean-controls-units-stream.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/attempt.json",
+      "change": "added",
+      "bytes": 3118,
+      "sha256": "53ad4fa7936070e8e300cd2993eb0e998b08cf7c08c340a35408b42588140b22",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/build-eof-control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/build-eof-control.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/character-after-eof.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/character-after-eof.stdout",
+      "change": "added",
+      "bytes": 307892,
+      "sha256": "e845855b1eff03b516d98b57a94294f8f5a4a88c3e8d0a648e22892175a96650",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/released.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/released.stdout",
+      "change": "added",
+      "bytes": 302314,
+      "sha256": "f03aa428a886c27ce6ac2f5461914b678ba686ccda92daf87bcd2e916c08b550",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T07:43:19+00:00",
+    "applied": [
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/attempt.json",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/build-eof-control.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/build-eof-control.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/character-after-eof.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/character-after-eof.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/released.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream/released.stdout"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "4261e3be41151921562dfc6ab9ab5b0c69b09e1b5d7d8c2fd18a85c402ed87f8",
+    "disk": {
+      "resultBytes": 647168,
+      "retainedBytes": 1314816
+    }
+  },
+  "attempt": {
+    "id": "20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6.001.4605c3",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6/001-4605c3",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 63.7,
+  "declared": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 7
+      },
+      "producer": "20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6.001.4605c3"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 918.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 120.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 63.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 56.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 6.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 56.2
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T07:20:21+00:00",
+      "seenAt": "2026-12-05T07:20:49+00:00",
+      "admittedAt": "2026-12-05T07:32:11+00:00",
+      "startedAt": "2026-12-05T07:32:11+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 682.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "all workers busy",
+          "at": "2026-12-05T07:20:50+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T073411Z-393923a1f95f3749",
+      "outputs": "20261205T073411Z-506930aaa7ba19bb",
+      "diff": "20261205T073411Z-580650403156e928"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 687475216384,
+    "peakBytes": 2888359936,
+    "endBytes": 2888359936,
+    "retainedBytes": 1302528,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

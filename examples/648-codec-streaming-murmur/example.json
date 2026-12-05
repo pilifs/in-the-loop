@@ -1,0 +1,43 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "648",
+  "title": "Streaming MurmurHash3 across updates and restart",
+  "summary": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+  "origin": "real-world",
+  "categories": [
+    "functional"
+  ],
+  "tags": [
+    "numeric-code",
+    "dropped-case",
+    "external-target",
+    "own-checker"
+  ],
+  "severity": "medium",
+  "subject": {
+    "system": "Apache Commons Codec",
+    "file": "adapter/Incremental.java",
+    "symbol": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I"
+  },
+  "approach": {
+    "id": "B11",
+    "name": "Property proofs",
+    "tool": "lib",
+    "engine": "native"
+  },
+  "change": {
+    "kind": "refactor",
+    "description": "Compare the two released implementations on the same registered caller."
+  },
+  "target": "target.json",
+  "verdictLabel": "Four bounded release-caller proofs",
+  "source": {
+    "kind": "commit",
+    "repository": "https://github.com/apache/commons-codec",
+    "url": "https://github.com/apache/commons-codec/commit/c89d2af770f05457fbefa5fb4713c888bf177fb2"
+  },
+  "notes": [
+    "The selected archive is checked independently on both releases. The comparison and controls are fixed in the stream-partitions assessment.",
+    "The released state-transition proofs cover the original two-update and restart callers on Codec 1.14 and 1.15, with arbitrary byte contents and Java int seeds through array length eight. The pinned solver, Lean bridge and a fresh original-entry audit retain their separate receipts."
+  ]
+}

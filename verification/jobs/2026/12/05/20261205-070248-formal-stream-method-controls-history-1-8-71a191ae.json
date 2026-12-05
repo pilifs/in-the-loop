@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-070248-formal-stream-method-controls-history-1-8-71a191ae",
+  "title": "Example 649 history-1-8-0: controls on the frozen original deployment",
+  "description": "Run the preregistered controls comparison at streams.Partitions#history(I)I with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-methods",
+    "row": "controls-history-1-8-0",
+    "work": "71a191aeb1a600d79303a67f5f3bd6a387df92784fd36fd6fcb93c1f8e30caed"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:02:48+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "controls history-1-8-0",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py history-1-8-0 controls"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/first/controls/history-1-8-0"
+  ]
+}

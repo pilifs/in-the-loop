@@ -1,0 +1,105 @@
+{
+  "schema": "stream-proof-plan/v1",
+  "claims": [
+    {
+      "id": "units-bom",
+      "example": "341",
+      "task": "units-bom",
+      "role": "Preservation",
+      "subject": "bom",
+      "side": "bom",
+      "revision": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+      "entry": "chunks.Inputs#units(I)I",
+      "guard": "code >= 0 && code < 5578",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 48
+      },
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "prediction": "Unit equality or a second EOF on every admitted partition, as selected by the registered method.",
+      "control": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/assessments/stream-partitions",
+      "readiness": "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "eof-bom",
+      "example": "341",
+      "task": "eof-bom",
+      "role": "Preservation",
+      "subject": "bom",
+      "side": "bom",
+      "revision": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+      "entry": "chunks.Inputs#eof(I)I",
+      "guard": "code >= 0 && code < 5578",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 48
+      },
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "prediction": "Unit equality or a second EOF on every admitted partition, as selected by the registered method.",
+      "control": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/assessments/stream-partitions",
+      "readiness": "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    }
+  ],
+  "maintainerQuestions": [],
+  "inputLock": {
+    "path": "verification/setups/formal-verification-opportunities/input-lock.json",
+    "sha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+  },
+  "cap": {
+    "cpus": 1,
+    "processTreeGiB": 4,
+    "elapsedSeconds": 600
+  },
+  "order": [
+    "unmodified monolith and cut-é",
+    "both cold XXH32 releases",
+    "word-range then EOF",
+    "MurmurHash3 crossing and reset; C03 then C04",
+    "XXH32 transfer and independent clean replay"
+  ],
+  "mutations": {
+    "utf8": [
+      "per-chunk decoder",
+      "correct text but non-EOF second read",
+      "remove last mask and duplicate another",
+      "cross decoder receipt"
+    ],
+    "codec": [
+      "retain live tail length on restart",
+      "corrupt high-bit pending byte"
+    ],
+    "xxh32": [
+      "false after normal return",
+      "retain reset tail",
+      "lose byte across stripe",
+      "failing safe factory self-check"
+    ]
+  },
+  "scope": "Only the named subject on its exact deployment."
+}

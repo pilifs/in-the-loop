@@ -15082,7 +15082,8 @@
       "snapshot": null,
       "existingTestsPassed": null,
       "notes": [
-        "The supplemental four-byte tasks use original selectors 4 through 11, covering all eight partitions of the UTF-8 encoding of U+1F600. They retain the frozen units and EOF observers on the streaming, per-chunk and Commons IO configurations."
+        "The supplemental four-byte tasks use original selectors 4 through 11, covering all eight partitions of the UTF-8 encoding of U+1F600. They retain the frozen units and EOF observers on the streaming, per-chunk and Commons IO configurations.",
+        "The later matched interval jobs retained the full 5,578-selector guard. The charged stream arms each proved 46 selectors, neither full-grid BOM arm closed a word within that budget, and the separate EOF arm proved 3,530 selectors. The ordinary handoff lists the other positive leaves from earlier attempts and the remaining word/mask intervals. The deliberately separate decoder still returns fffdfffd for split é."
       ],
       "source": null,
       "target": {
@@ -32573,6 +32574,200 @@
       ],
       "source": "https://github.com/spring-projects/spring-boot/pull/50899",
       "target": null
+    },
+    {
+      "id": "648",
+      "path": "examples/648-codec-streaming-murmur",
+      "title": "Streaming MurmurHash3 across updates and restart",
+      "summary": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "origin": "real-world",
+      "system": "Apache Commons Codec",
+      "symbol": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+      "approach": "B11",
+      "approaches": [
+        "B11"
+      ],
+      "tags": {
+        "domain": [
+          "numeric-code"
+        ],
+        "defect": [
+          "dropped-case"
+        ],
+        "technique": [
+          "external-target",
+          "own-checker"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "refactor",
+      "verdict": null,
+      "verdictLabel": "Four bounded release-caller proofs",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The selected archive is checked independently on both releases. The comparison and controls are fixed in the stream-partitions assessment.",
+        "The released state-transition proofs cover the original two-update and restart callers on Codec 1.14 and 1.15, with arbitrary byte contents and Java int seeds through array length eight. The pinned solver, Lean bridge and a fresh original-entry audit retain their separate receipts."
+      ],
+      "source": "https://github.com/apache/commons-codec/commit/c89d2af770f05457fbefa5fb4713c888bf177fb2",
+      "target": {
+        "family": "codec-streaming-murmur",
+        "role": "positive",
+        "case": "codec-streaming-murmur",
+        "tasks": [
+          "replay-releases",
+          "replay-1-14",
+          "replay-1-15",
+          "chunks-1-14",
+          "chunks-1-15",
+          "resetthree-1-14",
+          "resetthree-1-15"
+        ],
+        "readiness": "scaffolded",
+        "taskReadiness": {
+          "replay-releases": "scaffolded",
+          "replay-1-14": "scaffolded",
+          "replay-1-15": "scaffolded",
+          "chunks-1-14": "scaffolded",
+          "chunks-1-15": "scaffolded",
+          "resetthree-1-14": "scaffolded",
+          "resetthree-1-15": "scaffolded"
+        },
+        "expected": {
+          "replay-releases": null,
+          "replay-1-14": null,
+          "replay-1-15": null,
+          "chunks-1-14": "established",
+          "chunks-1-15": "established",
+          "resetthree-1-14": "established",
+          "resetthree-1-15": "established"
+        },
+        "claims": {
+          "chunks-1-14": null,
+          "chunks-1-15": null,
+          "resetthree-1-14": null,
+          "resetthree-1-15": null
+        },
+        "receipts": {
+          "replay-releases": {
+            "path": "receipts/replay-releases/20261205T082124Z-c0f6bbc3/result.json",
+            "attempt": "20261205T082124Z-c0f6bbc3",
+            "execution": "completed",
+            "status": null,
+            "expectation": "yes",
+            "attempts": 1
+          }
+        },
+        "staleReceipts": [],
+        "unreadable": [],
+        "gaps": [],
+        "gapIds": [],
+        "unevidencedGaps": [],
+        "predictedGaps": [],
+        "historical": {
+          "verdictLabel": "Four bounded release-caller proofs",
+          "source": "https://github.com/apache/commons-codec/commit/c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "note": "the example's authored label, a historical report's or the case's own: context only; no receipt or claim status is derived from it"
+        },
+        "handoff": "python3 examples/tools/targets/workflow_handoff.py handoff 648 TASK"
+      }
+    },
+    {
+      "id": "649",
+      "path": "examples/649-lz4-streaming-xxh32",
+      "title": "Streaming XXH32 across every partition through 17 bytes",
+      "summary": "After a 15-byte prefix, reset, empty update and every indicated partition, prefix, empty and both final digests agree with scalar XXH32 and both complete input frames survive.",
+      "origin": "real-world",
+      "system": "lz4-java",
+      "symbol": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+      "approach": "B11",
+      "approaches": [
+        "B11"
+      ],
+      "tags": {
+        "domain": [
+          "numeric-code"
+        ],
+        "defect": [
+          "dropped-case"
+        ],
+        "technique": [
+          "external-target",
+          "own-checker"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "refactor",
+      "verdict": null,
+      "verdictLabel": "262,144 JVM histories per release, cold factory open",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The selected archive is checked independently on both releases. The comparison and controls are fixed in the stream-partitions assessment.",
+        "On both shipped lz4-java JARs the safe streaming factory passed every registered seed/length/mask history and the independent controls. The compiled selector mapping was checked separately. The cold strict proof stops at ClassLoader.loadClass in XXHashFactory.classInstance."
+      ],
+      "source": "https://github.com/lz4/lz4-java/commit/78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+      "target": {
+        "family": "lz4-streaming-xxh32",
+        "role": "positive",
+        "case": "lz4-streaming-xxh32",
+        "tasks": [
+          "replay-releases",
+          "replay-1-7-1",
+          "replay-1-8-0",
+          "history-1-7-1",
+          "history-1-8-0"
+        ],
+        "readiness": "scaffolded",
+        "taskReadiness": {
+          "replay-releases": "scaffolded",
+          "replay-1-7-1": "scaffolded",
+          "replay-1-8-0": "scaffolded",
+          "history-1-7-1": "scaffolded",
+          "history-1-8-0": "scaffolded"
+        },
+        "expected": {
+          "replay-releases": null,
+          "replay-1-7-1": null,
+          "replay-1-8-0": null,
+          "history-1-7-1": "established",
+          "history-1-8-0": "established"
+        },
+        "claims": {
+          "history-1-7-1": null,
+          "history-1-8-0": null
+        },
+        "receipts": {
+          "replay-releases": {
+            "path": "receipts/replay-releases/20261205T082146Z-124d5952/result.json",
+            "attempt": "20261205T082146Z-124d5952",
+            "execution": "completed",
+            "status": null,
+            "expectation": "yes",
+            "attempts": 1
+          }
+        },
+        "staleReceipts": [],
+        "unreadable": [],
+        "gaps": [],
+        "gapIds": [],
+        "unevidencedGaps": [],
+        "predictedGaps": [],
+        "historical": {
+          "verdictLabel": "262,144 JVM histories per release, cold factory open",
+          "source": "https://github.com/lz4/lz4-java/commit/78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+          "note": "the example's authored label, a historical report's or the case's own: context only; no receipt or claim status is derived from it"
+        },
+        "handoff": "python3 examples/tools/targets/workflow_handoff.py handoff 649 TASK"
+      }
     }
   ]
 }

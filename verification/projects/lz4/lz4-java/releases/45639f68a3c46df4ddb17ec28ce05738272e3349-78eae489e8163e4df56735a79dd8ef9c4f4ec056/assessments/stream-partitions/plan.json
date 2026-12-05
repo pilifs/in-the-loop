@@ -1,0 +1,107 @@
+{
+  "schema": "stream-proof-plan/v1",
+  "claims": [
+    {
+      "id": "history-1-7-1",
+      "example": "649",
+      "task": "history-1-7-1",
+      "role": "Preservation",
+      "subject": "xxh32-stream",
+      "side": "1.7.1",
+      "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+      "entry": "streams.Partitions#history(I)I",
+      "upstreamEntry": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+      "domain": "After a 15-byte prefix, reset, empty update and every indicated partition, prefix, empty and both final digests agree with scalar XXH32 and both complete input frames survive.",
+      "guard": "code >= 0 && code < 262144",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 128
+      },
+      "prediction": "normal return with predicate true",
+      "control": "published empty vector 02cc5d05; unchanged scalar spec, sentinel bytes and selected original JavaSafe archive",
+      "falsifier": "wrong digest on either end, throw on a valid path, or changed input byte",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stream-partitions",
+      "readiness": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "history-1-8-0",
+      "example": "649",
+      "task": "history-1-8-0",
+      "role": "Preservation",
+      "subject": "xxh32-stream",
+      "side": "1.8.0",
+      "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+      "entry": "streams.Partitions#history(I)I",
+      "upstreamEntry": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+      "domain": "After a 15-byte prefix, reset, empty update and every indicated partition, prefix, empty and both final digests agree with scalar XXH32 and both complete input frames survive.",
+      "guard": "code >= 0 && code < 262144",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 128
+      },
+      "prediction": "normal return with predicate true",
+      "control": "published empty vector 02cc5d05; unchanged scalar spec, sentinel bytes and selected original JavaSafe archive",
+      "falsifier": "wrong digest on either end, throw on a valid path, or changed input byte",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stream-partitions",
+      "readiness": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    }
+  ],
+  "maintainerQuestions": [],
+  "inputLock": {
+    "path": "verification/setups/formal-verification-opportunities/input-lock.json",
+    "sha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+  },
+  "cap": {
+    "cpus": 1,
+    "processTreeGiB": 4,
+    "elapsedSeconds": 600
+  },
+  "order": [
+    "unmodified monolith and cut-é",
+    "both cold XXH32 releases",
+    "word-range then EOF",
+    "MurmurHash3 crossing and reset; C03 then C04",
+    "XXH32 transfer and independent clean replay"
+  ],
+  "mutations": {
+    "utf8": [
+      "per-chunk decoder",
+      "correct text but non-EOF second read",
+      "remove last mask and duplicate another",
+      "cross decoder receipt"
+    ],
+    "codec": [
+      "retain live tail length on restart",
+      "corrupt high-bit pending byte"
+    ],
+    "xxh32": [
+      "false after normal return",
+      "retain reset tail",
+      "lose byte across stripe",
+      "failing safe factory self-check"
+    ]
+  },
+  "scope": "Only the named subject on its exact deployment."
+}

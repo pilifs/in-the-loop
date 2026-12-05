@@ -858,7 +858,15 @@ class ControlsTest(FixtureCopy):
         return (self.attempt / record.stderr).read_text()
 
     def test_each_revision_runs_in_its_own_jvm_on_each_jdk_with_its_identities(self):
-        plan, prepared, records = self.controls()
+        base = pair_plan(self.folder)
+        flag = "-XX:-UsePerfData"
+
+        def with_flags(flags):
+            artifacts = tuple({**entry, "controlVmFlags": flags} if entry["revision"] == "before" else entry
+                              for entry in base.artifacts)
+            return dataclasses.replace(base, artifacts=artifacts)
+
+        plan, prepared, records = self.controls(with_flags([flag]))
         self.assertEqual([(r.revision, r.identities["jdkFeature"]) for r in records],
                          [("before", "21"), ("before", "25"), ("after", "21"), ("after", "25")])
         recorded = {}
@@ -873,6 +881,8 @@ class ControlsTest(FixtureCopy):
             self.assertEqual(r.argv[r.argv.index("-cp") + 1], f"driver.jar:adapter-{r.revision}.jar:{r.revision}.jar")
             self.assertEqual([c["sha256"] for c in r.identities["classpath"]],
                              [jars["driver"]["sha256"], jars[f"adapter-{r.revision}"]["sha256"], jars[r.revision]["sha256"]])
+            self.assertEqual(flag in r.argv, r.revision == "before")
+            self.assertEqual(flag in r.identities["flags"], r.revision == "before")
             self.assertEqual(r.identities["replay"], "original-jvm")
             self.assertEqual(r.identities["environment"], runtime.CONTROL_ENV)
             self.assertEqual(list(r.observations), recorded[r.revision], "not the outcomes Phase 0 recorded")
@@ -884,6 +894,10 @@ class ControlsTest(FixtureCopy):
         self.assertEqual(problems, {"before": {(97,)}, "after": {()}})
         written = json.loads((self.attempt / "controls" / runtime.CONTROLS).read_text())
         self.assertEqual([w["status"] for w in written["records"]], ["exited"] * 4)
+
+        refused = runtime.lock(with_flags(["-verbose:class"]), "before")
+        self.assertEqual(refused.stage, "failed")
+        self.assertIn("unsupported diagnostic JVM control flag", refused.diagnostic)
 
     def test_the_jvm_inherits_no_options_from_the_caller(self):
         with mock.patch.dict(os.environ, {"JAVA_TOOL_OPTIONS": "-Dinjected=1", "CLASSPATH": "/nowhere"}):

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-070248-formal-stream-method-controls-units-strea-45fff1a5",
+  "title": "Example 341 units-stream: controls on the frozen original deployment",
+  "description": "Run the preregistered controls comparison at chunks.Inputs#units(I)I with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-methods",
+    "row": "controls-units-stream",
+    "work": "45fff1a561bc84b396295553ff51bddd7d850f833e63dceff2e57f57b1129044"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:02:48+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "controls units-stream",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-stream controls"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/first/controls/units-stream"
+  ]
+}

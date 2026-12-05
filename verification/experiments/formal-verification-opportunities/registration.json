@@ -1,0 +1,492 @@
+{
+  "schema": "stream-obligations/v1",
+  "setup": "verification/setups/formal-verification-opportunities/setup-record.json",
+  "inputLock": {
+    "path": "verification/setups/formal-verification-opportunities/input-lock.json",
+    "sha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+  },
+  "baseline": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+  "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+  "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+  "toolchains": {
+    "observation": "Eclipse Temurin 21.0.13+9",
+    "compiler": "Temurin 21.0.13+9 javac",
+    "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+    "model": "Lean 4.36.0 at the locked executable algebra"
+  },
+  "cap": {
+    "cpus": 1,
+    "processTreeGiB": 4,
+    "elapsedSeconds": 600
+  },
+  "order": [
+    "unmodified monolith and cut-é",
+    "both cold XXH32 releases",
+    "word-range then EOF",
+    "MurmurHash3 crossing and reset; C03 then C04",
+    "XXH32 transfer and independent clean replay"
+  ],
+  "coverage": {
+    "utf8": "Lexicographic product by length, then 2^max(0,UTF8 bytes-1) masks; code = base + mask, 40 intervals",
+    "xxh32": "code = seedIndex*131072 + (n==0 ? 0 : 2^(n-1)) + mask, 2 seeds *18 lengths, bit zero cuts after byte zero; author-selected payload only"
+  },
+  "mutations": {
+    "utf8": [
+      "per-chunk decoder",
+      "correct text but non-EOF second read",
+      "remove last mask and duplicate another",
+      "cross decoder receipt"
+    ],
+    "codec": [
+      "retain live tail length on restart",
+      "corrupt high-bit pending byte"
+    ],
+    "xxh32": [
+      "false after normal return",
+      "retain reset tail",
+      "lose byte across stripe",
+      "failing safe factory self-check"
+    ]
+  },
+  "sources": {
+    "examples/341-utf8-chunk-boundaries/driver/chunks/DecodeCases.java": "840a63d9274060afbd7f41c27c8160afff3265cd92c73a3995094e1d0d802a2e",
+    "examples/341-utf8-chunk-boundaries/bom/chunks/Decoder.java": "9bb9fff76321199948abf5916d49d7707fc51ea4490ef1057f3f3f9c27fbb6a1",
+    "examples/341-utf8-chunk-boundaries/separate/chunks/Decoder.java": "7e9587ae904e5a372bf3a369eb96487a04ccacbe5c4b03e8af6b264ce148d95f",
+    "examples/341-utf8-chunk-boundaries/stream/chunks/Decoder.java": "de09e199081cca1cecd883639dcd581d3139971f7a0b68846c90a49c79e92d13",
+    "examples/341-utf8-chunk-boundaries/both/chunks/Inputs.java": "763e6e9740f6a6b06bc8cbd042227a09a3db505753d8953c05ac0fb5956398e3",
+    "examples/341-utf8-chunk-boundaries/both/chunks/ChunkInput.java": "1eda5342e1cc55bf115743f28eb8813aac962c34cd598b1883bae64966765890",
+    "examples/648-codec-streaming-murmur/adapter/Incremental.java": "f030f14c701d8063611ae880146a20f2eed674661cb7950acd31693b55f7aaed",
+    "examples/648-codec-streaming-murmur/driver/CodecCases.java": "64128f1d2a5412c80efc3d68fff977cc9fb4b838bb841cc2c735766d0bad09ee",
+    "examples/649-lz4-streaming-xxh32/driver/streams/HistoryCases.java": "c5d7651ea1ae1b948f228c4e5799cc2369f5020baf6bfb3da7a7d8abfdbb1b61",
+    "examples/649-lz4-streaming-xxh32/adapter/streams/Partitions.java": "39b3032da16d9fcf29a10828c44a4bfcf11d175b8b678b9b2e9f3dd88f666b26",
+    "examples/649-lz4-streaming-xxh32/adapter/streams/Scalar32.java": "978d5ec18484d6eef7cac7bc8b0be751b2b573160631e9b9db1ae0fe4e00d491",
+    "examples/341-utf8-chunk-boundaries/controls/oracle.py": "f0d82181d3f3317b5e07dbbe2c05fd70e3fa88fba3a5f96d6723f8a142d88987",
+    "examples/341-utf8-chunk-boundaries/records/partitions.json": "a95f0127d81a42730d80a662b7d5b752e70a41d6eb5c540d212274e0effc32b5",
+    "lib/benchmark/beyond-jbmc/extended/StreamHash.lean": "4f743a3a26626bb9a14fb512be488103bba07e0d54c360e6b223218634fa0936",
+    "verification/beyond-jbmc/assurance/codec-sequence/receipt.json": "5c5246215b03d2d22c7464a75be27ca46e1540b6044f03a18973e4500f655b1b"
+  },
+  "comparisons": [
+    "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder",
+    "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/assessments/stream-partitions",
+    "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/stream-partitions",
+    "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stream-partitions"
+  ],
+  "claims": [
+    {
+      "id": "chunks-1-14",
+      "example": "648",
+      "task": "chunks-1-14",
+      "role": "Preservation",
+      "subject": "codec-stream",
+      "side": "1.14",
+      "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "entry": "Incremental#chunks([BIIII)Z",
+      "upstreamEntry": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+      "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "guard": "a != null && a.length <= 8",
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 8
+      },
+      "prediction": "normal return with predicate true",
+      "control": "signed 0xff, empty scalar vector and valid tuple past the guard",
+      "falsifier": "wrong digest on either end, throw on a valid path, or changed input byte",
+      "methods": [
+        "strict monolith",
+        "checked transitions",
+        "original JVM"
+      ],
+      "comparison": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/stream-partitions",
+      "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "chunks-1-15",
+      "example": "648",
+      "task": "chunks-1-15",
+      "role": "Preservation",
+      "subject": "codec-stream",
+      "side": "1.15",
+      "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+      "entry": "Incremental#chunks([BIIII)Z",
+      "upstreamEntry": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+      "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "guard": "a != null && a.length <= 8",
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 8
+      },
+      "prediction": "normal return with predicate true",
+      "control": "signed 0xff, empty scalar vector and valid tuple past the guard",
+      "falsifier": "wrong digest on either end, throw on a valid path, or changed input byte",
+      "methods": [
+        "strict monolith",
+        "checked transitions",
+        "original JVM"
+      ],
+      "comparison": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/stream-partitions",
+      "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "resetthree-1-14",
+      "example": "648",
+      "task": "resetthree-1-14",
+      "role": "Preservation",
+      "subject": "codec-stream",
+      "side": "1.14",
+      "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "entry": "Incremental#resetThree([BIII)Z",
+      "upstreamEntry": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+      "domain": "For a non-null array of length at most eight, consume the prefix with the complemented seed, restart, and compare three updates and two ends to the independent one-shot hash for every ordered pair of cuts and int seed. Invalid cuts return true as in the caller.",
+      "guard": "a != null && a.length <= 8",
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 8
+      },
+      "prediction": "normal return with predicate true",
+      "control": "signed 0xff, empty scalar vector and valid tuple past the guard",
+      "falsifier": "wrong digest on either end, throw on a valid path",
+      "methods": [
+        "strict monolith",
+        "checked transitions",
+        "original JVM"
+      ],
+      "comparison": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/stream-partitions",
+      "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "resetthree-1-15",
+      "example": "648",
+      "task": "resetthree-1-15",
+      "role": "Preservation",
+      "subject": "codec-stream",
+      "side": "1.15",
+      "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+      "entry": "Incremental#resetThree([BIII)Z",
+      "upstreamEntry": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+      "domain": "For a non-null array of length at most eight, consume the prefix with the complemented seed, restart, and compare three updates and two ends to the independent one-shot hash for every ordered pair of cuts and int seed. Invalid cuts return true as in the caller.",
+      "guard": "a != null && a.length <= 8",
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 8
+      },
+      "prediction": "normal return with predicate true",
+      "control": "signed 0xff, empty scalar vector and valid tuple past the guard",
+      "falsifier": "wrong digest on either end, throw on a valid path",
+      "methods": [
+        "strict monolith",
+        "checked transitions",
+        "original JVM"
+      ],
+      "comparison": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/stream-partitions",
+      "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "history-1-7-1",
+      "example": "649",
+      "task": "history-1-7-1",
+      "role": "Preservation",
+      "subject": "xxh32-stream",
+      "side": "1.7.1",
+      "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+      "entry": "streams.Partitions#history(I)I",
+      "upstreamEntry": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+      "domain": "After a 15-byte prefix, reset, empty update and every indicated partition, prefix, empty and both final digests agree with scalar XXH32 and both complete input frames survive.",
+      "guard": "code >= 0 && code < 262144",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 128
+      },
+      "prediction": "normal return with predicate true",
+      "control": "published empty vector 02cc5d05; unchanged scalar spec, sentinel bytes and selected original JavaSafe archive",
+      "falsifier": "wrong digest on either end, throw on a valid path, or changed input byte",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stream-partitions",
+      "readiness": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "history-1-8-0",
+      "example": "649",
+      "task": "history-1-8-0",
+      "role": "Preservation",
+      "subject": "xxh32-stream",
+      "side": "1.8.0",
+      "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+      "entry": "streams.Partitions#history(I)I",
+      "upstreamEntry": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+      "domain": "After a 15-byte prefix, reset, empty update and every indicated partition, prefix, empty and both final digests agree with scalar XXH32 and both complete input frames survive.",
+      "guard": "code >= 0 && code < 262144",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 128
+      },
+      "prediction": "normal return with predicate true",
+      "control": "published empty vector 02cc5d05; unchanged scalar spec, sentinel bytes and selected original JavaSafe archive",
+      "falsifier": "wrong digest on either end, throw on a valid path, or changed input byte",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stream-partitions",
+      "readiness": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "units-stream",
+      "example": "341",
+      "task": "units-stream",
+      "role": "Preservation",
+      "subject": "stream",
+      "side": "stream",
+      "revision": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+      "entry": "chunks.Inputs#units(I)I",
+      "guard": "code >= 0 && code < 5578",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 48
+      },
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "prediction": "Unit equality or a second EOF on every admitted partition, as selected by the registered method.",
+      "control": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder",
+      "readiness": "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "eof-stream",
+      "example": "341",
+      "task": "eof-stream",
+      "role": "Preservation",
+      "subject": "stream",
+      "side": "stream",
+      "revision": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+      "entry": "chunks.Inputs#eof(I)I",
+      "guard": "code >= 0 && code < 5578",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 48
+      },
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "prediction": "Unit equality or a second EOF on every admitted partition, as selected by the registered method.",
+      "control": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder",
+      "readiness": "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "units-bom",
+      "example": "341",
+      "task": "units-bom",
+      "role": "Preservation",
+      "subject": "bom",
+      "side": "bom",
+      "revision": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+      "entry": "chunks.Inputs#units(I)I",
+      "guard": "code >= 0 && code < 5578",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 48
+      },
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "prediction": "Unit equality or a second EOF on every admitted partition, as selected by the registered method.",
+      "control": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/assessments/stream-partitions",
+      "readiness": "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "eof-bom",
+      "example": "341",
+      "task": "eof-bom",
+      "role": "Preservation",
+      "subject": "bom",
+      "side": "bom",
+      "revision": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+      "entry": "chunks.Inputs#eof(I)I",
+      "guard": "code >= 0 && code < 5578",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 48
+      },
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "prediction": "Unit equality or a second EOF on every admitted partition, as selected by the registered method.",
+      "control": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/apache/commons-io/879/16bcc65a493123dfc1eeba7b3943a69acf03e47c-4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce/assessments/stream-partitions",
+      "readiness": "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "eof-separate",
+      "example": "341",
+      "task": "eof-separate",
+      "role": "Preservation",
+      "subject": "separate",
+      "side": "separate",
+      "revision": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+      "entry": "chunks.Inputs#eof(I)I",
+      "guard": "code >= 0 && code < 5578",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 48
+      },
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "prediction": "Unit equality or a second EOF on every admitted partition, as selected by the registered method.",
+      "control": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder",
+      "readiness": "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "units-separate",
+      "example": "341",
+      "task": "units-separate",
+      "role": "Remaining defect",
+      "subject": "separate",
+      "side": "separate",
+      "revision": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+      "entry": "chunks.Inputs#units(I)I",
+      "guard": "code >= 0 && code < 5578",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 48
+      },
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "prediction": "The stream sibling keeps 00e9; separate yields fffdfffd at code 3, EOF true on both.",
+      "control": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder",
+      "readiness": "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    }
+  ],
+  "codecTransitionPremises": {
+    "crossing": "Given any Int32 accumulator and count with live length t=count mod 4 in 1..3, a valid slice of exactly 4-t symbolic bytes completes one little-endian block. start/add/end preserve array bounds and caller frame; only live tail bytes participate.",
+    "restart": "For any reachable receiver including a nonempty live tail and any new seed, start sets count and live length to zero and hash to the seed. Buffer cells outside the live prefix are unconstrained.",
+    "composition": [
+      "constructor and start",
+      "zero-length add",
+      "buffer without block",
+      "complete old block",
+      "direct blocks",
+      "new tail",
+      "nonmutating end",
+      "one-shot primitive correspondence",
+      "same receiver and external array frame",
+      "nonvacuous public guards"
+    ]
+  },
+  "resourceAccounting": {
+    "armSeconds": 600,
+    "cpuCount": 1,
+    "memoryGiB": 4,
+    "optionalExtension": "Only paired, to 1800s, with live search and reachable control",
+    "osPageCache": "unknown",
+    "cold": "fresh process, empty proof cache",
+    "warm": "fresh process, identified evidence only",
+    "speedClaim": "three paired cold and warm alternating trials on two released projects or none"
+  }
+}

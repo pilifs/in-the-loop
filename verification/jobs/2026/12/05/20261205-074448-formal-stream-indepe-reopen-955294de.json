@@ -1,0 +1,117 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-074448-formal-stream-indepe-reopen-955294de",
+  "title": "Reopen original stream certificates and challenge their bindings from a clean job",
+  "description": "Verify every retained original-class Codec proof with the pinned solver and boot image, compare both fresh release runs, rerun original and wrong implementations, reopen the positive and negative JVM grids, and invalidate real wrong-decoder, missing-premise and changed-callee evidence.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance",
+      "original-jvm",
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-independent-audit",
+    "row": "reopen",
+    "work": "955294de5059917236d6958eeb3704b90ec9f00d0502c3a4d0bb4aae0548f6ee"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:44:48+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c"
+    },
+    {
+      "job": "20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff"
+    },
+    {
+      "job": "20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af"
+    },
+    {
+      "job": "20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8"
+    },
+    {
+      "job": "20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493"
+    },
+    {
+      "job": "20261205-070248-formal-stream-method-ranges-units-stream-0b0c3880"
+    },
+    {
+      "job": "20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc"
+    },
+    {
+      "job": "20261205-070248-formal-stream-method-ranges-history-1-7-1-10cbc4d4"
+    },
+    {
+      "job": "20261205-070639-formal-stream-setup-transition-chunks-1-74238272"
+    },
+    {
+      "job": "20261205-070639-formal-stream-setup-transition-chunks-1-a5438979"
+    },
+    {
+      "job": "20261205-070639-formal-stream-setup-transition-resetthre-301056ae"
+    },
+    {
+      "job": "20261205-070639-formal-stream-setup-transition-resetthre-ffabdd12"
+    },
+    {
+      "job": "20261205-071653-formal-stream-clean-jvm-history-1-7-1-bde88edb"
+    },
+    {
+      "job": "20261205-071653-formal-stream-clean-jvm-history-1-8-0-58268cc5"
+    },
+    {
+      "job": "20261205-071653-formal-stream-clean-jvm-units-stream-8eefd367"
+    },
+    {
+      "job": "20261205-071653-formal-stream-clean-jvm-units-separate-d770c7f4"
+    },
+    {
+      "job": "20261205-071653-formal-stream-clean-jvm-units-bom-485f5af3"
+    },
+    {
+      "job": "20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c"
+    },
+    {
+      "job": "20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f"
+    },
+    {
+      "job": "20261205-071653-formal-stream-clean-transition-resetthre-b6f0cc55"
+    },
+    {
+      "job": "20261205-071653-formal-stream-clean-transition-resetthre-25d3400e"
+    },
+    {
+      "job": "20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1"
+    },
+    {
+      "job": "20261205-074448-formal-stream-kernel-kernel-chunks-1-15-22aca63e"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "4m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Independently qualify both bindings and replay the falsifiers",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/audit.py"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/audit-output/audit.json",
+    "verification/experiments/formal-verification-opportunities/audit-output"
+  ]
+}

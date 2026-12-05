@@ -1,0 +1,431 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-081430-formal-stream-audit-reopen-7b69c0a6",
+  "title": "Regenerate the stream verdicts against the completed empty-tail bridge",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 1.6s, peak 30.5 MiB (estimated 4m00s, 4.0 GiB); not fulfilled: required output verification/experiments/formal-verification-opportunities/audit-output/audit.json is not there (missing) (and 1 more)",
+  "attention": [
+    "declared output verification/experiments/formal-verification-opportunities/audit-output/audit.json was not produced",
+    "declared output verification/experiments/formal-verification-opportunities/audit-output was not produced: the folder is there and holds no file",
+    "step 1 (Independently qualify both bindings and replay the falsifiers) exited 1, expected 0",
+    "required output verification/experiments/formal-verification-opportunities/audit-output/audit.json is not there (missing): the job is not fulfilled without it",
+    "required output verification/experiments/formal-verification-opportunities/audit-output is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-081430-formal-stream-audit-reopen-7b69c0a6.json",
+    "sha256": "a9e88da9ecd960e6e10d9137d94118aceb856f6448e0cc59efcf266cb9f2d7d8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-081430-formal-stream-audit-reopen-7b69c0a6",
+      "title": "Regenerate the stream verdicts against the completed empty-tail bridge",
+      "description": "Verify every retained original-class Codec proof with the pinned solver and boot image, compare both fresh release runs, rerun original and wrong implementations, reopen the positive and negative JVM grids, and invalidate real wrong-decoder, missing-premise and changed-callee evidence.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance",
+          "original-jvm",
+          "jvmcontract:prove"
+        ]
+      },
+      "case": "formal-verification-opportunities",
+      "batch": {
+        "id": "formal-stream-audit-congruence",
+        "row": "reopen",
+        "work": "7b69c0a665d85a26cb187f094ab6cace09badb9f48cd8136191bc31b2ad0924f"
+      },
+      "submitted": {
+        "at": "2026-12-05T08:14:30+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c"
+        },
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff"
+        },
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af"
+        },
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8"
+        },
+        {
+          "job": "20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493"
+        },
+        {
+          "job": "20261205-070248-formal-stream-method-ranges-units-stream-0b0c3880"
+        },
+        {
+          "job": "20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc"
+        },
+        {
+          "job": "20261205-070248-formal-stream-method-ranges-history-1-7-1-10cbc4d4"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-transition-chunks-1-74238272"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-transition-chunks-1-a5438979"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-transition-resetthre-301056ae"
+        },
+        {
+          "job": "20261205-070639-formal-stream-setup-transition-resetthre-ffabdd12"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-jvm-history-1-7-1-bde88edb"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-jvm-history-1-8-0-58268cc5"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-jvm-units-stream-8eefd367"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-jvm-units-separate-d770c7f4"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-jvm-units-bom-485f5af3"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-transition-resetthre-b6f0cc55"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-transition-resetthre-25d3400e"
+        },
+        {
+          "job": "20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1"
+        },
+        {
+          "job": "20261205-081430-formal-stream-kernel-kernel-chunks-1-15-af3f598a"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "4G",
+        "memoryLimit": "4G",
+        "duration": "4m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Independently qualify both bindings and replay the falsifiers",
+          "phase": "other",
+          "run": "python3 verification/experiments/formal-verification-opportunities/audit.py"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/formal-verification-opportunities/audit-output/audit.json",
+        "verification/experiments/formal-verification-opportunities/audit-output"
+      ]
+    }
+  },
+  "sourceCommit": "559052f068f941ce8048f4990d4b7c59a950b660",
+  "runnerRoles": {
+    "source": "559052f068f941ce8048f4990d4b7c59a950b660",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T08:25:53+00:00",
+  "finishedAt": "2026-12-05T08:26:07+00:00",
+  "wallSeconds": 14.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1339971,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+      "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 31936512,
+    "wallSeconds": 1.6,
+    "cpuSeconds": 1.5,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Independently qualify both bindings and replay the falsifiers",
+      "run": "python3 verification/experiments/formal-verification-opportunities/audit.py",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 1.604,
+      "cpuSeconds": 1.462,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 31936512,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-independently-qualify-both-bin.log",
+        "lines": 10,
+        "bytes": 1021,
+        "sha256": "03c28a5ffcd4dd7f25ff50450701ed7ff0bf5f98f3ef14e8908168a84cdc1714",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261205-081430-formal-stream-audit-reopen-7b69c0a6/001-9f9633/work/verification/experiments/formal-verification-opportunities/audit.py\", line 207, in <module>",
+        "    main()",
+        "    ~~~~^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261205-081430-formal-stream-audit-reopen-7b69c0a6/001-9f9633/work/verification/experiments/formal-verification-opportunities/audit.py\", line 49, in main",
+        "    kernel_job,kernel,kernel_files=get('chunks-1-15','kernel','kernel-congruence')",
+        "                                   ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261205-081430-formal-stream-audit-reopen-7b69c0a6/001-9f9633/work/verification/experiments/formal-verification-opportunities/audit.py\", line 37, in get",
+        "    raise ValueError(f'missing collector {task}/{arm}/{trial}')",
+        "ValueError: missing collector chunks-1-15/kernel/kernel-congruence"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-05T08:26:27+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "6c9209427861ddd1e64ad1ea81ced47dc6afdffd6dca4725bd6211efe7553433",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 2890891264
+    }
+  },
+  "attempt": {
+    "id": "20261205-081430-formal-stream-audit-reopen-7b69c0a6.001.9f9633",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-081430-formal-stream-audit-reopen-7b69c0a6/001-9f9633",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.7,
+  "declared": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output/audit.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261205-081430-formal-stream-audit-reopen-7b69c0a6.001.9f9633"
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/audit-output",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261205-081430-formal-stream-audit-reopen-7b69c0a6.001.9f9633"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Independently qualify both bindings and replay the falsifiers",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/formal-verification-opportunities/audit-output/audit.json",
+        "state": "missing",
+        "why": "required output verification/experiments/formal-verification-opportunities/audit-output/audit.json is not there (missing)"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/formal-verification-opportunities/audit-output",
+        "state": "missing",
+        "why": "required output verification/experiments/formal-verification-opportunities/audit-output is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 683.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 1.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T08:15:56+00:00",
+      "seenAt": "2026-12-05T08:16:25+00:00",
+      "admittedAt": "2026-12-05T08:25:53+00:00",
+      "startedAt": "2026-12-05T08:25:53+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 29.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 568.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "20261205-081430-formal-stream-kernel-kernel-chunks-1-15-af3f598a has not finished",
+          "at": "2026-12-05T08:16:27+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T082607Z-114761d7de724c88",
+      "outputs": "20261205T082607Z-13217025c5076adc",
+      "workdir": "20261205T082614Z-015332807c65dd2b"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-081430-formal-stream-audit-reopen-7b69c0a6/001-9f9633/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 687015104512,
+    "peakBytes": 2890874880,
+    "endBytes": 2890874880,
+    "retainedBytes": 2890874880,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

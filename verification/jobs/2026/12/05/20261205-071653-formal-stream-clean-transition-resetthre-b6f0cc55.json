@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-071653-formal-stream-clean-transition-resetthre-b6f0cc55",
+  "title": "Clean reproduction of resetthree-1-14 with transition",
+  "description": "Run the preregistered transition comparison at Incremental#resetThree([BIII)Z with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-clean",
+    "row": "transition-resetthree-1-14",
+    "work": "b6f0cc55406103b931c234c08b80843552b5c1685cdc03516c453184f7a25b56"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:16:53+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Clean transition resetthree-1-14",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py resetthree-1-14 transition --trial confirm-setup"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/confirm-setup/transition/resetthree-1-14"
+  ]
+}

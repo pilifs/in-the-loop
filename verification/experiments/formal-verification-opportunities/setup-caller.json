@@ -1,0 +1,35 @@
+{
+  "schema": "recorded-caller-rebinding/v1",
+  "priorRegistration": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
+  "cases": [
+    "chunks-1-15",
+    "resetthree-1-15",
+    "chunks-1-14",
+    "resetthree-1-14"
+  ],
+  "comparison": "A separate matched pair for the same domain, controls and frozen method at the caller bytes setup reconstructed. The original evaluation used the numbered target compiler with parameter metadata.",
+  "callerSource": "lib/benchmark/beyond-jbmc/extended/Incremental.java",
+  "sourceSha256": "f030f14c701d8063611ae880146a20f2eed674661cb7950acd31693b55f7aaed",
+  "classSha256": "2b190de09b6037ba0b62e94d757a8741eccac4d1b6eecc927d5cc1bb166d0706",
+  "firstTargetClass": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+  "setupJob": "20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba",
+  "sideReports": {
+    "side-1.14.json": "835e33499ff2a31658880f05437a2fa6263819d5d401c553169df5f699ca9867",
+    "side-1.15.json": "82b4f83881d9faafc84dda97c2aaba1f483da8431d1cda31c4f31d852e194fcd"
+  },
+  "compile": [
+    "--release",
+    "8",
+    "-g",
+    "-encoding",
+    "UTF-8",
+    "-proc:none"
+  ],
+  "armOrder": [
+    "strict monolith",
+    "explicit state-transition proof",
+    "original entry and mutation controls",
+    "independent clean reconstruction"
+  ],
+  "historical": "The historical JVM caller is bound by its source and original archive. Setup supplied these byte identities for its own reconstruction."
+}

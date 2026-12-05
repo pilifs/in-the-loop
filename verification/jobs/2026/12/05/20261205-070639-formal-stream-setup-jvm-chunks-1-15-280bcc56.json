@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56",
+  "title": "Exact setup caller chunks-1-15 with jvm",
+  "description": "Measure the registered Incremental#chunks([BIIII)Z on the exact 1.15 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-setup-caller",
+    "row": "jvm-chunks-1-15",
+    "work": "280bcc560bbd22f543773cf5800ff77045e30b349a8b5f60f94b7d1373fb99b8"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:06:39+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "1m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "jvm chunks-1-15",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 jvm --trial setup-class"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/setup-class/jvm/chunks-1-15"
+  ]
+}
