@@ -116,18 +116,25 @@ def delegate(q, root: Path, source: Path) -> dict:
             if member["attempt"] != "reassessment":
                 # A pull request an earlier round of this brief attempted is not attempted "first" again under another
                 # key: after the seal a repeat is a reassessment, linked to the attempt it repeats and to its reason.
+                # A member that was refused when its round was released (its view could not be given, its question was
+                # reported already) attempted nothing: the attempt that follows it is still a first one.
                 earlier = next(((r, slot) for r, st in known.items() if r != round_ and st.get("state") != "abandoned"
-                                for slot, url_ in (st.get("urls") or {}).items() if url_ == member["url"]), None)
+                                for slot, url_ in (st.get("urls") or {}).items()
+                                if url_ == member["url"] and not _refused_at_release(home, name, r, slot)), None)
                 if earlier and member["operation"] == "delegate":
                     raise q.Problem(f"{member['slot']} is declared as a first attempt of {member['url']}, which round {earlier[0]} of {name} "
-                                    f"attempted already ({earlier[1]}): a repeat is a `reassessment` with a key of its own that "
-                                    f"names it (`\"reassessment\": {{\"of\": {{\"round\": \"{earlier[0]}\", \"slot\": \"{earlier[1]}\"}}, "
-                                    f"\"reason\": TEXT}}`)")
+                                    f"attempted already ({earlier[1]}): a repeat is a reassessment with a key of its own that names "
+                                    f"it. The member says `\"attempt\": \"reassessment\", \"of\": {{\"round\": \"{earlier[0]}\", "
+                                    f"\"slot\": \"{earlier[1]}\"}}, \"reason\": TEXT`")
                 continue
             first = known.get(member["of"]["round"]) or {}
             if first.get("state") != "sealed" or member["of"]["slot"] not in (first.get("slots") or []):
                 raise q.Problem(f"{member['slot']} repeats {member['of']['slot']} of round {member['of']['round']}, which is not a sealed "
                                 f"slot of {name}: a repeat names a first attempt whose round is sealed")
+            repeated = (first.get("urls") or {}).get(member["of"]["slot"])
+            if repeated and repeated != member["url"]:
+                raise q.Problem(f"{member['slot']} is of {member['url']} and repeats {member['of']['slot']} of round "
+                                f"{member['of']['round']}, which was of {repeated}: a repeat names an attempt of its own pull request")
             if member["assessment"] == (first.get("assessments") or {}).get(member["of"]["slot"]):
                 raise q.Problem(f"{member['slot']} repeats a sealed first attempt under the same assessment key: a repeat after the "
                                 f"seal has a key of its own")
@@ -261,6 +268,15 @@ def member_path(parent: str, round_: str, slot: str) -> Path:
     return rounds.folder(parent, round_) / "members" / f"{slot}.json"
 
 
+def _refused_at_release(home: Path, parent: str, round_: str, slot: str) -> bool:
+    """Whether a membership got no entry when its round was released: its record says so. One that cannot be read
+    counts as attempted."""
+    try:
+        return bool(json.loads((home / member_path(parent, round_, slot)).read_bytes()).get("refused"))
+    except (OSError, ValueError):
+        return False
+
+
 def landed_declaration(q, root: Path, entry: dict, round_: str) -> dict:
     path = rounds.rounds_of(entry)[round_]["declaration"]
     on_line = q.Landed(root).json(path)
@@ -273,70 +289,78 @@ def landed_declaration(q, root: Path, entry: dict, round_: str) -> dict:
     return declaration
 
 
+def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> None:
+    data = q.read(root)
+    entry = named(q, data, name)
+    state = rounds.rounds_of(entry)[round_]
+    try:
+        declaration = landed_declaration(q, root, entry, round_)
+    except (q.Problem, rounds.Problem) as exc:
+        _note(q, root, name, held=str(exc))
+        return
+    unsealed = [need["round"] for need in declaration["requires"] if rounds.rounds_of(entry).get(need["round"], {}).get("state") != "sealed"]
+    if unsealed:
+        _note(q, root, name, held=f"round {round_} is released when round {', '.join(unsealed)} of {name} is sealed")
+        return
+    if state.get("membersOnLine"):
+        return
+    members = rounds.memberships(declaration)
+    todo = [m for m in members if not (root / member_path(name, round_, m["slot"])).is_file()]
+    # A record that a release cut off before its commit left in the checkout is committed with the rest: the
+    # commit takes every record of the round that the line does not hold yet, whoever wrote it.
+    family, written = state["family"], [str(member_path(name, round_, m["slot"])) for m in members if m not in todo]
+    for member in todo:
+        child, refused = None, None
+        if member["operation"] == "delegate":
+            current = q.read(root)
+            child = next((e for _, e in carriers(q, current, name, round_).get(member["slot"]) or []), None)
+            if child is None:
+                try:
+                    # Its view is resolved before anything is generated for it: a view that cannot be given as
+                    # declared refuses the member, with the reason, and the member stays in the denominator.
+                    made = view_refusal(q, root, declaration["views"][member["view"]]) or q.submit_member(root, declaration, member)
+                except (q.Problem, q.project_pr.Problem, rounds.Problem) as exc:
+                    made = {"refused": {"why": f"it could not be submitted: {exc}"}}
+                refused = made.get("refused")
+                if not refused:
+                    with q.locked(root) as fresh:
+                        child = named(q, fresh, made["entry"])
+                        try:
+                            bind(q, fresh, child, declaration, member, family)
+                        except families.Problem as exc:
+                            refused, child = {"why": str(exc)}, None
+        record = rounds.membership_record(declaration, member, child, family=family, outcome=refused, admitted={
+            "at": q.now(), "by": q.who(), "line": q.line(root), "epoch": (q.read(root).get("families") or {}).get("epoch"),
+            **({"settings": _settings(q, q.read(root), child)} if child else {})})
+        target = member_path(name, round_, member["slot"])
+        immutable.publish(root / target, (json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True) + "\n").encode())
+        written.append(str(target))
+        q.log(root, "member", name, round=round_, slot=member["slot"], url=member["url"], operation=member["operation"],
+              assessment=member["assessment"], arm=member["arm"], view=member["view"], mode=member["mode"],
+              **({"entry": child["name"], "project": child.get("project")} if child else {}),
+              **({"refused": refused["why"]} if refused else {}))
+        done.append({"parent": name, "round": round_, "slot": member["slot"], "entry": child["name"] if child else None,
+                     **({"refused": refused["why"]} if refused else {})})
+    q.commit(root, [*written, q.LOG], f"Release round {round_} of {name}",
+             f"Each membership of round {round_} of the brief {name} (plan {declaration['planSha256'][:12]}) has its record "
+             f"under {rounds.folder(name, round_)}/members/, with the queue entry that works it, the view it was "
+             f"declared with and what was in force when it was admitted.")
+    with q.locked(root) as fresh:
+        rounds.rounds_of(named(q, fresh, name))[round_]["membersOnLine"] = True
+    _note(q, root, name, held=None)
+
+
 def release(q, root: Path, report: dict | None = None) -> list[dict]:
     """Give every membership of every released round its queue entry and its record. Called with no working copy of
     the queue open (a submission takes the queue's lock itself). What is done already is found and left: a release
     that was cut off is finished by the next call, and no entry is made twice."""
-    done = []
+    done, problems = [], []
     for name, round_ in [(e["name"], e["awaiting"]["round"]) for e in parents(q, q.read(root), settled=False)]:
-        data = q.read(root)
-        entry = named(q, data, name)
-        state = rounds.rounds_of(entry)[round_]
         try:
-            declaration = landed_declaration(q, root, entry, round_)
-        except (q.Problem, rounds.Problem) as exc:
-            _note(q, root, name, held=str(exc))
-            continue
-        unsealed = [need["round"] for need in declaration["requires"] if rounds.rounds_of(entry).get(need["round"], {}).get("state") != "sealed"]
-        if unsealed:
-            _note(q, root, name, held=f"round {round_} is released when round {', '.join(unsealed)} of {name} is sealed")
-            continue
-        if state.get("membersOnLine"):
-            continue
-        members = rounds.memberships(declaration)
-        todo = [m for m in members if not (root / member_path(name, round_, m["slot"])).is_file()]
-        # A record that a release cut off before its commit left in the checkout is committed with the rest: the
-        # commit takes every record of the round that the line does not hold yet, whoever wrote it.
-        family, written = state["family"], [str(member_path(name, round_, m["slot"])) for m in members if m not in todo]
-        for member in todo:
-            child, refused = None, None
-            if member["operation"] == "delegate":
-                current = q.read(root)
-                child = next((e for _, e in carriers(q, current, name, round_).get(member["slot"]) or []), None)
-                if child is None:
-                    try:
-                        # Its view is resolved before anything is generated for it: a view that cannot be given as
-                        # declared refuses the member, with the reason, and the member stays in the denominator.
-                        made = view_refusal(q, root, declaration["views"][member["view"]]) or q.submit_member(root, declaration, member)
-                    except (q.Problem, q.project_pr.Problem, rounds.Problem) as exc:
-                        made = {"refused": {"why": f"it could not be submitted: {exc}"}}
-                    refused = made.get("refused")
-                    if not refused:
-                        with q.locked(root) as fresh:
-                            child = named(q, fresh, made["entry"])
-                            try:
-                                bind(q, fresh, child, declaration, member, family)
-                            except families.Problem as exc:
-                                refused, child = {"why": str(exc)}, None
-            record = rounds.membership_record(declaration, member, child, family=family, outcome=refused, admitted={
-                "at": q.now(), "by": q.who(), "line": q.line(root), "epoch": (q.read(root).get("families") or {}).get("epoch"),
-                **({"settings": _settings(q, q.read(root), child)} if child else {})})
-            target = member_path(name, round_, member["slot"])
-            immutable.publish(root / target, (json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True) + "\n").encode())
-            written.append(str(target))
-            q.log(root, "member", name, round=round_, slot=member["slot"], url=member["url"], operation=member["operation"],
-                  assessment=member["assessment"], arm=member["arm"], view=member["view"], mode=member["mode"],
-                  **({"entry": child["name"], "project": child.get("project")} if child else {}),
-                  **({"refused": refused["why"]} if refused else {}))
-            done.append({"parent": name, "round": round_, "slot": member["slot"], "entry": child["name"] if child else None,
-                         **({"refused": refused["why"]} if refused else {})})
-        q.commit(root, [*written, q.LOG], f"Release round {round_} of {name}",
-                 f"Each membership of round {round_} of the brief {name} (plan {declaration['planSha256'][:12]}) has its record "
-                 f"under {rounds.folder(name, round_)}/members/, with the queue entry that works it, the view it was "
-                 f"declared with and what was in force when it was admitted.")
-        with q.locked(root) as fresh:
-            rounds.rounds_of(named(q, fresh, name))[round_]["membersOnLine"] = True
-        _note(q, root, name, held=None)
+            _release_one(q, root, name, round_, done)
+        except (q.Problem, rounds.Problem, families.Problem, OSError, ValueError) as exc:
+            problems.append(f"release: {name}: {exc}")
+    _said(q, report, problems)
     if report is not None and done:
         report.setdefault("released", []).extend(done)
     return done
@@ -534,84 +558,107 @@ def executions_of(entries: list[dict]) -> list[tuple[str, str, str]]:
     return [(e["name"], phase, run) for e in entries for phase, run in (e.get("runs") or {}).items()]
 
 
+def _said(q, report: dict | None, problems: list[str]) -> None:
+    """What kept single rounds from a release or a seal: in the report of the `next` that asked, else raised."""
+    if problems and report is None:
+        raise q.Problem("; ".join(problems))
+    if problems:
+        report.setdefault("roundProblems", []).extend(problems)
+
+
+def _settle_one(q, root: Path, name: str) -> dict | None:
+    """One brief's round: its progress on record, and its receipt, summary and seal once every member is accounted for."""
+    data = q.read(root)
+    entry = named(q, data, name)
+    round_ = entry["awaiting"]["round"]
+    state = rounds.rounds_of(entry)[round_]
+    base = rounds.folder(name, round_) / "results"
+    existing = sorted((root / base).glob("*.json"))
+    if existing:
+        receipt = json.loads(existing[0].read_bytes())
+        target = base / existing[0].name
+    else:
+        try:
+            declaration = landed_declaration(q, root, entry, round_)
+        except (q.Problem, rounds.Problem):
+            return None
+        records = records_of(root, name, round_)
+        members = rounds.memberships(declaration)
+        if any(m["slot"] not in records for m in members):
+            return None   # its release has not finished
+        carried = carriers(q, data, name, round_)
+        facts = Facts(q, root)
+        outcomes, children = {}, []
+        for m in members:
+            chain = carried.get(m["slot"]) or []
+            # The entry that stands for the member now: the last of its chain that is not done, else the last.
+            key, child = next(((k, e) for k, e in chain if e.get("state") != "done"), chain[-1] if chain else (None, None))
+            outcomes[m["slot"]] = rounds.outcome_of(records[m["slot"]], child, key, facts)
+            if chain:
+                outcomes[m["slot"]]["effective"] = effective(q, root, [e for _, e in chain])
+                children.extend(e for _, e in chain)
+        pending = [slot for slot, o in outcomes.items() if o["state"] not in rounds.TERMINAL]
+        progress = {"pending": len(pending), "of": len(members), "byOutcome": _counted(outcomes), "at": q.now()}
+        with q.locked(root) as fresh:
+            mine = named(q, fresh, name)
+            if mine and mine.get("awaiting"):
+                before = mine["awaiting"].get("progress") or {}
+                if before.get("byOutcome") != progress["byOutcome"]:
+                    mine["awaiting"]["lastProgress"] = progress["at"]
+                mine["awaiting"]["progress"] = {**progress, "pendingSlots": pending[:40]}
+        if pending:
+            return None
+        exposures = q.member_exposures(root, declaration, records, outcomes, children) if hasattr(q, "member_exposures") else {}
+        observed = sum(1 for o in outcomes.values() if o["state"] == "observed")
+        receipt = rounds.results(declaration, records, outcomes, family=state["family"], at=q.now(), line=q.line(root),
+                                 exposures=exposures, costs=costs_of(q, root, data, executions_of(children), referenced=observed),
+                                 waited={"since": entry["awaiting"]["since"], "until": q.now()})
+        target = base / f"{receipt['sealSha256']}.json"
+        immutable.publish(root / target, (json.dumps(receipt, indent=1, ensure_ascii=False, sort_keys=True) + "\n").encode())
+    summary = target.with_suffix(".md")
+    if not (root / summary).is_file():
+        immutable.publish(root / summary, rounds.summary_text(receipt, str(target)).encode())
+    published = q.publish_sealed(root, name, round_) if hasattr(q, "publish_sealed") else []
+    # The receipt is on the line before the queue says the round is settled: a call cut off at the commit is
+    # finished by the next one (the receipt on file is found, the log's line is not written twice), and no brief
+    # is returned to with a summary the line does not hold.
+    if not _logged(q, root, "settled", name, receipt["sealSha256"]):
+        q.log(root, "settled", name, round=round_, sealSha256=receipt["sealSha256"], results=str(target),
+              byOutcome=receipt["denominator"]["byOutcome"], blockers=len(receipt["blockers"]), exposures=len(receipt["exposures"]))
+    q.commit(root, [str(target), str(summary), *published, q.LOG], f"Seal round {round_} of {name}",
+             f"Every membership of round {round_} of the brief {name} has a landed report or a recorded disposition "
+             f"({', '.join(f'{n} {s}' for s, n in sorted(receipt['denominator']['byOutcome'].items()))}). The results receipt "
+             f"{target} is the round's one record of them, and {summary} is what the brief's next phase is given.")
+    with q.locked(root) as fresh:
+        mine = named(q, fresh, name)
+        if not mine or (mine.get("awaiting") or {}).get("round") != round_:
+            return None   # given up while its seal was written (`rounds abandon`): nothing waits for it any more
+        mine["awaiting"]["settled"] = {"sealSha256": receipt["sealSha256"], "results": str(target), "summary": str(summary),
+                                       "at": q.now(), "byOutcome": receipt["denominator"]["byOutcome"]}
+        rounds.rounds_of(mine)[round_].update(state="sealed", sealSha256=receipt["sealSha256"], results=str(target),
+                                              summary=str(summary), sealedAt=receipt["sealedAt"])
+    kept_back = q.unpublished_sealed(root, name, round_) if hasattr(q, "unpublished_sealed") else []
+    return {"parent": name, "round": round_, "sealSha256": receipt["sealSha256"], "results": str(target),
+                   "byOutcome": receipt["denominator"]["byOutcome"],
+                   # A note that was sealed until this round and whose text this machine does not have stays a digest.
+                   **({"sealedNotesNotPublished": kept_back} if kept_back else {})}
+
+
 def settle(q, root: Path, report: dict | None = None) -> list[dict]:
     """Write the results receipt of every round whose members have all a landed report or a terminal disposition, and
     mark its brief's return as due. A round with a receipt on file is sealed by that receipt, whatever has happened
     to its cases since."""
-    sealed = []
+    sealed, problems = [], []
     for name in [e["name"] for e in parents(q, q.read(root), settled=False)]:
-        data = q.read(root)
-        entry = named(q, data, name)
-        round_ = entry["awaiting"]["round"]
-        state = rounds.rounds_of(entry)[round_]
-        base = rounds.folder(name, round_) / "results"
-        existing = sorted((root / base).glob("*.json"))
-        if existing:
-            receipt = json.loads(existing[0].read_bytes())
-            target = base / existing[0].name
-        else:
-            try:
-                declaration = landed_declaration(q, root, entry, round_)
-            except (q.Problem, rounds.Problem):
-                continue
-            records = records_of(root, name, round_)
-            members = rounds.memberships(declaration)
-            if any(m["slot"] not in records for m in members):
-                continue   # its release has not finished
-            carried = carriers(q, data, name, round_)
-            facts = Facts(q, root)
-            outcomes, children = {}, []
-            for m in members:
-                chain = carried.get(m["slot"]) or []
-                # The entry that stands for the member now: the last of its chain that is not done, else the last.
-                key, child = next(((k, e) for k, e in chain if e.get("state") != "done"), chain[-1] if chain else (None, None))
-                outcomes[m["slot"]] = rounds.outcome_of(records[m["slot"]], child, key, facts)
-                if chain:
-                    outcomes[m["slot"]]["effective"] = effective(q, root, [e for _, e in chain])
-                    children.extend(e for _, e in chain)
-            pending = [slot for slot, o in outcomes.items() if o["state"] not in rounds.TERMINAL]
-            progress = {"pending": len(pending), "of": len(members), "byOutcome": _counted(outcomes), "at": q.now()}
-            with q.locked(root) as fresh:
-                mine = named(q, fresh, name)
-                if mine and mine.get("awaiting"):
-                    before = mine["awaiting"].get("progress") or {}
-                    if before.get("byOutcome") != progress["byOutcome"]:
-                        mine["awaiting"]["lastProgress"] = progress["at"]
-                    mine["awaiting"]["progress"] = {**progress, "pendingSlots": pending[:40]}
-            if pending:
-                continue
-            exposures = q.member_exposures(root, declaration, records, outcomes, children) if hasattr(q, "member_exposures") else {}
-            observed = sum(1 for o in outcomes.values() if o["state"] == "observed")
-            receipt = rounds.results(declaration, records, outcomes, family=state["family"], at=q.now(), line=q.line(root),
-                                     exposures=exposures, costs=costs_of(q, root, data, executions_of(children), referenced=observed),
-                                     waited={"since": entry["awaiting"]["since"], "until": q.now()})
-            target = base / f"{receipt['sealSha256']}.json"
-            immutable.publish(root / target, (json.dumps(receipt, indent=1, ensure_ascii=False, sort_keys=True) + "\n").encode())
-        summary = target.with_suffix(".md")
-        if not (root / summary).is_file():
-            immutable.publish(root / summary, rounds.summary_text(receipt, str(target)).encode())
-        published = q.publish_sealed(root, name, round_) if hasattr(q, "publish_sealed") else []
-        # The receipt is on the line before the queue says the round is settled: a call cut off at the commit is
-        # finished by the next one (the receipt on file is found, the log's line is not written twice), and no brief
-        # is returned to with a summary the line does not hold.
-        if not _logged(q, root, "settled", name, receipt["sealSha256"]):
-            q.log(root, "settled", name, round=round_, sealSha256=receipt["sealSha256"], results=str(target),
-                  byOutcome=receipt["denominator"]["byOutcome"], blockers=len(receipt["blockers"]), exposures=len(receipt["exposures"]))
-        q.commit(root, [str(target), str(summary), *published, q.LOG], f"Seal round {round_} of {name}",
-                 f"Every membership of round {round_} of the brief {name} has a landed report or a recorded disposition "
-                 f"({', '.join(f'{n} {s}' for s, n in sorted(receipt['denominator']['byOutcome'].items()))}). The results receipt "
-                 f"{target} is the round's one record of them, and {summary} is what the brief's next phase is given.")
-        with q.locked(root) as fresh:
-            mine = named(q, fresh, name)
-            mine["awaiting"]["settled"] = {"sealSha256": receipt["sealSha256"], "results": str(target), "summary": str(summary),
-                                           "at": q.now(), "byOutcome": receipt["denominator"]["byOutcome"]}
-            rounds.rounds_of(mine)[round_].update(state="sealed", sealSha256=receipt["sealSha256"], results=str(target),
-                                                  summary=str(summary), sealedAt=receipt["sealedAt"])
-        kept_back = q.unpublished_sealed(root, name, round_) if hasattr(q, "unpublished_sealed") else []
-        sealed.append({"parent": name, "round": round_, "sealSha256": receipt["sealSha256"], "results": str(target),
-                       "byOutcome": receipt["denominator"]["byOutcome"],
-                       # A note that was sealed until this round and whose text this machine does not have stays a digest.
-                       **({"sealedNotesNotPublished": kept_back} if kept_back else {})})
+        # Each brief's round by itself: one that cannot be sealed now (its commit fails) keeps no other from its seal.
+        try:
+            row = _settle_one(q, root, name)
+        except (q.Problem, rounds.Problem, families.Problem, OSError, ValueError) as exc:
+            problems.append(f"settle: {name}: {exc}")
+            continue
+        if row:
+            sealed.append(row)
+    _said(q, report, problems)
     if report is not None and sealed:
         report.setdefault("settledRounds", []).extend(sealed)
     return sealed

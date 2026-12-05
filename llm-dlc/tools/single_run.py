@@ -334,6 +334,7 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
     brief = brief_named(run, a.brief, workspace) if a.brief else data.get("brief")
     folder, made = workspace_folder(run, workspace) if workspace else (run.root, False)
     narrowed = None   # for a delegated case under a declared view: whether its checkout holds only the view
+    claimed = None    # for a case of the proof line: the case it was started for, kept where its session's checkout is not
     if workspace and workspace.startswith("proof-line-"):
         marker = folder / "verification/.state/assembly-worker"
         marker.parent.mkdir(parents=True, exist_ok=True)
@@ -347,6 +348,7 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
             if marker.is_file() and marker.stat().st_size and json.loads(marker.read_bytes())["case"] != claim["case"]:
                 raise Problem("this workspace belongs to a different project comparison")
             marker.write_text(scope)
+            claimed = {k: claim.get(k) for k in ("case", "generation", "producer")}
             # Taken out of the environment here: the loop this command starts, and the session the loop starts,
             # inherit what is left, and the list of what a worker is not shown is not for the worker to read.
             given_view = os.environ.pop("ITL_PROOF_VIEW", None)
@@ -475,11 +477,13 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
     base = change_id(folder)
     legs = list(data.get("legs") or []) + [{"started": conductor.now(), "first": "the prompt" if prompt else "the continue message",
                                             "base": base, **({"compactFirst": True} if compact_first else {})}]
+    if claimed is not None:
+        run.update(scope=claimed)   # the landing reads the case from here, and refuses a marker that names another (landing.integrate)
     if narrowed is not None:
         # One record a leg, and the run's own says what held for all of them: a leg that started in a whole checkout
         # is not made good by a later one that was narrowed.
         views = [*(data.get("views") or ([data["view"]] if data.get("view") else [])), {**narrowed, "leg": len(legs)}]
-        run.update(views=views, view={**{k: v for k, v in narrowed.items() if k != "hide"}, "enforced": all(v.get("enforced") for v in views),
+        run.update(views=views, view={**{k: v for k, v in narrowed.items() if k not in ("hide", "watch")}, "enforced": all(v.get("enforced") for v in views),
                                       **({"why": next(v["why"] for v in views if not v.get("enforced") and v.get("why"))}
                                          if any(not v.get("enforced") and v.get("why") for v in views) else {})})
     run.update(name=run.name, session=session, fork=a.fork if new else data.get("fork"), continued=bool(a.session) or data.get("continued", False),

@@ -20,7 +20,7 @@ here with what is done about it, and a round's receipt says for every member whi
                        cases share, the evaluator's round records and brief, its siblings' phase files, an asset only
                        another view of its round lists, and whatever runs recorded outside their cases since the
                        view's snapshot that is not its own (RECORDS: a sibling's job and its result, the evaluator's
-                       session summary, a later example). The lookup of earlier work (earlier_work.py) and every
+                       decisions, a later example). The lookup of earlier work (earlier_work.py) and every
                        search the worker runs read that checkout. What it writes where the checkout does not look is
                        taken into its commit (`adopt`), since jj would leave it out with nothing said
     the view's own list
@@ -31,23 +31,31 @@ here with what is done about it, and a round's receipt says for every member whi
     evaluator's notes  what the evaluator must not publish before a round is sealed is kept off every commit
                        (`seal`): the line holds a salted digest, this machine's state folder the text, and the text
                        is put on the line when the round it names is sealed (`publish_sealed`)
+  LEFT IN THE CHECKOUT AND WATCHED
+    other sessions' trace folders (WATCHED)
+                       `sync.py commit` checks every commit of the line against its session's manifest and stored
+                       log, so a checkout without them fails each commit the worker makes, and a stored log, which is
+                       in no commit, stays on the disk whatever jj is told. Each such folder that is later than the
+                       view and not the worker's own is on the leg's `watch` list, and naming one is an exposure
   DETECTED, after the fact, from the logs of the member's own sessions and their subagents (`exposures`)
     history, other checkouts, the web, other sessions' logs, the sealed notes' folder
                        a sparse checkout does not close the repository's history (`jj file show`, `git show`), the
                        other checkouts on this machine, a fetch of this repository's pages, or another session's
-                       log. Each run is judged against what its own legs were started without. A hidden path, another
-                       session's id or the sealed notes' folder named in a command, a read or a fetch; a search's
-                       output that begins a line with a hidden file's path; and lines of a hidden document that an
-                       agent wrote and that no file the worker was shown holds too, are reported as exposures. One
-                       such line of a document other than a sealed note may be a coincidence: it is listed for the
-                       evaluator and not held against a pair. A log that cannot be read is reported too: unknown is
-                       not clean
+                       log. Each run is judged against what none of its legs had as its own to read (`unseen`):
+                       what a leg was started without or left with and watched, and what the line did not hold yet
+                       when the leg began. Such a path, another session's id or the sealed notes' folder named in a
+                       command, a read or a fetch; a search's output that begins a line with such a file's path; and
+                       lines of such a document that an agent wrote and that no file of the commits its legs began on
+                       holds too, are reported as exposures. One such line of a document other than a sealed note may
+                       be a coincidence, and lines of data, table rows and quotations are what two arms write alike:
+                       both are listed for the evaluator and not held against a pair. A log that cannot be read is
+                       reported too: unknown is not clean
   NOT BUILT
     a sandbox around a worker's session (a file-system and network boundary the worker cannot leave), and a member
     started as a fork of a named session: such a member takes its view's `fallback` (ARCHITECTURE.md). Left in every
     checkout: llm-dlc/index.json and each record folder's own README.md and index.json, which the tools rewrite at
-    every commit and which name sessions and titles. Not detected: a line under 60 characters, a paraphrase, and what
-    a Codex session's subagent threads did.
+    every commit and which name sessions and titles, and other cases' setup records. Not detected: a line under 60
+    characters, a paraphrase, and what a Codex session's subagent threads did.
 
 A member with an exposure stays in its round's denominator, and a position with an exposed arm is not counted as a
 pair (rounds.pairs).
@@ -91,13 +99,20 @@ JSON_VALUE = re.compile(r'^\s*"[^"]{0,80}":\s*"(.*?)",?\s*$')
 # result, the evaluator's session summary, a later example), and is not in its checkout.
 RECORDS = ("verification/assembly", "verification/jobs", "verification/results", "verification/batches",
            "llm-dlc/traces", "llm-dlc/decisions", "examples")
-NARRATED = ("verification/review-candidates.md", "verification/findings.md", "llm-dlc/loops/queue.jsonl")
+NARRATED = ("verification/review-candidates.md", "verification/review-candidates.json", "verification/findings.md", "llm-dlc/loops/queue.jsonl")
+# Other sessions' records that stay in the checkout though they are later than the view: `sync.py commit` checks every
+# commit of the line against its session's manifest and stored log, and a checkout without them fails each of the
+# worker's own commits. They are watched, not hidden: a read of one is found in the worker's log and reported.
+WATCHED = ("llm-dlc/traces",)
 GENERATED = ("README.md", "index.json")   # a record folder's own index: the tools rewrite it at every commit, and it stays
 EXAMPLE = re.compile(r"examples/\d{3,}-[^/]+/")
 RUN_SUFFIXES = ("", "-generate", "-setup", "-brief", "-brief-setup", "-proof", "-pin", "-setup-pin", "-brief-proof", "-brief-setup-pin")
 # The hidden documents a line of which marks them: what an agent wrote (prose, a component's code). A record a tool
 # wrote (a build's output, a job's result) reads the same for two arms that built the same pull request, and marks nothing.
 AUTHORED = (".md", ".py", ".java", ".rs", ".kt", ".scala", ".tla", ".toml", ".yaml", ".yml", ".sh", ".cfg")
+# Documents whose lines two arms may well hold alike of their own (a review's data, a plan, a list): a line of one is
+# listed for the evaluator and not held against a pair, as a table's row and a quotation of a Markdown page are.
+DATA = (".json", ".txt")
 TOOL_WRITTEN = ("/runs/", "/assembly/", "verification/results/", "verification/jobs/", "verification/assembly/")
 
 
@@ -170,11 +185,13 @@ def hidden(root: Path, entry: dict) -> dict | None:
     under = lambda path, scopes: any(path == x or path.startswith(x + "/") for x in scopes)
     own_case = lambda path: path == case or path.startswith(case + "/")
     shown = lambda path: own_case(path) or under(path, assets)
-    hide, declared = set(), set()
+    hide, declared, watch = set(), set(), set()
 
     def take(path: str) -> None:
         if under(path, writes):
             declared.add(next(w for w in writes if path == w or path.startswith(w + "/")))
+        elif under(path, WATCHED):
+            watch.add(path)
         else:
             hide.add(path)
     for path, blob in now.items():
@@ -198,6 +215,13 @@ def hidden(root: Path, entry: dict) -> dict | None:
         # hides other work names the commit it was frozen at (rounds.normalized_view asks for one).
         runs = {name + suffix for name in mine for suffix in RUN_SUFFIXES}
         sessions = own_sessions(root, runs)
+        # Another case's entry files (its generated brief, its phase prompts), later than the view: other work, as
+        # the case's folder is. This worker's own are kept, and a member's of its round are taken below.
+        for path, blob in (blobs(root, "HEAD", LOOPS) or {}).items():
+            name = path[len(LOOPS) + 1:]
+            if ("/" not in name and name.startswith("pr-") and path not in keep and before_loops(root, view["snapshot"]).get(path) != blob
+                    and not any(name == m + ".md" or name.startswith(m + "-") for m in mine)):
+                take(path)
         ids, numbers = set(), own_examples(root, case)
         records, before = {}, {}
         for top in (*RECORDS, *NARRATED):
@@ -253,21 +277,34 @@ def hidden(root: Path, entry: dict) -> dict | None:
                 if path.is_file() and relative not in keep and not any(path.name.startswith(own_ + "-") for own_ in mine):
                     hide.add(relative)
     return {"hide": compressed(hide, listing, (project, *RECORDS)), "keep": [k for k in keep if k not in hide], "assets": view.get("assets") or [],
+            # A session's folder as a whole: one that went on past the snapshot holds what it did since.
+            "watch": sorted({"/".join(path.split("/")[:top.count("/") + 2]) for path in watch for top in WATCHED if path.startswith(top + "/")}),
             "declared": sorted(declared), "line": line, "view": {k: view.get(k) for k in ("name", "mode", "sha256")}}
 
 
 def own_sessions(root: Path, runs: set[str]) -> set[str]:
-    """The sessions of these runs, as their records name them (a run that has not started has none yet)."""
+    """The sessions of these runs, as their records name them (a run that has not started has none yet), and for a
+    Codex run the thread its session is bound to, which is what its trace folder is named for."""
     import single_run
     out = set()
     for run in runs:
         try:
-            session = single_run.Run(root, run).read().get("session")
-        except (single_run.Problem, OSError, ValueError):
+            record = single_run.Run(root, run).read()
+            out.update(s for s in (record.get("session"), single_run.thread_named(record)) if s)
+        except (single_run.Problem, OSError, ValueError, TypeError, AttributeError):
             continue
-        if session:
-            out.add(session)
     return out
+
+
+_LOOPS_THEN: dict = {}
+
+
+def before_loops(root: Path, snapshot: str) -> dict[str, str]:
+    """llm-dlc/loops as the view's snapshot held it (asked once a snapshot)."""
+    key = (str(root), snapshot)
+    if key not in _LOOPS_THEN:
+        _LOOPS_THEN[key] = blobs(root, snapshot, LOOPS) or {}
+    return _LOOPS_THEN[key]
 
 
 def own_examples(root: Path, case: str) -> set[str]:
@@ -409,6 +446,7 @@ def materialize(root: Path, folder: Path, tree: dict) -> dict:
         _jj(folder, "sparse", "reset")
         return {"enforced": False, "why": str(exc), "view": tree.get("view")}
     return {"enforced": True, "hidden": len(tree["hide"]), "patterns": len(wanted), "view": tree.get("view"), "hide": list(tree["hide"]),
+            "watch": list(tree.get("watch") or []), "line": tree.get("line"),
             **({"declared": tree["declared"]} if tree.get("declared") else {}), **({"discarded": discarded} if discarded else {})}
 
 
@@ -653,11 +691,11 @@ def logs_of(q, root: Path, run: str) -> tuple[list[Path], str | None]:
         path = next((p for p in (q.run_common.transcript(folder, session), q.run_common.transcript(root, session)) if p.is_file()), None)
     if path is None or not path.is_file():
         return [], f"the log of {run}'s session {session} is not on this machine"
-    return [path, *sorted((path.with_suffix("") / "subagents").glob("*.jsonl"))], None
+    return [path, *sorted((path.with_suffix("") / "subagents").rglob("*.jsonl"))], None   # a subagent's own subagents too
 
 
 def authored(name: str) -> bool:
-    return name.endswith(AUTHORED) and not any(mark in "/" + name for mark in TOOL_WRITTEN)
+    return name.endswith((*AUTHORED, *DATA)) and not any(mark in "/" + name for mark in TOOL_WRITTEN)
 
 
 def documents(root: Path, hide: list[str], first: tuple[str, ...] = ()) -> tuple[list[tuple[str, Path]], int]:
@@ -671,10 +709,11 @@ def documents(root: Path, hide: list[str], first: tuple[str, ...] = ()) -> tuple
     return out[:DOCUMENTS], max(0, len(out) - DOCUMENTS)
 
 
-def long_lines(data: bytes, prose: bool = False) -> list[str]:
+def long_lines(data: bytes, prose: bool = False, quoted: bool = False) -> list[str]:
     """The lines of a document that are long enough to mark it. PROSE: of a Markdown page, what its author wrote: not
     a heading (two arms name the same pull request), not a quotation, a table's row or a block of code (two arms quote
-    the same upstream lines and the same output)."""
+    the same upstream lines and the same output). QUOTED, with PROSE: the page's quotations and table rows instead,
+    which are listed for the evaluator and mark nothing by themselves."""
     try:
         text = data[:DOCUMENT_BYTES].decode()
     except UnicodeDecodeError:
@@ -686,7 +725,9 @@ def long_lines(data: bytes, prose: bool = False) -> list[str]:
             if line.startswith(("```", "~~~")):
                 fenced = not fenced
                 continue
-            if fenced or raw.startswith(("    ", "\t")) or line.startswith(("#", ">", "|", "+", "<")):
+            if fenced or raw.startswith(("    ", "\t")) or line.startswith(("#", "+", "<")):
+                continue
+            if line.startswith((">", "|")) != quoted:
                 continue
         if len(line) >= LINE_MIN:
             out.append(line)
@@ -694,10 +735,11 @@ def long_lines(data: bytes, prose: bool = False) -> list[str]:
 
 
 def fingerprints(root: Path, hide: list[str], first: tuple[str, ...], extra: list[tuple[str, bytes]]) -> tuple[dict, int]:
-    """Each line that marks a hidden document: {the line as compared: (document, the line, whether one line is
-    enough)}, and how many documents were left out. EXTRA is the evaluator's sealed notes: any line of one is enough,
-    since nothing a worker is given holds it; of another document it takes two (a single line may be a coincidence,
-    and is reported apart)."""
+    """Each line that marks a hidden document: {the line as compared: (document, the line, its weight)}, and how many
+    documents were left out. EXTRA is the evaluator's sealed notes: any line of one is enough (weight True), since
+    nothing a worker is given holds it; of another document's own prose it takes two (False: a single line may be a
+    coincidence, and is reported apart); a line of data, a table's row and a quotation (None) are listed for the
+    evaluator however many there are, since two arms that read the same pull request write the same of their own."""
     marks = {}
     for name, data in extra:
         for line in long_lines(data):
@@ -710,24 +752,36 @@ def fingerprints(root: Path, hide: list[str], first: tuple[str, ...], extra: lis
             data = file.read_bytes()
         except OSError:
             continue
+        if name.endswith(DATA):
+            for line in long_lines(data):
+                marks.setdefault(normal(line), (name, line, None))
+            continue
         for line in long_lines(data, prose=name.endswith(".md")):
             marks.setdefault(normal(line), (name, line, False))
+        if name.endswith(".md"):
+            for line in long_lines(data, prose=True, quoted=True):
+                marks.setdefault(normal(line), (name, line, None))
     return marks, left_out
 
 
-def also_shown(root: Path, lines: list[str], hidden_: list[str], own: list[Path]) -> set[str]:
+def also_shown(root: Path, lines: list[str], hidden_: list[str], own: list[Path], at: list[str] | None = None) -> set[str]:
     """Those of LINES that a file the worker was shown holds too: it could have them from there, and they mark
-    nothing. Asked of git over the line's tracked files; where that cannot be asked (no repository), of the worker's
-    own files alone (OWN: its case, its assets, its entry files)."""
+    nothing. Asked of git over the files of the commits its legs began on (AT), which is what its checkout held: a
+    copy that landed later, at a path no list names, was never shown to it. With no such commit on record, over the
+    line's tracked files as they are; where git cannot be asked (no repository), of the worker's own files alone
+    (OWN: its case, its assets, its entry files)."""
     if not lines:
         return set()
     out = set()
     under = lambda path: any(path == h or path.startswith(h + "/") for h in hidden_)
-    asked = subprocess.run(["git", "-C", str(root), "grep", "-I", "-n", "-F", *[arg for line in lines for arg in ("-e", line)]],
+    revisions = sorted(set(at or []))
+    asked = subprocess.run(["git", "-C", str(root), "grep", "-I", "-z", "-n", "-F", *[arg for line in lines for arg in ("-e", line)], *revisions],
                            capture_output=True, text=True, errors="replace")
     if asked.returncode in (0, 1):
         for row in asked.stdout.splitlines():
-            path, _, rest = row.partition(":")
+            path, _, rest = row.partition("\0")   # -z: the path ends at a NUL, whatever it holds
+            if revisions:
+                path = path.partition(":")[2]   # REV:PATH
             if not under(path):
                 out.update(line for line in lines if line in rest)
         return out
@@ -748,14 +802,53 @@ def named_in(text: str, path: str) -> int:
     return len(re.findall(re.escape(path) + BOUNDARY, text))
 
 
-def hidden_from(views: list[dict]) -> list[str] | None:
-    """What every leg of a run was started without: a path one leg was shown is not held against the run. None when a
-    leg has no list on record."""
-    lists = [v.get("hide") for v in views]
-    if not lists or any(not isinstance(hide, list) for hide in lists):
+def missing_at(root: Path, commit: str, paths: list[str]) -> set[str]:
+    """Those of PATHS that COMMIT does not hold. None of them when git cannot be asked: nothing is taken for absent."""
+    if not paths:
+        return set()
+    asked = subprocess.run(["git", "-C", str(root), "cat-file", "--batch-check"], input="".join(f"{commit}:{p}\n" for p in paths),
+                           capture_output=True, text=True, errors="replace")
+    rows = asked.stdout.splitlines()
+    if asked.returncode or len(rows) != len(paths):
+        return set()
+    return {path for path, row in zip(paths, rows) if row.endswith(" missing")}
+
+
+def unseen(root: Path, legs: list[dict], now: list[str]) -> list[str] | None:
+    """What no leg of a run had in its checkout as the worker's to read: of the paths its legs' lists and the list
+    made when the round is sealed (NOW) name, those that every leg was either started without (hidden, or left in
+    place and watched) or began before the line held them (a sibling's record that landed while the leg ran, which
+    it can only have read from another checkout or the history). A path one leg was shown is not held against the
+    run. None when a leg has no list on record."""
+    lists = [(leg.get("hide"), leg.get("watch") or [], leg.get("line")) for leg in legs]
+    if not lists or any(not isinstance(hide, list) for hide, _, _ in lists):
         return None
-    related = lambda a, b: a == b or a.startswith(b + "/") or b.startswith(a + "/")
-    return [path for path in lists[-1] if all(any(related(path, other) for other in hide) for hide in lists[:-1])]
+    candidates = {*now, *[path for hide, watch, _ in lists for path in (*hide, *watch)]}
+    for hide, watch, line in lists:
+        listed = [*hide, *watch]
+        covered = lambda path: any(path == other or path.startswith(other + "/") for other in listed)
+        kept, apart = set(), []
+        for path in candidates:
+            if covered(path):
+                kept.add(path)
+                continue
+            inside = [other for other in listed if other.startswith(path + "/")]
+            if not inside:
+                apart.append(path)   # the leg's list says nothing of it: unseen only if the line did not hold it yet
+            elif line and not [f for f in files_at(root, line, path) if not covered(f)]:
+                kept.add(path)       # a folder the leg hid part of, and the line held nothing else of it then
+            else:
+                kept.update(inside)  # the rest of the folder was in its checkout: only what its list names
+        if line:
+            kept |= missing_at(root, line, apart)
+        candidates = kept
+    return sorted(candidates)
+
+
+def files_at(root: Path, commit: str, path: str) -> list[str]:
+    """The files COMMIT holds under PATH. A commit that cannot be read is taken to hold something unlisted there."""
+    asked = git(root, "ls-tree", "-r", "--full-tree", "--name-only", commit, "--", path)
+    return asked.stdout.splitlines() if asked.returncode == 0 else [path + "/?"]
 
 
 def exposures(q, root: Path, declaration: dict, records: dict, outcomes: dict, children: list[dict]) -> dict:
@@ -804,9 +897,10 @@ def exposures(q, root: Path, declaration: dict, records: dict, outcomes: dict, c
                 for scope in sorted({w for leg in legs for w in leg.get("declared") or []}):
                     rows.append({"route": "working tree", "kind": "declared", "run": run,
                                  "what": f"{scope}, which it declared it writes, was in its checkout as the line held it, later than its view"})
-                hide = hidden_from(legs)
+                at_seal = [*tree["hide"], *(tree.get("watch") or [])]
+                hide = unseen(root, legs, at_seal)
                 if hide is None:
-                    hide = tree["hide"]
+                    hide = at_seal
                 key = tuple(hide)
                 if key not in marked:
                     marked[key] = fingerprints(root, hide, first, sealed)
@@ -823,7 +917,9 @@ def exposures(q, root: Path, declaration: dict, records: dict, outcomes: dict, c
                     named = [(p, n) for p in paths if p in asked and (n := named_in(asked, p))]
                     for path, times in named[:8]:
                         rows.append({"route": "a hidden path named in a command, a read or a fetch (history, another checkout, the web)",
-                                     "kind": "detected", "run": run, "what": f"{path}, {times} time(s)"})
+                                     "kind": "detected", "run": run, "what": f"{path}, {times} time(s)" + (
+                                         " (another session's record, which is left in its checkout for the commit check and watched)"
+                                         if any(path == w or path.startswith(w + "/") for w in WATCHED) else "")})
                     if len(named) > 8:
                         rows.append({"route": "a hidden path named in a command, a read or a fetch (history, another checkout, the web)",
                                      "kind": "detected", "run": run, "what": f"and {len(named) - 8} further hidden path(s)"})
@@ -839,17 +935,28 @@ def exposures(q, root: Path, declaration: dict, records: dict, outcomes: dict, c
                         if session in asked:
                             rows.append({"route": "another session's log", "kind": "detected", "run": run, "what": f"the session {session} of {whose}"})
                     hits = [marks[line] for line in lines & set(marks)]
-                    seen = also_shown(root, sorted({line for _, line, _ in hits}), hide, own) if hits else set()
-                    counts, enough = {}, {}
-                    for document, line, one in hits:
-                        if line not in seen:
-                            counts[document] = counts.get(document, 0) + 1
-                            enough[document] = one
-                    for document, count in sorted(counts.items(), key=lambda kv: -kv[1])[:8]:
-                        strong = count >= 2 or enough[document]
+                    began = [leg["line"] for leg in legs if leg.get("line")]
+                    seen = also_shown(root, sorted({line for _, line, _ in hits}), hide, own, began) if hits else set()
+                    counts, data_ = {}, {}
+                    for document, line, weight in hits:
+                        if line in seen:
+                            continue
+                        if weight is None:
+                            data_[document] = data_.get(document, 0) + 1
+                        else:
+                            counts.setdefault(document, [0, False])
+                            counts[document][0] += 1
+                            counts[document][1] = counts[document][1] or weight
+                    for document, (count, enough) in sorted(counts.items(), key=lambda kv: -kv[1][0])[:8]:
+                        strong = count >= 2 or enough
                         rows.append({"route": "content of a hidden document", "kind": "detected" if strong else "single line", "run": run,
                                      "what": f"{count} line(s) of {document} are in its log" + ("" if strong else
                                              ": one line may be a coincidence, and is for the evaluator to judge")})
+                    for document, count in sorted(data_.items(), key=lambda kv: -kv[1])[:8]:
+                        if document not in counts:
+                            rows.append({"route": "content of a hidden document", "kind": "quoted lines", "run": run,
+                                         "what": f"{count} line(s) of {document} that are data, a table's rows or quotations are in its log: "
+                                                 f"two arms that read one pull request may write the same, and it is for the evaluator to judge"})
         if not rows:
             del found[slot]
     return found

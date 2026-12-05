@@ -2524,6 +2524,11 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
     where, other = brief_place(effective(data, entry), entry)
     made = make_entry(root, data, beside, f"{entry['name']}-brief", where, other, own)
     made["generatedBy"] = entry["name"]
+    # It carries the same work on: the family its list was given, and a delegated case's membership, write scope and
+    # view (the dispatcher copies the same for a case; a brief written from a list has only this).
+    for key in ("family", "member", "work", "view"):
+        if isinstance(entry.get(key), dict):
+            made[key] = json.loads(json.dumps(entry[key]))
     if not entry.get(SETTINGS_BY):
         made.pop(SETTINGS_BY, None)  # the brief of a list queued before the kinds' settings resolves as its list does
     if entry.get("routingFile"):
@@ -3031,7 +3036,12 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
             recheck(root, data, report)
             sweep(root, data, report)
             # Whom the queue works for now: the active family keeps its turn, or the next one begins (families.py).
-            turn(root, data, report)
+            # A word for a run of the active family is that family going on: the selection is not made over it (a
+            # family that waits for a person would give its turn up in the very call that brings the person's word,
+            # and the word would be refused as stale).
+            spoken = (acknowledge or parked or resume_run or [None])[0]
+            owner = spoken and next((e for e in dead_letter.everywhere(data) if spoken in (e.get("runs") or {}).values()), None)
+            turn(root, data, report, {"steps": 1} if owner and families.key_of(owner) == families.active(data) else None)
             working = lane(data)
             several = len(working) > 1
             if finished and speaks_for is None and working and not (working[0].get("project") and data.get("assembly")):
@@ -3044,9 +3054,8 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                 # A word for a run of a parked family is stale: nothing of it is continued or landed until its
                 # family is active again, and what its jobs returned is kept until then. Said before anything else:
                 # a word that is dropped with "nothing to start" would look taken.
-                spoken = (acknowledge or parked or resume_run)[0]
-                owner = next((e for e in dead_letter.everywhere(data) if spoken in (e.get("runs") or {}).values()), None)
                 if owner is not None and (stale := families.refusal(data, owner, f"`next` for the run {spoken}")):
+                    sync(data)   # a selection this call made is on record and in the log: saved, not made and logged again
                     raise Problem(stale)
             if entry is None and working:
                 break  # every entry of the lane has been taken as far as it goes
@@ -3124,6 +3133,7 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                             handed_ := round_handoff.handoff_due(sys.modules[__name__], root, data, entry)) is not None:
                         # Its run landed with a round declared: the brief waits for it, or says what it needs to be told.
                         stop = handed_
+                        entry.pop("problem", None)   # of a handoff that failed before (the declaration was not on the line yet)
                     else:
                         stop = step(root, data, entry, s, name, finished and its)
                 except (Problem, rounds.Problem) as e:

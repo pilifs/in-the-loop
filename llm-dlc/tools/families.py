@@ -194,8 +194,8 @@ def stand(root, data: dict, entry: dict, api) -> str:
         # now (a limit raised since makes it startable again), and one that failed names what a person fixes.
         if (waits.get("blocked") or {}).get("kind") == "budget":
             return "budget" if api.round_handoff.over_budget(api, data) else "startable"
-        if entry.get("problem"):
-            return "person"
+        if str(entry.get("problem") or "").startswith("domain-start:"):
+            return "person"   # the return itself failed; a problem of an earlier step that has since gone through is not it
         return (waits.get("blocked") or {}).get("kind") or "startable"
     due = next((n for n in api.steps_of(api.effective(data, entry)) if n not in entry.get("done", [])), None)
     if due is None:
@@ -235,14 +235,16 @@ def standing(root, data: dict, key: str, api, among: list[dict] | None = None) -
             "waitsFor": sorted(k for k in by if k in OUTSIDE)}
 
 
-def signature(root, data: dict, key: str, api) -> str:
+def signature(root, data: dict, key: str, api, own: bool = False) -> str:
     """What a parked family's readiness depends on, in one digest: its entries as they stand, the landings the line
-    has had, the queue's hold and the limits. A family that gave its turn up is asked again when this has changed."""
+    has had, the queue's hold and the limits. A family that gave its turn up is asked again when this has changed.
+    OWN: its entries alone, for a turn that is kept for an operator's word (a limit that is changed, or a landing
+    elsewhere, is not that word, and does not end the wait for it)."""
     rows = [[e["name"], e.get("state"), list(e.get("done") or []), e.get("problem"), bool(e.get("waiting")), bool(e.get("attention")),
              e.get("parked"), bool((e.get("awaiting") or {}).get("settled")), stand(root, data, e, api)] for e in of(data, key)]
     limits = {k: (data.get("assembly") or {}).get(k) for k in ("maxSpendCents", "maxStarts", "mode")}
     held = sorted(e["name"] for e in data.get("deadLetter") or [] if key_of(e) == key)
-    value = [rows, (data.get("landings") or {}).get("n"), bool(data.get("hold")), limits, held]
+    value = [rows, held] if own else [rows, (data.get("landings") or {}).get("n"), bool(data.get("hold")), limits, held]
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
@@ -265,9 +267,10 @@ def cohort(data: dict, key: str) -> list[str]:
 
 
 def has_begun(entry: dict) -> bool:
-    """Whether work on ENTRY's case has begun: a run or a step of its own, or it is the brief a generation wrote
-    (its case began with the generation)."""
-    return bool(entry.get("runs") or entry.get("done") or entry.get("generatedBy"))
+    """Whether work on ENTRY has begun: a run or a step of its own, or it is the brief a case's generation wrote
+    (the case began with the generation). A product brief written from a list or a handoff is new work that has not
+    begun: it may still be given a family, and may start as a further agent beside a brief at work."""
+    return bool(entry.get("runs") or entry.get("done") or (entry.get("generatedBy") and entry.get("project")))
 
 
 def in_cohort(entry: dict, names) -> bool:
@@ -336,7 +339,7 @@ def blocked(root, data: dict, api, last: dict | None = None) -> str | None:
     if not state["drained"] or (last and (last.get("started") or last.get("steps"))):
         return None
     asked = (rec.get("turn") or {}).get("asked")
-    if asked and not rec.get("requested") and asked == signature(root, data, key, api):
+    if asked and not rec.get("requested") and asked == signature(root, data, key, api, own=True):
         # An operator asked for this turn (`families next`), for a family that could not go on by itself: it keeps the
         # turn while it stands as it did when the turn began, or until another family is asked for. Given up at once,
         # the word it was asked for (a run's `--finish`, a release) would be refused as stale again. Once something
@@ -445,7 +448,7 @@ def select(root, data: dict, api, *, now: str, by: str = "the queue", last: dict
     held = chosen == asked and chosen != key and (chosen in parked_before or chosen not in waiting)
     change = {**_begin(data, chosen, now, by, f"{why}; {chosen}: {how}"), **({"plain": True} if plain and not held else {})}
     if held:
-        rec["turn"]["asked"] = signature(root, data, chosen, api)
+        rec["turn"]["asked"] = signature(root, data, chosen, api, own=True)
     return change
 
 
@@ -506,7 +509,7 @@ def view(root, data: dict, api) -> dict:
                 row["passedOver"] = rec["passed"][key]
         if state["waitsFor"]:
             row["waitsFor"] = {kind: state["by"][kind] for kind in state["waitsFor"]}
-        if key == rec.get("active") and (rec.get("turn") or {}).get("asked") == signature(root, data, key, api):
+        if key == rec.get("active") and (rec.get("turn") or {}).get("asked") == signature(root, data, key, api, own=True):
             row["holds"] = ("its turn was asked for (`families next`): it keeps it while it stands as it does, or until another "
                             "family is asked for")
         own = ((rec.get("settings") or {}).get(key))

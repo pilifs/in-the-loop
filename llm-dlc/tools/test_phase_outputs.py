@@ -344,6 +344,13 @@ class AGenerateRunToItsLand(unittest.TestCase):
         status, out, err = self.tool("land", run)
         self.assertEqual(status, 1, out)
         self.assertIn("cannot land lib/shared.py directly", err + out, "a scope the worker widened in its own checkout admits nothing")
+        # Nor does a marker that names another case, whose rules and declared writes would then be the ones asked.
+        own = marker.read_text()
+        marker.write_text(json.dumps({**json.loads(own), "case": CASE.rsplit("/", 1)[0] + "/another-pair"}))
+        status, out, err = self.tool("land", run)
+        self.assertEqual(status, 1, out)
+        self.assertIn(f"the run {run} was started for {CASE}", err + out)
+        marker.write_text(own)
         # Declared by the round and bound to the case's entry in the queue, the same file lands.
         queue = self.root / "llm-dlc/loop-summaries/queue.json"
         queue.parent.mkdir(parents=True, exist_ok=True)

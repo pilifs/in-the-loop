@@ -318,6 +318,12 @@ def integrate(run, workspace, message, at_work):
             scope = worker(folder)
             if not scope:
                 raise Problem("the project workspace lacks its producer identity")
+            # The marker is a file in the session's own checkout. The run's record, which is not, says which case the
+            # run was started for: a marker that names another one would be checked against that case's rules.
+            started_for = run.read().get("scope") or {}
+            if started_for and any(started_for.get(k) != scope.get(k) for k in ("case", "generation", "producer")):
+                raise Problem(f"the workspace's producer identity names {scope.get('case')} ({scope.get('producer')}), and the run "
+                              f"{run.name} was started for {started_for.get('case')} ({started_for.get('producer')}): nothing is landed")
             scope = with_declared_writes(root, scope)
             timing.identify(**{k: scope.get(k) for k in ("case", "generation", "producer")})
             base = subprocess.run(["git", "merge-base", incoming, commit_id(root, "@-")], cwd=root,

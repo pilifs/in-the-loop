@@ -295,12 +295,17 @@ def normalized(document) -> dict:
                 raise Problem(f"position {key}: two members are the arm {member['arm']}: each arm of a position has a name of its own")
             if attempt == "reassessment":
                 of = m.get("of")
-                if (not isinstance(of, dict) or not ROUND.fullmatch(str(of.get("round") or "")) or not isinstance(of.get("slot"), str)
-                        or not assessment or not str(m.get("reason") or "").strip()):
+                if (not isinstance(of, dict) or not ROUND.fullmatch(_round_id(of.get("round"))) or not isinstance(of.get("slot"), str)
+                        or not assessment or not isinstance(m.get("reason"), str) or not m["reason"].strip()):
                     raise Problem(f"position {key}: a reassessment has an assessment key of its own, names the first attempt "
                                   f"(`of`: {{\"round\": ID, \"slot\": SLOT}}) and says why it is repeated (`reason`)")
-                member.update(of={"round": str(of["round"]), "slot": of["slot"]}, reason=str(m["reason"]).strip(),
-                              changedInputs=[str(x) for x in m.get("changedInputs") or []], repairInformed=bool(m.get("repairInformed")))
+                changed = m.get("changedInputs", [])
+                if not isinstance(changed, list) or not all(isinstance(x, str) and x.strip() for x in changed):
+                    raise Problem(f"position {key}: `changedInputs` is a list of what differs from the first attempt, each as text")
+                if not isinstance(m.get("repairInformed", False), bool):
+                    raise Problem(f"position {key}: `repairInformed` is true or false")
+                member.update(of={"round": _round_id(of["round"]), "slot": of["slot"]}, reason=m["reason"].strip(),
+                              changedInputs=list(changed), repairInformed=bool(m.get("repairInformed")))
                 if member["repairInformed"] and mode == "blind":
                     raise Problem(f"position {key}: a rerun that knows of a repair is assisted, and is labelled so: it cannot be `blind`")
             elif any(k in m for k in ("of", "reason", "changedInputs", "repairInformed")):
@@ -548,7 +553,7 @@ def settled(outcomes: list[dict]) -> bool:
 def held_against(found: list | None) -> list:
     """The exposures that count against a member: all but a single matching line, which may be a coincidence and is
     listed for the evaluator to judge."""
-    return [x for x in found or [] if x.get("kind") != "single line"]
+    return [x for x in found or [] if x.get("kind") not in ("single line", "quoted lines")]
 
 
 def pairs(declaration: dict, outcomes: dict[str, dict], exposures: dict[str, list]) -> list[dict]:
