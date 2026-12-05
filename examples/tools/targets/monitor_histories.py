@@ -218,7 +218,10 @@ def explore(program, mode, *, frontier=None):
                 moves.append((replace(state, main=state.main + 1), "main", f"join {who}"))
         for who, w in enumerate(state.workers):
             if w.pc >= -1 or w.pc in (-4, -5):
-                nxt = program.step(state, who)
+                try:
+                    nxt = program.step(state, who)
+                except ValueError as error:
+                    raise ValueError(f"worker-{who} at PC {w.pc}: {error}") from error
                 if nxt:
                     moves.append((nxt[0], who, nxt[1]))
         if not moves:
@@ -300,7 +303,7 @@ def run(folder, example, target, spec, check_frontier=None):
         jdk = Path(runtime_jdk.home(feat))
         file = work / (owner.split(".")[-1] + ".class")
         file.write_bytes(data)
-        code, dis = jvm_disassembly.methods(jdk / "bin/javap", file)
+        code, dis = jvm_disassembly.methods(jdk / "bin/javap", file, jvm_options=("-XX:-UsePerfData",))
         ctor = code.get((owner.split(".")[-1], "()V"))
         if ("<clinit>", "()V") in runtime_jar.methods(data):
             raise ValueError("unrepresented receiver startup")
@@ -322,7 +325,7 @@ def run(folder, example, target, spec, check_frontier=None):
         binding = {"sourceKey": key, "entry": spec["entry"], "revision": spec["revision"],
                    "classSha256": runtime.sha256(file), "originalJarSha256": original.sha256,
                    "jdk": runtime_jdk.identity(jdk), "jdkModulesSha256": runtime.sha256(jdk / "lib/modules"),
-                   "disassembly": dis, "checkerSha256": runtime.sha256(Path(__file__))}
+                   "disassembly": dis, "javapVmFlags": ["-XX:-UsePerfData"], "checkerSha256": runtime.sha256(Path(__file__))}
         if is_map:
             rules["synchronized_map.py"] = runtime.sha256(Path(synchronized_map.__file__))
             binding["jdkWrapper"] = {"classes": p.classes, "methods": p.wrapper, "mutex": "the wrapper itself",

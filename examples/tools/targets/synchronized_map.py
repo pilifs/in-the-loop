@@ -26,7 +26,7 @@ def ops(method):
 
 def delegate_table(java, work):
     driver = Path(__file__).with_name("java") / "MapTransitions.java"
-    raw = subprocess.check_output([java, driver])
+    raw = subprocess.check_output([java, "-XX:-UsePerfData", driver])
     table = {}
     histories = set()
     count = 0
@@ -49,6 +49,7 @@ def delegate_table(java, work):
         "calls": count,
         "stdoutSha256": hashlib.sha256(raw).hexdigest(),
         "driverSha256": runtime.sha256(driver),
+        "vmFlags": ["-XX:-UsePerfData"],
         "rows": raw.decode().splitlines(),
     }
 

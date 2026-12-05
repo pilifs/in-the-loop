@@ -129,8 +129,17 @@ def verify(program, order, run, certificate):
     def terminal(state):
         return "normal" if state.main == 4 and all(w.pc == -3 for w in state.workers) else "blocked"
 
+    def location(state, actor):
+        if actor == "caller":
+            return f"start/join stage {state.main}"
+        pc = state.workers[ACTORS.index(actor) - 1].pc
+        if pc >= 0:
+            return f"bytecode PC {pc}"
+        return {-1: "invocation", -4: "synchronized method entry", -5: "response"}.get(pc, f"worker stage {pc}")
+
     counts, ends = proof_coverage.verify_frontier(
-        certificate, initial, ACTORS, lambda s: {a: move[0] for a, move in moves_from(s).items()}, terminal)
+        certificate, initial, ACTORS, lambda s: {a: move[0] for a, move in moves_from(s).items()}, terminal,
+        location=location)
     if (counts["states"] != run["visited"] or counts["enabledTransitions"] != run["transitions"]
             or counts["terminalClasses"].get("blocked", 0) != run["blockedTerminal"]):
         raise ValueError("recorded search totals differ from the reachable frontier")

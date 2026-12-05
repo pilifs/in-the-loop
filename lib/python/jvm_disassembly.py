@@ -21,9 +21,9 @@ class Instruction:
     member: str
 
 
-def methods(javap, class_file):
+def methods(javap, class_file, *, jvm_options=()):
     """Use the pinned JDK disassembler on the exact class file, never a class resolved by javap's search path."""
-    dis = subprocess.check_output([javap, "-p", "-c", "-s", class_file], text=True)
+    dis = subprocess.check_output([javap, *("-J" + flag for flag in jvm_options), "-p", "-c", "-s", class_file], text=True)
     parsed = {}
     header = None
     key = None

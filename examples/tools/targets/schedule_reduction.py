@@ -17,6 +17,9 @@ import proof_coverage
 from targets import interfaces, route, runtime, runtime_jar, runtime_jdk, sidecar, workflow
 
 
+SCOPE = "completed calls under sequential consistency; fixed objects, monitors and audit capacity"
+
+
 def replace_at(values, index, value):
     return (*values[:index], value, *values[index + 1 :])
 
@@ -377,7 +380,7 @@ def run(folder, example, target, spec, workers):
                 rows.append(
                     {
                         "shape": shape,
-                        "calls": limits,
+                        "calls": list(limits),
                         "measurements": metrics,
                         "byNameMissing": len(missing),
                         "firstMissing": json.loads(missing[0]) if missing else None,
@@ -393,7 +396,7 @@ def run(folder, example, target, spec, workers):
         "sourceKey": key,
         "workers": workers,
         "exactOutcomeAgreement": True,
-        "scope": "completed calls under sequential consistency; fixed objects, monitors and audit capacity",
+        "scope": SCOPE,
         "bytecode": binding,
         "originalJarSha256": original.sha256,
         "jdk": runtime_jdk.identity(home),
@@ -417,7 +420,9 @@ def check_record(doc, workers):
             or type(workers) is not int or workers not in (2, 3)
             or doc.get("workers") != workers or doc.get("exactOutcomeAgreement") is not True):
         raise ValueError("different worker count or outcome agreement")
-    if doc["JVMHistoriesMatched"] != (36 if workers == 2 else 0):
+    if doc.get("scope") != SCOPE:
+        raise ValueError("different schedule memory model or execution bounds")
+    if type(doc["JVMHistoriesMatched"]) is not int or doc["JVMHistoriesMatched"] != (36 if workers == 2 else 0):
         raise ValueError("different original-JVM history coverage")
     calls = tuple(product((1, 2), repeat=2)) if workers == 2 else ((1, 1, 1),)
     domain = [(shape, counts) for shape in ("distinct", "alias", "shared-log") for counts in calls]

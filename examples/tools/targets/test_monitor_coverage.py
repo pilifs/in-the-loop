@@ -62,6 +62,7 @@ class ArchivedCoverage(unittest.TestCase):
             (lambda d: d.update(cases=[]), "first missing coverage member"),
             (lambda d: d["cases"].__setitem__(1, d["cases"][0]), "duplicate.*first missing"),
             (lambda d: d["cases"][0]["measurements"]["identity"].update(outcomes=0), "different exhaustive"),
+            (lambda d: d.update(scope="every Java memory-model execution"), "different schedule memory model"),
             (lambda d: d.update(JVMHistoriesMatched=0), "JVM history coverage"),
         ]:
             with self.subTest(reason=reason):

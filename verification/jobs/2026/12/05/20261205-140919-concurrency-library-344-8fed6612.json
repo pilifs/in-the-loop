@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-140919-concurrency-library-344-8fed6612",
+  "title": "Check compiled schedule coverage and registered observations for example 344",
+  "description": "Run each registered fixture through build.py on the same original subject. For tickets and map reservations, reopen the compiled class and JDK in a second process, compare every enabled successor and terminal observation, and challenge a deleted enabled edge. Preserve the seat corpus and its original JVM falsifier.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "native:monitor-histories",
+      "target:replay"
+    ]
+  },
+  "case": "concurrency-proof-library",
+  "batch": {
+    "id": "concurrency-library-frontier-recheck",
+    "row": "344",
+    "work": "8fed6612aacc4877007ad49ed9472329a62ecae1598389c229d1ec409b871605"
+  },
+  "submitted": {
+    "at": "2026-12-05T14:09:19+00:00"
+  },
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run numbered targets and check observations",
+      "phase": "proof",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py qualified-repeat 344"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/concurrency-proof-library/runs/qualified-repeat/344/summary.json",
+    "examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers",
+    "examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers",
+    "verification/experiments/concurrency-proof-library/runs/qualified-repeat/344/owners-named.json"
+  ]
+}

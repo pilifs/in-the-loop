@@ -67,9 +67,10 @@ def recheck_frontier(number, contract, receipt, out):
         expected = f"missing enabled successor at state {node} for worker-1"
         if failed.returncode != 1 or expected not in failed.stderr:
             raise ValueError(f"removed enabled edge did not reach its coverage check: {failed.stderr}")
+        diagnostic = next(line for line in failed.stderr.splitlines() if expected in line)
     (out / "missing-successor.json").write_text(json.dumps(
         {"contract": contract["id"], "mode": "overlap", "node": node, "actor": "worker-1",
-         "fault": "remove an enabled edge and rehash the certificate", "refused": expected}, indent=2) + "\n")
+         "fault": "remove an enabled edge and rehash the certificate", "refused": diagnostic}, indent=2) + "\n")
 
 
 def rerun(number, folder, target, prior, out, trial):
@@ -84,7 +85,7 @@ def rerun(number, folder, target, prior, out, trial):
             if len(fresh) != 1:
                 raise ValueError(f"{contract['id']} produced {len(fresh)} new receipts")
             packet = read(fresh[0])
-            if trial == "qualified":
+            if trial.startswith("qualified"):
                 recheck_frontier(number, contract, fresh[0], out)
                 numbered.extend((fresh[0], fresh[0].parent / "frontier.json.gz"))
             else:
@@ -106,7 +107,7 @@ def rerun(number, folder, target, prior, out, trial):
             if (not packet["exactOutcomeAgreement"] or len(packet["cases"]) != (12 if workers == 2 else 3)
                     or packet["JVMHistoriesMatched"] != (36 if workers == 2 else 0)):
                 raise ValueError(f"incomplete {workers}-worker schedule corpus")
-            if trial == "qualified":
+            if trial.startswith("qualified"):
                 archived = [p for p in path.with_suffix("").glob("*/result.json") if digest(p) == digest(path)]
                 if len(archived) != 1:
                     raise ValueError("the new seat measurement has no unique immutable numbered receipt")
@@ -140,9 +141,56 @@ def rerun(number, folder, target, prior, out, trial):
     return decisions, numbered
 
 
+def read_results():
+    """Read the immutable receipt index and reproduce the counts without launching a checker."""
+    records = read(HERE / "commissioning-receipts.json")["jobs"]
+    batches = {}
+    for record in records:
+        result_file = ROOT / record["receipt"]
+        raw = (result_file.read_bytes() if result_file.is_file() else subprocess.check_output(
+            ["git", "show", record["collector"] + ":" + record["receipt"]], cwd=ROOT))
+        if hashlib.sha256(raw).hexdigest() != record["receiptSha256"]:
+            raise ValueError(f"{record['job']} collector receipt differs")
+        result = json.loads(raw)
+        inventory = {item["path"]: item["sha256"] for item in result["outputs"]}
+        if ((result["id"], result["status"], result["sourceCommit"]) !=
+                (record["job"], record["status"], record["source"]) or inventory != record["outputs"]):
+            raise ValueError(f"{record['job']} job or output inventory differs")
+        files = {}
+        for name, expected in inventory.items():
+            path = ROOT / record.get("retained", {}).get(name, name)
+            if digest(path) != expected:
+                raise ValueError(f"{name} differs from its collector")
+            files[name] = path
+        row = {"status": result["status"], "job": result["id"], "stepSeconds": result["steps"][0]["wallSeconds"]}
+        batches.setdefault(record["batch"], {})[record["example"]] = row
+        if result["status"] != "passed":
+            row["firstFailure"] = record["firstFailure"]
+            continue
+        summary, = (read(path) for path in files.values() if path.name == "summary.json")
+        for name, expected in summary.get("numberedReceipts", {}).items():
+            if inventory.get(name) != expected:
+                raise ValueError(f"{name} was not collected on this attempt")
+        row["claims"] = {k: v["status"] for k, v in summary["claims"].items()}
+        if record["example"] in ("342", "343") and summary.get("numberedReceipts"):
+            counts = [v for p in files.values() if p.name == "result.json"
+                      for v in read(p)["frontier"]["checked"].values()]
+            row.update(modes=len(counts), states=sum(v["states"] for v in counts),
+                       enabledTransitions=sum(v["enabledTransitions"] for v in counts))
+        if record["example"] == "344" and summary.get("numberedReceipts"):
+            two, = (read(p) for p in files.values() if p.name == "result.json" and "2-workers" in p.parts)
+            case, = (c for c in two["cases"] if c["shape"] == "shared-log" and c["calls"] == [2, 2])
+            row["sharedLogTwoCallsEach"] = case["measurements"]
+            row["byNameMissing"] = case["byNameMissing"]
+    return batches
+
+
 def main():
+    if sys.argv[1:] == ["--read-results"]:
+        print(json.dumps(read_results(), indent=2))
+        return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("trial", choices=("baseline", "baseline-repeat", "qualified"))
+    parser.add_argument("trial", choices=("baseline", "baseline-repeat", "qualified", "qualified-repeat"))
     parser.add_argument("number", choices=("342", "343", "344"))
     args = parser.parse_args()
     folder, = (ROOT / "examples").glob(args.number + "-*")
@@ -151,7 +199,7 @@ def main():
     implementation = {name: digest(ROOT / name) for name in baseline["methods"]}
     if args.trial.startswith("baseline") and implementation != baseline["methods"]:
         raise ValueError("the baseline job requires the original proof and publication methods")
-    if args.trial == "qualified":
+    if args.trial.startswith("qualified"):
         for name in ("lib/python/proof_coverage.py", "examples/tools/targets/monitor_cover.py"):
             implementation[name] = digest(ROOT / name)
     out = HERE / "runs" / args.trial / args.number

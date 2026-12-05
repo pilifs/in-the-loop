@@ -1,0 +1,79 @@
+{
+  "schema": "concurrency-commissioning/v1",
+  "example": "342",
+  "trial": "baseline",
+  "targetSha256": "45dd5d73eba21f8930ab46062e181945c95015c9a834b8a1f47234f84c7e707c",
+  "methods": {
+    "lib/python/jvm_disassembly.py": "1bac05d6186b5bce98ce250f59a3ecb15f5658718d2941e67a185c4581b46eed",
+    "examples/tools/targets/monitor_histories.py": "0499b88696598264645cec9d345b29acc4109d0e175872709ddcc73711942cab",
+    "examples/tools/targets/synchronized_map.py": "3fdd47be9c70c275f4848a9314bf6da3dd4ec5492b3c456c20a1183216121066",
+    "examples/tools/targets/schedule_reduction.py": "41377180ac0c89c858288915254e8b6cdd99ac27680b97823609c5fbbdd38176",
+    "examples/tools/targets/interval_cover.py": "b0ba84de66580efaa92a45db1edb351468d475abb19215a053735072bfb97fd2",
+    "examples/tools/targets/native_selectors.py": "d0f13349d50b57bf01f4e7ddab73d64919c139e52acffcdb2caa825df5cbc471",
+    "examples/tools/targets/route.py": "03c70d4d04028831a73c714e4d4007d9df3950261b33e062634d0316e7f4a2d8"
+  },
+  "claims": {
+    "histories-method": {
+      "status": "established",
+      "histories": 12,
+      "violations": 0,
+      "modes": [
+        "ab",
+        "ba",
+        "overlap"
+      ]
+    },
+    "serial-method": {
+      "status": "established",
+      "histories": 2,
+      "violations": 0,
+      "modes": [
+        "ab",
+        "ba"
+      ]
+    },
+    "histories-block": {
+      "status": "established",
+      "histories": 12,
+      "violations": 0,
+      "modes": [
+        "ab",
+        "ba",
+        "overlap"
+      ]
+    },
+    "serial-block": {
+      "status": "established",
+      "histories": 2,
+      "violations": 0,
+      "modes": [
+        "ab",
+        "ba"
+      ]
+    },
+    "histories-split": {
+      "status": "refuted",
+      "histories": 16,
+      "violations": 4,
+      "modes": [
+        "ab",
+        "ba",
+        "overlap"
+      ]
+    },
+    "serial-split": {
+      "status": "established",
+      "histories": 2,
+      "violations": 0,
+      "modes": [
+        "ab",
+        "ba"
+      ]
+    }
+  },
+  "receipts": {
+    "tickets-block.json": "b34af8358b5df30ad8ce50f9b8a12c9527100fee553b21b277c0cb4a40496652",
+    "tickets-method.json": "6ecafbb8afeb9a4e7f2bea8ce10546fc3644af5e93e0ee6ddd0d88c483b7c0ed",
+    "tickets-split.json": "f7891e5a970c0d1d250335362d7abfbf6be6131be39199df5c65ea0e18ed1029"
+  }
+}

@@ -29,7 +29,7 @@ def index_cover(expected, items, key, *, partial=False):
     return indexed
 
 
-def verify_frontier(certificate, initial, actors, successors, terminal):
+def verify_frontier(certificate, initial, actors, successors, terminal, *, location=None):
     """Reconstruct states from the root and require exactly the registered enabled edges.
 
     One column denotes one deterministic actor action. -1 means disabled. The
@@ -66,7 +66,8 @@ def verify_frontier(certificate, initial, actors, successors, terminal):
                     raise ValueError(f"disabled successor at state {node} for {actor}")
                 continue
             if target == -1:
-                raise ValueError(f"missing enabled successor at state {node} for {actor}")
+                detail = f" ({location(state, actor)})" if location else ""
+                raise ValueError(f"missing enabled successor at state {node} for {actor}{detail}")
             following = enabled[actor]
             transitions += 1
             if target in states:
