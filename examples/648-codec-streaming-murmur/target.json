@@ -3,7 +3,7 @@
   "identity": {
     "case": "codec-streaming-murmur",
     "family": "codec-streaming-murmur",
-    "role": "calibration",
+    "role": "positive",
     "sourceConfidence": "checked-upstream"
   },
   "history": {
@@ -46,9 +46,19 @@
     ],
     "adapters": [
       "adapter/Incremental.java"
+    ],
+    "controlVmFlags": [
+      "-XX:-UsePerfData"
     ]
   },
   "tasks": [
+    {
+      "id": "replay-releases",
+      "kind": "replay",
+      "relation": "calibration",
+      "pair": "releases",
+      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I"
+    },
     {
       "id": "replay-1-14",
       "kind": "replay",
@@ -73,7 +83,7 @@
       "gaps": "strict",
       "revision": "v1-14",
       "requires": [
-        "replay-1-14"
+        "replay-releases"
       ],
       "expected": "established"
     },
@@ -87,7 +97,7 @@
       "gaps": "strict",
       "revision": "v1-15",
       "requires": [
-        "replay-1-15"
+        "replay-releases"
       ],
       "expected": "established"
     },
@@ -101,7 +111,7 @@
       "gaps": "strict",
       "revision": "v1-14",
       "requires": [
-        "replay-1-14"
+        "replay-releases"
       ],
       "expected": "established"
     },
@@ -115,7 +125,7 @@
       "gaps": "strict",
       "revision": "v1-15",
       "requires": [
-        "replay-1-15"
+        "replay-releases"
       ],
       "expected": "established"
     }

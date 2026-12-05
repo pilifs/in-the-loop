@@ -42,6 +42,11 @@ def leaf_status(answer, rc, entry, claim, cell):
     ):
         return "open", "different checker statement or bounds"
     facts = wire.facts(answer)
+    if facts["verdict"] == "verified":
+        parameters = wire.at(answer, "stated", "domain", "parameters")
+        expected = [{"name": "code", "type": "int", "kind": "primitive", "null": False}]
+        if parameters != expected or facts["assumedGaps"] or facts["contractGaps"]:
+            return "open", "different symbolic input domain or an assumed gap"
     if (
         rc == 0
         and facts["verdict"] == "verified"

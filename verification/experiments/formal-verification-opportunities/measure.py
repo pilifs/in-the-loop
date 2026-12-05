@@ -80,7 +80,8 @@ def recorded_caller(row, folder, home, directory, made):
     raw = next(a for a in made.artifacts if a.role=="original")
     adapter = next(a for a in made.artifacts if a.role=="adapter")
     jar = directory/adapter.path
-    classes = directory/"setup-class"; classes.mkdir()
+    classes = directory/"setup-class"
+    classes.mkdir()
     subprocess.run([home/"bin/javac",*spec["compile"],"-cp",directory/raw.path,"-d",classes,source],
                    check=True,timeout=30,capture_output=True)
     compiled = checked(classes/"Incremental.class",spec["classSha256"])
@@ -96,7 +97,8 @@ def recorded_caller(row, folder, home, directory, made):
                 data = compiled.read_bytes()
                 checked_old = True
             new.writestr(entry,data)
-        if not checked_old: raise ValueError("target adapter did not contain Incremental")
+        if not checked_old:
+            raise ValueError("target adapter did not contain Incremental")
     candidate.replace(jar)
     return replace(made, artifacts=tuple(replace(a,sha256=sha(jar)) if a==adapter else a for a in made.artifacts))
 
@@ -110,7 +112,7 @@ def prepared(row, reg, work, trial):
         raise ValueError("original offline readiness was withheld")
     folder = next((ROOT / "examples").glob(row["example"] + "-*"))
     frozen = HERE/"original-targets"/(row["example"]+".json")
-    if frozen.is_file() and trial != "numbered-observer":
+    if frozen.is_file() and trial not in ("numbered-observer","paired-replay"):
         # Measured arms keep their original driver, classpath and oracle. The standard numbered
         # replay has a separate registration for its structured JVM observations.
         manifest = read(HERE/"numbered-observer.json")["targets"][row["example"]]
@@ -129,8 +131,9 @@ def prepared(row, reg, work, trial):
     cache = runtime_maven.Cache(work / "verified-inputs")
     if row["example"] != "341":
         locked = next(a for a in target["preparation"]["artifacts"] if a["revision"] == revision)
-        f = next(f for f in receipt["bundle"]["files"] if f["sha256"] == locked["sha256"])
-        cache.store(checked(Path(receipt["bundle"]["path"]) / f["path"], f["sha256"]), f["sha256"])
+        for artifact in (target["preparation"]["artifacts"] if trial=="paired-replay" else [locked]):
+            f = next(f for f in receipt["bundle"]["files"] if f["sha256"] == artifact["sha256"])
+            cache.store(checked(Path(receipt["bundle"]["path"]) / f["path"], f["sha256"]), f["sha256"])
     elif revision == "bom":
         pin = read(folder / "controls/libraries.json")["io-fix"]["sha256"]
         held = runtime_maven.Cache().path(pin)
@@ -209,18 +212,22 @@ def census(row, data, work, dest, deadline):
                 word = "".join(letters)
                 for mask in range(1 << max(0, len(word.encode())-1)):
                     event = json.loads(lines[count])
-                    if event["id"] != count: raise ValueError("out of order selector")
+                    if event["id"] != count:
+                        raise ValueError("out of order selector")
                     bad_text += event["units"] != word.encode("utf-16-be").hex()
                     bad_eof += event["eof"] is not True
-                    if count == 3: first = dict(word=word,mask=mask,**event)
+                    if count == 3:
+                        first = dict(word=word,mask=mask,**event)
                     count += 1
-        if len(lines) != count or count != 5578: raise ValueError("incomplete UTF-8 census")
+        if len(lines) != count or count != 5578:
+            raise ValueError("incomplete UTF-8 census")
         readback = dict(histories=count, incorrectUnits=bad_text, incorrectEOF=bad_eof, cutE=first)
     else:
         import re
         match = re.fullmatch(r"histories (\d+) failures (\d+)", lines[-1])
         expect = 262144 if row["example"] == "649" else 990
-        if not match or int(match[1]) != expect: raise ValueError("incomplete JVM census")
+        if not match or int(match[1]) != expect:
+            raise ValueError("incomplete JVM census")
         readback = dict(histories=expect, failures=int(match[2]), controls=lines[:-1])
     return dict(binding=binding, targetPreparationSeconds=prep, execution=ran, observation=readback)
 
@@ -233,11 +240,14 @@ def whole_deadline(start):
     for home in (Path(os.environ.get("VERIFY_REPO",ROOT)),Path.home()/"code/in-the-loop"):
         locations.extend(sorted((home/"verification/.state/attempts"/job).glob("*/attempt.json"),reverse=True))
     for path in locations:
-        if not path.is_file():continue
+        if not path.is_file():
+            continue
         attempt=read(path)
-        if attempt.get("job")!=job or attempt.get("state")!="running":continue
+        if attempt.get("job")!=job or attempt.get("state")!="running":
+            continue
         age=(datetime.now(timezone.utc)-datetime.fromisoformat(attempt["startedAt"])).total_seconds()
-        if age<0 or age>=ARM_SECONDS-10:raise ValueError("no remaining whole-job budget after checkout export")
+        if age<0 or age>=ARM_SECONDS-10:
+            raise ValueError("no remaining whole-job budget after checkout export")
         return start+ARM_SECONDS-age-8,{"runnerStartedAt":attempt["startedAt"],"attempt":attempt["id"],
                                        "secondsUsedBeforeWorker":round(age,3),"captureReserveSeconds":8}
     raise ValueError("cannot bind the original runner attempt start for the whole-job cap")
@@ -246,7 +256,7 @@ def whole_deadline(start):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task")
-    parser.add_argument("arm", choices=["monolith","jvm","ranges","transition","controls","replay","kernel","pilots","mapping"])
+    parser.add_argument("arm", choices=["monolith","jvm","ranges","transition","controls","replay","kernel","pilots","mapping","pair-replay"])
     parser.add_argument("--trial", default="first")
     args=parser.parse_args()
     os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
@@ -265,7 +275,8 @@ def main():
             deadline=start+ARM_SECONDS
             if args.trial in ("whole-job","whole-setup"):
                 deadline,record["wholeJobBudget"]=whole_deadline(start)
-            for name, wanted in reg["sources"].items(): checked(ROOT/name, wanted)
+            for name, wanted in reg["sources"].items():
+                checked(ROOT/name, wanted)
             data=prepared(row,reg,work,args.trial)
             record["binding"]=data[5]
             operation=args.arm+" at "+row["entry"]

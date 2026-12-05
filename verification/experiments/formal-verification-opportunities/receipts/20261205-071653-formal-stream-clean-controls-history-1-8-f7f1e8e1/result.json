@@ -1,0 +1,435 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1",
+  "title": "Clean reproduction of history-1-8-0 with controls",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 37.9s, peak 161.8 MiB (estimated 10m00s, 4.0 GiB); 15 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1.json",
+    "sha256": "fe96e4bbca8693efc5616f4881a5b918882061b8abe92881b83785930877b40b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1",
+      "title": "Clean reproduction of history-1-8-0 with controls",
+      "description": "Run the preregistered controls comparison at streams.Partitions#history(I)I with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "source:provenance"
+        ]
+      },
+      "case": "formal-verification-opportunities",
+      "batch": {
+        "id": "formal-stream-clean",
+        "row": "controls-history-1-8-0",
+        "work": "f7f1e8e1e45dda71dd710a515f13547682f0a1e8f017cc56922fe575b6e7fc6c"
+      },
+      "submitted": {
+        "at": "2026-12-05T07:16:53+00:00"
+      },
+      "resources": {
+        "cpus": 1,
+        "memory": "4G",
+        "memoryLimit": "4G",
+        "duration": "10m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Clean controls history-1-8-0",
+          "phase": "other",
+          "run": "python3 verification/experiments/formal-verification-opportunities/measure.py history-1-8-0 controls --trial confirm"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0"
+      ]
+    }
+  },
+  "sourceCommit": "1e7ce03b2748aa3f8ed14c43c9bb429553c6db28",
+  "runnerRoles": {
+    "source": "1e7ce03b2748aa3f8ed14c43c9bb429553c6db28",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T07:40:22+00:00",
+  "finishedAt": "2026-12-05T07:41:34+00:00",
+  "wallSeconds": 72.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1339971,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+      "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 169701376,
+    "wallSeconds": 37.9,
+    "cpuSeconds": 5.6,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Clean controls history-1-8-0",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py history-1-8-0 controls --trial confirm",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 37.904,
+      "cpuSeconds": 5.555,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 169701376,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-clean-controls-history-1-8-0.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/attempt.json",
+      "change": "added",
+      "bytes": 6475,
+      "sha256": "943ed7ddb89157cb31aaaf838a02e82e54008a65f1aca17f7ef77973e3e266ac",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/compile-control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/compile-control.stdout",
+      "change": "added",
+      "bytes": 125,
+      "sha256": "713631886ae5ed770e052364e82f7c80ff4645e907c6bd4aac13a4f6365b9ae5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/crossing.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/crossing.stdout",
+      "change": "added",
+      "bytes": 144,
+      "sha256": "2fe49f9d14c14a33f233b686262e99332e29b328e08af5b9b84ef1143785dc65",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/failed-factory.stderr",
+      "change": "added",
+      "bytes": 313,
+      "sha256": "9f8a6f4b22946fa2e67827a3e86db0db5a7dbcba07c2735d51fb8ff80b05f874",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/failed-factory.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/false-after-return.stderr",
+      "change": "added",
+      "bytes": 135,
+      "sha256": "4516811ba4917a7f4d7f13fe51adf095a9345245836a4951bbe3dea676c0163e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/false-after-return.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/profile-factory.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/profile-factory.stdout",
+      "change": "added",
+      "bytes": 74,
+      "sha256": "1198265f5eb8df59287639231a2ed937c04edd2fd9e1aa1487f2f10324a1d557",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/released.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/released.stdout",
+      "change": "added",
+      "bytes": 154,
+      "sha256": "b9ca880cd39460d930d397a47442c08f27b17f499c7d220c388a2602efbd86a8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/stale-xxh.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/stale-xxh.stdout",
+      "change": "added",
+      "bytes": 141,
+      "sha256": "0e528d25a7546ca6cda88f5c745907c98179904b2db616b4b77301524fe7d274",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T07:50:49+00:00",
+    "applied": [
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/attempt.json",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/compile-control.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/compile-control.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/crossing.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/crossing.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/failed-factory.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/failed-factory.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/false-after-return.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/false-after-return.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/profile-factory.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/profile-factory.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/released.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/released.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/stale-xxh.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0/stale-xxh.stdout"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "26489b58407d0163fdf5e9b615763d955be22838740e51ea81c261596616790c",
+    "disk": {
+      "resultBytes": 36864,
+      "retainedBytes": 122880
+    }
+  },
+  "attempt": {
+    "id": "20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1.001.9b3fe8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1/001-9b3fe8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 33.8,
+  "declared": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/history-1-8-0",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 15
+      },
+      "producer": "20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1.001.9b3fe8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1409.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 72.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 33.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 37.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 5.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 37.9
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T07:20:21+00:00",
+      "seenAt": "2026-12-05T07:20:49+00:00",
+      "admittedAt": "2026-12-05T07:40:22+00:00",
+      "startedAt": "2026-12-05T07:40:22+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1173.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "all workers busy",
+          "at": "2026-12-05T07:20:50+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T074135Z-05048776d56df7fe",
+      "outputs": "20261205T074135Z-183456b81ed28cfc",
+      "diff": "20261205T074135Z-2338729b801b4c13"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 665510342656,
+    "peakBytes": 2886582272,
+    "endBytes": 2886582272,
+    "retainedBytes": 106496,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

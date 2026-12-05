@@ -229,6 +229,7 @@ def _controls_source(folder, entry, revision, task):
     if driver and oracle and oracle["path"].endswith(".json"):
         driver["gridWriterSha256"] = sha256(GRID_DRIVER)
     return {
+        **({"controlVmFlags": list(entry["controlVmFlags"])} if entry.get("controlVmFlags") else {}),
         "adapter": _component(folder, entry.get("adapters") or [], "adapter") if entry.get("adapters") else None,
         "driver": driver,
         "oracle": oracle,
@@ -1616,15 +1617,19 @@ def _control(plan, revision, prepared, feature, workdir, attempt):
         if home is None:
             raise Refused("controls", f"no JDK {feature} under {runtime_jdk.CANDIDATES}")
         jdk = runtime_jdk.identity(home)
+        extra_flags = prepared.source.get("controlVmFlags", [])
+        if extra_flags not in ([], ["-XX:-UsePerfData"]):
+            raise Refused("controls", "unsupported diagnostic JVM control flag")
+        flags = (*CONTROL_FLAGS, *extra_flags)
         needed = max((runtime_jar.feature_needed(where / a.path) or 0) for a in artifacts)
         identities = {"jdk": jdk["version"], "jdkFeature": jdk["feature"], "jdkHome": jdk["home"],
                       "jdkRelease": jdk["release"], "commit": prepared.commit,
                       "classpath": [{"path": a.path, "sha256": a.sha256, "role": a.role} for a in artifacts],
                       "driver": {"control": driver.get("control"), "main": driver["main"]},
                       "inputs": {"from": convention, "oracle": oracle.path, "oracleSha256": oracle.sha256},
-                      "environment": dict(CONTROL_ENV), "flags": list(CONTROL_FLAGS),
+                      "environment": dict(CONTROL_ENV), "flags": list(flags),
                       "replay": "model" if any(a.role == "stub" for a in artifacts) else "original-jvm"}
-        argv = (str(Path(home) / "bin/java"), *CONTROL_FLAGS, "-cp", ":".join(prepared.classpath), driver["main"], *inputs)
+        argv = (str(Path(home) / "bin/java"), *flags, "-cp", ":".join(prepared.classpath), driver["main"], *inputs)
         if needed > int(jdk["feature"]):
             raise Refused("controls", f"the prepared classes need Java {needed}; JDK {jdk['feature']} can't load them")
     except Refused as e:

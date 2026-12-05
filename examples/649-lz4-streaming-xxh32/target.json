@@ -3,7 +3,7 @@
   "identity": {
     "case": "lz4-streaming-xxh32",
     "family": "lz4-streaming-xxh32",
-    "role": "calibration",
+    "role": "positive",
     "sourceConfidence": "checked-upstream"
   },
   "history": {
@@ -46,9 +46,19 @@
     ],
     "adapters": [
       "adapter/streams/Partitions.java"
+    ],
+    "controlVmFlags": [
+      "-XX:-UsePerfData"
     ]
   },
   "tasks": [
+    {
+      "id": "replay-releases",
+      "kind": "replay",
+      "relation": "calibration",
+      "pair": "releases",
+      "target": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;"
+    },
     {
       "id": "replay-1-7-1",
       "kind": "replay",
@@ -73,7 +83,7 @@
       "gaps": "strict",
       "revision": "v1-7-1",
       "requires": [
-        "replay-1-7-1"
+        "replay-releases"
       ],
       "expected": "established"
     },
@@ -87,7 +97,7 @@
       "gaps": "strict",
       "revision": "v1-8-0",
       "requires": [
-        "replay-1-8-0"
+        "replay-releases"
       ],
       "expected": "established"
     }

@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167",
+  "title": "Validate both releases together for example 648",
+  "description": "Regenerate the numbered release-preservation replay on both original artifacts, with both released inputs in the checked cache. Retain the structured direct and adapter readings and require the paired expectation to hold. The diagnostic JVM perf counter is explicitly disabled and recorded on these controls.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-paired-targets",
+    "row": "pair-replay-chunks-1-15",
+    "work": "80f05167aff1a486ca0c8205322e00b488ffee9c618d7d2960757f91dbf6b08c"
+  },
+  "submitted": {
+    "at": "2026-12-05T08:04:56+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Qualify the numbered positive release pair",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 pair-replay --trial paired-replay"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/paired-replay/pair-replay/chunks-1-15",
+    "examples/648-codec-streaming-murmur/receipts/replay-releases"
+  ]
+}

@@ -1,6 +1,6 @@
 # Streaming MurmurHash3 across updates and restart
 
-The public caller checks two successive digests after partitioning and restart. The two-update caller also checks every input byte. The table gives the assurance reached on each release.
+The original JVM passed 990 sample checks on each release. The checked transition proofs below cover symbolic bytes and seeds; the per-release rows give their independent qualification status.
 
 
 

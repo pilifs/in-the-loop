@@ -114,6 +114,7 @@
       "required": ["route"],
       "additionalProperties": false,
       "properties": {
+        "controlVmFlags": { "description": "Optional diagnostic flags on the original JVM control, recorded with its exact invocation. Disabling HotSpot performance counters avoids inter-process perf-file messages on structured stdout.", "type": "array", "uniqueItems": true, "items": { "enum": ["-XX:-UsePerfData"] } },
         "route": { "description": "published-artifact: specific JARs from Maven Central or repo.spring.io, checksums checked; upstream-build: the exact commit built with its own build tool and a JDK it supports; source-slice: named source files of each exact commit compiled alone, by a pinned JDK and javac flags, against pinned published JARs (`slice`), an extracted source slice: a narrower scope than the commit's own build, labelled so in every receipt; fixture: a control's fixture revisions, built locally (Phase 0's examples/tools/targets/fixtures/build_fixtures.py).", "enum": ["published-artifact", "upstream-build", "source-slice", "fixture"] },
         "artifacts": {
           "description": "Per revision, in classpath order: on the published-artifact route the revision's own JAR first, then its dependencies; on the source-slice route the JARs its slice is compiled against and run with.",
