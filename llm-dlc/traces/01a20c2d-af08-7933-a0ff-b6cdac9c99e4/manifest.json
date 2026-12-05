@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -12,32 +12,33 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-03T21:14:49.460Z",
-  "duration_seconds": 831839,
+  "ended": "2026-12-05T01:48:25.533Z",
+  "duration_seconds": 934655,
   "stats": {
-    "turns": 73,
-    "api_calls": 11671,
-    "tool_calls": 28167,
-    "tool_errors": 580,
+    "turns": 74,
+    "api_calls": 11698,
+    "tool_calls": 28257,
+    "tool_errors": 583,
     "compactions": 51,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 16536950,
-      "output_tokens": 6845888,
-      "cache_read_input_tokens": 3217313152,
+      "input_tokens": 16670848,
+      "output_tokens": 6858308,
+      "cache_read_input_tokens": 3220493312,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 15134,
-    "exec": 11169,
-    "apply_patch": 1536,
+    "Bash": 15197,
+    "exec": 11191,
+    "apply_patch": 1537,
     "wait": 156,
     "sleep": 125,
     "send_message": 35,
     "send_message_to_user_async": 8,
+    "spawn_agent": 5,
     "request_user_input_async": 2,
-    "spawn_agent": 2
+    "list_agents": 1
   },
   "files_touched": [
     ".gitignore",
@@ -489,6 +490,7 @@
     "verification/experiments/java-pr-intake-2026-11-30/recover.py",
     "verification/experiments/java-pr-project-depth/audit.py",
     "verification/experiments/java-pr-project-depth/source_runtime.py",
+    "verification/experiments/java-pr-proof-transfer-20/protocol.md",
     "verification/experiments/pr-intake-routing/cold_target.py",
     "verification/experiments/pr-intake-routing/evaluate.py",
     "verification/experiments/pr-intake-routing/inspect_bytecode.py",
@@ -1656,24 +1658,24 @@
     {
       "index": 51,
       "started": "2026-12-03T21:11:25.401Z",
-      "ended": "2026-12-03T21:14:49.460Z",
-      "turns": 1,
-      "api_calls": 10,
+      "ended": "2026-12-05T01:48:25.533Z",
+      "turns": 2,
+      "api_calls": 37,
       "usage": {
-        "input_tokens": 67304,
-        "output_tokens": 7728,
-        "cache_read_input_tokens": 639872,
+        "input_tokens": 201202,
+        "output_tokens": 20148,
+        "cache_read_input_tokens": 3820032,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 84994
+      "peak_context_tokens": 156881
     }
   ],
   "log": {
-    "sha256": "761ebfd6d031c1b78f2427bcc29e3e23112a46918c09d62b829e5beedfa0e75e",
-    "bytes": 194091331,
-    "lines": 91526,
-    "gzip_bytes": 35610778,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/761ebfd6d031c1b78f2427bcc29e3e23112a46918c09d62b829e5beedfa0e75e.jsonl.gz"
+    "sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a",
+    "bytes": 194896583,
+    "lines": 91750,
+    "gzip_bytes": 35796114,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6967,6 +6969,222 @@
       "summary": "Qualify the Numbers proof and Maven consumer POM comparison",
       "body": "The strict native target established DD.longValue truncation on the landed revision for all eight exact binary fractions. The parent counterexample at k=62 replayed on its original JVM. With Maven flattening enabled, only landed removed the nonmatching profile, inlined the plain dependency and kept the mixed JDK condition. The pinned Maven 3 reader resolved the plain sentinel only in that configuration. The default-mode POMs and both intent predictions remain available.\n\nThe ten-position scorecard distinguishes five covered objectives, three partial, one open and one documentation-only disposition. Ten observer or consumer jobs and two setup resolvers passed. Reopened the eleven revision-specific reports, 42 original registration files and 48 collector outputs. All 253 local links resolved and 94 report and evidence files reproduced byte-for-byte. An altered SQLite readback failed the independent check. All 97 affected suites and the cost inventory lint passed.",
       "log_sha256": "30c8f0bc55413d80d06bc75a619366386a83792541218457d547b1f3bf5e480e"
+    },
+    {
+      "change_id": "nmpzuwononwklkmsulzykktzlppzuvtz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "unwrkmzsssnvrvlswwmtktmrpuwrssws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261204-230517-java-pr-proof-transf-pin-d22bd169: passed: 1 passed step(s) in 15.0s, peak 1.2 GiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "nqqsnnwynqnlosmpqkvkyvqmlumuxkvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261204-230517-java-pr-proof-transf-pin-22287853: passed: 1 passed step(s) in 4.0s, peak 1.0 GiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "ospmvvvprzpowsronvskmnnszwuzymot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 9 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "rruuouvqkwmoqwxnxootolturspqounl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261204-232122-resolve-4226b6b89833-p13-lang-1875-build: passed: 1 passed step(s) in 2m10s, peak 2.0 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261204-232122-resolve-82a5fcad27b2-p19-h2-4572-build-t: failed: 1 failed step(s) in 1m59s, peak 1.3 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "wquvpmvtylnymwsvousrsvnotyktqrpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6: passed: 3 passed step(s) in 2m17s, peak 1.3 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261204-232122-resolve-c3401ad1617f-p14-collections-716: passed: 1 passed step(s) in 2m10s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "vktktnpvzzqpvotvslsvprymtvslspkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5: passed: 3 passed step(s) in 2m19s, peak 1.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261204-232122-resolve-cf2b6bf5d207-p16-agrona-385-buil: failed: 1 failed step(s) in 2m51s, peak 2.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "txkntnmpktnsyntxruyyxxtmxtlmszku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261204-232122-resolve-9dc10a2acdda-p02-spring-37003-bu: passed: 1 passed step(s) in 11m06s, peak 7.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261204-232122-resolve-cfe8f2b5fe3c-p20-guava-8850-buil: passed: 1 passed step(s) in 3m49s, peak 4.3 GiB (estimated 1h00m, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "qrsrymutzqqrynyzkouqtrnstuqmunml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261204-232122-resolve-f19dceb11fab-p17-maven-12237-bui: passed: 1 passed step(s) in 1m09s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "ktkorpzlwxwqyqykqsztmzkulmtpqvny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 4 job(s)",
+      "body": "Outputs applied for 3 of the 4 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34: passed: 3 passed step(s) in 1m12s, peak 779.0 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f: passed: 3 passed step(s) in 3m23s, peak 2.6 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261204-232122-resolve-d075f0f87669-p15-lang-1519-build: passed: 1 passed step(s) in 3m14s, peak 2.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261204-232122-resolve-ff9c63192d48-p18-reactor-4440-bu: failed: 1 failed step(s) in 2m58s, peak 2.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "olrtllkkpurnwormpryuztlqrnwvxuwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261204-230517-java-pr-proof-transf-p02-spring-37003-lan-af12c5ee: passed: 3 passed step(s) in 7m23s, peak 5.9 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92: passed: 3 passed step(s) in 2m05s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "okktkvrlloptulstoukzsqoulpknpwwm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261204-230517-java-pr-proof-transf-pin-8a515954: passed: 1 passed step(s) in 4.2s, peak 1.0 GiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "vszwsztsrsoyzxmkloqnlwkywppvnrqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 3 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "kzxpynlxtotyxlwnvrzsyqtqlqqxlvpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261205-000218-resolve-58d72512b4ef-p18-reactor-4440-bu: passed: 1 passed step(s) in 5m20s, peak 4.5 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "wrqxozzxvwmlmnmrrrymtottmmmzmtlt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261205-000218-resolve-fd31e2051785-p16-agrona-385-buil: passed: 1 passed step(s) in 2m32s, peak 2.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "usxzztptsokvomootxpkvkxqvklxmuvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87: passed: 3 passed step(s) in 1m48s, peak 2.1 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974: passed: 3 passed step(s) in 3m46s, peak 3.2 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "wkktpsrrmwvkqrtzokvwlwrunrkwstsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261205-000218-resolve-7bfbcbcde3bc-p19-h2-4572-build-t: failed: 1 failed step(s) in 1h25m, peak 3.3 GiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "ynuvzpxknzolvnsxznpozrulvvopvkyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's decisions on the proof-transfer-20 setup",
+      "body": "Six answers to the setup run of java-pr-proof-transfer-20 (D001-D006): five stops while only its pin and readiness jobs were out, each followed by a restart once they came back, and a final stop when setup was complete (8 of 9 new cases ready at tests-run, H2 #4572 withheld after three tries, J12).",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "xsnmuwywxmlvyoqkvttzsuvqokmsxwzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the proof-transfer-20 setup and pin its first round (verification pending)",
+      "body": "The setup request for llm-dlc/loops/java-pr-proof-transfer-20-brief.md covers position 2 (Spring #37003, which had no setup of its own) and the guided cases 13-20. Each case uses the landed-tests template at tests-run, with its runtime closure. Positions 1 and 3-12 reuse their complete Proof Workflow setups (J1). Five merges the mirrors here lack (Commons Lang #1875 and #1519, Agrona #385, Reactor #4440, H2 #4572) are fetched by id in this first pin round, so that their parents can be read before the second round (J4). Agrona is named at its moved home, aeron-io, which is outside the machine's source list (J3).\n\nPin job: 20261204-230517-java-pr-proof-transf-pin-d22bd169 (batch java-pr-proof-transfer-20-pin). Checked with setup.py check and expand; nothing was built inline.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "tklumuzszooxrkpokpxzokltrrtkwyoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the proof-transfer-20 first round and pin its second (verification pending)",
+      "body": "The first pin job of the java-pr-proof-transfer-20 setup (20261204-230517-java-pr-proof-transf-pin-d22bd169) passed: 28 entries, no problems, one warning for the unlisted https://github.com/aeron-io/ (Agrona's own repository, proposed for the list). setup.py lock composed the input lock from it. The five merges it fetched (Commons Lang #1875 and #1519, Agrona #385, Reactor Core #4440, H2 #4572) now have their first parents as parent pins and the landed-tests template with the runtime closure; expand wrote their tasks at tests-run. H2 builds from its h2/ folder. Judgment calls J5-J8 record the H2 folder and its main-method test, the Reactor jcstress fixture left to mid-proof, and the second round. The new pin job is 20261204-230517-java-pr-proof-transf-pin-22287853 (batch java-pr-proof-transfer-20-pin); after it, lock again, then tasks.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "tpvlkzlotttvztpoussqwmvprrxlmsxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the proof-transfer-20 second round and ask for its nine tasks (verification pending)",
+      "body": "The second pin job of the java-pr-proof-transfer-20 setup (20261204-230517-java-pr-proof-transf-pin-22287853) passed with 35 entries and no problems, including the parent commits of Commons Lang #1875 and #1519, Agrona #385, Reactor Core #4440 and H2 #4572 and Gradle 9.9.1. jobs/setup.py lock composed the input lock from it, and jobs/setup.py tasks wrote one readiness operation per case (landed-tests at tests-run, for p02 and p13-p20) and their manifest, submitted as batch java-pr-proof-transfer-20.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "qqyvxulxvoslqnuqtvtloyxnmkpnumku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Profile Agrona, Reactor and H2 for proof-transfer-20 and pin its third round (verification pending)",
+      "body": "The second round's nine landed-tests tasks came back with six ready at tests-run (Spring #37003, Lang #1875 and #1519, Collections #716, Maven #12237, Guava #8850; results in commit 321489f27811) and three withheld at the consumer stage. Each withheld log gave a build reason, now a build profile: Agrona's :agrona:test needs the JNI library, whose bootstrapZig downloads Zig from ziglang.org with curl outside any door, so jobs/profiles/aeron-io/agrona.json leaves the two native tasks out (its jars lack the native library, J10, may-not for native code); Reactor's build selects toolchains 8, 11, 17 and 21 beside 25, so jobs/profiles/reactor/reactor-core.json names them and the case is given this machine's JDKs (J9); H2's landed TestMVStore is no JUnit test and Surefire ran none, so the case names H2's own JUnit bridge org.h2.test.TestAllJunit (TestAll ci, TestMVStore among its tests) and jobs/profiles/h2database/h2database.json gives it 90 minutes and a 7200 s timeout (J11). The request was expanded and pinned again; setup.py check is clean and the setup record was rewritten into the page. Pin job: 20261204-230517-java-pr-proof-transf-pin-8a515954.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "qnxmvxomwvvkopqkyzxzwtwyynkorwnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the proof-transfer-20 third round and ask again for its three re-profiled tasks (verification pending)",
+      "body": "The third pin of the java-pr-proof-transfer-20 setup (job 20261204-230517-java-pr-proof-transf-pin-8a515954) passed with 36 entries and no problems; its result is in commit dd3fdfec773b on another head. setup.py lock composed the input lock from it. setup.py tasks then wrote the six ready cases' readiness operations unchanged, so their receipts stand. It wrote new operations for Agrona #385, Reactor #4440 and H2 #4572, which now carry the build profiles of judgments J9-J11: Agrona's native tasks are left out, Reactor gets JDKs 8, 11, 17 and 21, and H2 runs TestAllJunit with a 2-hour timeout.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "knnmtunppnvzowymklmxumykpsxxmtqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the proof-transfer-20 third round: Agrona and Reactor ready, H2 withheld and stopped",
+      "body": "The third round's receipts came back (results in commit 5e81f2baec58, change vmmprkxq, on another head). Agrona #385 is ready at tests-run (receipt fd31e2051785, 14 tests, native library left out per J10) and Reactor #4440 at tests-run (receipt 58d72512b4ef, 80 tests, JDKs 8/11/17/21/25 per J9). Setup java-pr-proof-transfer-20 now has 8 of 9 tasks ready at tests-run.\n\nH2 #4572 was withheld again (readiness 7bfbcbcde3bc): its only JUnit entry, TestAllJunit, runs the whole TestAll ci suite, which offline fails in tests that need the network (TestUpgrade), compare child-JVM output that the step's preload agent prefixes with a JDK_JAVA_OPTIONS notice (TestKillRestart, TestFileLockProcess), or time out on locks; TestAll then exits its JVM and Surefire counts 0 tests. Judgment J12 (replacing J11) stops H2's setup there: its pins and JDK are locked, and case 19's observation is for the domain agent to ask for mid-proof with setup.py add. The setup record and the setup page were rewritten with setup.py record --into.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "vmmprkxqvzqlyrwqzyrsymsmmqpunltm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run java-pr-proof-transfer-20-setup into the line",
+      "body": "The single-agent run java-pr-proof-transfer-20-setup (session a7c66816-f8f2-45e3-9c67-b61146509953) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "kvkqoysrvokorlxruspsmultmsmvqqwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of java-pr-proof-transfer-20 into its brief",
+      "body": "The setup run java-pr-proof-transfer-20-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/java-pr-proof-transfer-20-brief.md and ~/code/scripts/analysis/java-pr-proof-transfer-20-brief.md, for the domain agent.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
+    },
+    {
+      "change_id": "lukrvpruryvsrwtzszmrpmsykysnswuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Freeze the Java transfer cohorts and scoring protocol",
+      "body": "Preserve the independent twelve-URL cohort and the eight directed exercises. The review key, two new arms and the previously run URL workflow have separate evidence and cost rules. Recomputed the seeded ranking over all 90 eligible candidates, matched all twelve original submission members, and verified twenty merge parents in their upstream repositories. The changed-test selector found no test files for these data.",
+      "log_sha256": "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a"
     }
   ],
   "logs": {
@@ -7828,12 +8046,6 @@
       "gzip_bytes": 27722982,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/757ad9b2abb5ace188a7807569cbd02ebd6df69849af0197ef268a1e78615be6.jsonl.gz"
     },
-    "761ebfd6d031c1b78f2427bcc29e3e23112a46918c09d62b829e5beedfa0e75e": {
-      "bytes": 194091331,
-      "lines": 91526,
-      "gzip_bytes": 35610778,
-      "url": null
-    },
     "77e35fb3d0aac706ad532172ca75fd878c4b24b3575a01280cafe4ee1485dc36": {
       "bytes": 146464602,
       "lines": 70937,
@@ -8464,6 +8676,12 @@
       "gzip_bytes": 21217463,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/c517a698ace0231cedc6688a0b0be5b6d19befa11d9e8cae9e4d39bf4ad9f81c.jsonl.gz"
     },
+    "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a": {
+      "bytes": 194896583,
+      "lines": 91750,
+      "gzip_bytes": 35796114,
+      "url": null
+    },
     "c61a872f7a74eb9ccb15573c3c05f362abd69d322987f0bb26ddb5c1ffe75a84": {
       "bytes": 189092256,
       "lines": 89770,
@@ -8993,7 +9211,7 @@
       "url": null
     }
   },
-  "redaction_policy": 9,
+  "redaction_policy": 10,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop-foundation-domain-streams"
 }
