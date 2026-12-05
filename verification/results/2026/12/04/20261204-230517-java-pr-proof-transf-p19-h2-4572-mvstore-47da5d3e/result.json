@@ -1,0 +1,542 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e",
+  "title": "p19-h2-4572: mvstore-build on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 53.4s, peak 1.0 GiB (estimated 20m00s, 4.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e.json",
+    "sha256": "1e65d70c48acd7906091867ff12eb22fa435360de1b3f1b7643c01529545f542",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e",
+      "title": "p19-h2-4572: mvstore-build on the prepared inputs",
+      "description": "A task of the setup java-pr-proof-transfer-20 (request verification/setups/java-pr-proof-transfer-20/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "java-pr-proof-transfer-20"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "p19-h2-4572",
+      "batch": {
+        "id": "java-pr-proof-transfer-20",
+        "row": "p19-h2-4572-mvstore-build",
+        "work": "47da5d3e811c86074efd5bf4fe923cf2c8353a350841c12075ca448923b50a75"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/java-pr-proof-transfer-20-brief.md",
+        "at": "2026-12-04T23:05:17+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572-mvstore-build.json fix verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572-mvstore-build.json parent verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/artifacts-fix.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/artifacts-parent.json"
+      ]
+    }
+  },
+  "sourceCommit": "d91eeb884655d6cf275cbb980bfbcae54a1d25c9",
+  "startedAt": "2026-12-05T01:58:04+00:00",
+  "finishedAt": "2026-12-05T01:59:11+00:00",
+  "wallSeconds": 67.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2267504,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "7f6e953acc9548d188c3f4a26b054bd9f7350c5a",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1090789376,
+    "wallSeconds": 53.4,
+    "cpuSeconds": 65.7,
+    "memoryOfEstimate": 0.25,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572-mvstore-build.json fix verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 26.709,
+      "cpuSeconds": 32.821,
+      "cpuThrottledSeconds": 4.832,
+      "peakMemoryBytes": 923267072,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 59,
+        "bytes": 6453,
+        "sha256": "de85290b03e626a0fc70925493c59f96eed64eca3c5c5d82a40e285a73e99f5f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- resources:3.5.0:resources (default-resources) @ h2 ---",
+        "[INFO] Copying 99 resources from src/main to target/classes",
+        "[INFO] Copying 1 resource from src/java21/precompiled to target/classes/META-INF/versions/21",
+        "[INFO] ",
+        "[INFO] --- compiler:3.16.0:compile (default-compile) @ h2 ---",
+        "[INFO] Recompiling the module because of changed source code.",
+        "[INFO] Compiling 843 source files with javac [debug release 11] to target/classes",
+        "[INFO] ",
+        "[INFO] --- build-helper:3.0.0:add-test-source (default) @ h2 ---",
+        "[WARNING] Ignoring checksum policy 'warn' contributed by repository apache.snapshots (http://repository.apache.org/snapshots) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPoli",
+        "[WARNING] Ignoring checksum policy 'warn' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksum",
+        "[INFO] Test Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/work/verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/.build-p19-h2-4572-fix-gb_c491e/tree/h2/src/tools adde",
+        "[INFO] ",
+        "[INFO] --- resources:3.5.0:testResources (default-testResources) @ h2 ---",
+        "[INFO] Copying 322 resources from src/test to target/test-classes",
+        "[INFO] ",
+        "[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ h2 ---",
+        "[INFO] Recompiling the module because of changed dependency.",
+        "[INFO] Compiling 416 source files with javac [debug release 11] to target/test-classes",
+        "[INFO] ",
+        "[INFO] --- surefire:2.22.2:test (default-test) @ h2 ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.1.2:jar (default-jar) @ h2 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/work/verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/.build-p19-h2-4572-fix-gb_c491e/tree/h2/target/h2-2.5.259-SNAPS",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ h2 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/work/verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/.build-p19-h2-4572-fix-gb_c491e/tree/h2/target/itl-runt",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  24.811 s",
+        "[INFO] Finished at: 2026-12-05T01:58:43Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p19-h2-4572\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\"",
+        "binding control on h2-2.5.259-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/h2/mvstore/FileStore$1.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 9"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572-mvstore-build.json parent verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 26.659,
+      "cpuSeconds": 32.886,
+      "cpuThrottledSeconds": 4.934,
+      "peakMemoryBytes": 1090789376,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 59,
+        "bytes": 6589,
+        "sha256": "a217ca13d159f9f0da1544c790b2199198714ae44ab49752b9fdf71cbb58e829",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --------------------------------[ jar ]---------------------------------",
+        "[INFO] ",
+        "[INFO] --- resources:3.5.0:resources (default-resources) @ h2 ---",
+        "[INFO] Copying 99 resources from src/main to target/classes",
+        "[INFO] Copying 1 resource from src/java21/precompiled to target/classes/META-INF/versions/21",
+        "[INFO] ",
+        "[INFO] --- compiler:3.16.0:compile (default-compile) @ h2 ---",
+        "[INFO] Recompiling the module because of changed source code.",
+        "[INFO] Compiling 843 source files with javac [debug release 11] to target/classes",
+        "[INFO] ",
+        "[INFO] --- build-helper:3.0.0:add-test-source (default) @ h2 ---",
+        "[WARNING] Ignoring checksum policy 'warn' contributed by repository apache.snapshots (http://repository.apache.org/snapshots) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPoli",
+        "[WARNING] Ignoring checksum policy 'warn' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksum",
+        "[INFO] Test Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/work/verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/.build-p19-h2-4572-parent-npqaqib_/tree/h2/src/tools a",
+        "[INFO] ",
+        "[INFO] --- resources:3.5.0:testResources (default-testResources) @ h2 ---",
+        "[INFO] Copying 322 resources from src/test to target/test-classes",
+        "[INFO] ",
+        "[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ h2 ---",
+        "[INFO] Recompiling the module because of changed dependency.",
+        "[INFO] Compiling 416 source files with javac [debug release 11] to target/test-classes",
+        "[INFO] ",
+        "[INFO] --- surefire:2.22.2:test (default-test) @ h2 ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.1.2:jar (default-jar) @ h2 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/work/verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/.build-p19-h2-4572-parent-npqaqib_/tree/h2/target/h2-2.5.259-SN",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ h2 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/work/verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/.build-p19-h2-4572-parent-npqaqib_/tree/h2/target/itl-r",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  24.792 s",
+        "[INFO] Finished at: 2026-12-05T01:59:10Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p19-h2-4572\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\"",
+        "binding control on h2-2.5.259-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/h2/mvstore/FileStore$1.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 9"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/artifacts-fix.json",
+      "change": "added",
+      "bytes": 150619,
+      "sha256": "58ae07b5c9fac21e7526b461950b6fdf0f3a64284d525e7d1a4a09cd96ed85ab",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/artifacts-parent.json",
+      "change": "added",
+      "bytes": 150622,
+      "sha256": "072488a5a40d15b1506b9d608be47502e7586240af8736273b990dac565f1a76",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T02:00:01+00:00",
+    "applied": [
+      "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/artifacts-fix.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/artifacts-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "6c2e931c04e55389371d81bf801f300f3d210ff7bb6639e68061b559b53f06bf",
+    "disk": {
+      "resultBytes": 356352,
+      "retainedBytes": 15331328
+    }
+  },
+  "attempt": {
+    "id": "20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e.001.e5312a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/readiness/fc7d856978f31178",
+      "env": "PT20_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/readiness/fc7d856978f31178/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/readiness/fc7d856978f31178/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/readiness/fc7d856978f31178/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "133487a38c5d519133bd555743c1b07897dc483d1a942bfc2fe012709ad249f8",
+      "receiptAt": "2026-12-05T01:57:41+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/h2database.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261205-015424-resolve-fc7d856978f3-build-the-original",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 13.1,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e.001.e5312a"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e.001.e5312a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 10367.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 67.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 53.4,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 65.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 53.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T01:54:17+00:00",
+      "seenAt": "2026-12-05T01:56:08+00:00",
+      "admittedAt": "2026-12-05T01:58:04+00:00",
+      "startedAt": "2026-12-05T01:58:04+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 111.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 116.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261205-015424-resolve-fc7d856978f3-build-the-original for readiness fc7d856978f3 has not finished",
+          "at": "2026-12-05T01:56:09+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T015911Z-337080c5d8eb52bf",
+      "outputs": "20261205T015911Z-366591cca8c61812",
+      "diff": "20261205T015911Z-399225187e46ffab"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 691755003904,
+    "peakBytes": 2949369856,
+    "endBytes": 2882125824,
+    "retainedBytes": 15306752,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

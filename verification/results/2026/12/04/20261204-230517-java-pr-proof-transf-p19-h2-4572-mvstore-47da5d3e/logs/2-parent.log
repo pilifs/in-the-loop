@@ -1,0 +1,59 @@
+case=p19-h2-4572 step=parent revision=98ceee4b768979d54e8fc9dfa195ec48b1ebb641 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: 
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/work/verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/.build-p19-h2-4572-parent-npqaqib_/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/work/verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/.build-p19-h2-4572-parent-npqaqib_/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -DskipTests package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for com.h2database:h2:jar:2.5.259-SNAPSHOT
+[WARNING] 'profiles.profile[default-tools.jar].dependencies.dependency.scope' for com.sun:tools:jar declares usage of deprecated 'system' scope  @ line 167, column 18
+[WARNING] 'profiles.profile[default-tools.jar-mac].dependencies.dependency.scope' for com.sun:tools:jar declares usage of deprecated 'system' scope  @ line 184, column 18
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] 
+[INFO] -------------------------< com.h2database:h2 >--------------------------
+[INFO] Building H2 Database Engine 2.5.259-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ h2 ---
+[INFO] Copying 99 resources from src/main to target/classes
+[INFO] Copying 1 resource from src/java21/precompiled to target/classes/META-INF/versions/21
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ h2 ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 843 source files with javac [debug release 11] to target/classes
+[INFO] 
+[INFO] --- build-helper:3.0.0:add-test-source (default) @ h2 ---
+[WARNING] Ignoring checksum policy 'warn' contributed by repository apache.snapshots (http://repository.apache.org/snapshots) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[WARNING] Ignoring checksum policy 'warn' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Test Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/work/verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/.build-p19-h2-4572-parent-npqaqib_/tree/h2/src/tools added.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ h2 ---
+[INFO] Copying 322 resources from src/test to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ h2 ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 416 source files with javac [debug release 11] to target/test-classes
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ h2 ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.1.2:jar (default-jar) @ h2 ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/work/verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/.build-p19-h2-4572-parent-npqaqib_/tree/h2/target/h2-2.5.259-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ h2 ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e/001-e5312a/work/verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/.build-p19-h2-4572-parent-npqaqib_/tree/h2/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  24.792 s
+[INFO] Finished at: 2026-12-05T01:59:10Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "p19-h2-4572", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "build-only", "said": "the parent holds none of the landed test classes", "why": "absent"}, "profile": [], "runtime": {".": {"entries": 10, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641", "skipped": 0, "step": "parent", "tests": 0}
+binding control on h2-2.5.259-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/h2/mvstore/FileStore$1.class changed it is not bound
+1 jar(s) kept; changed classes found: 9
