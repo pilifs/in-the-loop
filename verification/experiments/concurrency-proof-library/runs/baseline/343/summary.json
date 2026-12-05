@@ -1,0 +1,93 @@
+{
+  "schema": "concurrency-commissioning/v1",
+  "example": "343",
+  "trial": "baseline",
+  "targetSha256": "2b808210286afa7a14ff3f28fb4e7f1e11764531899ca8095b53016e19460714",
+  "methods": {
+    "lib/python/jvm_disassembly.py": "1bac05d6186b5bce98ce250f59a3ecb15f5658718d2941e67a185c4581b46eed",
+    "examples/tools/targets/monitor_histories.py": "0499b88696598264645cec9d345b29acc4109d0e175872709ddcc73711942cab",
+    "examples/tools/targets/synchronized_map.py": "3fdd47be9c70c275f4848a9314bf6da3dd4ec5492b3c456c20a1183216121066",
+    "examples/tools/targets/schedule_reduction.py": "41377180ac0c89c858288915254e8b6cdd99ac27680b97823609c5fbbdd38176",
+    "examples/tools/targets/interval_cover.py": "b0ba84de66580efaa92a45db1edb351468d475abb19215a053735072bfb97fd2",
+    "examples/tools/targets/native_selectors.py": "d0f13349d50b57bf01f4e7ddab73d64919c139e52acffcdb2caa825df5cbc471",
+    "examples/tools/targets/route.py": "03c70d4d04028831a73c714e4d4007d9df3950261b33e062634d0316e7f4a2d8"
+  },
+  "claims": {
+    "history-whole": {
+      "status": "established",
+      "histories": 20,
+      "violations": 0,
+      "modes": [
+        "same-ab",
+        "same-ba",
+        "same-overlap",
+        "distinct-ab",
+        "distinct-ba",
+        "distinct-overlap"
+      ]
+    },
+    "size-whole": {
+      "status": "established",
+      "histories": 20,
+      "violations": 0,
+      "modes": [
+        "same-ab",
+        "same-ba",
+        "same-overlap",
+        "distinct-ab",
+        "distinct-ba",
+        "distinct-overlap"
+      ]
+    },
+    "distinct-whole": {
+      "status": "established",
+      "histories": 8,
+      "violations": 0,
+      "modes": [
+        "distinct-ab",
+        "distinct-ba",
+        "distinct-overlap"
+      ]
+    },
+    "history-split": {
+      "status": "refuted",
+      "histories": 28,
+      "violations": 8,
+      "modes": [
+        "same-ab",
+        "same-ba",
+        "same-overlap",
+        "distinct-ab",
+        "distinct-ba",
+        "distinct-overlap"
+      ]
+    },
+    "size-split": {
+      "status": "established",
+      "histories": 28,
+      "violations": 0,
+      "modes": [
+        "same-ab",
+        "same-ba",
+        "same-overlap",
+        "distinct-ab",
+        "distinct-ba",
+        "distinct-overlap"
+      ]
+    },
+    "distinct-split": {
+      "status": "established",
+      "histories": 8,
+      "violations": 0,
+      "modes": [
+        "distinct-ab",
+        "distinct-ba",
+        "distinct-overlap"
+      ]
+    }
+  },
+  "receipts": {
+    "reservations-split.json": "4e8ae74371d62fb497ce57a2ae6f7113ce29c2797c8d4a118796c93ad95ce8e5",
+    "reservations-whole.json": "29594397e6d9f00328a5f9392f9bb4f7bf6385dfb13dfa0b3303cd0a2e76916b"
+  }
+}

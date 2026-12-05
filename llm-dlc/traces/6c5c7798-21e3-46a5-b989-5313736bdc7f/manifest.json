@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T13:39:47.548Z",
-  "duration_seconds": 1714341,
+  "ended": "2026-12-05T13:41:21.584Z",
+  "duration_seconds": 1714435,
   "stats": {
     "turns": 3040,
-    "api_calls": 12736,
-    "tool_calls": 11118,
+    "api_calls": 12738,
+    "tool_calls": 11120,
     "tool_errors": 112,
     "compactions": 29,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 31842,
-      "output_tokens": 5012952,
-      "cache_read_input_tokens": 4186282422,
-      "cache_creation_input_tokens": 16961592
+      "input_tokens": 31846,
+      "output_tokens": 5013965,
+      "cache_read_input_tokens": 4186602426,
+      "cache_creation_input_tokens": 16963254
     }
   },
   "tools": {
-    "Bash": 10648,
+    "Bash": 10650,
     "SendMessage": 223,
     "Edit": 78,
     "ToolSearch": 39,
@@ -506,24 +506,24 @@
     {
       "index": 29,
       "started": "2026-12-05T13:27:32.083Z",
-      "ended": "2026-12-05T13:39:47.548Z",
+      "ended": "2026-12-05T13:41:21.584Z",
       "turns": 3,
-      "api_calls": 16,
+      "api_calls": 18,
       "usage": {
-        "input_tokens": 38,
-        "output_tokens": 8380,
-        "cache_read_input_tokens": 2214405,
-        "cache_creation_input_tokens": 130764
+        "input_tokens": 42,
+        "output_tokens": 9393,
+        "cache_read_input_tokens": 2534409,
+        "cache_creation_input_tokens": 132426
       },
-      "peak_context_tokens": 159654
+      "peak_context_tokens": 161316
     }
   ],
   "log": {
-    "sha256": "b986af64cd43ac8285e812a82145d5173d977c15cea8787e0b19b207fe66eca9",
-    "bytes": 194060447,
-    "lines": 114055,
-    "gzip_bytes": 30254757,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b986af64cd43ac8285e812a82145d5173d977c15cea8787e0b19b207fe66eca9.jsonl.gz"
+    "sha256": "eb826e62eb467c2c024c1c7225205bc31c49b128530ec5607fd340e20af5e76c",
+    "bytes": 194108985,
+    "lines": 114074,
+    "gzip_bytes": 30261636,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/eb826e62eb467c2c024c1c7225205bc31c49b128530ec5607fd340e20af5e76c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -31998,6 +31998,14 @@
       "summary": "Say in CLAUDE.md what the tools do with findings since redaction policy 10 (VF-115 item 8)",
       "body": "At the user's word, applies verbatim the five edits the redact-by-default run proposed in its results page (llm-dlc/loops/in-the-loop-redact-by-default-brief-results.md, For the user, item 2), settling VF-115 item 8: the checkpoint refuses a redaction decision no person is recorded as having taken; check's three levels now say that a value of a review kind is a marker and nothing waits for a review, with removed values still an ERROR and a new log still read before it goes out; the false-positive bullet now begins with 'A redacted value needs nothing from you' and says when and how to propose one, the rest of the bullet unchanged; the stamp proposes nothing; and the finding-id key and the record of redacted values are private, beside the secrets. Each sentence replaced was checked to be in CLAUDE.md word for word first, exactly once; nothing else in CLAUDE.md changed. VF-115 marks item 8 settled. The allow list's re-keying (item 1) stays the user's.",
       "log_sha256": "b986af64cd43ac8285e812a82145d5173d977c15cea8787e0b19b207fe66eca9"
+    },
+    {
+      "change_id": "lvszlwuttvwzruttmrpwssowmupzmorp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 2 of the 3 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261205-133646-concurrency-library-342-816f325d: passed: 1 passed step(s) in 5.6s, peak 172.0 MiB (estimated 3m00s, 2.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-133646-concurrency-library-343-133bdc55: passed: 1 passed step(s) in 6.0s, peak 134.9 MiB (estimated 3m00s, 2.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-133646-concurrency-library-344-c50ffdea: failed: 1 failed step(s) in 7.7s, peak 140.1 MiB (estimated 3m00s, 2.0 GiB); 2 output file(s) changed; not fulfilled: required output verification/experiments/concurrency-proof-library/runs/baseline/344/summary.json is not there (missing) (and 1 more) Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
+      "log_sha256": "eb826e62eb467c2c024c1c7225205bc31c49b128530ec5607fd340e20af5e76c"
     }
   ],
   "logs": {
@@ -42945,6 +42953,12 @@
       "bytes": 160048745,
       "lines": 95060,
       "gzip_bytes": 24581749,
+      "url": null
+    },
+    "eb826e62eb467c2c024c1c7225205bc31c49b128530ec5607fd340e20af5e76c": {
+      "bytes": 194108985,
+      "lines": 114074,
+      "gzip_bytes": 30261636,
       "url": null
     },
     "eb9b59e58234148e3418b175a4a97b0613d0e5326457e5e200556a02cbfc2148": {
