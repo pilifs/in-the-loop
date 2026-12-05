@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-04T14:47:17.305Z",
-  "duration_seconds": 514887,
+  "ended": "2026-12-05T11:47:56.953Z",
+  "duration_seconds": 590527,
   "stats": {
-    "turns": 47,
-    "api_calls": 1094,
-    "tool_calls": 2094,
+    "turns": 49,
+    "api_calls": 1113,
+    "tool_calls": 2135,
     "tool_errors": 46,
     "compactions": 2,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 4084720,
-      "output_tokens": 425616,
-      "cache_read_input_tokens": 312520320,
+      "input_tokens": 4599265,
+      "output_tokens": 437274,
+      "cache_read_input_tokens": 321903872,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1023,
-    "exec": 970,
+    "Bash": 1046,
+    "exec": 987,
     "wait": 72,
-    "apply_patch": 25,
+    "apply_patch": 26,
     "send_message_to_user_async": 3,
     "request_user_input_async": 1
   },
@@ -57,7 +57,8 @@
     "~/code/in-the-loop-vf095-evidence/llm-dlc/tools/project_review.py",
     "~/code/in-the-loop-vf095-evidence/llm-dlc/tools/test_project_pr.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
-    "~/code/scripts/analysis/pr-consumer-evidence-brief.md"
+    "~/code/scripts/analysis/pr-consumer-evidence-brief.md",
+    "~/code/scripts/analysis/pr-first-attempt-evidence-brief.md"
   ],
   "context_windows": [
     {
@@ -91,24 +92,24 @@
     {
       "index": 2,
       "started": "2026-12-02T09:35:09.689Z",
-      "ended": "2026-12-04T14:47:17.305Z",
-      "turns": 13,
-      "api_calls": 232,
+      "ended": "2026-12-05T11:47:56.953Z",
+      "turns": 15,
+      "api_calls": 251,
       "usage": {
-        "input_tokens": 1461253,
-        "output_tokens": 89447,
-        "cache_read_input_tokens": 52660864,
+        "input_tokens": 1975798,
+        "output_tokens": 101105,
+        "cache_read_input_tokens": 62044416,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 489887
+      "peak_context_tokens": 537964
     }
   ],
   "log": {
-    "sha256": "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a",
-    "bytes": 16790419,
-    "lines": 7818,
-    "gzip_bytes": 3177141,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a.jsonl.gz"
+    "sha256": "1600483488479bfc5d50af0d47d2ff7e855a563a9e06f1db38ac57e96b5a994f",
+    "bytes": 17330145,
+    "lines": 7969,
+    "gzip_bytes": 3294285,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/1600483488479bfc5d50af0d47d2ff7e855a563a9e06f1db38ac57e96b5a994f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -3335,6 +3336,38 @@
       "summary": "Measure time spent in each Proof Workflow landing stage",
       "body": "Ask the operations run to account for writer wait, work inside the writer, and the stage at which a refused attempt stopped. Controlled-clock replays distinguish a slow projection from time spent waiting for a previous landing. The changed-test selector found no tests for the brief edit.",
       "log_sha256": "d27b0d59f09b574772e4ca9793ddcf06b83aad41e1dae4580dee4919532f59de"
+    },
+    {
+      "change_id": "zzqkwxkttnmlmnxzkzlosxqqsyxtvkmz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "1600483488479bfc5d50af0d47d2ff7e855a563a9e06f1db38ac57e96b5a994f"
+    },
+    {
+      "change_id": "ommmtwxtrlwmzmyzvrqnzkvpypvuuoou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
+      "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "1600483488479bfc5d50af0d47d2ff7e855a563a9e06f1db38ac57e96b5a994f"
+    },
+    {
+      "change_id": "lvnkypmkxywkmmyoxkyqytptvmkukzqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's compaction answer on the parent-child assembly run",
+      "body": "D001: continue after a compaction with no commit. The work was moving: about 3,700 uncommitted lines of round and family tooling with tests, the agent fixing the failing new handoff tests minutes before.",
+      "log_sha256": "1600483488479bfc5d50af0d47d2ff7e855a563a9e06f1db38ac57e96b5a994f"
+    },
+    {
+      "change_id": "orkzxrtmqyqwouvluxlrnwopmutkuwxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's continue answers on the parent-child assembly run",
+      "body": "D002 and D003: continue after cycles 1 and 2 of a product brief still in progress (the round and family delegation, the bounded worker view, then the fixes from two reviews, with the reviewers re-running their probes).",
+      "log_sha256": "1600483488479bfc5d50af0d47d2ff7e855a563a9e06f1db38ac57e96b5a994f"
     }
   ],
   "logs": {
@@ -3354,6 +3387,12 @@
       "bytes": 16108219,
       "lines": 7576,
       "gzip_bytes": 3020685,
+      "url": null
+    },
+    "1600483488479bfc5d50af0d47d2ff7e855a563a9e06f1db38ac57e96b5a994f": {
+      "bytes": 17330145,
+      "lines": 7969,
+      "gzip_bytes": 3294285,
       "url": null
     },
     "16aa1ff88ba1aa88b1069a63ec064d19d378853273c7119d29dbb895413dffe6": {
@@ -3885,7 +3924,7 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/fd4a605d5d4d0bf959243c633b3ed8c1638d15195539b14920c5eaae6750ff54.jsonl.gz"
     }
   },
-  "redaction_policy": 9,
+  "redaction_policy": 10,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop"
 }
