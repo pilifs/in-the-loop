@@ -1,0 +1,325 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-100000-formal-verification-pin-870daf90",
+  "title": "Pin the inputs of the setup formal-verification-opportunities",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 12.8s, peak 3.6 GiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (pin) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-100000-formal-verification-pin-870daf90.json",
+    "sha256": "8a547b16769f1dd9ed0261ec94569a163ee2721ce3316d81b90e3c3187c56ba4",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-100000-formal-verification-pin-870daf90",
+      "title": "Pin the inputs of the setup formal-verification-opportunities",
+      "description": "The pin job of the setup request verification/setups/formal-verification-opportunities/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "formal-verification-opportunities"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "formal-verification-opportunities-pin",
+        "row": "pin",
+        "work": "870daf90bbbd081ee104c64d84383fa2482ccd9280d5534056c0ebc9e2db63de"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/formal-verification-opportunities-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-05T10:00:00+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/formal-verification-opportunities/request.json --run --out verification/setups/formal-verification-opportunities/pins.json --inputs 522bd0e4040ec23050b59dfc6a0d2bbc03bd1b3c72f5084faa106e9a8719b6b9"
+        }
+      ],
+      "outputs": [
+        "verification/setups/formal-verification-opportunities/pins.json"
+      ]
+    }
+  },
+  "sourceCommit": "9d9dcd650122ea7033ed5016ebeb5fc22e5643fd",
+  "runnerRoles": {
+    "source": "9d9dcd650122ea7033ed5016ebeb5fc22e5643fd",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "03bef55031418fb246a903b1c09f8aa8661cad6a",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "03bef55031418fb246a903b1c09f8aa8661cad6a",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T05:23:47+00:00",
+  "finishedAt": "2026-12-05T05:24:12+00:00",
+  "wallSeconds": 25.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 721609,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+      "commit": "03bef55031418fb246a903b1c09f8aa8661cad6a",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3834982400,
+    "wallSeconds": 12.8,
+    "cpuSeconds": 7.7,
+    "memoryOfEstimate": 0.89,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/formal-verification-opportunities/request.json --run --out verification/setups/formal-verification-opportunities/pins.json --inputs 522bd0e4040ec23050b59dfc6a0d2bbc03bd1b3c72f5084faa106e9a8719b6b9",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 12.824,
+      "cpuSeconds": 7.664,
+      "cpuThrottledSeconds": 2.745,
+      "peakMemoryBytes": 3834982400,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 2,
+        "bytes": 383,
+        "sha256": "d42fbca8f8161e72c81e1fcdfb19687c2ec30a5cb2d921e67b94ceac086f09c2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "blocked: 22 entries",
+        "  blocked: revision af7b94750e2178b8437d9812b28e36ac87a455f2 of commons-codec: the mirror ~/.cache/in-the-loop/git-mirrors/commons-codec.git lacks 47 object(s) of its tree (a partial or shallow clone), so no offline step can check it out: name a full mirror for the source (a `mirror` that is not the"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/formal-verification-opportunities/pins.json",
+      "change": "added",
+      "bytes": 9863,
+      "sha256": "091d3d497e800c8ff24d96fd69459d336dfd215208b45eab3c5b98a40f66cef5",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T05:24:47+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/formal-verification-opportunities/pins.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "9aaf5c0e0278f9a525555cb1bfe59ae6c94696bb5dbab4b17749907b5dbe8fb6",
+    "disk": {
+      "resultBytes": 65536,
+      "retainedBytes": 81920
+    }
+  },
+  "attempt": {
+    "id": "20261205-100000-formal-verification-pin-870daf90.001.72ad5c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-pin-870daf90/001-72ad5c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.7,
+  "declared": [
+    {
+      "path": "verification/setups/formal-verification-opportunities/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-100000-formal-verification-pin-870daf90.001.72ad5c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "pin",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 25.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 12.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 7.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 12.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-05T05:18:35+00:00",
+      "announcedAt": "2026-12-05T05:23:19+00:00",
+      "seenAt": "2026-12-05T05:23:47+00:00",
+      "admittedAt": "2026-12-05T05:23:47+00:00",
+      "startedAt": "2026-12-05T05:23:47+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 284.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 312.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T052412Z-028350355894fa93",
+      "outputs": "20261205T052412Z-052521302dbfb491",
+      "diff": "20261205T052412Z-07383061bee32d85",
+      "workdir": "20261205T052416Z-7157613fd40baec2"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-pin-870daf90/001-72ad5c/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 692497711104,
+    "peakBytes": 2880811008,
+    "endBytes": 2880811008,
+    "retainedBytes": 2880811008,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
