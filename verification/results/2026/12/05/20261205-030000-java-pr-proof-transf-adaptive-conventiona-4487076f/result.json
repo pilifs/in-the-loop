@@ -1,0 +1,305 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-030000-java-pr-proof-transf-adaptive-conventiona-4487076f",
+  "title": "Recover the conventional observation for Java transfer position 10",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.2s, peak 164.9 MiB (estimated 4m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-030000-java-pr-proof-transf-adaptive-conventiona-4487076f.json",
+    "sha256": "bc0c34901d3aa7e1898143cb5e17f750f65f8dcc75caba553dc9d728c3344795",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-030000-java-pr-proof-transf-adaptive-conventiona-4487076f",
+      "title": "Recover the conventional observation for Java transfer position 10",
+      "description": "Close the real registry in finally. The frozen version incorrectly assumed it implemented AutoCloseable. The first collector receipt and the original statement remain attached.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "original-jvm",
+          "source:provenance"
+        ]
+      },
+      "case": "java-pr-proof-transfer-20",
+      "batch": {
+        "id": "java-pr-proof-transfer-20-adaptive-conventional",
+        "row": "adaptive-conventional-10",
+        "work": "4487076fd10b3754ce1067dc8123c5a96eb218c29e419ef85b4eaf604f269040"
+      },
+      "submitted": {
+        "at": "2026-12-05T03:00:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Apply the registered repair and repeat the original observation",
+          "phase": "other",
+          "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/adaptive-conventional/10.json c70a1f3f2386edb864255a712bc55179f868ad5f1bc99534c3e02cbd1fc8f24a"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/10"
+      ]
+    }
+  },
+  "sourceCommit": "c4796c8c236b9102e8d682805776b139218286dc",
+  "startedAt": "2026-12-05T03:02:44+00:00",
+  "finishedAt": "2026-12-05T03:03:10+00:00",
+  "wallSeconds": 26.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3205416,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "ddd666c359ef15480176b416a6fb8bd165ff6e23",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 172875776,
+    "wallSeconds": 1.2,
+    "cpuSeconds": 1.9,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Apply the registered repair and repeat the original observation",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/adaptive-conventional/10.json c70a1f3f2386edb864255a712bc55179f868ad5f1bc99534c3e02cbd1fc8f24a",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 1.209,
+      "cpuSeconds": 1.859,
+      "cpuThrottledSeconds": 0.117,
+      "peakMemoryBytes": 172875776,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-apply-the-registered-repair-an.log",
+        "lines": 1,
+        "bytes": 54,
+        "sha256": "7ce830bb7aebb780515da313e52d1761e540cc45a1c9476afd7597b9c043e552",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[('fix', 'measured', ''), ('parent', 'measured', '')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/10/20261205-030000-java-pr-proof-transf-adaptive-conventiona-4487076f/result.json",
+      "change": "added",
+      "bytes": 27932,
+      "sha256": "c08866c276dd346817eda779ef4103f57fe56653e669cf22392431618b433662",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T03:05:24+00:00",
+    "applied": [
+      "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/10/20261205-030000-java-pr-proof-transf-adaptive-conventiona-4487076f/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "524eaadf55023089739e0181d9630805699fbdb62785113c3135e738fd0391cd",
+    "disk": {
+      "resultBytes": 53248,
+      "retainedBytes": 131072
+    }
+  },
+  "attempt": {
+    "id": "20261205-030000-java-pr-proof-transf-adaptive-conventiona-4487076f.001.14ebc7",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-030000-java-pr-proof-transf-adaptive-conventiona-4487076f/001-14ebc7",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 24.5,
+  "declared": [
+    {
+      "path": "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/10",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-030000-java-pr-proof-transf-adaptive-conventiona-4487076f.001.14ebc7"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 164.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 26.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 24.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 1.2
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T03:02:37+00:00",
+      "seenAt": "2026-12-05T03:02:44+00:00",
+      "admittedAt": "2026-12-05T03:02:44+00:00",
+      "startedAt": "2026-12-05T03:02:44+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 7.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T030310Z-890457a3965682ea",
+      "outputs": "20261205T030310Z-91310104e17bd0d1",
+      "diff": "20261205T030310Z-928806a7f9b6be8d"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 693609914368,
+    "peakBytes": 2871410688,
+    "endBytes": 2871410688,
+    "retainedBytes": 118784,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

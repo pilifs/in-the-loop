@@ -1,0 +1,305 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-030000-java-pr-proof-transf-adaptive-stock-01-c0da30f1",
+  "title": "Recover the stock observation for Java transfer position 1",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3.3s, peak 226.9 MiB (estimated 4m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-030000-java-pr-proof-transf-adaptive-stock-01-c0da30f1.json",
+    "sha256": "7b549ab5ba5a4433d3e61004593e33eb9b471cde2ceab66e51405058616481d8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-030000-java-pr-proof-transf-adaptive-stock-01-c0da30f1",
+      "title": "Recover the stock observation for Java transfer position 1",
+      "description": "Recover two missing repacked libraries from another retained setup, checked against all original ordered digests. The first collector receipt and the original statement remain attached.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "original-jvm",
+          "source:provenance"
+        ]
+      },
+      "case": "java-pr-proof-transfer-20",
+      "batch": {
+        "id": "java-pr-proof-transfer-20-adaptive-stock",
+        "row": "adaptive-stock-01",
+        "work": "c0da30f17db7b2010d46dd0eadeb23fdbfe2300762d5db65bf9e5fc71499b69f"
+      },
+      "submitted": {
+        "at": "2026-12-05T03:00:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261203-223644-pr-spring-framewo-37-pr-37234-landed-test-69a2ac9b"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Apply the registered repair and repeat the original observation",
+          "phase": "other",
+          "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/adaptive-stock/01.json 9ae4194fe63694e52529982ff844ea590cf51664f9d2d5ac903e952b32422d45"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-stock/01"
+      ]
+    }
+  },
+  "sourceCommit": "c4796c8c236b9102e8d682805776b139218286dc",
+  "startedAt": "2026-12-05T03:02:44+00:00",
+  "finishedAt": "2026-12-05T03:03:12+00:00",
+  "wallSeconds": 28.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3205416,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "ddd666c359ef15480176b416a6fb8bd165ff6e23",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 237920256,
+    "wallSeconds": 3.3,
+    "cpuSeconds": 3.4,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Apply the registered repair and repeat the original observation",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/adaptive-stock/01.json 9ae4194fe63694e52529982ff844ea590cf51664f9d2d5ac903e952b32422d45",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 3.251,
+      "cpuSeconds": 3.405,
+      "cpuThrottledSeconds": 0.227,
+      "peakMemoryBytes": 237920256,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-apply-the-registered-repair-an.log",
+        "lines": 1,
+        "bytes": 54,
+        "sha256": "7ce830bb7aebb780515da313e52d1761e540cc45a1c9476afd7597b9c043e552",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[('fix', 'measured', ''), ('parent', 'measured', '')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-stock/01/20261205-030000-java-pr-proof-transf-adaptive-stock-01-c0da30f1/result.json",
+      "change": "added",
+      "bytes": 123897,
+      "sha256": "a44b25d3809f4633cf5df1435503e269e956d526b19dde457291d47ec9d3c678",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T03:05:24+00:00",
+    "applied": [
+      "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-stock/01/20261205-030000-java-pr-proof-transf-adaptive-stock-01-c0da30f1/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "d2b090852405531f53af1c09770f3f2902cb26309fbba67eb70a6316a280ce75",
+    "disk": {
+      "resultBytes": 151552,
+      "retainedBytes": 327680
+    }
+  },
+  "attempt": {
+    "id": "20261205-030000-java-pr-proof-transf-adaptive-stock-01-c0da30f1.001.afc7ef",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-030000-java-pr-proof-transf-adaptive-stock-01-c0da30f1/001-afc7ef",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 24.6,
+  "declared": [
+    {
+      "path": "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-stock/01",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-030000-java-pr-proof-transf-adaptive-stock-01-c0da30f1.001.afc7ef"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 164.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 28.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 24.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 3.3
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T03:02:37+00:00",
+      "seenAt": "2026-12-05T03:02:44+00:00",
+      "admittedAt": "2026-12-05T03:02:44+00:00",
+      "startedAt": "2026-12-05T03:02:44+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 7.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T030312Z-9319241a064b7baa",
+      "outputs": "20261205T030312Z-972641974eda8c4f",
+      "diff": "20261205T030313Z-007278b0427ec38f"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 693609816064,
+    "peakBytes": 2871705600,
+    "endBytes": 2871705600,
+    "retainedBytes": 315392,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
