@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-034300-pr-consumer-evidence-bundled-service-836fb818",
+  "title": "Reassess incubator-xtable/906 from its downstream JVM consumer",
+  "description": "Reassess runtime service discovery in the shipped XTable utility bundle. Verify original deployments, defining class origins and the independently registered control on each side.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "pr-incubator-xtabl-906-c44fed93b8fa",
+  "batch": {
+    "id": "pr-consumer-evidence-reassessments",
+    "row": "bundled-service",
+    "work": "836fb818935a48546367265a996f4c1295335c6c3f1fa15ec93dc042cd2d4c87"
+  },
+  "submitted": {
+    "at": "2026-12-05T03:43:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "8m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Measure the registered consumer and control on both original revisions",
+      "phase": "other",
+      "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/assessments/consumer-evidence b99f08418a011bd97fd9a3fa57c769fdbb5edc48b7ce171cfe5634c5a6c5b2be"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/assessments/consumer-evidence/measurements"
+  ]
+}

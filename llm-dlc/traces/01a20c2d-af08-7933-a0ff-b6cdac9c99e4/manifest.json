@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-05T03:41:53.320Z",
-  "duration_seconds": 941463,
+  "ended": "2026-12-05T03:46:33.449Z",
+  "duration_seconds": 941743,
   "stats": {
     "turns": 76,
-    "api_calls": 12090,
-    "tool_calls": 29055,
+    "api_calls": 12111,
+    "tool_calls": 29103,
     "tool_errors": 602,
     "compactions": 52,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 16989333,
-      "output_tokens": 7058466,
-      "cache_read_input_tokens": 3339952000,
+      "input_tokens": 17011758,
+      "output_tokens": 7068410,
+      "cache_read_input_tokens": 3344333824,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 15570,
-    "exec": 11548,
-    "apply_patch": 1586,
+    "Bash": 15592,
+    "exec": 11570,
+    "apply_patch": 1590,
     "wait": 162,
     "sleep": 125,
     "send_message": 43,
@@ -232,9 +232,11 @@
     "jobs/README.md",
     "jobs/assembly_records.py",
     "jobs/batch.py",
+    "jobs/evidence.py",
     "jobs/immutable.py",
     "jobs/pipeline.py",
     "jobs/readiness.py",
+    "jobs/schema/job-format.json",
     "jobs/setup.py",
     "jobs/test_assembly_publication.py",
     "jobs/test_delayed_setup.py",
@@ -602,6 +604,8 @@
     "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/public/controls/EncodingControl.java",
     "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/public/controls/encoding_oracle.py",
     "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/public/caller/PublicCaller.java",
+    "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/assessments/consumer-evidence/observer/Consumer.java",
+    "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/assessments/consumer-evidence/observer/measure.py",
     "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/public/caller/PublicCaller.java",
     "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/public/controls/FractionControl.java",
     "verification/projects/apache/commons-numbers/225/b839749b5cbba8960925774ad5574e4fea3ce75b-1e98cfad5931f9a024d9ad34e1a2face9c43146c/public/controls/fraction_oracle.py",
@@ -1688,24 +1692,24 @@
     {
       "index": 52,
       "started": "2026-12-05T03:24:57.049Z",
-      "ended": "2026-12-05T03:41:53.320Z",
+      "ended": "2026-12-05T03:46:33.449Z",
       "turns": 2,
-      "api_calls": 45,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 153299,
-        "output_tokens": 20095,
-        "cache_read_input_tokens": 5528064,
+        "input_tokens": 175724,
+        "output_tokens": 30039,
+        "cache_read_input_tokens": 9909888,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 183446
+      "peak_context_tokens": 213442
     }
   ],
   "log": {
-    "sha256": "8a18949707348a04135a52954fc6be23f562ba9ade31eeaf0e11e37cd9b4e7f2",
-    "bytes": 200442403,
-    "lines": 94648,
-    "gzip_bytes": 36750540,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/8a18949707348a04135a52954fc6be23f562ba9ade31eeaf0e11e37cd9b4e7f2.jsonl.gz"
+    "sha256": "e12f003632412075f84f91ba3229842892fdeeb6402266e5266ac5573474ea74",
+    "bytes": 200778381,
+    "lines": 94804,
+    "gzip_bytes": 36806838,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/e12f003632412075f84f91ba3229842892fdeeb6402266e5266ac5573474ea74.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -7407,6 +7411,22 @@
       "summary": "Select downstream JVM consumers from changed Maven packaging",
       "body": "Compare direct production dependencies and shade service declarations in the pinned POMs. Request the actual defining archive and an unchanged caller control. The historical XTable and Commons Imaging POMs select a runtime consumer and the Commons Collections test-only bump retains its build consumer. All 29 affected test suites passed, including the positive, plugin-management and test-scope controls.",
       "log_sha256": "8a18949707348a04135a52954fc6be23f562ba9ade31eeaf0e11e37cd9b4e7f2"
+    },
+    {
+      "change_id": "pqsztptxquxyyykvmlsqkksmkpukrmum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "a905255a6f0ba79306f80efbba4f39d57a22dafcafd265bde2a5615f0d993b0c"
+    },
+    {
+      "change_id": "knsusopqpykzvnqyvvxrqtpyyqtplmlt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register two downstream consumer replays (verification pending)",
+      "body": "The normal URL entry created separate consumer-evidence assessments on the exact XTable 906 and Commons Imaging 558 revisions. Freeze the predictions, defining-archive checks and independent CSV or PNG controls before fresh observation. Each uses the original prepared inputs. The registered jobs are 20261205-034300-pr-consumer-evidence-bundled-service-836fb818 and 20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705. Both classifications reproduced from upstream trees, source and lock digests matched, and all five selected test suites passed.",
+      "log_sha256": "e12f003632412075f84f91ba3229842892fdeeb6402266e5266ac5573474ea74"
     }
   ],
   "logs": {
@@ -7657,9 +7677,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/23f2b7b91ca727167435c9216c8361609655407266130e75318c301b4069b0bc.jsonl.gz"
     },
     "23f49470b7d9ff412309a6d339b582da2bc8112ead45e0dc3f93b16661671a84": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 200437798,
+      "lines": 94642,
+      "gzip_bytes": 36749757,
       "url": null
     },
     "2496cd5a12ffe88853732b4ee86abc21c076115485ea6035b539eb3e029b120d": {
@@ -8245,9 +8265,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/6a30f77b02d19b3a8cff59ae96a281990dda9148ffc2f58418aeb65209aa0f8f.jsonl.gz"
     },
     "6a8e0d3593d90ce35501ba82a2821927de5ec36bbdfaef721ee3b1e411dece5e": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 200316414,
+      "lines": 94585,
+      "gzip_bytes": 36728043,
       "url": null
     },
     "6b71a7f333eae3ffdaa22a2b5624940646edc2eb4607f61550562b0d29248552": {
@@ -8790,6 +8810,12 @@
       "gzip_bytes": 33888199,
       "url": null
     },
+    "a905255a6f0ba79306f80efbba4f39d57a22dafcafd265bde2a5615f0d993b0c": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "acca976df5f1a5d28244790c46b91017d072bb22396a30d839d6563159e15fda": {
       "bytes": 67358050,
       "lines": 35440,
@@ -9228,6 +9254,12 @@
       "gzip_bytes": 3573788,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/e0d0f50264717a591f9aefc55161a8d16223fc4aca808388667c0df90efce9d2.jsonl.gz"
     },
+    "e12f003632412075f84f91ba3229842892fdeeb6402266e5266ac5573474ea74": {
+      "bytes": 200778381,
+      "lines": 94804,
+      "gzip_bytes": 36806838,
+      "url": null
+    },
     "e2f4900dcba19a75b45384859a23e2f25c18f06114ccef9f736afb7712e4d86f": {
       "bytes": 170586869,
       "lines": 82048,
@@ -9289,9 +9321,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/e75f36938f04580b08a0a8f5dd4fec78dd617620fa42fa28f82c58f0b2c564c4.jsonl.gz"
     },
     "e763d6fd6015cb4d743e98eda756c5d7d8b6796442832033dd47f9203f92bd21": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 200160386,
+      "lines": 94548,
+      "gzip_bytes": 36700258,
       "url": null
     },
     "e768c2122b25e68e12811f2e6564d2c5f8ad3e589acbfef8ab3ae9b481eaedab": {

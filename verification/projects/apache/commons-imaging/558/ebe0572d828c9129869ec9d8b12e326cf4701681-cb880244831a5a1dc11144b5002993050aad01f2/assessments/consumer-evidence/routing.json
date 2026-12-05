@@ -1,0 +1,53 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-imaging/pull/558",
+  "revisions": {
+    "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+    "fix": "cb880244831a5a1dc11144b5002993050aad01f2"
+  },
+  "trees": {
+    "parent": "8d143c215cf55bc19da00738080ea5652794e8f0",
+    "fix": "8ed523eeb2963cdb6386d4828f1335e63bf29887"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-2fd8b118b0e7",
+      "subject": "runtime-deployment",
+      "consumer": "downstream JVM users of the published artifact",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "build-proof",
+      "minimumInput": "the published artifacts, their ordered runtime classpath and an independent caller control",
+      "rationale": [
+        "The pinned Maven declarations change the downstream runtime deployment."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "pom.xml",
+          "blob": "286ef4854e7e362fbaf81ec58f345e120bc9e0c9",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "pom.xml",
+          "blob": "5143cd4ab7ea6a241c79ea98db0c2e74816806a4",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "consumerChecks": [
+        "Resolve the published module as a downstream consumer. Identify the loaded class and defining archive for org.apache.commons:commons-lang3 and exercise an unchanged public operation."
+      ],
+      "question": "Resolve the published module as a downstream consumer. Identify the loaded class and defining archive for org.apache.commons:commons-lang3 and exercise an unchanged public operation."
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

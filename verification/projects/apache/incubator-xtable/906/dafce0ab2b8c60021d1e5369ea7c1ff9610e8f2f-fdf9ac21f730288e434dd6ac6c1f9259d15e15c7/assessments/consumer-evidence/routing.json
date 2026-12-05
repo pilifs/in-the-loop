@@ -1,0 +1,53 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/incubator-xtable/pull/906",
+  "revisions": {
+    "parent": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f",
+    "fix": "fdf9ac21f730288e434dd6ac6c1f9259d15e15c7"
+  },
+  "trees": {
+    "parent": "a303aa05cbd7f074686056cb878fd31f23e74dd4",
+    "fix": "ee63e233514529dbe2f738ecbce4dc0e12635d70"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-2fd8b118b0e7",
+      "subject": "runtime-deployment",
+      "consumer": "downstream JVM users of the published artifact",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "build-proof",
+      "minimumInput": "the published artifacts, their ordered runtime classpath and an independent caller control",
+      "rationale": [
+        "The pinned Maven declarations change the downstream runtime deployment."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "xtable-utilities/pom.xml",
+          "blob": "d584b0705aebad494ee342fa27459d73cf68c6a7",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "xtable-utilities/pom.xml",
+          "blob": "3e644b7d6f6e38a5b057cf7a6cc29dd98e1d9523",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "consumerChecks": [
+        "Read the shipped service descriptor, enumerate and instantiate its provider from the bundle, check its defining archive and load an unchanged provider from the same bundle."
+      ],
+      "question": "Read the shipped service descriptor, enumerate and instantiate its provider from the bundle, check its defining archive and load an unchanged provider from the same bundle."
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

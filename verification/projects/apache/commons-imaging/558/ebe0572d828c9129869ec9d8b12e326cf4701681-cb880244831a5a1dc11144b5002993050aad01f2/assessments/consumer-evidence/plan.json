@@ -1,0 +1,42 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-imaging/pull/558",
+  "revisions": {
+    "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+    "fix": "cb880244831a5a1dc11144b5002993050aad01f2"
+  },
+  "summary": "Reassess the downstream Maven class origin and ordinary PNG reader of the shipped Imaging artifact.",
+  "claims": [
+    {
+      "id": "provider",
+      "role": "Intent",
+      "statement": "The unoverridden downstream deployment selects and loads StringUtils from Commons Lang 3.20.0 on the parent and 3.21.0 on the merge.",
+      "control": "png",
+      "domain": "One fresh JVM per pinned unoverridden Maven runtime graph.",
+      "basis": "Check the SHA-256 of the actual class CodeSource against the original ordered dependency inventory.",
+      "falsifier": "A different archive defines StringUtils, or a different version loads.",
+      "subjectId": "subject-2fd8b118b0e7"
+    },
+    {
+      "id": "png",
+      "role": "Control",
+      "statement": "Both shipped PNG parsers accept sample.PnG and reject sample.txt.",
+      "control": "png",
+      "domain": "An independently observed public extension check on the same two JVM deployments.",
+      "basis": "Use the original public PngImageParser with one accepted and one unrecognized extension.",
+      "falsifier": "Either Boolean differs or the parser loads outside its pinned Imaging archive.",
+      "subjectId": "subject-2fd8b118b0e7"
+    }
+  ],
+  "questions": [],
+  "limitations": [
+    "The registered comparison uses default dependency management. Overrides remain open."
+  ],
+  "assessment": "consumer-evidence",
+  "routingSha256": "58c8093a3599a0f661516323e9df769d6a80a61a58bbf32ae9e08cdb62f557c1",
+  "authoring": {
+    "kind": "assisted reassessment",
+    "basis": "Frozen first attempt and independent retrospective evaluation",
+    "consumerObservation": "Resolve the published module as a downstream consumer. Identify the loaded class and defining archive for org.apache.commons:commons-lang3 and exercise an unchanged public operation."
+  }
+}

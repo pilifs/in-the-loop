@@ -1,0 +1,52 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/incubator-xtable/pull/906",
+  "revisions": {
+    "fix": "fdf9ac21f730288e434dd6ac6c1f9259d15e15c7",
+    "parent": "dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f"
+  },
+  "routingSha256": "1a7d8f051f5d1ab2c71b16d8d3389c33a2c9af60c5fd2490da77e17750b7db81",
+  "summary": "Reassess runtime service discovery in the shipped XTable utility bundle.",
+  "claims": [
+    {
+      "id": "descriptor",
+      "role": "Intent",
+      "subjectId": "subject-2fd8b118b0e7",
+      "statement": "Only the landed bundled service descriptor advertises Delta.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline"
+    },
+    {
+      "id": "runtime",
+      "role": "Intent",
+      "subjectId": "subject-2fd8b118b0e7",
+      "statement": "The isolated ServiceLoader can enumerate Delta from the landed bundle.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline"
+    },
+    {
+      "id": "baseline",
+      "role": "Control",
+      "subjectId": "subject-2fd8b118b0e7",
+      "statement": "An existing child-loaded Spark provider remains selectable.",
+      "domain": "The two original utility bundles, one service and a loader excluding loose Delta providers.",
+      "basis": "Compare the physical service descriptors and enumerate providers from a clean loader with separately identified Spark prerequisites.",
+      "falsifier": "Delta comes from a loose JAR, a known provider disappears, or enumeration fails before the readback.",
+      "control": "baseline"
+    }
+  ],
+  "questions": [],
+  "limitations": [
+    "Artifact membership and successfully observed runtime selection have separate verdicts."
+  ],
+  "authoring": {
+    "kind": "assisted reassessment",
+    "basis": "Frozen first attempt and independent retrospective evaluation",
+    "consumerObservation": "Read the shipped service descriptor, enumerate and instantiate its provider from the bundle, check its defining archive and load an unchanged provider from the same bundle."
+  },
+  "assessment": "consumer-evidence"
+}

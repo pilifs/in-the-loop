@@ -1,0 +1,97 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-consumer-evidence-reassessments",
+  "created": "2026-12-05T03:43:00Z",
+  "title": "Observe two downstream Maven consumers on their original revisions",
+  "template": {},
+  "rows": [
+    {
+      "row": "bundled-service",
+      "override": {
+        "title": "Reassess incubator-xtable/906 from its downstream JVM consumer",
+        "description": "Reassess runtime service discovery in the shipped XTable utility bundle. Verify original deployments, defining class origins and the independently registered control on each side.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-incubator-xtabl-906-c44fed93b8fa",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "needs": [
+          {
+            "job": "20261203-170600-guided-java-pr-calib-xtable-906-landed-te-de560ad0"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "8m"
+        },
+        "steps": [
+          {
+            "name": "Measure the registered consumer and control on both original revisions",
+            "phase": "other",
+            "run": "python3 verification/experiments/guided-java-pr-calibration-10/measure.py verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/assessments/consumer-evidence b99f08418a011bd97fd9a3fa57c769fdbb5edc48b7ce171cfe5634c5a6c5b2be"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/incubator-xtable/906/dafce0ab2b8c60021d1e5369ea7c1ff9610e8f2f-fdf9ac21f730288e434dd6ac6c1f9259d15e15c7/assessments/consumer-evidence/measurements"
+        ]
+      }
+    },
+    {
+      "row": "resolved-dependency",
+      "override": {
+        "title": "Reassess commons-imaging/558 from its downstream JVM consumer",
+        "description": "Reassess the downstream Maven class origin and ordinary PNG reader of the shipped Imaging artifact. Verify original deployments, defining class origins and the independently registered control on each side.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-commons-imaging-558-96fc4d48c872",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "needs": [
+          {
+            "readiness": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "8m"
+        },
+        "steps": [
+          {
+            "name": "Measure the registered consumer and control on both original revisions",
+            "phase": "other",
+            "run": "python3 verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/assessments/consumer-evidence/observer/measure.py 0fbeb68e4d2f565db4947a9f1aae0bb777005a808623a19c96dbf73e63a3f52b"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/assessments/consumer-evidence/measurements"
+        ]
+      }
+    }
+  ]
+}
