@@ -10,6 +10,8 @@
     "$schema": {"type": "string"},
     "schema": {"const": "verification-result/v1"},
     "id": {"type": "string"},
+    "runnerRoles": {"type": "object", "required": ["source", "requiredLevel", "capabilities", "preparation", "interpretation"], "description": "The source executed, minimum runner behavior, and the recorded code identity for each role actually reached."},
+    "pipelineError": {"type": "object", "required": ["stage", "exception", "traceback", "record", "attempt"], "description": "Redacted runner frames at the first unexpected infrastructure failure, retained with this attempt."},
     "title": {"type": ["string", "null"]},
     "status": {
       "description": "passed: every step exited as expected. failed: a step did not, which for a verifier usually means it found a problem, or the command was wrong. timeout and out-of-memory: a step was stopped at a limit and gave no verdict; rerun with more (resubmit). error: the pipeline could not run the job (a missing tool, a build failure). cancelled: the runner was stopped, or stopped the job once for the machine's memory (memoryStop); it runs again. A job stopped that way a second time is out-of-memory.",

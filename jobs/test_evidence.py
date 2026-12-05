@@ -97,7 +97,10 @@ class WhichTestsExecuted(unittest.TestCase):
         self.log.write_text("ok   jobs/test_view.py: Ran 61 tests in 40.1s, OK\nok   jobs/test_door.py: Ran 28 tests in 41.6s, OK\nthe tests passed\n")
         record = evidence.tests({"min": 89}, self.work, self.log)
         self.assertEqual((record["executed"], record["unmet"]), (89, []))
+        self.assertEqual(evidence.tests({"reader": "repository-test-runner"}, self.work, self.log)["files"], 2)
         self.assertTrue(evidence.tests({"min": 90}, self.work, self.log)["unmet"])
+        self.log.write_text("test result: ok. 89 passed; 0 failed; 0 ignored\n")
+        self.assertTrue(evidence.tests({"min": 89, "reader": "repository-test-runner"}, self.work, self.log)["unmet"])
 
     def test_a_gradle_run_in_which_every_test_passed_is_counted_by_its_reports_alone(self):
         """C8: Gradle prints `N tests completed` only when a test failed, so the log of a passing run has nothing to

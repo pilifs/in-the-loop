@@ -33,7 +33,7 @@ LOG_SUMMARIES = [
     # file's own summary below its line is not counted a second time; the Rust binaries of the same run are then not
     # added, which counts too few and never too many. Until 2026-12-04 no pattern read these lines, and a step that
     # ran 880 tests through the runner was held to have run none (VF-104).
-    (RUNNER, re.compile(r"^(?P<mark>ok  |FAIL|FLAKY) \S+: Ran (?P<run>\d+) tests? in [\d.]+s(?:, (?:OK|FAILED)(?: \((?P<detail>[^)]*)\))?)?", re.M)),
+    (RUNNER, re.compile(r"^(?P<mark>ok  |FAIL|FLAKY) (?P<file>\S+): Ran (?P<run>\d+) tests? in [\d.]+s(?:, (?:OK|FAILED)(?: \((?P<detail>[^)]*)\))?)?", re.M)),
     ("cargo test", re.compile(r"^test result: (?:ok|FAILED)\. (?P<passed>\d+) passed; (?P<failed>\d+) failed; (?P<skipped>\d+) ignored", re.M)),
     ("unittest", re.compile(r"^Ran (?P<run>\d+) tests? in [\d.]+s\s*\n\s*\n(?:OK|FAILED)(?: \((?P<detail>[^)]*)\))?", re.M)),
     ("pytest", re.compile(r"^=+ (?P<pytest>[^=\n]*\b(?:passed|failed|errors?)\b[^=\n]*) in [\d.]+s[^=\n]*=+\s*$", re.M)),
@@ -82,7 +82,7 @@ def from_reports(root: Path, patterns: list[str], since: float | None = None) ->
     return record
 
 
-def from_log(log: Path) -> dict | None:
+def from_log(log: Path, *, repository_only=False) -> dict | None:
     """The tests a log's summary lines record, or None when it has none. Names are not in a summary: `failing`
     stays empty, and a promise that names tests needs reports."""
     try:
@@ -90,11 +90,15 @@ def from_log(log: Path) -> dict | None:
     except OSError:
         return None
     for source, pattern in LOG_SUMMARIES:
+        if repository_only and source != RUNNER:
+            continue
         found = list(pattern.finditer(text))
         if not found:
             continue
         record = {"source": f"log: {source}", "runs": len(found), "suites": [], "executed": 0, "failed": 0, "errors": 0,
                   "skipped": 0, "failing": [], "erroring": [], "unreadable": []}
+        if source == RUNNER:
+            record["files"] = len({m["file"] for m in found})
         for m in found:
             g = m.groupdict()
             if g.get("pytest") is not None:
@@ -130,16 +134,21 @@ def from_log(log: Path) -> dict | None:
 def tests(promise: dict, work: Path, log: Path, since: float | None = None) -> dict:
     """The record of a step that promised tests: what executed, by the best source there is, or that nothing says
     any did (`source: none`, executed 0), which is a fact of its own and not a count of zero from a report."""
-    record = from_reports(work, promise["reports"], since) if promise.get("reports") else None
+    specific = promise.get("reader") == "repository-test-runner"
+    record = from_reports(work, promise["reports"], since) if promise.get("reports") and not specific else None
     if record is None:
-        record = from_log(log)
+        record = from_log(log, repository_only=specific)
     if record is None:
         looked = (f"no file matches {', '.join(promise['reports'])}, and " if promise.get("reports") else "") + \
             "the log has no test summary of this repository's test runner, cargo, unittest, pytest, Maven or Gradle"
+        if specific:
+            looked = "the log has no per-file summary from the required repository test runner"
         record = {"source": "none", "why": looked, "suites": [], "executed": 0, "failed": 0, "errors": 0, "skipped": 0,
                   "failing": [], "erroring": [], "unreadable": []}
     record["type"] = "tests"
     record["promised"] = {"min": promise.get("min", 1), **({"failing": sorted(promise["failing"])} if promise.get("failing") else {})}
+    if specific:
+        record["promised"]["reader"] = promise["reader"]
     record["unmet"] = kept(promise, record)
     return record
 

@@ -44,6 +44,8 @@ A public caller can return to the standard target route with a larger loop unwin
 
 The pinned-tree classifier distinguishes a Maven deployment change from changes confined to the build. Changes to direct runtime dependencies or the shade plugin's service merger select a downstream JVM consumer. Its proposed observation checks the defining archive and an independent control. [Classifier](llm-dlc/tools/project_routing.py)
 
+The runner stamps readiness and explicitly selected test-reader capabilities at submission. Each attempt and collected result binds the job's source to its actual preparation and interpretation code. The status and report commands expose these identities and the stage and redacted frames of an infrastructure error. [Job results](jobs/README.md)
+
 ## How a change is proven
 
 ### 1. Register an observable claim

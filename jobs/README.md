@@ -59,6 +59,10 @@ checkers' verdict lines apart from the job's status: `established`, `refuted`, `
 checker's line was found, which is never read as established. A job whose every step exits as its specification
 expects has passed, and may have refuted its claim.
 
+A direct test-count promise on `lib/tools/test_costs.py run` or `lib/tools/tests_leave_nothing.py` requires the repository reader introduced at format level 4. A wrapper may explicitly select `--tests MIN --test-reader repository-test-runner`, which requires level 5 and the file-count record. A held job names the required reader or readiness feature and the runner handover it needs. The evidence gives the number of distinct test files, executed cases and skipped cases separately, including evidence available after an unexpected process exit.
+
+Use `python3 jobs/pipeline.py status JOB` for the attempt's source and the runner code which prepared the inputs and interpreted the steps. `report JOB` links a pipeline failure's stage and structural traceback. The same fields are available as JSON. The traceback contains frame locations and exception type. Argument values, exception payloads, source lines and local variables are omitted.
+
 ## A job of the second format
 
 A job that names a **purpose** is written in the second format. Everything else about submitting, committing,

@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-05T03:46:33.449Z",
-  "duration_seconds": 941743,
+  "ended": "2026-12-05T04:25:47.714Z",
+  "duration_seconds": 944097,
   "stats": {
     "turns": 76,
-    "api_calls": 12111,
-    "tool_calls": 29103,
-    "tool_errors": 602,
+    "api_calls": 12266,
+    "tool_calls": 29422,
+    "tool_errors": 614,
     "compactions": 52,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 17011758,
-      "output_tokens": 7068410,
-      "cache_read_input_tokens": 3344333824,
+      "input_tokens": 17082644,
+      "output_tokens": 7148666,
+      "cache_read_input_tokens": 3388723456,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 15592,
-    "exec": 11570,
-    "apply_patch": 1590,
-    "wait": 162,
+    "Bash": 15711,
+    "exec": 11717,
+    "apply_patch": 1635,
+    "wait": 170,
     "sleep": 125,
     "send_message": 43,
     "send_message_to_user_async": 8,
@@ -231,6 +231,7 @@
     "examples/tools/validate_example.py",
     "jobs/README.md",
     "jobs/assembly_records.py",
+    "jobs/attempt_evidence.py",
     "jobs/batch.py",
     "jobs/evidence.py",
     "jobs/immutable.py",
@@ -241,7 +242,9 @@
     "jobs/test_assembly_publication.py",
     "jobs/test_delayed_setup.py",
     "jobs/test_door.py",
+    "jobs/test_evidence.py",
     "jobs/test_readiness.py",
+    "jobs/test_view.py",
     "jobs/workloads/verification.py",
     "lib/README.md",
     "lib/benchmark/beyond-jbmc/README.md",
@@ -444,6 +447,7 @@
     "llm-dlc/tools/project_assessment.py",
     "llm-dlc/tools/project_caller_qualification.py",
     "llm-dlc/tools/project_cold_qualification.py",
+    "llm-dlc/tools/project_consumer.py",
     "llm-dlc/tools/project_environment.py",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_observations.py",
@@ -458,6 +462,7 @@
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/test_project_consumer.py",
     "llm-dlc/tools/test_project_pr.py",
     "llm-dlc/tools/test_project_protocol.py",
     "llm-dlc/tools/test_project_routing.py",
@@ -509,6 +514,9 @@
     "verification/experiments/java-pr-proof-transfer-20/report.py",
     "verification/experiments/java-pr-proof-transfer-20/resources.py",
     "verification/experiments/java-pr-proof-transfer-20/setup_costs.py",
+    "verification/experiments/pr-consumer-evidence/account.py",
+    "verification/experiments/pr-consumer-evidence/audit.py",
+    "verification/experiments/pr-consumer-evidence/replay_runner.py",
     "verification/experiments/pr-intake-routing/cold_target.py",
     "verification/experiments/pr-intake-routing/evaluate.py",
     "verification/experiments/pr-intake-routing/inspect_bytecode.py",
@@ -1692,24 +1700,24 @@
     {
       "index": 52,
       "started": "2026-12-05T03:24:57.049Z",
-      "ended": "2026-12-05T03:46:33.449Z",
+      "ended": "2026-12-05T04:25:47.714Z",
       "turns": 2,
-      "api_calls": 66,
+      "api_calls": 221,
       "usage": {
-        "input_tokens": 175724,
-        "output_tokens": 30039,
-        "cache_read_input_tokens": 9909888,
+        "input_tokens": 246610,
+        "output_tokens": 110295,
+        "cache_read_input_tokens": 54299520,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 213442
+      "peak_context_tokens": 349455
     }
   ],
   "log": {
-    "sha256": "e12f003632412075f84f91ba3229842892fdeeb6402266e5266ac5573474ea74",
-    "bytes": 200778381,
-    "lines": 94804,
-    "gzip_bytes": 36806838,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/e12f003632412075f84f91ba3229842892fdeeb6402266e5266ac5573474ea74.jsonl.gz"
+    "sha256": "b2120d4ecfc22f7f84791adc6c131f4b8befea8bfc703f7913676466621018bf",
+    "bytes": 202454820,
+    "lines": 95938,
+    "gzip_bytes": 37085716,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/b2120d4ecfc22f7f84791adc6c131f4b8befea8bfc703f7913676466621018bf.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -7427,6 +7435,14 @@
       "summary": "Register two downstream consumer replays (verification pending)",
       "body": "The normal URL entry created separate consumer-evidence assessments on the exact XTable 906 and Commons Imaging 558 revisions. Freeze the predictions, defining-archive checks and independent CSV or PNG controls before fresh observation. Each uses the original prepared inputs. The registered jobs are 20261205-034300-pr-consumer-evidence-bundled-service-836fb818 and 20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705. Both classifications reproduced from upstream trees, source and lock digests matched, and all five selected test suites passed.",
       "log_sha256": "e12f003632412075f84f91ba3229842892fdeeb6402266e5266ac5573474ea74"
+    },
+    {
+      "change_id": "svtmpnrlxtrrxtpupkqsquztqunumttp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record runner roles, compatibility requirements and pipeline failures",
+      "body": "Identify the source, preparation and interpretation code in each attempt. Direct repository test commands require its level-4 log reader. A named reader promises distinct file and case counts at level 5. Preserve the first infrastructure stage and a structural traceback through collection, and report consumer exits separately from unmet test promises.\n\nIn an isolated pipeline a level-3 runner held the two newer jobs before starting either. A compatible runner laid the digest-checked external tree, read 880 executed synthetic cases in 47 files, and kept the failing preparation, nonzero consumer and legacy job distinct. The archived Jackson replay passed 14 cases. Re-reading each historical session-tools log found 878 executed and two skipped across 47 files. Its concurrent-writer failure remains VF-107. The 96 affected suites and the focused format regressions passed.",
+      "log_sha256": "b2120d4ecfc22f7f84791adc6c131f4b8befea8bfc703f7913676466621018bf"
     }
   ],
   "logs": {
@@ -8811,9 +8827,9 @@
       "url": null
     },
     "a905255a6f0ba79306f80efbba4f39d57a22dafcafd265bde2a5615f0d993b0c": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 200551949,
+      "lines": 94681,
+      "gzip_bytes": 36767759,
       "url": null
     },
     "acca976df5f1a5d28244790c46b91017d072bb22396a30d839d6563159e15fda": {
@@ -8857,6 +8873,12 @@
       "lines": 41490,
       "gzip_bytes": 15121919,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/b0d6ec1448d105b2fec4a97cb6d7605b8a4a66bbca92e44f634ae2cbf211139b.jsonl.gz"
+    },
+    "b2120d4ecfc22f7f84791adc6c131f4b8befea8bfc703f7913676466621018bf": {
+      "bytes": 202454820,
+      "lines": 95938,
+      "gzip_bytes": 37085716,
+      "url": null
     },
     "b222c5c1d0f0ebd31de82aeb016a0eb5fc9b64e48b67942103d5a2f285f449bb": {
       "bytes": 132779210,
