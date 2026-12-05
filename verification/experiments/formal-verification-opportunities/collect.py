@@ -15,6 +15,18 @@ def archived(source,job_result,jobpath,item):
     for candidate in (jobpath.parent/"outputs"/relative,source/relative):
         if candidate.is_file() and sha(candidate)==item["sha256"]:
             return candidate.read_bytes()
+    # A landed study may already have packed the original loose files. Reopen each
+    # file by the collector's original digest even after its workspace copy has gone.
+    packed = HERE/'receipts'/job_result['id']
+    is_numbered = relative.startswith('examples/') and '/receipts/' in relative
+    archive = packed/('numbered-replay.tar.gz' if is_numbered else 'evidence.tar.gz')
+    member = relative if is_numbered else Path(relative).name
+    if archive.is_file():
+        with tarfile.open(archive) as previous:
+            if member in previous.getnames():
+                data=previous.extractfile(member).read()
+                if hashlib.sha256(data).hexdigest()==item['sha256']:
+                    return data
     # A worker may have recorded the bytes in the collector's diff instead of applying them.
     import sys
     sys.path.insert(0,str(ROOT/'jobs'))
@@ -50,6 +62,7 @@ def put_pack(path, entries):
 def collect(source):
     found=[]
     pending=[]
+    source_registrations={}
     for mf in sorted(HERE.glob('*.manifest.json')):
         manifest=read(mf)
         batch=read(ROOT/'verification/batches'/(manifest['batch']+'.json'))
@@ -82,6 +95,7 @@ def collect(source):
             (dest/'result.json').write_bytes(path.read_bytes())
             prefix=spec['override']['outputs'][0].rstrip('/')+'/'
             contents={}
+            numbered={}
             for o in result['outputs']:
                 if o['path'].startswith(prefix):
                     local=o['path'][len(prefix):]
@@ -89,21 +103,81 @@ def collect(source):
                         raise ValueError('unexpected output name '+local)
                     contents[local]=archived(src,result,path,o)
                 elif o['path'].startswith('examples/') and '/receipts/' in o['path']:
-                    target=ROOT/o['path']
-                    target.parent.mkdir(parents=True,exist_ok=True)
-                    body=archived(src,result,path,o)
-                    if target.is_file() and target.read_bytes()!=body:
-                        raise ValueError('changed numbered receipt')
-                    target.write_bytes(body)
+                    numbered[o['path']]=archived(src,result,path,o)
             if contents:
                 put_pack(dest/'evidence.tar.gz',contents)
+            if numbered:
+                put_pack(dest/'numbered-replay.tar.gz',numbered)
+                if ' pair-replay --trial paired-replay' in cmd and result['status']=='passed':
+                    completed=[json.loads(data) for name,data in numbered.items() if name.endswith('/result.json')]
+                    if len(completed)!=1 or completed[0]['conclusion']['expectation']!='yes':
+                        raise ValueError('paired public replay did not validate both sides')
+                    for name,data in numbered.items():
+                        target=ROOT/name
+                        target.parent.mkdir(parents=True,exist_ok=True)
+                        if target.is_file() and target.read_bytes()!=data:
+                            raise ValueError('changed numbered receipt')
+                        target.write_bytes(data)
+            source_commit=result['sourceCommit']
+            if source_commit not in source_registrations:
+                source_data=subprocess.check_output(['git','-C',str(src),'show',source_commit+':'+str((HERE/'registration.json').relative_to(ROOT))])
+                source_registrations[source_commit]=hashlib.sha256(source_data).hexdigest()
+            if source_registrations[source_commit]!=sha(HERE/'registration.json'):
+                raise ValueError('original registration changed at the job source')
             actual=json.loads(contents.get('attempt.json',b'{}'))
             found.append(dict(job=job,batch=manifest['batch'],row=spec['row'],collector=origin,
                               collectorFile=rel.as_posix(),receiptSha256=sha(path),source=result['sourceCommit'],
-                              status=result['status'],arm=actual.get('arm'),task=actual.get('task'),trial=actual.get('trial'),
-                              output=prefix,**({'packSha256':sha(dest/'evidence.tar.gz')} if contents else {})))
+                              sourceRegistrationSha256=source_registrations[source_commit],status=result['status'],arm=actual.get('arm'),task=actual.get('task'),trial=actual.get('trial'),
+                              output=prefix,**({'numberedPackSha256':sha(dest/'numbered-replay.tar.gz')} if numbered else {}),**({'packSha256':sha(dest/'evidence.tar.gz')} if contents else {})))
     save(HERE/'collected.json',dict(jobs=found,waiting=pending))
     return len(found),len(pending)
+
+
+def pack_outputs():
+    """Rehome only byte-identical public working copies already kept in a checked archive."""
+    removed=0
+    for row in read(HERE/"collected.json")["jobs"]:
+        directory=HERE/"receipts"/row["job"]
+        result=read(directory/"result.json")
+        for key,name in [("packSha256","evidence.tar.gz"),("numberedPackSha256","numbered-replay.tar.gz")]:
+            if key not in row:continue
+            if key=="numberedPackSha256" and row["arm"]=="pair-replay" and row["status"]=="passed":continue
+            archive=directory/name
+            if sha(archive)!=row[key]:raise ValueError("changed retained archive "+row["job"])
+            with tarfile.open(archive) as saved:
+                digests={o["path"]:o["sha256"] for o in result["outputs"]}
+                for member in saved.getmembers():
+                    relative=(row["output"]+member.name) if key=="packSha256" else member.name
+                    path=ROOT/relative
+                    if not path.is_file():continue
+                    if not path.resolve().is_relative_to(ROOT) or relative not in digests:
+                        raise ValueError("unregistered output "+relative)
+                    expected=digests[relative]
+                    if sha(path)!=expected or hashlib.sha256(saved.extractfile(member).read()).hexdigest()!=expected:
+                        raise ValueError("newer or unarchived data at "+relative)
+                    # Never remove a sole copy. The collector still names the original bytes and
+                    # the independently checked pack is published beside its full receipt.
+                    path.unlink()
+                    removed+=1
+    for manifest in sorted(HERE.glob("audit-job*.json")):
+        batch=read(ROOT/"verification/batches"/(read(manifest)["batch"]+".json"))
+        for row in batch["rows"].values():
+            job=row["current"]
+            directory=HERE/"receipts"/job
+            archive=directory/"evidence.tar.gz"
+            if not archive.is_file():continue
+            captured={v["path"]:v["sha256"] for v in read(directory/"result.json")["outputs"]}
+            with tarfile.open(archive) as tar:
+                for member in tar.getmembers():
+                    target=HERE/"audit-output"/member.name
+                    relative=target.relative_to(ROOT).as_posix()
+                    if not target.is_file() or relative not in captured:continue
+                    if not target.resolve().is_relative_to((HERE/"audit-output").resolve()):
+                        raise ValueError("unsafe audit output name")
+                    if sha(target)==captured[relative] and hashlib.sha256(tar.extractfile(member).read()).hexdigest()==captured[relative]:
+                        target.unlink()
+                        removed+=1
+    return removed
 
 
 def collect_audit(source):
@@ -146,6 +220,8 @@ def collect_audit(source):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--collector',type=Path,default=ROOT)
+    p.add_argument('--pack-outputs',action='store_true',help='rehome verified duplicate files into the retained archives')
     a=p.parse_args()
     print('collected %d; remaining %d'%collect(a.collector.resolve()))
     collect_audit(a.collector.resolve())
+    if a.pack_outputs:print('repacked',pack_outputs(),'verified duplicate files')

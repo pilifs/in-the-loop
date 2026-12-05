@@ -28,7 +28,7 @@ def contents(path, want):
     return data
 
 
-def read_attempt(root, study, job, claim, registration):
+def read_attempt(root, study, job, claim, registration, *, stored_handoff=False):
     """Match the sealed collector's file inventory before reading any claimed verdict."""
     repo = root.resolve()
     local = below(study, "receipts/" + job["job"])
@@ -45,11 +45,14 @@ def read_attempt(root, study, job, claim, registration):
             if resolve.returncode==0 and digest(resolve.stdout)==expected:
                 return True
         return False
-    if not (path.is_file() and digest(path.read_bytes())==job["receiptSha256"]):
+    if not stored_handoff and not (path.is_file() and digest(path.read_bytes())==job["receiptSha256"]):
         if not object_at(job["collector"],job["collectorFile"],job["receiptSha256"]):
             raise ValueError("public collector receipt unavailable at its recorded commit")
     registration_path=(study/"registration.json").relative_to(repo).as_posix()
-    if not object_at(job["source"],registration_path,digest((study/"registration.json").read_bytes())):
+    original_hash=digest((study/"registration.json").read_bytes())
+    if stored_handoff and job.get("sourceRegistrationSha256")!=original_hash:
+        raise ValueError("archived source registration is missing or differs")
+    if not stored_handoff and not object_at(job["source"],registration_path,original_hash):
         raise ValueError("registration missing or different at the measurement commit")
     original_job = json.loads(below(repo,result["job"]["path"]).read_bytes())
     if digest(json.dumps(original_job, sort_keys=True).encode()) != result["job"]["sha256"] or original_job != result["job"]["spec"]:
@@ -110,7 +113,7 @@ def check_binding(repo, study, registration, claim, job, b):
         if (b["revision"] != claim["revision"] or target["history"]["revisions"][rev]["commit"]!=claim["revision"]
                 or [a["sha256"] for a in b["classpath"] if a["role"]=="original"]!=[archive["sha256"]]):
             raise ValueError("released classpath or Revision differs")
-        if job["trial"] in ("setup-class", "confirm-setup", "whole-setup", "kernel-identity"):
+        if job["trial"] in ("setup-class", "confirm-setup", "whole-setup", "kernel-identity", "kernel-congruence"):
             spec = json.loads((study / "setup-caller.json").read_bytes())
             if claim["id"] not in spec["cases"] or b["entry"]["classSha256"] != spec["classSha256"]:
                 raise ValueError("original setup caller class differs")
@@ -170,7 +173,8 @@ def handoff(folder, plan, name):
         # A refreshed page and its index cannot turn a foreign raw packet into evidence.
         study = index.parent
         registration = json.loads((study/"registration.json").read_bytes())
-        inventory = {row["job"]: row for row in json.loads((study/"collected.json").read_bytes())["jobs"]}
+        table = json.loads(contents(study/"collected.json", entry["collectorIndexSha256"]))
+        inventory = {row["job"]: row for row in table["jobs"]}
         questions = {row["id"]: row for row in registration["claims"]}
         question = questions[name]
         for arm, records in record["methods"].items():
@@ -182,7 +186,7 @@ def handoff(folder, plan, name):
                         or (arm not in ("jvm", "controls", "pilots", "kernel", "pair-replay") and other["id"] != name)):
                     raise ValueError("another deployment's evidence was attached to this task")
                 if job.get("packSha256"):
-                    _, attempt, files = read_attempt(root, study, job, other, registration)
+                    _, attempt, files = read_attempt(root, study, job, other, registration, stored_handoff=True)
                     if arm == "ranges" and "cells" in attempt:
                         mapping = json.loads(contents(folder / "records/stream-intervals.json", entry["intervalSha256"]))
                         check = ranges(attempt, other, files, mapping["cells"])

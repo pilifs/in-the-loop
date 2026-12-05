@@ -46,7 +46,7 @@ def main():
             refusals[name]=str(e)
         else:
             raise ValueError('accepted mutation: '+name)
-    kernel_job,kernel,kernel_files=get('chunks-1-15','kernel','kernel-identity')
+    kernel_job,kernel,kernel_files=get('chunks-1-15','kernel','kernel-congruence')
     model=kernel['observation']
     if (model.get('status') != 'established' or model['modelSha256'] != reg['sources']['lib/benchmark/beyond-jbmc/extended/StreamHash.lean']
             or any(v['exit']!=0 for v in model['executions'].values()) or hashlib.sha256(kernel_files['Bridge.lean']).hexdigest()!=model['generatedSha256']):
@@ -124,7 +124,7 @@ def main():
                 miss=copy.deepcopy(a)
                 del miss['counts']['crossing']
                 refuse(key+' absent crossing premise',lambda:verify_transition(claims[key],reg,miss,files))
-                evidence.append(dict(task=key,source=first['job'],independent=clean['job'],equalities=a['distinctUniversalEqualities'],
+                evidence.append(dict(task=key,status='bounded classfile proof reproduced',source=first['job'],independent=clean['job'],equalities=a['distinctUniversalEqualities'],
                                      formula=a['formulaSha256'],publicShapes=a['counts']['public'],solverSeconds=ran['wallSeconds'], qualificationSeconds=time.monotonic()-qualification_start))
             ctrl_dir=dest/('controls-'+ver)
             ctrl_dir.mkdir(exist_ok=True)
@@ -193,7 +193,7 @@ def main():
             repeat=reopened(right,claims[k],reg)
             if any(first_result.get(f)!=repeat.get(f) for f in ('histories','incorrectUnits','incorrectEOF','failures','cutE')):
                 raise ValueError('JVM census differed: '+k)
-            evidence.append(dict(task=k,source=left['job'],independent=right['job'],histories=first_result['histories']))
+            evidence.append(dict(task=k,status='full declared JVM census reproduced',source=left['job'],independent=right['job'],histories=first_result['histories']))
     save(dest/'audit.json',dict(schema='clean-stream-audit/v1',status='passed',registrationSha256=sha(REG),
                                evidence=evidence,refusals=refusals,jdkModuleClasses=kernel_classes, factoryOrigins=factory_origins, kernel=kernel_job['job'],seconds=round(time.monotonic()-started,4)))
 

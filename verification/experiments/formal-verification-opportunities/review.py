@@ -150,7 +150,7 @@ def reopened(entry, row, registration):
     if arm=='kernel':
         return {**out,'status':o['status'],'first':o.get('first'),'kernel':o}
     if arm in ('replay','pair-replay'):
-        return {**out,'status':str(o.get('status') or o.get('execution')),'targetReceipt':o['path']}
+        return {**out,'status':str(o.get('status') or o.get('execution')),'targetReceipt':o['path'],'originalPacket':f"receipts/{entry['job']}/numbered-replay.tar.gz"}
     if arm=='monolith':
         decoded,ended=checker_output.wire.read(files.get('checker.stdout',b'').decode(errors='replace'),'prove',a['execution']['exit'],rows=1)
         if not ended.ok:
@@ -333,7 +333,7 @@ def public_sides(folder, registration, summaries):
             value={"histories":jvm["histories"],"disagreements":jvm["failures"],
                    "receiver":"net.jpountz.xxhash.StreamingXXHash32JavaSafe","seeds":[0,-1],"lengths":[0,17]}
         else:
-            value={"controlChecks":jvm["histories"],"controlDisagreements":jvm["failures"]}
+            value={"combinedControlChecks":jvm["histories"],"checksForThisCaller":jvm["histories"]//2,"controlDisagreements":jvm["failures"]}
         sides[side]={"conclusion":"matched" if number!="648" or summary["qualified"].startswith("bounded caller") else "observed only",
                      "observation":value,"qualified":summary["qualified"],"firstOpen":summary["firstOpen"],
                      "receipt":os.path.relpath(HERE/jvm["receipt"],folder)}
@@ -441,7 +441,7 @@ def publish():
                 continue
             plan=route.resolve(folder,ex,target,row['task'])
             records[row['task']]={'claimDigest':workflow.canonical_digest(plan.claim),'comparison':str(out.relative_to(ROOT)),
-                                  'comparisonSha256':evidence_digest,**({'intervalSha256':sha(folder/'records/stream-intervals.json')} if mappings else {}),'targetSha256':sha(folder/'target.json'),'review':os.path.relpath(ROOT/row['comparison']/'review.md',folder)}
+                                  'comparisonSha256':evidence_digest,'collectorIndexSha256':sha(HERE/'collected.json'),**({'intervalSha256':sha(folder/'records/stream-intervals.json')} if mappings else {}),'targetSha256':sha(folder/'target.json'),'review':os.path.relpath(ROOT/row['comparison']/'review.md',folder)}
         save(folder/'records/stream-evidence.json',dict(schema='numbered-stream-evidence/v1',tasks=records))
     return claims
 

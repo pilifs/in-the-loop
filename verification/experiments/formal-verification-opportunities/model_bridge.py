@@ -44,8 +44,11 @@ def statements():
         params=' ('+' '.join(names[:n])+' : Byte)' if n else ''
         tail=['.zero','.one a','.two a b','.three a b c'][n]
         expression=finish(m,'h',signed[:n],'count')
-        used=['finish','finalMix']+([f'pack{n}','keyed'] if n else ['BitVec.xor_zero'])
-        out.append(f'theorem end{n} (h count : Word){params} : {expression} = finish ⟨h, {tail}⟩ count := by\n  simp only [{", ".join(used)}]')
+        used = ["finish", "finalMix", f"pack{n}", "keyed"]
+        proof = ("simp only [" + ", ".join(used) + "]" if n else
+                 "have empty : h ^^^ count = (h ^^^ (0 : Word)) ^^^ count := by bv_decide\n"
+                 "  first | exact congrArg finalMix empty | simp only [finish, finalMix] <;> bv_decide")
+        out.append(f'theorem end{n} (h count : Word){params} : {expression} = finish ⟨h, {tail}⟩ count := by\n  {proof}')
     out+=['#check arbitrary_stream','#check reset_stream','#print axioms mixed','#print axioms end3','end ReleasedStream']
     return '\n'.join(out)+'\n'
 

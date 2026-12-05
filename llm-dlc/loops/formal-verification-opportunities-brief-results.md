@@ -16,7 +16,7 @@ The stream reader and Commons IO repair returned the original UTF-16 units and r
 | Numbered target and release or fixture | Whole-domain JVM or bounded caller observations | Strict monolith | Additional method and first remaining obligation |
 |---|---|---|---|
 | 341 · `eof-bom` | 5,578 histories, 0 disagree | open — timed-out | covered on the finite original JVM domain. Native intervals established 46/5,578 selectors. First open [14,18) |
-| 341 · `eof-separate` | 5,578 histories, 0 disagree | java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset) at chunks.Decoder.decode:9 | covered on the finite original JVM domain |
+| 341 · `eof-separate` | 5,578 histories, 0 disagree | java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset) at chunks.Decoder.decode:9 | covered on the finite original JVM domain. Native intervals established 3,530/5,578 selectors. First open [3530,5578) |
 | 341 · `eof-stream` | 5,578 histories, 0 disagree | open — timed-out | covered on the finite original JVM domain. Native intervals established 98/5,578 selectors. First open [18,34) |
 | 341 · `units-bom` | 5,578 histories, 0 disagree | open — timed-out | covered on the finite original JVM domain. Native intervals established 46/5,578 selectors. First open [14,18) |
 | 341 · `units-separate` | 5,578 histories, 5448 disagree | violation | refuted on original JVM at selector 3 |
@@ -42,9 +42,11 @@ One CPU, 4 GiB and a 600-second envelope were registered per arm. The cost table
 |---|---|---|---:|
 | `chunks-1-14` | strict monolith (setup-class) | [unverifiable](../../verification/experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-monolith-chunks-1-14-9dc3e3ac/result.json) | 644 |
 | `chunks-1-14` | released state transitions (setup-class) | [checked transitions and caller, 495 input shapes](../../verification/experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-transition-chunks-1-74238272/result.json) | 110 |
+| `chunks-1-14` | crossing and restart only (setup-class) | [established](../../verification/experiments/formal-verification-opportunities/receipts/20261205-072043-formal-stream-receiv-pilot-chunks-1-14-se-3a7ddf28/result.json) | 94 |
 | `chunks-1-14` | released JVM (setup-class) | [observed, 990 histories](../../verification/experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e/result.json) | 46 |
 | `chunks-1-15` | strict monolith (setup-class) | [unverifiable](../../verification/experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-monolith-chunks-1-15-583649c5/result.json) | 645 |
 | `chunks-1-15` | released state transitions (setup-class) | [checked transitions and caller, 495 input shapes](../../verification/experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-transition-chunks-1-a5438979/result.json) | 112 |
+| `chunks-1-15` | crossing and restart only (setup-class) | [established](../../verification/experiments/formal-verification-opportunities/receipts/20261205-072043-formal-stream-receiv-pilot-chunks-1-15-se-e7c63de2/result.json) | 97 |
 | `chunks-1-15` | released JVM (setup-class) | [observed, 990 histories](../../verification/experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56/result.json) | 48 |
 | `resetthree-1-14` | strict monolith (setup-class) | [unverifiable](../../verification/experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-monolith-resetthree-1ed16211/result.json) | 661 |
 | `resetthree-1-14` | released state transitions (setup-class) | [checked transitions and caller, 165 input shapes](../../verification/experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-transition-resetthre-301056ae/result.json) | 111 |
@@ -71,7 +73,7 @@ One CPU, 4 GiB and a 600-second envelope were registered per arm. The cost table
 | `eof-bom` | symbolic cut intervals (first) | [open, 46/5578 selectors](../../verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-eof-bom-d919857f/result.json) | 651 |
 | `eof-bom` | released JVM (first) | [observed, 5,578 histories](../../verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493/result.json) | 142 |
 | `eof-separate` | strict monolith (first) | [unverifiable](../../verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-eof-separat-7fcafcad/result.json) | 140 |
-| `eof-separate` | symbolic cut intervals (first) | [open](../../verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e/result.json) | 76 |
+| `eof-separate` | symbolic cut intervals (isolated-map) | [open, 3530/5578 selectors](../../verification/experiments/formal-verification-opportunities/receipts/20261205-072131-formal-stream-map-re-ranges-eof-separate-75f2e6d7/result.json) | 108 |
 | `eof-separate` | released JVM (first) | [observed, 5,578 histories](../../verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json) | 111 |
 | `units-separate` | strict monolith (first) | [violation](../../verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a/result.json) | 69 |
 | `units-separate` | released JVM (first) | [observed, 5,578 histories](../../verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json) | 111 |
@@ -84,6 +86,7 @@ One CPU, 4 GiB and a 600-second envelope were registered per arm. The cost table
 - `eof-stream` first leaves selector 18 open, word bytes `41f09f9880`, mask 0. The interval ends before 34. The original JVM returned units `0041d83dde00` and second EOF `true`. See the exact residual intervals and checker output in the linked method row.
 - `units-bom` first leaves selector 14 open, word bytes `41c3a9`, mask 0. The interval ends before 18. The original JVM returned units `004100e9` and second EOF `true`. See the exact residual intervals and checker output in the linked method row.
 - `eof-bom` first leaves selector 14 open, word bytes `41c3a9`, mask 0. The interval ends before 18. The original JVM returned units `004100e9` and second EOF `true`. See the exact residual intervals and checker output in the linked method row.
+- `eof-separate` first leaves selector 3530 open, word bytes `f09f9880f09f9880f09f9880`, mask 0. The interval ends before 5578. The original JVM returned units `d83dde00d83dde00d83dde00` and second EOF `true`. See the exact residual intervals and checker output in the linked method row.
 
 ## Controls and first operations
 
@@ -109,6 +112,6 @@ One CPU, 4 GiB and a 600-second envelope were registered per arm. The cost table
 
 **Product outcome open.** The phase records finite JVM coverage, checked transition evidence where available, and strict cold-entry results separately. The conditions for promoting an original-scope proof or a matched performance improvement have not all been established.
 
-32 registered job receipts await collection in this snapshot.
+18 registered job receipts await collection in this snapshot.
 
 The first cold XXH32 operation still requiring semantics is `ClassLoader.loadClass(String)` at `XXHashFactory.classInstance`, line 164 on 1.7.1 and line 166 on 1.8.0. Cold preservation additionally needs the randomized factory self-checks, their throws and the actual per-release selection. The per-claim table retains the first outstanding cut or transition for each attempt. [Product finding](../../verification/findings.md#vf-new-stream-safe-factory-loader-strict-cold-execution-stops-at-the-safe-xxh-factorys-class-lookup)

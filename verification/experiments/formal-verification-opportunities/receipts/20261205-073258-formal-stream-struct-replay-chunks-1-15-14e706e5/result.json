@@ -1,0 +1,414 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5",
+  "title": "Validate both the public target and its structured original JVM evidence for chunks-1-15",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 17.9s, peak 162.9 MiB (estimated 10m00s, 4.0 GiB); 11 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5.json",
+    "sha256": "68e0a31b7c3ad5e6b5cbbe815c1aeddd39e23df215be9aa131754902daed0fce",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5",
+      "title": "Validate both the public target and its structured original JVM evidence for chunks-1-15",
+      "description": "Run the preregistered replay comparison at Incremental#chunks([BIIII)Z with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "source:provenance"
+        ]
+      },
+      "case": "formal-verification-opportunities",
+      "batch": {
+        "id": "formal-stream-structured-observers",
+        "row": "replay-chunks-1-15",
+        "work": "14e706e5d6ed9fb4bd8bd99daadb95e2c5bcbfa0c5226ab5108a1a033b2e67ab"
+      },
+      "submitted": {
+        "at": "2026-12-05T07:32:58+00:00"
+      },
+      "resources": {
+        "cpus": 1,
+        "memory": "4G",
+        "memoryLimit": "4G",
+        "duration": "10m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Execute original numbered replay",
+          "phase": "other",
+          "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 replay --trial numbered-observer"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/formal-verification-opportunities/attempts/numbered-observer/replay/chunks-1-15",
+        "examples/648-codec-streaming-murmur/receipts/replay-1-15"
+      ]
+    }
+  },
+  "sourceCommit": "e753bd3c7573996708825bd73ea48f48ef5976d2",
+  "runnerRoles": {
+    "source": "e753bd3c7573996708825bd73ea48f48ef5976d2",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T08:01:25+00:00",
+  "finishedAt": "2026-12-05T08:02:26+00:00",
+  "wallSeconds": 61.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1339971,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+      "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 170823680,
+    "wallSeconds": 17.9,
+    "cpuSeconds": 6.0,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Execute original numbered replay",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 replay --trial numbered-observer",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 17.863,
+      "cpuSeconds": 6.008,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 170823680,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-execute-original-numbered-repl.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/numbered-observer/replay/chunks-1-15/attempt.json",
+      "change": "added",
+      "bytes": 2262,
+      "sha256": "ac022719d87c34f471b8ed0ea4199c08c1e06d025b473dd936c0ba4b1d20e23a",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "420c24af420aa1459a14a1cbce9383164921e42f54d9d1d1b28b3757a1645186",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/plan.json",
+      "change": "added",
+      "bytes": 4924,
+      "sha256": "1058c82d93e28e7e4efb7d7aa1bbc3e5a7504c338f9a0f0f39a00f4c563a5f69",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/control-v1-15-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/control-v1-15-jdk21.stdout",
+      "change": "added",
+      "bytes": 204,
+      "sha256": "f9ee8020d2c0cb242dad06fb374da1aa1efeb7acfe73858838009eb3cad598af",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/controls.json",
+      "change": "added",
+      "bytes": 3334,
+      "sha256": "ac1c91a058ac59e674c3a78e18a58b9418aca5681f80dc8a44646dfe961fab1c",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/execution.json",
+      "change": "added",
+      "bytes": 3282,
+      "sha256": "d21431bf2761b441cfed57ff1aed51e3ee9e7fbe1739c5bf69b1ebaabbe116b5",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/streams.json",
+      "change": "added",
+      "bytes": 1021,
+      "sha256": "ee3dc63070a8e71db27a1a5085cc3e08770c39f51291ff2101d1e4b79a45c2ce",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/summary.txt",
+      "change": "added",
+      "bytes": 189,
+      "sha256": "0b01348856f34d09f3f3529eecf7a188aea207ba7371f2e26b9888e0bdb3eff2",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/result.json",
+      "change": "added",
+      "bytes": 6273,
+      "sha256": "b2ffdc17d4fd14b31f196899e42b2406844ced54689ff5b531f2c02c2e9c5abe",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-1-15/executions/20261205T080216Z-db8c070e/attempt.json",
+      "change": "added",
+      "bytes": 3640,
+      "sha256": "ec45cad8b34d95501f1fd2a1eb9080532bdab1c3de190c834b55cc1aae758b68",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T08:08:51+00:00",
+    "applied": [
+      "verification/experiments/formal-verification-opportunities/attempts/numbered-observer/replay/chunks-1-15/attempt.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/completion.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/plan.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/control-v1-15-jdk21.stderr",
+      "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/control-v1-15-jdk21.stdout",
+      "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/controls.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/execution.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/streams.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/summary.txt",
+      "examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/result.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-1-15/executions/20261205T080216Z-db8c070e/attempt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "fff9db6e695756e96c6944c97a65c1ecee5a68fef5b5e292a99a35474578da1d",
+    "disk": {
+      "resultBytes": 53248,
+      "retainedBytes": 184320
+    }
+  },
+  "attempt": {
+    "id": "20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5.001.754c95",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5/001-754c95",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 42.6,
+  "declared": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/numbered-observer/replay/chunks-1-15",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5.001.754c95"
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-1-15",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 10,
+        "unchanged": 10
+      },
+      "producer": "20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5.001.754c95"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1707.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 61.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 42.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 17.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 6.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 17.9
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T07:35:03+00:00",
+      "seenAt": "2026-12-05T07:35:51+00:00",
+      "admittedAt": "2026-12-05T08:01:25+00:00",
+      "startedAt": "2026-12-05T08:01:25+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 48.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1534.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "all workers busy",
+          "at": "2026-12-05T07:35:53+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T080226Z-11802704d78dcc91",
+      "outputs": "20261205T080226Z-240388e5d8b36c1f",
+      "diff": "20261205T080226Z-303505cde69c6556"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 672322273280,
+    "peakBytes": 2888667136,
+    "endBytes": 2888667136,
+    "retainedBytes": 167936,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
