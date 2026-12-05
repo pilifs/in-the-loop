@@ -1,0 +1,111 @@
+case=pr-1825 step=parent revision=a32eb36d3241d012afadad84e6dc083d2a92549f tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: tools.jackson.core.unittest.util.BufferRecyclerTest
+profile setting package-version-template: applied
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=tools.jackson.core.unittest.util.BufferRecyclerTest,tools.jackson.core.unittest.util.BufferRecyclerTest$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] ------------------< tools.jackson.core:jackson-core >-------------------
+[INFO] Building Jackson-core 3.3.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- build-helper:3.6.2:regex-property (regex-property) @ jackson-core ---
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java) @ jackson-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-properties) @ jackson-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ jackson-core ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (process-packageVersion) @ jackson-core ---
+[INFO] Replacement run on 1 file.
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-generated-sources) @ jackson-core ---
+[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/tree/target/generated-sources added.
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-resource (add-resource) @ jackson-core ---
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ jackson-core ---
+[INFO] Copying 7 resources from src/main/resources to target/classes
+[INFO] Copying 1 resource from . to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ jackson-core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 140 source files with javac [debug:lines,source,vars deprecation target 17 module-path] to target/classes
+[INFO] JDK-8318913 workaround: patched module-info.class requires version from [21.0.13] to [null] on 1 JDK modules [java.base]
+[WARNING] system modules path not set in conjunction with -source 17
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/tree/src/main/java/tools/jackson/core/json/JsonFactory.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/tree/src/main/java/tools/jackson/core/json/JsonFactory.java uses unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/tree/src/main/java/tools/jackson/core/json/JsonFactory.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-core ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/tree/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ jackson-core ---
+[INFO] Copying 6 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ jackson-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 327 source files with javac [debug:lines,source,vars deprecation target 17 module-path] to target/test-classes
+[INFO] JDK-8318913 workaround: patched module-info.class requires version from [21.0.13] to [null] on 1 JDK modules [java.base]
+[WARNING] system modules path not set in conjunction with -source 17
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ jackson-core ---
+[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/preload.log
+[INFO] Running tools.jackson.core.unittest.util.BufferRecyclerTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.166 s -- in tools.jackson.core.unittest.util.BufferRecyclerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-core ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/tree/target/jackson-core-3.3.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-core ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- shade:3.6.2:shade (shade-jackson-core) @ jackson-core ---
+[INFO] Minimizing jar tools.jackson.core:jackson-core:jar:3.3.1-SNAPSHOT
+[WARNING] Removing module-info from jackson-core-3.3.1-SNAPSHOT.jar
+[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/tree/dependency-reduced-pom.xml
+[INFO] Minimized 289 -> 237 (82%)
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-core ---
+[INFO] 
+[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-core ---
+[INFO] 
+[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-core ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10/001-226653/work/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/landed-tests/.build-pr-1825-parent-r7l2a8p_/tree/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  37.401 s
+[INFO] Finished at: 2026-12-05T16:40:00Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "pr-1825", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "tests", "ran": 11}, "profile": [{"applied": true, "id": "package-version-template"}], "runtime": {".": {"entries": 1, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["tools.jackson.core.unittest.util.BufferRecyclerTest"], "reports": 1, "revision": "a32eb36d3241d012afadad84e6dc083d2a92549f", "skipped": 0, "step": "parent", "tests": 11}
+binding control on jackson-core-3.3.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with tools/jackson/core/util/BufferRecycler$Gettable.class changed it is not bound
+1 jar(s) kept; changed classes found: 2
