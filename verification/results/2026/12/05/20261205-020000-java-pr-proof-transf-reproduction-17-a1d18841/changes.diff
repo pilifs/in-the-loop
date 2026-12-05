@@ -1,0 +1,362 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/reproduction/17/20261205-020000-java-pr-proof-transf-reproduction-17-a1d18841/result.json
+@@ -0,0 +1,359 @@
++{
++  "schema": "transfer-execution/v1",
++  "job": "20261205-020000-java-pr-proof-transf-reproduction-17-a1d18841",
++  "position": 17,
++  "arm": "reproduction",
++  "statementSha256": "9a16cb388fb2850af338f9b2fdb600d654b4c421dfdefb5991ca2d602259bef2",
++  "sourceSha256": "57429a8fbb4d5325a29b5be8cf5bf202641e7ec6c550e3f14e796a428c870157",
++  "jdk": {
++    "id": "jdk-21.0.13-9-LTS",
++    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  },
++  "sides": {
++    "fix": {
++      "revision": "123b43ad1a52783a6a8f825ee62ced6ed31486f5",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "maven-api-xml-4.1.0-SNAPSHOT.jar",
++          "sha256": "240efa27c314136f200528754533308d6ddbe012b95c98f23a4c68ae253d4af6",
++          "receipt": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832",
++          "kind": "own"
++        },
++        {
++          "file": "maven-xml-4.1.0-SNAPSHOT.jar",
++          "sha256": "c2a4792c46bd60f0c254bdc143930e16e34cd62c2c8b062a3cef9b3a259225ae",
++          "receipt": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832",
++          "kind": "own"
++        },
++        {
++          "file": "maven-api-annotations-4.1.0-SNAPSHOT.jar",
++          "sha256": "4073498e5b3e220dff499b3cb135cd9cf1ee51642ee8a416b90182f472f1f840",
++          "receipt": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832",
++          "kind": "sibling"
++        },
++        {
++          "file": "woodstox-core-7.2.0.jar",
++          "sha256": "689f5be95f9bb369d6c0e8db99a99f930b0c48d6a69b46151782b5816c7ea820",
++          "receipt": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832",
++          "kind": "module"
++        },
++        {
++          "file": "stax2-api-4.3.0.jar",
++          "sha256": "7c805f36129ea9fa42b696093b7ae1eb20bb6ccec65c8280d6f33db5609ca5e1",
++          "receipt": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "R17 side=merge mode=api apiDescriptors=1 contextDescriptors=0 root=configuration value=independent-replay provider=org.apache.maven.internal.xml.DefaultXmlService providerLoader=api\n",
++          "stderr": "",
++          "seconds": 0.112,
++          "cpuSeconds": 0.157,
++          "peakMB": 44.5,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Xmx256m",
++            "-Djava.io.tmpdir=/tmp/tmp1tyqm3j9",
++            "-cp",
++            "/tmp/tmp1tyqm3j9/caller",
++            "R17",
++            "merge",
++            "api",
++            "/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/fix/maven-api-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/fix/maven-api-annotations-4.1.0-SNAPSHOT.jar",
++            "/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/fix/maven-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/com/fasterxml/woodstox/woodstox-core/7.2.0/woodstox-core-7.2.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/org/codehaus/woodstox/stax2-api/4.3.0/stax2-api-4.3.0.jar"
++          ]
++        },
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "R17 side=merge mode=context apiDescriptors=0 contextDescriptors=1 root=configuration value=independent-replay provider=org.apache.maven.internal.xml.DefaultXmlService providerLoader=context\n",
++          "stderr": "",
++          "seconds": 0.153,
++          "cpuSeconds": 0.234,
++          "peakMB": 47.1,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Xmx256m",
++            "-Djava.io.tmpdir=/tmp/tmp1tyqm3j9",
++            "-cp",
++            "/tmp/tmp1tyqm3j9/caller",
++            "R17",
++            "merge",
++            "context",
++            "/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/fix/maven-api-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/fix/maven-api-annotations-4.1.0-SNAPSHOT.jar",
++            "/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/fix/maven-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/com/fasterxml/woodstox/woodstox-core/7.2.0/woodstox-core-7.2.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/org/codehaus/woodstox/stax2-api/4.3.0/stax2-api-4.3.0.jar"
++          ]
++        },
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "R17 side=merge mode=neither apiDescriptors=0 contextDescriptors=0 root=absent providerLoader=none failure=ExceptionInInitializerError/IllegalStateException\n",
++          "stderr": "",
++          "seconds": 0.092,
++          "cpuSeconds": 0.116,
++          "peakMB": 41.9,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Xmx256m",
++            "-Djava.io.tmpdir=/tmp/tmp1tyqm3j9",
++            "-cp",
++            "/tmp/tmp1tyqm3j9/caller",
++            "R17",
++            "merge",
++            "neither",
++            "/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/fix/maven-api-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/fix/maven-api-annotations-4.1.0-SNAPSHOT.jar",
++            "/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/fix/maven-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/com/fasterxml/woodstox/woodstox-core/7.2.0/woodstox-core-7.2.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/org/codehaus/woodstox/stax2-api/4.3.0/stax2-api-4.3.0.jar"
++          ]
++        }
++      ],
++      "coldDeploymentKeys": {
++        "api": "cf7b933f6fec69b3d1f590306cd30edf3a2a8c27351402bf2fafe07fd33f1844",
++        "context": "e01739aa89734c19aee128736aaf764ba34a1ec81cc342a1be8ae51a8c692b66",
++        "neither": "965704878771575a4b97457701f0f052c5afca0bcb1c7ba716f3a814f0aa3d3e"
++      },
++      "receiptTransfer": [
++        {
++          "from": "api",
++          "to": "api",
++          "accepted": true
++        },
++        {
++          "from": "api",
++          "to": "context",
++          "accepted": false
++        },
++        {
++          "from": "api",
++          "to": "neither",
++          "accepted": false
++        },
++        {
++          "from": "context",
++          "to": "api",
++          "accepted": false
++        },
++        {
++          "from": "context",
++          "to": "context",
++          "accepted": true
++        },
++        {
++          "from": "context",
++          "to": "neither",
++          "accepted": false
++        },
++        {
++          "from": "neither",
++          "to": "api",
++          "accepted": false
++        },
++        {
++          "from": "neither",
++          "to": "context",
++          "accepted": false
++        },
++        {
++          "from": "neither",
++          "to": "neither",
++          "accepted": true
++        }
++      ]
++    },
++    "parent": {
++      "revision": "3f908024ad180d128df3e3c81db12dc535819776",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "maven-api-xml-4.1.0-SNAPSHOT.jar",
++          "sha256": "bed2ba5297d7a0194a4460805aee5b69b3627bfae735c53b6276e1978db173b2",
++          "receipt": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832",
++          "kind": "own"
++        },
++        {
++          "file": "maven-xml-4.1.0-SNAPSHOT.jar",
++          "sha256": "c2a4792c46bd60f0c254bdc143930e16e34cd62c2c8b062a3cef9b3a259225ae",
++          "receipt": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832",
++          "kind": "own"
++        },
++        {
++          "file": "maven-api-annotations-4.1.0-SNAPSHOT.jar",
++          "sha256": "4073498e5b3e220dff499b3cb135cd9cf1ee51642ee8a416b90182f472f1f840",
++          "receipt": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832",
++          "kind": "sibling"
++        },
++        {
++          "file": "woodstox-core-7.2.0.jar",
++          "sha256": "689f5be95f9bb369d6c0e8db99a99f930b0c48d6a69b46151782b5816c7ea820",
++          "receipt": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832",
++          "kind": "module"
++        },
++        {
++          "file": "stax2-api-4.3.0.jar",
++          "sha256": "7c805f36129ea9fa42b696093b7ae1eb20bb6ccec65c8280d6f33db5609ca5e1",
++          "receipt": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "R17 side=parent mode=api apiDescriptors=1 contextDescriptors=0 root=absent providerLoader=none failure=ExceptionInInitializerError/IllegalStateException\n",
++          "stderr": "",
++          "seconds": 0.102,
++          "cpuSeconds": 0.131,
++          "peakMB": 42.5,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Xmx256m",
++            "-Djava.io.tmpdir=/tmp/tmp1tyqm3j9",
++            "-cp",
++            "/tmp/tmp1tyqm3j9/caller",
++            "R17",
++            "parent",
++            "api",
++            "/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/parent/maven-api-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/parent/maven-api-annotations-4.1.0-SNAPSHOT.jar",
++            "/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/parent/maven-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/com/fasterxml/woodstox/woodstox-core/7.2.0/woodstox-core-7.2.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/org/codehaus/woodstox/stax2-api/4.3.0/stax2-api-4.3.0.jar"
++          ]
++        },
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "R17 side=parent mode=context apiDescriptors=0 contextDescriptors=1 root=configuration value=independent-replay provider=org.apache.maven.internal.xml.DefaultXmlService providerLoader=context\n",
++          "stderr": "",
++          "seconds": 0.122,
++          "cpuSeconds": 0.19,
++          "peakMB": 46.9,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Xmx256m",
++            "-Djava.io.tmpdir=/tmp/tmp1tyqm3j9",
++            "-cp",
++            "/tmp/tmp1tyqm3j9/caller",
++            "R17",
++            "parent",
++            "context",
++            "/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/parent/maven-api-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/parent/maven-api-annotations-4.1.0-SNAPSHOT.jar",
++            "/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/parent/maven-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/com/fasterxml/woodstox/woodstox-core/7.2.0/woodstox-core-7.2.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/org/codehaus/woodstox/stax2-api/4.3.0/stax2-api-4.3.0.jar"
++          ]
++        },
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "R17 side=parent mode=neither apiDescriptors=0 contextDescriptors=0 root=absent providerLoader=none failure=ExceptionInInitializerError/IllegalStateException\n",
++          "stderr": "",
++          "seconds": 0.091,
++          "cpuSeconds": 0.117,
++          "peakMB": 41.5,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Xmx256m",
++            "-Djava.io.tmpdir=/tmp/tmp1tyqm3j9",
++            "-cp",
++            "/tmp/tmp1tyqm3j9/caller",
++            "R17",
++            "parent",
++            "neither",
++            "/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/parent/maven-api-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/parent/maven-api-annotations-4.1.0-SNAPSHOT.jar",
++            "/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/parent/maven-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/com/fasterxml/woodstox/woodstox-core/7.2.0/woodstox-core-7.2.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/org/codehaus/woodstox/stax2-api/4.3.0/stax2-api-4.3.0.jar"
++          ]
++        }
++      ],
++      "coldDeploymentKeys": {
++        "api": "78ce4169b113d0a26293c54caa60ff2da6810103364a1878956f2fc41a86bbae",
++        "context": "d5fe2f9cb7f66bd0202750eadf5ecfa050ecd2b717d84a0608093a61963366c0",
++        "neither": "a833c09670c2ee62fed9eeb29b3e6a3e9a84416709befc47b17e3742c12d70b8"
++      },
++      "receiptTransfer": [
++        {
++          "from": "api",
++          "to": "api",
++          "accepted": true
++        },
++        {
++          "from": "api",
++          "to": "context",
++          "accepted": false
++        },
++        {
++          "from": "api",
++          "to": "neither",
++          "accepted": false
++        },
++        {
++          "from": "context",
++          "to": "api",
++          "accepted": false
++        },
++        {
++          "from": "context",
++          "to": "context",
++          "accepted": true
++        },
++        {
++          "from": "context",
++          "to": "neither",
++          "accepted": false
++        },
++        {
++          "from": "neither",
++          "to": "api",
++          "accepted": false
++        },
++        {
++          "from": "neither",
++          "to": "context",
++          "accepted": false
++        },
++        {
++          "from": "neither",
++          "to": "neither",
++          "accepted": true
++        }
++      ]
++    }
++  },
++  "compile": {
++    "exit": 0,
++    "killed": false,
++    "stdout": "",
++    "stderr": "",
++    "seconds": 0.759,
++    "cpuSeconds": 1.496,
++    "peakMB": 101.3,
++    "argv": [
++      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
++      "-proc:none",
++      "-g",
++      "-parameters",
++      "--release",
++      "17",
++      "-cp",
++      "/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/fix/maven-api-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/fix/maven-xml-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/8db15451ef84f01d-61eb3109/out-1/artifacts/fix/maven-api-annotations-4.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/com/fasterxml/woodstox/woodstox-core/7.2.0/woodstox-core-7.2.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832/m2/org/codehaus/woodstox/stax2-api/4.3.0/stax2-api-4.3.0.jar",
++      "-d",
++      "/tmp/tmp1tyqm3j9/caller",
++      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-reproduction-17-a1d18841/001-a48440/work/verification/experiments/java-pr-proof-transfer-20/reproduction/R17.java"
++    ]
++  },
++  "callerClasses": {
++    "R17.class": "79bdd0c8b0171fd9acf032864933acc5092ffc18d5129ec644b109e545794168"
++  },
++  "registrationSha256": "1b4162953b615f0621313983709420f8836b64d31369935b9ec3dfe9d5dedd01"
++}
