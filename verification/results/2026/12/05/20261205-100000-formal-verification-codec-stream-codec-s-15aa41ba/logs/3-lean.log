@@ -1,0 +1,20 @@
+case=codec-stream step=lean door=http://127.0.0.1:18480/ phase=offline
+PASS prover-digest: db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00
+PASS model-digest: 4f743a3a26626bb9a14fb512be488103bba07e0d54c360e6b223218634fa0936
+PASS caller-digest
++ /home/filip/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean --version
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+PASS prover-version: Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
++ /home/filip/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba/001-6b1915/work/lib/benchmark/beyond-jbmc/extended/StreamHash.lean
+'StreamHash.fold_blocks' depends on axioms: [propext, Quot.sound]
+'StreamHash.all_partitions' depends on axioms: [propext, Quot.sound]
+'StreamHash.arbitrary_stream' depends on axioms: [propext, Quot.sound]
+'StreamHash.reset_stream' depends on axioms: [propext, Quot.sound]
+'StreamHash.empty_negative_byte' depends on axioms: [propext, Quot.sound]
+PASS kernel-output-as-recorded: 'StreamHash.fold_blocks' depends on axioms: [propext, Quot.sound]
+'StreamHash.all_partitions' depends on axioms: [propext, Quot.sound]
+'StreamHash.arbitrary_stream' depends on axioms: [propext, Quot.sound]
+'StreamHash.reset_stream' depends on axioms: [propext, Quot.sound]
+'StreamHash.empty_negative_byte' depends on axioms: [propext, Quot.sound]
+
+codec-stream lean: passed (5/5 checks)

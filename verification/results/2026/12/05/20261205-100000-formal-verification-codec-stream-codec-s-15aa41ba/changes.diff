@@ -1,0 +1,279 @@
+--- /dev/null
++++ b/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.14.json
+@@ -0,0 +1,107 @@
++{
++  "step": "side-1.14",
++  "checks": [
++    {
++      "name": "jar-1.14-digest",
++      "passed": true,
++      "detail": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9 (expected a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9)"
++    },
++    {
++      "name": "jar-1.14-signature",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"86FDC7E2A11262CB\", \"who\": \"Gary David Gregory (Code signing key) <ggregory@apache.org>\", \"fingerprint\": \"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB\"}"
++    },
++    {
++      "name": "sources-1.14-signature",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"86FDC7E2A11262CB\", \"who\": \"Gary David Gregory (Code signing key) <ggregory@apache.org>\", \"fingerprint\": \"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB\"}"
++    },
++    {
++      "name": "sources-1.14-murmur-equals-pin",
++      "passed": true,
++      "detail": "line endings only: sources jar 65841f99a303efd951582abcc668e3948269eeaa298edcdd7da1df7330e0b492 (1238 CRLF), pin c657aa550c8c329da696f241a0788677740765a1d117750b9fc04fa27730269e, LF text c657aa550c8c329da696f241a0788677740765a1d117750b9fc04fa27730269e vs c657aa550c8c329da696f241a0788677740765a1d117750b9fc04fa27730269e"
++    },
++    {
++      "name": "upstream-murmurhash3test-1.14-ran",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "caller-compiles-1.14",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.14-resolves-start",
++      "passed": true,
++      "detail": "public final void start(int)"
++    },
++    {
++      "name": "1.14-resolves-add",
++      "passed": true,
++      "detail": "public final void add(byte[], int, int)"
++    },
++    {
++      "name": "1.14-resolves-end",
++      "passed": true,
++      "detail": "public final int end()"
++    },
++    {
++      "name": "1.14-resolves-hash32x86",
++      "passed": true,
++      "detail": "public static int hash32x86(byte[], int, int, int)"
++    },
++    {
++      "name": "1.14-caller-calls-incremental-and-one-shot",
++      "passed": true,
++      "detail": ""
++    }
++  ],
++  "release": "1.14",
++  "commit": "af7b94750e2178b8437d9812b28e36ac87a455f2",
++  "jar": {
++    "file": "codec/1.14/commons-codec-1.14.jar",
++    "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9"
++  },
++  "sources": {
++    "file": "codec/1.14/commons-codec-1.14-sources.jar",
++    "sha256": "8f039d63b9e02a66f47c8bda13d389f2c7ca6fdd115f6294c58a0b628f7e568a"
++  },
++  "signatures": {
++    "jar": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "86FDC7E2A11262CB",
++      "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>",
++      "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"
++    },
++    "sources": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "86FDC7E2A11262CB",
++      "who": "Gary David Gregory (Code signing key) <ggregory@apache.org>",
++      "fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB"
++    }
++  },
++  "orderedClasspath": [
++    "caller (Incremental.class)",
++    "commons-codec-1.14.jar"
++  ],
++  "caller": {
++    "source": "lib/benchmark/beyond-jbmc/extended/Incremental.java",
++    "sourceSha256": "f030f14c701d8063611ae880146a20f2eed674661cb7950acd31693b55f7aaed",
++    "classSha256": "2b190de09b6037ba0b62e94d757a8741eccac4d1b6eecc927d5cc1bb166d0706",
++    "javac": "21.0.13+9-LTS",
++    "release": 8,
++    "historicalBytes": "not recovered: the earlier receipts name the caller's source digest, not its class bytes"
++  },
++  "murmurMembers": {
++    "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32.class": "0112d38d63090968fe20011e611ea9f2776424573c6c9903496bf3ee6028f43f",
++    "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.class": "e25d3855703ee496ff7e2d1a26399bdccc2854a2ff6542085611ca5553ff37dc",
++    "org/apache/commons/codec/digest/MurmurHash3.class": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813"
++  },
++  "upstreamTests": {
++    "file": "codec/1.14/upstream/MurmurHash3Test.java",
++    "commit": "af7b94750e2178b8437d9812b28e36ac87a455f2"
++  }
++}
+--- /dev/null
++++ b/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.15.json
+@@ -0,0 +1,117 @@
++{
++  "step": "side-1.15",
++  "checks": [
++    {
++      "name": "jar-1.15-digest",
++      "passed": true,
++      "detail": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63 (expected b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63)"
++    },
++    {
++      "name": "jar-1.15-signature",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"21939FF0CA2A6567\", \"who\": \"Alex Herbert (CODE SIGNING KEY) <aherbert@apache.org>\", \"fingerprint\": \"BC87A3FD0A54480F0BADBEBD21939FF0CA2A6567\"}"
++    },
++    {
++      "name": "sources-1.15-signature",
++      "passed": true,
++      "detail": "{\"state\": \"verified\", \"mark\": \"GOODSIG\", \"key\": \"21939FF0CA2A6567\", \"who\": \"Alex Herbert (CODE SIGNING KEY) <aherbert@apache.org>\", \"fingerprint\": \"BC87A3FD0A54480F0BADBEBD21939FF0CA2A6567\"}"
++    },
++    {
++      "name": "sources-1.15-murmur-equals-pin",
++      "passed": true,
++      "detail": "exact: sources jar fe85866bbca4088dd8bca5e23d893ba5e00b21f081894bf50fe5ddfa2081d466 (0 CRLF), pin fe85866bbca4088dd8bca5e23d893ba5e00b21f081894bf50fe5ddfa2081d466, LF text fe85866bbca4088dd8bca5e23d893ba5e00b21f081894bf50fe5ddfa2081d466 vs fe85866bbca4088dd8bca5e23d893ba5e00b21f081894bf50fe5ddfa2081d466"
++    },
++    {
++      "name": "upstream-murmurhash3test-1.15-ran",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "caller-compiles-1.15",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "1.15-resolves-start",
++      "passed": true,
++      "detail": "public final void start(int)"
++    },
++    {
++      "name": "1.15-resolves-add",
++      "passed": true,
++      "detail": "public final void add(byte[], int, int)"
++    },
++    {
++      "name": "1.15-resolves-end",
++      "passed": true,
++      "detail": "public final int end()"
++    },
++    {
++      "name": "1.15-resolves-hash32x86",
++      "passed": true,
++      "detail": "public static int hash32x86(byte[], int, int, int)"
++    },
++    {
++      "name": "1.15-caller-calls-incremental-and-one-shot",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "kernel-receipt-member-MurmurHash3",
++      "passed": true,
++      "detail": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70 vs 0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70"
++    },
++    {
++      "name": "kernel-receipt-member-MurmurHash3$IncrementalHash32x86",
++      "passed": true,
++      "detail": "e25d3855703ee496ff7e2d1a26399bdccc2854a2ff6542085611ca5553ff37dc vs e25d3855703ee496ff7e2d1a26399bdccc2854a2ff6542085611ca5553ff37dc"
++    }
++  ],
++  "release": "1.15",
++  "commit": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++  "jar": {
++    "file": "codec/1.15/commons-codec-1.15.jar",
++    "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63"
++  },
++  "sources": {
++    "file": "codec/1.15/commons-codec-1.15-sources.jar",
++    "sha256": "7019940b2298d333edb946e2db3d10f1caacbbd52bb64e85832cfd0017e049cc"
++  },
++  "signatures": {
++    "jar": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "21939FF0CA2A6567",
++      "who": "Alex Herbert (CODE SIGNING KEY) <aherbert@apache.org>",
++      "fingerprint": "BC87A3FD0A54480F0BADBEBD21939FF0CA2A6567"
++    },
++    "sources": {
++      "state": "verified",
++      "mark": "GOODSIG",
++      "key": "21939FF0CA2A6567",
++      "who": "Alex Herbert (CODE SIGNING KEY) <aherbert@apache.org>",
++      "fingerprint": "BC87A3FD0A54480F0BADBEBD21939FF0CA2A6567"
++    }
++  },
++  "orderedClasspath": [
++    "caller (Incremental.class)",
++    "commons-codec-1.15.jar"
++  ],
++  "caller": {
++    "source": "lib/benchmark/beyond-jbmc/extended/Incremental.java",
++    "sourceSha256": "f030f14c701d8063611ae880146a20f2eed674661cb7950acd31693b55f7aaed",
++    "classSha256": "2b190de09b6037ba0b62e94d757a8741eccac4d1b6eecc927d5cc1bb166d0706",
++    "javac": "21.0.13+9-LTS",
++    "release": 8,
++    "historicalBytes": "not recovered: the earlier receipts name the caller's source digest, not its class bytes"
++  },
++  "murmurMembers": {
++    "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32.class": "0112d38d63090968fe20011e611ea9f2776424573c6c9903496bf3ee6028f43f",
++    "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.class": "e25d3855703ee496ff7e2d1a26399bdccc2854a2ff6542085611ca5553ff37dc",
++    "org/apache/commons/codec/digest/MurmurHash3.class": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70"
++  },
++  "upstreamTests": {
++    "file": "codec/1.15/upstream/MurmurHash3Test.java",
++    "commit": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
++  }
++}
+--- /dev/null
++++ b/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/lean.json
+@@ -0,0 +1,46 @@
++{
++  "step": "lean",
++  "checks": [
++    {
++      "name": "prover-digest",
++      "passed": true,
++      "detail": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
++    },
++    {
++      "name": "model-digest",
++      "passed": true,
++      "detail": "4f743a3a26626bb9a14fb512be488103bba07e0d54c360e6b223218634fa0936"
++    },
++    {
++      "name": "caller-digest",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "prover-version",
++      "passed": true,
++      "detail": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
++    },
++    {
++      "name": "kernel-output-as-recorded",
++      "passed": true,
++      "detail": "'StreamHash.fold_blocks' depends on axioms: [propext, Quot.sound]\n'StreamHash.all_partitions' depends on axioms: [propext, Quot.sound]\n'StreamHash.arbitrary_stream' depends on axioms: [propext, Quot.sound]\n'StreamHash.reset_stream' depends on axioms: [propext, Quot.sound]\n'StreamHash.empty_negative_byte' depends on axioms: [propext, Quot.sound]\n"
++    }
++  ],
++  "prover": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
++  "proverPath": "/home/filip/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean",
++  "proverSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
++  "model": "lib/benchmark/beyond-jbmc/extended/StreamHash.lean",
++  "modelSha256": "4f743a3a26626bb9a14fb512be488103bba07e0d54c360e6b223218634fa0936",
++  "receipt": "verification/beyond-jbmc/assurance/codec-sequence/receipt.json",
++  "receiptSha256": "5c5246215b03d2d22c7464a75be27ca46e1540b6044f03a18973e4500f655b1b",
++  "seconds": 0.6,
++  "claims": [
++    "fold_blocks",
++    "all_partitions",
++    "arbitrary_stream",
++    "reset_stream",
++    "empty_negative_byte"
++  ],
++  "scope": "Executable algebra over fixed-width bit vectors and finite byte lists. Original Java correspondence is measured separately on the released caller and its bounds."
++}
