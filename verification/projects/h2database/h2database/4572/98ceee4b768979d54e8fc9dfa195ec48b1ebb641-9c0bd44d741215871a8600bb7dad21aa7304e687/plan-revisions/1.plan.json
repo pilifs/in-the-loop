@@ -1,0 +1,46 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/h2database/h2database/pull/4572",
+  "revisions": {
+    "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+    "fix": "9c0bd44d741215871a8600bb7dad21aa7304e687"
+  },
+  "routingSha256": "c1eaa767408feee0f1d5b4b0993a380124504e0be95d2bb81bd619e04266bc5c",
+  "summary": "Two committed versions reopen with the final value and an unchanged sentinel",
+  "sourceSetup": {
+    "case": "p19-h2-4572",
+    "request": "verification/setups/java-pr-proof-transfer-20/request.json",
+    "record": "verification/setups/java-pr-proof-transfer-20/setup-record.json",
+    "created": false
+  },
+  "claims": [
+    {
+      "id": "intent",
+      "role": "Intent",
+      "subjectId": "subject-7d02cbcf164a",
+      "statement": "Two committed versions reopen with the final value and an unchanged sentinel",
+      "domain": "single private MVStore file; fresh write process and new read-only JVM",
+      "basis": "public map reads independent of writer JVM",
+      "falsifier": "separate synthetic write/force overlap timeline can fail despite correct clean readback",
+      "control": "preserve",
+      "blocker": "A clean readback alone cannot establish ordering over retired extents or power-failure durability."
+    },
+    {
+      "id": "preserve",
+      "role": "Control",
+      "subjectId": "subject-7d02cbcf164a",
+      "statement": "second unchanged key survives both commits",
+      "domain": "single private MVStore file; fresh write process and new read-only JVM",
+      "basis": "public map reads independent of writer JVM",
+      "falsifier": "separate synthetic write/force overlap timeline can fail despite correct clean readback",
+      "blocker": "Case observer receipt and independent readback are required.",
+      "control": "preserve"
+    }
+  ],
+  "questions": [],
+  "blocker": "A clean readback alone cannot establish ordering over retired extents or power-failure durability.",
+  "limitations": [
+    "A clean readback alone cannot establish ordering over retired extents or power-failure durability."
+  ],
+  "authoring": "Directed position with a frozen case registration and a separate evaluator. The study scorecard links its measured evidence."
+}

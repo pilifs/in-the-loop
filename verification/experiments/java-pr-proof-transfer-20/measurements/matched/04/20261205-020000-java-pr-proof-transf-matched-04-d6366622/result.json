@@ -1,0 +1,947 @@
+{
+  "schema": "transfer-execution/v1",
+  "job": "20261205-020000-java-pr-proof-transf-matched-04-d6366622",
+  "position": 4,
+  "arm": "matched",
+  "statementSha256": "ec337ebaf06c8c8481bc9b4214c16368c828e483ae0c40ca5b8535623d1ee96d",
+  "sourceSha256": "8ade7ed24db509b012ce398966ff4cfc62a4e638a37934b16840b32d879ba8a7",
+  "jdk": {
+    "id": "jdk-21.0.13-9-LTS",
+    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+  },
+  "sides": {
+    "fix": {
+      "revision": "67f2d5fea86c02ef951f1513e29c1c579419de46",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "jackson-core-3.1.7-SNAPSHOT.jar",
+          "sha256": "100baf40214bcfdc344880466e60ccd19f6ce1085c34668be0a1995d400c13c8",
+          "receipt": "ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b",
+          "kind": "own"
+        },
+        {
+          "file": "fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+          "receipt": "ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "bytes=false validArrayAndExplicitClose=true\nbytes=true validArrayAndExplicitClose=true\n",
+          "stderr": "",
+          "seconds": 0.102,
+          "cpuSeconds": 0.149,
+          "peakMB": 44.2,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmph3l0qo6m",
+            "-cp",
+            "/tmp/tmph3l0qo6m/caller:/home/filip/.cache/in-the-loop/readiness/work/ce697eca8d954eba-c447f8f3/out-1/artifacts/fix/jackson-core-3.1.7-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar",
+            "M04"
+          ]
+        }
+      ],
+      "stock": {
+        "property": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 11.957,
+          "cpuSeconds": 11.945,
+          "peakMB": 783.7,
+          "argv": [
+            "/usr/bin/jbmc",
+            "M04",
+            "--classpath",
+            "/tmp/tmph3l0qo6m/caller:/home/filip/.cache/in-the-loop/readiness/work/ce697eca8d954eba-c447f8f3/out-1/artifacts/fix/jackson-core-3.1.7-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar:/usr/lib/core-models.jar",
+            "--function",
+            "M04.check",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "de99199a7739d063041fe2f5b679f30b2ac50cd275d416b554ed1643e5b1f769",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::M04.check:(Z)V.1",
+              "status": "SUCCESS",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "M04.java",
+                "function": "java::M04.check:(Z)V",
+                "line": "37",
+                "propertyId": "java::M04.check:(Z)V.1"
+              }
+            },
+            {
+              "property": "java::M04.check:(Z)V.assertion.1",
+              "status": "SUCCESS",
+              "description": "assertion at file M04.java line 38 function java::M04.check:(Z)V bytecode-index 10",
+              "sourceLocation": {
+                "bytecodeIndex": "10",
+                "comment": "assertion at file M04.java line 38 function java::M04.check:(Z)V bytecode-index 10",
+                "file": "M04.java",
+                "function": "java::M04.check:(Z)V",
+                "line": "38",
+                "propertyClass": "assertion",
+                "propertyId": "java::M04.check:(Z)V.assertion.1"
+              }
+            },
+            {
+              "property": "java::tools.jackson.core.io.CharTypes.<clinit>:()V.unwind.1",
+              "status": "FAILURE",
+              "description": "unwinding assertion loop 1",
+              "sourceLocation": {
+                "bytecodeIndex": "49",
+                "file": "tools/jackson/core/io/CharTypes.java",
+                "function": "java::tools.jackson.core.io.CharTypes.<clinit>:()V",
+                "line": "32"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000",
+                    "data": "false",
+                    "name": "integer",
+                    "type": "const boolean",
+                    "width": 8
+                  }
+                ]
+              ]
+            }
+          ],
+          "propertyCount": 15,
+          "messages": []
+        },
+        "falseControl": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 11.585,
+          "cpuSeconds": 11.583,
+          "peakMB": 783.8,
+          "argv": [
+            "/usr/bin/jbmc",
+            "M04",
+            "--classpath",
+            "/tmp/tmph3l0qo6m/caller:/home/filip/.cache/in-the-loop/readiness/work/ce697eca8d954eba-c447f8f3/out-1/artifacts/fix/jackson-core-3.1.7-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar:/usr/lib/core-models.jar",
+            "--function",
+            "M04.falseControl",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "4959e40e608dbc9fdbaa7e45dd88130727a1615acb5a32d9bbe179b372ced8c2",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::M04.falseControl:(Z)V.1",
+              "status": "SUCCESS",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "M04.java",
+                "function": "java::M04.falseControl:(Z)V",
+                "line": "42",
+                "propertyId": "java::M04.falseControl:(Z)V.1"
+              }
+            },
+            {
+              "property": "java::M04.falseControl:(Z)V.assertion.1",
+              "status": "SUCCESS",
+              "description": "assertion at file M04.java line 43 function java::M04.falseControl:(Z)V bytecode-index 8",
+              "sourceLocation": {
+                "bytecodeIndex": "8",
+                "comment": "assertion at file M04.java line 43 function java::M04.falseControl:(Z)V bytecode-index 8",
+                "file": "M04.java",
+                "function": "java::M04.falseControl:(Z)V",
+                "line": "43",
+                "propertyClass": "assertion",
+                "propertyId": "java::M04.falseControl:(Z)V.assertion.1"
+              }
+            },
+            {
+              "property": "java::tools.jackson.core.io.CharTypes.<clinit>:()V.unwind.1",
+              "status": "FAILURE",
+              "description": "unwinding assertion loop 1",
+              "sourceLocation": {
+                "bytecodeIndex": "49",
+                "file": "tools/jackson/core/io/CharTypes.java",
+                "function": "java::tools.jackson.core.io.CharTypes.<clinit>:()V",
+                "line": "32"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000",
+                    "data": "false",
+                    "name": "integer",
+                    "type": "const boolean",
+                    "width": 8
+                  }
+                ]
+              ]
+            }
+          ],
+          "propertyCount": 15,
+          "messages": []
+        }
+      },
+      "native": {
+        "property": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.071,
+          "cpuSeconds": 0.067,
+          "peakMB": 59.1,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmph3l0qo6m/caller",
+            "M04#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/ce697eca8d954eba-c447f8f3/out-1/artifacts/fix/jackson-core-3.1.7-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar",
+            "--assert",
+            "result",
+            "--assume",
+            "true",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmph3l0qo6m/fixproperty",
+            "--json"
+          ],
+          "stdoutSha256": "adfc858e041a55a8cde4c93598f037f7e4b40a3e80e3e43d6bd490dd33511baf",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "M04#property",
+              "domain": "bytes: boolean",
+              "assume": "true",
+              "assert": "result",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then",
+              "statement": "/tmp/tmph3l0qo6m/fixproperty/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "M04#property cannot be verified: the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then",
+                  "uri": null,
+                  "line": 11
+                }
+              ],
+              "output": "✗ M04#property cannot be verified: the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then\n",
+              "work": "/tmp/tmph3l0qo6m/fixproperty",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "bytes",
+                      "type": "boolean",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "bytes: boolean"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "true",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against result",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        },
+        "falseControl": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.061,
+          "cpuSeconds": 0.06,
+          "peakMB": 59.1,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmph3l0qo6m/caller",
+            "M04#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/ce697eca8d954eba-c447f8f3/out-1/artifacts/fix/jackson-core-3.1.7-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar",
+            "--assert",
+            "false",
+            "--assume",
+            "true",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmph3l0qo6m/fixfalseControl",
+            "--json"
+          ],
+          "stdoutSha256": "f4225136159e0c18e26567e4ee7958a75b83ca3df80ecbd33062adef2a93a13b",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "M04#property",
+              "domain": "bytes: boolean",
+              "assume": "true",
+              "assert": "false",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then",
+              "statement": "/tmp/tmph3l0qo6m/fixfalseControl/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "M04#property cannot be verified: the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then",
+                  "uri": null,
+                  "line": 11
+                }
+              ],
+              "output": "✗ M04#property cannot be verified: the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then\n",
+              "work": "/tmp/tmph3l0qo6m/fixfalseControl",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "bytes",
+                      "type": "boolean",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "bytes: boolean"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "true",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against false",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        }
+      }
+    },
+    "parent": {
+      "revision": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "jackson-core-3.1.7-SNAPSHOT.jar",
+          "sha256": "10c9cee9cd5d6dc4b60a24d37554f93bd2ba70f8acb861282e2d759edc917299",
+          "receipt": "ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b",
+          "kind": "own"
+        },
+        {
+          "file": "fastdoubleparser-2.0.1.jar",
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+          "receipt": "ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "bytes=false validArrayAndExplicitClose=true\nbytes=true validArrayAndExplicitClose=true\n",
+          "stderr": "",
+          "seconds": 0.091,
+          "cpuSeconds": 0.129,
+          "peakMB": 59.1,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmph3l0qo6m",
+            "-cp",
+            "/tmp/tmph3l0qo6m/caller:/home/filip/.cache/in-the-loop/readiness/work/ce697eca8d954eba-c447f8f3/out-1/artifacts/parent/jackson-core-3.1.7-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar",
+            "M04"
+          ]
+        }
+      ],
+      "stock": {
+        "property": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 12.095,
+          "cpuSeconds": 12.089,
+          "peakMB": 783.5,
+          "argv": [
+            "/usr/bin/jbmc",
+            "M04",
+            "--classpath",
+            "/tmp/tmph3l0qo6m/caller:/home/filip/.cache/in-the-loop/readiness/work/ce697eca8d954eba-c447f8f3/out-1/artifacts/parent/jackson-core-3.1.7-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar:/usr/lib/core-models.jar",
+            "--function",
+            "M04.check",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "4bb902f0006c4d0ee4a9ed965dead6603d8e80c4228db25bfba546e6541fae74",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::M04.check:(Z)V.1",
+              "status": "SUCCESS",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "M04.java",
+                "function": "java::M04.check:(Z)V",
+                "line": "37",
+                "propertyId": "java::M04.check:(Z)V.1"
+              }
+            },
+            {
+              "property": "java::M04.check:(Z)V.assertion.1",
+              "status": "SUCCESS",
+              "description": "assertion at file M04.java line 38 function java::M04.check:(Z)V bytecode-index 10",
+              "sourceLocation": {
+                "bytecodeIndex": "10",
+                "comment": "assertion at file M04.java line 38 function java::M04.check:(Z)V bytecode-index 10",
+                "file": "M04.java",
+                "function": "java::M04.check:(Z)V",
+                "line": "38",
+                "propertyClass": "assertion",
+                "propertyId": "java::M04.check:(Z)V.assertion.1"
+              }
+            },
+            {
+              "property": "java::tools.jackson.core.io.CharTypes.<clinit>:()V.unwind.1",
+              "status": "FAILURE",
+              "description": "unwinding assertion loop 1",
+              "sourceLocation": {
+                "bytecodeIndex": "49",
+                "file": "tools/jackson/core/io/CharTypes.java",
+                "function": "java::tools.jackson.core.io.CharTypes.<clinit>:()V",
+                "line": "32"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000",
+                    "data": "false",
+                    "name": "integer",
+                    "type": "const boolean",
+                    "width": 8
+                  }
+                ]
+              ]
+            }
+          ],
+          "propertyCount": 15,
+          "messages": []
+        },
+        "falseControl": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 12.619,
+          "cpuSeconds": 12.613,
+          "peakMB": 783.8,
+          "argv": [
+            "/usr/bin/jbmc",
+            "M04",
+            "--classpath",
+            "/tmp/tmph3l0qo6m/caller:/home/filip/.cache/in-the-loop/readiness/work/ce697eca8d954eba-c447f8f3/out-1/artifacts/parent/jackson-core-3.1.7-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar:/usr/lib/core-models.jar",
+            "--function",
+            "M04.falseControl",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "249b5717b2c7091f9862f728ef435d94ee415e8344ca7ae6fec71178b324ef65",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::M04.falseControl:(Z)V.1",
+              "status": "SUCCESS",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "M04.java",
+                "function": "java::M04.falseControl:(Z)V",
+                "line": "42",
+                "propertyId": "java::M04.falseControl:(Z)V.1"
+              }
+            },
+            {
+              "property": "java::M04.falseControl:(Z)V.assertion.1",
+              "status": "SUCCESS",
+              "description": "assertion at file M04.java line 43 function java::M04.falseControl:(Z)V bytecode-index 8",
+              "sourceLocation": {
+                "bytecodeIndex": "8",
+                "comment": "assertion at file M04.java line 43 function java::M04.falseControl:(Z)V bytecode-index 8",
+                "file": "M04.java",
+                "function": "java::M04.falseControl:(Z)V",
+                "line": "43",
+                "propertyClass": "assertion",
+                "propertyId": "java::M04.falseControl:(Z)V.assertion.1"
+              }
+            },
+            {
+              "property": "java::tools.jackson.core.io.CharTypes.<clinit>:()V.unwind.1",
+              "status": "FAILURE",
+              "description": "unwinding assertion loop 1",
+              "sourceLocation": {
+                "bytecodeIndex": "49",
+                "file": "tools/jackson/core/io/CharTypes.java",
+                "function": "java::tools.jackson.core.io.CharTypes.<clinit>:()V",
+                "line": "32"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000",
+                    "data": "false",
+                    "name": "integer",
+                    "type": "const boolean",
+                    "width": 8
+                  }
+                ]
+              ]
+            }
+          ],
+          "propertyCount": 15,
+          "messages": []
+        }
+      },
+      "native": {
+        "property": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.061,
+          "cpuSeconds": 0.06,
+          "peakMB": 59.2,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmph3l0qo6m/caller",
+            "M04#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/ce697eca8d954eba-c447f8f3/out-1/artifacts/parent/jackson-core-3.1.7-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar",
+            "--assert",
+            "result",
+            "--assume",
+            "true",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmph3l0qo6m/parentproperty",
+            "--json"
+          ],
+          "stdoutSha256": "36969c1ec8dd2d781d3d4a95343cd46ea9e72010549ee6261bad46827fb8886a",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "M04#property",
+              "domain": "bytes: boolean",
+              "assume": "true",
+              "assert": "result",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then",
+              "statement": "/tmp/tmph3l0qo6m/parentproperty/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "M04#property cannot be verified: the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then",
+                  "uri": null,
+                  "line": 11
+                }
+              ],
+              "output": "✗ M04#property cannot be verified: the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then\n",
+              "work": "/tmp/tmph3l0qo6m/parentproperty",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "bytes",
+                      "type": "boolean",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "bytes: boolean"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "true",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against result",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        },
+        "falseControl": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.071,
+          "cpuSeconds": 0.064,
+          "peakMB": 59.2,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmph3l0qo6m/caller",
+            "M04#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/ce697eca8d954eba-c447f8f3/out-1/artifacts/parent/jackson-core-3.1.7-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar",
+            "--assert",
+            "false",
+            "--assume",
+            "true",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmph3l0qo6m/parentfalseControl",
+            "--json"
+          ],
+          "stdoutSha256": "5cd86001781e65e6ecd94a17f82c422e573fc19e7012a167576e78f842ce2719",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "M04#property",
+              "domain": "bytes: boolean",
+              "assume": "true",
+              "assert": "false",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then",
+              "statement": "/tmp/tmph3l0qo6m/parentfalseControl/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "M04#property cannot be verified: the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then",
+                  "uri": null,
+                  "line": 11
+                }
+              ],
+              "output": "✗ M04#property cannot be verified: the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then\n",
+              "work": "/tmp/tmph3l0qo6m/parentfalseControl",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "bytes",
+                      "type": "boolean",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "bytes: boolean"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "true",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against false",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        }
+      }
+    }
+  },
+  "compile": {
+    "exit": 0,
+    "killed": false,
+    "stdout": "",
+    "stderr": "",
+    "seconds": 0.811,
+    "cpuSeconds": 1.498,
+    "peakMB": 95.2,
+    "argv": [
+      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
+      "-proc:none",
+      "-g",
+      "-parameters",
+      "--release",
+      "17",
+      "-cp",
+      "/home/filip/.cache/in-the-loop/readiness/work/ce697eca8d954eba-c447f8f3/out-1/artifacts/fix/jackson-core-3.1.7-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar",
+      "-d",
+      "/tmp/tmph3l0qo6m/caller",
+      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-matched-04-d6366622/001-526325/work/verification/experiments/java-pr-proof-transfer-20/matched/M04.java"
+    ]
+  },
+  "callerClasses": {
+    "M04.class": "281de1a0f61bdd73d8d5f3e1c41f08bb4139ceb97e382c8024ed1e1a98ef75aa"
+  },
+  "registrationSha256": "94e0dcbb647a7d7ce95eeb07f4ed2ae354b5c1efc89fe236141f8b3ae837b062"
+}

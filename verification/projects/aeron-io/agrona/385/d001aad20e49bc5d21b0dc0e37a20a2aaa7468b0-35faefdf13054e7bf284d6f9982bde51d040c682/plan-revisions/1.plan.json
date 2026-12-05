@@ -1,0 +1,46 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/aeron-io/agrona/pull/385",
+  "revisions": {
+    "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+    "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+  },
+  "routingSha256": "d0d12257c7950f876ef5a9ca3f1d2bd045f09eb494ed7de12394f1c858c38fb3",
+  "summary": "An ordinary expanding Java buffer copy writes only its declared range",
+  "sourceSetup": {
+    "case": "p16-agrona-385",
+    "request": "verification/setups/java-pr-proof-transfer-20/request.json",
+    "record": "verification/setups/java-pr-proof-transfer-20/setup-record.json",
+    "created": false
+  },
+  "claims": [
+    {
+      "id": "intent",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "An ordinary expanding Java buffer copy writes only its declared range",
+      "domain": "new bounds-checked ExpandableArrayBuffer capacity 4, three valid bytes at destination offset 3",
+      "basis": "public Java readback on non-native buffer",
+      "falsifier": "independent compare of every destination byte and capacity growth",
+      "control": "preserve",
+      "blocker": "The registered ordinary successful write does not decide the complete rejection-state obligation."
+    },
+    {
+      "id": "preserve",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "existing prefix survives and input bytes stay unchanged",
+      "domain": "new bounds-checked ExpandableArrayBuffer capacity 4, three valid bytes at destination offset 3",
+      "basis": "public Java readback on non-native buffer",
+      "falsifier": "independent compare of every destination byte and capacity growth",
+      "blocker": "Case observer receipt and independent readback are required.",
+      "control": "preserve"
+    }
+  ],
+  "questions": [],
+  "blocker": "The registered ordinary successful write does not decide the complete rejection-state obligation.",
+  "limitations": [
+    "The registered ordinary successful write does not decide the complete rejection-state obligation."
+  ],
+  "authoring": "Directed position with a frozen case registration and a separate evaluator. The study scorecard links its measured evidence."
+}

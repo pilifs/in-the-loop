@@ -1,0 +1,417 @@
+{
+  "schema": "transfer-execution/v1",
+  "job": "20261205-020000-java-pr-proof-transf-stock-05-95271a37",
+  "position": 5,
+  "arm": "stock",
+  "statementSha256": "9eb50d51082786a2de421daa9958973fa48406bb9c0067211ae27ebea5b61771",
+  "sourceSha256": "7abbc7322d69c96e7e2952179d740b061065f550a57e4a33cb87e4d4e278308d",
+  "jdk": {
+    "id": "jdk-21.0.13-9-LTS",
+    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+  },
+  "sides": {
+    "fix": {
+      "revision": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "commons-collections4-4.6.1-SNAPSHOT.jar",
+          "sha256": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a",
+          "receipt": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
+          "kind": "own"
+        },
+        {
+          "file": "commons-codec-1.22.1.jar",
+          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
+          "receipt": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "reverse=false npe=false returned=true size=2 original_key_absent=true ordered_at_transformed_key=true\nreverse=true npe=false returned=true size=2 original_key_absent=true ordered_at_transformed_key=true\nsingle_put_control=true\n",
+          "stderr": "",
+          "seconds": 0.051,
+          "cpuSeconds": 0.071,
+          "peakMB": 40.6,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpplt8yzgt",
+            "-cp",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+            "P05"
+          ]
+        }
+      ],
+      "jvmReplays": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "replayed=property\n",
+          "stderr": "",
+          "seconds": 0.051,
+          "cpuSeconds": 0.073,
+          "peakMB": 40.5,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpplt8yzgt",
+            "-cp",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+            "P05",
+            "property",
+            "false"
+          ]
+        },
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "replayed=property\n",
+          "stderr": "",
+          "seconds": 0.061,
+          "cpuSeconds": 0.083,
+          "peakMB": 40.4,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpplt8yzgt",
+            "-cp",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+            "P05",
+            "property",
+            "true"
+          ]
+        },
+        {
+          "exit": 1,
+          "killed": false,
+          "stdout": "",
+          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P05 false after bulk attempt\n\tat P05.falseControl(P05.java:40)\n\tat P05.main(P05.java:52)\n",
+          "seconds": 0.051,
+          "cpuSeconds": 0.073,
+          "peakMB": 40.5,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpplt8yzgt",
+            "-cp",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+            "P05",
+            "falseControl",
+            "false"
+          ]
+        },
+        {
+          "exit": 1,
+          "killed": false,
+          "stdout": "",
+          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P05 false after bulk attempt\n\tat P05.falseControl(P05.java:40)\n\tat P05.main(P05.java:52)\n",
+          "seconds": 0.061,
+          "cpuSeconds": 0.077,
+          "peakMB": 40.6,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpplt8yzgt",
+            "-cp",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+            "P05",
+            "falseControl",
+            "true"
+          ]
+        }
+      ],
+      "stock": {
+        "property": {
+          "exit": -9,
+          "killed": true,
+          "seconds": 120.442,
+          "cpuSeconds": 120.411,
+          "peakMB": 4849.0,
+          "argv": [
+            "/usr/bin/jbmc",
+            "P05",
+            "--classpath",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar:/usr/lib/core-models.jar",
+            "--function",
+            "P05.property",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "f4841284c6255504dbc02a4574ae71bc632fee6abb52df5591183d55b20d1cba",
+          "stderr": "",
+          "diagnostic": "ion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+        },
+        "falseControl": {
+          "exit": -9,
+          "killed": true,
+          "seconds": 120.408,
+          "cpuSeconds": 120.389,
+          "peakMB": 4797.2,
+          "argv": [
+            "/usr/bin/jbmc",
+            "P05",
+            "--classpath",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar:/usr/lib/core-models.jar",
+            "--function",
+            "P05.falseControl",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "accc376b0343484c1b495e3009ad69031f7a856ce14b2b8848276219575d85c3",
+          "stderr": "",
+          "diagnostic": "\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.apache.commons.collections4.FluentIterable.iterator() iteration 17\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Not unwinding recursion org.apache.commons.collections4.IterableUtils$10.iterator() iteration 33\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+        }
+      }
+    },
+    "parent": {
+      "revision": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "commons-collections4-4.6.1-SNAPSHOT.jar",
+          "sha256": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6",
+          "receipt": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
+          "kind": "own"
+        },
+        {
+          "file": "commons-codec-1.22.1.jar",
+          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
+          "receipt": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "reverse=false npe=true returned=false size=0 original_key_absent=true ordered_at_transformed_key=false\nreverse=true npe=true returned=false size=0 original_key_absent=true ordered_at_transformed_key=false\nsingle_put_control=true\n",
+          "stderr": "",
+          "seconds": 0.061,
+          "cpuSeconds": 0.079,
+          "peakMB": 44.1,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpplt8yzgt",
+            "-cp",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+            "P05"
+          ]
+        }
+      ],
+      "jvmReplays": [
+        {
+          "exit": 1,
+          "killed": false,
+          "stdout": "",
+          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P05 bulk values and transformed key\n\tat P05.property(P05.java:34)\n\tat P05.main(P05.java:50)\n",
+          "seconds": 0.061,
+          "cpuSeconds": 0.071,
+          "peakMB": 44.1,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpplt8yzgt",
+            "-cp",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+            "P05",
+            "property",
+            "false"
+          ]
+        },
+        {
+          "exit": 1,
+          "killed": false,
+          "stdout": "",
+          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P05 bulk values and transformed key\n\tat P05.property(P05.java:34)\n\tat P05.main(P05.java:50)\n",
+          "seconds": 0.051,
+          "cpuSeconds": 0.066,
+          "peakMB": 44.1,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpplt8yzgt",
+            "-cp",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+            "P05",
+            "property",
+            "true"
+          ]
+        },
+        {
+          "exit": 1,
+          "killed": false,
+          "stdout": "",
+          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P05 false after bulk attempt\n\tat P05.falseControl(P05.java:40)\n\tat P05.main(P05.java:52)\n",
+          "seconds": 0.061,
+          "cpuSeconds": 0.073,
+          "peakMB": 44.1,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpplt8yzgt",
+            "-cp",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+            "P05",
+            "falseControl",
+            "false"
+          ]
+        },
+        {
+          "exit": 1,
+          "killed": false,
+          "stdout": "",
+          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P05 false after bulk attempt\n\tat P05.falseControl(P05.java:40)\n\tat P05.main(P05.java:52)\n",
+          "seconds": 0.051,
+          "cpuSeconds": 0.064,
+          "peakMB": 44.1,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpplt8yzgt",
+            "-cp",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+            "P05",
+            "falseControl",
+            "true"
+          ]
+        }
+      ],
+      "stock": {
+        "property": {
+          "exit": -9,
+          "killed": true,
+          "seconds": 120.449,
+          "cpuSeconds": 120.429,
+          "peakMB": 4753.9,
+          "argv": [
+            "/usr/bin/jbmc",
+            "P05",
+            "--classpath",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar:/usr/lib/core-models.jar",
+            "--function",
+            "P05.property",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "fdce0fee235b480e21846c8ab3f3d2903ea61a83a1b866c637eed3cc53046fd0",
+          "stderr": "",
+          "diagnostic": "ion java::org.apache.commons.collections4.iterators.EmptyIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+        },
+        "falseControl": {
+          "exit": -9,
+          "killed": true,
+          "seconds": 120.458,
+          "cpuSeconds": 120.451,
+          "peakMB": 4736.6,
+          "argv": [
+            "/usr/bin/jbmc",
+            "P05",
+            "--classpath",
+            "/tmp/tmpplt8yzgt/caller:/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar:/usr/lib/core-models.jar",
+            "--function",
+            "P05.falseControl",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "c78e0275722bfe8a359990dbab837c060ef2e2a4926dec0612603c89e327efd9",
+          "stderr": "",
+          "diagnostic": "ion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+        }
+      }
+    }
+  },
+  "compile": {
+    "exit": 0,
+    "killed": false,
+    "stdout": "",
+    "stderr": "warning: [options] source value 8 is obsolete and will be removed in a future release\nwarning: [options] target value 8 is obsolete and will be removed in a future release\nwarning: [options] To suppress warnings about obsolete options, use -Xlint:-options.\n3 warnings\n",
+    "seconds": 0.567,
+    "cpuSeconds": 1.079,
+    "peakMB": 102.4,
+    "argv": [
+      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
+      "-proc:none",
+      "-g",
+      "-parameters",
+      "--release",
+      "8",
+      "-cp",
+      "/home/filip/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+      "-d",
+      "/tmp/tmpplt8yzgt/caller",
+      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-stock-05-95271a37/001-efc90d/work/verification/experiments/java-pr-proof-transfer-20/first/stock/callers/P05.java"
+    ]
+  },
+  "callerClasses": {
+    "P05$1.class": "e574acf66cef7cba9961d912dd16d90d71f7cc153c1e206841a4bf8160ac5ffa",
+    "P05$Outcome.class": "51c852f31edc1b15f437101fdcf883895193535118391366953c333088e0bbec",
+    "P05.class": "d2d7ac715896fd6b84b3f7d67c0633dfebd282778f0dc42dfe8c575163e90fb3"
+  },
+  "registrationSha256": "f689de4151f5b952b2679e4979f11f5532bca3e376f4eae5cf30ff7817094389"
+}

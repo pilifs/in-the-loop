@@ -12,29 +12,29 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-05T02:38:21.266Z",
-  "duration_seconds": 937650,
+  "ended": "2026-12-05T02:59:28.987Z",
+  "duration_seconds": 938918,
   "stats": {
     "turns": 74,
-    "api_calls": 11908,
-    "tool_calls": 28680,
-    "tool_errors": 594,
+    "api_calls": 11976,
+    "tool_calls": 28811,
+    "tool_errors": 596,
     "compactions": 51,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 16796312,
-      "output_tokens": 6953083,
-      "cache_read_input_tokens": 3277423488,
+      "input_tokens": 16815555,
+      "output_tokens": 6996100,
+      "cache_read_input_tokens": 3303889408,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 15407,
-    "exec": 11381,
-    "apply_patch": 1551,
+    "Bash": 15456,
+    "exec": 11444,
+    "apply_patch": 1566,
     "wait": 156,
     "sleep": 125,
-    "send_message": 39,
+    "send_message": 43,
     "send_message_to_user_async": 8,
     "spawn_agent": 7,
     "followup_task": 3,
@@ -491,13 +491,16 @@
     "verification/experiments/java-pr-intake-2026-11-30/recover.py",
     "verification/experiments/java-pr-project-depth/audit.py",
     "verification/experiments/java-pr-project-depth/source_runtime.py",
+    "verification/experiments/java-pr-proof-transfer-20/audit.py",
     "verification/experiments/java-pr-proof-transfer-20/collect.py",
     "verification/experiments/java-pr-proof-transfer-20/execute.py",
     "verification/experiments/java-pr-proof-transfer-20/guided/P13.java",
     "verification/experiments/java-pr-proof-transfer-20/guided/P18.java",
     "verification/experiments/java-pr-proof-transfer-20/guided/P20.java",
     "verification/experiments/java-pr-proof-transfer-20/protocol.md",
+    "verification/experiments/java-pr-proof-transfer-20/publish.py",
     "verification/experiments/java-pr-proof-transfer-20/register.py",
+    "verification/experiments/java-pr-proof-transfer-20/report.py",
     "verification/experiments/java-pr-proof-transfer-20/setup_costs.py",
     "verification/experiments/pr-intake-routing/cold_target.py",
     "verification/experiments/pr-intake-routing/evaluate.py",
@@ -1666,24 +1669,24 @@
     {
       "index": 51,
       "started": "2026-12-03T21:11:25.401Z",
-      "ended": "2026-12-05T02:38:21.266Z",
+      "ended": "2026-12-05T02:59:28.987Z",
       "turns": 2,
-      "api_calls": 247,
+      "api_calls": 315,
       "usage": {
-        "input_tokens": 326666,
-        "output_tokens": 114923,
-        "cache_read_input_tokens": 60750208,
+        "input_tokens": 345909,
+        "output_tokens": 157940,
+        "cache_read_input_tokens": 87216128,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 358334
+      "peak_context_tokens": 414763
     }
   ],
   "log": {
-    "sha256": "d5ff8087d9217a9cb0d433d721d3f193d1df4f24e5546d2b75d4cebf0e251f12",
-    "bytes": 197325993,
-    "lines": 93299,
-    "gzip_bytes": 36169671,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/d5ff8087d9217a9cb0d433d721d3f193d1df4f24e5546d2b75d4cebf0e251f12.jsonl.gz"
+    "sha256": "36251b298af7b173d3c09664283a8ffce8c0aab2c372953edba4aec54888ef35",
+    "bytes": 198037122,
+    "lines": 93795,
+    "gzip_bytes": 36265386,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/36251b298af7b173d3c09664283a8ffce8c0aab2c372953edba4aec54888ef35.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -7321,6 +7324,14 @@
       "summary": "Check signed offsets and stock reachability (verification pending)",
       "body": "The first native run proved the landed abbreviation and produced a parent witness that the original JVM replayed. Stock JBMC reported success even for the deliberately false post-call assertion. Register independent checks of the signed bytecode partition and an off-cohort arithmetic fixture for the stock package, with the same original calls and separate controls. Both caller classes compile and the independently transcribed instruction sequences bind to the two retained JARs.\n\nJobs 20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4 and 20261205-023600-java-pr-proof-transf-calibration-00-5b4ea4f1 preserve the earlier checker attempts. The previous 69 affected suites passed, including the two session-tool fixtures rerun isolated from the live Codex thread and its UUID-bearing scratch path.",
       "log_sha256": "d5ff8087d9217a9cb0d433d721d3f193d1df4f24e5546d2b75d4cebf0e251f12"
+    },
+    {
+      "change_id": "oxlosvnynuymvvytymypmlwprmqkmmun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the first Java proof-transfer pilot on all twenty revisions",
+      "body": "Freeze the twelve paired first attempts and the independent question grades before repairs. Original caller-visible yield was 1/12 for conventional JVM work, 2/12 with stock JBMC and 4/12 for the prior workflow. Nine positions were runtime questions. Common statements produced two native and one stock parent counterexample replayed on the original JVMs. The fixed Resilience4j JVM rejected a stock witness. The author token ceilings and historical workflow costs were different and are recorded.\n\nFive of eight directed objectives were covered. The signed string rule locates exactly 17 differing parent offsets. Two separate rules check the actual concat and nested search bytecode under their named assumptions. All four seeded variants were discriminated. All four independent reproductions passed for their stated scopes. The two aggregate-patch intake refusals and the three broader partial obligations remain visible.\n\nReopened and digest-checked all 47 receipts. Verified the 90-candidate draw, 36 independent grades, 33 report pages, 247 links and eight deliberately altered original readbacks. All 98 affected suites passed with the session-test fixtures isolated. Six qualified URL pairs have an ordinary per-PR review and two have separately identified first-parent study reports.",
+      "log_sha256": "36251b298af7b173d3c09664283a8ffce8c0aab2c372953edba4aec54888ef35"
     }
   ],
   "logs": {
@@ -7718,6 +7729,12 @@
       "bytes": 195741022,
       "lines": 92220,
       "gzip_bytes": 35939594,
+      "url": null
+    },
+    "36251b298af7b173d3c09664283a8ffce8c0aab2c372953edba4aec54888ef35": {
+      "bytes": 198037122,
+      "lines": 93795,
+      "gzip_bytes": 36265386,
       "url": null
     },
     "3698b5106b31bbd78b788abc1e0b24ed0ce2a6821eef5506a7238eb398e33e78": {

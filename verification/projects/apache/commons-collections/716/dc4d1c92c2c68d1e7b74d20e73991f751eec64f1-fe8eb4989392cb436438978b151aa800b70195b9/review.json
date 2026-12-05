@@ -1,0 +1,293 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-collections/pull/716",
+  "kind": "landed",
+  "summary": "The same two-element TreeList iterator remains usable after a rejected indexed edit",
+  "revisions": {
+    "parent": "dc4d1c92c2c68d1e7b74d20e73991f751eec64f1",
+    "fix": "fe8eb4989392cb436438978b151aa800b70195b9"
+  },
+  "compare": "https://github.com/apache/commons-collections/compare/dc4d1c92c2c68d1e7b74d20e73991f751eec64f1...fe8eb4989392cb436438978b151aa800b70195b9",
+  "submittedHead": "24f4d61485f883af2a1c50c761b2cc9c39f36746",
+  "targetTip": "cf8608b7d3538b91b12f24ffdb42ca8af22aa934",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "intent",
+      "role": "Intent",
+      "subjectId": "subject-723e8c871630",
+      "statement": "The same two-element TreeList iterator remains usable after a rejected indexed edit",
+      "domain": "fresh [first,second], retain iterator, attempt add(3) or remove(2), inspect exception, list, next",
+      "basis": "upstream TreeList test and independent pre-edit list",
+      "falsifier": "evaluator-only early modCount increment; exception and size alone miss it",
+      "control": "preserve",
+      "blocker": "The original iterator history is finite; arbitrary concurrent edits are outside the registered trace.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The original iterator history is finite; arbitrary concurrent edits are outside the registered trace."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The original iterator history is finite; arbitrary concurrent edits are outside the registered trace."
+        }
+      }
+    },
+    {
+      "id": "preserve",
+      "role": "Control",
+      "subjectId": "subject-723e8c871630",
+      "statement": "valid edit invalidates the previously held iterator",
+      "domain": "fresh [first,second], retain iterator, attempt add(3) or remove(2), inspect exception, list, next",
+      "basis": "upstream TreeList test and independent pre-edit list",
+      "falsifier": "evaluator-only early modCount increment; exception and size alone miss it",
+      "blocker": "Case observer receipt and independent readback are required.",
+      "control": "preserve",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Case observer receipt and independent readback are required."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Case observer receipt and independent readback are required."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setupRecord": "../../../../../setups/java-pr-proof-transfer-20/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "preserve"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 4
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "0f5270d3ce6f80a3778306b015709674c66a98ed675248bd2c685d9421af782e",
+    "frozenSha256": "be0dbb30f7a2c524307a3158b03d36a66d83dc08fb342db4f9e861824a508fd0",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "java-pr-proof-transfer-20"
+        },
+        "at": "2026-12-05T02:20:22Z",
+        "what": "Bind the existing independent preservation observation to the registered Control role.",
+        "why": "The first publication check refused the preservation label and its missing control reference. The original observation, domain and falsifier stay on record.",
+        "kinds": [
+          "control"
+        ],
+        "planSha256": "0f5270d3ce6f80a3778306b015709674c66a98ed675248bd2c685d9421af782e",
+        "registers": [
+          "preserve"
+        ]
+      }
+    ]
+  },
+  "planSha256": "0f5270d3ce6f80a3778306b015709674c66a98ed675248bd2c685d9421af782e",
+  "assessment": null,
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "9f2b602502e425c7dc71e184450d39598278778c8388da5c8469b87227703d04"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-collections/pull/716",
+    "revisions": {
+      "parent": "dc4d1c92c2c68d1e7b74d20e73991f751eec64f1",
+      "fix": "fe8eb4989392cb436438978b151aa800b70195b9"
+    },
+    "trees": {
+      "parent": "56fb3b5a54ef29ba44c852a13e5e9c9247559e45",
+      "fix": "e0e6b7d9cd6bdfc32d76ac90c384c07bf1a2f8f1"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-723e8c871630",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/collections4/list/TreeList.java",
+            "blob": "d2e75eba426bef764a032854aea3f49b6bad4c6a",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "c724e9e2954c548635f880dca05a2a3168439bce"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/collections4/list/TreeList.java",
+            "blob": "68931b2cac915224f226884a6be32dd82f260a9e",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "c724e9e2954c548635f880dca05a2a3168439bce"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-76beb519ebb5",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the commons-collections4:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/apache/commons/collections4/list/TreeListTest.java",
+            "blob": "bff75d2bc7aaca398f4ff219a40c49d1f6388be3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "c724e9e2954c548635f880dca05a2a3168439bce",
+              "testArchive": "tests"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/collections4/list/TreeListTest.java",
+            "blob": "2f2adf05c831efa32117c114cc9861146c941ff8",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "c724e9e2954c548635f880dca05a2a3168439bce",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "intent",
+      "domain": "fresh [first,second], retain iterator, attempt add(3) or remove(2), inspect exception, list, next",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The same two-element TreeList iterator remains usable after a rejected indexed edit",
+      "basis": "upstream TreeList test and independent pre-edit list",
+      "falsifier": "evaluator-only early modCount increment; exception and size alone miss it",
+      "control": "preserve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "The original iterator history is finite; arbitrary concurrent edits are outside the registered trace."
+    },
+    {
+      "id": "preserve",
+      "domain": "fresh [first,second], retain iterator, attempt add(3) or remove(2), inspect exception, list, next",
+      "role": "Control",
+      "population": "new",
+      "statement": "valid edit invalidates the previously held iterator",
+      "basis": "upstream TreeList test and independent pre-edit list",
+      "falsifier": "evaluator-only early modCount increment; exception and size alone miss it",
+      "control": "preserve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Case observer receipt and independent readback are required."
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 2
+  },
+  "pairedProductProofs": 0,
+  "limitation": "The original iterator history is finite; arbitrary concurrent edits are outside the registered trace.",
+  "findings": []
+}

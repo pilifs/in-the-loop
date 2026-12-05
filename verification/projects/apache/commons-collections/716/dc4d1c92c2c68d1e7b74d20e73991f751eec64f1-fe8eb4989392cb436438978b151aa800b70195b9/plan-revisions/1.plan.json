@@ -1,0 +1,46 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-collections/pull/716",
+  "revisions": {
+    "parent": "dc4d1c92c2c68d1e7b74d20e73991f751eec64f1",
+    "fix": "fe8eb4989392cb436438978b151aa800b70195b9"
+  },
+  "routingSha256": "1618bd69345866d7dc9dc8a71555dbf1fb8232ad2876a9e536b09f3cfb756598",
+  "summary": "The same two-element TreeList iterator remains usable after a rejected indexed edit",
+  "sourceSetup": {
+    "case": "p14-collections-716",
+    "request": "verification/setups/java-pr-proof-transfer-20/request.json",
+    "record": "verification/setups/java-pr-proof-transfer-20/setup-record.json",
+    "created": false
+  },
+  "claims": [
+    {
+      "id": "intent",
+      "role": "Intent",
+      "subjectId": "subject-723e8c871630",
+      "statement": "The same two-element TreeList iterator remains usable after a rejected indexed edit",
+      "domain": "fresh [first,second], retain iterator, attempt add(3) or remove(2), inspect exception, list, next",
+      "basis": "upstream TreeList test and independent pre-edit list",
+      "falsifier": "evaluator-only early modCount increment; exception and size alone miss it",
+      "control": "preserve",
+      "blocker": "The original iterator history is finite; arbitrary concurrent edits are outside the registered trace."
+    },
+    {
+      "id": "preserve",
+      "role": "Control",
+      "subjectId": "subject-723e8c871630",
+      "statement": "valid edit invalidates the previously held iterator",
+      "domain": "fresh [first,second], retain iterator, attempt add(3) or remove(2), inspect exception, list, next",
+      "basis": "upstream TreeList test and independent pre-edit list",
+      "falsifier": "evaluator-only early modCount increment; exception and size alone miss it",
+      "blocker": "Case observer receipt and independent readback are required.",
+      "control": "preserve"
+    }
+  ],
+  "questions": [],
+  "blocker": "The original iterator history is finite; arbitrary concurrent edits are outside the registered trace.",
+  "limitations": [
+    "The original iterator history is finite; arbitrary concurrent edits are outside the registered trace."
+  ],
+  "authoring": "Directed position with a frozen case registration and a separate evaluator. The study scorecard links its measured evidence."
+}

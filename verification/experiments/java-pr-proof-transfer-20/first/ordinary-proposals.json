@@ -70,81 +70,47 @@
     "plan": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/plan.json",
     "planSha256": "773557d18e82ce0f6347c57362773b58d627bb67a146a9de6e1553ea11048105",
     "summary": "Check short-token spelling, error-report configuration use and blocking and nonblocking parser compatibility at both Jackson Core pins.",
-    "claims": [
+    "scope": null,
+    "originalAdjudicationRowSha256": "ce8bb85f48fa2b9d656d9e9351243c99fda168dd463e0b6d9e996ead68d2250d",
+    "reviewedRows": [
       {
         "id": "q1",
-        "role": "Intent",
-        "control": "q3",
-        "domain": "Read [oak] via DataInput as above.",
-        "statement": "Both return START_ARRAY, then throw JsonParseException. The quoted token changes from ooak to oak.",
-        "basis": "The input spells three distinct letters in that order. The landed short-token regression asks for the original spelling."
+        "role": "Intent"
       },
       {
         "id": "q2",
-        "role": "Variation",
-        "control": "q3",
-        "domain": "Reverse only the token spelling to [kao]. Keep its length, brackets, limit, overload and calls fixed.",
-        "statement": "Same token and exception in order. Quoted text changes from kkao to kao.",
-        "basis": "Reversing the same three source letters changes which one comes first."
+        "role": "Variation"
       },
       {
         "id": "q3",
-        "role": "Control",
-        "control": "q3",
-        "domain": "Read [true] through DataInput, then read it afresh using the two feeds in EW-1 below.",
-        "statement": "Both pins, DataInput: START_ARRAY, VALUE_TRUE, END_ARRAY, null. Async: START_ARRAY, NOT_AVAILABLE, VALUE_TRUE, END_ARRAY, null.",
-        "basis": "The array contains one JSON literal. The first async feed ends partway through that literal."
+        "role": "Control"
       },
       {
         "id": "q4",
-        "role": "Challenge",
-        "control": "q3",
-        "domain": "Keep Q1\u2019s document and configuration. Read it first via createParser(new StringReader(doc)), then via createParser(new ByteArrayInputStream(utf8)).",
-        "statement": "Each call sequence gives START_ARRAY, then JsonParseException quoting oak, on both pins. The fix agrees with Q1 on the three input types.",
-        "basis": "For these ASCII bytes UTF-8 decoding gives exactly the three Java characters the Reader sees."
+        "role": "Challenge"
       },
       {
         "id": "q5",
-        "role": "Challenge",
-        "control": "q3",
-        "domain": "Repeat Q1 with a caller-owned ErrorReportConfiguration subclass constructed with super(256, 500). Its getter increments a counter then returns super.getMaxErrorTokenLength(). Take the counter delta around the second nextToken() only.",
-        "statement": "Preserve Q1\u2019s spelling on each pin. Getter reads in that call change from 0 to 1.",
-        "basis": "The caller supplies the same policy values and can independently observe a read of its own configuration. The count is a prediction about these revisions."
+        "role": "Challenge"
       },
       {
         "id": "q6",
-        "role": "Remaining defect",
-        "control": "q3",
-        "domain": "Read the valid root literal true through DataInput, ending immediately after e. Compare a fresh DataInput over the same bytes plus one ASCII space.",
-        "statement": "Predict EOFException from the first nextToken() on the four-byte input on both pins. With the space, both return VALUE_TRUE, then null.",
-        "basis": "RFC 8259 permits zero trailing whitespace. An ordinary end of input should deliver the completed value."
+        "role": "Remaining defect"
       },
       {
         "id": "q7",
-        "role": "Remaining defect",
-        "control": "q3",
-        "domain": "Use EW-1\u2019s nonblocking byte-array parser with UTF-8 [tru\u00e9] (U+00E9). Feed the whole array once and call endOfInput(). Compare a fresh StringReader over the same text.",
-        "statement": "On both pins each returns START_ARRAY, then throws JsonParseException. Predict the Reader quotes tru\u00e9. The async token contains t,r,u,U+FFC3,U+FFA9, in that order.",
-        "basis": "Decoding the same UTF-8 text yields one U+00E9. The public exception exposes the resulting Java characters independently of how a terminal renders them."
+        "role": "Remaining defect"
       },
       {
         "id": "q5-readings",
-        "role": "Supplemental readback",
-        "control": "q3",
-        "domain": "Repeat Q5 in a fresh JVM and record the two caller-owned counter values around the second nextToken() on [oak].",
-        "statement": "The parent counter stays at 0. The landed counter goes from 0 to 1 during that call.",
-        "basis": "A new counter starts at zero. Reading its integer field never calls the configuration getter. Q5 independently checks the interval delta and uninstrumented Q1 checks the spelling."
+        "role": "Supplemental readback"
       },
       {
         "id": "three-letter-spelling",
-        "role": "Formal obligation",
-        "control": "q3",
-        "domain": "All 15,600 ordered triples of distinct lowercase ASCII letters. For each, pass [abc] with those three letters to a fresh DataInput parser at limit 256. The strict attempt uses unwind 32 and array bound 96.",
-        "statement": "The caller sees START_ARRAY and then JsonParseException quoting exactly the three original letters. Apply the same predicate independently to both revisions.",
-        "basis": "The three-character source word determines the entire quoted spelling in order. Q3 checks the parser on a valid literal. Direct JVM controls instantiate oak, kao and xyz."
+        "role": "Formal obligation"
       }
     ],
-    "scope": null
+    "recordScope": "The public study index retains the reviewed claim IDs and the exact original source-plan digest. The independent review used the prior frozen plan; the new execution used only the separately registered benign callers."
   },
   {
     "position": 4,
@@ -154,97 +120,55 @@
     "plan": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/plan.json",
     "planSha256": "5f1e9681305ade3e2b99d9680579dfa846abb94895172fb9418f47cde0c0550b",
     "summary": "Check input ownership, exception identity, cleanup order and recycler return when Jackson parser construction fails.",
-    "claims": [
+    "scope": null,
+    "originalAdjudicationRowSha256": "acb8b09973f6e5f7631055181b6379ab3c0a9af81b240473066a645d8d588286",
+    "reviewedRows": [
       {
         "id": "q1",
-        "role": "Intent",
-        "control": "q3",
-        "domain": "Call the File overload, then the Path overload on the same regular file. Probe each captured stream immediately after its call fails.",
-        "statement": "On the parent, File reads 91, then Path reads 91. On the landing, File throws IOException on read, then Path throws IOException on read. Each construction calls the decorator once and throws its exact E with no suppressed exceptions.",
-        "basis": "The first byte is ASCII [ (91). Jackson opens and owns each handle. The decorator sees the original before any parser reads it."
+        "role": "Intent"
       },
       {
         "id": "q2",
-        "role": "Variation",
-        "control": "q3",
-        "domain": "Reverse only the overload order in Q1, calling Path first and File second. Keep the file, bytes, configuration, callback policy and timing of both probes fixed.",
-        "statement": "On the parent, Path reads 91, then File reads 91. On the landing, Path throws IOException on read, then File throws IOException on read. Each attempt still observes one callback and its original E with an empty suppressed list.",
-        "basis": "Each invocation opens its own stream at byte zero. Its ownership is determined by the argument to that invocation."
+        "role": "Variation"
       },
       {
         "id": "q3",
-        "role": "Control",
-        "control": "q3",
-        "domain": "Pass a caller-owned, close-counting stream over the same bytes to createParser(ctx, stream). The same decorator saves it and throws E before reading.",
-        "statement": "On both pins, one callback sees the supplied object, the caller catches E[] and then reads 91. The close count at the catch boundary is zero.",
-        "basis": "The InputStream overload borrows its argument. No parser reaches end of input or receives a close call. The separate counter detects an erroneous close even on an in-memory stream."
+        "role": "Control"
       },
       {
         "id": "q4",
-        "role": "Control",
-        "control": "q4",
-        "domain": "Pass the UTF-8 byte array for [\"x\"] to createParser(ctx, bytes) with no decorator and a fresh bounded pool of capacity one. Drain nextToken(), read getString() on the string, close the parser, then inspect the pool.",
-        "statement": "Both parsers yield START_ARRAY, VALUE_STRING carrying x, END_ARRAY, null, in order. Parser close succeeds. The initially empty pool contains one recycler afterward.",
-        "basis": "The JSON array contains exactly one string. EW-1 supplies the independent ordered-token check. The caller owns the pool and can count returned recyclers."
+        "role": "Control"
       },
       {
         "id": "q5",
-        "role": "Challenge",
-        "control": "q4",
-        "domain": "Use the byte-array decorator to return a stream. Its first read throws E. Its close records the call and throws C. The recording pool throws R when the recycler is returned.",
-        "statement": "Both give the sequence decorate, read, close, release, catch E. Each event occurs once. The suppressed objects on E are exactly [C, R] in that order.",
-        "basis": "The stream was created for these bytes. The stream and pool report their own calls. Java appends each distinct secondary exception to the primary in the order supplied."
+        "role": "Challenge"
       },
       {
         "id": "q6",
-        "role": "Challenge",
-        "control": "q3",
-        "domain": "Call the inherited byte-array overload on a minimal BinaryTSFactory backend. Its byte-array decorator supplies a close-counting stream. The backend records entry with that stream and immediately throws E. Stream close and pool release succeed.",
-        "statement": "The parent records decorate, backend, release, catch E[]. The landing records decorate, backend, close, release, catch E[]. Close counts are zero and one respectively.",
-        "basis": "Only the decorator created a stream. The abstract binary base owns this handoff even when a format rejects its input before the first read."
+        "role": "Challenge"
       },
       {
         "id": "q7",
-        "role": "Remaining defect",
-        "control": "q4",
-        "domain": "Return an in-memory stream for the byte array as in Q5. This time both its first read and its close throw the very same E. Use a pool whose release succeeds. Inspect the throwable leaving createParser and E.getSuppressed().",
-        "statement": "On both pins, after one read and one close attempt the public call throws IllegalArgumentException distinct from E. E has no suppressed exceptions. This masks the original read failure.",
-        "basis": "The caller supplied the one exception object. Java rejects adding a throwable to its own suppressed list. Both close handlers attempt that operation."
+        "role": "Remaining defect"
       },
       {
         "id": "q8",
-        "role": "Remaining defect",
-        "control": "q4",
-        "domain": "Repeat Q7 independently with a fresh JsonRecyclerPools.newBoundedPool(1). Read pooledCount() before the call and after catching the exception. Use fresh stream and exception objects.",
-        "statement": "The pool goes from zero to one on the parent and stays at zero on the landing. Both calls attempt one stream close and throw IllegalArgumentException. The landing loses the recycler return that the parent performed.",
-        "basis": "One invocation acquires a recycler from this private pool. Its size after failure observes the return independently of exception text. In the parent the outer context handler still runs when the inner stream handler throws."
+        "role": "Remaining defect"
       },
       {
         "id": "q9",
-        "role": "Remaining defect",
-        "control": "q3",
-        "domain": "On File, save the raw stream. Return a FilterInputStream over it whose first bulk read throws E without consuming a byte and whose close records one call then throws C before closing the delegate. Probe the raw stream at catch. Close the raw handle in a finally block after the probe.",
-        "statement": "Both record decorate, read, close wrapper, catch E[C]. The subsequent raw.read() returns 91. A wrapper close was attempted once while the actual file handle remained readable.",
-        "basis": "Jackson opened the raw stream. Wrapper and delegate are different objects, and the caller can test each independently. Ownership of the raw handle matters even when a decorator fails during cleanup."
+        "role": "Remaining defect"
       },
       {
         "id": "q10",
-        "role": "Remaining defect",
-        "control": "q4",
-        "domain": "Return the counting in-memory stream for the byte array. Make only its first read throw a fresh AssertionError A. Its close would succeed. Use a fresh empty bounded pool of capacity one.",
-        "statement": "Both record decorate, read, catch the same A. At catch the close count is zero and the pool is empty. Neither resource was released during this ordinary Java assertion failure.",
-        "basis": "The factory accepted a decorator-created stream and acquired one recycler. Resource ownership survives a failed read. The pinned cleanup guards catch RuntimeException, and AssertionError extends Error."
+        "role": "Remaining defect"
       },
       {
         "id": "owned-input-first-byte",
-        "role": "Formal obligation",
-        "control": "q3",
-        "domain": "One fresh local regular file of five bytes, with first byte 0 through 255 and remaining bytes 22 78 22 5d (hex). One stock JsonFactory call through File (0) or Path (1), with a decorator that captures and throws before reading. The 512 input pairs assume successful file preparation and caller cleanup, unwind 32 and array bound 96.",
-        "statement": "For each revision, does each invocation call the decorator once, propagate its original exception with empty suppression, and leave the actual handle throwing IOException on the first read at catch?",
-        "basis": "The factory opens the stream before any byte is inspected. File ownership is independent of its contents. Q3 checks the borrowed stream, and the JVM reads back byte values 0, 91 and 255 through each owned overload."
+        "role": "Formal obligation"
       }
     ],
-    "scope": null
+    "recordScope": "The public study index retains the reviewed claim IDs and the exact original source-plan digest. The independent review used the prior frozen plan; the new execution used only the separately registered benign callers."
   },
   {
     "position": 5,
@@ -742,89 +666,51 @@
     "plan": "verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/plan.json",
     "planSha256": "77316dd1fb05ee4592a8abd85de656bc94b26c380cdd98b1b7826d4a39c0f003",
     "summary": "Check the charge and cause that a generic-array caller receives, the old fixed allowance at a small list boundary, the documented limit setting and the two test-JAR member lookups.",
-    "claims": [
+    "scope": null,
+    "originalAdjudicationRowSha256": "a12224678e3ab26a704d4f173fc9833b2d1b2c2fc82791ab16d5c3b6557247c5",
+    "reviewedRows": [
       {
         "id": "q1",
-        "role": "Intent",
-        "control": "q3",
-        "domain": "Call array(3, factory, 2_000_000_000) with the recording factory. The width is accounting data. The actual array has three slots.",
-        "statement": "Both reject before the factory. Parent E(32,1705032704,none) \u2192 landing E(32,6000000000,ArithmeticException).",
-        "basis": "The exact product is 6,000,000,000. Subtracting 2\u00b3\u00b2 gives 1,705,032,704, still above 32. Both paths therefore reject this fixture, for distinguishable reasons."
+        "role": "Intent"
       },
       {
         "id": "q2",
-        "role": "Variation",
-        "control": "q3",
-        "domain": "Repeat 551.1 changing only the declared width from 2,000,000,000 to 8. Keep count, limit, factory behavior and observations fixed.",
-        "statement": "Both call the factory once with 3 and return its identical three-slot array.",
-        "basis": "Three slots at eight declared bytes cost 24, within the 32-byte limit."
+        "role": "Variation"
       },
       {
         "id": "q3",
-        "role": "Control",
-        "control": "q3",
-        "domain": "Call the unchanged intArray(8), then intArray(9). Record the first array and the second outcome.",
-        "statement": "Both return eight zeroes, then raise E(32,9,none).",
-        "basis": "Eight Java ints cost 32 bytes and nine cost 36. The limit is inclusive. Java zero-initializes a new int array, and the existing two-argument guard records the element count on ordinary over-limit rejection."
+        "role": "Control"
       },
       {
         "id": "q4",
-        "role": "Challenge",
-        "control": "q3",
-        "domain": "Regroup 551.1\u2019s same 6,000,000,000 declared bytes as four slots of 1,500,000,000. Call array with a four-slot recording factory, catch the outcome, then call public check(4, 1_500_000_000).",
-        "statement": "Parent gives 551.1\u2019s parent exception, then 551.1\u2019s landed exception. Landing gives the latter twice. Both factory histories are empty.",
-        "basis": "Regrouping preserves the exact charge. check(int,int) supplies a second public boundary, and integer arithmetic fixes the expected value even if the two APIs agree on the wrong one."
+        "role": "Challenge"
       },
       {
         "id": "q5",
-        "role": "Remaining defect",
-        "control": "q6",
-        "domain": "Call Allocator.<String>arrayList(3). If it returns, read its initial size, append \"x\", then read index 0 and the final size.",
-        "statement": "Parent E(32,36,none) \u2192 landing returns an empty list, add returns true, get(0) is \"x\" and size is 1.",
-        "basis": "The parent\u2019s estimate is 24 + 3 \u00d7 4 = 36. The landing charges 12. This predicts loss of the old fixed allowance if the limit is meant to cover it. Neither number measures actual JVM object size."
+        "role": "Remaining defect"
       },
       {
         "id": "q6",
-        "role": "Control",
-        "control": "q6",
-        "domain": "Repeat 551.5\u2019s list history with capacity 2.",
-        "statement": "Both return an initially empty, mutable list, with the same true append, \"x\" at index 0 and final size 1.",
-        "basis": "The parent\u2019s estimate is exactly 32 and the landing\u2019s is 8. Initial capacity contributes no elements to ArrayList.size()."
+        "role": "Control"
       },
       {
         "id": "q7",
-        "role": "Remaining defect",
-        "control": "q3",
-        "domain": "Call array(3, factory, 12). Read the exception\u2019s request and limit in the same units as 551.1.",
-        "statement": "Both reject without a callback. Parent E(32,36,none) \u2192 landing E(32,3,none). The landed diagnostic reports a request numerically below the limit it exceeded.",
-        "basis": "Three slots cost 36 bytes. 551.1\u2019s exact-overflow diagnostic uses bytes. A caller comparing these getters as byte counts receives inconsistent units in this ordinary rejection."
+        "role": "Remaining defect"
       },
       {
         "id": "q8",
-        "role": "Remaining defect",
-        "control": "q3",
-        "domain": "In a fresh initialization set only the property named by the check Javadoc, org.apache.commons.imaging.common.mylzw.AllocationChecker, to 32. Leave the canonical allocator property unset. Call byteArray(33).",
-        "statement": "Both return a byte array of length 33. The documented override predicts a rejection.",
-        "basis": "Both revisions read the canonical class-name property once. With only the documented key set, 33 is inside the compiled default. This also explains why the choice of property matters to 551.1\u2013551.7."
+        "role": "Remaining defect"
       },
       {
         "id": "q9",
-        "role": "Intent",
-        "control": "q10",
-        "domain": "Open each pin\u2019s attached tests JAR and look up org/apache/commons/imaging/common/AllocatorTest.class by exact member name.",
-        "statement": "Absent on the parent \u2192 present as a file on the landing.",
-        "basis": "The complete change adds the test class, and the root POM binds test-jar. A lookup inside the packaged classifier observes what its consumer receives."
+        "role": "Intent"
       },
       {
         "id": "q10",
-        "role": "Control",
-        "control": "q10",
-        "domain": "In the same identified archives look up org/apache/commons/imaging/common/RationalNumberTest.class.",
-        "statement": "Present as a file on both pins.",
-        "basis": "This independent test class already exists in the same package and is unchanged across the complete difference."
+        "role": "Control"
       }
     ],
-    "scope": null
+    "recordScope": "The public study index retains the reviewed claim IDs and the exact original source-plan digest. The independent review used the prior frozen plan; the new execution used only the separately registered benign callers."
   },
   {
     "position": 12,

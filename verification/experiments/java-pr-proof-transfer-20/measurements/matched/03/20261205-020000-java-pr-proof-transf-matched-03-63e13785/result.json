@@ -1,0 +1,947 @@
+{
+  "schema": "transfer-execution/v1",
+  "job": "20261205-020000-java-pr-proof-transf-matched-03-63e13785",
+  "position": 3,
+  "arm": "matched",
+  "statementSha256": "9b5a053e1659982eaa6c1ba684c9ba6c7d47aacf7f125fb6c353d852cef0ff52",
+  "sourceSha256": "b39f66bdfafa3486dc3b624c0cbb3075b089ea58cbfb69622465651c7ace98f0",
+  "jdk": {
+    "id": "jdk-21.0.13-9-LTS",
+    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+  },
+  "sides": {
+    "fix": {
+      "revision": "211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "jackson-core-2.18.11-SNAPSHOT.jar",
+          "sha256": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb",
+          "receipt": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
+          "kind": "own"
+        },
+        {
+          "file": "fastdoubleparser-1.0.90.jar",
+          "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f",
+          "receipt": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/23 because it is locked by another process (errno = 11)\ndataInput=false validTokensLimitAndClose=true\ndataInput=true validTokensLimitAndClose=true\n",
+          "stderr": "",
+          "seconds": 0.093,
+          "cpuSeconds": 0.126,
+          "peakMB": 44.1,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmplf3ky46q",
+            "-cp",
+            "/tmp/tmplf3ky46q/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "com.fasterxml.jackson.core.M03"
+          ]
+        }
+      ],
+      "stock": {
+        "property": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 4.473,
+          "cpuSeconds": 4.467,
+          "peakMB": 254.7,
+          "argv": [
+            "/usr/bin/jbmc",
+            "com.fasterxml.jackson.core.M03",
+            "--classpath",
+            "/tmp/tmplf3ky46q/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar:/usr/lib/core-models.jar",
+            "--function",
+            "com.fasterxml.jackson.core.M03.check",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "2c2d3d4b01a6ac4a8f2ad1339d0713d2f5c25b01713efa1a25243bd9321ab716",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::com.fasterxml.jackson.core.M03.check:(Z)V.1",
+              "status": "SUCCESS",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "com/fasterxml/jackson/core/M03.java",
+                "function": "java::com.fasterxml.jackson.core.M03.check:(Z)V",
+                "line": "42",
+                "propertyId": "java::com.fasterxml.jackson.core.M03.check:(Z)V.1"
+              }
+            },
+            {
+              "property": "java::com.fasterxml.jackson.core.M03.check:(Z)V.assertion.1",
+              "status": "SUCCESS",
+              "description": "assertion at file com/fasterxml/jackson/core/M03.java line 43 function java::com.fasterxml.jackson.core.M03.check:(Z)V bytecode-index 10",
+              "sourceLocation": {
+                "bytecodeIndex": "10",
+                "comment": "assertion at file com/fasterxml/jackson/core/M03.java line 43 function java::com.fasterxml.jackson.core.M03.check:(Z)V bytecode-index 10",
+                "file": "com/fasterxml/jackson/core/M03.java",
+                "function": "java::com.fasterxml.jackson.core.M03.check:(Z)V",
+                "line": "43",
+                "propertyClass": "assertion",
+                "propertyId": "java::com.fasterxml.jackson.core.M03.check:(Z)V.assertion.1"
+              }
+            },
+            {
+              "property": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1",
+              "status": "FAILURE",
+              "description": "unwinding assertion loop 1",
+              "sourceLocation": {
+                "bytecodeIndex": "49",
+                "file": "com/fasterxml/jackson/core/io/CharTypes.java",
+                "function": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V",
+                "line": "33"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000",
+                    "data": "false",
+                    "name": "integer",
+                    "type": "boolean",
+                    "width": 8
+                  }
+                ]
+              ]
+            }
+          ],
+          "propertyCount": 7,
+          "messages": []
+        },
+        "falseControl": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 4.365,
+          "cpuSeconds": 4.357,
+          "peakMB": 255.0,
+          "argv": [
+            "/usr/bin/jbmc",
+            "com.fasterxml.jackson.core.M03",
+            "--classpath",
+            "/tmp/tmplf3ky46q/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar:/usr/lib/core-models.jar",
+            "--function",
+            "com.fasterxml.jackson.core.M03.falseControl",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "da1358ea37735790647989536057bdc1a24a7ae67c2dcfef72ca25400be02d1e",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.1",
+              "status": "SUCCESS",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "com/fasterxml/jackson/core/M03.java",
+                "function": "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V",
+                "line": "47",
+                "propertyId": "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.1"
+              }
+            },
+            {
+              "property": "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.assertion.1",
+              "status": "SUCCESS",
+              "description": "assertion at file com/fasterxml/jackson/core/M03.java line 48 function java::com.fasterxml.jackson.core.M03.falseControl:(Z)V bytecode-index 8",
+              "sourceLocation": {
+                "bytecodeIndex": "8",
+                "comment": "assertion at file com/fasterxml/jackson/core/M03.java line 48 function java::com.fasterxml.jackson.core.M03.falseControl:(Z)V bytecode-index 8",
+                "file": "com/fasterxml/jackson/core/M03.java",
+                "function": "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V",
+                "line": "48",
+                "propertyClass": "assertion",
+                "propertyId": "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.assertion.1"
+              }
+            },
+            {
+              "property": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1",
+              "status": "FAILURE",
+              "description": "unwinding assertion loop 1",
+              "sourceLocation": {
+                "bytecodeIndex": "49",
+                "file": "com/fasterxml/jackson/core/io/CharTypes.java",
+                "function": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V",
+                "line": "33"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000",
+                    "data": "false",
+                    "name": "integer",
+                    "type": "boolean",
+                    "width": 8
+                  }
+                ]
+              ]
+            }
+          ],
+          "propertyCount": 7,
+          "messages": []
+        }
+      },
+      "native": {
+        "property": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.061,
+          "cpuSeconds": 0.048,
+          "peakMB": 60.4,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmplf3ky46q/caller",
+            "com.fasterxml.jackson.core.M03#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "--assert",
+            "result",
+            "--assume",
+            "true",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmplf3ky46q/fixproperty",
+            "--json"
+          ],
+          "stdoutSha256": "195aaa86f6fd9c573d00b9446055244e86db270d585da28bffb957587d72f911",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "com.fasterxml.jackson.core.M03#property",
+              "domain": "dataInput: boolean",
+              "assume": "true",
+              "assert": "result",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "outside the fragment: arraycopy of summarized array cells",
+              "statement": "/tmp/tmplf3ky46q/fixproperty/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "com.fasterxml.jackson.core.M03#property cannot be verified: outside the fragment: arraycopy of summarized array cells",
+                  "uri": null,
+                  "line": 11
+                }
+              ],
+              "output": "✗ com.fasterxml.jackson.core.M03#property cannot be verified: outside the fragment: arraycopy of summarized array cells\n",
+              "work": "/tmp/tmplf3ky46q/fixproperty",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "dataInput",
+                      "type": "boolean",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "dataInput: boolean"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "true",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against result",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        },
+        "falseControl": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.041,
+          "cpuSeconds": 0.039,
+          "peakMB": 60.4,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmplf3ky46q/caller",
+            "com.fasterxml.jackson.core.M03#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "--assert",
+            "false",
+            "--assume",
+            "true",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmplf3ky46q/fixfalseControl",
+            "--json"
+          ],
+          "stdoutSha256": "d5670bf4daa5f3edd9be87348b8e608d41ee02457583d95da44952f2732abe8c",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "com.fasterxml.jackson.core.M03#property",
+              "domain": "dataInput: boolean",
+              "assume": "true",
+              "assert": "false",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "outside the fragment: arraycopy of summarized array cells",
+              "statement": "/tmp/tmplf3ky46q/fixfalseControl/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "com.fasterxml.jackson.core.M03#property cannot be verified: outside the fragment: arraycopy of summarized array cells",
+                  "uri": null,
+                  "line": 11
+                }
+              ],
+              "output": "✗ com.fasterxml.jackson.core.M03#property cannot be verified: outside the fragment: arraycopy of summarized array cells\n",
+              "work": "/tmp/tmplf3ky46q/fixfalseControl",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "dataInput",
+                      "type": "boolean",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "dataInput: boolean"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "true",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against false",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        }
+      }
+    },
+    "parent": {
+      "revision": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "jackson-core-2.18.11-SNAPSHOT.jar",
+          "sha256": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238",
+          "receipt": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
+          "kind": "own"
+        },
+        {
+          "file": "fastdoubleparser-1.0.90.jar",
+          "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f",
+          "receipt": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "dataInput=false validTokensLimitAndClose=true\ndataInput=true validTokensLimitAndClose=true\n",
+          "stderr": "",
+          "seconds": 0.091,
+          "cpuSeconds": 0.117,
+          "peakMB": 60.4,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmplf3ky46q",
+            "-cp",
+            "/tmp/tmplf3ky46q/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "com.fasterxml.jackson.core.M03"
+          ]
+        }
+      ],
+      "stock": {
+        "property": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 4.186,
+          "cpuSeconds": 4.184,
+          "peakMB": 254.6,
+          "argv": [
+            "/usr/bin/jbmc",
+            "com.fasterxml.jackson.core.M03",
+            "--classpath",
+            "/tmp/tmplf3ky46q/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar:/usr/lib/core-models.jar",
+            "--function",
+            "com.fasterxml.jackson.core.M03.check",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "54a390622b2f4707330532887727157fc37de2743c1ca717559e63344a8ad0e2",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::com.fasterxml.jackson.core.M03.check:(Z)V.1",
+              "status": "SUCCESS",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "com/fasterxml/jackson/core/M03.java",
+                "function": "java::com.fasterxml.jackson.core.M03.check:(Z)V",
+                "line": "42",
+                "propertyId": "java::com.fasterxml.jackson.core.M03.check:(Z)V.1"
+              }
+            },
+            {
+              "property": "java::com.fasterxml.jackson.core.M03.check:(Z)V.assertion.1",
+              "status": "SUCCESS",
+              "description": "assertion at file com/fasterxml/jackson/core/M03.java line 43 function java::com.fasterxml.jackson.core.M03.check:(Z)V bytecode-index 10",
+              "sourceLocation": {
+                "bytecodeIndex": "10",
+                "comment": "assertion at file com/fasterxml/jackson/core/M03.java line 43 function java::com.fasterxml.jackson.core.M03.check:(Z)V bytecode-index 10",
+                "file": "com/fasterxml/jackson/core/M03.java",
+                "function": "java::com.fasterxml.jackson.core.M03.check:(Z)V",
+                "line": "43",
+                "propertyClass": "assertion",
+                "propertyId": "java::com.fasterxml.jackson.core.M03.check:(Z)V.assertion.1"
+              }
+            },
+            {
+              "property": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1",
+              "status": "FAILURE",
+              "description": "unwinding assertion loop 1",
+              "sourceLocation": {
+                "bytecodeIndex": "49",
+                "file": "com/fasterxml/jackson/core/io/CharTypes.java",
+                "function": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V",
+                "line": "33"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000",
+                    "data": "false",
+                    "name": "integer",
+                    "type": "boolean",
+                    "width": 8
+                  }
+                ]
+              ]
+            }
+          ],
+          "propertyCount": 7,
+          "messages": []
+        },
+        "falseControl": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 4.336,
+          "cpuSeconds": 4.334,
+          "peakMB": 254.2,
+          "argv": [
+            "/usr/bin/jbmc",
+            "com.fasterxml.jackson.core.M03",
+            "--classpath",
+            "/tmp/tmplf3ky46q/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar:/usr/lib/core-models.jar",
+            "--function",
+            "com.fasterxml.jackson.core.M03.falseControl",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "e4afaa1224b4bf30882b7a23a1b1cf18b0867c1aaa99f18d65cb4a4ea64d9e86",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.1",
+              "status": "SUCCESS",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "com/fasterxml/jackson/core/M03.java",
+                "function": "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V",
+                "line": "47",
+                "propertyId": "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.1"
+              }
+            },
+            {
+              "property": "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.assertion.1",
+              "status": "SUCCESS",
+              "description": "assertion at file com/fasterxml/jackson/core/M03.java line 48 function java::com.fasterxml.jackson.core.M03.falseControl:(Z)V bytecode-index 8",
+              "sourceLocation": {
+                "bytecodeIndex": "8",
+                "comment": "assertion at file com/fasterxml/jackson/core/M03.java line 48 function java::com.fasterxml.jackson.core.M03.falseControl:(Z)V bytecode-index 8",
+                "file": "com/fasterxml/jackson/core/M03.java",
+                "function": "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V",
+                "line": "48",
+                "propertyClass": "assertion",
+                "propertyId": "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.assertion.1"
+              }
+            },
+            {
+              "property": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1",
+              "status": "FAILURE",
+              "description": "unwinding assertion loop 1",
+              "sourceLocation": {
+                "bytecodeIndex": "49",
+                "file": "com/fasterxml/jackson/core/io/CharTypes.java",
+                "function": "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V",
+                "line": "33"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000",
+                    "data": "false",
+                    "name": "integer",
+                    "type": "boolean",
+                    "width": 8
+                  }
+                ]
+              ]
+            }
+          ],
+          "propertyCount": 7,
+          "messages": []
+        }
+      },
+      "native": {
+        "property": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.051,
+          "cpuSeconds": 0.047,
+          "peakMB": 60.5,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmplf3ky46q/caller",
+            "com.fasterxml.jackson.core.M03#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "--assert",
+            "result",
+            "--assume",
+            "true",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmplf3ky46q/parentproperty",
+            "--json"
+          ],
+          "stdoutSha256": "127b5d7a35ebd20e2ffaef4dad29f46d1f45ce014d6cc5dc3564d8b75a0357ce",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "com.fasterxml.jackson.core.M03#property",
+              "domain": "dataInput: boolean",
+              "assume": "true",
+              "assert": "result",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "outside the fragment: arraycopy of summarized array cells",
+              "statement": "/tmp/tmplf3ky46q/parentproperty/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "com.fasterxml.jackson.core.M03#property cannot be verified: outside the fragment: arraycopy of summarized array cells",
+                  "uri": null,
+                  "line": 11
+                }
+              ],
+              "output": "✗ com.fasterxml.jackson.core.M03#property cannot be verified: outside the fragment: arraycopy of summarized array cells\n",
+              "work": "/tmp/tmplf3ky46q/parentproperty",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "dataInput",
+                      "type": "boolean",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "dataInput: boolean"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "true",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against result",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        },
+        "falseControl": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.051,
+          "cpuSeconds": 0.046,
+          "peakMB": 60.5,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmplf3ky46q/caller",
+            "com.fasterxml.jackson.core.M03#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+            "--assert",
+            "false",
+            "--assume",
+            "true",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmplf3ky46q/parentfalseControl",
+            "--json"
+          ],
+          "stdoutSha256": "a378692aabd6fd3fda403660acea047ba72f5709018fa4a707cd81afce61e7a1",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "com.fasterxml.jackson.core.M03#property",
+              "domain": "dataInput: boolean",
+              "assume": "true",
+              "assert": "false",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "outside the fragment: arraycopy of summarized array cells",
+              "statement": "/tmp/tmplf3ky46q/parentfalseControl/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "com.fasterxml.jackson.core.M03#property cannot be verified: outside the fragment: arraycopy of summarized array cells",
+                  "uri": null,
+                  "line": 11
+                }
+              ],
+              "output": "✗ com.fasterxml.jackson.core.M03#property cannot be verified: outside the fragment: arraycopy of summarized array cells\n",
+              "work": "/tmp/tmplf3ky46q/parentfalseControl",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "dataInput",
+                      "type": "boolean",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "dataInput: boolean"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "true",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against false",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        }
+      }
+    }
+  },
+  "compile": {
+    "exit": 0,
+    "killed": false,
+    "stdout": "[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/4 because it is locked by another process (errno = 11)\n",
+    "stderr": "",
+    "seconds": 0.749,
+    "cpuSeconds": 1.428,
+    "peakMB": 103.0,
+    "argv": [
+      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
+      "-proc:none",
+      "-g",
+      "-parameters",
+      "--release",
+      "17",
+      "-cp",
+      "/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+      "-d",
+      "/tmp/tmplf3ky46q/caller",
+      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-matched-03-63e13785/001-74cea8/work/verification/experiments/java-pr-proof-transfer-20/matched/M03.java"
+    ]
+  },
+  "callerClasses": {
+    "com/fasterxml/jackson/core/M03.class": "028542c974a3a48b29f2f39f81004ac155d0bf71cb15a0521f40ea070aa81e5e"
+  },
+  "registrationSha256": "df2bdd2a5e8893ae5382b7abfaa29713a5023484a2757eaf582b2f811667a2a4"
+}

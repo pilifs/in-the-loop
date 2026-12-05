@@ -1,0 +1,131 @@
+{
+  "schema": "transfer-execution/v1",
+  "job": "20261205-020000-java-pr-proof-transf-conventional-09-c3ba6194",
+  "position": 9,
+  "arm": "conventional",
+  "statementSha256": "977cdb5a607b1edbf69a86ad53d5c1c7b4625b12a28a9d2c189056de5fac828c",
+  "sourceSha256": "18bea969924a89edb7a914c247a18a99b0405178d2b661901af4165af9ac1bd2",
+  "jdk": {
+    "id": "jdk-21.0.13-9-LTS",
+    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+  },
+  "sides": {
+    "fix": {
+      "revision": "cec580d01b3fc33dcb501043463f18ca881b9779",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "sha256": "c39ed6bf25171967b14d4e4c404f86ee8bca1f5b6191bb24c0e14773cafa375d",
+          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+          "kind": "own"
+        },
+        {
+          "file": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "sha256": "521e243c87a29dc436b8ecc0ce5801ad95e3a83b73b1765edd6dfa250f9cd8c7",
+          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+          "kind": "sibling"
+        },
+        {
+          "file": "slf4j-api-1.7.30.jar",
+          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
+          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "base_queue=3\nderived_queue=9\nsame_object=false\ncontrol_keep_alive_seconds=7,7\n",
+          "stderr": "",
+          "seconds": 0.085,
+          "cpuSeconds": 0.09,
+          "peakMB": 39.6,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpq5eajblg",
+            "-cp",
+            "/tmp/tmpq5eajblg/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+            "P09"
+          ]
+        }
+      ]
+    },
+    "parent": {
+      "revision": "158b64c235ecec44791923e4155d7e74e1217c30",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "sha256": "4a6973e3e743a144d9561d9bddbe9667759e1c0dd87a53b111d73eb68dc29c11",
+          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+          "kind": "own"
+        },
+        {
+          "file": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "sha256": "08fe202415b0b4f0c23134a72bd57c3e89ddf3db9f2c70af1525d08b85c78588",
+          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+          "kind": "sibling"
+        },
+        {
+          "file": "slf4j-api-1.7.30.jar",
+          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
+          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "base_queue=9\nderived_queue=9\nsame_object=true\ncontrol_keep_alive_seconds=7,7\n",
+          "stderr": "",
+          "seconds": 0.084,
+          "cpuSeconds": 0.089,
+          "peakMB": 39.3,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpq5eajblg",
+            "-cp",
+            "/tmp/tmpq5eajblg/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+            "P09"
+          ]
+        }
+      ]
+    }
+  },
+  "compile": {
+    "exit": 0,
+    "killed": false,
+    "stdout": "[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/4 because it is locked by another process (errno = 11)\n",
+    "stderr": "",
+    "seconds": 0.756,
+    "cpuSeconds": 1.366,
+    "peakMB": 90.8,
+    "argv": [
+      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
+      "-proc:none",
+      "-g",
+      "-parameters",
+      "--release",
+      "17",
+      "-cp",
+      "/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+      "-d",
+      "/tmp/tmpq5eajblg/caller",
+      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-conventional-09-c3ba6194/001-35ddb1/work/verification/experiments/java-pr-proof-transfer-20/first/conventional/callers/P09.java"
+    ]
+  },
+  "callerClasses": {
+    "P09.class": "26c34b2050ef8fee356d4f009f499f024dfbc6d16b433d949b98324b3c7c974c"
+  },
+  "registrationSha256": "6265a349dfb82a9a9b536177a0fb6776628c51688ab88c413feb19d6df7e529e"
+}

@@ -1,0 +1,345 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/h2database/h2database/pull/4572",
+  "kind": "landed",
+  "summary": "Two committed versions reopen with the final value and an unchanged sentinel",
+  "revisions": {
+    "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+    "fix": "9c0bd44d741215871a8600bb7dad21aa7304e687"
+  },
+  "compare": "https://github.com/h2database/h2database/compare/98ceee4b768979d54e8fc9dfa195ec48b1ebb641...9c0bd44d741215871a8600bb7dad21aa7304e687",
+  "submittedHead": "4304b04aff5a9d80eb20393b9c80c819d2368cdf",
+  "targetTip": "519b0d26825ea6ce546a04764d8a61fc15d37975",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "intent",
+      "role": "Intent",
+      "subjectId": "subject-7d02cbcf164a",
+      "statement": "Two committed versions reopen with the final value and an unchanged sentinel",
+      "domain": "single private MVStore file; fresh write process and new read-only JVM",
+      "basis": "public map reads independent of writer JVM",
+      "falsifier": "separate synthetic write/force overlap timeline can fail despite correct clean readback",
+      "control": "preserve",
+      "blocker": "A clean readback alone cannot establish ordering over retired extents or power-failure durability.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "A clean readback alone cannot establish ordering over retired extents or power-failure durability."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "A clean readback alone cannot establish ordering over retired extents or power-failure durability."
+        }
+      }
+    },
+    {
+      "id": "preserve",
+      "role": "Control",
+      "subjectId": "subject-7d02cbcf164a",
+      "statement": "second unchanged key survives both commits",
+      "domain": "single private MVStore file; fresh write process and new read-only JVM",
+      "basis": "public map reads independent of writer JVM",
+      "falsifier": "separate synthetic write/force overlap timeline can fail despite correct clean readback",
+      "blocker": "Case observer receipt and independent readback are required.",
+      "control": "preserve",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Case observer receipt and independent readback are required."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Case observer receipt and independent readback are required."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "preserve"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 4
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "7f5fbca406a59ffcac2d814a8b41fcb09bebe0272f9378761f11e4e6006fc0fb",
+    "frozenSha256": "036dc8868f3997a71b8dceba6ec244668e7113d952899a00cce1f2cd1ee15210",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "java-pr-proof-transfer-20"
+        },
+        "at": "2026-12-05T02:20:22Z",
+        "what": "Bind the existing independent preservation observation to the registered Control role.",
+        "why": "The first publication check refused the preservation label and its missing control reference. The original observation, domain and falsifier stay on record.",
+        "kinds": [
+          "control"
+        ],
+        "planSha256": "7f5fbca406a59ffcac2d814a8b41fcb09bebe0272f9378761f11e4e6006fc0fb",
+        "registers": [
+          "preserve"
+        ]
+      }
+    ]
+  },
+  "planSha256": "7f5fbca406a59ffcac2d814a8b41fcb09bebe0272f9378761f11e4e6006fc0fb",
+  "assessment": null,
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "35b1e6eb6a7fa850f58ff55658b8afd6edd888b29467bba4667bc135f0572acf"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/h2database/h2database/pull/4572",
+    "revisions": {
+      "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+      "fix": "9c0bd44d741215871a8600bb7dad21aa7304e687"
+    },
+    "trees": {
+      "parent": "c40ee157da088dd955f070ada9e7ff720de43d5a",
+      "fix": "acf5009637a04493d23f640a90da2357b186c538"
+    },
+    "changedFiles": 4,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-54c12695335f",
+        "subject": "unresolved",
+        "consumer": "unknown",
+        "relation": "intent",
+        "method": "unknown",
+        "decision": "open",
+        "minimumInput": "complete pinned source or packaging evidence",
+        "rationale": [
+          "Identify this file's consumer from the pinned packaging or a built artifact."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "h2/src/docsrc/html/changelog.html",
+            "blob": "253af95fcdaef588d81efe21117e437ea9f3de10",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "h2/src/docsrc/html/changelog.html",
+            "blob": "721474db866a7767bf53a355182c167e46c3896e",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to unresolved mean for unknown?"
+      },
+      {
+        "id": "subject-7d02cbcf164a",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "h2/src/main/org/h2/mvstore/FileStore.java",
+            "blob": "50757dd902c1c67c7c8b9936fda5cad6a0fcdc8c",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "h2",
+              "type": "jar",
+              "path": "h2/pom.xml",
+              "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "h2/src/main/org/h2/mvstore/FileStore.java",
+            "blob": "b72e7db56e720606d45e5b9e2291289ce3d00051",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "h2",
+              "type": "jar",
+              "path": "h2/pom.xml",
+              "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "h2/src/main/org/h2/mvstore/MVStore.java",
+            "blob": "0ea38d495063a7b6cab7c6562a6157c338a992b4",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "h2",
+              "type": "jar",
+              "path": "h2/pom.xml",
+              "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "h2/src/main/org/h2/mvstore/MVStore.java",
+            "blob": "8caeb7103a414b8e953fdc02d3e7f22c2657bb1b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "h2",
+              "type": "jar",
+              "path": "h2/pom.xml",
+              "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-5c49e88c598e",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "h2/src/test/org/h2/test/store/TestMVStore.java",
+            "blob": "f7006c49f59bb894b30c3450785a5de4c1394313",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "h2",
+              "type": "jar",
+              "path": "h2/pom.xml",
+              "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "h2/src/test/org/h2/test/store/TestMVStore.java",
+            "blob": "15df9f7a5168c309b5b0dd268e12827faa9077fa",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "h2",
+              "type": "jar",
+              "path": "h2/pom.xml",
+              "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "intent",
+      "domain": "single private MVStore file; fresh write process and new read-only JVM",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Two committed versions reopen with the final value and an unchanged sentinel",
+      "basis": "public map reads independent of writer JVM",
+      "falsifier": "separate synthetic write/force overlap timeline can fail despite correct clean readback",
+      "control": "preserve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "A clean readback alone cannot establish ordering over retired extents or power-failure durability."
+    },
+    {
+      "id": "preserve",
+      "domain": "single private MVStore file; fresh write process and new read-only JVM",
+      "role": "Control",
+      "population": "new",
+      "statement": "second unchanged key survives both commits",
+      "basis": "public map reads independent of writer JVM",
+      "falsifier": "separate synthetic write/force overlap timeline can fail despite correct clean readback",
+      "control": "preserve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Case observer receipt and independent readback are required."
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 2
+  },
+  "pairedProductProofs": 0,
+  "limitation": "A clean readback alone cannot establish ordering over retired extents or power-failure durability.",
+  "findings": []
+}

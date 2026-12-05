@@ -27,13 +27,14 @@
     },
     {
       "id": "preserve",
-      "role": "Preserve",
+      "role": "Control",
       "subjectId": "subject-7d02cbcf164a",
       "statement": "second unchanged key survives both commits",
       "domain": "single private MVStore file; fresh write process and new read-only JVM",
       "basis": "public map reads independent of writer JVM",
       "falsifier": "separate synthetic write/force overlap timeline can fail despite correct clean readback",
-      "blocker": "Case observer receipt and independent readback are required."
+      "blocker": "Case observer receipt and independent readback are required.",
+      "control": "preserve"
     }
   ],
   "questions": [],

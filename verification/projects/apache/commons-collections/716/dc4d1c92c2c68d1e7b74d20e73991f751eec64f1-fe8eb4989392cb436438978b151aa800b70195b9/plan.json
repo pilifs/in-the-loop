@@ -27,13 +27,14 @@
     },
     {
       "id": "preserve",
-      "role": "Preserve",
+      "role": "Control",
       "subjectId": "subject-723e8c871630",
       "statement": "valid edit invalidates the previously held iterator",
       "domain": "fresh [first,second], retain iterator, attempt add(3) or remove(2), inspect exception, list, next",
       "basis": "upstream TreeList test and independent pre-edit list",
       "falsifier": "evaluator-only early modCount increment; exception and size alone miss it",
-      "blocker": "Case observer receipt and independent readback are required."
+      "blocker": "Case observer receipt and independent readback are required.",
+      "control": "preserve"
     }
   ],
   "questions": [],
