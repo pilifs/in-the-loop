@@ -1,0 +1,995 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-073811-formal-stream-whole-ranges-units-bom-fec0b0ad",
+  "title": "Whole-job 600-second envelope for units-bom (ranges)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 9m13s, peak 386.9 MiB (estimated 10m00s, 4.0 GiB); 85 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-073811-formal-stream-whole-ranges-units-bom-fec0b0ad.json",
+    "sha256": "db4bbb2103a0b39487bee5b3dad582fd4b133d3ea2dc9b95f977be6e4a9ee2e7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-073811-formal-stream-whole-ranges-units-bom-fec0b0ad",
+      "title": "Whole-job 600-second envelope for units-bom (ranges)",
+      "description": "Include repository export and setup from the authenticated runner attempt start in the 600-second deadline, including capture reserve. Preserve the first run and its actual larger elapsed total. Use the same JDK, caller and method on both arms.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "source:provenance"
+        ]
+      },
+      "case": "formal-verification-opportunities",
+      "batch": {
+        "id": "formal-stream-whole-envelope",
+        "row": "ranges-units-bom",
+        "work": "fec0b0ad5d3b86f0e7d6df456bb364778e81ffa5169163b063dec8e98da1b297"
+      },
+      "submitted": {
+        "at": "2026-12-05T07:38:11+00:00"
+      },
+      "resources": {
+        "cpus": 1,
+        "memory": "4G",
+        "memoryLimit": "4G",
+        "duration": "10m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Bound the whole comparison from the original runner start",
+          "phase": "other",
+          "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-bom ranges --trial whole-job"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom"
+      ]
+    }
+  },
+  "sourceCommit": "909283faa5e7214227142081552b61202b9de3bd",
+  "runnerRoles": {
+    "source": "909283faa5e7214227142081552b61202b9de3bd",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T08:07:53+00:00",
+  "finishedAt": "2026-12-05T08:17:40+00:00",
+  "wallSeconds": 587.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1339971,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+      "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 405729280,
+    "wallSeconds": 553.7,
+    "cpuSeconds": 108.4,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.92
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Bound the whole comparison from the original runner start",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-bom ranges --trial whole-job",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 553.724,
+      "cpuSeconds": 108.435,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 405729280,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-bound-the-whole-comparison-fro.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/attempt.json",
+      "change": "added",
+      "bytes": 42112,
+      "sha256": "90ecb4251e01d26569b17738dba9c3b2b1651aa2915024a79f690ee7c9b35bea",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/compile-map.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/compile-map.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-00.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-00.stdout",
+      "change": "added",
+      "bytes": 4814,
+      "sha256": "a0115f43d715f575ea9c1e22f626849618c7c43177f6a8200c3e738f0e9ddf7a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-01.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-01.stdout",
+      "change": "added",
+      "bytes": 4812,
+      "sha256": "915b105bfd80e01efbcd6ebf4877405729f18960b2e1210887389cd88c4fa3f3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-02.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-02.stdout",
+      "change": "added",
+      "bytes": 4813,
+      "sha256": "b94b9b8d040eb0536497ccef905f6d95e0855bc2774fc0ac9500065b15e90de4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-03.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-03.stdout",
+      "change": "added",
+      "bytes": 4817,
+      "sha256": "5212c5c0fc7c6ddb0d47e70ab028ab323b778479b0663d49ef44417d46b18944",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-04.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-04.stdout",
+      "change": "added",
+      "bytes": 4817,
+      "sha256": "f3b56b7859882f0916b59ed7f42f08b7427707e9916eb25a82060aa60fc9cdeb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-05.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-05.stdout",
+      "change": "added",
+      "bytes": 4818,
+      "sha256": "fe535279eb3a98ca8703cfd84495a9facfcbde03030a5a1af3cd1f41e3fef9cd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-06.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-06.stdout",
+      "change": "added",
+      "bytes": 4816,
+      "sha256": "7fca6f9a860d96f430f7698d4614d17642fbd02fc3c5136d60aba9011e8471c2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-07.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-07.stdout",
+      "change": "added",
+      "bytes": 4813,
+      "sha256": "04cbff806a9a776d974c5f73883ed131845a5e8cc9b3c7159cbe2738210a3f20",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-08.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-08.stdout",
+      "change": "added",
+      "bytes": 4817,
+      "sha256": "56c5d6a311d1654c261e5930bbd60588824c6524b682d50a2ebf9c1b014b11a0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-09.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-09.stdout",
+      "change": "added",
+      "bytes": 4814,
+      "sha256": "7d3970de7dc8fe745a1ff8d2a6174aed93f862f9f03b719572ca7e8fc3990146",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-10.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-10.stdout",
+      "change": "added",
+      "bytes": 4821,
+      "sha256": "62eaf60e1cb71fed701897dd45dcb841ca37fb7354d2b31c793bc844838edf5d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-11.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-11.stdout",
+      "change": "added",
+      "bytes": 4819,
+      "sha256": "6103502f14ce4806f0afdcff6aa238e2305409416b6f576a63b98e7686f87008",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-12.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-12.stdout",
+      "change": "added",
+      "bytes": 4823,
+      "sha256": "ce6f7741f14e86ae336a67ff0bc21a55e5d797aab2f663020320e51e15fff67b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-13.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-13.stdout",
+      "change": "added",
+      "bytes": 4823,
+      "sha256": "53545304774108f63bb1e9f17c74872ff79bc7d4c40600edc921c81b3b4d7ff9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-14.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-14.stdout",
+      "change": "added",
+      "bytes": 4826,
+      "sha256": "0a3b869604ce8896923e643f1bcbda3f55ae2892147a72e997846a5451bad568",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-15.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-15.stdout",
+      "change": "added",
+      "bytes": 4827,
+      "sha256": "dbb0f5605b2a1186cfc57d0abad0568d3d58e80ee31cfbf539ef5caabd75be43",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-16.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-16.stdout",
+      "change": "added",
+      "bytes": 4823,
+      "sha256": "6ac5665778dec3d0de2b7e8f41aa767b110629d645cb765b127840a2625b1ba5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-17.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-17.stdout",
+      "change": "added",
+      "bytes": 4824,
+      "sha256": "1cc66e7fcffa0b5ebd635eb4964aef9b1d6e2798e239d1ac89d4c46b086bcaab",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-18.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-18.stdout",
+      "change": "added",
+      "bytes": 4823,
+      "sha256": "68572f95c9030ecdc10a684fa79629dd18c08f5c47c7f450f000b63ea107033a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-19.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-19.stdout",
+      "change": "added",
+      "bytes": 4833,
+      "sha256": "47eea72dae908b4c3f5519885fbdb33eb81d0cc2d53ede8483f1901b631479cd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-20.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-20.stdout",
+      "change": "added",
+      "bytes": 4835,
+      "sha256": "ada349a7a718f4239633f25420eeffa2eae59a2a7a52b64ed7a38fc17f65f5f8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-21.stdout",
+      "change": "added",
+      "bytes": 4836,
+      "sha256": "16992bb8548c4097b26827093695f1ef4c2b3c1959c26b93dc1506fb45b09bec",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-22.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-22.stdout",
+      "change": "added",
+      "bytes": 4834,
+      "sha256": "1bcce8b7d68cd45e92b7c2aebf54dd8e69d4d994dc8a84a475f2440fd75ca15a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-23.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-23.stdout",
+      "change": "added",
+      "bytes": 4838,
+      "sha256": "135c4a6784c84890702f93335c56537f88618d5a831d20fe20928f3bba21a060",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-24.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-24.stdout",
+      "change": "added",
+      "bytes": 4834,
+      "sha256": "2f758632795ea460324587a69e0de51a451ec33970106ecd6b66bf24be7b771c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-25.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-25.stdout",
+      "change": "added",
+      "bytes": 4834,
+      "sha256": "1a6520791299de498544db1b6e2bd0fe20c2459f7afbcf6381e136e90ba391ee",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-26.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-26.stdout",
+      "change": "added",
+      "bytes": 4836,
+      "sha256": "d8fbd63dcd2a3a87034745e3396293fc9be2c0efb908767701f5b20ed8022477",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-27.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-27.stdout",
+      "change": "added",
+      "bytes": 4840,
+      "sha256": "b868991d8f7575de60498361aeb72c9c94f70b5803c3fae988ea379b6312c717",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-28.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-28.stdout",
+      "change": "added",
+      "bytes": 4843,
+      "sha256": "a9cf9ca62e7c5c37e4b1784e01b9bf9d9435032be80cf3d17a334005c66f1367",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-29.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-29.stdout",
+      "change": "added",
+      "bytes": 4843,
+      "sha256": "7ec43165077c00bb1be64873040d86056ef44e8acbfb860e8cd1a1e72b61d43c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-30.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-30.stdout",
+      "change": "added",
+      "bytes": 4843,
+      "sha256": "8a54507cfa195b58cfb3b1b89c0baadb31d9c0cb3c33fe3efa7cbc39bc3b8c45",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-31.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-31.stdout",
+      "change": "added",
+      "bytes": 4839,
+      "sha256": "536643c1da1129ba520e63ca32c89265ee580c8c2a249016a2dfe4a4bd81a10e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-32.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-32.stdout",
+      "change": "added",
+      "bytes": 4860,
+      "sha256": "452823faf83eaa858a304637019cd2d0c20457a7d8f5f6441d10883fc060fd3a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-33.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-33.stdout",
+      "change": "added",
+      "bytes": 4844,
+      "sha256": "fcad3a933958e28c9f396a8f1585983bb153dc39d0e634c64464698971b29e84",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-34.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-34.stdout",
+      "change": "added",
+      "bytes": 4854,
+      "sha256": "5a5bc2352b0e9f2f251eea4b85ae58c429d2e5fb8bf4b0a42eabc303d5467def",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-35.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-35.stdout",
+      "change": "added",
+      "bytes": 4839,
+      "sha256": "7b9d999e82a9f55bb04974b87bfc67f0c2de01a3d51872c8bff14eb45d9b8e39",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-36.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-36.stdout",
+      "change": "added",
+      "bytes": 4845,
+      "sha256": "7a0dce511ea35fba479cd625bf71a881d88edd34829ea2566d01d88700b82a3c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-37.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-37.stdout",
+      "change": "added",
+      "bytes": 4842,
+      "sha256": "52681c4b1fd36ee3023b9f2b2e32c24cb4d19bd15a8bb606ec4a8fd33f38ce71",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-38.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-38.stdout",
+      "change": "added",
+      "bytes": 4850,
+      "sha256": "aa3421132aa21ad913712c1f9292e168fbc61ad951252a3bf9dc867dc0fe0793",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-39.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-39.stdout",
+      "change": "added",
+      "bytes": 4841,
+      "sha256": "be974bf28a3bcff9821e0e4e46566af4603c295221a2efd2e8056049ed407329",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/selector-map.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/selector-map.stdout",
+      "change": "added",
+      "bytes": 164344,
+      "sha256": "5eff0c66ccb3a048ba5ea542944e4b52fa671fa3c4b54678119b578841e9c1d4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T08:24:49+00:00",
+    "applied": [
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/attempt.json",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/compile-map.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/compile-map.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-00.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-00.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-01.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-01.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-02.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-02.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-03.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-03.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-04.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-04.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-05.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-05.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-06.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-06.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-07.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-07.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-08.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-08.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-09.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-09.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-10.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-10.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-11.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-11.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-12.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-12.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-13.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-13.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-14.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-14.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-15.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-15.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-16.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-16.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-17.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-17.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-18.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-18.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-19.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-19.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-20.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-20.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-21.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-21.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-22.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-22.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-23.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-23.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-24.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-24.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-25.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-25.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-26.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-26.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-27.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-27.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-28.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-28.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-29.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-29.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-30.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-30.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-31.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-31.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-32.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-32.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-33.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-33.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-34.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-34.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-35.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-35.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-36.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-36.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-37.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-37.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-38.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-38.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-39.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/leaf-39.stdout",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/selector-map.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom/selector-map.stdout"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "8c2f8d74e0ea7365778886450dee81b87c51f904de582247dfeeb8f0bce3d06a",
+    "disk": {
+      "resultBytes": 475136,
+      "retainedBytes": 1056768
+    }
+  },
+  "attempt": {
+    "id": "20261205-073811-formal-stream-whole-ranges-units-bom-fec0b0ad.001.059203",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-073811-formal-stream-whole-ranges-units-bom-fec0b0ad/001-059203",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 31.9,
+  "declared": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-job/ranges/units-bom",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 85
+      },
+      "producer": "20261205-073811-formal-stream-whole-ranges-units-bom-fec0b0ad.001.059203"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1782.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 587.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 31.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 553.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 108.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 553.7
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T07:39:18+00:00",
+      "seenAt": "2026-12-05T07:39:46+00:00",
+      "admittedAt": "2026-12-05T08:07:53+00:00",
+      "startedAt": "2026-12-05T08:07:53+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1687.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "all workers busy",
+          "at": "2026-12-05T07:39:48+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T081740Z-8345196728c04384",
+      "outputs": "20261205T081741Z-19099338419ce404",
+      "diff": "20261205T081741Z-28394124324d7210"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 660887404544,
+    "peakBytes": 2889752576,
+    "endBytes": 2889752576,
+    "retainedBytes": 1019904,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

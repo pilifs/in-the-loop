@@ -1,0 +1,89 @@
+{
+  "task": "replay-1-8-0",
+  "records": [
+    {
+      "kind": "jvm-control",
+      "revision": "v1-8-0",
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx512m",
+        "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+        "-Duser.language=en",
+        "-Duser.country=US",
+        "-Duser.timezone=UTC",
+        "-cp",
+        "driver.jar:adapter-v1-8-0.jar:lib/org.lz4/lz4-java-1.8.0.jar",
+        "streams.ReleaseReplay",
+        "--partitions"
+      ],
+      "status": "exited",
+      "exitCode": 0,
+      "seconds": 1.374,
+      "stdout": "controls/control-v1-8-0-jdk21.stdout",
+      "stderr": "controls/control-v1-8-0-jdk21.stderr",
+      "identities": {
+        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "jdkFeature": "21",
+        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "jdkRelease": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "commit": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+        "classpath": [
+          {
+            "path": "driver.jar",
+            "sha256": "6d8ac70fd2215c43c0a3e46ebd33dca3db15f79484ba23797b1566112b302782",
+            "role": "driver"
+          },
+          {
+            "path": "adapter-v1-8-0.jar",
+            "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+            "role": "adapter"
+          },
+          {
+            "path": "lib/org.lz4/lz4-java-1.8.0.jar",
+            "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+            "role": "original"
+          }
+        ],
+        "driver": {
+          "control": "driver",
+          "main": "streams.ReleaseReplay"
+        },
+        "inputs": {
+          "from": "driver_args",
+          "oracle": "controls/replay.py",
+          "oracleSha256": "fb33c89a3682dd8245498fdc0deea7876b46045ae7cf9d4255c2bfe6fea711c1"
+        },
+        "environment": {
+          "LANG": "C.UTF-8",
+          "LC_ALL": "C.UTF-8",
+          "TZ": "UTC"
+        },
+        "flags": [
+          "-Xmx512m",
+          "-Dfile.encoding=UTF-8",
+          "-Dstdout.encoding=UTF-8",
+          "-Dstderr.encoding=UTF-8",
+          "-Duser.language=en",
+          "-Duser.country=US",
+          "-Duser.timezone=UTC"
+        ],
+        "replay": "original-jvm",
+        "executionId": "20261205T080217Z-45c0bb3c",
+        "startedAt": "2026-12-05T08:02:17.285707+00:00"
+      },
+      "observations": null,
+      "control": "driver",
+      "record": "controls/controls.json",
+      "reason": null,
+      "read": "revision v1-8-0 on JDK 21: the driver's output is missing or malformed"
+    }
+  ]
+}

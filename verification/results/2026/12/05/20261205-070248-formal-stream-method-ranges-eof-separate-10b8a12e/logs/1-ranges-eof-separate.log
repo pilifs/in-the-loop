@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e/001-eb6110/work/verification/experiments/formal-verification-opportunities/measure.py", line 215, in <module>
+    main()
+    ~~~~^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e/001-eb6110/work/verification/experiments/formal-verification-opportunities/measure.py", line 204, in main
+    record.update(process(row,data,work,dest,start+ARM_SECONDS))
+                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e/001-eb6110/work/verification/experiments/formal-verification-opportunities/measure.py", line 203, in <lambda>
+    process=lambda *a:run(args.arm,*a)
+                      ~~~^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e/001-eb6110/work/verification/experiments/formal-verification-opportunities/methods.py", line 102, in run
+    if arm=="ranges":return ranges(row,data,work,dest,deadline)
+                            ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e/001-eb6110/work/verification/experiments/formal-verification-opportunities/methods.py", line 72, in ranges
+    mapping=verify_utf_map(folder,home,cp,work,dest,cells) if row["example"]=="341" else {"selectors":262144}
+            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e/001-eb6110/work/verification/experiments/formal-verification-opportunities/methods.py", line 63, in verify_utf_map
+    if observation["exit"]!=0 or got!=want:raise ValueError("compiled Inputs.at word/mask differs")
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: compiled Inputs.at word/mask differs

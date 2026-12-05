@@ -1,0 +1,968 @@
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/audit.json
+@@ -0,0 +1,205 @@
++{
++  "schema": "clean-stream-audit/v1",
++  "status": "passed",
++  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
++  "evidence": [
++    {
++      "task": "chunks-1-15",
++      "status": "bounded classfile proof reproduced",
++      "source": "20261205-070639-formal-stream-setup-transition-chunks-1-a5438979",
++      "independent": "20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f",
++      "equalities": 110,
++      "formula": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5",
++      "publicShapes": 495,
++      "solverSeconds": 0.033,
++      "qualificationSeconds": 0.08564025699160993
++    },
++    {
++      "task": "resetthree-1-15",
++      "status": "bounded classfile proof reproduced",
++      "source": "20261205-070639-formal-stream-setup-transition-resetthre-ffabdd12",
++      "independent": "20261205-071653-formal-stream-clean-transition-resetthre-25d3400e",
++      "equalities": 110,
++      "formula": "0fef42a6e5820b36fe1b34449310be1850fcc9d60e2cdd162c044ad054b5fb1c",
++      "publicShapes": 165,
++      "solverSeconds": 0.033,
++      "qualificationSeconds": 0.07978207000996917
++    },
++    {
++      "task": "chunks-1-14",
++      "status": "bounded classfile proof reproduced",
++      "source": "20261205-070639-formal-stream-setup-transition-chunks-1-74238272",
++      "independent": "20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c",
++      "equalities": 110,
++      "formula": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5",
++      "publicShapes": 495,
++      "solverSeconds": 0.043,
++      "qualificationSeconds": 0.09046038700034842
++    },
++    {
++      "task": "resetthree-1-14",
++      "status": "bounded classfile proof reproduced",
++      "source": "20261205-070639-formal-stream-setup-transition-resetthre-301056ae",
++      "independent": "20261205-071653-formal-stream-clean-transition-resetthre-b6f0cc55",
++      "equalities": 110,
++      "formula": "0fef42a6e5820b36fe1b34449310be1850fcc9d60e2cdd162c044ad054b5fb1c",
++      "publicShapes": 165,
++      "solverSeconds": 0.043,
++      "qualificationSeconds": 0.09032453200779855
++    },
++    {
++      "task": "history-1-7-1",
++      "status": "full declared JVM census reproduced",
++      "source": "20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c",
++      "independent": "20261205-071653-formal-stream-clean-jvm-history-1-7-1-bde88edb",
++      "histories": 262144
++    },
++    {
++      "task": "history-1-8-0",
++      "status": "full declared JVM census reproduced",
++      "source": "20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff",
++      "independent": "20261205-071653-formal-stream-clean-jvm-history-1-8-0-58268cc5",
++      "histories": 262144
++    },
++    {
++      "task": "units-stream",
++      "status": "full declared JVM census reproduced",
++      "source": "20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af",
++      "independent": "20261205-071653-formal-stream-clean-jvm-units-stream-8eefd367",
++      "histories": 5578
++    },
++    {
++      "task": "units-separate",
++      "status": "full declared JVM census reproduced",
++      "source": "20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8",
++      "independent": "20261205-071653-formal-stream-clean-jvm-units-separate-d770c7f4",
++      "histories": 5578
++    },
++    {
++      "task": "units-bom",
++      "status": "full declared JVM census reproduced",
++      "source": "20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493",
++      "independent": "20261205-071653-formal-stream-clean-jvm-units-bom-485f5af3",
++      "histories": 5578
++    }
++  ],
++  "refusals": {
++    "final mask missing": "cell intervals differ from the independent selector mapping",
++    "same total with an overlapping different mask": "cell intervals differ from the independent selector mapping",
++    "actual BOM leaf substituted for streaming decoder": "duplicate, foreign or out-of-cover leaf",
++    "foreign public caller receipt": "attempt belongs to another question, arm or registration",
++    "foreign range leaf": "duplicate, foreign or out-of-cover leaf",
++    "missing native leaf": "no leaf receipt in this arm",
++    "chunks-1-15 absent crossing premise": "partial transition certificate, lost class binding or incomplete solver result",
++    "resetthree-1-15 absent crossing premise": "partial transition certificate, lost class binding or incomplete solver result",
++    "chunks-1-15 identical caller, changed receiver": "released classpath or Revision differs",
++    "chunks-1-14 absent crossing premise": "partial transition certificate, lost class binding or incomplete solver result",
++    "resetthree-1-14 absent crossing premise": "partial transition certificate, lost class binding or incomplete solver result",
++    "chunks-1-14 identical caller, changed receiver": "released classpath or Revision differs",
++    "weakened original range": "original subject, selector, toolchain or bounds differ",
++    "warm result after changed factory": "released classpath or Revision differs"
++  },
++  "inputsSha256": "06ac2628568861b4854b824033df8434c9c7408e32e317f38f57c0e650a8532d",
++  "jdkModuleClasses": {
++    "java/lang/Integer": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
++    "java/lang/Object": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2"
++  },
++  "factoryOrigins": {
++    "1-7-1": {
++      "archiveSha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
++      "classes": {
++        "factory": {
++          "class": "net.jpountz.xxhash.XXHashFactory",
++          "sha256": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7"
++        },
++        "safeFactoryInstance": {
++          "class": "net.jpountz.xxhash.XXHashFactory",
++          "sha256": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7"
++        },
++        "streamingImplementation": {
++          "class": "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
++          "sha256": "b9b0fb4a2ff14e9b447d1f4ddab87b85a83dc310b8e5515925325780b14511ff"
++        },
++        "superclass1": {
++          "class": "net.jpountz.xxhash.AbstractStreamingXXHash32Java",
++          "sha256": "265e2cd05597430e0d9b49400b352e6509c2ee8c9e8e7ab7d3a54aebcd3e2791"
++        },
++        "superclass2": {
++          "class": "net.jpountz.xxhash.StreamingXXHash32",
++          "sha256": "15a4290d9232dd2c8658f9fd4ddce9e4f42496f505747b087006d566e9854345"
++        },
++        "oneShotImplementation": {
++          "class": "net.jpountz.xxhash.XXHash32JavaSafe",
++          "sha256": "f1dd01b1a05a5f85873ff9e2d249e360a7779291cef2980b3b68a3c36519f4e0"
++        },
++        "SafeUtils": {
++          "class": "net.jpountz.util.SafeUtils",
++          "sha256": "b24978d6ab83e84854ac54d5589fee6c8fd230ade81e9c20ed3e5867b9121cd1"
++        },
++        "Utils": {
++          "class": "net.jpountz.util.Utils",
++          "sha256": "f22fd3e3154e6e3c42ec5a80ff3ead198c5cca02f7cafba2c02b09c3d44e1fee"
++        },
++        "XXHashConstants": {
++          "class": "net.jpountz.xxhash.XXHashConstants",
++          "sha256": "f2e346d5c7a8b79dfc0b76e4a13f933d47e8845bd47f104bf2d6970655ed6577"
++        }
++      },
++      "observed": {
++        "freshEmptySeed0": "02cc5d05",
++        "oneShotEmptySeed0": "02cc5d05",
++        "afterPrefix": "d42dac75",
++        "afterResetAndEmptyUpdate": "02cc5d05"
++      }
++    },
++    "1-8-0": {
++      "archiveSha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++      "classes": {
++        "factory": {
++          "class": "net.jpountz.xxhash.XXHashFactory",
++          "sha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4"
++        },
++        "safeFactoryInstance": {
++          "class": "net.jpountz.xxhash.XXHashFactory",
++          "sha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4"
++        },
++        "streamingImplementation": {
++          "class": "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
++          "sha256": "b9b0fb4a2ff14e9b447d1f4ddab87b85a83dc310b8e5515925325780b14511ff"
++        },
++        "superclass1": {
++          "class": "net.jpountz.xxhash.AbstractStreamingXXHash32Java",
++          "sha256": "29ad3fbd4e5d52d4b6f0b8cb8d848db76b3bc0864eac2cef058396e82fd82a6c"
++        },
++        "superclass2": {
++          "class": "net.jpountz.xxhash.StreamingXXHash32",
++          "sha256": "4ffd0c0ad289d3ebbf531fc988df4f67a74e154a9fbdc01731647c5965dd3362"
++        },
++        "oneShotImplementation": {
++          "class": "net.jpountz.xxhash.XXHash32JavaSafe",
++          "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e"
++        },
++        "SafeUtils": {
++          "class": "net.jpountz.util.SafeUtils",
++          "sha256": "52a386a2e2f76465c477d90a31c5f8bb373c83183de5c76aa4ba667222b8724c"
++        },
++        "Utils": {
++          "class": "net.jpountz.util.Utils",
++          "sha256": "a308c781114b3b4808cdbb7756e3be091208aef5ba48353883518edecff2ce87"
++        },
++        "XXHashConstants": {
++          "class": "net.jpountz.xxhash.XXHashConstants",
++          "sha256": "036e5e401610e82385fc24955a768be349b75dea8a80c635ebee7cfd961cec1a"
++        }
++      },
++      "observed": {
++        "freshEmptySeed0": "02cc5d05",
++        "oneShotEmptySeed0": "02cc5d05",
++        "afterPrefix": "d42dac75",
++        "afterResetAndEmptyUpdate": "02cc5d05"
++      }
++    }
++  },
++  "kernel": "20261205-081430-formal-stream-kernel-kernel-chunks-1-15-af3f598a",
++  "seconds": 16.7427
++}
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/audit.json
+@@ -0,0 +1,205 @@
++{
++  "schema": "clean-stream-audit/v1",
++  "status": "passed",
++  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
++  "evidence": [
++    {
++      "task": "chunks-1-15",
++      "status": "bounded classfile proof reproduced",
++      "source": "20261205-070639-formal-stream-setup-transition-chunks-1-a5438979",
++      "independent": "20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f",
++      "equalities": 110,
++      "formula": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5",
++      "publicShapes": 495,
++      "solverSeconds": 0.033,
++      "qualificationSeconds": 0.08564025699160993
++    },
++    {
++      "task": "resetthree-1-15",
++      "status": "bounded classfile proof reproduced",
++      "source": "20261205-070639-formal-stream-setup-transition-resetthre-ffabdd12",
++      "independent": "20261205-071653-formal-stream-clean-transition-resetthre-25d3400e",
++      "equalities": 110,
++      "formula": "0fef42a6e5820b36fe1b34449310be1850fcc9d60e2cdd162c044ad054b5fb1c",
++      "publicShapes": 165,
++      "solverSeconds": 0.033,
++      "qualificationSeconds": 0.07978207000996917
++    },
++    {
++      "task": "chunks-1-14",
++      "status": "bounded classfile proof reproduced",
++      "source": "20261205-070639-formal-stream-setup-transition-chunks-1-74238272",
++      "independent": "20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c",
++      "equalities": 110,
++      "formula": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5",
++      "publicShapes": 495,
++      "solverSeconds": 0.043,
++      "qualificationSeconds": 0.09046038700034842
++    },
++    {
++      "task": "resetthree-1-14",
++      "status": "bounded classfile proof reproduced",
++      "source": "20261205-070639-formal-stream-setup-transition-resetthre-301056ae",
++      "independent": "20261205-071653-formal-stream-clean-transition-resetthre-b6f0cc55",
++      "equalities": 110,
++      "formula": "0fef42a6e5820b36fe1b34449310be1850fcc9d60e2cdd162c044ad054b5fb1c",
++      "publicShapes": 165,
++      "solverSeconds": 0.043,
++      "qualificationSeconds": 0.09032453200779855
++    },
++    {
++      "task": "history-1-7-1",
++      "status": "full declared JVM census reproduced",
++      "source": "20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c",
++      "independent": "20261205-071653-formal-stream-clean-jvm-history-1-7-1-bde88edb",
++      "histories": 262144
++    },
++    {
++      "task": "history-1-8-0",
++      "status": "full declared JVM census reproduced",
++      "source": "20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff",
++      "independent": "20261205-071653-formal-stream-clean-jvm-history-1-8-0-58268cc5",
++      "histories": 262144
++    },
++    {
++      "task": "units-stream",
++      "status": "full declared JVM census reproduced",
++      "source": "20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af",
++      "independent": "20261205-071653-formal-stream-clean-jvm-units-stream-8eefd367",
++      "histories": 5578
++    },
++    {
++      "task": "units-separate",
++      "status": "full declared JVM census reproduced",
++      "source": "20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8",
++      "independent": "20261205-071653-formal-stream-clean-jvm-units-separate-d770c7f4",
++      "histories": 5578
++    },
++    {
++      "task": "units-bom",
++      "status": "full declared JVM census reproduced",
++      "source": "20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493",
++      "independent": "20261205-071653-formal-stream-clean-jvm-units-bom-485f5af3",
++      "histories": 5578
++    }
++  ],
++  "refusals": {
++    "final mask missing": "cell intervals differ from the independent selector mapping",
++    "same total with an overlapping different mask": "cell intervals differ from the independent selector mapping",
++    "actual BOM leaf substituted for streaming decoder": "duplicate, foreign or out-of-cover leaf",
++    "foreign public caller receipt": "attempt belongs to another question, arm or registration",
++    "foreign range leaf": "duplicate, foreign or out-of-cover leaf",
++    "missing native leaf": "no leaf receipt in this arm",
++    "chunks-1-15 absent crossing premise": "partial transition certificate, lost class binding or incomplete solver result",
++    "resetthree-1-15 absent crossing premise": "partial transition certificate, lost class binding or incomplete solver result",
++    "chunks-1-15 identical caller, changed receiver": "released classpath or Revision differs",
++    "chunks-1-14 absent crossing premise": "partial transition certificate, lost class binding or incomplete solver result",
++    "resetthree-1-14 absent crossing premise": "partial transition certificate, lost class binding or incomplete solver result",
++    "chunks-1-14 identical caller, changed receiver": "released classpath or Revision differs",
++    "weakened original range": "original subject, selector, toolchain or bounds differ",
++    "warm result after changed factory": "released classpath or Revision differs"
++  },
++  "inputsSha256": "06ac2628568861b4854b824033df8434c9c7408e32e317f38f57c0e650a8532d",
++  "jdkModuleClasses": {
++    "java/lang/Integer": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
++    "java/lang/Object": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2"
++  },
++  "factoryOrigins": {
++    "1-7-1": {
++      "archiveSha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
++      "classes": {
++        "factory": {
++          "class": "net.jpountz.xxhash.XXHashFactory",
++          "sha256": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7"
++        },
++        "safeFactoryInstance": {
++          "class": "net.jpountz.xxhash.XXHashFactory",
++          "sha256": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7"
++        },
++        "streamingImplementation": {
++          "class": "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
++          "sha256": "b9b0fb4a2ff14e9b447d1f4ddab87b85a83dc310b8e5515925325780b14511ff"
++        },
++        "superclass1": {
++          "class": "net.jpountz.xxhash.AbstractStreamingXXHash32Java",
++          "sha256": "265e2cd05597430e0d9b49400b352e6509c2ee8c9e8e7ab7d3a54aebcd3e2791"
++        },
++        "superclass2": {
++          "class": "net.jpountz.xxhash.StreamingXXHash32",
++          "sha256": "15a4290d9232dd2c8658f9fd4ddce9e4f42496f505747b087006d566e9854345"
++        },
++        "oneShotImplementation": {
++          "class": "net.jpountz.xxhash.XXHash32JavaSafe",
++          "sha256": "f1dd01b1a05a5f85873ff9e2d249e360a7779291cef2980b3b68a3c36519f4e0"
++        },
++        "SafeUtils": {
++          "class": "net.jpountz.util.SafeUtils",
++          "sha256": "b24978d6ab83e84854ac54d5589fee6c8fd230ade81e9c20ed3e5867b9121cd1"
++        },
++        "Utils": {
++          "class": "net.jpountz.util.Utils",
++          "sha256": "f22fd3e3154e6e3c42ec5a80ff3ead198c5cca02f7cafba2c02b09c3d44e1fee"
++        },
++        "XXHashConstants": {
++          "class": "net.jpountz.xxhash.XXHashConstants",
++          "sha256": "f2e346d5c7a8b79dfc0b76e4a13f933d47e8845bd47f104bf2d6970655ed6577"
++        }
++      },
++      "observed": {
++        "freshEmptySeed0": "02cc5d05",
++        "oneShotEmptySeed0": "02cc5d05",
++        "afterPrefix": "d42dac75",
++        "afterResetAndEmptyUpdate": "02cc5d05"
++      }
++    },
++    "1-8-0": {
++      "archiveSha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++      "classes": {
++        "factory": {
++          "class": "net.jpountz.xxhash.XXHashFactory",
++          "sha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4"
++        },
++        "safeFactoryInstance": {
++          "class": "net.jpountz.xxhash.XXHashFactory",
++          "sha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4"
++        },
++        "streamingImplementation": {
++          "class": "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
++          "sha256": "b9b0fb4a2ff14e9b447d1f4ddab87b85a83dc310b8e5515925325780b14511ff"
++        },
++        "superclass1": {
++          "class": "net.jpountz.xxhash.AbstractStreamingXXHash32Java",
++          "sha256": "29ad3fbd4e5d52d4b6f0b8cb8d848db76b3bc0864eac2cef058396e82fd82a6c"
++        },
++        "superclass2": {
++          "class": "net.jpountz.xxhash.StreamingXXHash32",
++          "sha256": "4ffd0c0ad289d3ebbf531fc988df4f67a74e154a9fbdc01731647c5965dd3362"
++        },
++        "oneShotImplementation": {
++          "class": "net.jpountz.xxhash.XXHash32JavaSafe",
++          "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e"
++        },
++        "SafeUtils": {
++          "class": "net.jpountz.util.SafeUtils",
++          "sha256": "52a386a2e2f76465c477d90a31c5f8bb373c83183de5c76aa4ba667222b8724c"
++        },
++        "Utils": {
++          "class": "net.jpountz.util.Utils",
++          "sha256": "a308c781114b3b4808cdbb7756e3be091208aef5ba48353883518edecff2ce87"
++        },
++        "XXHashConstants": {
++          "class": "net.jpountz.xxhash.XXHashConstants",
++          "sha256": "036e5e401610e82385fc24955a768be349b75dea8a80c635ebee7cfd961cec1a"
++        }
++      },
++      "observed": {
++        "freshEmptySeed0": "02cc5d05",
++        "oneShotEmptySeed0": "02cc5d05",
++        "afterPrefix": "d42dac75",
++        "afterResetAndEmptyUpdate": "02cc5d05"
++      }
++    }
++  },
++  "kernel": "20261205-081430-formal-stream-kernel-kernel-chunks-1-15-af3f598a",
++  "seconds": 16.7427
++}
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/high-bit.stdout
+@@ -0,0 +1 @@
++digest d804b2f2 reference 75343a21 chunks false reset false
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/released.stdout
+@@ -0,0 +1 @@
++digest 75343a21 reference 75343a21 chunks true reset true
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-1-14/stale-codec.stdout
+@@ -0,0 +1 @@
++digest dc6e6acc reference 75343a21 chunks true reset false
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/high-bit.stdout
+@@ -0,0 +1 @@
++digest d804b2f2 reference 75343a21 chunks false reset false
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/released.stdout
+@@ -0,0 +1 @@
++digest 75343a21 reference 75343a21 chunks true reset true
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-1-15/stale-codec.stdout
+@@ -0,0 +1 @@
++digest dc6e6acc reference 75343a21 chunks true reset false
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/crossing.stdout
+@@ -0,0 +1,3 @@
++selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/reopen-stream-84rv_drz/lz4-1-7-1/crossing.jar
++first failure 49152 -3
++histories 1 failures 1
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/failed-factory.stderr
+@@ -0,0 +1,5 @@
++Exception in thread "main" java.lang.AssertionError
++	at net.jpountz.xxhash.XXHashFactory.<init>(XXHashFactory.java:197)
++	at net.jpountz.xxhash.XXHashFactory.instance(XXHashFactory.java:47)
++	at net.jpountz.xxhash.XXHashFactory.safeInstance(XXHashFactory.java:94)
++	at streams.HistoryCases.main(HistoryCases.java:8)
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/false-after-return.stderr
+@@ -0,0 +1,2 @@
++Exception in thread "main" java.lang.AssertionError: post-call false after return 1
++	at FalseAfterReturn.main(FalseAfterReturn.java:6)
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/profile-factory.stdout
+@@ -0,0 +1 @@
++factoryNanos 12639129 resetControlsNanos 5440 warmHistoryNanos 398927
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/released.stdout
+@@ -0,0 +1,2 @@
++selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/reopen-stream-84rv_drz/lz4-1-7-1/prepare/v1-7-1/lib/org.lz4/lz4-java-1.7.1.jar
++histories 1 failures 0
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-7-1/stale-xxh.stdout
+@@ -0,0 +1,3 @@
++selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/reopen-stream-84rv_drz/lz4-1-7-1/stale-xxh.jar
++first failure 0 -2
++histories 1 failures 1
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/crossing.stdout
+@@ -0,0 +1,3 @@
++selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/reopen-stream-84rv_drz/lz4-1-8-0/crossing.jar
++first failure 49152 -3
++histories 1 failures 1
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/failed-factory.stderr
+@@ -0,0 +1,5 @@
++Exception in thread "main" java.lang.AssertionError
++	at net.jpountz.xxhash.XXHashFactory.<init>(XXHashFactory.java:199)
++	at net.jpountz.xxhash.XXHashFactory.instance(XXHashFactory.java:49)
++	at net.jpountz.xxhash.XXHashFactory.safeInstance(XXHashFactory.java:96)
++	at streams.HistoryCases.main(HistoryCases.java:8)
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/false-after-return.stderr
+@@ -0,0 +1,2 @@
++Exception in thread "main" java.lang.AssertionError: post-call false after return 1
++	at FalseAfterReturn.main(FalseAfterReturn.java:6)
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/profile-factory.stdout
+@@ -0,0 +1 @@
++factoryNanos 11490338 resetControlsNanos 7204 warmHistoryNanos 1426029
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/released.stdout
+@@ -0,0 +1,2 @@
++selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/reopen-stream-84rv_drz/lz4-1-8-0/prepare/v1-8-0/lib/org.lz4/lz4-java-1.8.0.jar
++histories 1 failures 0
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/controls-lz4-1-8-0/stale-xxh.stdout
+@@ -0,0 +1,3 @@
++selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/reopen-stream-84rv_drz/lz4-1-8-0/stale-xxh.jar
++first failure 0 -2
++histories 1 failures 1
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/origins-1-7-1.stdout
+@@ -0,0 +1 @@
++{"checks":{"official-vector-empty-seed0-streaming":true,"official-vector-empty-seed0-one-shot":true,"reset-returns-to-official-empty-vector":true},"observed":{"freshEmptySeed0":"02cc5d05","oneShotEmptySeed0":"02cc5d05","afterPrefix":"d42dac75","afterResetAndEmptyUpdate":"02cc5d05"},"origins":{"factory":{"class":"net.jpountz.xxhash.XXHashFactory","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-7-1/prepare/v1-7-1/lib/org.lz4/lz4-java-1.7.1.jar"},"safeFactoryInstance":{"class":"net.jpountz.xxhash.XXHashFactory","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-7-1/prepare/v1-7-1/lib/org.lz4/lz4-java-1.7.1.jar"},"streamingImplementation":{"class":"net.jpountz.xxhash.StreamingXXHash32JavaSafe","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-7-1/prepare/v1-7-1/lib/org.lz4/lz4-java-1.7.1.jar"},"superclass1":{"class":"net.jpountz.xxhash.AbstractStreamingXXHash32Java","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-7-1/prepare/v1-7-1/lib/org.lz4/lz4-java-1.7.1.jar"},"superclass2":{"class":"net.jpountz.xxhash.StreamingXXHash32","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-7-1/prepare/v1-7-1/lib/org.lz4/lz4-java-1.7.1.jar"},"oneShotImplementation":{"class":"net.jpountz.xxhash.XXHash32JavaSafe","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-7-1/prepare/v1-7-1/lib/org.lz4/lz4-java-1.7.1.jar"},"SafeUtils":{"class":"net.jpountz.util.SafeUtils","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-7-1/prepare/v1-7-1/lib/org.lz4/lz4-java-1.7.1.jar"},"Utils":{"class":"net.jpountz.util.Utils","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-7-1/prepare/v1-7-1/lib/org.lz4/lz4-java-1.7.1.jar"},"XXHashConstants":{"class":"net.jpountz.xxhash.XXHashConstants","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-7-1/prepare/v1-7-1/lib/org.lz4/lz4-java-1.7.1.jar"}}}
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/origins-1-8-0.stdout
+@@ -0,0 +1 @@
++{"checks":{"official-vector-empty-seed0-streaming":true,"official-vector-empty-seed0-one-shot":true,"reset-returns-to-official-empty-vector":true},"observed":{"freshEmptySeed0":"02cc5d05","oneShotEmptySeed0":"02cc5d05","afterPrefix":"d42dac75","afterResetAndEmptyUpdate":"02cc5d05"},"origins":{"factory":{"class":"net.jpountz.xxhash.XXHashFactory","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-8-0/prepare/v1-8-0/lib/org.lz4/lz4-java-1.8.0.jar"},"safeFactoryInstance":{"class":"net.jpountz.xxhash.XXHashFactory","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-8-0/prepare/v1-8-0/lib/org.lz4/lz4-java-1.8.0.jar"},"streamingImplementation":{"class":"net.jpountz.xxhash.StreamingXXHash32JavaSafe","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-8-0/prepare/v1-8-0/lib/org.lz4/lz4-java-1.8.0.jar"},"superclass1":{"class":"net.jpountz.xxhash.AbstractStreamingXXHash32Java","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-8-0/prepare/v1-8-0/lib/org.lz4/lz4-java-1.8.0.jar"},"superclass2":{"class":"net.jpountz.xxhash.StreamingXXHash32","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-8-0/prepare/v1-8-0/lib/org.lz4/lz4-java-1.8.0.jar"},"oneShotImplementation":{"class":"net.jpountz.xxhash.XXHash32JavaSafe","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-8-0/prepare/v1-8-0/lib/org.lz4/lz4-java-1.8.0.jar"},"SafeUtils":{"class":"net.jpountz.util.SafeUtils","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-8-0/prepare/v1-8-0/lib/org.lz4/lz4-java-1.8.0.jar"},"Utils":{"class":"net.jpountz.util.Utils","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-8-0/prepare/v1-8-0/lib/org.lz4/lz4-java-1.8.0.jar"},"XXHashConstants":{"class":"net.jpountz.xxhash.XXHashConstants","location":"file:/tmp/reopen-stream-84rv_drz/lz4-1-8-0/prepare/v1-8-0/lib/org.lz4/lz4-java-1.8.0.jar"}}}
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/recheck-chunks-1-14.stdout
+@@ -0,0 +1,110 @@
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/recheck-chunks-1-15.stdout
+@@ -0,0 +1,110 @@
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/recheck-resetthree-1-14.stdout
+@@ -0,0 +1,110 @@
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/audit-output/recheck-resetthree-1-15.stdout
+@@ -0,0 +1,110 @@
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat
++unsat

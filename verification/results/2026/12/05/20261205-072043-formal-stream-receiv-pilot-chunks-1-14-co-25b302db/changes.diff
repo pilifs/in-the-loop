@@ -1,0 +1,559 @@
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/confirm-setup/pilots/chunks-1-14/attempt.json
+@@ -0,0 +1,213 @@
++{
++  "schema": "stream-arm/v1",
++  "task": "chunks-1-14",
++  "arm": "pilots",
++  "trial": "confirm-setup",
++  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
++  "environment": {
++    "cold": true,
++    "osPageCache": "unknown",
++    "cpus": 1,
++    "memoryLimitBytes": 4294967296
++  },
++  "subject": "codec-stream",
++  "side": "1.14",
++  "binding": {
++    "checkedEntry": "Incremental#chunks([BIIII)Z",
++    "entry": {
++      "entry": "Incremental#chunks([BIIII)Z",
++      "classSha256": "2b190de09b6037ba0b62e94d757a8741eccac4d1b6eecc927d5cc1bb166d0706",
++      "loadedFrom": "adapter-v1-14.jar",
++      "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++      "subjectClassSha256": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813"
++    },
++    "classpath": [
++      {
++        "path": "driver.jar",
++        "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
++        "role": "driver"
++      },
++      {
++        "path": "adapter-v1-14.jar",
++        "sha256": "dc9677837988ebd01e75c53156775d903c87d76ab23e94f0639d83e8b9145c1b",
++        "role": "adapter"
++      },
++      {
++        "path": "lib/commons-codec/commons-codec-1.14.jar",
++        "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
++        "role": "original"
++      }
++    ],
++    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
++    "guard": "a != null && a.length <= 8",
++    "assertion": "result == true",
++    "bounds": {
++      "unwind": 16,
++      "maxArrayLength": 8
++    },
++    "subject": "codec-stream",
++    "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
++    "task": "chunks-1-14",
++    "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
++  },
++  "targetPreparationSeconds": 28.4618,
++  "execution": {
++    "status": "exited",
++    "exit": 0,
++    "wallSeconds": 0.131,
++    "cpuSeconds": 0.0117,
++    "peakRssBytes": 180293632,
++    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++    "stdout": "z3.stdout",
++    "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "stderr": "z3.stderr",
++    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "classes": {
++    "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86": "e25d3855703ee496ff7e2d1a26399bdccc2854a2ff6542085611ca5553ff37dc",
++    "org/apache/commons/codec/digest/MurmurHash3": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813",
++    "Incremental": "2b190de09b6037ba0b62e94d757a8741eccac4d1b6eecc927d5cc1bb166d0706",
++    "java/lang/Integer": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
++    "java/lang/Object": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2"
++  },
++  "methods": {
++    "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add([BII)V": "16c7e5936dfe8d16d37bd247599926f96d5badd2af281d3219d2be8eaf654d61",
++    "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.orBytes(BBBB)I": "65f3bb1714cc12b817cf819eb3d08f1bf3161c3cd67ebfc3a3a2c9517d9523c6",
++    "org/apache/commons/codec/digest/MurmurHash3.access$000(II)I": "2f98d619ebfd3a9b7ddcd81f0fcab370b5ff3138c7da5485d42e83abf291ffcd",
++    "org/apache/commons/codec/digest/MurmurHash3.mix32(II)I": "1b3664713da5e8842c1b514225604432ee7e9528e78722f0ddf092422c9b1c0e",
++    "java/lang/Integer.rotateLeft(II)I": "e05c6db93724a7aee50237bb4c6faed5fb1945b7ab019f4b194d969cd38d5d8b",
++    "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.start(I)V": "5df48f59694a9cf5225865d5c8b216f0759b5e234849094a0104e08239e05f75"
++  },
++  "formulaSha256": "2c1ddae3c768e40610b4922a14db1faa482d6984f5cb68c4db7ccdc0220a37ae",
++  "distinctUniversalEqualities": 0,
++  "observation": {
++    "status": "established",
++    "firstBlocker": null,
++    "shapes": [
++      {
++        "transition": "crossing",
++        "live": 1,
++        "off": 0
++      },
++      {
++        "transition": "crossing",
++        "live": 1,
++        "off": 1
++      },
++      {
++        "transition": "crossing",
++        "live": 1,
++        "off": 2
++      },
++      {
++        "transition": "crossing",
++        "live": 1,
++        "off": 3
++      },
++      {
++        "transition": "crossing",
++        "live": 1,
++        "off": 4
++      },
++      {
++        "transition": "crossing",
++        "live": 1,
++        "off": 5
++      },
++      {
++        "transition": "crossing",
++        "live": 2,
++        "off": 0
++      },
++      {
++        "transition": "crossing",
++        "live": 2,
++        "off": 1
++      },
++      {
++        "transition": "crossing",
++        "live": 2,
++        "off": 2
++      },
++      {
++        "transition": "crossing",
++        "live": 2,
++        "off": 3
++      },
++      {
++        "transition": "crossing",
++        "live": 2,
++        "off": 4
++      },
++      {
++        "transition": "crossing",
++        "live": 2,
++        "off": 5
++      },
++      {
++        "transition": "crossing",
++        "live": 2,
++        "off": 6
++      },
++      {
++        "transition": "crossing",
++        "live": 3,
++        "off": 0
++      },
++      {
++        "transition": "crossing",
++        "live": 3,
++        "off": 1
++      },
++      {
++        "transition": "crossing",
++        "live": 3,
++        "off": 2
++      },
++      {
++        "transition": "crossing",
++        "live": 3,
++        "off": 3
++      },
++      {
++        "transition": "crossing",
++        "live": 3,
++        "off": 4
++      },
++      {
++        "transition": "crossing",
++        "live": 3,
++        "off": 5
++      },
++      {
++        "transition": "crossing",
++        "live": 3,
++        "off": 6
++      },
++      {
++        "transition": "crossing",
++        "live": 3,
++        "off": 7
++      },
++      {
++        "transition": "restart",
++        "live": 1,
++        "off": 0
++      },
++      {
++        "transition": "restart",
++        "live": 2,
++        "off": 0
++      },
++      {
++        "transition": "restart",
++        "live": 3,
++        "off": 0
++      }
++    ],
++    "premise": "Exact selected receiver, three-byte disjoint buffer, arbitrary accumulator, seed and ordered live bytes; count modulo 2^32 ends in the live length."
++  },
++  "elapsedSeconds": 30.5422
++}
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/confirm-setup/pilots/chunks-1-14/transition.smt2
+@@ -0,0 +1,340 @@
++(set-logic QF_BV)
++(declare-fun accumulator () (_ BitVec 32))
++(declare-fun new_seed () (_ BitVec 32))
++(declare-fun count_quotient () (_ BitVec 32))
++(declare-fun live0 () (_ BitVec 8))
++(define-fun t0 () (_ BitVec 32) ((_ sign_extend 24) live0))
++(declare-fun live1 () (_ BitVec 8))
++(define-fun t1 () (_ BitVec 32) ((_ sign_extend 24) live1))
++(declare-fun live2 () (_ BitVec 8))
++(define-fun t2 () (_ BitVec 32) ((_ sign_extend 24) live2))
++(declare-fun input0 () (_ BitVec 8))
++(define-fun t3 () (_ BitVec 32) ((_ sign_extend 24) input0))
++(declare-fun input1 () (_ BitVec 8))
++(define-fun t4 () (_ BitVec 32) ((_ sign_extend 24) input1))
++(declare-fun input2 () (_ BitVec 8))
++(define-fun t5 () (_ BitVec 32) ((_ sign_extend 24) input2))
++(declare-fun input3 () (_ BitVec 8))
++(define-fun t6 () (_ BitVec 32) ((_ sign_extend 24) input3))
++(declare-fun input4 () (_ BitVec 8))
++(define-fun t7 () (_ BitVec 32) ((_ sign_extend 24) input4))
++(declare-fun input5 () (_ BitVec 8))
++(define-fun t8 () (_ BitVec 32) ((_ sign_extend 24) input5))
++(declare-fun input6 () (_ BitVec 8))
++(define-fun t9 () (_ BitVec 32) ((_ sign_extend 24) input6))
++(declare-fun input7 () (_ BitVec 8))
++(define-fun t10 () (_ BitVec 32) ((_ sign_extend 24) input7))
++(define-fun t11 () (_ BitVec 32) (bvshl count_quotient #x00000002))
++(define-fun t12 () (_ BitVec 32) (bvadd #x00000001 t11))
++(define-fun t13 () (_ BitVec 32) (bvadd #x00000003 t12))
++(define-fun t14 () (_ BitVec 32) (bvand #x000000ff t0))
++(define-fun t15 () (_ BitVec 32) (bvand #x000000ff t3))
++(define-fun t16 () (_ BitVec 32) (bvshl t15 #x00000008))
++(define-fun t17 () (_ BitVec 32) (bvor t14 t16))
++(define-fun t18 () (_ BitVec 32) (bvand #x000000ff t4))
++(define-fun t19 () (_ BitVec 32) (bvshl t18 #x00000010))
++(define-fun t20 () (_ BitVec 32) (bvor t17 t19))
++(define-fun t21 () (_ BitVec 32) (bvand #x000000ff t5))
++(define-fun t22 () (_ BitVec 32) (bvshl t21 #x00000018))
++(define-fun t23 () (_ BitVec 32) (bvor t20 t22))
++(define-fun t24 () (_ BitVec 32) (bvmul #xcc9e2d51 t23))
++(define-fun t25 () (_ BitVec 32) (bvshl t24 #x0000000f))
++(define-fun t26 () (_ BitVec 32) (bvlshr t24 #x00000011))
++(define-fun t27 () (_ BitVec 32) (bvor t25 t26))
++(define-fun t28 () (_ BitVec 32) (bvmul #x1b873593 t27))
++(define-fun t29 () (_ BitVec 32) (bvxor accumulator t28))
++(define-fun t30 () (_ BitVec 32) (bvshl t29 #x0000000d))
++(define-fun t31 () (_ BitVec 32) (bvlshr t29 #x00000013))
++(define-fun t32 () (_ BitVec 32) (bvor t30 t31))
++(define-fun t33 () (_ BitVec 32) (bvmul #x00000005 t32))
++(define-fun t34 () (_ BitVec 32) (bvadd #xe6546b64 t33))
++(define-fun t35 () (_ BitVec 32) (bvshl t18 #x00000008))
++(define-fun t36 () (_ BitVec 32) (bvor t14 t35))
++(define-fun t37 () (_ BitVec 32) (bvshl t21 #x00000010))
++(define-fun t38 () (_ BitVec 32) (bvor t36 t37))
++(define-fun t39 () (_ BitVec 32) (bvand #x000000ff t6))
++(define-fun t40 () (_ BitVec 32) (bvshl t39 #x00000018))
++(define-fun t41 () (_ BitVec 32) (bvor t38 t40))
++(define-fun t42 () (_ BitVec 32) (bvmul #xcc9e2d51 t41))
++(define-fun t43 () (_ BitVec 32) (bvshl t42 #x0000000f))
++(define-fun t44 () (_ BitVec 32) (bvlshr t42 #x00000011))
++(define-fun t45 () (_ BitVec 32) (bvor t43 t44))
++(define-fun t46 () (_ BitVec 32) (bvmul #x1b873593 t45))
++(define-fun t47 () (_ BitVec 32) (bvxor accumulator t46))
++(define-fun t48 () (_ BitVec 32) (bvshl t47 #x0000000d))
++(define-fun t49 () (_ BitVec 32) (bvlshr t47 #x00000013))
++(define-fun t50 () (_ BitVec 32) (bvor t48 t49))
++(define-fun t51 () (_ BitVec 32) (bvmul #x00000005 t50))
++(define-fun t52 () (_ BitVec 32) (bvadd #xe6546b64 t51))
++(define-fun t53 () (_ BitVec 32) (bvshl t21 #x00000008))
++(define-fun t54 () (_ BitVec 32) (bvor t14 t53))
++(define-fun t55 () (_ BitVec 32) (bvshl t39 #x00000010))
++(define-fun t56 () (_ BitVec 32) (bvor t54 t55))
++(define-fun t57 () (_ BitVec 32) (bvand #x000000ff t7))
++(define-fun t58 () (_ BitVec 32) (bvshl t57 #x00000018))
++(define-fun t59 () (_ BitVec 32) (bvor t56 t58))
++(define-fun t60 () (_ BitVec 32) (bvmul #xcc9e2d51 t59))
++(define-fun t61 () (_ BitVec 32) (bvshl t60 #x0000000f))
++(define-fun t62 () (_ BitVec 32) (bvlshr t60 #x00000011))
++(define-fun t63 () (_ BitVec 32) (bvor t61 t62))
++(define-fun t64 () (_ BitVec 32) (bvmul #x1b873593 t63))
++(define-fun t65 () (_ BitVec 32) (bvxor accumulator t64))
++(define-fun t66 () (_ BitVec 32) (bvshl t65 #x0000000d))
++(define-fun t67 () (_ BitVec 32) (bvlshr t65 #x00000013))
++(define-fun t68 () (_ BitVec 32) (bvor t66 t67))
++(define-fun t69 () (_ BitVec 32) (bvmul #x00000005 t68))
++(define-fun t70 () (_ BitVec 32) (bvadd #xe6546b64 t69))
++(define-fun t71 () (_ BitVec 32) (bvshl t39 #x00000008))
++(define-fun t72 () (_ BitVec 32) (bvor t14 t71))
++(define-fun t73 () (_ BitVec 32) (bvshl t57 #x00000010))
++(define-fun t74 () (_ BitVec 32) (bvor t72 t73))
++(define-fun t75 () (_ BitVec 32) (bvand #x000000ff t8))
++(define-fun t76 () (_ BitVec 32) (bvshl t75 #x00000018))
++(define-fun t77 () (_ BitVec 32) (bvor t74 t76))
++(define-fun t78 () (_ BitVec 32) (bvmul #xcc9e2d51 t77))
++(define-fun t79 () (_ BitVec 32) (bvshl t78 #x0000000f))
++(define-fun t80 () (_ BitVec 32) (bvlshr t78 #x00000011))
++(define-fun t81 () (_ BitVec 32) (bvor t79 t80))
++(define-fun t82 () (_ BitVec 32) (bvmul #x1b873593 t81))
++(define-fun t83 () (_ BitVec 32) (bvxor accumulator t82))
++(define-fun t84 () (_ BitVec 32) (bvshl t83 #x0000000d))
++(define-fun t85 () (_ BitVec 32) (bvlshr t83 #x00000013))
++(define-fun t86 () (_ BitVec 32) (bvor t84 t85))
++(define-fun t87 () (_ BitVec 32) (bvmul #x00000005 t86))
++(define-fun t88 () (_ BitVec 32) (bvadd #xe6546b64 t87))
++(define-fun t89 () (_ BitVec 32) (bvshl t57 #x00000008))
++(define-fun t90 () (_ BitVec 32) (bvor t14 t89))
++(define-fun t91 () (_ BitVec 32) (bvshl t75 #x00000010))
++(define-fun t92 () (_ BitVec 32) (bvor t90 t91))
++(define-fun t93 () (_ BitVec 32) (bvand #x000000ff t9))
++(define-fun t94 () (_ BitVec 32) (bvshl t93 #x00000018))
++(define-fun t95 () (_ BitVec 32) (bvor t92 t94))
++(define-fun t96 () (_ BitVec 32) (bvmul #xcc9e2d51 t95))
++(define-fun t97 () (_ BitVec 32) (bvshl t96 #x0000000f))
++(define-fun t98 () (_ BitVec 32) (bvlshr t96 #x00000011))
++(define-fun t99 () (_ BitVec 32) (bvor t97 t98))
++(define-fun t100 () (_ BitVec 32) (bvmul #x1b873593 t99))
++(define-fun t101 () (_ BitVec 32) (bvxor accumulator t100))
++(define-fun t102 () (_ BitVec 32) (bvshl t101 #x0000000d))
++(define-fun t103 () (_ BitVec 32) (bvlshr t101 #x00000013))
++(define-fun t104 () (_ BitVec 32) (bvor t102 t103))
++(define-fun t105 () (_ BitVec 32) (bvmul #x00000005 t104))
++(define-fun t106 () (_ BitVec 32) (bvadd #xe6546b64 t105))
++(define-fun t107 () (_ BitVec 32) (bvshl t75 #x00000008))
++(define-fun t108 () (_ BitVec 32) (bvor t107 t14))
++(define-fun t109 () (_ BitVec 32) (bvshl t93 #x00000010))
++(define-fun t110 () (_ BitVec 32) (bvor t108 t109))
++(define-fun t111 () (_ BitVec 32) (bvand #x000000ff t10))
++(define-fun t112 () (_ BitVec 32) (bvshl t111 #x00000018))
++(define-fun t113 () (_ BitVec 32) (bvor t110 t112))
++(define-fun t114 () (_ BitVec 32) (bvmul #xcc9e2d51 t113))
++(define-fun t115 () (_ BitVec 32) (bvshl t114 #x0000000f))
++(define-fun t116 () (_ BitVec 32) (bvlshr t114 #x00000011))
++(define-fun t117 () (_ BitVec 32) (bvor t115 t116))
++(define-fun t118 () (_ BitVec 32) (bvmul #x1b873593 t117))
++(define-fun t119 () (_ BitVec 32) (bvxor accumulator t118))
++(define-fun t120 () (_ BitVec 32) (bvshl t119 #x0000000d))
++(define-fun t121 () (_ BitVec 32) (bvlshr t119 #x00000013))
++(define-fun t122 () (_ BitVec 32) (bvor t120 t121))
++(define-fun t123 () (_ BitVec 32) (bvmul #x00000005 t122))
++(define-fun t124 () (_ BitVec 32) (bvadd #xe6546b64 t123))
++(define-fun t125 () (_ BitVec 32) (bvadd #x00000002 t11))
++(define-fun t126 () (_ BitVec 32) (bvadd #x00000002 t125))
++(define-fun t127 () (_ BitVec 32) (bvand #x000000ff t1))
++(define-fun t128 () (_ BitVec 32) (bvshl t127 #x00000008))
++(define-fun t129 () (_ BitVec 32) (bvor t128 t14))
++(define-fun t130 () (_ BitVec 32) (bvshl t15 #x00000010))
++(define-fun t131 () (_ BitVec 32) (bvor t129 t130))
++(define-fun t132 () (_ BitVec 32) (bvshl t18 #x00000018))
++(define-fun t133 () (_ BitVec 32) (bvor t131 t132))
++(define-fun t134 () (_ BitVec 32) (bvmul #xcc9e2d51 t133))
++(define-fun t135 () (_ BitVec 32) (bvshl t134 #x0000000f))
++(define-fun t136 () (_ BitVec 32) (bvlshr t134 #x00000011))
++(define-fun t137 () (_ BitVec 32) (bvor t135 t136))
++(define-fun t138 () (_ BitVec 32) (bvmul #x1b873593 t137))
++(define-fun t139 () (_ BitVec 32) (bvxor accumulator t138))
++(define-fun t140 () (_ BitVec 32) (bvshl t139 #x0000000d))
++(define-fun t141 () (_ BitVec 32) (bvlshr t139 #x00000013))
++(define-fun t142 () (_ BitVec 32) (bvor t140 t141))
++(define-fun t143 () (_ BitVec 32) (bvmul #x00000005 t142))
++(define-fun t144 () (_ BitVec 32) (bvadd #xe6546b64 t143))
++(define-fun t145 () (_ BitVec 32) (bvor t129 t19))
++(define-fun t146 () (_ BitVec 32) (bvor t145 t22))
++(define-fun t147 () (_ BitVec 32) (bvmul #xcc9e2d51 t146))
++(define-fun t148 () (_ BitVec 32) (bvshl t147 #x0000000f))
++(define-fun t149 () (_ BitVec 32) (bvlshr t147 #x00000011))
++(define-fun t150 () (_ BitVec 32) (bvor t148 t149))
++(define-fun t151 () (_ BitVec 32) (bvmul #x1b873593 t150))
++(define-fun t152 () (_ BitVec 32) (bvxor accumulator t151))
++(define-fun t153 () (_ BitVec 32) (bvshl t152 #x0000000d))
++(define-fun t154 () (_ BitVec 32) (bvlshr t152 #x00000013))
++(define-fun t155 () (_ BitVec 32) (bvor t153 t154))
++(define-fun t156 () (_ BitVec 32) (bvmul #x00000005 t155))
++(define-fun t157 () (_ BitVec 32) (bvadd #xe6546b64 t156))
++(define-fun t158 () (_ BitVec 32) (bvor t129 t37))
++(define-fun t159 () (_ BitVec 32) (bvor t158 t40))
++(define-fun t160 () (_ BitVec 32) (bvmul #xcc9e2d51 t159))
++(define-fun t161 () (_ BitVec 32) (bvshl t160 #x0000000f))
++(define-fun t162 () (_ BitVec 32) (bvlshr t160 #x00000011))
++(define-fun t163 () (_ BitVec 32) (bvor t161 t162))
++(define-fun t164 () (_ BitVec 32) (bvmul #x1b873593 t163))
++(define-fun t165 () (_ BitVec 32) (bvxor accumulator t164))
++(define-fun t166 () (_ BitVec 32) (bvshl t165 #x0000000d))
++(define-fun t167 () (_ BitVec 32) (bvlshr t165 #x00000013))
++(define-fun t168 () (_ BitVec 32) (bvor t166 t167))
++(define-fun t169 () (_ BitVec 32) (bvmul #x00000005 t168))
++(define-fun t170 () (_ BitVec 32) (bvadd #xe6546b64 t169))
++(define-fun t171 () (_ BitVec 32) (bvor t129 t55))
++(define-fun t172 () (_ BitVec 32) (bvor t171 t58))
++(define-fun t173 () (_ BitVec 32) (bvmul #xcc9e2d51 t172))
++(define-fun t174 () (_ BitVec 32) (bvshl t173 #x0000000f))
++(define-fun t175 () (_ BitVec 32) (bvlshr t173 #x00000011))
++(define-fun t176 () (_ BitVec 32) (bvor t174 t175))
++(define-fun t177 () (_ BitVec 32) (bvmul #x1b873593 t176))
++(define-fun t178 () (_ BitVec 32) (bvxor accumulator t177))
++(define-fun t179 () (_ BitVec 32) (bvshl t178 #x0000000d))
++(define-fun t180 () (_ BitVec 32) (bvlshr t178 #x00000013))
++(define-fun t181 () (_ BitVec 32) (bvor t179 t180))
++(define-fun t182 () (_ BitVec 32) (bvmul #x00000005 t181))
++(define-fun t183 () (_ BitVec 32) (bvadd #xe6546b64 t182))
++(define-fun t184 () (_ BitVec 32) (bvor t129 t73))
++(define-fun t185 () (_ BitVec 32) (bvor t184 t76))
++(define-fun t186 () (_ BitVec 32) (bvmul #xcc9e2d51 t185))
++(define-fun t187 () (_ BitVec 32) (bvshl t186 #x0000000f))
++(define-fun t188 () (_ BitVec 32) (bvlshr t186 #x00000011))
++(define-fun t189 () (_ BitVec 32) (bvor t187 t188))
++(define-fun t190 () (_ BitVec 32) (bvmul #x1b873593 t189))
++(define-fun t191 () (_ BitVec 32) (bvxor accumulator t190))
++(define-fun t192 () (_ BitVec 32) (bvshl t191 #x0000000d))
++(define-fun t193 () (_ BitVec 32) (bvlshr t191 #x00000013))
++(define-fun t194 () (_ BitVec 32) (bvor t192 t193))
++(define-fun t195 () (_ BitVec 32) (bvmul #x00000005 t194))
++(define-fun t196 () (_ BitVec 32) (bvadd #xe6546b64 t195))
++(define-fun t197 () (_ BitVec 32) (bvor t129 t91))
++(define-fun t198 () (_ BitVec 32) (bvor t197 t94))
++(define-fun t199 () (_ BitVec 32) (bvmul #xcc9e2d51 t198))
++(define-fun t200 () (_ BitVec 32) (bvshl t199 #x0000000f))
++(define-fun t201 () (_ BitVec 32) (bvlshr t199 #x00000011))
++(define-fun t202 () (_ BitVec 32) (bvor t200 t201))
++(define-fun t203 () (_ BitVec 32) (bvmul #x1b873593 t202))
++(define-fun t204 () (_ BitVec 32) (bvxor accumulator t203))
++(define-fun t205 () (_ BitVec 32) (bvshl t204 #x0000000d))
++(define-fun t206 () (_ BitVec 32) (bvlshr t204 #x00000013))
++(define-fun t207 () (_ BitVec 32) (bvor t205 t206))
++(define-fun t208 () (_ BitVec 32) (bvmul #x00000005 t207))
++(define-fun t209 () (_ BitVec 32) (bvadd #xe6546b64 t208))
++(define-fun t210 () (_ BitVec 32) (bvor t109 t129))
++(define-fun t211 () (_ BitVec 32) (bvor t112 t210))
++(define-fun t212 () (_ BitVec 32) (bvmul #xcc9e2d51 t211))
++(define-fun t213 () (_ BitVec 32) (bvshl t212 #x0000000f))
++(define-fun t214 () (_ BitVec 32) (bvlshr t212 #x00000011))
++(define-fun t215 () (_ BitVec 32) (bvor t213 t214))
++(define-fun t216 () (_ BitVec 32) (bvmul #x1b873593 t215))
++(define-fun t217 () (_ BitVec 32) (bvxor accumulator t216))
++(define-fun t218 () (_ BitVec 32) (bvshl t217 #x0000000d))
++(define-fun t219 () (_ BitVec 32) (bvlshr t217 #x00000013))
++(define-fun t220 () (_ BitVec 32) (bvor t218 t219))
++(define-fun t221 () (_ BitVec 32) (bvmul #x00000005 t220))
++(define-fun t222 () (_ BitVec 32) (bvadd #xe6546b64 t221))
++(define-fun t223 () (_ BitVec 32) (bvadd #x00000003 t11))
++(define-fun t224 () (_ BitVec 32) (bvadd #x00000001 t223))
++(define-fun t225 () (_ BitVec 32) (bvand #x000000ff t2))
++(define-fun t226 () (_ BitVec 32) (bvshl t225 #x00000010))
++(define-fun t227 () (_ BitVec 32) (bvor t129 t226))
++(define-fun t228 () (_ BitVec 32) (bvshl t15 #x00000018))
++(define-fun t229 () (_ BitVec 32) (bvor t227 t228))
++(define-fun t230 () (_ BitVec 32) (bvmul #xcc9e2d51 t229))
++(define-fun t231 () (_ BitVec 32) (bvshl t230 #x0000000f))
++(define-fun t232 () (_ BitVec 32) (bvlshr t230 #x00000011))
++(define-fun t233 () (_ BitVec 32) (bvor t231 t232))
++(define-fun t234 () (_ BitVec 32) (bvmul #x1b873593 t233))
++(define-fun t235 () (_ BitVec 32) (bvxor accumulator t234))
++(define-fun t236 () (_ BitVec 32) (bvshl t235 #x0000000d))
++(define-fun t237 () (_ BitVec 32) (bvlshr t235 #x00000013))
++(define-fun t238 () (_ BitVec 32) (bvor t236 t237))
++(define-fun t239 () (_ BitVec 32) (bvmul #x00000005 t238))
++(define-fun t240 () (_ BitVec 32) (bvadd #xe6546b64 t239))
++(define-fun t241 () (_ BitVec 32) (bvor t132 t227))
++(define-fun t242 () (_ BitVec 32) (bvmul #xcc9e2d51 t241))
++(define-fun t243 () (_ BitVec 32) (bvshl t242 #x0000000f))
++(define-fun t244 () (_ BitVec 32) (bvlshr t242 #x00000011))
++(define-fun t245 () (_ BitVec 32) (bvor t243 t244))
++(define-fun t246 () (_ BitVec 32) (bvmul #x1b873593 t245))
++(define-fun t247 () (_ BitVec 32) (bvxor accumulator t246))
++(define-fun t248 () (_ BitVec 32) (bvshl t247 #x0000000d))
++(define-fun t249 () (_ BitVec 32) (bvlshr t247 #x00000013))
++(define-fun t250 () (_ BitVec 32) (bvor t248 t249))
++(define-fun t251 () (_ BitVec 32) (bvmul #x00000005 t250))
++(define-fun t252 () (_ BitVec 32) (bvadd #xe6546b64 t251))
++(define-fun t253 () (_ BitVec 32) (bvor t22 t227))
++(define-fun t254 () (_ BitVec 32) (bvmul #xcc9e2d51 t253))
++(define-fun t255 () (_ BitVec 32) (bvshl t254 #x0000000f))
++(define-fun t256 () (_ BitVec 32) (bvlshr t254 #x00000011))
++(define-fun t257 () (_ BitVec 32) (bvor t255 t256))
++(define-fun t258 () (_ BitVec 32) (bvmul #x1b873593 t257))
++(define-fun t259 () (_ BitVec 32) (bvxor accumulator t258))
++(define-fun t260 () (_ BitVec 32) (bvshl t259 #x0000000d))
++(define-fun t261 () (_ BitVec 32) (bvlshr t259 #x00000013))
++(define-fun t262 () (_ BitVec 32) (bvor t260 t261))
++(define-fun t263 () (_ BitVec 32) (bvmul #x00000005 t262))
++(define-fun t264 () (_ BitVec 32) (bvadd #xe6546b64 t263))
++(define-fun t265 () (_ BitVec 32) (bvor t227 t40))
++(define-fun t266 () (_ BitVec 32) (bvmul #xcc9e2d51 t265))
++(define-fun t267 () (_ BitVec 32) (bvshl t266 #x0000000f))
++(define-fun t268 () (_ BitVec 32) (bvlshr t266 #x00000011))
++(define-fun t269 () (_ BitVec 32) (bvor t267 t268))
++(define-fun t270 () (_ BitVec 32) (bvmul #x1b873593 t269))
++(define-fun t271 () (_ BitVec 32) (bvxor accumulator t270))
++(define-fun t272 () (_ BitVec 32) (bvshl t271 #x0000000d))
++(define-fun t273 () (_ BitVec 32) (bvlshr t271 #x00000013))
++(define-fun t274 () (_ BitVec 32) (bvor t272 t273))
++(define-fun t275 () (_ BitVec 32) (bvmul #x00000005 t274))
++(define-fun t276 () (_ BitVec 32) (bvadd #xe6546b64 t275))
++(define-fun t277 () (_ BitVec 32) (bvor t227 t58))
++(define-fun t278 () (_ BitVec 32) (bvmul #xcc9e2d51 t277))
++(define-fun t279 () (_ BitVec 32) (bvshl t278 #x0000000f))
++(define-fun t280 () (_ BitVec 32) (bvlshr t278 #x00000011))
++(define-fun t281 () (_ BitVec 32) (bvor t279 t280))
++(define-fun t282 () (_ BitVec 32) (bvmul #x1b873593 t281))
++(define-fun t283 () (_ BitVec 32) (bvxor accumulator t282))
++(define-fun t284 () (_ BitVec 32) (bvshl t283 #x0000000d))
++(define-fun t285 () (_ BitVec 32) (bvlshr t283 #x00000013))
++(define-fun t286 () (_ BitVec 32) (bvor t284 t285))
++(define-fun t287 () (_ BitVec 32) (bvmul #x00000005 t286))
++(define-fun t288 () (_ BitVec 32) (bvadd #xe6546b64 t287))
++(define-fun t289 () (_ BitVec 32) (bvor t227 t76))
++(define-fun t290 () (_ BitVec 32) (bvmul #xcc9e2d51 t289))
++(define-fun t291 () (_ BitVec 32) (bvshl t290 #x0000000f))
++(define-fun t292 () (_ BitVec 32) (bvlshr t290 #x00000011))
++(define-fun t293 () (_ BitVec 32) (bvor t291 t292))
++(define-fun t294 () (_ BitVec 32) (bvmul #x1b873593 t293))
++(define-fun t295 () (_ BitVec 32) (bvxor accumulator t294))
++(define-fun t296 () (_ BitVec 32) (bvshl t295 #x0000000d))
++(define-fun t297 () (_ BitVec 32) (bvlshr t295 #x00000013))
++(define-fun t298 () (_ BitVec 32) (bvor t296 t297))
++(define-fun t299 () (_ BitVec 32) (bvmul #x00000005 t298))
++(define-fun t300 () (_ BitVec 32) (bvadd #xe6546b64 t299))
++(define-fun t301 () (_ BitVec 32) (bvor t227 t94))
++(define-fun t302 () (_ BitVec 32) (bvmul #xcc9e2d51 t301))
++(define-fun t303 () (_ BitVec 32) (bvshl t302 #x0000000f))
++(define-fun t304 () (_ BitVec 32) (bvlshr t302 #x00000011))
++(define-fun t305 () (_ BitVec 32) (bvor t303 t304))
++(define-fun t306 () (_ BitVec 32) (bvmul #x1b873593 t305))
++(define-fun t307 () (_ BitVec 32) (bvxor accumulator t306))
++(define-fun t308 () (_ BitVec 32) (bvshl t307 #x0000000d))
++(define-fun t309 () (_ BitVec 32) (bvlshr t307 #x00000013))
++(define-fun t310 () (_ BitVec 32) (bvor t308 t309))
++(define-fun t311 () (_ BitVec 32) (bvmul #x00000005 t310))
++(define-fun t312 () (_ BitVec 32) (bvadd #xe6546b64 t311))
++(define-fun t313 () (_ BitVec 32) (bvor t112 t227))
++(define-fun t314 () (_ BitVec 32) (bvmul #xcc9e2d51 t313))
++(define-fun t315 () (_ BitVec 32) (bvshl t314 #x0000000f))
++(define-fun t316 () (_ BitVec 32) (bvlshr t314 #x00000011))
++(define-fun t317 () (_ BitVec 32) (bvor t315 t316))
++(define-fun t318 () (_ BitVec 32) (bvmul #x1b873593 t317))
++(define-fun t319 () (_ BitVec 32) (bvxor accumulator t318))
++(define-fun t320 () (_ BitVec 32) (bvshl t319 #x0000000d))
++(define-fun t321 () (_ BitVec 32) (bvlshr t319 #x00000013))
++(define-fun t322 () (_ BitVec 32) (bvor t320 t321))
++(define-fun t323 () (_ BitVec 32) (bvmul #x00000005 t322))
++(define-fun t324 () (_ BitVec 32) (bvadd #xe6546b64 t323))

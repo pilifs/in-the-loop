@@ -1,0 +1,854 @@
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/numbered-observer/replay/chunks-1-15/attempt.json
+@@ -0,0 +1,64 @@
++{
++  "schema": "stream-arm/v1",
++  "task": "chunks-1-15",
++  "arm": "replay",
++  "trial": "numbered-observer",
++  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
++  "environment": {
++    "cold": true,
++    "osPageCache": "unknown",
++    "cpus": 1,
++    "memoryLimitBytes": 4294967296
++  },
++  "subject": "codec-stream",
++  "side": "1.15",
++  "binding": {
++    "checkedEntry": "Incremental#chunks([BIIII)Z",
++    "entry": {
++      "entry": "Incremental#chunks([BIIII)Z",
++      "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
++      "loadedFrom": "adapter-v1-15.jar",
++      "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++      "subjectClassSha256": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70"
++    },
++    "classpath": [
++      {
++        "path": "driver.jar",
++        "sha256": "43e2c9826ff0c3b45d959e5df69c227da2806463c7859c7352cc1799fa9cffd9",
++        "role": "driver"
++      },
++      {
++        "path": "adapter-v1-15.jar",
++        "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
++        "role": "adapter"
++      },
++      {
++        "path": "lib/commons-codec/commons-codec-1.15.jar",
++        "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++        "role": "original"
++      }
++    ],
++    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
++    "guard": "a != null && a.length <= 8",
++    "assertion": "result == true",
++    "bounds": {
++      "unwind": 16,
++      "maxArrayLength": 8
++    },
++    "subject": "codec-stream",
++    "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++    "task": "chunks-1-15",
++    "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
++  },
++  "targetPreparationSeconds": 8.1602,
++  "observation": {
++    "path": "receipts/replay-1-15/20261205T080216Z-db8c070e/result.json",
++    "claim": "a1fde02ead147cc9",
++    "attempt": "20261205T080216Z-db8c070e",
++    "status": null,
++    "execution": "completed"
++  },
++  "elapsedSeconds": 17.6132
++}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/completion.json
+@@ -0,0 +1 @@
++{"executionId": "20261205T080216Z-db8c070e", "digest": "e54ac01f78198a0af98beb1f6c81d46ec6de93075b0c95711fe5cbd8f46fdd9e"}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/plan.json
+@@ -0,0 +1,174 @@
++{
++  "plan": {
++    "example": "648",
++    "task": "replay-1-15",
++    "kind": "replay",
++    "relation": "calibration",
++    "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++    "revisions": [
++      "v1-15"
++    ],
++    "claim": {
++      "task": "replay-1-15",
++      "kind": "replay",
++      "relation": "calibration",
++      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++      "file": null,
++      "sha256": null,
++      "property": null,
++      "claimKind": null,
++      "statement": null,
++      "assume": null,
++      "assert": null,
++      "throws": [],
++      "nullable": [],
++      "mayAlias": [],
++      "observations": [],
++      "assumptions": [],
++      "allowedChange": null,
++      "bounds": {},
++      "explicitBounds": {},
++      "defaultBounds": [],
++      "models": [],
++      "plan": null,
++      "contracts": null,
++      "gaps": null,
++      "parent": null,
++      "controls": [
++        {
++          "id": "driver",
++          "kind": "driver",
++          "path": "replay/CodecReplay.java",
++          "sha256": "156b788b34ff47fe519778b1c5e8b3e14ec7f13fdb0576d5ec712eaed0dfba3b"
++        },
++        {
++          "id": "finite-oracle",
++          "kind": "oracle",
++          "path": "controls/replay.py",
++          "sha256": "759bf7d698862317f6259c05a773ba2ad2957ce151de4d728feb64e4b630b6de"
++        }
++      ],
++      "key": "e4e9713430e12f90"
++    },
++    "prerequisites": [],
++    "artifacts": [
++      {
++        "revision": "v1-15",
++        "route": "published-artifact",
++        "repository": "https://github.com/apache/commons-codec",
++        "commit": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++        "published": [
++          {
++            "coordinates": "commons-codec:commons-codec:1.15",
++            "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63"
++          }
++        ],
++        "coordinates": "commons-codec:commons-codec:1.15",
++        "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++        "adapters": [
++          "adapter/Incremental.java"
++        ],
++        "jdks": [
++          "21"
++        ]
++      }
++    ],
++    "tools": {
++      "required": [
++        "java",
++        "javac",
++        "python3"
++      ],
++      "optional": []
++    },
++    "engine": null,
++    "gaps": null,
++    "expected": null,
++    "outputs": {
++      "receipts": "receipts/replay-1-15"
++    },
++    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5/001-754c95/work/examples/648-codec-streaming-murmur",
++    "network": true
++  },
++  "inputs": {
++    "example": "648",
++    "task": "replay-1-15",
++    "kind": "replay",
++    "relation": "calibration",
++    "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++    "revisions": [
++      "v1-15"
++    ],
++    "claim": {
++      "task": "replay-1-15",
++      "kind": "replay",
++      "relation": "calibration",
++      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++      "file": null,
++      "sha256": null,
++      "property": null,
++      "claimKind": null,
++      "statement": null,
++      "assume": null,
++      "assert": null,
++      "throws": [],
++      "nullable": [],
++      "mayAlias": [],
++      "observations": [],
++      "assumptions": [],
++      "allowedChange": null,
++      "bounds": {},
++      "explicitBounds": {},
++      "defaultBounds": [],
++      "models": [],
++      "plan": null,
++      "contracts": null,
++      "gaps": null,
++      "parent": null,
++      "controls": [
++        {
++          "id": "driver",
++          "kind": "driver",
++          "path": "replay/CodecReplay.java",
++          "sha256": "156b788b34ff47fe519778b1c5e8b3e14ec7f13fdb0576d5ec712eaed0dfba3b"
++        },
++        {
++          "id": "finite-oracle",
++          "kind": "oracle",
++          "path": "controls/replay.py",
++          "sha256": "759bf7d698862317f6259c05a773ba2ad2957ce151de4d728feb64e4b630b6de"
++        }
++      ],
++      "key": "e4e9713430e12f90"
++    },
++    "artifacts": [
++      {
++        "revision": "v1-15",
++        "route": "published-artifact",
++        "repository": "https://github.com/apache/commons-codec",
++        "commit": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++        "published": [
++          {
++            "coordinates": "commons-codec:commons-codec:1.15",
++            "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63"
++          }
++        ],
++        "coordinates": "commons-codec:commons-codec:1.15",
++        "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++        "adapters": [
++          "adapter/Incremental.java"
++        ],
++        "jdks": [
++          "21"
++        ]
++      }
++    ],
++    "adapters": [
++      {
++        "path": "adapter/Incremental.java",
++        "sha256": "f030f14c701d8063611ae880146a20f2eed674661cb7950acd31693b55f7aaed"
++      }
++    ]
++  },
++  "key": "3ab8140c17cdf0d01ea95662ef6a70d3f6664e878f949f04edba818617a09e43"
++}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/control-v1-15-jdk21.stdout
+@@ -0,0 +1,3 @@
++{"seed":0,"cases":330,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"cases":330,"wrong":0,"disagreements":0,"vector":true}
++{"seed":305419896,"cases":330,"wrong":0,"disagreements":0,"vector":true}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/controls.json
+@@ -0,0 +1,112 @@
++{
++  "task": "replay-1-15",
++  "records": [
++    {
++      "kind": "jvm-control",
++      "revision": "v1-15",
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++        "-Xmx512m",
++        "-Dfile.encoding=UTF-8",
++        "-Dstdout.encoding=UTF-8",
++        "-Dstderr.encoding=UTF-8",
++        "-Duser.language=en",
++        "-Duser.country=US",
++        "-Duser.timezone=UTC",
++        "-cp",
++        "driver.jar:adapter-v1-15.jar:lib/commons-codec/commons-codec-1.15.jar",
++        "CodecReplay",
++        "--histories"
++      ],
++      "status": "exited",
++      "exitCode": 0,
++      "seconds": 0.291,
++      "stdout": "controls/control-v1-15-jdk21.stdout",
++      "stderr": "controls/control-v1-15-jdk21.stderr",
++      "identities": {
++        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++        "jdkFeature": "21",
++        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "jdkRelease": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "commit": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++        "classpath": [
++          {
++            "path": "driver.jar",
++            "sha256": "43e2c9826ff0c3b45d959e5df69c227da2806463c7859c7352cc1799fa9cffd9",
++            "role": "driver"
++          },
++          {
++            "path": "adapter-v1-15.jar",
++            "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
++            "role": "adapter"
++          },
++          {
++            "path": "lib/commons-codec/commons-codec-1.15.jar",
++            "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++            "role": "original"
++          }
++        ],
++        "driver": {
++          "control": "driver",
++          "main": "CodecReplay"
++        },
++        "inputs": {
++          "from": "driver_args",
++          "oracle": "controls/replay.py",
++          "oracleSha256": "759bf7d698862317f6259c05a773ba2ad2957ce151de4d728feb64e4b630b6de"
++        },
++        "environment": {
++          "LANG": "C.UTF-8",
++          "LC_ALL": "C.UTF-8",
++          "TZ": "UTC"
++        },
++        "flags": [
++          "-Xmx512m",
++          "-Dfile.encoding=UTF-8",
++          "-Dstdout.encoding=UTF-8",
++          "-Dstderr.encoding=UTF-8",
++          "-Duser.language=en",
++          "-Duser.country=US",
++          "-Duser.timezone=UTC"
++        ],
++        "replay": "original-jvm"
++      },
++      "observations": [
++        {
++          "seed": 0,
++          "cases": 330,
++          "wrong": 0,
++          "disagreements": 0,
++          "vector": true
++        },
++        {
++          "seed": -1,
++          "cases": 330,
++          "wrong": 0,
++          "disagreements": 0,
++          "vector": true
++        },
++        {
++          "seed": 305419896,
++          "cases": 330,
++          "wrong": 0,
++          "disagreements": 0,
++          "vector": true
++        }
++      ],
++      "control": "driver",
++      "directory": "/tmp/stream-arm-6tjtn6b0/numbered-replay/20261205T080216Z-db8c070e",
++      "record": "controls/controls.json",
++      "reason": null,
++      "log": {
++        "cwd": "/tmp/stream-arm-6tjtn6b0/numbered-replay/20261205T080216Z-db8c070e/prepare/v1-15"
++      }
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/execution.json
+@@ -0,0 +1,113 @@
++{
++  "task": "replay-1-15",
++  "records": [
++    {
++      "kind": "jvm-control",
++      "revision": "v1-15",
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++        "-Xmx512m",
++        "-Dfile.encoding=UTF-8",
++        "-Dstdout.encoding=UTF-8",
++        "-Dstderr.encoding=UTF-8",
++        "-Duser.language=en",
++        "-Duser.country=US",
++        "-Duser.timezone=UTC",
++        "-cp",
++        "driver.jar:adapter-v1-15.jar:lib/commons-codec/commons-codec-1.15.jar",
++        "CodecReplay",
++        "--histories"
++      ],
++      "status": "exited",
++      "exitCode": 0,
++      "seconds": 0.291,
++      "stdout": "controls/control-v1-15-jdk21.stdout",
++      "stderr": "controls/control-v1-15-jdk21.stderr",
++      "identities": {
++        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++        "jdkFeature": "21",
++        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "jdkRelease": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "commit": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++        "classpath": [
++          {
++            "path": "driver.jar",
++            "sha256": "43e2c9826ff0c3b45d959e5df69c227da2806463c7859c7352cc1799fa9cffd9",
++            "role": "driver"
++          },
++          {
++            "path": "adapter-v1-15.jar",
++            "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
++            "role": "adapter"
++          },
++          {
++            "path": "lib/commons-codec/commons-codec-1.15.jar",
++            "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++            "role": "original"
++          }
++        ],
++        "driver": {
++          "control": "driver",
++          "main": "CodecReplay"
++        },
++        "inputs": {
++          "from": "driver_args",
++          "oracle": "controls/replay.py",
++          "oracleSha256": "759bf7d698862317f6259c05a773ba2ad2957ce151de4d728feb64e4b630b6de"
++        },
++        "environment": {
++          "LANG": "C.UTF-8",
++          "LC_ALL": "C.UTF-8",
++          "TZ": "UTC"
++        },
++        "flags": [
++          "-Xmx512m",
++          "-Dfile.encoding=UTF-8",
++          "-Dstdout.encoding=UTF-8",
++          "-Dstderr.encoding=UTF-8",
++          "-Duser.language=en",
++          "-Duser.country=US",
++          "-Duser.timezone=UTC"
++        ],
++        "replay": "original-jvm",
++        "executionId": "20261205T080216Z-db8c070e",
++        "startedAt": "2026-12-05T08:02:16.899264+00:00"
++      },
++      "observations": [
++        {
++          "seed": 0,
++          "cases": 330,
++          "wrong": 0,
++          "disagreements": 0,
++          "vector": true
++        },
++        {
++          "seed": -1,
++          "cases": 330,
++          "wrong": 0,
++          "disagreements": 0,
++          "vector": true
++        },
++        {
++          "seed": 305419896,
++          "cases": 330,
++          "wrong": 0,
++          "disagreements": 0,
++          "vector": true
++        }
++      ],
++      "control": "driver",
++      "record": "controls/controls.json",
++      "reason": null,
++      "oracle": {
++        "problems": []
++      }
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/streams.json
+@@ -0,0 +1,35 @@
++{
++  "cap": 524288,
++  "streams": [
++    {
++      "stage": "jvm-control v1-15 on JDK 21",
++      "stream": "stdout",
++      "source": "controls/control-v1-15-jdk21.stdout",
++      "kept": "records/control-v1-15-jdk21.stdout",
++      "bytes": 204,
++      "sha256": "f9ee8020d2c0cb242dad06fb374da1aa1efeb7acfe73858838009eb3cad598af",
++      "keptBytes": 204,
++      "truncated": false
++    },
++    {
++      "stage": "jvm-control v1-15 on JDK 21",
++      "stream": "stderr",
++      "source": "controls/control-v1-15-jdk21.stderr",
++      "kept": "records/control-v1-15-jdk21.stderr",
++      "bytes": 0,
++      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++      "keptBytes": 0,
++      "truncated": false
++    },
++    {
++      "stage": null,
++      "stream": "record",
++      "source": "controls/controls.json",
++      "kept": "records/controls.json",
++      "bytes": 3334,
++      "sha256": "ac1c91a058ac59e674c3a78e18a58b9418aca5681f80dc8a44646dfe961fab1c",
++      "keptBytes": 3334,
++      "truncated": false
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/records/summary.txt
+@@ -0,0 +1,2 @@
++jvm-control v1-15 openjdk version "21.0.13" 2026-10-20 LTS: exited exit 0: {"problems": []}
++Replay: v1-15 holds the oracle, on every JDK named: no pair says what these controls should show
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T080216Z-db8c070e/result.json
+@@ -0,0 +1,211 @@
++{
++  "format": 2,
++  "claim": {
++    "id": "a1fde02ead147cc9",
++    "format": 1,
++    "example": "648",
++    "statement": {
++      "approach": "target",
++      "task": "replay-1-15",
++      "kind": "replay",
++      "relation": "calibration",
++      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++      "revisions": [
++        "v1-15"
++      ],
++      "expected": null,
++      "gaps": null,
++      "claim": {
++        "task": "replay-1-15",
++        "kind": "replay",
++        "relation": "calibration",
++        "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++        "file": null,
++        "sha256": null,
++        "property": null,
++        "claimKind": null,
++        "statement": null,
++        "assume": null,
++        "assert": null,
++        "throws": [],
++        "nullable": [],
++        "mayAlias": [],
++        "observations": [],
++        "assumptions": [],
++        "allowedChange": null,
++        "bounds": {},
++        "explicitBounds": {},
++        "defaultBounds": [],
++        "models": [],
++        "plan": null,
++        "contracts": null,
++        "gaps": null,
++        "parent": null,
++        "controls": [
++          {
++            "id": "driver",
++            "kind": "driver",
++            "path": "replay/CodecReplay.java",
++            "sha256": "156b788b34ff47fe519778b1c5e8b3e14ec7f13fdb0576d5ec712eaed0dfba3b"
++          },
++          {
++            "id": "finite-oracle",
++            "kind": "oracle",
++            "path": "controls/replay.py",
++            "sha256": "759bf7d698862317f6259c05a773ba2ad2957ce151de4d728feb64e4b630b6de"
++          }
++        ],
++        "key": "e4e9713430e12f90"
++      }
++    },
++    "scope": {},
++    "inputs": {
++      "patch": null,
++      "before": null,
++      "after": null,
++      "dependencies": "pinned in target.dependencies"
++    },
++    "target": {
++      "task": "replay-1-15",
++      "sidecar": "40bf1a1b8b54deba95da80bdda5a8f61c11d4f2ac0611e158644a84c2942816c",
++      "revisions": {
++        "v1-15": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
++      },
++      "dependencies": [
++        {
++          "revision": "v1-15",
++          "position": 0,
++          "role": "driver",
++          "sha256": "43e2c9826ff0c3b45d959e5df69c227da2806463c7859c7352cc1799fa9cffd9"
++        },
++        {
++          "revision": "v1-15",
++          "position": 1,
++          "role": "adapter",
++          "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7"
++        },
++        {
++          "revision": "v1-15",
++          "position": 2,
++          "role": "original",
++          "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++          "coordinates": "commons-codec:commons-codec:1.15"
++        }
++      ],
++      "jdks": [
++        "openjdk version \"21.0.13\" 2026-10-20 LTS"
++      ],
++      "files": {
++        "adapter/Incremental.java": "f030f14c701d8063611ae880146a20f2eed674661cb7950acd31693b55f7aaed",
++        "controls/replay.py": "759bf7d698862317f6259c05a773ba2ad2957ce151de4d728feb64e4b630b6de",
++        "replay/CodecReplay.java": "156b788b34ff47fe519778b1c5e8b3e14ec7f13fdb0576d5ec712eaed0dfba3b"
++      },
++      "claimKey": "e4e9713430e12f90"
++    }
++  },
++  "attempt": {
++    "id": "20261205T080216Z-db8c070e",
++    "claim": "a1fde02ead147cc9",
++    "startedAt": "2026-12-05T08:02:16+00:00",
++    "seconds": 0.3,
++    "engine": null,
++    "options": [],
++    "tools": {
++      "java": "openjdk version \"21.0.13\" 2026-10-20 LTS"
++    },
++    "bytecode": {
++      "before": null,
++      "after": {
++        "sha256": "d73df38524435e30c0d1574630807bb32e2d7c401f20347ac1cf3e783eba5769",
++        "files": 1
++      }
++    },
++    "pipeline": {
++      "jobId": "20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5",
++      "sourceCommit": "e753bd3c7573996708825bd73ea48f48ef5976d2",
++      "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5/001-754c95/work"
++    },
++    "execution": {
++      "status": "completed",
++      "exitCode": 0,
++      "reason": null
++    },
++    "stages": [
++      {
++        "name": "jvm-control v1-15 on JDK 21",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.291,
++        "stdout": "records/control-v1-15-jdk21.stdout",
++        "stderr": "records/control-v1-15-jdk21.stderr"
++      }
++    ],
++    "workspace": null
++  },
++  "conclusion": {
++    "claim": "a1fde02ead147cc9",
++    "attempt": "20261205T080216Z-db8c070e",
++    "status": null,
++    "vacuous": false,
++    "expectation": "no",
++    "obligations": [],
++    "label": "Replay: v1-15 holds the oracle, on every JDK named: no pair says what these controls should show",
++    "obligationKeys": {}
++  },
++  "evidence": {
++    "existingTests": null,
++    "before": null,
++    "after": {
++      "file": "target.json",
++      "startLine": 16,
++      "code": "\"v1-15\": {"
++    },
++    "casesTotal": null,
++    "purityViolations": [],
++    "trustedCalls": [],
++    "sarif": null,
++    "output": "records/summary.txt",
++    "statement": null,
++    "counterexamples": [],
++    "replay": {
++      "by": "jvm",
++      "reproduced": false
++    },
++    "proof": "no proof: 1 concrete control runs of the driver on the oracle's inputs, read by controls/replay.py",
++    "problem": null
++  },
++  "bundle": {
++    "artifacts": [
++      {
++        "path": "records/execution.json",
++        "sha256": "d21431bf2761b441cfed57ff1aed51e3ee9e7fbe1739c5bf69b1ebaabbe116b5",
++        "bytes": 3282
++      },
++      {
++        "path": "records/summary.txt",
++        "sha256": "0b01348856f34d09f3f3529eecf7a188aea207ba7371f2e26b9888e0bdb3eff2",
++        "bytes": 189
++      },
++      {
++        "path": "records/streams.json",
++        "sha256": "ee3dc63070a8e71db27a1a5085cc3e08770c39f51291ff2101d1e4b79a45c2ce",
++        "bytes": 1021
++      },
++      {
++        "path": "records/control-v1-15-jdk21.stdout",
++        "sha256": "f9ee8020d2c0cb242dad06fb374da1aa1efeb7acfe73858838009eb3cad598af",
++        "bytes": 204
++      },
++      {
++        "path": "records/control-v1-15-jdk21.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "bytes": 0
++      },
++      {
++        "path": "records/controls.json",
++        "sha256": "ac1c91a058ac59e674c3a78e18a58b9418aca5681f80dc8a44646dfe961fab1c",
++        "bytes": 3334
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/executions/20261205T080216Z-db8c070e/attempt.json
+@@ -0,0 +1,109 @@
++{
++  "schema": "target-execution/v1",
++  "id": "20261205T080216Z-db8c070e",
++  "task": "replay-1-15",
++  "claimKey": "e4e9713430e12f90",
++  "revisions": [
++    "v1-15"
++  ],
++  "startedAt": "2026-12-05T08:02:16.899264+00:00",
++  "retryOf": null,
++  "retryBinding": null,
++  "budget": {
++    "checkerSeconds": 600
++  },
++  "strategy": {
++    "engine": null,
++    "gaps": null
++  },
++  "host": {
++    "machine": "x86_64",
++    "kernel": "7.0.0-43-generic",
++    "node": "claude-vm"
++  },
++  "job": "20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5",
++  "sourceCommit": "e753bd3c7573996708825bd73ea48f48ef5976d2",
++  "cache": "fresh verifier work directory",
++  "stages": [
++    {
++      "stage": "planned",
++      "elapsedSeconds": 0.0
++    },
++    {
++      "stage": "artifacts-ready",
++      "elapsedSeconds": 7.9189
++    },
++    {
++      "stage": "controls-returned",
++      "elapsedSeconds": 8.2184
++    },
++    {
++      "stage": "receipt-published",
++      "elapsedSeconds": 8.8019
++    }
++  ],
++  "status": "completed",
++  "lastCompletedStage": "receipt-published",
++  "bindings": {
++    "v1-15": {
++      "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++      "target": {
++        "class": "org.apache.commons.codec.digest.MurmurHash3",
++        "method": "hash32x86",
++        "descriptor": "([BIII)I",
++        "loadedFrom": "lib/commons-codec/commons-codec-1.15.jar",
++        "classSha256": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70",
++        "adapterCalls": [
++          "org.apache.commons.codec.digest.MurmurHash3#hash32([BIII)I",
++          "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++          "org.apache.commons.codec.digest.MurmurHash3$IncrementalHash32x86#<init>()V",
++          "org.apache.commons.codec.digest.MurmurHash3$IncrementalHash32x86#add([BII)V",
++          "org.apache.commons.codec.digest.MurmurHash3$IncrementalHash32x86#end()I",
++          "org.apache.commons.codec.digest.MurmurHash3$IncrementalHash32x86#start(I)V"
++        ],
++        "adapterCallsTarget": true
++      },
++      "jdk": {
++        "feature": "21",
++        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        }
++      },
++      "classpath": [
++        {
++          "path": "driver.jar",
++          "sha256": "43e2c9826ff0c3b45d959e5df69c227da2806463c7859c7352cc1799fa9cffd9",
++          "role": "driver",
++          "coordinates": null,
++          "origin": "built from replay"
++        },
++        {
++          "path": "adapter-v1-15.jar",
++          "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
++          "role": "adapter",
++          "coordinates": null,
++          "origin": "built from adapter"
++        },
++        {
++          "path": "lib/commons-codec/commons-codec-1.15.jar",
++          "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++          "role": "original",
++          "coordinates": "commons-codec:commons-codec:1.15",
++          "origin": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.15/commons-codec-1.15.jar"
++        }
++      ]
++    }
++  },
++  "bindingId": "5323ca05e5d6ead251dbd03493ab194d425b0d3f644c5a04817eaa15ff1dc103",
++  "receipt": "receipts/replay-1-15/20261205T080216Z-db8c070e/result.json",
++  "preparedClaim": "a1fde02ead147cc9",
++  "firstBlocker": null,
++  "missing": [],
++  "endedAt": "2026-12-05T08:02:25.701257+00:00"
++}

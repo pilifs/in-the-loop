@@ -1,0 +1,681 @@
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/first/replay/chunks-1-15/attempt.json
+@@ -0,0 +1,64 @@
++{
++  "schema": "stream-arm/v1",
++  "task": "chunks-1-15",
++  "arm": "replay",
++  "trial": "first",
++  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
++  "environment": {
++    "cold": true,
++    "osPageCache": "unknown",
++    "cpus": 1,
++    "memoryLimitBytes": 4294967296
++  },
++  "subject": "codec-stream",
++  "side": "1.15",
++  "binding": {
++    "checkedEntry": "Incremental#chunks([BIIII)Z",
++    "entry": {
++      "entry": "Incremental#chunks([BIIII)Z",
++      "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
++      "loadedFrom": "adapter-v1-15.jar",
++      "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++      "subjectClassSha256": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70"
++    },
++    "classpath": [
++      {
++        "path": "driver.jar",
++        "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
++        "role": "driver"
++      },
++      {
++        "path": "adapter-v1-15.jar",
++        "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
++        "role": "adapter"
++      },
++      {
++        "path": "lib/commons-codec/commons-codec-1.15.jar",
++        "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++        "role": "original"
++      }
++    ],
++    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
++    "guard": "a != null && a.length <= 8",
++    "assertion": "result == true",
++    "bounds": {
++      "unwind": 16,
++      "maxArrayLength": 8
++    },
++    "subject": "codec-stream",
++    "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++    "task": "chunks-1-15",
++    "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
++  },
++  "targetPreparationSeconds": 35.9939,
++  "observation": {
++    "path": "receipts/replay-1-15/20261205T072306Z-8820df18/result.json",
++    "claim": "45a0508903982656",
++    "attempt": "20261205T072306Z-8820df18",
++    "status": null,
++    "execution": "tool-error"
++  },
++  "elapsedSeconds": 74.0874
++}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T072306Z-8820df18/completion.json
+@@ -0,0 +1 @@
++{"executionId": "20261205T072306Z-8820df18", "digest": "f4b3be95a0bbd42184dbbc8fcf6bbefed53cb01304732474391033b65ab7c821"}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T072306Z-8820df18/plan.json
+@@ -0,0 +1,174 @@
++{
++  "plan": {
++    "example": "648",
++    "task": "replay-1-15",
++    "kind": "replay",
++    "relation": "calibration",
++    "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++    "revisions": [
++      "v1-15"
++    ],
++    "claim": {
++      "task": "replay-1-15",
++      "kind": "replay",
++      "relation": "calibration",
++      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++      "file": null,
++      "sha256": null,
++      "property": null,
++      "claimKind": null,
++      "statement": null,
++      "assume": null,
++      "assert": null,
++      "throws": [],
++      "nullable": [],
++      "mayAlias": [],
++      "observations": [],
++      "assumptions": [],
++      "allowedChange": null,
++      "bounds": {},
++      "explicitBounds": {},
++      "defaultBounds": [],
++      "models": [],
++      "plan": null,
++      "contracts": null,
++      "gaps": null,
++      "parent": null,
++      "controls": [
++        {
++          "id": "driver",
++          "kind": "driver",
++          "path": "driver/CodecCases.java",
++          "sha256": "64128f1d2a5412c80efc3d68fff977cc9fb4b838bb841cc2c735766d0bad09ee"
++        },
++        {
++          "id": "finite-oracle",
++          "kind": "oracle",
++          "path": "controls/oracle.py",
++          "sha256": "75d507b4a473420fbc667002ff3d7f10ddebc2141d601764cd1e098a608842de"
++        }
++      ],
++      "key": "7e858d4847f9fe3a"
++    },
++    "prerequisites": [],
++    "artifacts": [
++      {
++        "revision": "v1-15",
++        "route": "published-artifact",
++        "repository": "https://github.com/apache/commons-codec",
++        "commit": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++        "published": [
++          {
++            "coordinates": "commons-codec:commons-codec:1.15",
++            "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63"
++          }
++        ],
++        "coordinates": "commons-codec:commons-codec:1.15",
++        "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++        "adapters": [
++          "adapter/Incremental.java"
++        ],
++        "jdks": [
++          "21"
++        ]
++      }
++    ],
++    "tools": {
++      "required": [
++        "java",
++        "javac",
++        "python3"
++      ],
++      "optional": []
++    },
++    "engine": null,
++    "gaps": null,
++    "expected": null,
++    "outputs": {
++      "receipts": "receipts/replay-1-15"
++    },
++    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e/001-2a9c8e/work/examples/648-codec-streaming-murmur",
++    "network": true
++  },
++  "inputs": {
++    "example": "648",
++    "task": "replay-1-15",
++    "kind": "replay",
++    "relation": "calibration",
++    "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++    "revisions": [
++      "v1-15"
++    ],
++    "claim": {
++      "task": "replay-1-15",
++      "kind": "replay",
++      "relation": "calibration",
++      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++      "file": null,
++      "sha256": null,
++      "property": null,
++      "claimKind": null,
++      "statement": null,
++      "assume": null,
++      "assert": null,
++      "throws": [],
++      "nullable": [],
++      "mayAlias": [],
++      "observations": [],
++      "assumptions": [],
++      "allowedChange": null,
++      "bounds": {},
++      "explicitBounds": {},
++      "defaultBounds": [],
++      "models": [],
++      "plan": null,
++      "contracts": null,
++      "gaps": null,
++      "parent": null,
++      "controls": [
++        {
++          "id": "driver",
++          "kind": "driver",
++          "path": "driver/CodecCases.java",
++          "sha256": "64128f1d2a5412c80efc3d68fff977cc9fb4b838bb841cc2c735766d0bad09ee"
++        },
++        {
++          "id": "finite-oracle",
++          "kind": "oracle",
++          "path": "controls/oracle.py",
++          "sha256": "75d507b4a473420fbc667002ff3d7f10ddebc2141d601764cd1e098a608842de"
++        }
++      ],
++      "key": "7e858d4847f9fe3a"
++    },
++    "artifacts": [
++      {
++        "revision": "v1-15",
++        "route": "published-artifact",
++        "repository": "https://github.com/apache/commons-codec",
++        "commit": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++        "published": [
++          {
++            "coordinates": "commons-codec:commons-codec:1.15",
++            "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63"
++          }
++        ],
++        "coordinates": "commons-codec:commons-codec:1.15",
++        "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++        "adapters": [
++          "adapter/Incremental.java"
++        ],
++        "jdks": [
++          "21"
++        ]
++      }
++    ],
++    "adapters": [
++      {
++        "path": "adapter/Incremental.java",
++        "sha256": "f030f14c701d8063611ae880146a20f2eed674661cb7950acd31693b55f7aaed"
++      }
++    ]
++  },
++  "key": "993ff9557a9cc659ed5f57bb6a1e11a5737ba0b42f49f65e55e41aa71c7c5cd2"
++}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T072306Z-8820df18/records/control-v1-15-jdk21.stderr
+@@ -0,0 +1 @@
++runtime: not started: the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list)
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T072306Z-8820df18/records/controls.json
+@@ -0,0 +1,26 @@
++{
++  "task": "replay-1-15",
++  "records": [
++    {
++      "kind": "jvm-control",
++      "revision": "v1-15",
++      "argv": [],
++      "status": "not-started",
++      "exitCode": null,
++      "seconds": 0.0,
++      "stdout": "controls/control-v1-15-jdk21.stdout",
++      "stderr": "controls/control-v1-15-jdk21.stderr",
++      "identities": {
++        "feature": "21"
++      },
++      "observations": null,
++      "control": "driver",
++      "directory": "/tmp/stream-arm-l3t18s97/numbered-replay/20261205T072306Z-8820df18",
++      "record": "controls/controls.json",
++      "reason": "the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list)",
++      "log": {
++        "problem": "the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list)"
++      }
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T072306Z-8820df18/records/execution.json
+@@ -0,0 +1,25 @@
++{
++  "task": "replay-1-15",
++  "records": [
++    {
++      "kind": "jvm-control",
++      "revision": "v1-15",
++      "argv": [],
++      "status": "not-started",
++      "exitCode": null,
++      "seconds": 0.0,
++      "stdout": "controls/control-v1-15-jdk21.stdout",
++      "stderr": "controls/control-v1-15-jdk21.stderr",
++      "identities": {
++        "feature": "21",
++        "executionId": "20261205T072306Z-8820df18",
++        "startedAt": "2026-12-05T07:23:06.557581+00:00"
++      },
++      "observations": null,
++      "control": "driver",
++      "record": "controls/controls.json",
++      "reason": "the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list)",
++      "read": "revision v1-15: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list)"
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T072306Z-8820df18/records/streams.json
+@@ -0,0 +1,35 @@
++{
++  "cap": 524288,
++  "streams": [
++    {
++      "stage": "jvm-control v1-15",
++      "stream": "stdout",
++      "source": "controls/control-v1-15-jdk21.stdout",
++      "kept": "records/control-v1-15-jdk21.stdout",
++      "bytes": 0,
++      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++      "keptBytes": 0,
++      "truncated": false
++    },
++    {
++      "stage": "jvm-control v1-15",
++      "stream": "stderr",
++      "source": "controls/control-v1-15-jdk21.stderr",
++      "kept": "records/control-v1-15-jdk21.stderr",
++      "bytes": 162,
++      "sha256": "7a618097ad21ccb6180fab1308734dc073a7bbe8ae881c63224efb9429ab0c53",
++      "keptBytes": 162,
++      "truncated": false
++    },
++    {
++      "stage": null,
++      "stream": "record",
++      "source": "controls/controls.json",
++      "kept": "records/controls.json",
++      "bytes": 905,
++      "sha256": "02cba6bd1be6df1a01d7ff384982624e61c08d16700e6374b8445d51704ce7b9",
++      "keptBytes": 905,
++      "truncated": false
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T072306Z-8820df18/records/summary.txt
+@@ -0,0 +1,2 @@
++jvm-control v1-15 : not-started exit None: revision v1-15: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list)
++⚠ No verdict: revision v1-15: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list); revision v1-15 has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/20261205T072306Z-8820df18/result.json
+@@ -0,0 +1,212 @@
++{
++  "format": 2,
++  "claim": {
++    "id": "45a0508903982656",
++    "format": 1,
++    "example": "648",
++    "statement": {
++      "approach": "target",
++      "task": "replay-1-15",
++      "kind": "replay",
++      "relation": "calibration",
++      "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++      "revisions": [
++        "v1-15"
++      ],
++      "expected": null,
++      "gaps": null,
++      "claim": {
++        "task": "replay-1-15",
++        "kind": "replay",
++        "relation": "calibration",
++        "target": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++        "file": null,
++        "sha256": null,
++        "property": null,
++        "claimKind": null,
++        "statement": null,
++        "assume": null,
++        "assert": null,
++        "throws": [],
++        "nullable": [],
++        "mayAlias": [],
++        "observations": [],
++        "assumptions": [],
++        "allowedChange": null,
++        "bounds": {},
++        "explicitBounds": {},
++        "defaultBounds": [],
++        "models": [],
++        "plan": null,
++        "contracts": null,
++        "gaps": null,
++        "parent": null,
++        "controls": [
++          {
++            "id": "driver",
++            "kind": "driver",
++            "path": "driver/CodecCases.java",
++            "sha256": "64128f1d2a5412c80efc3d68fff977cc9fb4b838bb841cc2c735766d0bad09ee"
++          },
++          {
++            "id": "finite-oracle",
++            "kind": "oracle",
++            "path": "controls/oracle.py",
++            "sha256": "75d507b4a473420fbc667002ff3d7f10ddebc2141d601764cd1e098a608842de"
++          }
++        ],
++        "key": "7e858d4847f9fe3a"
++      }
++    },
++    "scope": {},
++    "inputs": {
++      "patch": null,
++      "before": null,
++      "after": null,
++      "dependencies": "pinned in target.dependencies"
++    },
++    "target": {
++      "task": "replay-1-15",
++      "sidecar": "d2b70a73627829536411fbc2e4a8751ae0d8cb73b0fffbb0de632832994c496e",
++      "revisions": {
++        "v1-15": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
++      },
++      "dependencies": [
++        {
++          "revision": "v1-15",
++          "position": 0,
++          "role": "driver",
++          "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3"
++        },
++        {
++          "revision": "v1-15",
++          "position": 1,
++          "role": "adapter",
++          "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7"
++        },
++        {
++          "revision": "v1-15",
++          "position": 2,
++          "role": "original",
++          "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++          "coordinates": "commons-codec:commons-codec:1.15"
++        }
++      ],
++      "jdks": [
++        "openjdk version \"21.0.13\" 2026-10-20 LTS"
++      ],
++      "files": {
++        "adapter/Incremental.java": "f030f14c701d8063611ae880146a20f2eed674661cb7950acd31693b55f7aaed",
++        "controls/oracle.py": "75d507b4a473420fbc667002ff3d7f10ddebc2141d601764cd1e098a608842de",
++        "driver/CodecCases.java": "64128f1d2a5412c80efc3d68fff977cc9fb4b838bb841cc2c735766d0bad09ee"
++      },
++      "claimKey": "7e858d4847f9fe3a"
++    }
++  },
++  "attempt": {
++    "id": "20261205T072306Z-8820df18",
++    "claim": "45a0508903982656",
++    "startedAt": "2026-12-05T07:23:06+00:00",
++    "seconds": 0.0,
++    "engine": null,
++    "options": [],
++    "tools": {
++      "java": "openjdk version \"21.0.13\" 2026-10-20 LTS"
++    },
++    "bytecode": {
++      "before": null,
++      "after": {
++        "sha256": "d73df38524435e30c0d1574630807bb32e2d7c401f20347ac1cf3e783eba5769",
++        "files": 1
++      }
++    },
++    "pipeline": {
++      "jobId": "20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e",
++      "sourceCommit": "ab3a5dc530f7789be0700805cb243020e50f1a7c",
++      "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e/001-2a9c8e/work"
++    },
++    "execution": {
++      "status": "tool-error",
++      "exitCode": null,
++      "reason": "revision v1-15: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list); revision v1-15 has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced"
++    },
++    "stages": [
++      {
++        "name": "jvm-control v1-15",
++        "status": "not-started",
++        "exitCode": null,
++        "seconds": 0.0,
++        "stdout": "records/control-v1-15-jdk21.stdout",
++        "stderr": "records/control-v1-15-jdk21.stderr",
++        "reason": "the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list)"
++      }
++    ],
++    "workspace": null
++  },
++  "conclusion": {
++    "claim": "45a0508903982656",
++    "attempt": "20261205T072306Z-8820df18",
++    "status": null,
++    "vacuous": false,
++    "expectation": "not-evaluable",
++    "obligations": [],
++    "label": "⚠ No verdict: revision v1-15: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list); revision v1-15 has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced",
++    "obligationKeys": {}
++  },
++  "evidence": {
++    "existingTests": null,
++    "before": null,
++    "after": {
++      "file": "target.json",
++      "startLine": 16,
++      "code": "\"v1-15\": {"
++    },
++    "casesTotal": null,
++    "purityViolations": [],
++    "trustedCalls": [],
++    "sarif": null,
++    "output": "records/summary.txt",
++    "statement": null,
++    "counterexamples": [],
++    "replay": {
++      "by": "jvm",
++      "reproduced": false
++    },
++    "proof": "no proof: 0 concrete control runs of the driver on the oracle's inputs, read by controls/oracle.py",
++    "problem": "revision v1-15: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list); revision v1-15 has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced"
++  },
++  "bundle": {
++    "artifacts": [
++      {
++        "path": "records/execution.json",
++        "sha256": "9b7839fd5e02b9476cba0cb0e4a9bef3f9e0c943d8164e6568fccdf825ec58dc",
++        "bytes": 950
++      },
++      {
++        "path": "records/summary.txt",
++        "sha256": "192dd734d97982af0fc10b531b4083c9794b071885a2873b63ce2e0eb37c6c7a",
++        "bytes": 547
++      },
++      {
++        "path": "records/streams.json",
++        "sha256": "7ca608a3bc0888a2920d547100a77d39f55c4d0c6773a5712f638ed256b44d06",
++        "bytes": 999
++      },
++      {
++        "path": "records/control-v1-15-jdk21.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "bytes": 0
++      },
++      {
++        "path": "records/control-v1-15-jdk21.stderr",
++        "sha256": "7a618097ad21ccb6180fab1308734dc073a7bbe8ae881c63224efb9429ab0c53",
++        "bytes": 162
++      },
++      {
++        "path": "records/controls.json",
++        "sha256": "02cba6bd1be6df1a01d7ff384982624e61c08d16700e6374b8445d51704ce7b9",
++        "bytes": 905
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/examples/648-codec-streaming-murmur/receipts/replay-1-15/executions/20261205T072306Z-8820df18/attempt.json
+@@ -0,0 +1,111 @@
++{
++  "schema": "target-execution/v1",
++  "id": "20261205T072306Z-8820df18",
++  "task": "replay-1-15",
++  "claimKey": "7e858d4847f9fe3a",
++  "revisions": [
++    "v1-15"
++  ],
++  "startedAt": "2026-12-05T07:23:06.557581+00:00",
++  "retryOf": null,
++  "retryBinding": null,
++  "budget": {
++    "checkerSeconds": 600
++  },
++  "strategy": {
++    "engine": null,
++    "gaps": null
++  },
++  "host": {
++    "machine": "x86_64",
++    "kernel": "7.0.0-43-generic",
++    "node": "claude-vm"
++  },
++  "job": "20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e",
++  "sourceCommit": "ab3a5dc530f7789be0700805cb243020e50f1a7c",
++  "cache": "fresh verifier work directory",
++  "stages": [
++    {
++      "stage": "planned",
++      "elapsedSeconds": 0.0
++    },
++    {
++      "stage": "artifacts-ready",
++      "elapsedSeconds": 33.6335
++    },
++    {
++      "stage": "controls-returned",
++      "elapsedSeconds": 33.6355
++    },
++    {
++      "stage": "receipt-published",
++      "elapsedSeconds": 35.5198
++    }
++  ],
++  "status": "tool-error",
++  "lastCompletedStage": "receipt-published",
++  "bindings": {
++    "v1-15": {
++      "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++      "target": {
++        "class": "org.apache.commons.codec.digest.MurmurHash3",
++        "method": "hash32x86",
++        "descriptor": "([BIII)I",
++        "loadedFrom": "lib/commons-codec/commons-codec-1.15.jar",
++        "classSha256": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70",
++        "adapterCalls": [
++          "org.apache.commons.codec.digest.MurmurHash3#hash32([BIII)I",
++          "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++          "org.apache.commons.codec.digest.MurmurHash3$IncrementalHash32x86#<init>()V",
++          "org.apache.commons.codec.digest.MurmurHash3$IncrementalHash32x86#add([BII)V",
++          "org.apache.commons.codec.digest.MurmurHash3$IncrementalHash32x86#end()I",
++          "org.apache.commons.codec.digest.MurmurHash3$IncrementalHash32x86#start(I)V"
++        ],
++        "adapterCallsTarget": true
++      },
++      "jdk": {
++        "feature": "21",
++        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        }
++      },
++      "classpath": [
++        {
++          "path": "driver.jar",
++          "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
++          "role": "driver",
++          "coordinates": null,
++          "origin": "built from driver"
++        },
++        {
++          "path": "adapter-v1-15.jar",
++          "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
++          "role": "adapter",
++          "coordinates": null,
++          "origin": "built from adapter"
++        },
++        {
++          "path": "lib/commons-codec/commons-codec-1.15.jar",
++          "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++          "role": "original",
++          "coordinates": "commons-codec:commons-codec:1.15",
++          "origin": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.15/commons-codec-1.15.jar"
++        }
++      ]
++    }
++  },
++  "bindingId": "57466f9fb03c0d3e705c2bf3293bd953d93da9fd1579c67c1511c84b417a40d8",
++  "receipt": "receipts/replay-1-15/20261205T072306Z-8820df18/result.json",
++  "preparedClaim": "45a0508903982656",
++  "firstBlocker": "revision v1-15: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list); revision v1-15 has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced",
++  "missing": [
++    "eligible conclusion"
++  ],
++  "endedAt": "2026-12-05T07:23:42.077517+00:00"
++}

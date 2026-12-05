@@ -1,0 +1,108 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261205T075214Z-4d44f867",
+  "task": "replay-1-8-0",
+  "claimKey": "3e916a34d2129fbc",
+  "revisions": [
+    "v1-8-0"
+  ],
+  "startedAt": "2026-12-05T07:52:14.316495+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 600
+  },
+  "strategy": {
+    "engine": null,
+    "gaps": null
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261205-072638-formal-stream-number-replay-history-1-8-0-380a57f1",
+  "sourceCommit": "22e940df93d6c9fe1434bdef76390dc120ab1653",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "stage": "artifacts-ready",
+      "elapsedSeconds": 2.4543
+    },
+    {
+      "stage": "controls-returned",
+      "elapsedSeconds": 2.7824
+    }
+  ],
+  "status": "refused",
+  "lastCompletedStage": "controls-returned",
+  "bindings": {
+    "v1-8-0": {
+      "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+      "target": {
+        "class": "net.jpountz.xxhash.XXHashFactory",
+        "method": "safeInstance",
+        "descriptor": "()Lnet/jpountz/xxhash/XXHashFactory;",
+        "loadedFrom": "lib/org.lz4/lz4-java-1.8.0.jar",
+        "classSha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4",
+        "adapterCalls": [
+          "net.jpountz.xxhash.StreamingXXHash32#getValue()I",
+          "net.jpountz.xxhash.StreamingXXHash32#reset()V",
+          "net.jpountz.xxhash.StreamingXXHash32#update([BII)V",
+          "net.jpountz.xxhash.XXHashFactory#newStreamingHash32(I)Lnet/jpountz/xxhash/StreamingXXHash32;",
+          "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;"
+        ],
+        "adapterCallsTarget": true
+      },
+      "jdk": {
+        "feature": "21",
+        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from driver"
+        },
+        {
+          "path": "adapter-v1-8-0.jar",
+          "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+          "role": "adapter",
+          "coordinates": null,
+          "origin": "built from adapter"
+        },
+        {
+          "path": "lib/org.lz4/lz4-java-1.8.0.jar",
+          "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+          "role": "original",
+          "coordinates": "org.lz4:lz4-java:1.8.0",
+          "origin": "https://repo.maven.apache.org/maven2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar"
+        }
+      ]
+    }
+  },
+  "bindingId": "7eed7d1bd40a6e59e77d5c73f2efc6bbe28606c47f4512420a3f3d62a455fa09",
+  "refusal": {
+    "interface": "ingest",
+    "owner": "example-targets-workflow",
+    "reason": "the task has 2 oracle controls, and a replay is read by exactly one",
+    "stage": "oracle",
+    "diagnostic": null
+  },
+  "injected": false,
+  "endedAt": "2026-12-05T07:52:17.154251+00:00"
+}

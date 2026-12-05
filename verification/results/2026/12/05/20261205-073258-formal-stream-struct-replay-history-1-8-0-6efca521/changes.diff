@@ -1,0 +1,838 @@
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/numbered-observer/replay/history-1-8-0/attempt.json
+@@ -0,0 +1,58 @@
++{
++  "schema": "stream-arm/v1",
++  "task": "history-1-8-0",
++  "arm": "replay",
++  "trial": "numbered-observer",
++  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
++  "environment": {
++    "cold": true,
++    "osPageCache": "unknown",
++    "cpus": 1,
++    "memoryLimitBytes": 4294967296
++  },
++  "subject": "xxh32-stream",
++  "side": "1.8.0",
++  "binding": {
++    "checkedEntry": "streams.Partitions#history(I)I",
++    "entry": {
++      "entry": "streams.Partitions#history(I)I",
++      "classSha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++      "loadedFrom": "adapter-v1-8-0.jar",
++      "subject": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
++      "subjectClassSha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4"
++    },
++    "classpath": [
++      {
++        "path": "driver.jar",
++        "sha256": "6d8ac70fd2215c43c0a3e46ebd33dca3db15f79484ba23797b1566112b302782",
++        "role": "driver"
++      },
++      {
++        "path": "adapter-v1-8-0.jar",
++        "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
++        "role": "adapter"
++      },
++      {
++        "path": "lib/org.lz4/lz4-java-1.8.0.jar",
++        "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++        "role": "original"
++      }
++    ],
++    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "claimSha256": "164e34784e6601cf430693c8957a4b958fe0f30ff6fddf069c79c3eb2ee34b33",
++    "guard": "code >= 0 && code < 262144",
++    "assertion": "result == 1",
++    "bounds": {
++      "unwind": 160,
++      "maxArrayLength": 128
++    },
++    "subject": "xxh32-stream",
++    "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
++    "task": "history-1-8-0",
++    "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
++  },
++  "firstFailedOperation": "replay at streams.Partitions#history(I)I",
++  "error": "ValueError: numbered replay: ⚠ No verdict: revision v1-8-0 on JDK 21: the driver's output is missing or malformed; revision v1-8-0 has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced",
++  "elapsedSeconds": 19.0457
++}
+--- /dev/null
++++ b/examples/649-lz4-streaming-xxh32/receipts/replay-1-8-0/20261205T080217Z-45c0bb3c/completion.json
+@@ -0,0 +1 @@
++{"executionId": "20261205T080217Z-45c0bb3c", "digest": "7709dc7873b875cf3d1a453836c5073cccfc9d4295641a6714cc7c330519528d"}
+--- /dev/null
++++ b/examples/649-lz4-streaming-xxh32/receipts/replay-1-8-0/20261205T080217Z-45c0bb3c/plan.json
+@@ -0,0 +1,174 @@
++{
++  "plan": {
++    "example": "649",
++    "task": "replay-1-8-0",
++    "kind": "replay",
++    "relation": "calibration",
++    "target": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
++    "revisions": [
++      "v1-8-0"
++    ],
++    "claim": {
++      "task": "replay-1-8-0",
++      "kind": "replay",
++      "relation": "calibration",
++      "target": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
++      "file": null,
++      "sha256": null,
++      "property": null,
++      "claimKind": null,
++      "statement": null,
++      "assume": null,
++      "assert": null,
++      "throws": [],
++      "nullable": [],
++      "mayAlias": [],
++      "observations": [],
++      "assumptions": [],
++      "allowedChange": null,
++      "bounds": {},
++      "explicitBounds": {},
++      "defaultBounds": [],
++      "models": [],
++      "plan": null,
++      "contracts": null,
++      "gaps": null,
++      "parent": null,
++      "controls": [
++        {
++          "id": "driver",
++          "kind": "driver",
++          "path": "replay/streams/ReleaseReplay.java",
++          "sha256": "c3b23ed9c36f7891e10912b567c4be1bbaf61994428284a9f7fa9ced6fb17a09"
++        },
++        {
++          "id": "finite-oracle",
++          "kind": "oracle",
++          "path": "controls/replay.py",
++          "sha256": "fb33c89a3682dd8245498fdc0deea7876b46045ae7cf9d4255c2bfe6fea711c1"
++        }
++      ],
++      "key": "1f51691498f22e31"
++    },
++    "prerequisites": [],
++    "artifacts": [
++      {
++        "revision": "v1-8-0",
++        "route": "published-artifact",
++        "repository": "https://github.com/lz4/lz4-java",
++        "commit": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
++        "published": [
++          {
++            "coordinates": "org.lz4:lz4-java:1.8.0",
++            "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef"
++          }
++        ],
++        "coordinates": "org.lz4:lz4-java:1.8.0",
++        "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++        "adapters": [
++          "adapter/streams/Partitions.java"
++        ],
++        "jdks": [
++          "21"
++        ]
++      }
++    ],
++    "tools": {
++      "required": [
++        "java",
++        "javac",
++        "python3"
++      ],
++      "optional": []
++    },
++    "engine": null,
++    "gaps": null,
++    "expected": null,
++    "outputs": {
++      "receipts": "receipts/replay-1-8-0"
++    },
++    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-073258-formal-stream-struct-replay-history-1-8-0-6efca521/001-e1142c/work/examples/649-lz4-streaming-xxh32",
++    "network": true
++  },
++  "inputs": {
++    "example": "649",
++    "task": "replay-1-8-0",
++    "kind": "replay",
++    "relation": "calibration",
++    "target": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
++    "revisions": [
++      "v1-8-0"
++    ],
++    "claim": {
++      "task": "replay-1-8-0",
++      "kind": "replay",
++      "relation": "calibration",
++      "target": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
++      "file": null,
++      "sha256": null,
++      "property": null,
++      "claimKind": null,
++      "statement": null,
++      "assume": null,
++      "assert": null,
++      "throws": [],
++      "nullable": [],
++      "mayAlias": [],
++      "observations": [],
++      "assumptions": [],
++      "allowedChange": null,
++      "bounds": {},
++      "explicitBounds": {},
++      "defaultBounds": [],
++      "models": [],
++      "plan": null,
++      "contracts": null,
++      "gaps": null,
++      "parent": null,
++      "controls": [
++        {
++          "id": "driver",
++          "kind": "driver",
++          "path": "replay/streams/ReleaseReplay.java",
++          "sha256": "c3b23ed9c36f7891e10912b567c4be1bbaf61994428284a9f7fa9ced6fb17a09"
++        },
++        {
++          "id": "finite-oracle",
++          "kind": "oracle",
++          "path": "controls/replay.py",
++          "sha256": "fb33c89a3682dd8245498fdc0deea7876b46045ae7cf9d4255c2bfe6fea711c1"
++        }
++      ],
++      "key": "1f51691498f22e31"
++    },
++    "artifacts": [
++      {
++        "revision": "v1-8-0",
++        "route": "published-artifact",
++        "repository": "https://github.com/lz4/lz4-java",
++        "commit": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
++        "published": [
++          {
++            "coordinates": "org.lz4:lz4-java:1.8.0",
++            "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef"
++          }
++        ],
++        "coordinates": "org.lz4:lz4-java:1.8.0",
++        "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++        "adapters": [
++          "adapter/streams/Partitions.java"
++        ],
++        "jdks": [
++          "21"
++        ]
++      }
++    ],
++    "adapters": [
++      {
++        "path": "adapter/streams/Partitions.java",
++        "sha256": "39b3032da16d9fcf29a10828c44a4bfcf11d175b8b678b9b2e9f3dd88f666b26"
++      }
++    ]
++  },
++  "key": "1d2c4dba4e4065c18cc18968996ecc25fc5317f60d8922a668b70ed60c8508de"
++}
+--- /dev/null
++++ b/examples/649-lz4-streaming-xxh32/receipts/replay-1-8-0/20261205T080217Z-45c0bb3c/records/control-v1-8-0-jdk21.stdout
+@@ -0,0 +1,37 @@
++[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/120 because it is locked by another process (errno = 11)
++{"seed":0,"length":0,"base":0,"cases":1,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":1,"base":1,"cases":1,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":2,"base":2,"cases":2,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":3,"base":4,"cases":4,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":4,"base":8,"cases":8,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":5,"base":16,"cases":16,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":6,"base":32,"cases":32,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":7,"base":64,"cases":64,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":8,"base":128,"cases":128,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":9,"base":256,"cases":256,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":10,"base":512,"cases":512,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":11,"base":1024,"cases":1024,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":12,"base":2048,"cases":2048,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":13,"base":4096,"cases":4096,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":14,"base":8192,"cases":8192,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":15,"base":16384,"cases":16384,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":16,"base":32768,"cases":32768,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":17,"base":65536,"cases":65536,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":0,"base":131072,"cases":1,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":1,"base":131073,"cases":1,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":2,"base":131074,"cases":2,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":3,"base":131076,"cases":4,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":4,"base":131080,"cases":8,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":5,"base":131088,"cases":16,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":6,"base":131104,"cases":32,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":7,"base":131136,"cases":64,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":8,"base":131200,"cases":128,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":9,"base":131328,"cases":256,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":10,"base":131584,"cases":512,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":11,"base":132096,"cases":1024,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":12,"base":133120,"cases":2048,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":13,"base":135168,"cases":4096,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":14,"base":139264,"cases":8192,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":15,"base":147456,"cases":16384,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":16,"base":163840,"cases":32768,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":17,"base":196608,"cases":65536,"wrong":0,"disagreements":0,"vector":true}
+--- /dev/null
++++ b/examples/649-lz4-streaming-xxh32/receipts/replay-1-8-0/20261205T080217Z-45c0bb3c/records/controls.json
+@@ -0,0 +1,91 @@
++{
++  "task": "replay-1-8-0",
++  "records": [
++    {
++      "kind": "jvm-control",
++      "revision": "v1-8-0",
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++        "-Xmx512m",
++        "-Dfile.encoding=UTF-8",
++        "-Dstdout.encoding=UTF-8",
++        "-Dstderr.encoding=UTF-8",
++        "-Duser.language=en",
++        "-Duser.country=US",
++        "-Duser.timezone=UTC",
++        "-cp",
++        "driver.jar:adapter-v1-8-0.jar:lib/org.lz4/lz4-java-1.8.0.jar",
++        "streams.ReleaseReplay",
++        "--partitions"
++      ],
++      "status": "exited",
++      "exitCode": 0,
++      "seconds": 1.374,
++      "stdout": "controls/control-v1-8-0-jdk21.stdout",
++      "stderr": "controls/control-v1-8-0-jdk21.stderr",
++      "identities": {
++        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++        "jdkFeature": "21",
++        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "jdkRelease": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "commit": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
++        "classpath": [
++          {
++            "path": "driver.jar",
++            "sha256": "6d8ac70fd2215c43c0a3e46ebd33dca3db15f79484ba23797b1566112b302782",
++            "role": "driver"
++          },
++          {
++            "path": "adapter-v1-8-0.jar",
++            "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
++            "role": "adapter"
++          },
++          {
++            "path": "lib/org.lz4/lz4-java-1.8.0.jar",
++            "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++            "role": "original"
++          }
++        ],
++        "driver": {
++          "control": "driver",
++          "main": "streams.ReleaseReplay"
++        },
++        "inputs": {
++          "from": "driver_args",
++          "oracle": "controls/replay.py",
++          "oracleSha256": "fb33c89a3682dd8245498fdc0deea7876b46045ae7cf9d4255c2bfe6fea711c1"
++        },
++        "environment": {
++          "LANG": "C.UTF-8",
++          "LC_ALL": "C.UTF-8",
++          "TZ": "UTC"
++        },
++        "flags": [
++          "-Xmx512m",
++          "-Dfile.encoding=UTF-8",
++          "-Dstdout.encoding=UTF-8",
++          "-Dstderr.encoding=UTF-8",
++          "-Duser.language=en",
++          "-Duser.country=US",
++          "-Duser.timezone=UTC"
++        ],
++        "replay": "original-jvm"
++      },
++      "observations": null,
++      "control": "driver",
++      "directory": "/tmp/stream-arm-nxxsuxfx/numbered-replay/20261205T080217Z-45c0bb3c",
++      "record": "controls/controls.json",
++      "reason": null,
++      "log": {
++        "cwd": "/tmp/stream-arm-nxxsuxfx/numbered-replay/20261205T080217Z-45c0bb3c/prepare/v1-8-0",
++        "problem": "a line of the driver's output is not JSON: Expecting ',' delimiter: line 1 column 7 (char 6)"
++      }
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/649-lz4-streaming-xxh32/receipts/replay-1-8-0/20261205T080217Z-45c0bb3c/records/execution.json
+@@ -0,0 +1,89 @@
++{
++  "task": "replay-1-8-0",
++  "records": [
++    {
++      "kind": "jvm-control",
++      "revision": "v1-8-0",
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++        "-Xmx512m",
++        "-Dfile.encoding=UTF-8",
++        "-Dstdout.encoding=UTF-8",
++        "-Dstderr.encoding=UTF-8",
++        "-Duser.language=en",
++        "-Duser.country=US",
++        "-Duser.timezone=UTC",
++        "-cp",
++        "driver.jar:adapter-v1-8-0.jar:lib/org.lz4/lz4-java-1.8.0.jar",
++        "streams.ReleaseReplay",
++        "--partitions"
++      ],
++      "status": "exited",
++      "exitCode": 0,
++      "seconds": 1.374,
++      "stdout": "controls/control-v1-8-0-jdk21.stdout",
++      "stderr": "controls/control-v1-8-0-jdk21.stderr",
++      "identities": {
++        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++        "jdkFeature": "21",
++        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "jdkRelease": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "commit": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
++        "classpath": [
++          {
++            "path": "driver.jar",
++            "sha256": "6d8ac70fd2215c43c0a3e46ebd33dca3db15f79484ba23797b1566112b302782",
++            "role": "driver"
++          },
++          {
++            "path": "adapter-v1-8-0.jar",
++            "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
++            "role": "adapter"
++          },
++          {
++            "path": "lib/org.lz4/lz4-java-1.8.0.jar",
++            "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++            "role": "original"
++          }
++        ],
++        "driver": {
++          "control": "driver",
++          "main": "streams.ReleaseReplay"
++        },
++        "inputs": {
++          "from": "driver_args",
++          "oracle": "controls/replay.py",
++          "oracleSha256": "fb33c89a3682dd8245498fdc0deea7876b46045ae7cf9d4255c2bfe6fea711c1"
++        },
++        "environment": {
++          "LANG": "C.UTF-8",
++          "LC_ALL": "C.UTF-8",
++          "TZ": "UTC"
++        },
++        "flags": [
++          "-Xmx512m",
++          "-Dfile.encoding=UTF-8",
++          "-Dstdout.encoding=UTF-8",
++          "-Dstderr.encoding=UTF-8",
++          "-Duser.language=en",
++          "-Duser.country=US",
++          "-Duser.timezone=UTC"
++        ],
++        "replay": "original-jvm",
++        "executionId": "20261205T080217Z-45c0bb3c",
++        "startedAt": "2026-12-05T08:02:17.285707+00:00"
++      },
++      "observations": null,
++      "control": "driver",
++      "record": "controls/controls.json",
++      "reason": null,
++      "read": "revision v1-8-0 on JDK 21: the driver's output is missing or malformed"
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/649-lz4-streaming-xxh32/receipts/replay-1-8-0/20261205T080217Z-45c0bb3c/records/streams.json
+@@ -0,0 +1,35 @@
++{
++  "cap": 524288,
++  "streams": [
++    {
++      "stage": "jvm-control v1-8-0 on JDK 21",
++      "stream": "stdout",
++      "source": "controls/control-v1-8-0-jdk21.stdout",
++      "kept": "records/control-v1-8-0-jdk21.stdout",
++      "bytes": 3337,
++      "sha256": "9b4a25d526f5ca6f2a35a181776b846fca256274cf0f30c7450ecd0da763d884",
++      "keptBytes": 3337,
++      "truncated": false
++    },
++    {
++      "stage": "jvm-control v1-8-0 on JDK 21",
++      "stream": "stderr",
++      "source": "controls/control-v1-8-0-jdk21.stderr",
++      "kept": "records/control-v1-8-0-jdk21.stderr",
++      "bytes": 0,
++      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++      "keptBytes": 0,
++      "truncated": false
++    },
++    {
++      "stage": null,
++      "stream": "record",
++      "source": "controls/controls.json",
++      "kept": "records/controls.json",
++      "bytes": 3015,
++      "sha256": "709e935a2e55c01ce09fa582ef996a47e98ea6d55f60e694dbfe55d288a6b95a",
++      "keptBytes": 3015,
++      "truncated": false
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/649-lz4-streaming-xxh32/receipts/replay-1-8-0/20261205T080217Z-45c0bb3c/records/summary.txt
+@@ -0,0 +1,2 @@
++jvm-control v1-8-0 openjdk version "21.0.13" 2026-10-20 LTS: exited exit 0: revision v1-8-0 on JDK 21: the driver's output is missing or malformed
++⚠ No verdict: revision v1-8-0 on JDK 21: the driver's output is missing or malformed; revision v1-8-0 has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced
+--- /dev/null
++++ b/examples/649-lz4-streaming-xxh32/receipts/replay-1-8-0/20261205T080217Z-45c0bb3c/result.json
+@@ -0,0 +1,211 @@
++{
++  "format": 2,
++  "claim": {
++    "id": "5217287325f058c8",
++    "format": 1,
++    "example": "649",
++    "statement": {
++      "approach": "target",
++      "task": "replay-1-8-0",
++      "kind": "replay",
++      "relation": "calibration",
++      "target": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
++      "revisions": [
++        "v1-8-0"
++      ],
++      "expected": null,
++      "gaps": null,
++      "claim": {
++        "task": "replay-1-8-0",
++        "kind": "replay",
++        "relation": "calibration",
++        "target": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
++        "file": null,
++        "sha256": null,
++        "property": null,
++        "claimKind": null,
++        "statement": null,
++        "assume": null,
++        "assert": null,
++        "throws": [],
++        "nullable": [],
++        "mayAlias": [],
++        "observations": [],
++        "assumptions": [],
++        "allowedChange": null,
++        "bounds": {},
++        "explicitBounds": {},
++        "defaultBounds": [],
++        "models": [],
++        "plan": null,
++        "contracts": null,
++        "gaps": null,
++        "parent": null,
++        "controls": [
++          {
++            "id": "driver",
++            "kind": "driver",
++            "path": "replay/streams/ReleaseReplay.java",
++            "sha256": "c3b23ed9c36f7891e10912b567c4be1bbaf61994428284a9f7fa9ced6fb17a09"
++          },
++          {
++            "id": "finite-oracle",
++            "kind": "oracle",
++            "path": "controls/replay.py",
++            "sha256": "fb33c89a3682dd8245498fdc0deea7876b46045ae7cf9d4255c2bfe6fea711c1"
++          }
++        ],
++        "key": "1f51691498f22e31"
++      }
++    },
++    "scope": {},
++    "inputs": {
++      "patch": null,
++      "before": null,
++      "after": null,
++      "dependencies": "pinned in target.dependencies"
++    },
++    "target": {
++      "task": "replay-1-8-0",
++      "sidecar": "7546ab9ac99cc53e575fb3c39c05413cbfe3e4ac415a62beb45451734b57a4a6",
++      "revisions": {
++        "v1-8-0": "78eae489e8163e4df56735a79dd8ef9c4f4ec056"
++      },
++      "dependencies": [
++        {
++          "revision": "v1-8-0",
++          "position": 0,
++          "role": "driver",
++          "sha256": "6d8ac70fd2215c43c0a3e46ebd33dca3db15f79484ba23797b1566112b302782"
++        },
++        {
++          "revision": "v1-8-0",
++          "position": 1,
++          "role": "adapter",
++          "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27"
++        },
++        {
++          "revision": "v1-8-0",
++          "position": 2,
++          "role": "original",
++          "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++          "coordinates": "org.lz4:lz4-java:1.8.0"
++        }
++      ],
++      "jdks": [
++        "openjdk version \"21.0.13\" 2026-10-20 LTS"
++      ],
++      "files": {
++        "adapter/streams/Partitions.java": "39b3032da16d9fcf29a10828c44a4bfcf11d175b8b678b9b2e9f3dd88f666b26",
++        "controls/replay.py": "fb33c89a3682dd8245498fdc0deea7876b46045ae7cf9d4255c2bfe6fea711c1",
++        "replay/streams/ReleaseReplay.java": "c3b23ed9c36f7891e10912b567c4be1bbaf61994428284a9f7fa9ced6fb17a09"
++      },
++      "claimKey": "1f51691498f22e31"
++    }
++  },
++  "attempt": {
++    "id": "20261205T080217Z-45c0bb3c",
++    "claim": "5217287325f058c8",
++    "startedAt": "2026-12-05T08:02:17+00:00",
++    "seconds": 1.4,
++    "engine": null,
++    "options": [],
++    "tools": {
++      "java": "openjdk version \"21.0.13\" 2026-10-20 LTS"
++    },
++    "bytecode": {
++      "before": null,
++      "after": {
++        "sha256": "ebe6a985da951cb767ef6961387ef21efd484363758bd85f74180cc7fbce0e51",
++        "files": 1
++      }
++    },
++    "pipeline": {
++      "jobId": "20261205-073258-formal-stream-struct-replay-history-1-8-0-6efca521",
++      "sourceCommit": "e753bd3c7573996708825bd73ea48f48ef5976d2",
++      "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-073258-formal-stream-struct-replay-history-1-8-0-6efca521/001-e1142c/work"
++    },
++    "execution": {
++      "status": "invalid-output",
++      "exitCode": null,
++      "reason": "revision v1-8-0 on JDK 21: the driver's output is missing or malformed; revision v1-8-0 has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced"
++    },
++    "stages": [
++      {
++        "name": "jvm-control v1-8-0 on JDK 21",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.374,
++        "stdout": "records/control-v1-8-0-jdk21.stdout",
++        "stderr": "records/control-v1-8-0-jdk21.stderr"
++      }
++    ],
++    "workspace": null
++  },
++  "conclusion": {
++    "claim": "5217287325f058c8",
++    "attempt": "20261205T080217Z-45c0bb3c",
++    "status": null,
++    "vacuous": false,
++    "expectation": "not-evaluable",
++    "obligations": [],
++    "label": "⚠ No verdict: revision v1-8-0 on JDK 21: the driver's output is missing or malformed; revision v1-8-0 has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced",
++    "obligationKeys": {}
++  },
++  "evidence": {
++    "existingTests": null,
++    "before": null,
++    "after": {
++      "file": "target.json",
++      "startLine": 16,
++      "code": "\"v1-8-0\": {"
++    },
++    "casesTotal": null,
++    "purityViolations": [],
++    "trustedCalls": [],
++    "sarif": null,
++    "output": "records/summary.txt",
++    "statement": null,
++    "counterexamples": [],
++    "replay": {
++      "by": "jvm",
++      "reproduced": false
++    },
++    "proof": "no proof: 0 concrete control runs of the driver on the oracle's inputs, read by controls/replay.py",
++    "problem": "revision v1-8-0 on JDK 21: the driver's output is missing or malformed; revision v1-8-0 has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced"
++  },
++  "bundle": {
++    "artifacts": [
++      {
++        "path": "records/execution.json",
++        "sha256": "31d4356760ad8acb1cd1fb74f8870c6136a77da82dae8161f0dddba42a5ee33b",
++        "bytes": 2885
++      },
++      {
++        "path": "records/summary.txt",
++        "sha256": "43069ad42f6dc48fca6905e2f26b0d662fc237bdb31724d3fcdf1bce1520b5d9",
++        "bytes": 337
++      },
++      {
++        "path": "records/streams.json",
++        "sha256": "3cc50aed959e1032c3b33c9ef473b4fa7de913669c314865f5970c420006c481",
++        "bytes": 1029
++      },
++      {
++        "path": "records/control-v1-8-0-jdk21.stdout",
++        "sha256": "9b4a25d526f5ca6f2a35a181776b846fca256274cf0f30c7450ecd0da763d884",
++        "bytes": 3337
++      },
++      {
++        "path": "records/control-v1-8-0-jdk21.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "bytes": 0
++      },
++      {
++        "path": "records/controls.json",
++        "sha256": "709e935a2e55c01ce09fa582ef996a47e98ea6d55f60e694dbfe55d288a6b95a",
++        "bytes": 3015
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/examples/649-lz4-streaming-xxh32/receipts/replay-1-8-0/executions/20261205T080217Z-45c0bb3c/attempt.json
+@@ -0,0 +1,110 @@
++{
++  "schema": "target-execution/v1",
++  "id": "20261205T080217Z-45c0bb3c",
++  "task": "replay-1-8-0",
++  "claimKey": "1f51691498f22e31",
++  "revisions": [
++    "v1-8-0"
++  ],
++  "startedAt": "2026-12-05T08:02:17.285707+00:00",
++  "retryOf": null,
++  "retryBinding": null,
++  "budget": {
++    "checkerSeconds": 600
++  },
++  "strategy": {
++    "engine": null,
++    "gaps": null
++  },
++  "host": {
++    "machine": "x86_64",
++    "kernel": "7.0.0-43-generic",
++    "node": "claude-vm"
++  },
++  "job": "20261205-073258-formal-stream-struct-replay-history-1-8-0-6efca521",
++  "sourceCommit": "e753bd3c7573996708825bd73ea48f48ef5976d2",
++  "cache": "fresh verifier work directory",
++  "stages": [
++    {
++      "stage": "planned",
++      "elapsedSeconds": 0.0
++    },
++    {
++      "stage": "artifacts-ready",
++      "elapsedSeconds": 8.052
++    },
++    {
++      "stage": "controls-returned",
++      "elapsedSeconds": 9.4382
++    },
++    {
++      "stage": "receipt-published",
++      "elapsedSeconds": 9.8504
++    }
++  ],
++  "status": "invalid-output",
++  "lastCompletedStage": "receipt-published",
++  "bindings": {
++    "v1-8-0": {
++      "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
++      "target": {
++        "class": "net.jpountz.xxhash.XXHashFactory",
++        "method": "safeInstance",
++        "descriptor": "()Lnet/jpountz/xxhash/XXHashFactory;",
++        "loadedFrom": "lib/org.lz4/lz4-java-1.8.0.jar",
++        "classSha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4",
++        "adapterCalls": [
++          "net.jpountz.xxhash.StreamingXXHash32#getValue()I",
++          "net.jpountz.xxhash.StreamingXXHash32#reset()V",
++          "net.jpountz.xxhash.StreamingXXHash32#update([BII)V",
++          "net.jpountz.xxhash.XXHashFactory#newStreamingHash32(I)Lnet/jpountz/xxhash/StreamingXXHash32;",
++          "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;"
++        ],
++        "adapterCallsTarget": true
++      },
++      "jdk": {
++        "feature": "21",
++        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        }
++      },
++      "classpath": [
++        {
++          "path": "driver.jar",
++          "sha256": "6d8ac70fd2215c43c0a3e46ebd33dca3db15f79484ba23797b1566112b302782",
++          "role": "driver",
++          "coordinates": null,
++          "origin": "built from replay"
++        },
++        {
++          "path": "adapter-v1-8-0.jar",
++          "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
++          "role": "adapter",
++          "coordinates": null,
++          "origin": "built from adapter"
++        },
++        {
++          "path": "lib/org.lz4/lz4-java-1.8.0.jar",
++          "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++          "role": "original",
++          "coordinates": "org.lz4:lz4-java:1.8.0",
++          "origin": "https://repo.maven.apache.org/maven2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar"
++        }
++      ]
++    }
++  },
++  "bindingId": "3bfcca7e8c8fc9e90741a002686bb09a3c36c5f4c5a21bf2ace5ab83830536a5",
++  "receipt": "receipts/replay-1-8-0/20261205T080217Z-45c0bb3c/result.json",
++  "preparedClaim": "5217287325f058c8",
++  "firstBlocker": "revision v1-8-0 on JDK 21: the driver's output is missing or malformed; revision v1-8-0 has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced",
++  "missing": [
++    "eligible conclusion"
++  ],
++  "endedAt": "2026-12-05T08:02:27.136289+00:00"
++}
