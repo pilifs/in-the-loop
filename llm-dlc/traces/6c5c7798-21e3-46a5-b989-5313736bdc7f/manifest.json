@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T11:57:01.913Z",
-  "duration_seconds": 1708175,
+  "ended": "2026-12-05T12:14:27.666Z",
+  "duration_seconds": 1709221,
   "stats": {
-    "turns": 3030,
-    "api_calls": 12663,
-    "tool_calls": 11037,
+    "turns": 3031,
+    "api_calls": 12672,
+    "tool_calls": 11046,
     "tool_errors": 112,
     "compactions": 28,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 31660,
-      "output_tokens": 4978585,
-      "cache_read_input_tokens": 4159003681,
-      "cache_creation_input_tokens": 16779716
+      "input_tokens": 31682,
+      "output_tokens": 4981727,
+      "cache_read_input_tokens": 4162766099,
+      "cache_creation_input_tokens": 16785419
     }
   },
   "tools": {
-    "Bash": 10575,
-    "SendMessage": 217,
+    "Bash": 10583,
+    "SendMessage": 218,
     "Edit": 77,
     "ToolSearch": 39,
     "Read": 33,
@@ -491,24 +491,24 @@
     {
       "index": 28,
       "started": "2026-12-05T00:58:16.625Z",
-      "ended": "2026-12-05T11:57:01.913Z",
-      "turns": 106,
-      "api_calls": 388,
+      "ended": "2026-12-05T12:14:27.666Z",
+      "turns": 107,
+      "api_calls": 397,
       "usage": {
-        "input_tokens": 992,
-        "output_tokens": 137361,
-        "cache_read_input_tokens": 103976748,
-        "cache_creation_input_tokens": 386885
+        "input_tokens": 1014,
+        "output_tokens": 140503,
+        "cache_read_input_tokens": 107739166,
+        "cache_creation_input_tokens": 392588
       },
-      "peak_context_tokens": 415486
+      "peak_context_tokens": 421351
     }
   ],
   "log": {
-    "sha256": "0965429e20bd12cf96440e2b42d120487f5aefe0b99b71647956df80a6d1d19e",
-    "bytes": 191412504,
-    "lines": 113212,
-    "gzip_bytes": 29660786,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0965429e20bd12cf96440e2b42d120487f5aefe0b99b71647956df80a6d1d19e.jsonl.gz"
+    "sha256": "3b051f553bff53ce2482cc8db8ac553eb48ced87a7abd9ff3f5f2e6c14bb910d",
+    "bytes": 191548003,
+    "lines": 113289,
+    "gzip_bytes": 29685821,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3b051f553bff53ce2482cc8db8ac553eb48ced87a7abd9ff3f5f2e6c14bb910d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -31767,6 +31767,22 @@
       "summary": "Queue the brief pr-first-attempt-evidence",
       "body": "The brief ~/code/scripts/analysis/pr-first-attempt-evidence-brief.md is copied unchanged to llm-dlc/loops/pr-first-attempt-evidence-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end, with its own settings {\"kind\": \"product\", \"setup\": \"none\"}.",
       "log_sha256": "0965429e20bd12cf96440e2b42d120487f5aefe0b99b71647956df80a6d1d19e"
+    },
+    {
+      "change_id": "zyktosvznnsmsqsrszlzqrksvzpxrxnz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage the concurrency proof library brief for the queue",
+      "body": "At the user's word, the product brief in-the-loop-concurrency-proof-library-brief.md (prove concurrent Java behaviour on the shipped bytecode: bounded concurrency as a normal proof route, atomics and the Java memory model, removing a history bound with a checked invariant, transfer to original project callers; first upstream target Jackson Core #1825) is copied unchanged into llm-dlc/loops/ from the user's analysis folder, so that the watcher can merge it and queue it next, before the Kafka brief. Its PR cases go through the Proof Workflow's own setup, so the brief itself needs none.",
+      "log_sha256": "3b051f553bff53ce2482cc8db8ac553eb48ced87a7abd9ff3f5f2e6c14bb910d"
+    },
+    {
+      "change_id": "lvswklmsszmtpymtqvwtryzolwnytzlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief in-the-loop-concurrency-proof-library",
+      "body": "The brief ~/code/scripts/analysis/in-the-loop-concurrency-proof-library-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-concurrency-proof-library-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), before apache-kafka-30-pr-project-affinity, with its own settings {\"kind\": \"product\", \"setup\": \"none\"}.",
+      "log_sha256": "3b051f553bff53ce2482cc8db8ac553eb48ced87a7abd9ff3f5f2e6c14bb910d"
     }
   ],
   "logs": {
@@ -34537,6 +34553,12 @@
       "lines": 49878,
       "gzip_bytes": 13916901,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3afdffb2f3011bea03c18f1b8956e18b5d849a2d324a7b003505c12d4b44a71f.jsonl.gz"
+    },
+    "3b051f553bff53ce2482cc8db8ac553eb48ced87a7abd9ff3f5f2e6c14bb910d": {
+      "bytes": 191548003,
+      "lines": 113289,
+      "gzip_bytes": 29685821,
+      "url": null
     },
     "3b064e2f2aa95aec6f49c98f485fa4cb623a3c78083ade7db66bd6be6f3e3538": {
       "bytes": 7631736,
