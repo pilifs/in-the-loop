@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-015424-resolve-8db15451ef84-build-the-trusted-m",
+  "title": "Resolve readiness 8db15451ef84: Build the trusted Maven XML implementation, its API and provider runtime dependencies",
+  "description": "Makes the operation in verification/readiness/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261204-230517-java-pr-proof-transf-p17-maven-12237-xml-fbed9028.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261204-230517-java-pr-proof-transf-p17-maven-12237-xml-fbed9028"
+    ],
+    "paths": [
+      "verification/readiness/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "p17-maven-12237",
+  "submitted": {
+    "at": "2026-12-05T01:54:24+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-proof-transfer-20 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "9a2eb947abe86ca24dfbed7d497d7257687431cb"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832.json --receipt verification/readiness/receipts/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

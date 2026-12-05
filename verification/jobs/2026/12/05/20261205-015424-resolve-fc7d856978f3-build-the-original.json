@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-015424-resolve-fc7d856978f3-build-the-original",
+  "title": "Resolve readiness fc7d856978f3: Build the original H2 jar for the ordinary durable MVStore readback",
+  "description": "Makes the operation in verification/readiness/fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e"
+    ],
+    "paths": [
+      "verification/readiness/fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "p19-h2-4572",
+  "submitted": {
+    "at": "2026-12-05T01:54:24+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-proof-transfer-20 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "9a2eb947abe86ca24dfbed7d497d7257687431cb"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99.json --receipt verification/readiness/receipts/fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
