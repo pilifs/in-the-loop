@@ -1,0 +1,185 @@
+{
+  "schema": "stream-arm/v1",
+  "task": "history-1-8-0",
+  "arm": "monolith",
+  "trial": "first",
+  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
+  "environment": {
+    "cold": true,
+    "osPageCache": "unknown",
+    "cpus": 1,
+    "memoryLimitBytes": 4294967296
+  },
+  "subject": "xxh32-stream",
+  "side": "1.8.0",
+  "binding": {
+    "checkedEntry": "streams.Partitions#history(I)I",
+    "entry": {
+      "entry": "streams.Partitions#history(I)I",
+      "classSha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+      "loadedFrom": "adapter-v1-8-0.jar",
+      "subject": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+      "subjectClassSha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4"
+    },
+    "classpath": [
+      {
+        "path": "driver.jar",
+        "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
+        "role": "driver"
+      },
+      {
+        "path": "adapter-v1-8-0.jar",
+        "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+        "role": "adapter"
+      },
+      {
+        "path": "lib/org.lz4/lz4-java-1.8.0.jar",
+        "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+        "role": "original"
+      }
+    ],
+    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+    "claimSha256": "164e34784e6601cf430693c8957a4b958fe0f30ff6fddf069c79c3eb2ee34b33",
+    "guard": "code >= 0 && code < 262144",
+    "assertion": "result == 1",
+    "bounds": {
+      "unwind": 160,
+      "maxArrayLength": 128
+    },
+    "subject": "xxh32-stream",
+    "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+    "task": "history-1-8-0",
+    "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+  },
+  "targetPreparationSeconds": 29.6822,
+  "argv": [
+    "jvmcontract",
+    "prove",
+    "streams.Partitions#history(int)",
+    "--classes",
+    "prepare/v1-8-0/adapter-v1-8-0.jar",
+    "--classpath",
+    "prepare/v1-8-0/lib/org.lz4/lz4-java-1.8.0.jar",
+    "--assume",
+    "code >= 0 && code < 262144",
+    "--assert",
+    "result == 1",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--unwind",
+    "160",
+    "--max-array-length",
+    "128",
+    "--timeout",
+    "565",
+    "--work",
+    "native/work",
+    "--report",
+    "native/report",
+    "--json"
+  ],
+  "execution": {
+    "status": "exited",
+    "exit": 1,
+    "wallSeconds": 0.565,
+    "cpuSeconds": 0.0497,
+    "peakRssBytes": 179830784,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+    "stdout": "checker.stdout",
+    "stdoutSha256": "d0f91df225ddf0245e38a272b3b1638179bb32191f7b92fe5f269abd020c87be",
+    "stderr": "checker.stderr",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "observation": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "status": "checker-result",
+    "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;@jdk-21.0.13 (java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:166). With --gaps assume it assumes instead that java.lang.ClassLoader.loadClass(java.lang.String) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.248819391,
+      "properties": 1,
+      "unwind": 160,
+      "max_array_length": 128,
+      "stage": null,
+      "native": {
+        "paths": 20,
+        "merges": 0,
+        "solver_calls": 20,
+        "solving_seconds": 0.00225424,
+        "gates_evaluated": 359,
+        "evaluating_seconds": 3.0816e-05,
+        "divisions": 1,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 2616,
+        "clauses": 8407,
+        "seconds": 0.22905287,
+        "loading_seconds": 0.004782472,
+        "decoding_seconds": 0.00015985,
+        "encoding_seconds": 0.087722704,
+        "witness_seconds": 0.0,
+        "assumed": [
+          "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        ]
+      },
+      "gap_mode": "strict",
+      "gaps": [
+        {
+          "id": "jdk-reference-method:java.lang.ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;@jdk-21.0.13",
+          "kind": "jdk-reference-method",
+          "call": "java.lang.ClassLoader.loadClass(java.lang.String)",
+          "sites": [
+            "net.jpountz.xxhash.XXHashFactory.classInstance:166"
+          ],
+          "approximation": "returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments",
+          "treatment": "refused"
+        }
+      ],
+      "deadline_seconds": 565.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 565.0,
+          "seconds": 0.229,
+          "ended": "no-verdict",
+          "ending": "no-verdict",
+          "phases": {
+            "loading": 0.005,
+            "lowering": 0.0,
+            "symbolic": 0.134,
+            "encoding": 0.088,
+            "solving": 0.002,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 2616,
+            "clauses": 8407
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.448,
+        "setup": 0.034,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.229,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.185
+      }
+    },
+    "counterexample": null
+  },
+  "elapsedSeconds": 31.8517
+}

@@ -1,0 +1,183 @@
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/first/controls/history-1-7-1/attempt.json
+@@ -0,0 +1,146 @@
++{
++  "schema": "stream-arm/v1",
++  "task": "history-1-7-1",
++  "arm": "controls",
++  "trial": "first",
++  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
++  "environment": {
++    "cold": true,
++    "osPageCache": "unknown",
++    "cpus": 1,
++    "memoryLimitBytes": 4294967296
++  },
++  "subject": "xxh32-stream",
++  "side": "1.7.1",
++  "binding": {
++    "checkedEntry": "streams.Partitions#history(I)I",
++    "entry": {
++      "entry": "streams.Partitions#history(I)I",
++      "classSha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++      "loadedFrom": "adapter-v1-7-1.jar",
++      "subject": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
++      "subjectClassSha256": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7"
++    },
++    "classpath": [
++      {
++        "path": "driver.jar",
++        "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
++        "role": "driver"
++      },
++      {
++        "path": "adapter-v1-7-1.jar",
++        "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
++        "role": "adapter"
++      },
++      {
++        "path": "lib/org.lz4/lz4-java-1.7.1.jar",
++        "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
++        "role": "original"
++      }
++    ],
++    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "claimSha256": "164e34784e6601cf430693c8957a4b958fe0f30ff6fddf069c79c3eb2ee34b33",
++    "guard": "code >= 0 && code < 262144",
++    "assertion": "result == 1",
++    "bounds": {
++      "unwind": 160,
++      "maxArrayLength": 128
++    },
++    "subject": "xxh32-stream",
++    "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
++    "task": "history-1-7-1",
++    "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
++  },
++  "targetPreparationSeconds": 21.3284,
++  "observation": {
++    "released": {
++      "changedClass": null,
++      "bci": null,
++      "archiveSha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
++      "observed": "histories 1 failures 0",
++      "execution": {
++        "status": "exited",
++        "exit": 0,
++        "wallSeconds": 0.74,
++        "cpuSeconds": 0.1022,
++        "peakRssBytes": 179986432,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "stdout": "released.stdout",
++        "stdoutSha256": "c17bf3ea200a5271e331c544c395487380479976109d99e44d3adfa735cb74fe",
++        "stderr": "released.stderr",
++        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "stale-xxh": {
++      "changedClass": "net/jpountz/xxhash/AbstractStreamingXXHash32Java",
++      "bci": 53,
++      "archiveSha256": "c81b06b8a424c21235b794f4dffc42b0f3461b878fa04a1111e42a3aa074474e",
++      "observed": "first failure 0 -2",
++      "execution": {
++        "status": "exited",
++        "exit": 0,
++        "wallSeconds": 0.577,
++        "cpuSeconds": 0.1019,
++        "peakRssBytes": 179986432,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "stdout": "stale-xxh.stdout",
++        "stdoutSha256": "851cbe05bc7f83028834375c1b8ae0e6c395afcd5cf7a9910ef4f6871bc8179f",
++        "stderr": "stale-xxh.stderr",
++        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "crossing": {
++      "changedClass": "net/jpountz/xxhash/StreamingXXHash32JavaSafe",
++      "bci": 75,
++      "archiveSha256": "da84d189fbdd257b83f8dab007f2ac478bb8a4b19daf3602825b93c63c9c4ca2",
++      "observed": "first failure 49152 -3",
++      "execution": {
++        "status": "exited",
++        "exit": 0,
++        "wallSeconds": 0.504,
++        "cpuSeconds": 0.0964,
++        "peakRssBytes": 179986432,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "stdout": "crossing.stdout",
++        "stdoutSha256": "4b223f223bd55ae1b6e64930310c486272206e0dfddd8b1e1975705ff50ed00d",
++        "stderr": "crossing.stderr",
++        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "failed-factory": {
++      "changedClass": "net/jpountz/xxhash/XXHashFactory",
++      "bci": 243,
++      "archiveSha256": "0e60e5c31f2d73ab98cff22038f4f7f190c2b04139b8382360195826c5697b4e",
++      "observed": "factory self-test threw AssertionError before the caller returned",
++      "execution": {
++        "status": "exited",
++        "exit": 1,
++        "wallSeconds": 0.304,
++        "cpuSeconds": 0.0572,
++        "peakRssBytes": 179986432,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "stdout": "failed-factory.stdout",
++        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "stderr": "failed-factory.stderr",
++        "stderrSha256": "bf524af9cd883e700f58a1185e52e0053148b19f995023ebe704e0486f3a3aa5"
++      }
++    },
++    "post-call-false": {
++      "observed": "normal return 1 then AssertionError",
++      "execution": {
++        "status": "exited",
++        "exit": 1,
++        "wallSeconds": 0.427,
++        "cpuSeconds": 0.0814,
++        "peakRssBytes": 179986432,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "stdout": "false-after-return.stdout",
++        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "stderr": "false-after-return.stderr",
++        "stderrSha256": "4516811ba4917a7f4d7f13fe51adf095a9345245836a4951bbe3dea676c0163e"
++      }
++    }
++  },
++  "elapsedSeconds": 34.5341
++}
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/first/controls/history-1-7-1/compile-control.stdout
+@@ -0,0 +1 @@
++[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/68 because it is locked by another process (errno = 11)
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/first/controls/history-1-7-1/crossing.stdout
+@@ -0,0 +1,3 @@
++selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/stream-arm-udz76hay/crossing.jar
++first failure 49152 -3
++histories 1 failures 1
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/first/controls/history-1-7-1/failed-factory.stderr
+@@ -0,0 +1,5 @@
++Exception in thread "main" java.lang.AssertionError
++	at net.jpountz.xxhash.XXHashFactory.<init>(XXHashFactory.java:197)
++	at net.jpountz.xxhash.XXHashFactory.instance(XXHashFactory.java:47)
++	at net.jpountz.xxhash.XXHashFactory.safeInstance(XXHashFactory.java:94)
++	at streams.HistoryCases.main(HistoryCases.java:8)
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/first/controls/history-1-7-1/false-after-return.stderr
+@@ -0,0 +1,2 @@
++Exception in thread "main" java.lang.AssertionError: post-call false after return 1
++	at FalseAfterReturn.main(FalseAfterReturn.java:6)
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/first/controls/history-1-7-1/released.stdout
+@@ -0,0 +1,2 @@
++selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/stream-arm-udz76hay/prepare/v1-7-1/lib/org.lz4/lz4-java-1.7.1.jar
++histories 1 failures 0
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/first/controls/history-1-7-1/stale-xxh.stdout
+@@ -0,0 +1,3 @@
++selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/stream-arm-udz76hay/stale-xxh.jar
++first failure 0 -2
++histories 1 failures 1

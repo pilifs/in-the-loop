@@ -1,0 +1,113 @@
+{
+  "schema": "stream-arm/v1",
+  "task": "chunks-1-14",
+  "arm": "controls",
+  "trial": "first",
+  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
+  "environment": {
+    "cold": true,
+    "osPageCache": "unknown",
+    "cpus": 1,
+    "memoryLimitBytes": 4294967296
+  },
+  "subject": "codec-stream",
+  "side": "1.14",
+  "binding": {
+    "checkedEntry": "Incremental#chunks([BIIII)Z",
+    "entry": {
+      "entry": "Incremental#chunks([BIIII)Z",
+      "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+      "loadedFrom": "adapter-v1-14.jar",
+      "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+      "subjectClassSha256": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813"
+    },
+    "classpath": [
+      {
+        "path": "driver.jar",
+        "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+        "role": "driver"
+      },
+      {
+        "path": "adapter-v1-14.jar",
+        "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+        "role": "adapter"
+      },
+      {
+        "path": "lib/commons-codec/commons-codec-1.14.jar",
+        "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+        "role": "original"
+      }
+    ],
+    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+    "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
+    "guard": "a != null && a.length <= 8",
+    "assertion": "result == true",
+    "bounds": {
+      "unwind": 16,
+      "maxArrayLength": 8
+    },
+    "subject": "codec-stream",
+    "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+    "task": "chunks-1-14",
+    "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+  },
+  "targetPreparationSeconds": 20.3059,
+  "observation": {
+    "released": {
+      "changedClass": null,
+      "bci": null,
+      "archiveSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+      "observed": "digest 75343a21 reference 75343a21 chunks true reset true",
+      "execution": {
+        "status": "exited",
+        "exit": 0,
+        "wallSeconds": 0.386,
+        "cpuSeconds": 0.053,
+        "peakRssBytes": 179933184,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "stdout": "released.stdout",
+        "stdoutSha256": "ff117f11af97af0a4413dc46242e72e9261e3626b97814932552c704239b9daa",
+        "stderr": "released.stderr",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "stale-codec": {
+      "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+      "bci": 7,
+      "archiveSha256": "3467271ddae8ed3e6e18652d9bbe0ba6fe297a75a2e41c5d07388ca776f64122",
+      "observed": "digest dc6e6acc reference 75343a21 chunks true reset false",
+      "execution": {
+        "status": "exited",
+        "exit": 0,
+        "wallSeconds": 0.489,
+        "cpuSeconds": 0.0677,
+        "peakRssBytes": 179933184,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "stdout": "stale-codec.stdout",
+        "stdoutSha256": "4c70a111631b021694f10c0a847b64094e9a92464f3c47275973eddb3f3cd598",
+        "stderr": "stale-codec.stderr",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "high-bit": {
+      "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+      "bci": 1,
+      "archiveSha256": "2f5bdab05d0470efc9ab62c147aed0226eab934ef4dd9b1817741db31cad39d2",
+      "observed": "digest d804b2f2 reference 75343a21 chunks false reset false",
+      "execution": {
+        "status": "exited",
+        "exit": 0,
+        "wallSeconds": 0.528,
+        "cpuSeconds": 0.0684,
+        "peakRssBytes": 179933184,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "stdout": "high-bit.stdout",
+        "stdoutSha256": "2474fd87e4f58180caedf76bab781546728d16dedd72eda37d61dfeacefe432e",
+        "stderr": "high-bit.stderr",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "elapsedSeconds": 32.1473
+}

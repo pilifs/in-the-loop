@@ -1,0 +1,170 @@
+{
+  "schema": "stream-arm/v1",
+  "task": "chunks-1-14",
+  "arm": "monolith",
+  "trial": "first",
+  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
+  "environment": {
+    "cold": true,
+    "osPageCache": "unknown",
+    "cpus": 1,
+    "memoryLimitBytes": 4294967296
+  },
+  "subject": "codec-stream",
+  "side": "1.14",
+  "binding": {
+    "checkedEntry": "Incremental#chunks([BIIII)Z",
+    "entry": {
+      "entry": "Incremental#chunks([BIIII)Z",
+      "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+      "loadedFrom": "adapter-v1-14.jar",
+      "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+      "subjectClassSha256": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813"
+    },
+    "classpath": [
+      {
+        "path": "driver.jar",
+        "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+        "role": "driver"
+      },
+      {
+        "path": "adapter-v1-14.jar",
+        "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+        "role": "adapter"
+      },
+      {
+        "path": "lib/commons-codec/commons-codec-1.14.jar",
+        "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+        "role": "original"
+      }
+    ],
+    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+    "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
+    "guard": "a != null && a.length <= 8",
+    "assertion": "result == true",
+    "bounds": {
+      "unwind": 16,
+      "maxArrayLength": 8
+    },
+    "subject": "codec-stream",
+    "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+    "task": "chunks-1-14",
+    "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+  },
+  "targetPreparationSeconds": 36.5085,
+  "argv": [
+    "jvmcontract",
+    "prove",
+    "Incremental#chunks(byte[], int, int, int, int)",
+    "--classes",
+    "prepare/v1-14/adapter-v1-14.jar",
+    "--classpath",
+    "prepare/v1-14/lib/commons-codec/commons-codec-1.14.jar",
+    "--assume",
+    "a != null && a.length <= 8",
+    "--assert",
+    "result == true",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--unwind",
+    "16",
+    "--max-array-length",
+    "8",
+    "--timeout",
+    "557",
+    "--work",
+    "native/work",
+    "--report",
+    "native/report",
+    "--json"
+  ],
+  "execution": {
+    "status": "exited",
+    "exit": 1,
+    "wallSeconds": 557.508,
+    "cpuSeconds": 120.7588,
+    "peakRssBytes": 179761152,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+    "stdout": "checker.stdout",
+    "stdoutSha256": "7241dd7390d6511ac6a91443c8262ff9c8494f3cd68bb74c71765f0493f67ce3",
+    "stderr": "checker.stderr",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "observation": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "status": "checker-result",
+    "reason": "the engine did not finish within the time limit",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 557.143155109,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+        "paths": 15,
+        "merges": 0,
+        "solver_calls": 205,
+        "solving_seconds": 556.29429175,
+        "gates_evaluated": 102840,
+        "evaluating_seconds": 0.011862898,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 63342,
+        "clauses": 214797,
+        "seconds": 557.045299386,
+        "loading_seconds": 0.000410047,
+        "decoding_seconds": 0.000195981,
+        "encoding_seconds": 0.546793836,
+        "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 557.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 557.0,
+          "seconds": 557.045,
+          "ended": "out-of-time",
+          "ending": "timeout",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.204,
+            "encoding": 0.547,
+            "solving": 556.294,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 63342,
+            "clauses": 214797
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 557.35,
+        "setup": 0.001,
+        "harness": 0.033,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 557.045,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.271
+      }
+    },
+    "counterexample": null
+  },
+  "elapsedSeconds": 596.9051
+}
