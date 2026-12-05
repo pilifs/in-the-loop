@@ -1,6 +1,6 @@
 """Run one registered arm on the prepared release. Every return keeps its first operation."""
 import argparse
-import hashlib
+from dataclasses import replace
 import json
 import os
 from pathlib import Path
@@ -8,6 +8,8 @@ import shutil
 import sys
 import tempfile
 import time
+import subprocess
+import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -63,7 +65,42 @@ def launch(command, cwd, dest, label, seconds, env):
                 stderrSha256=sha(stderr))
 
 
-def prepared(row, reg, work):
+def recorded_caller(row, folder, home, directory, made):
+    """Reproduce setup's exact class and put it in the same adapter slot in both matched arms."""
+    spec = read(HERE/"setup-caller.json")
+    if row["id"] not in spec["cases"] or sha(REG) != spec["priorRegistration"]:
+        raise ValueError("setup caller does not belong to this registered pair")
+    receipt = read(ROOT/"verification/results/2026/12/05"/spec["setupJob"]/"result.json")
+    name = "side-" + row["side"] + ".json"
+    output = next(o for o in receipt["outputs"] if o["path"].endswith("/"+name))
+    if receipt["status"] != "passed" or output["sha256"] != spec["sideReports"][name]:
+        raise ValueError("setup lost the per-release caller receipt")
+    source = checked(folder/"adapter/Incremental.java",spec["sourceSha256"])
+    raw = next(a for a in made.artifacts if a.role=="original")
+    adapter = next(a for a in made.artifacts if a.role=="adapter")
+    jar = directory/adapter.path
+    classes = directory/"setup-class"; classes.mkdir()
+    subprocess.run([home/"bin/javac",*spec["compile"],"-cp",directory/raw.path,"-d",classes,source],
+                   check=True,timeout=30,capture_output=True)
+    compiled = checked(classes/"Incremental.class",spec["classSha256"])
+    candidate = jar.with_suffix(".rebound")
+    with zipfile.ZipFile(jar) as old, zipfile.ZipFile(candidate,"w") as new:
+        checked_old = False
+        for entry in old.infolist():
+            data = old.read(entry)
+            if entry.filename == "Incremental.class":
+                import hashlib
+                if hashlib.sha256(data).hexdigest() != spec["firstTargetClass"]:
+                    raise ValueError("old adapter differs from its first measured class")
+                data = compiled.read_bytes()
+                checked_old = True
+            new.writestr(entry,data)
+        if not checked_old: raise ValueError("target adapter did not contain Incremental")
+    candidate.replace(jar)
+    return replace(made, artifacts=tuple(replace(a,sha256=sha(jar)) if a==adapter else a for a in made.artifacts))
+
+
+def prepared(row, reg, work, trial):
     lock = read(checked(ROOT / reg["inputLock"]["path"], reg["inputLock"]["sha256"]))
     home = Path(next(e["path"] for e in lock["entries"] if e["id"] == "tool:jdk-21.0.13-9")).expanduser()
     checked(home / "lib/modules", reg["jdkModulesSha256"])
@@ -93,6 +130,8 @@ def prepared(row, reg, work):
     made = runtime.prepare(plan, revision, directory)
     if getattr(made, "stage", None) != "artifacts-ready":
         raise ValueError(f"target preparation {getattr(made, 'failedStage', '')}: {getattr(made, 'diagnostic', made)}")
+    if trial in ("setup-class", "confirm-setup"):
+        made = recorded_caller(row,folder,home,directory,made)
     cp = [directory / name for name in made.classpath]
     artifacts = {a.path: a for a in made.artifacts}
     ordered = [artifacts[name] for name in made.classpath]
@@ -194,7 +233,8 @@ def main():
         operation="check frozen sources and prepare numbered target"
         try:
             for name, wanted in reg["sources"].items(): checked(ROOT/name, wanted)
-            data=prepared(row,reg,work)
+            data=prepared(row,reg,work,args.trial)
+            record["binding"]=data[5]
             operation=args.arm+" at "+row["entry"]
             if args.arm in ("monolith","jvm"):
                 process=baseline if args.arm=="monolith" else census
@@ -202,7 +242,7 @@ def main():
                 from methods import run
                 process=lambda *a:run(args.arm,*a)
             record.update(process(row,data,work,dest,start+ARM_SECONDS))
-        except (OSError,ValueError,KeyError,IndexError,StopIteration,runtime.Refused) as e:
+        except Exception as e:
             record["firstFailedOperation"]=operation
             record["error"]=f"{type(e).__name__}: {e}"
             save(dest/"attempt.json",{**record,"elapsedSeconds":round(time.monotonic()-start,4)})
