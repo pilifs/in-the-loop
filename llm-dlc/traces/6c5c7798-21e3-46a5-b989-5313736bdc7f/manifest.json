@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T01:43:01.631Z",
-  "duration_seconds": 1671335,
+  "ended": "2026-12-05T01:56:22.572Z",
+  "duration_seconds": 1672136,
   "stats": {
-    "turns": 2931,
-    "api_calls": 12303,
-    "tool_calls": 10734,
+    "turns": 2933,
+    "api_calls": 12309,
+    "tool_calls": 10738,
     "tool_errors": 112,
     "compactions": 28,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 30734,
-      "output_tokens": 4849527,
-      "cache_read_input_tokens": 4058751340,
-      "cache_creation_input_tokens": 16510137
+      "input_tokens": 30750,
+      "output_tokens": 4851110,
+      "cache_read_input_tokens": 4059636099,
+      "cache_creation_input_tokens": 16513646
     }
   },
   "tools": {
-    "Bash": 10275,
+    "Bash": 10279,
     "SendMessage": 215,
     "Edit": 77,
     "ToolSearch": 38,
@@ -491,24 +491,24 @@
     {
       "index": 28,
       "started": "2026-12-05T00:58:16.625Z",
-      "ended": "2026-12-05T01:43:01.631Z",
-      "turns": 7,
-      "api_calls": 28,
+      "ended": "2026-12-05T01:56:22.572Z",
+      "turns": 9,
+      "api_calls": 34,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 8303,
-        "cache_read_input_tokens": 3724407,
-        "cache_creation_input_tokens": 117306
+        "input_tokens": 82,
+        "output_tokens": 9886,
+        "cache_read_input_tokens": 4609166,
+        "cache_creation_input_tokens": 120815
       },
-      "peak_context_tokens": 145907
+      "peak_context_tokens": 149416
     }
   ],
   "log": {
-    "sha256": "5453466e24e933c448188023282b4a8a46cc78151d04953107a02c4f6dbe890f",
-    "bytes": 187753739,
-    "lines": 110484,
-    "gzip_bytes": 29250319,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5453466e24e933c448188023282b4a8a46cc78151d04953107a02c4f6dbe890f.jsonl.gz"
+    "sha256": "2feab88b146a7034c43deba6e19775b1d2ba5ae51f8f5759dcfce0f0e4cafd4c",
+    "bytes": 187802667,
+    "lines": 110524,
+    "gzip_bytes": 29254961,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2feab88b146a7034c43deba6e19775b1d2ba5ae51f8f5759dcfce0f0e4cafd4c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -30735,6 +30735,14 @@
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "5453466e24e933c448188023282b4a8a46cc78151d04953107a02c4f6dbe890f"
+    },
+    {
+      "change_id": "vvrnwqxywokuvrryrkpvsxxsqwwonpyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-lang-1875-882d05ce2222",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/commons-lang/1875/9e964a88ebb3249ec5a144d7cf2020eeea99f402-8fb5908762d48add7c2666dab9daffd1a63a6f97/pr-commons-lang-1875-882d05ce2222-urls.md is copied unchanged to verification/projects/apache/commons-lang/1875/9e964a88ebb3249ec5a144d7cf2020eeea99f402-8fb5908762d48add7c2666dab9daffd1a63a6f97/pr-commons-lang-1875-882d05ce2222-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-lang-1875-882d05ce2222-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "2feab88b146a7034c43deba6e19775b1d2ba5ae51f8f5759dcfce0f0e4cafd4c"
     }
   ],
   "logs": {
@@ -32983,6 +32991,12 @@
       "lines": 75300,
       "gzip_bytes": 19413308,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2fe3828ed3834e1b43220ef1a4c68b7082a1e9400f9975acae431dea690fb77a.jsonl.gz"
+    },
+    "2feab88b146a7034c43deba6e19775b1d2ba5ae51f8f5759dcfce0f0e4cafd4c": {
+      "bytes": 187802667,
+      "lines": 110524,
+      "gzip_bytes": 29254961,
+      "url": null
     },
     "2ff8f4c74d301aa5182891c9f025b7d39dbde0bbacb435508fa0949303585d13": {
       "bytes": 96361707,
