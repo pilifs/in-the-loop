@@ -21,9 +21,12 @@ def main():
     started=time.monotonic()
     deadline=started+570
     reg=read(REG)
-    from collect import collect
-    collect(Path.home()/"code/in-the-loop")
-    jobs=read(HERE/'collected.json')['jobs']
+    snapshot=read(HERE/'audit-inputs.json')
+    if snapshot["registrationSha256"]!=sha(REG):
+        raise ValueError("clean audit input snapshot belongs to another registration")
+    jobs=snapshot["jobs"]
+    if not jobs or len({j["job"] for j in jobs})!=len(jobs):
+        raise ValueError("missing or repeated committed input packet")
     claims={c['id']:c for c in reg['claims']}
     dest=HERE/'audit-output'
     dest.mkdir(parents=True,exist_ok=True)
@@ -51,6 +54,15 @@ def main():
     if (model.get('status') != 'established' or model['modelSha256'] != reg['sources']['lib/benchmark/beyond-jbmc/extended/StreamHash.lean']
             or any(v['exit']!=0 for v in model['executions'].values()) or hashlib.sha256(kernel_files['Bridge.lean']).hexdigest()!=model['generatedSha256']):
         raise ValueError('the Lean kernel did not establish the executable-reference bridge')
+    for task in ('history-1-7-1','history-1-8-0'):
+        mapping,_,_=get(task,'mapping','selector-prefix')
+        mapped=reopened(mapping,claims[task],reg)
+        if mapped['status']!='checked selector mapping' or mapped['mapping']['coordinates']!=262144:
+            raise ValueError('incomplete compiled-coordinate check')
+    for task in ('chunks-1-15','history-1-8-0'):
+        paired,_,_=get(task,'pair-replay','paired-replay')
+        if reopened(paired,claims[task],reg)['expectation']!='yes':
+            raise ValueError('numbered target did not validate both release controls')
     with tempfile.TemporaryDirectory(prefix='reopen-stream-') as temp:
         work=Path(temp)
         # The last interval contains all masks of the three-astral-scalar word.
@@ -195,7 +207,7 @@ def main():
                 raise ValueError('JVM census differed: '+k)
             evidence.append(dict(task=k,status='full declared JVM census reproduced',source=left['job'],independent=right['job'],histories=first_result['histories']))
     save(dest/'audit.json',dict(schema='clean-stream-audit/v1',status='passed',registrationSha256=sha(REG),
-                               evidence=evidence,refusals=refusals,jdkModuleClasses=kernel_classes, factoryOrigins=factory_origins, kernel=kernel_job['job'],seconds=round(time.monotonic()-started,4)))
+                               evidence=evidence,refusals=refusals,inputsSha256=sha(HERE/'audit-inputs.json'),jdkModuleClasses=kernel_classes, factoryOrigins=factory_origins, kernel=kernel_job['job'],seconds=round(time.monotonic()-started,4)))
 
 
 def runtime_jar_class(jar,name):

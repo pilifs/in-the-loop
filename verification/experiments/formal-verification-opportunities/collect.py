@@ -20,7 +20,8 @@ def archived(source,job_result,jobpath,item):
     packed = HERE/'receipts'/job_result['id']
     is_numbered = relative.startswith('examples/') and '/receipts/' in relative
     archive = packed/('numbered-replay.tar.gz' if is_numbered else 'evidence.tar.gz')
-    member = relative if is_numbered else Path(relative).name
+    member = (relative if is_numbered else relative.split('/audit-output/',1)[1]
+              if '/audit-output/' in relative else Path(relative).name)
     if archive.is_file():
         with tarfile.open(archive) as previous:
             if member in previous.getnames():

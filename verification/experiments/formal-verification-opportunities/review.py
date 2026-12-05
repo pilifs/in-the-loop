@@ -3,6 +3,7 @@ import argparse
 import collections
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import tarfile
@@ -148,9 +149,27 @@ def reopened(entry, row, registration):
         return {**out,'status':o['status'],'first':o.get('firstBlocker'),'transitions':o['shapes'],
                 'formulaSha256':a['formulaSha256'],'premise':o['premise']}
     if arm=='kernel':
-        return {**out,'status':o['status'],'first':o.get('first'),'kernel':o}
+        console=files.get('kernel-bridge.stdout',b'').decode(errors='replace')
+        if o['status']=='established' and (o['generatedSha256']!=stream_evidence.digest(files['Bridge.lean'])
+                or 'StreamHash.arbitrary_stream' not in console or 'StreamHash.reset_stream' not in console
+                or any(x['exit'] != 0 for x in o['executions'].values())):
+            raise ValueError('missing original model theorem or incomplete kernel receipt')
+        return {**out,'status':o['status'],'first':o.get('first'),'kernel':o,
+                'printedAxioms':{name:[a.strip() for a in axioms.split(',')] for name,axioms in
+                                     re.findall(r"'(ReleasedStream\.[^']+)' depends on axioms: \[([^\]]*)\]",console,re.S)}}
     if arm in ('replay','pair-replay'):
-        return {**out,'status':str(o.get('status') or o.get('execution')),'targetReceipt':o['path'],'originalPacket':f"receipts/{entry['job']}/numbered-replay.tar.gz"}
+        packet=HERE/'receipts'/entry['job']/'numbered-replay.tar.gz'
+        stream_evidence.contents(packet,entry['numberedPackSha256'])
+        if arm=='pair-replay':
+            number=next((ROOT/'examples').glob(row['example']+'-*'))
+            rel=(number.relative_to(ROOT)/o['path']).as_posix()
+            with tarfile.open(packet) as tar:
+                validated=json.loads(tar.extractfile(rel).read())
+            if (validated['attempt']['execution']['status']!='completed' or validated['conclusion']['expectation']!='yes'
+                    or len(validated['claim']['target']['revisions'])!=2 or o.get('expectation')!='yes'):
+                raise ValueError('paired target did not validate both releases')
+        return {**out,'status':str(o.get('status') or o.get('execution')),'targetReceipt':o['path'],
+                'expectation':o.get('expectation'),'originalPacket':str(packet.relative_to(HERE))}
     if arm=='monolith':
         decoded,ended=checker_output.wire.read(files.get('checker.stdout',b'').decode(errors='replace'),'prove',a['execution']['exit'],rows=1)
         if not ended.ok:
@@ -235,6 +254,9 @@ def summarize(reg,found):
             pack=p.parent/'evidence.tar.gz'
             if pack.is_file():
                 sources.append({'path':str(pack.relative_to(ROOT)),'sha256':sha(pack)})
+            numbered=p.parent/'numbered-replay.tar.gz'
+            if numbered.is_file():
+                sources.append({'path':str(numbered.relative_to(ROOT)),'sha256':sha(numbered)})
         trials={arm:[r for r in linked if r['arm']==arm] for arm in ('monolith','ranges','transition','jvm','controls','replay','kernel','pilots','mapping','pair-replay')}
         good=[r for r in trials['transition'] if r['status']=='checked transitions and caller']
         jvm=[r for r in trials['jvm'] if r['status']=='observed']
@@ -294,10 +316,25 @@ def summarize(reg,found):
         if audit and qualified.startswith('bounded caller established'):
             for file in [HERE/'clean-audit.json', HERE/'clean-audit-source.json']:
                 sources.append({'path':str(file.relative_to(ROOT)),'sha256':sha(file)})
+        # Across attempts, retain reusable positive leaves only on the identical binding.
+        # This inventory never counts the combined search as a single 600-second arm.
+        unions={}
+        if restricted:
+            cells=expected_cells(num)
+            for attempt in restricted:
+                identity=workflow.canonical_digest(attempt['binding'])
+                group=unions.setdefault(identity,{'intervals':set(),'jobs':[],'summedWholeSeconds':0})
+                open_keys={(c['lo'],c['hi']) for c in attempt['residual']}
+                group['intervals'].update((c['lo'],c['hi']) for c in cells if (c['lo'],c['hi']) not in open_keys)
+                group['jobs'].append(attempt['job'])
+                group['summedWholeSeconds']+=attempt.get('cost',{}).get('wholeElapsedSeconds') or 0
+            for group in unions.values():
+                group['intervals']=sorted(group['intervals'])
+                group['provedSelectors']=sum(hi-lo for lo,hi in group['intervals'])
         refs=collections.defaultdict(list)
         for r in linked:
             refs[r['arm']].append({k:v for k,v in r.items() if k not in ('binding','methodDigests','classes','trusted')})
-        claims[key]={'example':num,'task':key,'qualified':qualified,'firstOpen':first,'firstCell':first_cell,'methods':dict(refs),'sources':sources}
+        claims[key]={'example':num,'task':key,'qualified':qualified,'firstOpen':first,'firstCell':first_cell,'retainedIntervalUnions':unions,'methods':dict(refs),'sources':sources}
     return claims
 
 
@@ -358,9 +395,17 @@ def publish():
     index=read(HERE/'collected.json')
     reg,found,failed=validated(index)
     claims=summarize(reg,found)
+    clean=audit_record()
+    core=[k for k,v in claims.items() if v['qualified'].startswith('bounded caller established')]
+    mapped=[k for k,v in claims.items() if any(x['status']=='checked selector mapping' for x in v['methods'].get('mapping',[]))]
+    paired={v['example'] for v in claims.values() if any(x.get('expectation')=='yes' for x in v['methods'].get('pair-replay',[]))}
+    reached=bool(core and clean.get('status')=='passed' and set(mapped)=={'history-1-7-1','history-1-8-0'} and paired=={'648','649'})
+    stopping={'status':'reached' if reached else 'open','boundedPublicDecisions':core,
+              'checkedFreshCoordinates':mapped,'validatedReleasePairs':sorted(paired),
+              'independentAudit':clean.get('status','awaiting passed collected audit'),'performanceClaim':None}
     out=HERE/'comparison.json'
     save(out,dict(schema='registered-stream-comparison/v1',registrationSha256=sha(REG),
-              claims=claims,attempts=found,pipelineStops=failed,waiting=index['waiting']))
+              claims=claims,attempts=found,pipelineStops=failed,waiting=index['waiting'],stoppingPoint=stopping))
     evidence_digest=sha(out)
     for name in reg['comparisons']:
         folder=ROOT/name
@@ -385,6 +430,23 @@ def publish():
                                               boundSide=row['side'],qualified=c['qualified'],firstOpen=c['firstOpen'],
                     independentControl=row['control'],falsifier=row['falsifier'],methods=row['methods'],toolchains=row['roleToolchains'],
                     sides=public_sides(folder,row,claims)))
+        if registrations[0]['example']=='648':
+            review['primaryOutcome']='covered' if all(v['qualified'].startswith('bounded caller established') for v in r.values()) else 'open'
+            review['assurance']='bounded released bytecode transitions and original caller under prepared JDK bootstrap'
+            review['broaderObligation']='Arrays longer than eight and unbounded Java receiver composition remain open.'
+        elif registrations[0]['example']=='649':
+            review['primaryOutcome']='covered' if all(v['qualified']=='covered on the finite original JVM domain' for v in r.values()) else 'open'
+            review['assurance']='exhaustive original JVM on the two registered finite deployments'
+            review['broaderObligation']='Cold factory selection, randomized self-tests, exceptional startup and arbitrary inputs remain open.'
+        elif pair['kind']=='fixture':
+            review['primaryOutcome']='refuted' if claims['units-separate']['qualified'].startswith('refuted') else 'open'
+            review['changeOutcome']='covered' if review['primaryOutcome']=='refuted' else 'open'
+            review['assurance']='original two-fixture JVM observations'
+            review['broaderObligation']='The unresolved native mask intervals and the separate EOF constructor remain independently scoped.'
+        else:
+            review['primaryOutcome']='covered' if all(v['qualified']=='covered on the finite original JVM domain' for v in r.values()) else 'open'
+            review['assurance']='exhaustive original JVM on the registered repair JAR and BOM transformation'
+            review['broaderObligation']='The whole-domain strict proof on the repaired BOM deployment remains open.'
         review['firstAttempts']={key:{arm:[{'job':entry['job'],'trial':entry['trial'],'status':entry['status'],
                               'receipt':os.path.relpath(HERE/entry['receipt'],folder)} for entry in rows]
                          for arm,rows in rec['methods'].items()} for key,rec in r.items()}
@@ -440,7 +502,7 @@ def publish():
             if row['example']!=num:
                 continue
             plan=route.resolve(folder,ex,target,row['task'])
-            records[row['task']]={'claimDigest':workflow.canonical_digest(plan.claim),'comparison':str(out.relative_to(ROOT)),
+            records[row['task']]={'claimDigest':workflow.canonical_digest(plan.claim),'inputsKey':workflow.inputs_key(plan),'comparison':str(out.relative_to(ROOT)),
                                   'comparisonSha256':evidence_digest,'collectorIndexSha256':sha(HERE/'collected.json'),**({'intervalSha256':sha(folder/'records/stream-intervals.json')} if mappings else {}),'targetSha256':sha(folder/'target.json'),'review':os.path.relpath(ROOT/row['comparison']/'review.md',folder)}
         save(folder/'records/stream-evidence.json',dict(schema='numbered-stream-evidence/v1',tasks=records))
     return claims

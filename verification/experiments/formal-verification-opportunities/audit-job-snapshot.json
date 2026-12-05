@@ -1,0 +1,130 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "formal-stream-audit-snapshot",
+  "title": "Clean stream audit from frozen, collected receipts",
+  "created": "2026-12-05T08:29:03+00:00",
+  "template": {},
+  "rows": [
+    {
+      "row": "reopen",
+      "override": {
+        "title": "Independently reprove the sealed stream comparisons from their committed receipts",
+        "description": "Reopen the 27 committed input packets held at this source revision, with their original items, job and collector digests. Repeat the solver checks and public wrong-implementation controls on both releases and compare the actual module-image and deployed class origins. The input snapshot follows the collector commit so a finished predecessor cannot race publication.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "source:provenance",
+            "original-jvm",
+            "jvmcontract:prove"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "4m",
+          "timeout": "10m"
+        },
+        "needs": [
+          {
+            "job": "20261205-081430-formal-stream-kernel-kernel-chunks-1-15-af3f598a"
+          },
+          {
+            "job": "20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1"
+          },
+          {
+            "job": "20261205-075307-formal-stream-compil-mapping-history-1-7-c9a14944"
+          },
+          {
+            "job": "20261205-075307-formal-stream-compil-mapping-history-1-8-d63f6a4d"
+          },
+          {
+            "job": "20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167"
+          },
+          {
+            "job": "20261205-080456-formal-stream-paired-pair-replay-history-35f42072"
+          },
+          {
+            "job": "20261205-070248-formal-stream-method-ranges-units-stream-0b0c3880"
+          },
+          {
+            "job": "20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc"
+          },
+          {
+            "job": "20261205-070248-formal-stream-method-ranges-history-1-7-1-10cbc4d4"
+          },
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af"
+          },
+          {
+            "job": "20261205-071653-formal-stream-clean-jvm-units-stream-8eefd367"
+          },
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493"
+          },
+          {
+            "job": "20261205-071653-formal-stream-clean-jvm-units-bom-485f5af3"
+          },
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8"
+          },
+          {
+            "job": "20261205-071653-formal-stream-clean-jvm-units-separate-d770c7f4"
+          },
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c"
+          },
+          {
+            "job": "20261205-071653-formal-stream-clean-jvm-history-1-7-1-bde88edb"
+          },
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff"
+          },
+          {
+            "job": "20261205-071653-formal-stream-clean-jvm-history-1-8-0-58268cc5"
+          },
+          {
+            "job": "20261205-070639-formal-stream-setup-transition-chunks-1-74238272"
+          },
+          {
+            "job": "20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c"
+          },
+          {
+            "job": "20261205-070639-formal-stream-setup-transition-chunks-1-a5438979"
+          },
+          {
+            "job": "20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f"
+          },
+          {
+            "job": "20261205-070639-formal-stream-setup-transition-resetthre-301056ae"
+          },
+          {
+            "job": "20261205-071653-formal-stream-clean-transition-resetthre-b6f0cc55"
+          },
+          {
+            "job": "20261205-070639-formal-stream-setup-transition-resetthre-ffabdd12"
+          },
+          {
+            "job": "20261205-071653-formal-stream-clean-transition-resetthre-25d3400e"
+          }
+        ],
+        "steps": [
+          {
+            "name": "Independently qualify both bindings and replay the falsifiers",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/audit.py"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/audit-output/audit.json",
+          "verification/experiments/formal-verification-opportunities/audit-output"
+        ]
+      }
+    }
+  ]
+}

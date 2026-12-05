@@ -215,6 +215,8 @@ def _main_class(folder, relative):
 def _controls_source(folder, entry, revision, task):
     """The parts a preparation compiles or copies besides the original, from the example's folder: the adapter (the
     entry's `adapters`), the driver and oracle (the sidecar's controls), and the JDKs the controls run on."""
+    if entry.get("controlVmFlags", []) not in ([], ["-XX:-UsePerfData"]):
+        raise Refused("lock", "unsupported diagnostic JVM control flag")
     listed = [c for c in _sidecar(folder).get("controls", [])
               if c.get("revision", revision) == revision and c.get("task", task) == task]
     controls = {c["kind"]: c for c in listed if c["kind"] in ("driver", "oracle")}

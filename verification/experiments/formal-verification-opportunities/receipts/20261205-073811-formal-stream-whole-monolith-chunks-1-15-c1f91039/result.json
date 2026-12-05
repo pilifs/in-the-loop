@@ -1,0 +1,339 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-073811-formal-stream-whole-monolith-chunks-1-15-c1f91039",
+  "title": "Whole-job 600-second envelope for chunks-1-15 (monolith)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 9m04s, peak 162.1 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-073811-formal-stream-whole-monolith-chunks-1-15-c1f91039.json",
+    "sha256": "26ad72e57de559e78182d0c1549d72b01a526a098f60bd5864c5baf4469a5e51",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-073811-formal-stream-whole-monolith-chunks-1-15-c1f91039",
+      "title": "Whole-job 600-second envelope for chunks-1-15 (monolith)",
+      "description": "Include repository export and setup from the authenticated runner attempt start in the 600-second deadline, including capture reserve. Preserve the first run and its actual larger elapsed total. Use the same JDK, caller and method on both arms.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "source:provenance"
+        ]
+      },
+      "case": "formal-verification-opportunities",
+      "batch": {
+        "id": "formal-stream-whole-envelope",
+        "row": "monolith-chunks-1-15",
+        "work": "c1f91039da9c02bcc58294a4f9106714125255d68c455bad51c5c3714a25ed9b"
+      },
+      "submitted": {
+        "at": "2026-12-05T07:38:11+00:00"
+      },
+      "resources": {
+        "cpus": 1,
+        "memory": "4G",
+        "memoryLimit": "4G",
+        "duration": "10m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Bound the whole comparison from the original runner start",
+          "phase": "other",
+          "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 monolith --trial whole-setup"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/formal-verification-opportunities/attempts/whole-setup/monolith/chunks-1-15"
+      ]
+    }
+  },
+  "sourceCommit": "909283faa5e7214227142081552b61202b9de3bd",
+  "runnerRoles": {
+    "source": "909283faa5e7214227142081552b61202b9de3bd",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T08:01:47+00:00",
+  "finishedAt": "2026-12-05T08:11:36+00:00",
+  "wallSeconds": 589.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1339971,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+      "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 170000384,
+    "wallSeconds": 544.3,
+    "cpuSeconds": 87.2,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.91
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Bound the whole comparison from the original runner start",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 monolith --trial whole-setup",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 544.301,
+      "cpuSeconds": 87.235,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 170000384,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-bound-the-whole-comparison-fro.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-setup/monolith/chunks-1-15/attempt.json",
+      "change": "added",
+      "bytes": 5238,
+      "sha256": "d3ac384d64b89879c69b23e99178fecf39d03a896bbc265b569cbc8315023eae",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-setup/monolith/chunks-1-15/checker.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-setup/monolith/chunks-1-15/checker.stdout",
+      "change": "added",
+      "bytes": 5225,
+      "sha256": "ae4f37b669df2ac8b8f1a4a5e0eebf9b675bef383501bf44ecdab2501c4c47f9",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T08:21:01+00:00",
+    "applied": [
+      "verification/experiments/formal-verification-opportunities/attempts/whole-setup/monolith/chunks-1-15/attempt.json",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-setup/monolith/chunks-1-15/checker.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/whole-setup/monolith/chunks-1-15/checker.stdout"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "6269984f5235d8d93076112f546fd60ca1272ff288a3ec4cc7182fa5e546b588",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 98304
+    }
+  },
+  "attempt": {
+    "id": "20261205-073811-formal-stream-whole-monolith-chunks-1-15-c1f91039.001.e2ecc9",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-073811-formal-stream-whole-monolith-chunks-1-15-c1f91039/001-e2ecc9",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 44.4,
+  "declared": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/whole-setup/monolith/chunks-1-15",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261205-073811-formal-stream-whole-monolith-chunks-1-15-c1f91039.001.e2ecc9"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1416.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 589.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 44.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 544.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 87.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 544.3
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T07:39:18+00:00",
+      "seenAt": "2026-12-05T07:39:46+00:00",
+      "admittedAt": "2026-12-05T08:01:47+00:00",
+      "startedAt": "2026-12-05T08:01:47+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1321.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "all workers busy",
+          "at": "2026-12-05T07:39:48+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T081136Z-61712672509cfa70",
+      "outputs": "20261205T081136Z-711539d966e24f74",
+      "diff": "20261205T081136Z-76672543fe3e75f6"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 672663093248,
+    "peakBytes": 2887917568,
+    "endBytes": 2887917568,
+    "retainedBytes": 86016,
+    "samples": 12,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

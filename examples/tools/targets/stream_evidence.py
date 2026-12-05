@@ -161,8 +161,8 @@ def handoff(folder, plan, name):
     if entry["claimDigest"]!=still:
         return {"status":"open","reason":"frozen numbered claim changed"}
     try:
-        if digest((folder/"target.json").read_bytes()) != entry["targetSha256"]:
-            raise ValueError("numbered target deployment changed")
+        if workflow.inputs_key(plan) != entry["inputsKey"]:
+            raise ValueError("numbered target inputs, caller or deployment changed")
         index=below(root,entry["comparison"])
         dataset=json.loads(contents(index,entry["comparisonSha256"]))
         record=dataset["claims"][name]

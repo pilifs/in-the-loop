@@ -1,0 +1,166 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261205T082146Z-124d5952",
+  "task": "replay-releases",
+  "claimKey": "1f51691498f22e31",
+  "revisions": [
+    "v1-7-1",
+    "v1-8-0"
+  ],
+  "startedAt": "2026-12-05T08:21:46.074965+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 600
+  },
+  "strategy": {
+    "engine": null,
+    "gaps": null
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261205-080456-formal-stream-paired-pair-replay-history-35f42072",
+  "sourceCommit": "09cc624d287550dab49655969c984ccda0ddc70b",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "stage": "revision-prepared",
+      "elapsedSeconds": 3.1572
+    },
+    {
+      "stage": "artifacts-ready",
+      "elapsedSeconds": 5.6338
+    },
+    {
+      "stage": "controls-returned",
+      "elapsedSeconds": 6.7417
+    },
+    {
+      "stage": "receipt-published",
+      "elapsedSeconds": 7.0045
+    }
+  ],
+  "status": "completed",
+  "lastCompletedStage": "receipt-published",
+  "bindings": {
+    "v1-7-1": {
+      "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+      "target": {
+        "class": "net.jpountz.xxhash.XXHashFactory",
+        "method": "safeInstance",
+        "descriptor": "()Lnet/jpountz/xxhash/XXHashFactory;",
+        "loadedFrom": "lib/org.lz4/lz4-java-1.7.1.jar",
+        "classSha256": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7",
+        "adapterCalls": [
+          "net.jpountz.xxhash.StreamingXXHash32#getValue()I",
+          "net.jpountz.xxhash.StreamingXXHash32#reset()V",
+          "net.jpountz.xxhash.StreamingXXHash32#update([BII)V",
+          "net.jpountz.xxhash.XXHashFactory#newStreamingHash32(I)Lnet/jpountz/xxhash/StreamingXXHash32;",
+          "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;"
+        ],
+        "adapterCallsTarget": true
+      },
+      "jdk": {
+        "feature": "21",
+        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "6d8ac70fd2215c43c0a3e46ebd33dca3db15f79484ba23797b1566112b302782",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from replay"
+        },
+        {
+          "path": "adapter-v1-7-1.jar",
+          "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+          "role": "adapter",
+          "coordinates": null,
+          "origin": "built from adapter"
+        },
+        {
+          "path": "lib/org.lz4/lz4-java-1.7.1.jar",
+          "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+          "role": "original",
+          "coordinates": "org.lz4:lz4-java:1.7.1",
+          "origin": "https://repo.maven.apache.org/maven2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar"
+        }
+      ]
+    },
+    "v1-8-0": {
+      "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+      "target": {
+        "class": "net.jpountz.xxhash.XXHashFactory",
+        "method": "safeInstance",
+        "descriptor": "()Lnet/jpountz/xxhash/XXHashFactory;",
+        "loadedFrom": "lib/org.lz4/lz4-java-1.8.0.jar",
+        "classSha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4",
+        "adapterCalls": [
+          "net.jpountz.xxhash.StreamingXXHash32#getValue()I",
+          "net.jpountz.xxhash.StreamingXXHash32#reset()V",
+          "net.jpountz.xxhash.StreamingXXHash32#update([BII)V",
+          "net.jpountz.xxhash.XXHashFactory#newStreamingHash32(I)Lnet/jpountz/xxhash/StreamingXXHash32;",
+          "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;"
+        ],
+        "adapterCallsTarget": true
+      },
+      "jdk": {
+        "feature": "21",
+        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "6d8ac70fd2215c43c0a3e46ebd33dca3db15f79484ba23797b1566112b302782",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from replay"
+        },
+        {
+          "path": "adapter-v1-8-0.jar",
+          "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+          "role": "adapter",
+          "coordinates": null,
+          "origin": "built from adapter"
+        },
+        {
+          "path": "lib/org.lz4/lz4-java-1.8.0.jar",
+          "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+          "role": "original",
+          "coordinates": "org.lz4:lz4-java:1.8.0",
+          "origin": "https://repo.maven.apache.org/maven2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar"
+        }
+      ]
+    }
+  },
+  "bindingId": "0692da3a163c2d8bf467fadd5125237674a27f7b4693944c1f44db47dc7a56cf",
+  "receipt": "receipts/replay-releases/20261205T082146Z-124d5952/result.json",
+  "preparedClaim": "7ffdd3c876000f18",
+  "firstBlocker": null,
+  "missing": [],
+  "endedAt": "2026-12-05T08:21:53.082590+00:00"
+}

@@ -349,6 +349,19 @@ def markdown(value):
                 if stream.get("review"):
                     line += f" [Comparison review]({stream['review']})"
                 lines.append(line)
+                methods = stream.get("methods", {})
+                intervals = next((r for r in reversed(methods.get("ranges", [])) if "covered" in r), None)
+                if intervals:
+                    lines.append(f"  - Native interval coverage {intervals['covered']:,}/{intervals['selectors']:,}"
+                                 f" in the {intervals['trial']} arm. Job `{intervals['job']}`.")
+                transition = next((r for r in reversed(methods.get("transition", []))
+                                   if r.get("counts") and r["trial"] in ("setup-class", "confirm-setup")), None)
+                if transition:
+                    counts = transition["counts"]
+                    lines.append(f"  - The receiver check covers {counts['crossing']} pending-block crossings, "
+                                 f"{counts['restart']} restart prestates and {counts['end']} finalizations. "
+                                 f"It checks {counts['public']} public input shapes with symbolic bytes and seed. "
+                                 f"Job `{transition['job']}`.")
             for proof in subject.get("nativeSelectors", []):
                 lines.append(f"- Native case analysis {proof['status']}, with {proof.get('checked', 0)} of "
                              f"{proof.get('admitted', 0)} admitted selectors checked. [Native evidence]({proof['record']})")

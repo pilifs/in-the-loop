@@ -16,7 +16,7 @@
       "subject": "bom",
       "boundSide": "bom",
       "qualified": "covered on the finite original JVM domain",
-      "firstOpen": "selector 14 (word/seed-length '41c3a9', first mask 0, interval [14,18)): the engine did not finish within the time limit",
+      "firstOpen": "selector 0 (word/seed-length '', first mask 0, interval [0,1)): the engine did not finish within the time limit",
       "independentControl": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
       "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
       "methods": [
@@ -39,7 +39,7 @@
             "splitE": "00e9"
           },
           "qualified": "covered on the finite original JVM domain",
-          "firstOpen": "selector 14 (word/seed-length '41c3a9', first mask 0, interval [14,18)): the engine did not finish within the time limit",
+          "firstOpen": "selector 0 (word/seed-length '', first mask 0, interval [0,1)): the engine did not finish within the time limit",
           "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-jvm-units-bom-485f5af3/result.json"
         },
         "parent": {
@@ -55,7 +55,7 @@
       "subject": "bom",
       "boundSide": "bom",
       "qualified": "covered on the finite original JVM domain",
-      "firstOpen": "selector 14 (word/seed-length '41c3a9', first mask 0, interval [14,18)): the engine did not finish within the time limit",
+      "firstOpen": "selector 0 (word/seed-length '', first mask 0, interval [0,1)): ✓ chunks.Inputs#eof(int) satisfies `result == 1` on every input where code >= 0 && code < 5578 && code >= 0 && code < 1 (jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 11.1 s; loops unwound 160 times with unwinding assertions)\n  vacuity unknown: the tool's own checker gave no verdict on whether any input in the domain reaches the calls (the engine did not finish within the time limit)\n",
       "independentControl": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
       "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
       "methods": [
@@ -78,7 +78,7 @@
             "splitE": true
           },
           "qualified": "covered on the finite original JVM domain",
-          "firstOpen": "selector 14 (word/seed-length '41c3a9', first mask 0, interval [14,18)): the engine did not finish within the time limit",
+          "firstOpen": "selector 0 (word/seed-length '', first mask 0, interval [0,1)): ✓ chunks.Inputs#eof(int) satisfies `result == 1` on every input where code >= 0 && code < 5578 && code >= 0 && code < 1 (jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 11.1 s; loops unwound 160 times with unwinding assertions)\n  vacuity unknown: the tool's own checker gave no verdict on whether any input in the domain reaches the calls (the engine did not finish within the time limit)\n",
           "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-071653-formal-stream-clean-jvm-units-bom-485f5af3/result.json"
         },
         "parent": {
@@ -90,6 +90,9 @@
   ],
   "maintainerQuestions": [],
   "summary": "[IO-893] Rebuild the BOM buffer when resetting without a mark",
+  "primaryOutcome": "covered",
+  "assurance": "exhaustive original JVM on the registered repair JAR and BOM transformation",
+  "broaderObligation": "The whole-domain strict proof on the repaired BOM deployment remains open.",
   "firstAttempts": {
     "units-bom": {
       "jvm": [
@@ -112,6 +115,12 @@
           "trial": "first",
           "status": "open",
           "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-units-bom-43712380/result.json"
+        },
+        {
+          "job": "20261205-073811-formal-stream-whole-monolith-units-bom-09530a7a",
+          "trial": "whole-job",
+          "status": "open",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-073811-formal-stream-whole-monolith-units-bom-09530a7a/result.json"
         }
       ],
       "ranges": [
@@ -120,6 +129,12 @@
           "trial": "first",
           "status": "open",
           "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc/result.json"
+        },
+        {
+          "job": "20261205-073811-formal-stream-whole-ranges-units-bom-fec0b0ad",
+          "trial": "whole-job",
+          "status": "open",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-073811-formal-stream-whole-ranges-units-bom-fec0b0ad/result.json"
         }
       ],
       "controls": [
@@ -144,6 +159,12 @@
           "trial": "first",
           "status": "open",
           "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-eof-bom-85692080/result.json"
+        },
+        {
+          "job": "20261205-073811-formal-stream-whole-monolith-eof-bom-4ccaf887",
+          "trial": "whole-job",
+          "status": "open",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-073811-formal-stream-whole-monolith-eof-bom-4ccaf887/result.json"
         }
       ],
       "ranges": [
@@ -152,6 +173,12 @@
           "trial": "first",
           "status": "open",
           "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-eof-bom-d919857f/result.json"
+        },
+        {
+          "job": "20261205-073811-formal-stream-whole-ranges-eof-bom-5ecfed2b",
+          "trial": "whole-job",
+          "status": "open",
+          "receipt": "../../../../../../../experiments/formal-verification-opportunities/receipts/20261205-073811-formal-stream-whole-ranges-eof-bom-5ecfed2b/result.json"
         }
       ],
       "controls": [

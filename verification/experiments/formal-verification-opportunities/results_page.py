@@ -60,7 +60,7 @@ def write():
     lines+=["","## Reproduction and cost","",
             "Reopen the original UTF-8 claim with `python3 examples/tools/targets/workflow_handoff.py handoff 341 --claim claims/eof.json --markdown`. Use `handoff 648 --markdown` for MurmurHash3 and `handoff 649 --markdown` for XXH32. Reopen the collector bytes and regenerate the per-comparison reviews with `python3 verification/experiments/formal-verification-opportunities/review.py`.","",
             link(PAGE.parent,HERE/'comparison.json','Every per-arm verdict, exact residual interval and first attempt')+" · "+link(PAGE.parent,HERE/'costs.csv','Measured costs, including retries')+" · "+link(PAGE.parent,HERE/'registration.json','Original frozen registration')+" · "+link(PAGE.parent,HERE/'setup-caller.json','Exact setup-caller rebinding'),"",
-            "One CPU, 4 GiB and a 600-second envelope were registered per arm. The cost table reports queue wait, export and setup, JVM or checker invocation, solver calls and seconds when emitted, step CPU and runner-sampled process-tree peak bytes. The whole elapsed column includes pipeline preparation. Runs above 600 whole seconds are marked over budget. OS page-cache temperature and authoring time are unknown. No reusable speed or memory claim is made.",""]
+            "One CPU, 4 GiB and a 600-second envelope were registered per arm. The cost table reports queue wait, export and setup, JVM or checker invocation, solver calls and seconds when emitted, step CPU and runner-sampled process-tree peak bytes. The whole elapsed column includes pipeline preparation. Runs above 600 whole seconds are marked over budget. The memory measurement column identifies cgroup memory.peak or the fallback RSS measure for each job. OS page-cache temperature and authoring time are unknown. No reusable speed or memory claim is made.",""]
     lines+=["<details><summary>Matched methods on each original release or fixture</summary>","","| Original row | Method and trial | Measured result | Whole seconds |","|---|---|---|---:|"]
     for case in reg['claims']:
         key=case['id'];row=claims[key]
@@ -110,9 +110,18 @@ def write():
     if eof:
         lines.append("- The EOF-only control returned correct text on all 5,578 histories and reported another character on all 5,578 subsequent reads. "+link(PAGE.parent,HERE/eof['receipt'],"Second-read control"))
     lines.append("")
+    lines+=["## What the receiver proof checks","",
+            "The class-file interpreter executes the released mutator and the independent static one-shot implementation, including their transitively called helpers. A receiver prestate binds the 32-bit accumulator, count modulo 2³², ordered live bytes and allocated buffer identity. Dead cells may retain old bytes. The proof checks empty updates, partial buffers, completion across a call, direct blocks, tails, bounds, repeated nonmutating finalization and the caller’s original guard exits. C03 also binds the caller’s explicit whole-array frame. C04 registers restart and two digest reads.","",
+            "The finite shape enumeration leaves every payload byte and seed symbolic. JVM allocation and bootstrap classes in the prepared JDK, bounded byte-array clone and checked arraycopy, fixed-width arithmetic, the pinned solver and the Lean kernel are the trusted boundary. The archived SMT input and solver output identify each universal equality. The standalone pilot receipts record crossing and restart independently of the comparison at the public caller.",""]
+    kernels=[x for x in report['attempts'].get('chunks-1-15',[]) if x['arm']=='kernel']
+    if kernels:
+        for k in kernels:
+            record=k.get('kernel',{})
+            lines.append("- Kernel "+k['trial']+" · "+k['status']+". "+link(PAGE.parent,HERE/k['receipt'],'Original attempt'))
+        lines.append("")
     lines+=["## Prior inputs and first attempts","",
             "- UTF-8 reuses the original example 341 source, oracle, JDK 21 classpath and the repair JAR with digest `a9c4200fce16`. Only the BOM subject loads that JAR. The streaming and per-chunk subjects are repository fixtures. The old data already identified 5,448 text mismatches in the per-chunk decoder.",
-            "- Codec reuses the 1.14 and 1.15 release JARs, original Incremental source, archived Lean model and kernel receipt. The historical 120-second timeouts belong to 1.15. The first numbered caller class and the setup class differed. Separate registrations retain the two first attempts. The exact setup-class arm requires class digest `2b190de09b60`.",
+            "- Codec reuses the 1.14 and 1.15 release JARs, original Incremental source, archived Lean model and kernel receipt. The historical 120-second timeouts belong to 1.15. The first numbered caller class and the setup class differed. The release-pair target also keeps the first single-side packets in each collector’s numbered-replay archive, with their actual oracle and JVM diagnostics. Separate registrations retain the two first attempts. The exact setup-class arm requires class digest `2b190de09b60`.",
             "- XXH32 builds on the setup’s digest-checked release JARs and its published empty vector. No prior partition proof was supplied. The authored family has two seeds, 18 lengths and one deterministic payload per length. Arbitrary payloads and seeds are outside it.",
             "- The four offline readiness receipts were ready. The first UTF-8 and XXH32 task jobs nevertheless failed on test-count promises attached to preparation-only steps. The published checker intake uses the offline receipt and release digests. The original task failures and earlier Codec setup attempts remain recorded. The Codec JAR signatures were verified. The Git commits and lz4 tags have the signature statuses in the lock and are identified here by their exact IDs.",
             "",link(PAGE.parent,ROOT/reg['setup'],'Setup record')+" · "+link(PAGE.parent,ROOT/reg['inputLock']['path'],'Input lock')+" · "+link(PAGE.parent,HERE/'collected.json','Collector commits and full archived outputs'),""]
@@ -120,9 +129,7 @@ def write():
     lines+=["## Stopping point",""]
     audit_path=HERE/'clean-audit.json'
     strong=[k for k,v in claims.items() if v['qualified'].startswith('bounded caller established')]
-    mapping=all(any(x['status']=='checked selector mapping' for x in claims[k]['methods'].get('mapping',[]))
-                for k in ('history-1-7-1','history-1-8-0'))
-    if strong and mapping and audit_path.exists() and read(audit_path).get('status')=='passed':
+    if report.get('stoppingPoint',{}).get('status')=='reached':
         lines+=["**Product outcome reached for the bounded caller.** A fresh proof of the exact setup caller agrees with its independently reproduced release transition proof on "+", ".join(f"`{k}`" for k in strong)+". The independent controls, stale-evidence challenges and fresh XXH32 comparison are linked above."]
     else:
         lines+=["**Product outcome open.** The phase records finite JVM coverage, checked transition evidence where available, and strict cold-entry results separately. The conditions for promoting an original-scope proof or a matched performance improvement have not all been established."]
@@ -139,7 +146,7 @@ def write():
     with (HERE/'costs.csv').open('w',newline='') as out:
         fields=['task','trial','arm','job','status','queueSeconds','wholeElapsedSeconds','exportAndSetupSeconds',
                 'targetPreparationSeconds','stepSeconds','stepCPUSeconds','processTreePeakBytes','measuredCommandSeconds',
-                'commandCPUSeconds','memoryMeasure','checkerCommandsSeconds','enumerationJvmSeconds','leavesWithoutSolverMetrics','solverCalls','solverSeconds','withinWholeEnvelope','OSPageCache']
+                'commandCPUSeconds','host','memoryMeasure','checkerCommandsSeconds','enumerationJvmSeconds','leavesWithoutSolverMetrics','solverCalls','solverSeconds','withinWholeEnvelope','OSPageCache']
         w=csv.DictWriter(out,fields,extrasaction='ignore',lineterminator='\n')
         w.writeheader()
         for task,rows in sorted(report['attempts'].items()):
