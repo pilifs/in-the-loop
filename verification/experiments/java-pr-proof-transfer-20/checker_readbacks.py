@@ -53,6 +53,8 @@ def stock_result(roles,jvm):
          "otherFailures":other,"otherControlFailures":control_other,"replays":len(jvm)}
     if main["killed"] or control["killed"]:
         return {**row,"reason":"wall-time ceiling before target and control completed"}
+    if main["exit"] in (-9,137) or control["exit"] in (-9,137):
+        return {**row,"reason":"checker killed before both target and control returned a complete result"}
     if len(props)!=1 or len(controls)!=1:
         return {**row,"reason":"missing or ambiguous registered post-call assertion"}
     pred,neg=props[0],controls[0]
@@ -78,7 +80,7 @@ def native_result(roles,jvm):
     if main["killed"] or control["killed"]:return {**row,"reason":"wall-time ceiling"}
     po,co=main.get("outcomes",[]),control.get("outcomes",[])
     if len(po)!=1 or len(co)!=1:return {**row,"reason":main.get("diagnostic") or "missing definitive native result"}
-    p,c=po[0],co[0];row.update(raw=p["verdict"],falseControl=c["verdict"])
+    p,c=po[0],co[0];row.update(raw=p["verdict"],falseControl=c["verdict"],completeBounds=(p.get("stated",{}).get("bounds") or {}).get("complete"))
     if p["verdict"]=="unverifiable":return {**row,"reason":p.get("problem") or p.get("proof") or "unsupported operation"}
     if c["verdict"]!="violation":return {**row,"reason":"false post-call control produced no violation"}
     ci=tuple(literal(v["value"]) for v in (c.get("counterexample") or {}).get("inputs",[]))
@@ -88,7 +90,7 @@ def native_result(roles,jvm):
         if args not in jvm:return {**row,"reason":"native witness lacks a matching original JVM readback","input":args}
         if jvm[args]:return {**row,"status":"refutation rejected on original JVM","input":args}
         return {**row,"status":"original JVM refutation","input":args}
-    if (p["verdict"]=="verified" and (p.get("stated",{}).get("vacuity") or {}).get("status")=="non-vacuous"
+    if (p["verdict"]=="verified" and row["completeBounds"] is True and (p.get("stated",{}).get("vacuity") or {}).get("status")=="non-vacuous"
         and jvm and all(jvm.values())):
         return {**row,"status":"qualified bounded proof","reason":p.get("proof")}
     return {**row,"reason":"the non-vacuity or original JVM checks are incomplete"}
@@ -107,6 +109,14 @@ def evaluate(jobs):
                 jvm=replays(job["position"],group,r)
                 sides[side]={"actualJVM":[{"input":list(k),"property":v} for k,v in jvm.items()],
                              "stock":stock_result(r.get("stock"),jvm),"native":native_result(r.get("native"),jvm)}
+                if group=="matched":
+                    observation=sum(c["seconds"] for c in r.get("calls",[]))
+                    use={e:round(observation+sum(c["seconds"] for c in r.get(e,{}).values()),3)
+                         for e in ("stock","native")}
+                    peak=job.get("peakMemoryBytes")
+                    sides[side]["budgetSensitivity"]={"secondsIncludingOriginReplay":use,"wholeJobPeakBytes":peak,
+                        "bothInsideDeclaredLimits":peak is not None and peak<=4*1024**3 and max(use.values())<=120,
+                        "method":"Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."}
     return groups
 
 

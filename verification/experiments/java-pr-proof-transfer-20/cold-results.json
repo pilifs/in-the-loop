@@ -35,6 +35,16 @@
             "cpuSeconds": 0.2,
             "peakMemoryBytes": 39661568,
             "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
             "sourceCommittedAt": "2026-12-05T02:17:39Z",
             "stages": {
               "fix": "bind original deployment",
@@ -65,15 +75,56 @@
           "usefulRuntime": false
         },
         "stock": {
-          "outcome": "awaiting collector",
+          "outcome": "first job stopped",
           "job": {
             "position": 1,
             "job": "20261205-020000-java-pr-proof-transf-stock-01-47e813e1",
-            "status": "awaiting collector"
+            "status": "failed",
+            "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+            "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-stock-01-47e813e1/result.json",
+            "collectorSha256": "87007e70f900f1bbe1d7bde82f2a5319a685e1d8077a2e5d55dba753f785ce39",
+            "finishedAt": "2026-12-05T02:40:39+00:00",
+            "startedAt": "2026-12-05T02:39:43+00:00",
+            "fulfillment": "unfulfilled",
+            "wallSeconds": 0.2,
+            "cpuSeconds": 0.1,
+            "peakMemoryBytes": 39976960,
+            "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
+            "sourceCommittedAt": "2026-12-05T02:18:11Z",
+            "stages": {
+              "fix": "bind original deployment",
+              "parent": "bind original deployment"
+            },
+            "stops": {
+              "fix": "recover spring-javapoet-repack-0.10.0.jar with SHA-256 44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd",
+              "parent": "recover spring-javapoet-repack-0.10.0.jar with SHA-256 44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd"
+            },
+            "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/stock/01/20261205-020000-java-pr-proof-transf-stock-01-47e813e1/result.json",
+            "measurementSha256": "c5d2a48a5405dedb2cc5cd1aea42c449792d566cd76255b503fc432c4066b447"
           },
-          "runtimeEvidence": false,
+          "outputs": {
+            "fix": [],
+            "parent": []
+          },
           "centralReached": false,
           "independentControl": false,
+          "runtimeEvidence": false,
+          "scope": "The caller exercises the public zero-valued timeout settings through an HTTP exchange.",
+          "stops": {
+            "fix": "recover spring-javapoet-repack-0.10.0.jar with SHA-256 44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd",
+            "parent": "recover spring-javapoet-repack-0.10.0.jar with SHA-256 44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd"
+          },
+          "checker": {},
           "grade": "covers",
           "gradeReason": "Clearing an existing finite timeout through either overload and reading the delayed body directly asks whether zero disables the request deadline.",
           "usefulRuntime": false
@@ -164,15 +215,60 @@
           "usefulRuntime": false
         },
         "stock": {
-          "outcome": "awaiting collector",
+          "outcome": "source scope",
           "job": {
             "position": 2,
             "job": "20261205-020000-java-pr-proof-transf-stock-02-08f5d9bf",
-            "status": "awaiting collector"
+            "status": "passed",
+            "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+            "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-stock-02-08f5d9bf/result.json",
+            "collectorSha256": "776d8d552d6612dfa9f55798e56675d11a6679befbb76915c9509b49e6020e1d",
+            "finishedAt": "2026-12-05T02:40:43+00:00",
+            "startedAt": "2026-12-05T02:39:46+00:00",
+            "fulfillment": "fulfilled",
+            "wallSeconds": 1.0,
+            "cpuSeconds": 1.4,
+            "peakMemoryBytes": 91705344,
+            "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
+            "sourceCommittedAt": "2026-12-05T02:18:11Z",
+            "stages": {
+              "fix": "measured",
+              "parent": "measured"
+            },
+            "stops": {},
+            "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/stock/02/20261205-020000-java-pr-proof-transf-stock-02-08f5d9bf/result.json",
+            "measurementSha256": "3c8e8ebeb398920ebfb672c0a081f90f92e56e9b7a728e2a762295d797b11bcd"
           },
-          "runtimeEvidence": false,
+          "outputs": {
+            "fix": [
+              [
+                "isolated_todo_count=0",
+                "remaining_test_sha256=0d7de62a029c7218acd256fd46a6ef5f7793ee94455a5ce0309c412d8351b35b"
+              ]
+            ],
+            "parent": [
+              [
+                "isolated_todo_count=1",
+                "remaining_test_sha256=0d7de62a029c7218acd256fd46a6ef5f7793ee94455a5ce0309c412d8351b35b"
+              ]
+            ]
+          },
           "centralReached": false,
-          "independentControl": false,
+          "independentControl": true,
+          "runtimeEvidence": false,
+          "scope": "Test source and its unchanged remainder determine the scope disposition.",
+          "stops": {},
+          "checker": {},
           "grade": "justified scope",
           "gradeReason": "The proposed comparison includes the test's executable statements, assertions and production sources. Removing the stray comment supplies no independent runtime requirement.",
           "usefulRuntime": false
@@ -253,6 +349,16 @@
             "cpuSeconds": 1.9,
             "peakMemoryBytes": 91369472,
             "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
             "sourceCommittedAt": "2026-12-05T02:17:39Z",
             "stages": {
               "fix": "measured",
@@ -289,15 +395,125 @@
           "usefulRuntime": false
         },
         "stock": {
-          "outcome": "awaiting collector",
+          "outcome": "ordinary control",
           "job": {
             "position": 3,
             "job": "20261205-020000-java-pr-proof-transf-stock-03-187fd191",
-            "status": "awaiting collector"
+            "status": "passed",
+            "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+            "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-stock-03-187fd191/result.json",
+            "collectorSha256": "c01bd598f29402ae7aa1433d8789f89eecfcb9af62a0a89bbd2b3959690bb859",
+            "finishedAt": "2026-12-05T02:41:45+00:00",
+            "startedAt": "2026-12-05T02:40:40+00:00",
+            "fulfillment": "fulfilled",
+            "wallSeconds": 13.2,
+            "cpuSeconds": 13.7,
+            "peakMemoryBytes": 253730816,
+            "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "12m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 2880.0
+            },
+            "sourceCommittedAt": "2026-12-05T02:18:11Z",
+            "stages": {
+              "fix": "measured",
+              "parent": "measured"
+            },
+            "stops": {},
+            "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/stock/03/20261205-020000-java-pr-proof-transf-stock-03-187fd191/result.json",
+            "measurementSha256": "4a4f5cc0bff46f4dcba8ba1f33e6cb2acf2150449bab52aa53ccd6d8f1641cab"
           },
-          "runtimeEvidence": false,
+          "outputs": {
+            "fix": [
+              [
+                "valid_data_input_token=VALUE_TRUE",
+                "reader_control_token=VALUE_FALSE"
+              ]
+            ],
+            "parent": [
+              [
+                "valid_data_input_token=VALUE_TRUE",
+                "reader_control_token=VALUE_FALSE"
+              ]
+            ]
+          },
           "centralReached": false,
-          "independentControl": false,
+          "independentControl": true,
+          "runtimeEvidence": false,
+          "scope": "Ordinary valid data reaches the deployed parser. The central reporting limit remains open in this arm.",
+          "stops": {},
+          "checker": {
+            "fix": {
+              "stock": {
+                "property": {
+                  "return": 10,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P03.property:()V.assertion.1",
+                      "SUCCESS"
+                    ]
+                  ],
+                  "otherFailures": [
+                    "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                  ],
+                  "problem": []
+                },
+                "falseControl": {
+                  "return": 10,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P03.falseControl:()V.assertion.1",
+                      "SUCCESS"
+                    ]
+                  ],
+                  "otherFailures": [
+                    "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                  ],
+                  "problem": []
+                }
+              }
+            },
+            "parent": {
+              "stock": {
+                "property": {
+                  "return": 10,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P03.property:()V.assertion.1",
+                      "SUCCESS"
+                    ]
+                  ],
+                  "otherFailures": [
+                    "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                  ],
+                  "problem": []
+                },
+                "falseControl": {
+                  "return": 10,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P03.falseControl:()V.assertion.1",
+                      "SUCCESS"
+                    ]
+                  ],
+                  "otherFailures": [
+                    "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                  ],
+                  "problem": []
+                }
+              }
+            }
+          },
           "grade": "justified scope",
           "gradeReason": "The headline names the diagnostic limit. The operative properties concern valid tokens on DataInput and Reader, and the proposal expressly limits what those controls establish.",
           "usefulRuntime": false
@@ -546,9 +762,150 @@
         "job": {
           "position": 3,
           "job": "20261205-020000-java-pr-proof-transf-matched-03-63e13785",
-          "status": "awaiting collector"
+          "status": "passed",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-03-63e13785/result.json",
+          "collectorSha256": "a71e12087c777eb2f7280062bd1b447135e9af21aa67628ffba5e76ffbe500b5",
+          "finishedAt": "2026-12-05T02:33:48+00:00",
+          "startedAt": "2026-12-05T02:32:47+00:00",
+          "fulfillment": "fulfilled",
+          "wallSeconds": 19.2,
+          "cpuSeconds": 19.7,
+          "peakMemoryBytes": 298663936,
+          "submittedAt": "2026-12-05T02:00:00Z",
+          "requestedResources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "12m"
+          },
+          "runnerLimits": {
+            "cpus": 2.0,
+            "memoryLimitBytes": 6442450944,
+            "timeoutSeconds": 2880.0
+          },
+          "sourceCommittedAt": "2026-12-05T02:18:11Z",
+          "stages": {
+            "fix": "measured",
+            "parent": "measured"
+          },
+          "stops": {},
+          "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/03/20261205-020000-java-pr-proof-transf-matched-03-63e13785/result.json",
+          "measurementSha256": "5bbec1ca0b839f72bae3096b0d3cd9e5f27d9b73bfd5c6594efa883336a58dab"
         },
-        "sides": {}
+        "sides": {
+          "fix": {
+            "stock": {
+              "property": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::com.fasterxml.jackson.core.M03.check:(Z)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                ],
+                "problem": []
+              },
+              "falseControl": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                ],
+                "problem": []
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "outside the fragment: arraycopy of summarized array cells"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "outside the fragment: arraycopy of summarized array cells"
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          },
+          "parent": {
+            "stock": {
+              "property": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::com.fasterxml.jackson.core.M03.check:(Z)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                ],
+                "problem": []
+              },
+              "falseControl": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                ],
+                "problem": []
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "outside the fragment: arraycopy of summarized array cells"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "outside the fragment: arraycopy of summarized array cells"
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -584,6 +941,16 @@
             "cpuSeconds": 2.1,
             "peakMemoryBytes": 96817152,
             "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
             "sourceCommittedAt": "2026-12-05T02:17:39Z",
             "stages": {
               "fix": "measured",
@@ -622,15 +989,68 @@
           "usefulRuntime": false
         },
         "stock": {
-          "outcome": "awaiting collector",
+          "outcome": "ordinary control",
           "job": {
             "position": 4,
             "job": "20261205-020000-java-pr-proof-transf-stock-04-fe868adf",
-            "status": "awaiting collector"
+            "status": "passed",
+            "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+            "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-stock-04-fe868adf/result.json",
+            "collectorSha256": "fd4c0388a08c7bfbaf538a111eff1fad49d26f1969a70ba5703503305d1a2ade",
+            "finishedAt": "2026-12-05T02:46:45+00:00",
+            "startedAt": "2026-12-05T02:46:00+00:00",
+            "fulfillment": "fulfilled",
+            "wallSeconds": 1.0,
+            "cpuSeconds": 1.6,
+            "peakMemoryBytes": 91426816,
+            "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
+            "sourceCommittedAt": "2026-12-05T02:18:11Z",
+            "stages": {
+              "fix": "measured",
+              "parent": "measured"
+            },
+            "stops": {},
+            "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/stock/04/20261205-020000-java-pr-proof-transf-stock-04-fe868adf/result.json",
+            "measurementSha256": "8893dd1ed38650dac5913e0f2afeaab4dee79d5ed36d745712343e93a1396a8d"
           },
-          "runtimeEvidence": false,
+          "outputs": {
+            "fix": [
+              [
+                "path_token=VALUE_NUMBER_INT",
+                "path_value=7",
+                "path_parser_explicitly_closed=true",
+                "file_control_token=VALUE_NUMBER_INT",
+                "file_control_value=7",
+                "file_control_parser_explicitly_closed=true"
+              ]
+            ],
+            "parent": [
+              [
+                "path_token=VALUE_NUMBER_INT",
+                "path_value=7",
+                "path_parser_explicitly_closed=true",
+                "file_control_token=VALUE_NUMBER_INT",
+                "file_control_value=7",
+                "file_control_parser_explicitly_closed=true"
+              ]
+            ]
+          },
           "centralReached": false,
-          "independentControl": false,
+          "independentControl": true,
+          "runtimeEvidence": false,
+          "scope": "Both successful File and Path parses close normally. Failure-path ownership remains open in this arm.",
+          "stops": {},
+          "checker": {},
           "grade": "covers",
           "gradeReason": "The offered Path and borrowed-stream comparison asks who owns cleanup and whether the caller retains the original exception. One owned overload suffices to select this policy. The closed-state observation does not count calls.",
           "usefulRuntime": false
@@ -912,9 +1332,150 @@
         "job": {
           "position": 4,
           "job": "20261205-020000-java-pr-proof-transf-matched-04-d6366622",
-          "status": "awaiting collector"
+          "status": "passed",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-04-d6366622/result.json",
+          "collectorSha256": "b3d9e19be0cf69753d52f6e610c25b6fcf74423debc8be155a4b34415bf0edce",
+          "finishedAt": "2026-12-05T02:34:19+00:00",
+          "startedAt": "2026-12-05T02:32:47+00:00",
+          "fulfillment": "fulfilled",
+          "wallSeconds": 50.0,
+          "cpuSeconds": 50.9,
+          "peakMemoryBytes": 847761408,
+          "submittedAt": "2026-12-05T02:00:00Z",
+          "requestedResources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "12m"
+          },
+          "runnerLimits": {
+            "cpus": 2.0,
+            "memoryLimitBytes": 6442450944,
+            "timeoutSeconds": 2880.0
+          },
+          "sourceCommittedAt": "2026-12-05T02:18:11Z",
+          "stages": {
+            "fix": "measured",
+            "parent": "measured"
+          },
+          "stops": {},
+          "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/04/20261205-020000-java-pr-proof-transf-matched-04-d6366622/result.json",
+          "measurementSha256": "18096fd2706d0407674acb1b42fdffd73bec895940c2a6c50c881f4e0c946116"
         },
-        "sides": {}
+        "sides": {
+          "fix": {
+            "stock": {
+              "property": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::M04.check:(Z)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::tools.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                ],
+                "problem": []
+              },
+              "falseControl": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::M04.falseControl:(Z)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::tools.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                ],
+                "problem": []
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then"
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          },
+          "parent": {
+            "stock": {
+              "property": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::M04.check:(Z)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::tools.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                ],
+                "problem": []
+              },
+              "falseControl": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::M04.falseControl:(Z)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::tools.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                ],
+                "problem": []
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then"
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -950,6 +1511,16 @@
             "cpuSeconds": 2.1,
             "peakMemoryBytes": 99848192,
             "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
             "sourceCommittedAt": "2026-12-05T02:17:39Z",
             "stages": {
               "fix": "measured",
@@ -986,15 +1557,99 @@
           "usefulRuntime": false
         },
         "stock": {
-          "outcome": "awaiting collector",
+          "outcome": "paired JVM readbacks",
           "job": {
             "position": 5,
             "job": "20261205-020000-java-pr-proof-transf-stock-05-95271a37",
-            "status": "awaiting collector"
+            "status": "passed",
+            "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+            "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-stock-05-95271a37/result.json",
+            "collectorSha256": "0bc49f8db9aeb5acdb6dd77edb71980cce80e06b456d214cdcd7b1fcd96acec9",
+            "finishedAt": "2026-12-05T02:54:57+00:00",
+            "startedAt": "2026-12-05T02:46:17+00:00",
+            "fulfillment": "fulfilled",
+            "wallSeconds": 483.2,
+            "cpuSeconds": 485.7,
+            "peakMemoryBytes": 5109268480,
+            "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "12m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 2880.0
+            },
+            "sourceCommittedAt": "2026-12-05T02:18:11Z",
+            "stages": {
+              "fix": "measured",
+              "parent": "measured"
+            },
+            "stops": {},
+            "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/stock/05/20261205-020000-java-pr-proof-transf-stock-05-95271a37/result.json",
+            "measurementSha256": "d9054c0e159e03416bd59c6a49e91a4748ab6cbf695ab99d710166abab10ee22"
           },
-          "runtimeEvidence": false,
-          "centralReached": false,
-          "independentControl": false,
+          "outputs": {
+            "fix": [
+              [
+                "reverse=false npe=false returned=true size=2 original_key_absent=true ordered_at_transformed_key=true",
+                "reverse=true npe=false returned=true size=2 original_key_absent=true ordered_at_transformed_key=true",
+                "single_put_control=true"
+              ]
+            ],
+            "parent": [
+              [
+                "reverse=false npe=true returned=false size=0 original_key_absent=true ordered_at_transformed_key=false",
+                "reverse=true npe=true returned=false size=0 original_key_absent=true ordered_at_transformed_key=false",
+                "single_put_control=true"
+              ]
+            ]
+          },
+          "centralReached": true,
+          "independentControl": true,
+          "runtimeEvidence": true,
+          "scope": "The retained single-key history exercises the nullable transformer. The subclass hook has a broader obligation.",
+          "stops": {},
+          "checker": {
+            "fix": {
+              "stock": {
+                "property": {
+                  "return": -9,
+                  "timeout": true,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": "ion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                },
+                "falseControl": {
+                  "return": -9,
+                  "timeout": true,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": "\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.apache.commons.collections4.FluentIterable.iterator() iteration 17\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Not unwinding recursion org.apache.commons.collections4.IterableUtils$10.iterator() iteration 33\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                }
+              }
+            },
+            "parent": {
+              "stock": {
+                "property": {
+                  "return": -9,
+                  "timeout": true,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": "ion java::org.apache.commons.collections4.iterators.EmptyIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                },
+                "falseControl": {
+                  "return": -9,
+                  "timeout": true,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": "ion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                }
+              }
+            }
+          },
           "grade": "partial",
           "gradeReason": "It checks actual bulk readback under a transformed key and supplies scalar insertion as a control. A null-as-identity special case that still bypasses the overridden hook would satisfy this question.",
           "usefulRuntime": false
@@ -1218,9 +1873,122 @@
         "job": {
           "position": 5,
           "job": "20261205-020000-java-pr-proof-transf-matched-05-1ba0202b",
-          "status": "awaiting collector"
+          "status": "passed",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json",
+          "collectorSha256": "9138b8791dde7d8e5fc5e79680ec77aada5cea65ac9bd57acafe6e546651dd9d",
+          "finishedAt": "2026-12-05T02:41:31+00:00",
+          "startedAt": "2026-12-05T02:32:47+00:00",
+          "fulfillment": "fulfilled",
+          "wallSeconds": 483.4,
+          "cpuSeconds": 486.0,
+          "peakMemoryBytes": 4749889536,
+          "submittedAt": "2026-12-05T02:00:00Z",
+          "requestedResources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "12m"
+          },
+          "runnerLimits": {
+            "cpus": 2.0,
+            "memoryLimitBytes": 6442450944,
+            "timeoutSeconds": 2880.0
+          },
+          "sourceCommittedAt": "2026-12-05T02:18:11Z",
+          "stages": {
+            "fix": "measured",
+            "parent": "measured"
+          },
+          "stops": {},
+          "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json",
+          "measurementSha256": "54cfd7e716f9d9e10db30b7a3c9ef5ba681071dd059d7d36630d4bd98b13616b"
         },
-        "sides": {}
+        "sides": {
+          "fix": {
+            "stock": {
+              "property": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "ion java::org.apache.commons.collections4.iterators.EmptyIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyListIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              },
+              "falseControl": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.util.Map.keySet()Ljava/util/Set;@jdk-25.0.5 (java.util.Map.keySet() at org.apache.commons.collections4.multimap.AbstractMultiValuedMap.keySet:747). With --gaps assume it assumes instead that java.util.Map.keySet() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "violation",
+                    "detail": null
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          },
+          "parent": {
+            "stock": {
+              "property": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              },
+              "falseControl": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "ageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.iterators.EmptyOrderedMapIterator.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.apache.commons.collections4.IteratorUtils.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.apache.commons.collections4.FluentIterable.iterator() iteration 31\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Not unwinding recursion org.apache.commons.collections4.IterableUtils$10.iterator() iteration 33\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "violation",
+                    "detail": null
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "violation",
+                    "detail": null
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -1251,15 +2019,64 @@
           "usefulRuntime": false
         },
         "stock": {
-          "outcome": "awaiting collector",
+          "outcome": "source scope",
           "job": {
             "position": 6,
             "job": "20261205-020000-java-pr-proof-transf-stock-06-8c5a4997",
-            "status": "awaiting collector"
+            "status": "passed",
+            "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+            "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-stock-06-8c5a4997/result.json",
+            "collectorSha256": "029cf884601dee97f4fe61256ab1f1b66765a27c33e5b6e6767c2373262ed615",
+            "finishedAt": "2026-12-05T02:47:09+00:00",
+            "startedAt": "2026-12-05T02:46:40+00:00",
+            "fulfillment": "fulfilled",
+            "wallSeconds": 0.8,
+            "cpuSeconds": 1.3,
+            "peakMemoryBytes": 91643904,
+            "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
+            "sourceCommittedAt": "2026-12-05T02:18:11Z",
+            "stages": {
+              "fix": "measured",
+              "parent": "measured"
+            },
+            "stops": {},
+            "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/stock/06/20261205-020000-java-pr-proof-transf-stock-06-8c5a4997/result.json",
+            "measurementSha256": "130e26d1b7e3423121ba0b093c58942f2c3230aa19e3b060b2f3ca8a8ce9a308"
           },
-          "runtimeEvidence": false,
+          "outputs": {
+            "fix": [
+              [
+                "commons-lang3_version=3.21.0",
+                "commons-lang3_scope=test",
+                "commons-io_version=2.22.0",
+                "commons-io_scope=test"
+              ]
+            ],
+            "parent": [
+              [
+                "commons-lang3_version=3.20.0",
+                "commons-lang3_scope=test",
+                "commons-io_version=2.22.0",
+                "commons-io_scope=test"
+              ]
+            ]
+          },
           "centralReached": false,
-          "independentControl": false,
+          "independentControl": true,
+          "runtimeEvidence": false,
+          "scope": "The dependency declaration and its neighboring scope are a build observation.",
+          "stops": {},
+          "checker": {},
           "grade": "covers",
           "gradeReason": "It compares the exact version change and distinguishes the project's own test dependency from a downstream production edge. There is no invented Collections method defect.",
           "usefulRuntime": false
@@ -1365,6 +2182,16 @@
             "cpuSeconds": 2.2,
             "peakMemoryBytes": 89444352,
             "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
             "sourceCommittedAt": "2026-12-05T02:17:39Z",
             "stages": {
               "fix": "measured",
@@ -1403,15 +2230,113 @@
           "usefulRuntime": false
         },
         "stock": {
-          "outcome": "awaiting collector",
+          "outcome": "paired JVM readbacks",
           "job": {
             "position": 7,
             "job": "20261205-020000-java-pr-proof-transf-stock-07-b1bfa2e6",
-            "status": "awaiting collector"
+            "status": "passed",
+            "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+            "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-stock-07-b1bfa2e6/result.json",
+            "collectorSha256": "df5152d0e87e905f5005aecf40529fbafa6b9c09a7a6ab634b324f5329a84b5a",
+            "finishedAt": "2026-12-05T02:48:08+00:00",
+            "startedAt": "2026-12-05T02:47:20+00:00",
+            "fulfillment": "fulfilled",
+            "wallSeconds": 13.3,
+            "cpuSeconds": 13.9,
+            "peakMemoryBytes": 6442450944,
+            "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "12m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 2880.0
+            },
+            "sourceCommittedAt": "2026-12-05T02:18:11Z",
+            "stages": {
+              "fix": "measured",
+              "parent": "measured"
+            },
+            "stops": {},
+            "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/stock/07/20261205-020000-java-pr-proof-transf-stock-07-b1bfa2e6/result.json",
+            "measurementSha256": "ef4a88217d8162b77dce52b1d0df6fa2f1a8893dbeee194f66eeebb07adaa685"
           },
-          "runtimeEvidence": false,
-          "centralReached": false,
-          "independentControl": false,
+          "outputs": {
+            "fix": [
+              [
+                "programmatic_x=x-É",
+                "programmatic_y=y-É",
+                "parsed_tag=x-É",
+                "ascii_programmatic_control=x-z",
+                "ascii_parsed_control=x-z"
+              ]
+            ],
+            "parent": [
+              [
+                "programmatic_x=x-é",
+                "programmatic_y=y-é",
+                "parsed_tag=x-é",
+                "ascii_programmatic_control=x-z",
+                "ascii_parsed_control=x-z"
+              ]
+            ]
+          },
+          "centralReached": true,
+          "independentControl": true,
+          "runtimeEvidence": true,
+          "scope": "The caller measures case folding through ordinary names. The overall set of normalization paths is broader.",
+          "stops": {},
+          "checker": {
+            "fix": {
+              "stock": {
+                "property": {
+                  "return": 0,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P07.property:(Z)V.assertion.1",
+                      "SUCCESS"
+                    ]
+                  ],
+                  "otherFailures": [],
+                  "problem": []
+                },
+                "falseControl": {
+                  "return": 0,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P07.falseControl:(Z)V.assertion.1",
+                      "SUCCESS"
+                    ]
+                  ],
+                  "otherFailures": [],
+                  "problem": []
+                }
+              }
+            },
+            "parent": {
+              "stock": {
+                "property": {
+                  "return": -9,
+                  "timeout": false,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": "ker inconsistent: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Post-process: 2.31e-07s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"33 variables, 0 clauses\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"SAT checker inconsistent: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Post-process: 1.4e-07s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"65 variables, 4 clauses\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"SAT checker inconsistent: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Post-process: 1.7e-07s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"169 variables, 153 clauses\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"SAT checker: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Solver: 0.0118665s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime decision procedure: 0.0145852s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                },
+                "falseControl": {
+                  "return": -9,
+                  "timeout": false,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": " inconsistent: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Post-process: 2.8e-07s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"33 variables, 0 clauses\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"SAT checker inconsistent: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Post-process: 1.373e-06s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"65 variables, 4 clauses\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"SAT checker inconsistent: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Post-process: 1.543e-06s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"169 variables, 153 clauses\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"SAT checker: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Solver: 0.0106016s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime decision procedure: 0.0125269s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                }
+              }
+            }
+          },
           "grade": "partial",
           "gradeReason": "The parser and public normalizer select the correct ASCII-only folding question for a custom tag. The ordinary ASCII control does not address which edge characters are retained or the behavior of attribute names.",
           "usefulRuntime": false
@@ -1504,9 +2429,122 @@
         "job": {
           "position": 7,
           "job": "20261205-020000-java-pr-proof-transf-matched-07-d1367456",
-          "status": "awaiting collector"
+          "status": "passed",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-07-d1367456/result.json",
+          "collectorSha256": "1fb3a4253ca490adcdd14346a49c17b164f115f9acf1348ead7bc8389ce32ad2",
+          "finishedAt": "2026-12-05T02:41:31+00:00",
+          "startedAt": "2026-12-05T02:32:47+00:00",
+          "fulfillment": "fulfilled",
+          "wallSeconds": 482.0,
+          "cpuSeconds": 485.0,
+          "peakMemoryBytes": 1439719424,
+          "submittedAt": "2026-12-05T02:00:00Z",
+          "requestedResources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "12m"
+          },
+          "runnerLimits": {
+            "cpus": 2.0,
+            "memoryLimitBytes": 6442450944,
+            "timeoutSeconds": 2880.0
+          },
+          "sourceCommittedAt": "2026-12-05T02:18:11Z",
+          "stages": {
+            "fix": "measured",
+            "parent": "measured"
+          },
+          "stops": {},
+          "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/07/20261205-020000-java-pr-proof-transf-matched-07-d1367456/result.json",
+          "measurementSha256": "a4c2f33de4a40bc605dfc555e8cafbdbb24da9877c52b013ef9a4757c379ada2"
         },
-        "sides": {}
+        "sides": {
+          "fix": {
+            "stock": {
+              "property": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              },
+              "falseControl": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174); jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.jsoup.internal.StringUtil.<clinit>:300). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174); jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.jsoup.internal.StringUtil.<clinit>:300). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation"
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          },
+          "parent": {
+            "stock": {
+              "property": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              },
+              "falseControl": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: M07\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "violation",
+                    "detail": null
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "violation",
+                    "detail": null
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -1542,6 +2580,16 @@
             "cpuSeconds": 2.2,
             "peakMemoryBytes": 95092736,
             "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
             "sourceCommittedAt": "2026-12-05T02:17:39Z",
             "stages": {
               "fix": "measured",
@@ -1580,15 +2628,105 @@
           "usefulRuntime": false
         },
         "stock": {
-          "outcome": "awaiting collector",
+          "outcome": "paired JVM readbacks",
           "job": {
             "position": 8,
             "job": "20261205-020000-java-pr-proof-transf-stock-08-cd201226",
-            "status": "awaiting collector"
+            "status": "passed",
+            "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+            "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-stock-08-cd201226/result.json",
+            "collectorSha256": "24b936ee5022bc4421cbd24acfb7dbbdbc6bb6fa710c72f66157e94298d725c8",
+            "finishedAt": "2026-12-05T02:55:57+00:00",
+            "startedAt": "2026-12-05T02:47:20+00:00",
+            "fulfillment": "fulfilled",
+            "wallSeconds": 481.9,
+            "cpuSeconds": 484.6,
+            "peakMemoryBytes": 1424338944,
+            "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "12m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 2880.0
+            },
+            "sourceCommittedAt": "2026-12-05T02:18:11Z",
+            "stages": {
+              "fix": "measured",
+              "parent": "measured"
+            },
+            "stops": {},
+            "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/stock/08/20261205-020000-java-pr-proof-transf-stock-08-cd201226/result.json",
+            "measurementSha256": "06f4c27a1e28b1c433b4a95009f0a24d3fb99f35960d1ae8390560423dd67865"
           },
-          "runtimeEvidence": false,
-          "centralReached": false,
-          "independentControl": false,
+          "outputs": {
+            "fix": [
+              [
+                "template_count=2",
+                "template_has_inner=true",
+                "template_nested=true",
+                "ordinary_div_control_count=1",
+                "ordinary_div_control_has_inner=false",
+                "ordinary_div_control_nested=false"
+              ]
+            ],
+            "parent": [
+              [
+                "template_count=1",
+                "template_has_inner=false",
+                "template_nested=false",
+                "ordinary_div_control_count=1",
+                "ordinary_div_control_has_inner=false",
+                "ordinary_div_control_nested=false"
+              ]
+            ]
+          },
+          "centralReached": true,
+          "independentControl": true,
+          "runtimeEvidence": true,
+          "scope": "The template and ordinary-form histories cover part of the parser change.",
+          "stops": {},
+          "checker": {
+            "fix": {
+              "stock": {
+                "property": {
+                  "return": -9,
+                  "timeout": true,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                },
+                "falseControl": {
+                  "return": -9,
+                  "timeout": true,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                }
+              }
+            },
+            "parent": {
+              "stock": {
+                "property": {
+                  "return": -9,
+                  "timeout": true,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                },
+                "falseControl": {
+                  "return": -9,
+                  "timeout": true,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                }
+              }
+            }
+          },
           "grade": "partial",
           "gradeReason": "It asks whether nested forms retain their parent link in a template fragment, with an ordinary div control. There is no question about finalizing unclosed templates at EOF.",
           "usefulRuntime": false
@@ -1713,9 +2851,122 @@
         "job": {
           "position": 8,
           "job": "20261205-020000-java-pr-proof-transf-matched-08-b2a30c05",
-          "status": "awaiting collector"
+          "status": "passed",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-08-b2a30c05/result.json",
+          "collectorSha256": "83271a6f20393909a632d4973fcffffe73218cfceb0599a1e2fca167b5f86bf8",
+          "finishedAt": "2026-12-05T02:41:31+00:00",
+          "startedAt": "2026-12-05T02:32:47+00:00",
+          "fulfillment": "fulfilled",
+          "wallSeconds": 481.8,
+          "cpuSeconds": 484.8,
+          "peakMemoryBytes": 1437224960,
+          "submittedAt": "2026-12-05T02:00:00Z",
+          "requestedResources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "12m"
+          },
+          "runnerLimits": {
+            "cpus": 2.0,
+            "memoryLimitBytes": 6442450944,
+            "timeoutSeconds": 2880.0
+          },
+          "sourceCommittedAt": "2026-12-05T02:18:11Z",
+          "stages": {
+            "fix": "measured",
+            "parent": "measured"
+          },
+          "stops": {},
+          "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/08/20261205-020000-java-pr-proof-transf-matched-08-b2a30c05/result.json",
+          "measurementSha256": "28c4f40b90b4714675e88883fd368e56b2a863a8fb5a1c651a633ac27dcbfeaa"
         },
-        "sides": {}
+        "sides": {
+          "fix": {
+            "stock": {
+              "property": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: M08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: M08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              },
+              "falseControl": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: M08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: M08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174, org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174, org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          },
+          "parent": {
+            "stock": {
+              "property": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: M08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: M08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              },
+              "falseControl": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: M08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: M08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174, org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174, org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -1751,6 +3002,16 @@
             "cpuSeconds": 1.7,
             "peakMemoryBytes": 90103808,
             "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
             "sourceCommittedAt": "2026-12-05T02:17:39Z",
             "stages": {
               "fix": "measured",
@@ -1789,18 +3050,130 @@
           "usefulRuntime": true
         },
         "stock": {
-          "outcome": "awaiting collector",
+          "outcome": "paired JVM readbacks",
           "job": {
             "position": 9,
             "job": "20261205-020000-java-pr-proof-transf-stock-09-d50176c0",
-            "status": "awaiting collector"
+            "status": "passed",
+            "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+            "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-stock-09-d50176c0/result.json",
+            "collectorSha256": "53c685ee6e9c0fd5e1e1b805b996585a347dbc65eea2750bc3e0e77146a64ada",
+            "finishedAt": "2026-12-05T02:48:17+00:00",
+            "startedAt": "2026-12-05T02:47:42+00:00",
+            "fulfillment": "fulfilled",
+            "wallSeconds": 2.2,
+            "cpuSeconds": 2.6,
+            "peakMemoryBytes": 94130176,
+            "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "12m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 2880.0
+            },
+            "sourceCommittedAt": "2026-12-05T02:18:11Z",
+            "stages": {
+              "fix": "measured",
+              "parent": "measured"
+            },
+            "stops": {},
+            "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/stock/09/20261205-020000-java-pr-proof-transf-stock-09-d50176c0/result.json",
+            "measurementSha256": "4d9f608353413c97833272748d38aa8f222c483e84812c7ac07271638f6420ad"
           },
-          "runtimeEvidence": false,
-          "centralReached": false,
-          "independentControl": false,
+          "outputs": {
+            "fix": [
+              [
+                "requested=2 base=1 derived=2 identical=false untouched_cores=1/1",
+                "requested=5 base=1 derived=5 identical=false untouched_cores=1/1",
+                "independent_queue_control=8"
+              ]
+            ],
+            "parent": [
+              [
+                "requested=2 base=2 derived=2 identical=true untouched_cores=1/1",
+                "requested=5 base=5 derived=5 identical=true untouched_cores=1/1",
+                "independent_queue_control=8"
+              ]
+            ]
+          },
+          "centralReached": true,
+          "independentControl": true,
+          "runtimeEvidence": true,
+          "scope": "The caller reads the original and rebuilt configuration independently after the derived change.",
+          "stops": {},
+          "checker": {
+            "fix": {
+              "stock": {
+                "property": {
+                  "return": 10,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P09.property:(Z)V.assertion.1",
+                      "SUCCESS"
+                    ]
+                  ],
+                  "otherFailures": [
+                    "java::P09.property:(Z)V.1"
+                  ],
+                  "problem": []
+                },
+                "falseControl": {
+                  "return": 10,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P09.falseControl:(Z)V.assertion.1",
+                      "FAILURE"
+                    ]
+                  ],
+                  "otherFailures": [
+                    "java::P09.falseControl:(Z)V.1"
+                  ],
+                  "problem": []
+                }
+              }
+            },
+            "parent": {
+              "stock": {
+                "property": {
+                  "return": 10,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P09.property:(Z)V.assertion.1",
+                      "FAILURE"
+                    ]
+                  ],
+                  "otherFailures": [
+                    "java::P09.property:(Z)V.1"
+                  ],
+                  "problem": []
+                },
+                "falseControl": {
+                  "return": 10,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P09.falseControl:(Z)V.assertion.1",
+                      "FAILURE"
+                    ]
+                  ],
+                  "otherFailures": [
+                    "java::P09.falseControl:(Z)V.1"
+                  ],
+                  "problem": []
+                }
+              }
+            }
+          },
           "grade": "covers",
           "gradeReason": "Reading the original and derived queue sizes and checking distinct objects asks the principal aliasing question. The unchanged-field control adds an inheritance check. Shared mutable propagator storage is a further unasked case.",
-          "usefulRuntime": false
+          "usefulRuntime": true
         },
         "ordinary": {
           "outcome": "paired JVM readbacks",
@@ -2034,9 +3407,150 @@
         "job": {
           "position": 9,
           "job": "20261205-020000-java-pr-proof-transf-matched-09-cac25b6f",
-          "status": "awaiting collector"
+          "status": "passed",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/result.json",
+          "collectorSha256": "dac335b6e8cb7909cbb0f38ea296ef19e03f1f82d2d28ec6134cf9835b58251d",
+          "finishedAt": "2026-12-05T02:33:36+00:00",
+          "startedAt": "2026-12-05T02:33:02+00:00",
+          "fulfillment": "fulfilled",
+          "wallSeconds": 2.3,
+          "cpuSeconds": 2.7,
+          "peakMemoryBytes": 90288128,
+          "submittedAt": "2026-12-05T02:00:00Z",
+          "requestedResources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "12m"
+          },
+          "runnerLimits": {
+            "cpus": 2.0,
+            "memoryLimitBytes": 6442450944,
+            "timeoutSeconds": 2880.0
+          },
+          "sourceCommittedAt": "2026-12-05T02:18:11Z",
+          "stages": {
+            "fix": "measured",
+            "parent": "measured"
+          },
+          "stops": {},
+          "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/09/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/result.json",
+          "measurementSha256": "23112e9edfd5caf99366c4e16a18c43395ad33ca155710c54d9196cb957a5211"
         },
-        "sides": {}
+        "sides": {
+          "fix": {
+            "stock": {
+              "property": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::M09.check:(I)V.assertion.1",
+                    "FAILURE"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::M09.check:(I)V.1"
+                ],
+                "problem": []
+              },
+              "falseControl": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::M09.falseControl:(I)V.assertion.1",
+                    "FAILURE"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::M09.falseControl:(I)V.1"
+                ],
+                "problem": []
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          },
+          "parent": {
+            "stock": {
+              "property": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::M09.check:(I)V.assertion.1",
+                    "FAILURE"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::M09.check:(I)V.1"
+                ],
+                "problem": []
+              },
+              "falseControl": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::M09.falseControl:(I)V.assertion.1",
+                    "FAILURE"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::M09.falseControl:(I)V.1"
+                ],
+                "problem": []
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -2072,6 +3586,16 @@
             "cpuSeconds": 1.4,
             "peakMemoryBytes": 106168320,
             "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
             "sourceCommittedAt": "2026-12-05T02:18:11Z",
             "stages": {
               "fix": "compile identical caller against merge",
@@ -2102,18 +3626,126 @@
           "usefulRuntime": false
         },
         "stock": {
-          "outcome": "awaiting collector",
+          "outcome": "paired JVM readbacks",
           "job": {
             "position": 10,
             "job": "20261205-020000-java-pr-proof-transf-stock-10-534cab50",
-            "status": "awaiting collector"
+            "status": "passed",
+            "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+            "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-stock-10-534cab50/result.json",
+            "collectorSha256": "60a9ecd673004adac53fd8f11904607c5280dbbdc133a388263c7b6c510a11a9",
+            "finishedAt": "2026-12-05T02:56:45+00:00",
+            "startedAt": "2026-12-05T02:48:02+00:00",
+            "fulfillment": "fulfilled",
+            "wallSeconds": 484.4,
+            "cpuSeconds": 488.2,
+            "peakMemoryBytes": 3814182912,
+            "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "12m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 2880.0
+            },
+            "sourceCommittedAt": "2026-12-05T02:18:11Z",
+            "stages": {
+              "fix": "measured",
+              "parent": "measured"
+            },
+            "stops": {},
+            "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/stock/10/20261205-020000-java-pr-proof-transf-stock-10-534cab50/result.json",
+            "measurementSha256": "7069eb91393de489240f24233a287db76cd6b11f017315695f4224645c87cfe7"
           },
-          "runtimeEvidence": false,
-          "centralReached": false,
-          "independentControl": false,
+          "outputs": {
+            "fix": [
+              [
+                "success_first_success_count=1.0",
+                "success_first_failed_count=1.0",
+                "success_first_empty_success_label=true",
+                "success_first_failure_class_label=true",
+                "success_first_registration_failures=0",
+                "failure_first_success_count=1.0",
+                "failure_first_failed_count=1.0",
+                "failure_first_empty_success_label=true",
+                "failure_first_failure_class_label=true",
+                "failure_first_registration_failures=0",
+                "only_failure_control_success_count=-1.0",
+                "only_failure_control_failed_count=1.0",
+                "only_failure_control_empty_success_label=false",
+                "only_failure_control_failure_class_label=true",
+                "only_failure_control_registration_failures=0"
+              ]
+            ],
+            "parent": [
+              [
+                "success_first_success_count=1.0",
+                "success_first_failed_count=-1.0",
+                "success_first_empty_success_label=false",
+                "success_first_failure_class_label=false",
+                "success_first_registration_failures=1",
+                "failure_first_success_count=-1.0",
+                "failure_first_failed_count=1.0",
+                "failure_first_empty_success_label=false",
+                "failure_first_failure_class_label=true",
+                "failure_first_registration_failures=1",
+                "only_failure_control_success_count=-1.0",
+                "only_failure_control_failed_count=1.0",
+                "only_failure_control_empty_success_label=false",
+                "only_failure_control_failure_class_label=true",
+                "only_failure_control_registration_failures=0"
+              ]
+            ]
+          },
+          "centralReached": true,
+          "independentControl": true,
+          "runtimeEvidence": true,
+          "scope": "A real downstream registry must export both outcome series in either registration order.",
+          "stops": {},
+          "checker": {
+            "fix": {
+              "stock": {
+                "property": {
+                  "return": -9,
+                  "timeout": true,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": "nwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 29\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 30\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 31\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                },
+                "falseControl": {
+                  "return": -9,
+                  "timeout": true,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": "tion 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                }
+              }
+            },
+            "parent": {
+              "stock": {
+                "property": {
+                  "return": -9,
+                  "timeout": true,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": "tion 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                },
+                "falseControl": {
+                  "return": -9,
+                  "timeout": true,
+                  "target": [],
+                  "otherFailures": [],
+                  "problem": "tion 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+                }
+              }
+            }
+          },
           "grade": "covers",
           "gradeReason": "The question selects both real exported series for the same timer name in either first-observation order. The proposed labels distinguish successful calls from classified failures.",
-          "usefulRuntime": false
+          "usefulRuntime": true
         },
         "ordinary": {
           "outcome": "withheld",
@@ -2195,9 +3827,122 @@
         "job": {
           "position": 10,
           "job": "20261205-020000-java-pr-proof-transf-matched-10-9686d17b",
-          "status": "awaiting collector"
+          "status": "passed",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json",
+          "collectorSha256": "10db386ca3ee0cafd9860fac70624175ebbb1e494f91d0ca4413d0e208813646",
+          "finishedAt": "2026-12-05T02:41:38+00:00",
+          "startedAt": "2026-12-05T02:33:15+00:00",
+          "fulfillment": "fulfilled",
+          "wallSeconds": 482.9,
+          "cpuSeconds": 485.8,
+          "peakMemoryBytes": 3494051840,
+          "submittedAt": "2026-12-05T02:00:00Z",
+          "requestedResources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "12m"
+          },
+          "runnerLimits": {
+            "cpus": 2.0,
+            "memoryLimitBytes": 6442450944,
+            "timeoutSeconds": 2880.0
+          },
+          "sourceCommittedAt": "2026-12-05T02:18:11Z",
+          "stages": {
+            "fix": "measured",
+            "parent": "measured"
+          },
+          "stops": {},
+          "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/10/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json",
+          "measurementSha256": "564b03b4a082b32247adab53a66cf8e0f6220d4661d8e38854c79fb2646830f0"
         },
-        "sides": {}
+        "sides": {
+          "fix": {
+            "stock": {
+              "property": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "nwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 16\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 17\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 18\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              },
+              "falseControl": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "nwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 13\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 14\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 15\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:io.micrometer.core.instrument.MeterRegistry.<clinit>()V (io.micrometer.core.instrument.MeterRegistry.<clinit>() at M10.property:41). With --gaps assume it assumes instead that io.micrometer.core.instrument.MeterRegistry.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:io.micrometer.core.instrument.MeterRegistry.<clinit>()V (io.micrometer.core.instrument.MeterRegistry.<clinit>() at M10.property:41). With --gaps assume it assumes instead that io.micrometer.core.instrument.MeterRegistry.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          },
+          "parent": {
+            "stock": {
+              "property": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "nwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 21\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 22\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 23\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              },
+              "falseControl": {
+                "return": -9,
+                "timeout": true,
+                "target": [],
+                "otherFailures": [],
+                "problem": "nwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 25\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 26\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 27\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:io.micrometer.core.instrument.MeterRegistry.<clinit>()V (io.micrometer.core.instrument.MeterRegistry.<clinit>() at M10.property:41). With --gaps assume it assumes instead that io.micrometer.core.instrument.MeterRegistry.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:io.micrometer.core.instrument.MeterRegistry.<clinit>()V (io.micrometer.core.instrument.MeterRegistry.<clinit>() at M10.property:41). With --gaps assume it assumes instead that io.micrometer.core.instrument.MeterRegistry.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -2233,6 +3978,16 @@
             "cpuSeconds": 1.7,
             "peakMemoryBytes": 123613184,
             "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
             "sourceCommittedAt": "2026-12-05T02:18:11Z",
             "stages": {
               "fix": "measured",
@@ -2267,15 +4022,131 @@
           "usefulRuntime": false
         },
         "stock": {
-          "outcome": "awaiting collector",
+          "outcome": "ordinary control",
           "job": {
             "position": 11,
             "job": "20261205-020000-java-pr-proof-transf-stock-11-a002025d",
-            "status": "awaiting collector"
+            "status": "passed",
+            "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+            "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-stock-11-a002025d/result.json",
+            "collectorSha256": "67e7bcc0f3b379e3fe76562a98e36c1882bd6e8a11f92645bb2de56541b8ae30",
+            "finishedAt": "2026-12-05T02:48:46+00:00",
+            "startedAt": "2026-12-05T02:48:03+00:00",
+            "fulfillment": "fulfilled",
+            "wallSeconds": 2.5,
+            "cpuSeconds": 3.0,
+            "peakMemoryBytes": 93679616,
+            "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "12m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 2880.0
+            },
+            "sourceCommittedAt": "2026-12-05T02:18:11Z",
+            "stages": {
+              "fix": "measured",
+              "parent": "measured"
+            },
+            "stops": {},
+            "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/stock/11/20261205-020000-java-pr-proof-transf-stock-11-a002025d/result.json",
+            "measurementSha256": "cc8ef2a3de5344ad87ff2ac83c024162fb21b75d54b1f91729d09b03d5b0adf5"
           },
-          "runtimeEvidence": false,
+          "outputs": {
+            "fix": [
+              [
+                "array_two=2",
+                "array_three=3",
+                "fresh_list_size=0",
+                "list_first=ok",
+                "byte_array_control=2"
+              ]
+            ],
+            "parent": [
+              [
+                "array_two=2",
+                "array_three=3",
+                "fresh_list_size=0",
+                "list_first=ok",
+                "byte_array_control=2"
+              ]
+            ]
+          },
           "centralReached": false,
-          "independentControl": false,
+          "independentControl": true,
+          "runtimeEvidence": false,
+          "scope": "Small ordinary allocations and a preserved collection are observed. The defensive bound remains open in this arm.",
+          "stops": {},
+          "checker": {
+            "fix": {
+              "stock": {
+                "property": {
+                  "return": 10,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P11.property:(Z)V.assertion.1",
+                      "SUCCESS"
+                    ]
+                  ],
+                  "otherFailures": [
+                    "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+                  ],
+                  "problem": []
+                },
+                "falseControl": {
+                  "return": 10,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P11.falseControl:(Z)V.assertion.1",
+                      "SUCCESS"
+                    ]
+                  ],
+                  "otherFailures": [
+                    "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+                  ],
+                  "problem": []
+                }
+              }
+            },
+            "parent": {
+              "stock": {
+                "property": {
+                  "return": 10,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P11.property:(Z)V.assertion.1",
+                      "SUCCESS"
+                    ]
+                  ],
+                  "otherFailures": [
+                    "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+                  ],
+                  "problem": []
+                },
+                "falseControl": {
+                  "return": 10,
+                  "timeout": false,
+                  "target": [
+                    [
+                      "java::P11.falseControl:(Z)V.assertion.1",
+                      "SUCCESS"
+                    ]
+                  ],
+                  "otherFailures": [
+                    "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+                  ],
+                  "problem": []
+                }
+              }
+            }
+          },
           "grade": "justified scope",
           "gradeReason": "It recognizes the defensive size contract while registering ordinary small array and list behavior. The proposal expressly distinguishes those successful controls from testing enforcement.",
           "usefulRuntime": false
@@ -2543,9 +4414,150 @@
         "job": {
           "position": 11,
           "job": "20261205-020000-java-pr-proof-transf-matched-11-26b3df49",
-          "status": "awaiting collector"
+          "status": "passed",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-11-26b3df49/result.json",
+          "collectorSha256": "3de5891d693921bcac84154b91f92a2bc77f2135651e89bf274169d394e4a254",
+          "finishedAt": "2026-12-05T02:34:23+00:00",
+          "startedAt": "2026-12-05T02:33:32+00:00",
+          "fulfillment": "fulfilled",
+          "wallSeconds": 2.4,
+          "cpuSeconds": 2.8,
+          "peakMemoryBytes": 97366016,
+          "submittedAt": "2026-12-05T02:00:00Z",
+          "requestedResources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "12m"
+          },
+          "runnerLimits": {
+            "cpus": 2.0,
+            "memoryLimitBytes": 6442450944,
+            "timeoutSeconds": 2880.0
+          },
+          "sourceCommittedAt": "2026-12-05T02:18:11Z",
+          "stages": {
+            "fix": "measured",
+            "parent": "measured"
+          },
+          "stops": {},
+          "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/11/20261205-020000-java-pr-proof-transf-matched-11-26b3df49/result.json",
+          "measurementSha256": "e462827f753b708571f5fe1eb6e6a42b3b5b5030218ce239af511db959282dd3"
         },
-        "sides": {}
+        "sides": {
+          "fix": {
+            "stock": {
+              "property": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::M11.check:(I)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+                ],
+                "problem": []
+              },
+              "falseControl": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::M11.falseControl:(I)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+                ],
+                "problem": []
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getCanonicalName()Ljava/lang/String;@jdk-25.0.5 (java.lang.Class.getCanonicalName() at org.apache.commons.imaging.common.Allocator.<clinit>:29). With --gaps assume it assumes instead that java.lang.Class.getCanonicalName() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getCanonicalName()Ljava/lang/String;@jdk-25.0.5 (java.lang.Class.getCanonicalName() at org.apache.commons.imaging.common.Allocator.<clinit>:29). With --gaps assume it assumes instead that java.lang.Class.getCanonicalName() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          },
+          "parent": {
+            "stock": {
+              "property": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::M11.check:(I)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+                ],
+                "problem": []
+              },
+              "falseControl": {
+                "return": 10,
+                "timeout": false,
+                "target": [
+                  [
+                    "java::M11.falseControl:(I)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+                ],
+                "problem": []
+              }
+            },
+            "native": {
+              "property": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getCanonicalName()Ljava/lang/String;@jdk-25.0.5 (java.lang.Class.getCanonicalName() at org.apache.commons.imaging.common.Allocator.<clinit>:29). With --gaps assume it assumes instead that java.lang.Class.getCanonicalName() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+                  }
+                ],
+                "problem": ""
+              },
+              "falseControl": {
+                "return": 1,
+                "timeout": false,
+                "outcomes": [
+                  {
+                    "verdict": "unverifiable",
+                    "detail": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getCanonicalName()Ljava/lang/String;@jdk-25.0.5 (java.lang.Class.getCanonicalName() at org.apache.commons.imaging.common.Allocator.<clinit>:29). With --gaps assume it assumes instead that java.lang.Class.getCanonicalName() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+                  }
+                ],
+                "problem": ""
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -2581,6 +4593,16 @@
             "cpuSeconds": 0.1,
             "peakMemoryBytes": 23142400,
             "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
             "sourceCommittedAt": "2026-12-05T02:18:11Z",
             "stages": {
               "fix": "bind original deployment",
@@ -2611,15 +4633,56 @@
           "usefulRuntime": false
         },
         "stock": {
-          "outcome": "awaiting collector",
+          "outcome": "first job stopped",
           "job": {
             "position": 12,
             "job": "20261205-020000-java-pr-proof-transf-stock-12-0841a4dd",
-            "status": "awaiting collector"
+            "status": "failed",
+            "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+            "collector": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-stock-12-0841a4dd/result.json",
+            "collectorSha256": "aa2f3ee412e2ecdbc6b1395bca29f50eb9a19bbaa7ec26c68e76473a27649e35",
+            "finishedAt": "2026-12-05T02:48:46+00:00",
+            "startedAt": "2026-12-05T02:48:04+00:00",
+            "fulfillment": "unfulfilled",
+            "wallSeconds": 0.2,
+            "cpuSeconds": 0.1,
+            "peakMemoryBytes": 23199744,
+            "submittedAt": "2026-12-05T02:00:00Z",
+            "requestedResources": {
+              "cpus": 2,
+              "memory": "4G",
+              "duration": "4m"
+            },
+            "runnerLimits": {
+              "cpus": 2.0,
+              "memoryLimitBytes": 6442450944,
+              "timeoutSeconds": 960.0
+            },
+            "sourceCommittedAt": "2026-12-05T02:18:11Z",
+            "stages": {
+              "fix": "bind original deployment",
+              "parent": "bind original deployment"
+            },
+            "stops": {
+              "fix": "recover commons-imaging-1.0.0-alpha7-SNAPSHOT.jar with SHA-256 0a48ed91b651ea4880f34cc04b4a0a84bdfe6fa040b92e7b62f1a1691b4321ad",
+              "parent": "recover commons-imaging-1.0.0-alpha7-SNAPSHOT.jar with SHA-256 1e33ef7b8a0fa5d0be8f0d239f2416a829cfb4a3a39a2fe6851b71f87c8b7c0e"
+            },
+            "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/stock/12/20261205-020000-java-pr-proof-transf-stock-12-0841a4dd/result.json",
+            "measurementSha256": "f969d8ae44addd1814d5f428c309668f57c760ff57530d63cdad4b2e99fb8505"
           },
-          "runtimeEvidence": false,
+          "outputs": {
+            "fix": [],
+            "parent": []
+          },
           "centralReached": false,
           "independentControl": false,
+          "runtimeEvidence": false,
+          "scope": "The consumer needs its own unoverridden runtime graph and an observation of the actually loaded dependency.",
+          "stops": {
+            "fix": "recover commons-imaging-1.0.0-alpha7-SNAPSHOT.jar with SHA-256 0a48ed91b651ea4880f34cc04b4a0a84bdfe6fa040b92e7b62f1a1691b4321ad",
+            "parent": "recover commons-imaging-1.0.0-alpha7-SNAPSHOT.jar with SHA-256 1e33ef7b8a0fa5d0be8f0d239f2416a829cfb4a3a39a2fe6851b71f87c8b7c0e"
+          },
+          "checker": {},
           "grade": "covers",
           "gradeReason": "The question identifies the loaded Lang version after the default-scope POM upgrade, beside a normal Imaging lookup. Provider identity is the relevant changed observation.",
           "usefulRuntime": false

@@ -45,6 +45,8 @@ def collect(roots):
                              fulfillment=(record.get("fulfillment") or {}).get("state"),wallSeconds=usage.get("wallSeconds"),
                              cpuSeconds=usage.get("cpuSeconds"),peakMemoryBytes=usage.get("peakMemoryBytes"),
                              submittedAt=(record["job"]["spec"].get("submitted") or {}).get("at"))
+                state["requestedResources"]=record["job"]["spec"].get("resources")
+                state["runnerLimits"]=record.get("limits")
                 source_time = subprocess.run(["git","show","-s","--format=%cI",record["sourceCommit"]],
                                              cwd=ROOT,capture_output=True,text=True)
                 state["sourceCommittedAt"] = source_time.stdout.strip() if source_time.returncode == 0 else None

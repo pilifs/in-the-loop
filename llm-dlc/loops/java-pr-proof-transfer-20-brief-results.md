@@ -48,6 +48,8 @@ Each pair uses the same compiled driver, guard, ordered classpath, unwind bound 
 | Commons Imaging #551 | preservation | open → open | open → open |
 | Commons Imaging #558 | source/dependency | — | — |
 
+On a retrospective budget check, 8 of 16 executed sides fit 120 seconds per engine for the target, false control and common JVM replay, and a 4 GiB whole-job peak. The recorded subset and its verdicts are in the study index. The live runner used the limits reported below.
+
 The stock refutation for the merged Resilience4j copy at input 1 was rejected by the original JVM. The same input refuted the parent. These verdicts and the unsupported operations on other rows are preserved separately.
 
 Outside the cohort, the same stock package accepted a positive arithmetic assertion and reported its false post-call control at both Java 8 and Java 17 classfile targets. On the actual Commons Lang abbreviation driver the false assertion passed, leaving that stock result open. [Independent stock control](../../verification/experiments/java-pr-proof-transfer-20/measurements/calibration/00/20261205-023600-java-pr-proof-transf-calibration-00-5b4ea4f1/result.json)
@@ -69,6 +71,8 @@ The independent Commons Lang checker bound the abbreviation to the original byte
 
 [Signed arithmetic rule](../../verification/experiments/java-pr-proof-transfer-20/assurance13/README.md) · [Helper contracts, loop rules and evaluator variants](../../verification/experiments/java-pr-proof-transfer-20/assurance/README.md)
 
+Six ordinary per-PR publications link the study's revision-bound evidence. Their generic primary qualifier remains open. The native result and independent bytecode conclusions above come from the registered study collectors.
+
 The two intake refusals remain part of the result. For Commons Lang #1519 all three files had the same added and removed lines, and the resulting ArrayUtils blob differed. For Reactor #4440 the two production classes, the stress fixture and the grace test matched. The FluxRefCountTest patch differed. The exact first-parent experiments and the submitted PR aggregates have separate identities. [GitHub file and edit digests](../../verification/experiments/java-pr-proof-transfer-20/directed-patch-attribution.json)
 
 ## Cost and reproducibility
@@ -85,18 +89,48 @@ Rates use every submitted position. Step time omits authoring, queue waiting and
 
 Arms A and B each had one clean conversation across twelve PRs. Their published session meters recorded 21,745 and 24,208 output tokens against a requested ceiling of 20,000. The watcher recorded 30 historical C phases and $274.40 in phase charges. The three arms used different session and budget arrangements. An equal-budget causal comparison remains open.
 
-[A/B session meters](../../verification/experiments/java-pr-proof-transfer-20/first/author-costs.json) · [C phases, versions and spending](../../verification/experiments/java-pr-proof-transfer-20/first/ordinary-costs.json) · [Shared setup and unsuccessful attempts](../../verification/experiments/java-pr-proof-transfer-20/setup-costs.json) · [Collected jobs](../../verification/experiments/java-pr-proof-transfer-20/jobs.json)
+[A/B session meters](../../verification/experiments/java-pr-proof-transfer-20/first/author-costs.json) · [C phases, versions and spending](../../verification/experiments/java-pr-proof-transfer-20/first/ordinary-costs.json) · [Recorded interventions](../../verification/experiments/java-pr-proof-transfer-20/first/interventions.json) · [Independent worker prompts](../../verification/experiments/java-pr-proof-transfer-20/first/prompts.json) · [Shared setup and unsuccessful attempts](../../verification/experiments/java-pr-proof-transfer-20/setup-costs.json) · [Collected jobs](../../verification/experiments/java-pr-proof-transfer-20/jobs.json)
 
 The independent in-project operator used separate drivers and cold job checkouts for positions 13, 17, 19 and 20. The study used a shared host and authenticated artifact pool. External replication and an independently selected larger population remain open.
 
 [Reproduction preregistration](../../verification/experiments/java-pr-proof-transfer-20/reproduction/reproduction.json) · [Machine-readable study and case bounds](../../verification/experiments/java-pr-proof-transfer-20/results.json)
 
-Conventional first-attempt execution used 15.6 CPU-seconds and peaked at 117.9 MiB. The elapsed span from authoring to the last collected job was 2420 seconds. Dividing the complete arm span and job CPU by its 1 useful runtime reports gives 2420.0 elapsed seconds and 15.6 CPU-seconds per report.
+Conventional first-attempt execution used 15.6 CPU-seconds and peaked at 117.9 MiB. The elapsed span from authoring to the last collected job was 2420 seconds. Per useful runtime report, this gives 2420.0 elapsed seconds and 15.6 CPU-seconds.
 
-Stock first-attempt execution used 1496.2 CPU-seconds and peaked at 6144.0 MiB. The elapsed span from authoring to the last collected job was 4237 seconds. Dividing the complete arm span and job CPU by its 2 useful runtime reports gives 2118.5 elapsed seconds and 748.1 CPU-seconds per report.
+Stock first-attempt execution used 1496.2 CPU-seconds and peaked at 6144.0 MiB. The elapsed span from authoring to the last collected job was 4237 seconds. Per useful runtime report, this gives 2118.5 elapsed seconds and 748.1 CPU-seconds.
 
 The original C wave's eight first review jobs used 984.5 CPU-seconds. Across all thirteen review jobs, including prior repairs, it used 1786.3 CPU-seconds. The original worker legs spanned 41504 elapsed seconds. Model spending spans whole sessions and includes retries.
 
 The runner enforced 120 seconds per invocation. The sum of invocations on a side exceeded the stated 120-second per-revision authoring envelope for 6 stock-arm sides and 8 common-task sides. The resource record identifies every affected side. [Time, model meters and memory](../../verification/experiments/java-pr-proof-transfer-20/resources.json)
 
-[Independent reproduction judgment](../../verification/experiments/java-pr-proof-transfer-20/reproduction/review.json)
+The declared 4 GiB measurement allowance was a scheduler estimate. The collected first-arm jobs record a 6 GiB hard limit. Measured peaks exceeded 4 GiB in 2 of the twelve stock-arm jobs and 1 of the eight common-task jobs.
+
+All four preselected reproductions passed across sixteen JVM invocations. The operator verified the seven-offset boundary replay, all six cold provider deployments, the ordinary durable H2 readback and the complete bounded Guava enumeration. The H2 and Maven builds required new readiness receipts at the same pinned revisions. [Independent reproduction judgment](../../verification/experiments/java-pr-proof-transfer-20/reproduction/review.json)
+
+## After the first ledger
+
+The first scores and engine grades were sealed at `aa97b69824db`. Only the five failed A/B attempts were selected for repair. The first receipts and claims are retained. [Frozen first attempt ledger](../../verification/experiments/java-pr-proof-transfer-20/first/measured.json)
+
+| Position | Arm | Repair | Subsequent evidence | Step seconds |
+|---|---|---|---|---:|
+| 1. Spring #37234 | conventional | Recover two missing repacked libraries from another retained setup, checked against all original ordered digests. | [changed public behavior](../../verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/01/20261205-030000-java-pr-proof-transf-adaptive-conventiona-07dd3b1e/result.json) | 3.3 |
+| 10. Resilience4j #2510 | conventional | Close the real registry in finally. The frozen version incorrectly assumed it implemented AutoCloseable. | [changed public behavior](../../verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/10/20261205-030000-java-pr-proof-transf-adaptive-conventiona-4487076f/result.json) | 1.2 |
+| 12. Commons Imaging #558 | conventional | Run the existing original consumer build on its prepared offline operation with CASE_JARS_TO. Bind every ordered runtime entry before running the unchanged caller. | [loaded dependency](../../verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/12/20261205-030000-java-pr-proof-transf-adaptive-conventiona-67565222/result.json) | 128.9 |
+| 1. Spring #37234 | stock | Recover two missing repacked libraries from another retained setup, checked against all original ordered digests. | [changed public behavior](../../verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-stock/01/20261205-030000-java-pr-proof-transf-adaptive-stock-01-c0da30f1/result.json) | 3.3 |
+| 12. Commons Imaging #558 | stock | Run the existing original consumer build on its prepared offline operation with CASE_JARS_TO. Bind every ordered runtime entry before running the unchanged caller. | [loaded dependency](../../verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-stock/12/20261205-030000-java-pr-proof-transf-adaptive-stock-12-13e94098/result.json) | 127.7 |
+
+Across the nine runtime positions, the first results plus the separately recorded repairs cover 3/9 for A and 3/9 for B. The historical C publications after their own retries cover 5/9. Both recovered Imaging deployments are counted separately as dependency evidence.
+
+Spring reused byte-identical repacks from another setup. This recovery transferred to both independent callers. Imaging reused the original unoverridden consumer recipe. The registry source repair was exercised on one PR. The earlier ordinary workflow's retry history remains separate, and its three held entries would require the operator to release them before another ordinary end-to-end attempt.
+
+[First stops, repair identities, costs and observations](../../verification/experiments/java-pr-proof-transfer-20/adaptations.json)
+
+## Remaining gaps
+
+- Agrona's rejection-state guarantee needs evidence for all source overloads and the receiver state at the rejection boundary. [Agrona #385](../../verification/experiments/java-pr-proof-transfer-20/reviews/16.md)
+- Reactor's early cancellation and concurrent schedules need a transition-to-bytecode account and a qualified schedule model. H2's pre-force extent ordering needs an observed physical sequence and a storage model for any crash claim. [Reactor #4440](../../verification/experiments/java-pr-proof-transfer-20/reviews/18.md) · [H2 #4572](../../verification/experiments/java-pr-proof-transfer-20/reviews/19.md)
+- Spring's neutral common driver stopped at timing and transport observation. Jackson's two safe common controls and Imaging's ordinary allocator control keep their broader obligations open. [Spring timeout](../../verification/experiments/java-pr-proof-transfer-20/reviews/01.md) · [Jackson parser](../../verification/experiments/java-pr-proof-transfer-20/reviews/03.md) · [Jackson ownership](../../verification/experiments/java-pr-proof-transfer-20/reviews/04.md) · [Imaging allocation](../../verification/experiments/java-pr-proof-transfer-20/reviews/11.md)
+- The signed abbreviation fixes a string and width. The concat theorem trusts the general JDK copy contract. The Guava theorem uses the matched JRE method, valid bounds and sequential array semantics. [Abbreviation](../../verification/experiments/java-pr-proof-transfer-20/reviews/13.md) · [Concat](../../verification/experiments/java-pr-proof-transfer-20/reviews/15.md) · [Ranged search](../../verification/experiments/java-pr-proof-transfer-20/reviews/20.md)
+- The evidence supports an in-project pilot. An external evaluator, fresh per-case conversations for every arm and enforced equal model and machine budgets would be needed for a broader performance estimate.
+
+Reopen the existing study with `python3 verification/experiments/java-pr-proof-transfer-20/audit.py`. To regenerate from collected receipts run `python3 verification/experiments/java-pr-proof-transfer-20/publish.py --refresh --require-settled --official --audit`. If the receipts are on another local head, pass its checkout with `--collector`.

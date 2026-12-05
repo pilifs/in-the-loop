@@ -2,15 +2,14 @@
 import argparse
 from collections import Counter
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
 
-from collect import write
+from collect import collect, write
 from deployment import INPUTS
 from guided_checks import check as check_guided
-from report import HERE, ROOT, PAGE, NAMES, SCOPE, GROUPS, read, relative, link, populate, write_cold, latest, verified_measure, textline
+from report import HERE, ROOT, PAGE, NAMES, SCOPE, GROUPS, read, relative, link, populate, write_cold, latest, verified_measure, textline, original_row
 sys.path.insert(0,str(ROOT/"llm-dlc/tools"))
 import project_review
 
@@ -81,7 +80,6 @@ def directed_rows(jobs,engines):
         complete=item.get("status")=="passed" and checked["expected"]
         outcome=("partial" if position in (16,18,19) else "covered") if complete else "open"
         summary=SUMMARY[position] if complete else "Awaiting a qualified measurement on the original deployments."
-        worker=[s for s in (m or {}).get("sides",{}).values()]
         if position==13 and complete and engines.get("guided",{}).get("13",{}).get("fix",{}).get("native",{}).get("status")!="qualified bounded proof":
             summary="The two original JVMs give different text near the minimum offset. The family result awaits separate qualification."
         same_deployment=None
@@ -121,7 +119,7 @@ def render_directed(r,official=False):
             parts+=["","| Original side | Independent check |","|---|---|",
                     *[f"| {s} | {textline(v)} |" for s,v in r["assuranceSides"].items()]]
             explanation={
-                13:"The checker followed the compiled abbreviation overload and its helpers. Across all 2,147,483,649 nonpositive signed offsets the merge returns `abcdefg...`. The parent returns `...jklmnop` at exactly the lowest 17 offsets and the prefix everywhere else. The proof assumes the named JDK string semantics. The original bytecode, boundary replays and deliberately negated post-call control have separate records.",
+                13:"Strict native used bundled CaDiCaL 1.9.5 and records completed bounds and a non-vacuous proof on the merge. The independent checker separately followed the compiled overload and its helpers. Across all 2,147,483,649 nonpositive signed offsets the merge returns `abcdefg...`. The parent returns `...jklmnop` at exactly the lowest 17 offsets and the prefix everywhere else. The independent derivation assumes its stated JVM and JDK string semantics. The study has no independently checked SAT certificate for this run. The original bytecode, boundary replays and deliberately negated post-call control have separate records.",
                 14:"The checker identifies the position of the modification-count update relative to the guard and the saved iterator check. The seeded early update preserves the exception and contents but changes the next element observation into ConcurrentModificationException.",
                 15:"The helper reads the source slice in its pre-state and writes only the specified destination slice. The caller allocates a fresh result, bounds the running sum and advances the destination offset by exactly the copied length. Those obligations cover aliased sources and arbitrary representable totals through 2,147,483,639 when allocation succeeds. On the actual JDK, 4,021 distinct-array and 307 shared-array helper calls checked every resulting cell, including overlap. The general result continues to assume the native copy contract.",
                 20:"A specialized induction rule matches the nested original bytecode, the bounds helpers and both loop branches. A mismatch advances the candidate, a match advances the needle index, and neither input is written. The checker validates signed bounds and decreasing measures. A scalar-search certificate and an altered last-candidate bound are both refused. The family result rests on the reviewed induction rule and sequential JVM semantics."
@@ -156,8 +154,30 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--official",action="store_true")
     parser.add_argument("--require-settled",action="store_true")
+    parser.add_argument("--refresh",action="store_true",help="recheck collector digests and recompute the observations and costs")
+    parser.add_argument("--collector",type=Path,help="checkout holding receipts collected on a separate head")
+    parser.add_argument("--audit",action="store_true",help="verify the completed study and its local links")
     args=parser.parse_args()
+    if args.refresh:
+        from adaptive_report import comparison
+        from checker_readbacks import evaluate
+        from readbacks import inspect
+        from resources import build as resource_costs
+        from setup_costs import report as setup_costs
+        collector=(args.collector or ROOT).resolve()
+        fresh=collect([ROOT,collector])
+        unresolved=[r["job"] for rows in fresh.values() for r in rows if r["status"]=="awaiting collector"]
+        if args.require_settled and unresolved:raise SystemExit("awaiting "+", ".join(unresolved))
+        write(HERE/"jobs.json",fresh)
+        write(HERE/"readback-audit.json",{g:inspect(g,g.removeprefix("adaptive-"),fresh[g]) for g in
+              ("conventional","stock","adaptive-conventional","adaptive-stock") if g in fresh})
+        write(HERE/"engine-grades.json",evaluate(fresh))
+        write(HERE/"resources.json",resource_costs())
+        write(HERE/"setup-costs.json",setup_costs(collector))
+        if (HERE/"first/measured.json").is_file() and "adaptive-conventional" in fresh:
+            write(HERE/"adaptations.json",comparison(fresh))
     jobs=read(HERE/"jobs.json");cold=populate(jobs);write_cold(cold)
+    write(HERE/"cold-results.json",{"denominator":12,"runtimeDenominator":9,"positions":cold})
     eng=read(HERE/"engine-grades.json"); guided=directed_rows(jobs,eng)
     pending=[r["job"] for group in jobs.values() for r in group if r['status']=="awaiting collector"]
     if args.require_settled and pending:raise SystemExit("awaiting "+", ".join(pending))
@@ -182,6 +202,23 @@ def main():
         "seededControls":[{"position":r["position"],"variant":v} for r in guided for v in r["seeds"]],
         "candidateUpstreamDefects":[],
         "scope":"A refuted uniform expectation can document an intended parent-to-merge change. An engine witness contradicted by the original JVM is an incorrect model prediction. A mismatch on a separately identified variant calibrates the observer. No new upstream defect was independently established here."}
+    if record["adaptive"]:
+        eligible={g:{r["position"] for r in cold if r["arms"][g]["usefulRuntime"]} for g in GROUPS}
+        for a in record["adaptive"]["studiedAdaptiveAttempts"]:
+            n=a["position"];g=a["arm"]
+            if n not in SCOPE and a["countedAfterAdaptation"] and cold[n-1]["arms"][g]["grade"]=="covers":
+                eligible[g].add(n)
+        history=read(HERE/"first/ordinary.json")["rows"]
+        for r in cold:
+            n=r["position"];late=original_row(n,history,after=True)
+            if n not in SCOPE and r["arms"]["ordinary"]["grade"]=="covers" and late["runtimeEvidence"] and late["independentControl"]:
+                eligible["ordinary"].add(n)
+        record["runtimePositionsAfterAdaptation"]={g:sorted(ids) for g,ids in eligible.items()}
+    within=[(n,s,g) for n,row in eng["matched"].items() for s,g in row.items()
+            if g.get("budgetSensitivity",{}).get("bothInsideDeclaredLimits")]
+    record["matchedWithinRecordedResourceEnvelope"]={"ofExecutedSides":sum(len(row) for row in eng["matched"].values()),
+        "positionsAndSides":[[int(n),s] for n,s,_ in within],
+        "decisions":{e:dict(Counter(g[e]["status"] for _,_,g in within)) for e in ("stock","native")}}
     write(HERE/"results.json",record)
     pairs=[pair for r in guided if (pair:=render_directed(r,args.official))]
     if args.official and pairs:
@@ -212,6 +249,8 @@ def main():
         scope="source/dependency" if n in SCOPE else "driver withheld" if n==1 else "preservation" if n in (3,4,11) else "central"
         cells=[" → ".join(results[s][e]["status"] for s in ("parent","fix")) if set(results)=={"parent","fix"} else "—" for e in ("stock","native")]
         lines.append("| "+r["name"]+" | "+scope+" | "+" | ".join(cells)+" |")
+    limits=record["matchedWithinRecordedResourceEnvelope"]
+    lines+=["",f"On a retrospective budget check, {len(limits['positionsAndSides'])} of {limits['ofExecutedSides']} executed sides fit 120 seconds per engine for the target, false control and common JVM replay, and a 4 GiB whole-job peak. The recorded subset and its verdicts are in the study index. The live runner used the limits reported below."]
     lines+=["","The stock refutation for the merged Resilience4j copy at input 1 was rejected by the original JVM. The same input refuted the parent. These verdicts and the unsupported operations on other rows are preserved separately."]
     calibration=latest(jobs.get("calibration",[]),0)
     if calibration.get("measurement"):
@@ -226,6 +265,7 @@ def main():
         lines.append("| "+link(PAGE,HERE/"reviews"/f"{r['position']:02}.md",f"{r['position']}. {r['name']}")+" | "+r["outcome"]+" | "+textline(r["summary"])+" |")
     lines+=["","The independent Commons Lang checker bound the abbreviation to the original bytecode on all 2,147,483,649 nonpositive offsets. Only the lowest 17 differ on the parent. The concat family conclusion assumes successful allocation, checked arithmetic and the native array-copy contract. Guava's reviewed nested-loop rule checks termination, the earliest candidate and both input frames on legal JRE array ranges. All four deliberately altered classes failed the stronger observations.","",
             link(PAGE,HERE/"assurance13/README.md","Signed arithmetic rule")+" · "+link(PAGE,HERE/"assurance/README.md","Helper contracts, loop rules and evaluator variants"),
+            "","Six ordinary per-PR publications link the study's revision-bound evidence. Their generic primary qualifier remains open. The native result and independent bytecode conclusions above come from the registered study collectors.",
             "","The two intake refusals remain part of the result. For Commons Lang #1519 all three files had the same added and removed lines, and the resulting ArrayUtils blob differed. For Reactor #4440 the two production classes, the stress fixture and the grace test matched. The FluxRefCountTest patch differed. The exact first-parent experiments and the submitted PR aggregates have separate identities. "+
             link(PAGE,HERE/"directed-patch-attribution.json","GitHub file and edit digests")]
     lines+=["","## Cost and reproducibility","",
@@ -235,20 +275,47 @@ def main():
         c=counts[a];lines.append(f"| {a} | {c['allSubmittedFirstExecution']['wallSeconds']:.1f} | {c['warmStepSecondsPerUseful'] or '—'} | {c['withSharedSetupSecondsPerUseful'] or '—'} |")
     lines+=["","Rates use every submitted position. Step time omits authoring, queue waiting and parallel overlap. Repository setup jobs are charged once per arm when it is priced as a standalone workflow. The public records also identify model versions, worker revisions, prompt digests, available token counters, job timing, memory and prior examples.","",
             "Arms A and B each had one clean conversation across twelve PRs. Their published session meters recorded 21,745 and 24,208 output tokens against a requested ceiling of 20,000. The watcher recorded 30 historical C phases and $274.40 in phase charges. The three arms used different session and budget arrangements. An equal-budget causal comparison remains open.","",
-            link(PAGE,HERE/"first/author-costs.json","A/B session meters")+" · "+link(PAGE,HERE/"first/ordinary-costs.json","C phases, versions and spending")+" · "+link(PAGE,HERE/"setup-costs.json","Shared setup and unsuccessful attempts")+" · "+link(PAGE,HERE/"jobs.json","Collected jobs"),
+            link(PAGE,HERE/"first/author-costs.json","A/B session meters")+" · "+link(PAGE,HERE/"first/ordinary-costs.json","C phases, versions and spending")+" · "+link(PAGE,HERE/"first/interventions.json","Recorded interventions")+" · "+link(PAGE,HERE/"first/prompts.json","Independent worker prompts")+" · "+link(PAGE,HERE/"setup-costs.json","Shared setup and unsuccessful attempts")+" · "+link(PAGE,HERE/"jobs.json","Collected jobs"),
             "","The independent in-project operator used separate drivers and cold job checkouts for positions 13, 17, 19 and 20. The study used a shared host and authenticated artifact pool. External replication and an independently selected larger population remain open.","",
             link(PAGE,HERE/"reproduction/reproduction.json","Reproduction preregistration")+" · "+link(PAGE,HERE/"results.json","Machine-readable study and case bounds")]
     for g in ("conventional","stock"):
         v=res["arms"][g];num=counts[g]["usefulRuntime"]
         if v["throughLatestCollectedSeconds"] is not None:
             lines+=["",f"{g.title()} first-attempt execution used {v['cpuSeconds']:.1f} CPU-seconds and peaked at {v['maxPeakBytes']/1024**2:.1f} MiB. The elapsed span from authoring to the last collected job was {v['throughLatestCollectedSeconds']:.0f} seconds."+
-                    (f" Dividing the complete arm span and job CPU by its {num} useful runtime reports gives {v['throughLatestCollectedSeconds']/num:.1f} elapsed seconds and {v['cpuSeconds']/num:.1f} CPU-seconds per report." if num else "")]
+                    (f" Per useful runtime report, this gives {v['throughLatestCollectedSeconds']/num:.1f} elapsed seconds and {v['cpuSeconds']/num:.1f} CPU-seconds." if num else "")]
     lines+=["",f"The original C wave's eight first review jobs used {res['arms']['ordinary']['firstJobCPUSeconds']:.1f} CPU-seconds. Across all thirteen review jobs, including prior repairs, it used {res['arms']['ordinary']['allJobCPUSeconds']:.1f} CPU-seconds. The original worker legs spanned {res['arms']['ordinary']['campaignElapsedAcrossWorkerLegs']:.0f} elapsed seconds. Model spending spans whole sessions and includes retries.","",
             f"The runner enforced 120 seconds per invocation. The sum of invocations on a side exceeded the stated 120-second per-revision authoring envelope for {res['arms']['stock']['over120sCumulativeSides']} stock-arm sides and {res['arms']['matched']['over120sCumulativeSides']} common-task sides. The resource record identifies every affected side. "+
             link(PAGE,HERE/"resources.json","Time, model meters and memory")]
+    over_stock=len(res['arms']['stock']['peaksAboveFourGiB'])
+    over_matched=len(res['arms']['matched']['peaksAboveFourGiB'])
+    lines+=["","The declared 4 GiB measurement allowance was a scheduler estimate. The collected first-arm jobs record a 6 GiB hard limit. "+
+            f"Measured peaks exceeded 4 GiB in {over_stock} of the twelve stock-arm jobs and {over_matched} of the eight common-task jobs."]
     if (HERE/"reproduction/review.json").is_file():
-        lines+=["",link(PAGE,HERE/"reproduction/review.json","Independent reproduction judgment")]
+        lines+=["","All four preselected reproductions passed across sixteen JVM invocations. The operator verified the seven-offset boundary replay, all six cold provider deployments, the ordinary durable H2 readback and the complete bounded Guava enumeration. The H2 and Maven builds required new readiness receipts at the same pinned revisions. "+
+                link(PAGE,HERE/"reproduction/review.json","Independent reproduction judgment")]
+    if record["adaptive"]:
+        after=record["adaptive"]["studiedAdaptiveAttempts"]
+        lines+=["","## After the first ledger","",
+                "The first scores and engine grades were sealed at `aa97b69824db`. Only the five failed A/B attempts were selected for repair. The first receipts and claims are retained. "+
+                link(PAGE,HERE/"first/measured.json","Frozen first attempt ledger"),"",
+                "| Position | Arm | Repair | Subsequent evidence | Step seconds |","|---|---|---|---|---:|"]
+        for a in after:
+            j=a["job"];e=link(PAGE,ROOT/j["measurement"],a["scope"]) if j.get("measurement") else j["status"]
+            lines.append(f"| {a['position']}. {NAMES[a['position']-1]} | {a['arm']} | {a['change']} | {e} | {j.get('wallSeconds') or '—'} |")
+        post=record["runtimePositionsAfterAdaptation"]
+        lines+=["",f"Across the nine runtime positions, the first results plus the separately recorded repairs cover {len(post['conventional'])}/9 for A and {len(post['stock'])}/9 for B. The historical C publications after their own retries cover {len(post['ordinary'])}/9. Both recovered Imaging deployments are counted separately as dependency evidence."]
+        lines+=["","Spring reused byte-identical repacks from another setup. This recovery transferred to both independent callers. Imaging reused the original unoverridden consumer recipe. The registry source repair was exercised on one PR. The earlier ordinary workflow's retry history remains separate, and its three held entries would require the operator to release them before another ordinary end-to-end attempt.","",
+                link(PAGE,HERE/"adaptations.json","First stops, repair identities, costs and observations")]
+    lines+=["","## Remaining gaps","",
+            "- Agrona's rejection-state guarantee needs evidence for all source overloads and the receiver state at the rejection boundary. "+link(PAGE,HERE/"reviews/16.md","Agrona #385"),
+            "- Reactor's early cancellation and concurrent schedules need a transition-to-bytecode account and a qualified schedule model. H2's pre-force extent ordering needs an observed physical sequence and a storage model for any crash claim. "+link(PAGE,HERE/"reviews/18.md","Reactor #4440")+" · "+link(PAGE,HERE/"reviews/19.md","H2 #4572"),
+            "- Spring's neutral common driver stopped at timing and transport observation. Jackson's two safe common controls and Imaging's ordinary allocator control keep their broader obligations open. "+link(PAGE,HERE/"reviews/01.md","Spring timeout")+" · "+link(PAGE,HERE/"reviews/03.md","Jackson parser")+" · "+link(PAGE,HERE/"reviews/04.md","Jackson ownership")+" · "+link(PAGE,HERE/"reviews/11.md","Imaging allocation"),
+            "- The signed abbreviation fixes a string and width. The concat theorem trusts the general JDK copy contract. The Guava theorem uses the matched JRE method, valid bounds and sequential array semantics. "+link(PAGE,HERE/"reviews/13.md","Abbreviation")+" · "+link(PAGE,HERE/"reviews/15.md","Concat")+" · "+link(PAGE,HERE/"reviews/20.md","Ranged search"),
+            "- The evidence supports an in-project pilot. An external evaluator, fresh per-case conversations for every arm and enforced equal model and machine budgets would be needed for a broader performance estimate."]
+    lines+=["","Reopen the existing study with `python3 verification/experiments/java-pr-proof-transfer-20/audit.py`. To regenerate from collected receipts run `python3 verification/experiments/java-pr-proof-transfer-20/publish.py --refresh --require-settled --official --audit`. If the receipts are on another local head, pass its checkout with `--collector`."]
     PAGE.write_text("\n".join(lines)+"\n")
+    if args.audit:
+        subprocess.run([sys.executable,HERE/"audit.py"],check=True)
     print("reports",len(cold),len(guided),"pending",len(pending))
 
 

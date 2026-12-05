@@ -1,6 +1,5 @@
 """Compute actual durations separately from allocation, warm reuse and model-token accounting."""
 from datetime import datetime
-from pathlib import Path
 import json
 from collect import write
 from deployment import HERE, ROOT
@@ -33,6 +32,8 @@ def account(group,jobs,start):
             "throughLatestCollectedSeconds":elapsed(start,max((r["finishedAt"] for r in records),key=time)) if records and start else None,
             "wallSeconds":round(sum(r['wallSeconds'] or 0 for r in records),2),"cpuSeconds":round(sum(r['cpuSeconds'] for r in complete),2),
             "maxPeakBytes":max((r.get('peakMemoryBytes') or 0 for r in records),default=0),
+            "enforcedMemoryLimitsBytes":sorted({r["runnerLimits"]["memoryLimitBytes"] for r in records if r.get("runnerLimits") and r["runnerLimits"].get("memoryLimitBytes") is not None}),
+            "peaksAboveFourGiB":[r["job"] for r in records if (r.get("peakMemoryBytes") or 0)>4*1024**3],
             "maxQueueSecondsFromCommit":max(waits,default=None),"sumQueueSecondsFromCommit":round(sum(waits),1),
             "invocations":times,"over120sCumulativeSides":sum(t['exceeded120sCumulative'] for t in times)}
 

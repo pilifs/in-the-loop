@@ -69,8 +69,15 @@ def reached(arm,n,v):
         key="same_object" if arm=="conventional" else "requested"
         return key in parent and key in fix and parent[key]!=fix[key]
     if n==10:
-        return all(fix.get(prefix+"_registration_failures")=="0" and prefix+"_registration_failures" in parent
-                   for prefix in ("success_first","failure_first")) and parent!=fix
+        for prefix in ("success_first","failure_first"):
+            if fix.get(prefix+"_registration_failures")!="0" or parent.get(prefix+"_registration_failures")!="1":return False
+            if arm=="stock":
+                if any(fix.get(prefix+suffix)!="1.0" for suffix in ("_success_count","_failed_count")):return False
+                if any(fix.get(prefix+suffix)!="true" for suffix in ("_empty_success_label","_failure_class_label")):return False
+            else:
+                lines=fix.get(prefix+"_counts","")
+                if not all(label in lines for label in ('kind="successful"','kind="failed"','failure=""','failure="IllegalStateException"')):return False
+        return True
     return False
 
 

@@ -70,6 +70,7 @@
           "replays": 7,
           "raw": "verified",
           "falseControl": "violation",
+          "completeBounds": true,
           "reason": "jvmcontract's own checker (CaDiCaL): 1 properties proved over offset: int in 0.0 s; loops unwound 32 times with unwinding assertions"
         }
       },
@@ -142,6 +143,7 @@
           "replays": 7,
           "raw": "violation",
           "falseControl": "violation",
+          "completeBounds": false,
           "input": [
             "-2147483632"
           ]
@@ -201,7 +203,17 @@
           "replays": 2,
           "raw": "unverifiable",
           "falseControl": "unverifiable",
+          "completeBounds": false,
           "reason": "outside the fragment: arraycopy of summarized array cells"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 8.931,
+            "native": 0.195
+          },
+          "wholeJobPeakBytes": 298663936,
+          "bothInsideDeclaredLimits": true,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       },
       "parent": {
@@ -247,7 +259,17 @@
           "replays": 2,
           "raw": "unverifiable",
           "falseControl": "unverifiable",
+          "completeBounds": false,
           "reason": "outside the fragment: arraycopy of summarized array cells"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 8.613,
+            "native": 0.193
+          },
+          "wholeJobPeakBytes": 298663936,
+          "bothInsideDeclaredLimits": true,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       }
     },
@@ -295,7 +317,17 @@
           "replays": 2,
           "raw": "unverifiable",
           "falseControl": "unverifiable",
+          "completeBounds": false,
           "reason": "the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 23.644,
+            "native": 0.234
+          },
+          "wholeJobPeakBytes": 847761408,
+          "bothInsideDeclaredLimits": true,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       },
       "parent": {
@@ -341,7 +373,17 @@
           "replays": 2,
           "raw": "unverifiable",
           "falseControl": "unverifiable",
+          "completeBounds": false,
           "reason": "the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 24.805,
+            "native": 0.223
+          },
+          "wholeJobPeakBytes": 847761408,
+          "bothInsideDeclaredLimits": true,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       }
     },
@@ -387,7 +429,17 @@
           "replays": 4,
           "raw": "unverifiable",
           "falseControl": "violation",
+          "completeBounds": false,
           "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.util.Map.keySet()Ljava/util/Set;@jdk-25.0.5 (java.util.Map.keySet() at org.apache.commons.collections4.multimap.AbstractMultiValuedMap.keySet:747). With --gaps assume it assumes instead that java.util.Map.keySet() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 240.932,
+            "native": 0.185
+          },
+          "wholeJobPeakBytes": 4749889536,
+          "bothInsideDeclaredLimits": false,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       },
       "parent": {
@@ -431,9 +483,19 @@
           "replays": 4,
           "raw": "violation",
           "falseControl": "violation",
+          "completeBounds": false,
           "input": [
             "0"
           ]
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 241.018,
+            "native": 0.204
+          },
+          "wholeJobPeakBytes": 4749889536,
+          "bothInsideDeclaredLimits": false,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       }
     },
@@ -479,7 +541,17 @@
           "replays": 4,
           "raw": "unverifiable",
           "falseControl": "unverifiable",
+          "completeBounds": false,
           "reason": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174); jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.jsoup.internal.StringUtil.<clinit>:300). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 240.288,
+            "native": 0.244
+          },
+          "wholeJobPeakBytes": 1439719424,
+          "bothInsideDeclaredLimits": false,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       },
       "parent": {
@@ -523,9 +595,19 @@
           "replays": 4,
           "raw": "violation",
           "falseControl": "violation",
+          "completeBounds": false,
           "input": [
             "2"
           ]
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 240.296,
+            "native": 0.365
+          },
+          "wholeJobPeakBytes": 1439719424,
+          "bothInsideDeclaredLimits": false,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       }
     },
@@ -571,7 +653,17 @@
           "replays": 4,
           "raw": "unverifiable",
           "falseControl": "unverifiable",
+          "completeBounds": false,
           "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174, org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 240.271,
+            "native": 0.224
+          },
+          "wholeJobPeakBytes": 1437224960,
+          "bothInsideDeclaredLimits": false,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       },
       "parent": {
@@ -615,7 +707,17 @@
           "replays": 4,
           "raw": "unverifiable",
           "falseControl": "unverifiable",
+          "completeBounds": false,
           "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174, org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 240.301,
+            "native": 0.234
+          },
+          "wholeJobPeakBytes": 1437224960,
+          "bothInsideDeclaredLimits": false,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       }
     },
@@ -666,7 +768,17 @@
           "replays": 2,
           "raw": "unverifiable",
           "falseControl": "unverifiable",
+          "completeBounds": false,
           "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 0.659,
+            "native": 0.113
+          },
+          "wholeJobPeakBytes": 90288128,
+          "bothInsideDeclaredLimits": true,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       },
       "parent": {
@@ -715,7 +827,17 @@
           "replays": 2,
           "raw": "unverifiable",
           "falseControl": "unverifiable",
+          "completeBounds": false,
           "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 0.507,
+            "native": 0.103
+          },
+          "wholeJobPeakBytes": 90288128,
+          "bothInsideDeclaredLimits": true,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       }
     },
@@ -749,7 +871,17 @@
           "replays": 2,
           "raw": "unverifiable",
           "falseControl": "unverifiable",
+          "completeBounds": false,
           "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:io.micrometer.core.instrument.MeterRegistry.<clinit>()V (io.micrometer.core.instrument.MeterRegistry.<clinit>() at M10.property:41). With --gaps assume it assumes instead that io.micrometer.core.instrument.MeterRegistry.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 240.807,
+            "native": 0.264
+          },
+          "wholeJobPeakBytes": 3494051840,
+          "bothInsideDeclaredLimits": false,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       },
       "parent": {
@@ -781,7 +913,17 @@
           "replays": 2,
           "raw": "unverifiable",
           "falseControl": "unverifiable",
+          "completeBounds": false,
           "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:io.micrometer.core.instrument.MeterRegistry.<clinit>()V (io.micrometer.core.instrument.MeterRegistry.<clinit>() at M10.property:41). With --gaps assume it assumes instead that io.micrometer.core.instrument.MeterRegistry.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 240.869,
+            "native": 0.244
+          },
+          "wholeJobPeakBytes": 3494051840,
+          "bothInsideDeclaredLimits": false,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       }
     },
@@ -829,7 +971,17 @@
           "replays": 2,
           "raw": "unverifiable",
           "falseControl": "unverifiable",
+          "completeBounds": false,
           "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getCanonicalName()Ljava/lang/String;@jdk-25.0.5 (java.lang.Class.getCanonicalName() at org.apache.commons.imaging.common.Allocator.<clinit>:29). With --gaps assume it assumes instead that java.lang.Class.getCanonicalName() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 0.538,
+            "native": 0.123
+          },
+          "wholeJobPeakBytes": 97366016,
+          "bothInsideDeclaredLimits": true,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       },
       "parent": {
@@ -875,7 +1027,17 @@
           "replays": 2,
           "raw": "unverifiable",
           "falseControl": "unverifiable",
+          "completeBounds": false,
           "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getCanonicalName()Ljava/lang/String;@jdk-25.0.5 (java.lang.Class.getCanonicalName() at org.apache.commons.imaging.common.Allocator.<clinit>:29). With --gaps assume it assumes instead that java.lang.Class.getCanonicalName() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+        },
+        "budgetSensitivity": {
+          "secondsIncludingOriginReplay": {
+            "stock": 0.592,
+            "native": 0.133
+          },
+          "wholeJobPeakBytes": 97366016,
+          "bothInsideDeclaredLimits": true,
+          "method": "Conservative retrospective filter. Each engine includes its target, false control and common JVM replay. Peak memory is charged to both sides at the maximum of the complete job."
         }
       }
     }
@@ -1074,7 +1236,7 @@
           "otherFailures": [],
           "otherControlFailures": [],
           "replays": 2,
-          "reason": "missing or ambiguous registered post-call assertion"
+          "reason": "checker killed before both target and control returned a complete result"
         },
         "native": {
           "status": "not requested"

@@ -1,6 +1,4 @@
 """Reopen the frozen inputs, first decisions, controls, receipts and local report links."""
-import argparse
-from collections import Counter
 import copy
 import hashlib
 import json
@@ -10,7 +8,6 @@ import subprocess
 from urllib.parse import unquote
 
 from deployment import HERE, ROOT, INPUTS, sha
-from collect import hash_bytes
 from checker_readbacks import evaluate
 from readbacks import inspect
 from report import GROUPS, PAGE, SCOPE
@@ -44,6 +41,18 @@ def validate():
         actual=subprocess.check_output(["git","--git-dir",str(Path(r["mirror"]).expanduser()),"rev-parse",r["merge"]+"^1"],text=True).strip()
         require(actual==r["parent"],"input pair changed")
     keys=read(HERE/"first/evaluator.json")
+    basis_count=0
+    for case,pin in zip(keys,INPUTS[:12],strict=True):
+        for basis in case["independent_basis"]:
+            for side in ("parent","merge"):
+                wanted=basis.get(side+"_blob")
+                got=subprocess.run(["git","--git-dir",str(Path(pin["mirror"]).expanduser()),"rev-parse","--verify",pin[side]+":"+basis["path"]],
+                                   text=True,capture_output=True)
+                if wanted and re.fullmatch(r"[0-9a-f]{40}",wanted):
+                    require(got.returncode==0 and got.stdout.strip()==wanted,"review cites a different upstream blob")
+                else:
+                    require(got.returncode!=0,"expected missing upstream path")
+            basis_count+=1
     winners=read(HERE/"first/grades.json")
     require(len(keys)==12 and len({(v["position"],v["arm"]) for v in winners["rows"]})==36,"key or grading incomplete")
     require(sha(HERE/"first/evaluator.json")=="15d32183a7da585539128e35aac3952e70f93371b220947745bfed172889fadb","reviewer key changed")
@@ -64,6 +73,8 @@ def validate():
         require(inspect(g,g,jobs[g])==read(HERE/"readback-audit.json")[g],"JVM control validation differs")
     assembled=read(HERE/"results.json");cold=assembled["first"]
     require(len(cold)==12 and len(assembled["guided"])==8 and len([r for r in cold if r["position"] not in SCOPE])==9,"cohorts changed")
+    require(read(HERE/"cold-results.json")["positions"]==cold,"paired comparison table and study disagree")
+    require(sha(HERE/"first/engine-grades.json")==read(HERE/"first/measured.json")["comparatorFileSha256"],"first engine ledger changed")
     for g in GROUPS:
         require(sum(r["arms"][g]["usefulRuntime"] for r in cold)==assembled["counts"][g]["usefulRuntime"],"incorrect yield")
     alterations={13:("abcdefg...","incorrect"),14:("first,second|first","first,second|lost"),15:("mismatches=0","mismatches=1"),
@@ -86,9 +97,11 @@ def validate():
     pages=[PAGE,*sorted((HERE/"reviews").glob("*.md"))]
     for r in read(HERE/"directed-intake.json")["positions"]:
         if "registration" in r:
-            p=(ROOT/r["registration"]).parent;pages.extend([p/"review.md",p/"evidence-notes.md"])
+            p=(ROOT/r["registration"]).parent
+            require(read(p/"review.json")["evidenceNotes"]["sha256"]==sha(p/"evidence-notes.md"),"official report has stale case evidence")
+            pages.extend([p/"review.md",p/"evidence-notes.md"])
     link_count=sum(1 for page in pages for obj in linked(page))
-    return {"positions":len(INPUTS),"eligibleDraw":eligible,"choiceGrades":36,"caseMeasurements":receipts,
+    return {"positions":len(INPUTS),"eligibleDraw":eligible,"sourceBasisPaths":basis_count,"choiceGrades":36,"caseMeasurements":receipts,
             "reportPages":len(pages),"localLinks":link_count,"alteredGuidedOutputsRejected":rejected}
 
 if __name__=="__main__":

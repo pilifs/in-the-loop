@@ -1,5 +1,4 @@
 """Publish the study from original-identity observations and independently graded, frozen questions."""
-from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -33,12 +32,12 @@ def textline(s):
     return str(s).strip().replace("|","&#124;").replace("\n"," ")
 
 
-def original_row(n,ordinary):
+def original_row(n,ordinary,*,after=False):
     r=ordinary[n-1]
     page=ROOT/r["report"]
     review=read(page.with_suffix(".json")) if page.with_suffix(".json").is_file() else {}
     attempts=review.get("attempts",[])
-    first=attempts[0] if attempts else {}
+    first=attempts[-1 if after else 0] if attempts else {}
     original_job=first.get("job")
     evidence=[]
     for claim in review.get("claims",[]):
@@ -137,10 +136,6 @@ def engine_rows(data):
     return rows
 
 
-def seconds(job):
-    return job.get("wallSeconds") or 0
-
-
 def populate(jobs):
     oracle=read(HERE/"first/evaluator.json")
     grades={(r["position"],r["arm"]):r for r in read(HERE/"first/grades.json")["rows"]}
@@ -163,6 +158,8 @@ def populate(jobs):
 
 def write_cold(rows):
     grades=read(HERE/"engine-grades.json")
+    registered={g:read(HERE/"first"/g/"first.json") for g in ("conventional","stock")}
+    original_plans=read(HERE/"first/ordinary-proposals.json")
     for r in rows:
         n=r["position"]; page=HERE/"reviews"/f"{n:02}.md"
         lines=[f"# {r['name']}","",r["centralRequirement"],"",
@@ -175,6 +172,18 @@ def write_cold(rows):
             lines.append(f"| {arm} | {v['grade']} | {cell} | {'yes' if v['centralReached'] else 'unestablished'} | {'yes' if v['usefulRuntime'] else '—'} |")
         for arm,v in r["arms"].items():
             lines+=["",f"### {arm.title()}","",v["gradeReason"]]
+            if arm in registered:
+                proposal=registered[arm][n-1]
+                lines+=["","Registered question — "+proposal["question"]]
+                if n not in (3,4,11):
+                    parent=proposal.get("predicted_parent") or proposal.get("parent")
+                    merge=proposal.get("predicted_merge") or proposal.get("merge")
+                    lines+=["","Parent prediction — "+str(parent),"","Merge prediction — "+str(merge)]
+                lines+=["",link(page,HERE/"first"/arm/"first.json","Sealed arm questions, boundaries and controls")]
+            else:
+                plan=original_plans[n-1]
+                if plan.get("summary"):lines+=["","Registered scope — "+str(plan["summary"])]
+                if plan.get("plan"):lines+=["",link(page,ROOT/plan["plan"],"Ordinary workflow registration")]
             if v.get("scope"):lines+=["",v["scope"]]
             for side,reasons in (v.get("stops") or {}).items():lines+=["",f"{side.capitalize()} stopped at `{textline(reasons)[:300]}`."]
             if v.get("why"):lines+=["","First recorded blocker — "+textline(v["why"])[:420]]
@@ -200,6 +209,15 @@ def write_cold(rows):
                     lines.append(f"| {side} | {engine} | {checked['status']} | {textline(detail)[:260]} |")
             if m["job"].get("measurement"):
                 lines+=["",link(page,ROOT/m["job"]["measurement"],"Exact target, post-call control and original JVM readbacks")]
+        adaptations=HERE/"adaptations.json"
+        if adaptations.is_file():
+            after=[a for a in read(adaptations)["studiedAdaptiveAttempts"] if a["position"]==n]
+            if after:
+                lines+=["","## After the first ledger"]
+                for a in after:
+                    j=a["job"]; evidence=link(page,ROOT/j["measurement"],"Adaptive receipt") if j.get("measurement") else j["status"]
+                    lines+=["",f"**{a['arm'].title()}** — {a['change']} Earlier job `{a['firstJob']}`. {evidence}.",
+                            "",f"Original statement retained. Outcome — {a['scope']}. "+a["transfer"]]
         page.parent.mkdir(parents=True,exist_ok=True);page.write_text("\n".join(lines)+"\n")
 
 

@@ -1,0 +1,442 @@
+{
+  "sealedFirstLedger": "verification/experiments/java-pr-proof-transfer-20/first/measured.json",
+  "sealedFirstSha256": "2b1221e09a636684f6e7fa2d352b5583ef75b05f3d374fd7b1b34a92cfd934ec",
+  "studiedAdaptiveAttempts": [
+    {
+      "position": 1,
+      "arm": "conventional",
+      "firstJob": "20261205-020000-java-pr-proof-transf-conventional-01-b7715867",
+      "firstReceipt": "47acc8dd25df3544abc91d58c07c6666079a9dc288ae5eb907d060e48b39e638",
+      "firstStop": {
+        "fix": "recover spring-javapoet-repack-0.10.0.jar with SHA-256 44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd",
+        "parent": "recover spring-javapoet-repack-0.10.0.jar with SHA-256 44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd"
+      },
+      "change": "Recover two missing repacked libraries from another retained setup, checked against all original ordered digests.",
+      "statementSha256": "16c48aa0dcf1c47f3c94039b2b8df8b112b600713ce9d94d712d1004c828cd83",
+      "sameStatement": true,
+      "sameCallerSource": true,
+      "job": {
+        "position": 1,
+        "job": "20261205-030000-java-pr-proof-transf-adaptive-conventiona-07dd3b1e",
+        "status": "passed",
+        "source": "c4796c8c236b9102e8d682805776b139218286dc",
+        "collector": "verification/results/2026/12/05/20261205-030000-java-pr-proof-transf-adaptive-conventiona-07dd3b1e/result.json",
+        "collectorSha256": "c1d9f657b69994ca2eed966ffcd6cc5527e630d791f2a79447d0f11d1f9d3528",
+        "finishedAt": "2026-12-05T03:03:12+00:00",
+        "startedAt": "2026-12-05T03:02:44+00:00",
+        "fulfillment": "fulfilled",
+        "wallSeconds": 3.3,
+        "cpuSeconds": 3.3,
+        "peakMemoryBytes": 204079104,
+        "submittedAt": "2026-12-05T03:00:00Z",
+        "requestedResources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m"
+        },
+        "runnerLimits": {
+          "cpus": 2.0,
+          "memoryLimitBytes": 6442450944,
+          "timeoutSeconds": 960.0
+        },
+        "sourceCommittedAt": "2026-12-05T03:02:31Z",
+        "stages": {
+          "fix": "measured",
+          "parent": "measured"
+        },
+        "stops": {},
+        "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/01/20261205-030000-java-pr-proof-transf-adaptive-conventiona-07dd3b1e/result.json",
+        "measurementSha256": "71c818026ceb0462e0735a1fab5e014525ee1050a9d37e52aa6732e40c16472f"
+      },
+      "status": "passed",
+      "observations": {
+        "fix": {
+          "control_positive": "status=200,body=ok",
+          "zero_int": "status=200,body=ok",
+          "zero_duration": "status=200,body=ok"
+        },
+        "parent": {
+          "control_positive": "status=200,body=ok",
+          "zero_int": "error=java.net.http.HttpTimeoutException",
+          "zero_duration": "error=java.net.http.HttpTimeoutException"
+        }
+      },
+      "control": {
+        "why": "The caller exercises the public zero-valued timeout settings through an HTTP exchange.",
+        "controlChecked": true,
+        "centralPathReached": true,
+        "alteredControlRejected": true
+      },
+      "scope": "changed public behavior",
+      "countedAfterAdaptation": true,
+      "transfer": "A prior Spring setup supplied the same two archive bytes to both arm deployments. This tests artifact recovery across cases."
+    },
+    {
+      "position": 10,
+      "arm": "conventional",
+      "firstJob": "20261205-020000-java-pr-proof-transf-conventional-10-c7cdac62",
+      "firstReceipt": "e57c274aa6f79283c214889e96574b3267a3639d5e91bbdacaf5279f2766d41a",
+      "firstStop": {
+        "fix": "merge class path unavailable or javac failed",
+        "parent": "merge class path unavailable or javac failed"
+      },
+      "change": "Close the real registry in finally. The frozen version incorrectly assumed it implemented AutoCloseable.",
+      "statementSha256": "921ed9ce37231c9ad2e37324a5839c43a5eb4c1ce519e335bcb1a138383d343f",
+      "sameStatement": true,
+      "sameCallerSource": false,
+      "job": {
+        "position": 10,
+        "job": "20261205-030000-java-pr-proof-transf-adaptive-conventiona-4487076f",
+        "status": "passed",
+        "source": "c4796c8c236b9102e8d682805776b139218286dc",
+        "collector": "verification/results/2026/12/05/20261205-030000-java-pr-proof-transf-adaptive-conventiona-4487076f/result.json",
+        "collectorSha256": "2d2a59e69f3777aa339f1fdf46070bf6cf8a60ba5fa8495a617f251d99e7d01a",
+        "finishedAt": "2026-12-05T03:03:10+00:00",
+        "startedAt": "2026-12-05T03:02:44+00:00",
+        "fulfillment": "fulfilled",
+        "wallSeconds": 1.2,
+        "cpuSeconds": 1.9,
+        "peakMemoryBytes": 172875776,
+        "submittedAt": "2026-12-05T03:00:00Z",
+        "requestedResources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m"
+        },
+        "runnerLimits": {
+          "cpus": 2.0,
+          "memoryLimitBytes": 6442450944,
+          "timeoutSeconds": 960.0
+        },
+        "sourceCommittedAt": "2026-12-05T03:02:31Z",
+        "stages": {
+          "fix": "measured",
+          "parent": "measured"
+        },
+        "stops": {},
+        "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/10/20261205-030000-java-pr-proof-transf-adaptive-conventiona-4487076f/result.json",
+        "measurementSha256": "c08866c276dd346817eda779ef4103f57fe56653e669cf22392431618b433662"
+      },
+      "status": "passed",
+      "observations": {
+        "fix": {
+          "success_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+          "success_first_registration_failures": "0",
+          "failure_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+          "failure_first_registration_failures": "0",
+          "control_failure_only_counts": "resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+          "control_failure_only_registration_failures": "0"
+        },
+        "parent": {
+          "success_first_counts": "resilience4j_timer_calls_seconds_count{kind=\"successful\",name=\"checkout\"} 1",
+          "success_first_registration_failures": "1",
+          "failure_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+          "failure_first_registration_failures": "1",
+          "control_failure_only_counts": "resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+          "control_failure_only_registration_failures": "0"
+        }
+      },
+      "control": {
+        "why": "A real downstream registry must export both outcome series in either registration order.",
+        "controlChecked": true,
+        "centralPathReached": true,
+        "alteredControlRejected": true
+      },
+      "scope": "changed public behavior",
+      "countedAfterAdaptation": true,
+      "transfer": "The explicit-close patch concerns this observer. Transfer to another upstream PR was not tested."
+    },
+    {
+      "position": 12,
+      "arm": "conventional",
+      "firstJob": "20261205-020000-java-pr-proof-transf-conventional-12-86c37648",
+      "firstReceipt": "5854a3c3d7bd74cf1a95a75dc224a5e1d3615534180257c03f113c7edd7752a1",
+      "firstStop": {
+        "fix": "recover commons-imaging-1.0.0-alpha7-SNAPSHOT.jar with SHA-256 0a48ed91b651ea4880f34cc04b4a0a84bdfe6fa040b92e7b62f1a1691b4321ad",
+        "parent": "recover commons-imaging-1.0.0-alpha7-SNAPSHOT.jar with SHA-256 1e33ef7b8a0fa5d0be8f0d239f2416a829cfb4a3a39a2fe6851b71f87c8b7c0e"
+      },
+      "change": "Run the existing original consumer build on its prepared offline operation with CASE_JARS_TO. Bind every ordered runtime entry before running the unchanged caller.",
+      "statementSha256": "e29727f1d04502b90e6f5076be4f302a1248cdbb012903d2e700cacb189a2254",
+      "sameStatement": true,
+      "sameCallerSource": true,
+      "job": {
+        "position": 12,
+        "job": "20261205-030000-java-pr-proof-transf-adaptive-conventiona-67565222",
+        "status": "passed",
+        "source": "c4796c8c236b9102e8d682805776b139218286dc",
+        "collector": "verification/results/2026/12/05/20261205-030000-java-pr-proof-transf-adaptive-conventiona-67565222/result.json",
+        "collectorSha256": "ae3439942b6e0484fb7bf85a48d4b310dd947ed28adc76c47bf8e75ed1f67fe3",
+        "finishedAt": "2026-12-05T03:05:21+00:00",
+        "startedAt": "2026-12-05T03:02:44+00:00",
+        "fulfillment": "fulfilled",
+        "wallSeconds": 128.9,
+        "cpuSeconds": 162.6,
+        "peakMemoryBytes": 1313775616,
+        "submittedAt": "2026-12-05T03:00:00Z",
+        "requestedResources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "12m"
+        },
+        "runnerLimits": {
+          "cpus": 2.0,
+          "memoryLimitBytes": 6442450944,
+          "timeoutSeconds": 2880.0
+        },
+        "sourceCommittedAt": "2026-12-05T03:02:31Z",
+        "stages": {
+          "fix": "measured",
+          "parent": "measured"
+        },
+        "stops": {},
+        "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/12/20261205-030000-java-pr-proof-transf-adaptive-conventiona-67565222/result.json",
+        "measurementSha256": "81d697a0efb84df687f5f0e65eb384df7087ae82920aa01dc1b1fa3da62028f3"
+      },
+      "status": "passed",
+      "observations": {
+        "fix": {
+          "control_png": "true",
+          "control_text": "false",
+          "loaded_commons_lang3": "3.21.0"
+        },
+        "parent": {
+          "control_png": "true",
+          "control_text": "false",
+          "loaded_commons_lang3": "3.20.0"
+        }
+      },
+      "control": {
+        "why": "The consumer needs its own unoverridden runtime graph and an observation of the actually loaded dependency.",
+        "controlChecked": true,
+        "centralPathReached": false,
+        "alteredControlRejected": true
+      },
+      "scope": "loaded dependency",
+      "countedAfterAdaptation": true,
+      "transfer": "Both independent consumer callers can share the same recovery recipe. The executions remain specific to this PR."
+    },
+    {
+      "position": 1,
+      "arm": "stock",
+      "firstJob": "20261205-020000-java-pr-proof-transf-stock-01-47e813e1",
+      "firstReceipt": "87007e70f900f1bbe1d7bde82f2a5319a685e1d8077a2e5d55dba753f785ce39",
+      "firstStop": {
+        "fix": "recover spring-javapoet-repack-0.10.0.jar with SHA-256 44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd",
+        "parent": "recover spring-javapoet-repack-0.10.0.jar with SHA-256 44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd"
+      },
+      "change": "Recover two missing repacked libraries from another retained setup, checked against all original ordered digests.",
+      "statementSha256": "58a3209eedc77eb3db01c201f32423d2c14c165247000508e8101617f98371c4",
+      "sameStatement": true,
+      "sameCallerSource": true,
+      "job": {
+        "position": 1,
+        "job": "20261205-030000-java-pr-proof-transf-adaptive-stock-01-c0da30f1",
+        "status": "passed",
+        "source": "c4796c8c236b9102e8d682805776b139218286dc",
+        "collector": "verification/results/2026/12/05/20261205-030000-java-pr-proof-transf-adaptive-stock-01-c0da30f1/result.json",
+        "collectorSha256": "2fd8460865eff8adc59d72e7d8e3e0729cb40e76f587295224c3775dc6a47fd3",
+        "finishedAt": "2026-12-05T03:03:12+00:00",
+        "startedAt": "2026-12-05T03:02:44+00:00",
+        "fulfillment": "fulfilled",
+        "wallSeconds": 3.3,
+        "cpuSeconds": 3.4,
+        "peakMemoryBytes": 237920256,
+        "submittedAt": "2026-12-05T03:00:00Z",
+        "requestedResources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m"
+        },
+        "runnerLimits": {
+          "cpus": 2.0,
+          "memoryLimitBytes": 6442450944,
+          "timeoutSeconds": 960.0
+        },
+        "sourceCommittedAt": "2026-12-05T03:02:31Z",
+        "stages": {
+          "fix": "measured",
+          "parent": "measured"
+        },
+        "stops": {},
+        "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-stock/01/20261205-030000-java-pr-proof-transf-adaptive-stock-01-c0da30f1/result.json",
+        "measurementSha256": "a44b25d3809f4633cf5df1435503e269e956d526b19dde457291d47ec9d3c678"
+      },
+      "status": "passed",
+      "observations": {
+        "fix": {
+          "positive_timeout_control": "200/ok",
+          "int_zero": "200/ok",
+          "duration_zero": "200/ok"
+        },
+        "parent": {
+          "positive_timeout_control": "200/ok",
+          "int_zero": "java.net.http.HttpTimeoutException",
+          "duration_zero": "java.net.http.HttpTimeoutException"
+        }
+      },
+      "control": {
+        "why": "The caller exercises the public zero-valued timeout settings through an HTTP exchange.",
+        "controlChecked": true,
+        "centralPathReached": true,
+        "alteredControlRejected": true
+      },
+      "scope": "changed public behavior",
+      "countedAfterAdaptation": true,
+      "transfer": "A prior Spring setup supplied the same two archive bytes to both arm deployments. This tests artifact recovery across cases."
+    },
+    {
+      "position": 12,
+      "arm": "stock",
+      "firstJob": "20261205-020000-java-pr-proof-transf-stock-12-0841a4dd",
+      "firstReceipt": "aa2f3ee412e2ecdbc6b1395bca29f50eb9a19bbaa7ec26c68e76473a27649e35",
+      "firstStop": {
+        "fix": "recover commons-imaging-1.0.0-alpha7-SNAPSHOT.jar with SHA-256 0a48ed91b651ea4880f34cc04b4a0a84bdfe6fa040b92e7b62f1a1691b4321ad",
+        "parent": "recover commons-imaging-1.0.0-alpha7-SNAPSHOT.jar with SHA-256 1e33ef7b8a0fa5d0be8f0d239f2416a829cfb4a3a39a2fe6851b71f87c8b7c0e"
+      },
+      "change": "Run the existing original consumer build on its prepared offline operation with CASE_JARS_TO. Bind every ordered runtime entry before running the unchanged caller.",
+      "statementSha256": "47a45414f364331763438363d12af81ea0860e2cb0cbf6bdff03842d012d02ab",
+      "sameStatement": true,
+      "sameCallerSource": true,
+      "job": {
+        "position": 12,
+        "job": "20261205-030000-java-pr-proof-transf-adaptive-stock-12-13e94098",
+        "status": "passed",
+        "source": "c4796c8c236b9102e8d682805776b139218286dc",
+        "collector": "verification/results/2026/12/05/20261205-030000-java-pr-proof-transf-adaptive-stock-12-13e94098/result.json",
+        "collectorSha256": "0ff235d3d3dcb73ee068aa789aeeefc95d3206034711d7b0d1b3fb3bc435ab15",
+        "finishedAt": "2026-12-05T03:05:20+00:00",
+        "startedAt": "2026-12-05T03:02:44+00:00",
+        "fulfillment": "fulfilled",
+        "wallSeconds": 127.7,
+        "cpuSeconds": 161.0,
+        "peakMemoryBytes": 1199149056,
+        "submittedAt": "2026-12-05T03:00:00Z",
+        "requestedResources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "12m"
+        },
+        "runnerLimits": {
+          "cpus": 2.0,
+          "memoryLimitBytes": 6442450944,
+          "timeoutSeconds": 2880.0
+        },
+        "sourceCommittedAt": "2026-12-05T03:02:31Z",
+        "stages": {
+          "fix": "measured",
+          "parent": "measured"
+        },
+        "stops": {},
+        "measurement": "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-stock/12/20261205-030000-java-pr-proof-transf-adaptive-stock-12-13e94098/result.json",
+        "measurementSha256": "3935999de8cea713f064dde6247fef33082459add7ee22a013b01c32d8abc0af"
+      },
+      "status": "passed",
+      "observations": {
+        "fix": {
+          "loaded_commons_lang": "3.21.0",
+          "recognized_png": "true",
+          "unsupported_extension_control": "false"
+        },
+        "parent": {
+          "loaded_commons_lang": "3.20.0",
+          "recognized_png": "true",
+          "unsupported_extension_control": "false"
+        }
+      },
+      "control": {
+        "why": "The consumer needs its own unoverridden runtime graph and an observation of the actually loaded dependency.",
+        "controlChecked": true,
+        "centralPathReached": false,
+        "alteredControlRejected": true
+      },
+      "scope": "loaded dependency",
+      "countedAfterAdaptation": true,
+      "transfer": "Both independent consumer callers can share the same recovery recipe. The executions remain specific to this PR."
+    }
+  ],
+  "earlierURLWorkflowRetries": [
+    {
+      "position": 6,
+      "firstStop": "[Errno 2] No such file or directory: '/tmp/project-proof-j21z3s46/jars/fix/commons-collections4-4.6.1-SNAPSHOT.jar'",
+      "attempts": [
+        {
+          "job": "20261203-224057-pr-commons-collect-7-review-57e1b001",
+          "status": "failed",
+          "sourceCommit": "ba85edcb9834b9fe0e07d4b3e1abdbd8f2653b31",
+          "wallSeconds": 84.7,
+          "collectorSha256": "65e1821e541ea19f3ca3be56de81a367404797ff47bbc9e7af606c691048817f"
+        },
+        {
+          "job": "20261203-224057-pr-commons-collect-7-review-7e003de0",
+          "status": "passed",
+          "sourceCommit": "8b948a006caecf9d80ade359bd59c61c0a48e029",
+          "wallSeconds": 108.6,
+          "collectorSha256": "35074022558ebb28e2ab114a9291aa9985a8c4683944dff4028339bd749cb255"
+        }
+      ],
+      "currentPublication": "covered"
+    },
+    {
+      "position": 8,
+      "firstStop": "public parent q6: org.jsoup.Jsoup did not load from jsoup-1.24.1-SNAPSHOT.jar. ",
+      "attempts": [
+        {
+          "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-a406b1ee",
+          "status": "failed",
+          "sourceCommit": "4916c00ebad042650f4e700654817b5bf204aee5",
+          "wallSeconds": 42.3,
+          "collectorSha256": "8690621fc5092662e331a6971bcd87b5be2fa3aaae91725fbb3e51985ec2ad8e"
+        },
+        {
+          "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-35c7e4f8",
+          "status": "failed",
+          "sourceCommit": "27232e06b759e54f4fd7103b77c83000b2b8e2b6",
+          "wallSeconds": 46.9,
+          "collectorSha256": "9c740336fdcd1f36bebcb7a137034a33458b243b0900d7fdea91aa98cad946a2"
+        },
+        {
+          "job": "20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80",
+          "status": "passed",
+          "sourceCommit": "0d0e2cadc1f34e09fa308e96342b20ba227e1309",
+          "wallSeconds": 124.7,
+          "collectorSha256": "759405a96d665c29dd35a1672b16cc8d8293b2895e0f5374f94f54db88c985df"
+        }
+      ],
+      "currentPublication": "covered"
+    },
+    {
+      "position": 12,
+      "firstStop": "[Errno 2] No such file or directory: '/tmp/project-proof-ec6dye3d/jars/fix/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar'",
+      "attempts": [
+        {
+          "job": "20261203-224538-pr-commons-imaging-5-review-56f79a12",
+          "status": "failed",
+          "sourceCommit": "114c7ce9e96712e02c5057863d813c5566f5671b",
+          "wallSeconds": 118.1,
+          "collectorSha256": "435770fb8300b3608d2550d24060c139375ff5eab61ec3c2f04c5cc4f0b4173c"
+        },
+        {
+          "job": "20261203-224538-pr-commons-imaging-5-review-b62a3b63",
+          "status": "passed",
+          "sourceCommit": "3f10605bb602c3be49950356664366c5772c513b",
+          "wallSeconds": 138.7,
+          "collectorSha256": "726dd32ffd8b5d73a0e11060bb123dad3a5216eee5a3e3674f93c6c7e1267b80"
+        },
+        {
+          "job": "20261203-224538-pr-commons-imaging-5-review-7ef17716",
+          "status": "passed",
+          "sourceCommit": "9755f105470ee9190d74ff5defd3424e768f19b8",
+          "wallSeconds": 137.3,
+          "collectorSha256": "53e61a30f02d96a5db8b005fc01c75d0131142f1b5f45068c26a7f485ac9177a"
+        }
+      ],
+      "currentPublication": "covered"
+    }
+  ],
+  "heldOriginalEntries": [
+    1,
+    7,
+    10
+  ],
+  "scope": "Independent arm repairs have no effect on C's first outcome. The original hold and assessment remain in place."
+}
