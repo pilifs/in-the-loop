@@ -1,0 +1,78 @@
+{
+  "schema": "stream-arm/v1",
+  "task": "history-1-7-1",
+  "arm": "mapping",
+  "trial": "selector-prefix",
+  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
+  "environment": {
+    "cold": true,
+    "osPageCache": "unknown",
+    "cpus": 1,
+    "memoryLimitBytes": 4294967296
+  },
+  "subject": "xxh32-stream",
+  "side": "1.7.1",
+  "binding": {
+    "checkedEntry": "streams.Partitions#history(I)I",
+    "entry": {
+      "entry": "streams.Partitions#history(I)I",
+      "classSha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+      "loadedFrom": "adapter-v1-7-1.jar",
+      "subject": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+      "subjectClassSha256": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7"
+    },
+    "classpath": [
+      {
+        "path": "driver.jar",
+        "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
+        "role": "driver"
+      },
+      {
+        "path": "adapter-v1-7-1.jar",
+        "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+        "role": "adapter"
+      },
+      {
+        "path": "lib/org.lz4/lz4-java-1.7.1.jar",
+        "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+        "role": "original"
+      }
+    ],
+    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+    "claimSha256": "164e34784e6601cf430693c8957a4b958fe0f30ff6fddf069c79c3eb2ee34b33",
+    "guard": "code >= 0 && code < 262144",
+    "assertion": "result == 1",
+    "bounds": {
+      "unwind": 160,
+      "maxArrayLength": 128
+    },
+    "subject": "xxh32-stream",
+    "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+    "task": "history-1-7-1",
+    "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+  },
+  "targetPreparationSeconds": 2.8428,
+  "execution": {
+    "status": "exited",
+    "exit": 0,
+    "wallSeconds": 0.053,
+    "cpuSeconds": 0.046,
+    "peakRssBytes": 179888128,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+    "stdout": "verify-map.stdout",
+    "stdoutSha256": "bcd293a952ea450acc4dce2de2593a331bf5ea865e7b06936231f2962548d58a",
+    "stderr": "verify-map.stderr",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "observation": {
+    "status": "checked selector mapping",
+    "coordinates": 262144,
+    "unchangedPrefixBytes": 72,
+    "prefixSha256": "bde271bb5383cfc678f53a735d0d4e6786e2a121c3a87a52ea0c869a92e9b332",
+    "originalClassSha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+    "projectedClassSha256": "817a06a1419acc82ae01dc62dfb06a5d8aafd56fc1df401cebde8baa9bbe459c",
+    "locals": "seed local 1 length local 3 cut mask local 4"
+  },
+  "elapsedSeconds": 4.669
+}

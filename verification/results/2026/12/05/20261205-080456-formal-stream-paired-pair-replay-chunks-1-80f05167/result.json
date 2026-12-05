@@ -1,0 +1,429 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167",
+  "title": "Validate both releases together for example 648",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 11.1s, peak 162.2 MiB (estimated 10m00s, 4.0 GiB); 13 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167.json",
+    "sha256": "d878016725f4ebf357b4920450eae128d0304619e36c454b077b08df9e54b326",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167",
+      "title": "Validate both releases together for example 648",
+      "description": "Regenerate the numbered release-preservation replay on both original artifacts, with both released inputs in the checked cache. Retain the structured direct and adapter readings and require the paired expectation to hold. The diagnostic JVM perf counter is explicitly disabled and recorded on these controls.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "source:provenance"
+        ]
+      },
+      "case": "formal-verification-opportunities",
+      "batch": {
+        "id": "formal-stream-paired-targets",
+        "row": "pair-replay-chunks-1-15",
+        "work": "80f05167aff1a486ca0c8205322e00b488ffee9c618d7d2960757f91dbf6b08c"
+      },
+      "submitted": {
+        "at": "2026-12-05T08:04:56+00:00"
+      },
+      "resources": {
+        "cpus": 1,
+        "memory": "4G",
+        "memoryLimit": "4G",
+        "duration": "10m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Qualify the numbered positive release pair",
+          "phase": "other",
+          "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 pair-replay --trial paired-replay"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/formal-verification-opportunities/attempts/paired-replay/pair-replay/chunks-1-15",
+        "examples/648-codec-streaming-murmur/receipts/replay-releases"
+      ]
+    }
+  },
+  "sourceCommit": "09cc624d287550dab49655969c984ccda0ddc70b",
+  "runnerRoles": {
+    "source": "09cc624d287550dab49655969c984ccda0ddc70b",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T08:20:37+00:00",
+  "finishedAt": "2026-12-05T08:21:30+00:00",
+  "wallSeconds": 53.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1339971,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+      "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 170086400,
+    "wallSeconds": 11.1,
+    "cpuSeconds": 7.9,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Qualify the numbered positive release pair",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 pair-replay --trial paired-replay",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 11.129,
+      "cpuSeconds": 7.92,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 170086400,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-qualify-the-numbered-positive.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/paired-replay/pair-replay/chunks-1-15/attempt.json",
+      "change": "added",
+      "bytes": 2292,
+      "sha256": "d0db4ad11be7967523eac82d7c499961990e408381c1ebb9bd7528751f8dbab7",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "e34fc2453fc3add3f3e88ecf787b88c6992c168ead4c3bb7a60a2fc5f29d3262",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/plan.json",
+      "change": "added",
+      "bytes": 6608,
+      "sha256": "f66e60f6445d5b22b6c0a4391da6d2f74f730ccfcfb814fac9d6620084ece010",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/control-v1-14-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/control-v1-14-jdk21.stdout",
+      "change": "added",
+      "bytes": 204,
+      "sha256": "f9ee8020d2c0cb242dad06fb374da1aa1efeb7acfe73858838009eb3cad598af",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/control-v1-15-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/control-v1-15-jdk21.stdout",
+      "change": "added",
+      "bytes": 204,
+      "sha256": "f9ee8020d2c0cb242dad06fb374da1aa1efeb7acfe73858838009eb3cad598af",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/controls.json",
+      "change": "added",
+      "bytes": 6741,
+      "sha256": "95a345bd7746f9c4e7527e3464cbd63a631cf1717b2e1b8e5d87523dad4becbe",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/execution.json",
+      "change": "added",
+      "bytes": 6637,
+      "sha256": "b56a7920f86d426e8a38af726fc202461ad8007ec09fbce94a528fd388bde02b",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/streams.json",
+      "change": "added",
+      "bytes": 1707,
+      "sha256": "59ca623439d8024cd6063eed0f251fccb7db910fb7e3748c0bca717169c956fe",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/summary.txt",
+      "change": "added",
+      "bytes": 296,
+      "sha256": "e85da110c4feae21354b2f0c2532d375d932949258f861298dc672d3aebaa4a0",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/result.json",
+      "change": "added",
+      "bytes": 7822,
+      "sha256": "d982bae602b808304b026c2c7f7aef5d5ee5d7149605aecead7d961f3cf1b301",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-releases/executions/20261205T082124Z-c0f6bbc3/attempt.json",
+      "change": "added",
+      "bytes": 6035,
+      "sha256": "18d893ac9953df60a5ef2d2b3b357f22a1b7cc65bb2c91ad5c5dfc2de23d4b30",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T08:26:27+00:00",
+    "applied": [
+      "verification/experiments/formal-verification-opportunities/attempts/paired-replay/pair-replay/chunks-1-15/attempt.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/completion.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/plan.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/control-v1-14-jdk21.stderr",
+      "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/control-v1-14-jdk21.stdout",
+      "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/control-v1-15-jdk21.stderr",
+      "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/control-v1-15-jdk21.stdout",
+      "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/controls.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/execution.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/streams.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/records/summary.txt",
+      "examples/648-codec-streaming-murmur/receipts/replay-releases/20261205T082124Z-c0f6bbc3/result.json",
+      "examples/648-codec-streaming-murmur/receipts/replay-releases/executions/20261205T082124Z-c0f6bbc3/attempt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "48681a3c9d80243343bce371e95a153ff68b87e739b6b67e6c71e83a5765f950",
+    "disk": {
+      "resultBytes": 69632,
+      "retainedBytes": 217088
+    }
+  },
+  "attempt": {
+    "id": "20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167.001.65352c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167/001-65352c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 42.0,
+  "declared": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/paired-replay/pair-replay/chunks-1-15",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167.001.65352c"
+    },
+    {
+      "path": "examples/648-codec-streaming-murmur/receipts/replay-releases",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 12
+      },
+      "producer": "20261205-080456-formal-stream-paired-pair-replay-chunks-1-80f05167.001.65352c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 941.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 53.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 42.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 11.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 7.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 11.1
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T08:10:34+00:00",
+      "seenAt": "2026-12-05T08:11:24+00:00",
+      "admittedAt": "2026-12-05T08:20:37+00:00",
+      "startedAt": "2026-12-05T08:20:37+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 50.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 553.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "all workers busy",
+          "at": "2026-12-05T08:11:26+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T082130Z-922682114b1460b1",
+      "outputs": "20261205T082131Z-11763850a4337769",
+      "diff": "20261205T082131Z-20976230289172e9"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 676387459072,
+    "peakBytes": 2890190848,
+    "endBytes": 2890190848,
+    "retainedBytes": 200704,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
