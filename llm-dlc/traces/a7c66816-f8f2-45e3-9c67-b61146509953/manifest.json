@@ -12,27 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-04T23:02:28.293Z",
-  "ended": "2026-12-04T23:54:34.282Z",
-  "duration_seconds": 3126,
+  "ended": "2026-12-05T00:01:48.227Z",
+  "duration_seconds": 3560,
   "stats": {
-    "turns": 16,
-    "api_calls": 121,
-    "tool_calls": 130,
+    "turns": 21,
+    "api_calls": 139,
+    "tool_calls": 148,
     "tool_errors": 1,
-    "compactions": 3,
-    "peak_context_tokens": 163399,
+    "compactions": 4,
+    "peak_context_tokens": 166411,
     "usage": {
-      "input_tokens": 248,
-      "output_tokens": 72560,
-      "cache_read_input_tokens": 11599469,
-      "cache_creation_input_tokens": 430953
+      "input_tokens": 284,
+      "output_tokens": 81375,
+      "cache_read_input_tokens": 12962468,
+      "cache_creation_input_tokens": 502692
     }
   },
   "tools": {
-    "Bash": 118,
+    "Bash": 135,
     "Read": 5,
-    "Write": 4,
-    "Edit": 3
+    "Edit": 4,
+    "Write": 4
   },
   "files_touched": [
     "jobs/profiles/aeron-io/agrona.json",
@@ -86,24 +86,38 @@
     {
       "index": 3,
       "started": "2026-12-04T23:23:43.768Z",
-      "ended": "2026-12-04T23:54:34.282Z",
+      "ended": "2026-12-04T23:56:39.075Z",
       "turns": 5,
-      "api_calls": 47,
+      "api_calls": 49,
       "usage": {
-        "input_tokens": 96,
-        "output_tokens": 30173,
-        "cache_read_input_tokens": 5655790,
-        "cache_creation_input_tokens": 149635
+        "input_tokens": 100,
+        "output_tokens": 31767,
+        "cache_read_input_tokens": 5985206,
+        "cache_creation_input_tokens": 152647
       },
-      "peak_context_tokens": 163399
+      "peak_context_tokens": 166411
+    },
+    {
+      "index": 4,
+      "started": "2026-12-04T23:57:32.905Z",
+      "ended": "2026-12-05T00:01:48.227Z",
+      "turns": 5,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 32,
+        "output_tokens": 7221,
+        "cache_read_input_tokens": 1033583,
+        "cache_creation_input_tokens": 68727
+      },
+      "peak_context_tokens": 82491
     }
   ],
   "log": {
-    "sha256": "c263ce3a491e42e10551bcd811123b8340f4cc01b2c0c459aa080c81b992752e",
-    "bytes": 4271141,
-    "lines": 1292,
-    "gzip_bytes": 906557,
-    "path": "llm-dlc/traces/a7c66816-f8f2-45e3-9c67-b61146509953/logs/c263ce3a491e42e10551bcd811123b8340f4cc01b2c0c459aa080c81b992752e.jsonl.gz"
+    "sha256": "aed8fe49f76c9ffdafbad86e95c69341086d795faf41c51d46a201ea61eb6e78",
+    "bytes": 5107342,
+    "lines": 1522,
+    "gzip_bytes": 1096158,
+    "path": "llm-dlc/traces/a7c66816-f8f2-45e3-9c67-b61146509953/logs/aed8fe49f76c9ffdafbad86e95c69341086d795faf41c51d46a201ea61eb6e78.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -138,6 +152,14 @@
       "summary": "Profile Agrona, Reactor and H2 for proof-transfer-20 and pin its third round (verification pending)",
       "body": "The second round's nine landed-tests tasks came back with six ready at tests-run (Spring #37003, Lang #1875 and #1519, Collections #716, Maven #12237, Guava #8850; results in commit 321489f27811) and three withheld at the consumer stage. Each withheld log gave a build reason, now a build profile: Agrona's :agrona:test needs the JNI library, whose bootstrapZig downloads Zig from ziglang.org with curl outside any door, so jobs/profiles/aeron-io/agrona.json leaves the two native tasks out (its jars lack the native library, J10, may-not for native code); Reactor's build selects toolchains 8, 11, 17 and 21 beside 25, so jobs/profiles/reactor/reactor-core.json names them and the case is given this machine's JDKs (J9); H2's landed TestMVStore is no JUnit test and Surefire ran none, so the case names H2's own JUnit bridge org.h2.test.TestAllJunit (TestAll ci, TestMVStore among its tests) and jobs/profiles/h2database/h2database.json gives it 90 minutes and a 7200 s timeout (J11). The request was expanded and pinned again; setup.py check is clean and the setup record was rewritten into the page. Pin job: 20261204-230517-java-pr-proof-transf-pin-8a515954.",
       "log_sha256": "c263ce3a491e42e10551bcd811123b8340f4cc01b2c0c459aa080c81b992752e"
+    },
+    {
+      "change_id": "qnxmvxomwvvkopqkyzxzwtwyynkorwnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the proof-transfer-20 third round and ask again for its three re-profiled tasks (verification pending)",
+      "body": "The third pin of the java-pr-proof-transfer-20 setup (job 20261204-230517-java-pr-proof-transf-pin-8a515954) passed with 36 entries and no problems; its result is in commit dd3fdfec773b on another head. setup.py lock composed the input lock from it. setup.py tasks then wrote the six ready cases' readiness operations unchanged, so their receipts stand. It wrote new operations for Agrona #385, Reactor #4440 and H2 #4572, which now carry the build profiles of judgments J9-J11: Agrona's native tasks are left out, Reactor gets JDKs 8, 11, 17 and 21, and H2 runs TestAllJunit with a 2-hour timeout.",
+      "log_sha256": "aed8fe49f76c9ffdafbad86e95c69341086d795faf41c51d46a201ea61eb6e78"
     }
   ],
   "logs": {
@@ -157,6 +179,12 @@
       "bytes": 2013299,
       "lines": 594,
       "gzip_bytes": 442958,
+      "url": null
+    },
+    "aed8fe49f76c9ffdafbad86e95c69341086d795faf41c51d46a201ea61eb6e78": {
+      "bytes": 5107342,
+      "lines": 1522,
+      "gzip_bytes": 1096158,
       "url": null
     },
     "c263ce3a491e42e10551bcd811123b8340f4cc01b2c0c459aa080c81b992752e": {

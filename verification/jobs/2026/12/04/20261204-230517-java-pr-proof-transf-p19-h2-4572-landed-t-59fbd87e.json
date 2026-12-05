@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-230517-java-pr-proof-transf-p19-h2-4572-landed-t-59fbd87e",
+  "title": "p19-h2-4572: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-proof-transfer-20 (request verification/setups/java-pr-proof-transfer-20/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7bfbcbcde3bcddb87246524e6ffdd408b1643fc55f925d299f389874f74f0ba6.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-proof-transfer-20"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "p19-h2-4572",
+  "batch": {
+    "id": "java-pr-proof-transfer-20",
+    "row": "p19-h2-4572-landed-tests",
+    "work": "59fbd87e1795f1102f460ce29a8452c753dc4db4c00eb4a18de04dde452e9b5d"
+  },
+  "submitted": {
+    "by": "setup agent of llm-dlc/loops/java-pr-proof-transfer-20-brief.md",
+    "at": "2026-12-04T23:05:17+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "7bfbcbcde3bcddb87246524e6ffdd408b1643fc55f925d299f389874f74f0ba6"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "90m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572.json fix verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572.json parent verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572.json transplant verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261204-230517-java-pr-proof-transf-p19-h2-4572-landed-t-a160bd01"
+}
