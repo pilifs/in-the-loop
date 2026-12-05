@@ -1,0 +1,13 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "h2database/h2database",
+  "note": "H2's Maven build is in h2/ (a case says \"base\": \"h2\"). Its tests are not JUnit tests: each extends org.h2.test.TestBase and runs from a main method or through org.h2.test.TestAll. Surefire includes TestAllJunit.java alone (h2/pom.xml), a single JUnit 5 test that runs TestAll.main(\"ci\"), the fast suite under several configurations (memory, file, networked on loopback, AES), and that suite adds the store tests (TestMVStore among them, TestAll.testAdditional). Named as a landed class, a TestBase test runs nothing under Surefire, so the template's step withholds the task (java-pr-proof-transfer-20 p19, readiness 82a5fcad27b2, seen at 9c0bd44d741215871a8600bb7dad21aa7304e687): a case of H2 names \"tests\": [\"org.h2.test.TestAllJunit\"], and one executed JUnit test then stands for the whole ci suite, whose log names each test class it ran. The suite takes far longer than one class, at both pins: hence the time below, an estimate until a receipt measures it.",
+  "tool": "maven",
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "90m"
+  },
+  "timeout": 7200,
+  "settings": []
+}

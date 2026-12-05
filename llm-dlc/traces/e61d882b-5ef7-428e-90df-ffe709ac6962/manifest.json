@@ -27526,6 +27526,54 @@
       "summary": "Record the watcher's decisions on the proof-transfer-20 setup",
       "body": "Six answers to the setup run of java-pr-proof-transfer-20 (D001-D006): five stops while only its pin and readiness jobs were out, each followed by a restart once they came back, and a final stop when setup was complete (8 of 9 new cases ready at tests-run, H2 #4572 withheld after three tries, J12).",
       "log_sha256": "511105ad3ea90842cc66466068a627cbad6268191a147d5f9c34710b050bef43"
+    },
+    {
+      "change_id": "xsnmuwywxmlvyoqkvttzsuvqokmsxwzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the proof-transfer-20 setup and pin its first round (verification pending)",
+      "body": "The setup request for llm-dlc/loops/java-pr-proof-transfer-20-brief.md covers position 2 (Spring #37003, which had no setup of its own) and the guided cases 13-20. Each case uses the landed-tests template at tests-run, with its runtime closure. Positions 1 and 3-12 reuse their complete Proof Workflow setups (J1). Five merges the mirrors here lack (Commons Lang #1875 and #1519, Agrona #385, Reactor #4440, H2 #4572) are fetched by id in this first pin round, so that their parents can be read before the second round (J4). Agrona is named at its moved home, aeron-io, which is outside the machine's source list (J3).\n\nPin job: 20261204-230517-java-pr-proof-transf-pin-d22bd169 (batch java-pr-proof-transfer-20-pin). Checked with setup.py check and expand; nothing was built inline.",
+      "log_sha256": "511105ad3ea90842cc66466068a627cbad6268191a147d5f9c34710b050bef43"
+    },
+    {
+      "change_id": "tklumuzszooxrkpokpxzokltrrtkwyoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the proof-transfer-20 first round and pin its second (verification pending)",
+      "body": "The first pin job of the java-pr-proof-transfer-20 setup (20261204-230517-java-pr-proof-transf-pin-d22bd169) passed: 28 entries, no problems, one warning for the unlisted https://github.com/aeron-io/ (Agrona's own repository, proposed for the list). setup.py lock composed the input lock from it. The five merges it fetched (Commons Lang #1875 and #1519, Agrona #385, Reactor Core #4440, H2 #4572) now have their first parents as parent pins and the landed-tests template with the runtime closure; expand wrote their tasks at tests-run. H2 builds from its h2/ folder. Judgment calls J5-J8 record the H2 folder and its main-method test, the Reactor jcstress fixture left to mid-proof, and the second round. The new pin job is 20261204-230517-java-pr-proof-transf-pin-22287853 (batch java-pr-proof-transfer-20-pin); after it, lock again, then tasks.",
+      "log_sha256": "511105ad3ea90842cc66466068a627cbad6268191a147d5f9c34710b050bef43"
+    },
+    {
+      "change_id": "tpvlkzlotttvztpoussqwmvprrxlmsxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the proof-transfer-20 second round and ask for its nine tasks (verification pending)",
+      "body": "The second pin job of the java-pr-proof-transfer-20 setup (20261204-230517-java-pr-proof-transf-pin-22287853) passed with 35 entries and no problems, including the parent commits of Commons Lang #1875 and #1519, Agrona #385, Reactor Core #4440 and H2 #4572 and Gradle 9.9.1. jobs/setup.py lock composed the input lock from it, and jobs/setup.py tasks wrote one readiness operation per case (landed-tests at tests-run, for p02 and p13-p20) and their manifest, submitted as batch java-pr-proof-transfer-20.",
+      "log_sha256": "511105ad3ea90842cc66466068a627cbad6268191a147d5f9c34710b050bef43"
+    },
+    {
+      "change_id": "qqyvxulxvoslqnuqtvtloyxnmkpnumku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Profile Agrona, Reactor and H2 for proof-transfer-20 and pin its third round (verification pending)",
+      "body": "The second round's nine landed-tests tasks came back with six ready at tests-run (Spring #37003, Lang #1875 and #1519, Collections #716, Maven #12237, Guava #8850; results in commit 321489f27811) and three withheld at the consumer stage. Each withheld log gave a build reason, now a build profile: Agrona's :agrona:test needs the JNI library, whose bootstrapZig downloads Zig from ziglang.org with curl outside any door, so jobs/profiles/aeron-io/agrona.json leaves the two native tasks out (its jars lack the native library, J10, may-not for native code); Reactor's build selects toolchains 8, 11, 17 and 21 beside 25, so jobs/profiles/reactor/reactor-core.json names them and the case is given this machine's JDKs (J9); H2's landed TestMVStore is no JUnit test and Surefire ran none, so the case names H2's own JUnit bridge org.h2.test.TestAllJunit (TestAll ci, TestMVStore among its tests) and jobs/profiles/h2database/h2database.json gives it 90 minutes and a 7200 s timeout (J11). The request was expanded and pinned again; setup.py check is clean and the setup record was rewritten into the page. Pin job: 20261204-230517-java-pr-proof-transf-pin-8a515954.",
+      "log_sha256": "511105ad3ea90842cc66466068a627cbad6268191a147d5f9c34710b050bef43"
+    },
+    {
+      "change_id": "qnxmvxomwvvkopqkyzxzwtwyynkorwnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the proof-transfer-20 third round and ask again for its three re-profiled tasks (verification pending)",
+      "body": "The third pin of the java-pr-proof-transfer-20 setup (job 20261204-230517-java-pr-proof-transf-pin-8a515954) passed with 36 entries and no problems; its result is in commit dd3fdfec773b on another head. setup.py lock composed the input lock from it. setup.py tasks then wrote the six ready cases' readiness operations unchanged, so their receipts stand. It wrote new operations for Agrona #385, Reactor #4440 and H2 #4572, which now carry the build profiles of judgments J9-J11: Agrona's native tasks are left out, Reactor gets JDKs 8, 11, 17 and 21, and H2 runs TestAllJunit with a 2-hour timeout.",
+      "log_sha256": "511105ad3ea90842cc66466068a627cbad6268191a147d5f9c34710b050bef43"
+    },
+    {
+      "change_id": "vmmprkxqvzqlyrwqzyrsymsmmqpunltm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run java-pr-proof-transfer-20-setup into the line",
+      "body": "The single-agent run java-pr-proof-transfer-20-setup (session a7c66816-f8f2-45e3-9c67-b61146509953) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "511105ad3ea90842cc66466068a627cbad6268191a147d5f9c34710b050bef43"
     }
   ],
   "logs": {

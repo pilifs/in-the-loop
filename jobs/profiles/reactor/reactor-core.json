@@ -1,0 +1,13 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "reactor/reactor-core",
+  "note": "Reactor's build selects JDK toolchains in several places that the template does not read as one number: build.gradle's configure(subprojects) sets languageVersion 8 for every subproject (21 for a project named docs), buildSrc's JavaConventions compiles with 25 and compiles each versioned source set (java11, java21 under reactor-core/src/main) with a compiler of that version, reactor-tools runs a test task on 17 and gradle/javadoc.gradle a javadoc on 17 (seen at 4879646289bab14c87c9704fa518b1f1cd55152a). Offered only the 25, the build stops while configuring :benchmarks (no Java installation matching languageVersion=8, auto-provisioning off): java-pr-proof-transfer-20 p18, readiness ff9c63192d48 withheld at the consumer stage. Hence 8, 11, 17 and 21 under toolchains.",
+  "tool": "gradle",
+  "toolchains": [
+    8,
+    11,
+    17,
+    21
+  ],
+  "settings": []
+}

@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T01:38:15.688Z",
-  "duration_seconds": 1671049,
+  "ended": "2026-12-05T01:40:36.823Z",
+  "duration_seconds": 1671190,
   "stats": {
-    "turns": 2929,
-    "api_calls": 12288,
-    "tool_calls": 10720,
+    "turns": 2930,
+    "api_calls": 12300,
+    "tool_calls": 10731,
     "tool_errors": 112,
     "compactions": 28,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 30700,
-      "output_tokens": 4845420,
-      "cache_read_input_tokens": 4056634625,
-      "cache_creation_input_tokens": 16500877
+      "input_tokens": 30726,
+      "output_tokens": 4848459,
+      "cache_read_input_tokens": 4058318226,
+      "cache_creation_input_tokens": 16508022
     }
   },
   "tools": {
-    "Bash": 10261,
+    "Bash": 10272,
     "SendMessage": 215,
     "Edit": 77,
     "ToolSearch": 38,
@@ -491,24 +491,24 @@
     {
       "index": 28,
       "started": "2026-12-05T00:58:16.625Z",
-      "ended": "2026-12-05T01:38:15.688Z",
-      "turns": 5,
-      "api_calls": 13,
+      "ended": "2026-12-05T01:40:36.823Z",
+      "turns": 6,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 32,
-        "output_tokens": 4196,
-        "cache_read_input_tokens": 1607692,
-        "cache_creation_input_tokens": 108046
+        "input_tokens": 58,
+        "output_tokens": 7235,
+        "cache_read_input_tokens": 3291293,
+        "cache_creation_input_tokens": 115191
       },
-      "peak_context_tokens": 136647
+      "peak_context_tokens": 143792
     }
   ],
   "log": {
-    "sha256": "dd57facb5af46fb393713b60293f7d7386f5e9f1a17e2b870cb5a714922879d9",
-    "bytes": 187607777,
-    "lines": 110374,
-    "gzip_bytes": 29232372,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/dd57facb5af46fb393713b60293f7d7386f5e9f1a17e2b870cb5a714922879d9.jsonl.gz"
+    "sha256": "ac8528ce871bfa95cce9daa00507b107cdc3a654d48ed4fedea2fdac98df391f",
+    "bytes": 187722483,
+    "lines": 110458,
+    "gzip_bytes": 29246978,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/ac8528ce871bfa95cce9daa00507b107cdc3a654d48ed4fedea2fdac98df391f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -30655,6 +30655,62 @@
       "summary": "Record the watcher's decisions on the proof-transfer-20 setup",
       "body": "Six answers to the setup run of java-pr-proof-transfer-20 (D001-D006): five stops while only its pin and readiness jobs were out, each followed by a restart once they came back, and a final stop when setup was complete (8 of 9 new cases ready at tests-run, H2 #4572 withheld after three tries, J12).",
       "log_sha256": "dd57facb5af46fb393713b60293f7d7386f5e9f1a17e2b870cb5a714922879d9"
+    },
+    {
+      "change_id": "xsnmuwywxmlvyoqkvttzsuvqokmsxwzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the proof-transfer-20 setup and pin its first round (verification pending)",
+      "body": "The setup request for llm-dlc/loops/java-pr-proof-transfer-20-brief.md covers position 2 (Spring #37003, which had no setup of its own) and the guided cases 13-20. Each case uses the landed-tests template at tests-run, with its runtime closure. Positions 1 and 3-12 reuse their complete Proof Workflow setups (J1). Five merges the mirrors here lack (Commons Lang #1875 and #1519, Agrona #385, Reactor #4440, H2 #4572) are fetched by id in this first pin round, so that their parents can be read before the second round (J4). Agrona is named at its moved home, aeron-io, which is outside the machine's source list (J3).\n\nPin job: 20261204-230517-java-pr-proof-transf-pin-d22bd169 (batch java-pr-proof-transfer-20-pin). Checked with setup.py check and expand; nothing was built inline.",
+      "log_sha256": "ac8528ce871bfa95cce9daa00507b107cdc3a654d48ed4fedea2fdac98df391f"
+    },
+    {
+      "change_id": "tklumuzszooxrkpokpxzokltrrtkwyoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the proof-transfer-20 first round and pin its second (verification pending)",
+      "body": "The first pin job of the java-pr-proof-transfer-20 setup (20261204-230517-java-pr-proof-transf-pin-d22bd169) passed: 28 entries, no problems, one warning for the unlisted https://github.com/aeron-io/ (Agrona's own repository, proposed for the list). setup.py lock composed the input lock from it. The five merges it fetched (Commons Lang #1875 and #1519, Agrona #385, Reactor Core #4440, H2 #4572) now have their first parents as parent pins and the landed-tests template with the runtime closure; expand wrote their tasks at tests-run. H2 builds from its h2/ folder. Judgment calls J5-J8 record the H2 folder and its main-method test, the Reactor jcstress fixture left to mid-proof, and the second round. The new pin job is 20261204-230517-java-pr-proof-transf-pin-22287853 (batch java-pr-proof-transfer-20-pin); after it, lock again, then tasks.",
+      "log_sha256": "ac8528ce871bfa95cce9daa00507b107cdc3a654d48ed4fedea2fdac98df391f"
+    },
+    {
+      "change_id": "tpvlkzlotttvztpoussqwmvprrxlmsxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the proof-transfer-20 second round and ask for its nine tasks (verification pending)",
+      "body": "The second pin job of the java-pr-proof-transfer-20 setup (20261204-230517-java-pr-proof-transf-pin-22287853) passed with 35 entries and no problems, including the parent commits of Commons Lang #1875 and #1519, Agrona #385, Reactor Core #4440 and H2 #4572 and Gradle 9.9.1. jobs/setup.py lock composed the input lock from it, and jobs/setup.py tasks wrote one readiness operation per case (landed-tests at tests-run, for p02 and p13-p20) and their manifest, submitted as batch java-pr-proof-transfer-20.",
+      "log_sha256": "ac8528ce871bfa95cce9daa00507b107cdc3a654d48ed4fedea2fdac98df391f"
+    },
+    {
+      "change_id": "qqyvxulxvoslqnuqtvtloyxnmkpnumku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Profile Agrona, Reactor and H2 for proof-transfer-20 and pin its third round (verification pending)",
+      "body": "The second round's nine landed-tests tasks came back with six ready at tests-run (Spring #37003, Lang #1875 and #1519, Collections #716, Maven #12237, Guava #8850; results in commit 321489f27811) and three withheld at the consumer stage. Each withheld log gave a build reason, now a build profile: Agrona's :agrona:test needs the JNI library, whose bootstrapZig downloads Zig from ziglang.org with curl outside any door, so jobs/profiles/aeron-io/agrona.json leaves the two native tasks out (its jars lack the native library, J10, may-not for native code); Reactor's build selects toolchains 8, 11, 17 and 21 beside 25, so jobs/profiles/reactor/reactor-core.json names them and the case is given this machine's JDKs (J9); H2's landed TestMVStore is no JUnit test and Surefire ran none, so the case names H2's own JUnit bridge org.h2.test.TestAllJunit (TestAll ci, TestMVStore among its tests) and jobs/profiles/h2database/h2database.json gives it 90 minutes and a 7200 s timeout (J11). The request was expanded and pinned again; setup.py check is clean and the setup record was rewritten into the page. Pin job: 20261204-230517-java-pr-proof-transf-pin-8a515954.",
+      "log_sha256": "ac8528ce871bfa95cce9daa00507b107cdc3a654d48ed4fedea2fdac98df391f"
+    },
+    {
+      "change_id": "qnxmvxomwvvkopqkyzxzwtwyynkorwnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the proof-transfer-20 third round and ask again for its three re-profiled tasks (verification pending)",
+      "body": "The third pin of the java-pr-proof-transfer-20 setup (job 20261204-230517-java-pr-proof-transf-pin-8a515954) passed with 36 entries and no problems; its result is in commit dd3fdfec773b on another head. setup.py lock composed the input lock from it. setup.py tasks then wrote the six ready cases' readiness operations unchanged, so their receipts stand. It wrote new operations for Agrona #385, Reactor #4440 and H2 #4572, which now carry the build profiles of judgments J9-J11: Agrona's native tasks are left out, Reactor gets JDKs 8, 11, 17 and 21, and H2 runs TestAllJunit with a 2-hour timeout.",
+      "log_sha256": "ac8528ce871bfa95cce9daa00507b107cdc3a654d48ed4fedea2fdac98df391f"
+    },
+    {
+      "change_id": "knnmtunppnvzowymklmxumykpsxxmtqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the proof-transfer-20 third round: Agrona and Reactor ready, H2 withheld and stopped",
+      "body": "The third round's receipts came back (results in commit 5e81f2baec58, change vmmprkxq, on another head). Agrona #385 is ready at tests-run (receipt fd31e2051785, 14 tests, native library left out per J10) and Reactor #4440 at tests-run (receipt 58d72512b4ef, 80 tests, JDKs 8/11/17/21/25 per J9). Setup java-pr-proof-transfer-20 now has 8 of 9 tasks ready at tests-run.\n\nH2 #4572 was withheld again (readiness 7bfbcbcde3bc): its only JUnit entry, TestAllJunit, runs the whole TestAll ci suite, which offline fails in tests that need the network (TestUpgrade), compare child-JVM output that the step's preload agent prefixes with a JDK_JAVA_OPTIONS notice (TestKillRestart, TestFileLockProcess), or time out on locks; TestAll then exits its JVM and Surefire counts 0 tests. Judgment J12 (replacing J11) stops H2's setup there: its pins and JDK are locked, and case 19's observation is for the domain agent to ask for mid-proof with setup.py add. The setup record and the setup page were rewritten with setup.py record --into.",
+      "log_sha256": "ac8528ce871bfa95cce9daa00507b107cdc3a654d48ed4fedea2fdac98df391f"
+    },
+    {
+      "change_id": "vmmprkxqvzqlyrwqzyrsymsmmqpunltm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run java-pr-proof-transfer-20-setup into the line",
+      "body": "The single-agent run java-pr-proof-transfer-20-setup (session a7c66816-f8f2-45e3-9c67-b61146509953) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "ac8528ce871bfa95cce9daa00507b107cdc3a654d48ed4fedea2fdac98df391f"
     }
   ],
   "logs": {
@@ -38331,6 +38387,12 @@
       "lines": 47634,
       "gzip_bytes": 13402663,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ac71544dd3883d209c62a05f8ded83d4aff26a2bcbb670b1a1681ac67334e1e0.jsonl.gz"
+    },
+    "ac8528ce871bfa95cce9daa00507b107cdc3a654d48ed4fedea2fdac98df391f": {
+      "bytes": 187722483,
+      "lines": 110458,
+      "gzip_bytes": 29246978,
+      "url": null
     },
     "acad885ffe5fa9a85ad486198aed167277edf88c7ee95b5d734be5317420e1ae": {
       "bytes": 103138569,

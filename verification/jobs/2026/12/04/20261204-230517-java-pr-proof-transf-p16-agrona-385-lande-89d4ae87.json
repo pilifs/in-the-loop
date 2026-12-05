@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87",
+  "title": "p16-agrona-385: landed-tests on the prepared inputs",
+  "description": "A task of the setup java-pr-proof-transfer-20 (request verification/setups/java-pr-proof-transfer-20/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "java-pr-proof-transfer-20"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "p16-agrona-385",
+  "batch": {
+    "id": "java-pr-proof-transfer-20",
+    "row": "p16-agrona-385-landed-tests",
+    "work": "89d4ae87e31207e2da1eaf401fce70646dbb462ede55c9c96a922c361871bdf7"
+  },
+  "submitted": {
+    "by": "setup agent of llm-dlc/loops/java-pr-proof-transfer-20-brief.md",
+    "at": "2026-12-04T23:05:17+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json fix verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json parent verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json transplant verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-fix.json",
+    "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/artifacts-fix.json",
+    "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-parent.json",
+    "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/artifacts-parent.json",
+    "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-ecb9dcea"
+}
