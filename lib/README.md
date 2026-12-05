@@ -458,6 +458,14 @@ proof.smt                                       # the certificate: what the solv
   (`rules_of` reads both). `--compare` proves a contract again into a scratch folder and exits 0 when the stored
   result is repeated: the named obligations with their answers, the widths, the class digests, the status.
 
+## Bounded schedule coverage
+
+The monitor route admits one exact counter or synchronized-map receiver, two fixed workers, one call each, and successful platform-thread startup. It explores both serial orders and overlapping invocations under sequential consistency. The counter uses integer reads and writes, synchronization on its receiver and normal return. The map uses the admitted JDK wrapper and its resolved mutex, the private delegate and the two registered key identities. The observable history includes invocation, return, both results and the final field or owners. The JVM control supplies a concrete execution for each invocation order. [Monitor adapter](../examples/tools/targets/monitor_histories.py)
+
+Each new monitor receipt carries a compressed graph with one successor column per registered actor. The library checker reconstructs reachable states from the initial state, checks every enabled action and distinguishes completion from blocking. The adapter checks the full terminal observations and replays every instruction in each reported witness. The bound includes the caller's start and join actions. It assumes successful construction, fixed allocations and the admitted method bodies. Race freedom under the Java memory model, arbitrary callbacks and unbounded operation histories remain separate obligations. [Coverage checker](python/proof_coverage.py) · [Independent monitor replay](../examples/tools/targets/monitor_cover.py)
+
+Use `python3 examples/tools/build.py 342 --monitor-histories tickets-method --check-frontier PATH/TO/result.json` to recompile the pinned target and verify a version-two certificate. Keep `frontier.json.gz` next to the receipt. Version-one receipts retain their original measurements. The same domain check verifies the seat reduction's alias and call-count cases and the native selector reader's independent intervals. [Seat reduction](../examples/tools/targets/schedule_reduction.py) · [Selector intervals](../examples/tools/targets/interval_cover.py)
+
 ## How a boundary contract is checked
 
 A Spring Boot service is mostly boundaries. The framework calls into it through annotations (`@GetMapping`, `@KafkaListener`, `@Scheduled`, `@EventListener`, `@Bean`), and what it promises to do around each call is an annotation too (`@Transactional`, `@PreAuthorize`, `@Valid`, `@Cacheable`, `@Async`, `@Retryable`), applied through a proxy that stands in front of the bean.

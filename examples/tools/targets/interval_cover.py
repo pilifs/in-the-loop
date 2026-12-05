@@ -2,6 +2,7 @@
 import re
 
 import checker_output
+import proof_coverage
 from targets import finite_check
 
 
@@ -62,13 +63,12 @@ def leaf_status(answer, rc, entry, claim, cell):
 def qualify(guard, cells, expected, binding, leaves, inspect):
     """Inspect the sealed raw result again. A foreign, absent or undecided leaf cannot close its interval."""
     check_cover(guard, cells, expected)
-    keys = {(cell["lo"], cell["hi"]) for cell in cells}
-    indexed = {}
-    for leaf in leaves:
-        key = leaf["lo"], leaf["hi"]
-        if key in indexed or leaf["binding"] != binding or key not in keys:
-            raise ValueError("duplicate, foreign or out-of-cover leaf")
-        indexed[key] = leaf
+    def key(leaf):
+        if leaf["binding"] != binding or any(type(leaf[k]) is not int for k in ("lo", "hi")):
+            raise ValueError("foreign or out-of-cover leaf")
+        return leaf["lo"], leaf["hi"]
+
+    indexed = proof_coverage.index_cover(((c["lo"], c["hi"]) for c in cells), leaves, key, partial=True)
 
     residual = []
     proved = 0

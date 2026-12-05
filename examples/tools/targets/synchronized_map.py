@@ -286,16 +286,20 @@ class MapProgram:
         return advance(Worker(pc, tuple(local), tuple(stack), pending=pending), f"{i.pc} {op}")
 
     def accepts(self, history, values, final):
-        for first, second in permutations(range(2)):
-            if history.index(("return", second)) < history.index(("invoke", first)):
-                continue
-            table = [0, 0]
-            success = [0, 0]
-            for who in (first, second):
-                key = who if self.distinct else 0
-                if not table[key]:
-                    table[key] = who + 1
-                    success[who] = 1
-            if tuple(success) == values and tuple(table) == final:
-                return True
-        return False
+        return accepts_reservation(self.distinct, history, values, final)
+
+
+def accepts_reservation(distinct, history, values, final):
+    for first, second in permutations(range(2)):
+        if history.index(("return", second)) < history.index(("invoke", first)):
+            continue
+        table = [0, 0]
+        success = [0, 0]
+        for who in (first, second):
+            key = who if distinct else 0
+            if not table[key]:
+                table[key] = who + 1
+                success[who] = 1
+        if tuple(success) == values and tuple(table) == final:
+            return True
+    return False

@@ -46,8 +46,35 @@ def monitor_claim(task, record, modes):
             "violations": decisions.count(False), "modes": modes}
 
 
-def rerun(number, folder, target, prior, out):
+def recheck_frontier(number, contract, receipt, out):
+    import gzip
+    packet = read(receipt)
+    command(number, "--monitor-histories", contract["id"], "--check-frontier", str(receipt))
+    if contract["id"] != "tickets-method":
+        return
+    graphs = json.loads(gzip.decompress((receipt.parent / "frontier.json.gz").read_bytes()))
+    rows = graphs["modes"]["overlap"]["nodes"]
+    node, row = next((i, r) for i, r in enumerate(rows) if r[1] >= 0 and r[2] >= 0)
+    row[2] = -1
+    with tempfile.TemporaryDirectory() as td:
+        changed = Path(td) / "result.json"
+        compressed = changed.parent / "frontier.json.gz"
+        compressed.write_bytes(gzip.compress(json.dumps(graphs).encode(), mtime=0))
+        packet["frontier"]["sha256"] = digest(compressed)
+        changed.write_text(json.dumps(packet))
+        cmd = [sys.executable, str(BUILD), number, "--monitor-histories", contract["id"], "--check-frontier", str(changed)]
+        failed = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
+        expected = f"missing enabled successor at state {node} for worker-1"
+        if failed.returncode != 1 or expected not in failed.stderr:
+            raise ValueError(f"removed enabled edge did not reach its coverage check: {failed.stderr}")
+    (out / "missing-successor.json").write_text(json.dumps(
+        {"contract": contract["id"], "mode": "overlap", "node": node, "actor": "worker-1",
+         "fault": "remove an enabled edge and rehash the certificate", "refused": expected}, indent=2) + "\n")
+
+
+def rerun(number, folder, target, prior, out, trial):
     decisions = {}
+    numbered = []
     if number in {"342", "343"}:
         for contract in target["monitorContracts"]:
             records = folder / "records/monitor-histories" / contract["id"]
@@ -57,7 +84,11 @@ def rerun(number, folder, target, prior, out):
             if len(fresh) != 1:
                 raise ValueError(f"{contract['id']} produced {len(fresh)} new receipts")
             packet = read(fresh[0])
-            shutil.copyfile(fresh[0], out / (contract["id"] + ".json"))
+            if trial == "qualified":
+                recheck_frontier(number, contract, fresh[0], out)
+                numbered.extend((fresh[0], fresh[0].parent / "frontier.json.gz"))
+            else:
+                shutil.copyfile(fresh[0], out / (contract["id"] + ".json"))
             if packet["status"] != contract["expected"] or packet["entry"] != contract["entry"]:
                 raise ValueError(f"{contract['id']} changed its subject or conclusion")
             for claim in prior["claims"]:
@@ -75,7 +106,13 @@ def rerun(number, folder, target, prior, out):
             if (not packet["exactOutcomeAgreement"] or len(packet["cases"]) != (12 if workers == 2 else 3)
                     or packet["JVMHistoriesMatched"] != (36 if workers == 2 else 0)):
                 raise ValueError(f"incomplete {workers}-worker schedule corpus")
-            shutil.copyfile(path, out / path.name)
+            if trial == "qualified":
+                archived = [p for p in path.with_suffix("").glob("*/result.json") if digest(p) == digest(path)]
+                if len(archived) != 1:
+                    raise ValueError("the new seat measurement has no unique immutable numbered receipt")
+                numbered.append(archived[0])
+            else:
+                shutil.copyfile(path, out / path.name)
         decisions["owners-identity"] = {"status": "established", "twoWorkerJVMHistories": 36,
                                          "threeWorkerJVMHistories": 0}
         witness = next(c["JVMWitnessReplays"][0] for c in prior["claims"] if c["task"] == "owners-named")
@@ -100,7 +137,7 @@ def rerun(number, folder, target, prior, out):
     expected = {c["task"]: c["expected"] for c in prior["claims"]}
     if actual != expected:
         raise ValueError(f"changed commissioning outcomes: {actual}, registered {expected}")
-    return decisions
+    return decisions, numbered
 
 
 def main():
@@ -114,13 +151,17 @@ def main():
     implementation = {name: digest(ROOT / name) for name in baseline["methods"]}
     if args.trial.startswith("baseline") and implementation != baseline["methods"]:
         raise ValueError("the baseline job requires the original proof and publication methods")
+    if args.trial == "qualified":
+        for name in ("lib/python/proof_coverage.py", "examples/tools/targets/monitor_cover.py"):
+            implementation[name] = digest(ROOT / name)
     out = HERE / "runs" / args.trial / args.number
     out.mkdir(parents=True, exist_ok=True)
-    decisions = rerun(args.number, folder, read(folder / "target.json"), prior, out)
+    decisions, numbered = rerun(args.number, folder, read(folder / "target.json"), prior, out, args.trial)
     summary = {"schema": "concurrency-commissioning/v1", "example": args.number, "trial": args.trial,
                "targetSha256": digest(folder / "target.json"), "methods": implementation,
-               "claims": decisions, "receipts": {p.name: digest(p) for p in sorted(out.glob("*.json"))
-                                                  if p.name != "summary.json"}}
+               "claims": decisions, "receipts": {p.relative_to(out).as_posix(): digest(p) for p in sorted(out.rglob("*"))
+                                                  if p.is_file() and p.name != "summary.json"},
+               "numberedReceipts": {p.relative_to(ROOT).as_posix(): digest(p) for p in numbered}}
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(f"{args.number}: {len(decisions)} registered verdicts reproduced")
 

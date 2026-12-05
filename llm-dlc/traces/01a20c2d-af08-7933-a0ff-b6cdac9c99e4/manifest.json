@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-05T13:44:42.571Z",
-  "duration_seconds": 977632,
+  "ended": "2026-12-05T14:04:04.383Z",
+  "duration_seconds": 978794,
   "stats": {
     "turns": 80,
-    "api_calls": 12740,
-    "tool_calls": 30456,
-    "tool_errors": 642,
+    "api_calls": 12805,
+    "tool_calls": 30590,
+    "tool_errors": 646,
     "compactions": 54,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 17842184,
-      "output_tokens": 7483398,
-      "cache_read_input_tokens": 3543665920,
+      "input_tokens": 17874676,
+      "output_tokens": 7522040,
+      "cache_read_input_tokens": 3561380224,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 16265,
-    "exec": 12180,
-    "apply_patch": 1647,
+    "Bash": 16322,
+    "exec": 12245,
+    "apply_patch": 1659,
     "wait": 175,
     "sleep": 125,
     "send_message": 43,
@@ -223,6 +223,7 @@
     "examples/tools/targets/startup_facts.py",
     "examples/tools/targets/synchronized_map.py",
     "examples/tools/targets/test_change_plan.py",
+    "examples/tools/targets/test_monitor_coverage.py",
     "examples/tools/targets/test_observer_generation.py",
     "examples/tools/targets/test_observer_review.py",
     "examples/tools/targets/test_preservation_review.py",
@@ -375,6 +376,7 @@
     "lib/benchmark/startup-facts/transfers.py",
     "lib/benchmark/test_run.py",
     "lib/python/proof_coverage.py",
+    "lib/python/test_proof_coverage.py",
     "lib/src/bmc/byte_views.rs",
     "lib/src/bmc/bytes.rs",
     "lib/src/bmc/calendar.rs",
@@ -496,6 +498,9 @@
     "verification/blind-caller/trace-policy.json",
     "verification/blind-caller/trace_control.py",
     "verification/experiments/concurrency-proof-library/commission.py",
+    "verification/experiments/concurrency-proof-library/round-1/jackson.md",
+    "verification/experiments/concurrency-proof-library/round-1/kafka.md",
+    "verification/experiments/concurrency-proof-library/utf8_cover.py",
     "verification/experiments/guided-java-pr-calibration-10/evaluate.py",
     "verification/experiments/guided-java-pr-calibration-10/measure.py",
     "verification/experiments/java-pr-fast-follow/audit.py",
@@ -1734,24 +1739,24 @@
     {
       "index": 54,
       "started": "2026-12-05T08:51:23.473Z",
-      "ended": "2026-12-05T13:44:42.571Z",
+      "ended": "2026-12-05T14:04:04.383Z",
       "turns": 2,
-      "api_calls": 62,
+      "api_calls": 127,
       "usage": {
-        "input_tokens": 256609,
-        "output_tokens": 46802,
-        "cache_read_input_tokens": 10228352,
+        "input_tokens": 289101,
+        "output_tokens": 85444,
+        "cache_read_input_tokens": 27942656,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 233434
+      "peak_context_tokens": 299315
     }
   ],
   "log": {
-    "sha256": "14a8214d790baffce64395fd860521ca00b46314a37fe1b76d9e12225efaa8fb",
-    "bytes": 210885576,
-    "lines": 99671,
-    "gzip_bytes": 38614044,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/14a8214d790baffce64395fd860521ca00b46314a37fe1b76d9e12225efaa8fb.jsonl.gz"
+    "sha256": "37d4fde15a629a8bc20531b46cbc6643c0b363bed02b757313537b1aea70f0c0",
+    "bytes": 211647720,
+    "lines": 100161,
+    "gzip_bytes": 38731381,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/37d4fde15a629a8bc20531b46cbc6643c0b363bed02b757313537b1aea70f0c0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8037,6 +8042,14 @@
       "summary": "Read both observations in the named-seat witness (verification pending)",
       "body": "The unchanged ticket and map baseline jobs reproduced all twelve claims. The first seat job finished both schedule corpora and a successful original JVM replay, then its reader expected a single result where the registered observations contain the result and the exception. Preserve that failed first job. The archived original has the typed selector 12 and the pair [0, null].\n\nJob 20261205-134424-concurrency-library-344-9a5543a3 repeats the registered seat row on the same original method hashes and saves its witness before interpreting it. The reader checks its argument, result and normal return against the original.",
       "log_sha256": "14a8214d790baffce64395fd860521ca00b46314a37fe1b76d9e12225efaa8fb"
+    },
+    {
+      "change_id": "xsqvkruuyppspllnlqszxvnyywmywtlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check every enabled actor in monitor receipts (verification pending)",
+      "body": "The numbered ticket and map routes now emit a compressed successor graph. Independent replay reopens the exact original class, JDK and map wrapper, derives enabled actors from each reconstructed state, and checks terminal observations and every witness instruction. The public record reader requires the declared invocation orders and their JVM controls. Seat reduction requires the entire worker, alias and call-count corpus and accounts for justified pruning. Earlier receipts retain their original meaning.\n\nThe shared domain check also reopened five example 341 proofs on their original bindings and refused a missing selector, a compensated duplicate and an exchanged assertion. The two monitor and seat publication faults reproduced on the baseline and are now refused. All affected suites passed, including 129 trace tests with isolated fixture identity and eight script inventory checks after rendering the inventory. The three numbered examples validated, and the test tier lint passed.\n\nJobs 20261205-134737-concurrency-library-342-f9532545, 20261205-134737-concurrency-library-343-25507251 and 20261205-134737-concurrency-library-344-1170d141 check the original fixture calls. Each monitor is reopened in a separate process, and the ticket job also removes an enabled edge and recomputes its archive digest.",
+      "log_sha256": "37d4fde15a629a8bc20531b46cbc6643c0b363bed02b757313537b1aea70f0c0"
     }
   ],
   "logs": {
@@ -8501,6 +8514,12 @@
       "lines": 15257,
       "gzip_bytes": 4911507,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/36d58481ab1962167756084410457abe57225531cf2b69bcf7f4426964490964.jsonl.gz"
+    },
+    "37d4fde15a629a8bc20531b46cbc6643c0b363bed02b757313537b1aea70f0c0": {
+      "bytes": 211647720,
+      "lines": 100161,
+      "gzip_bytes": 38731381,
+      "url": null
     },
     "3a2b01cb4f655c8c985c5b9fdbbe7e453dc8f6ba4d948145559e792e9ff64113": {
       "bytes": 100172892,
