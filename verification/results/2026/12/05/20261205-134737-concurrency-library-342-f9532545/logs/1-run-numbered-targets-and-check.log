@@ -1,0 +1,22 @@
+tickets-method established {'ab': (27, 26, 1), 'ba': (27, 26, 1), 'overlap': (237, 334, 10)}
+tickets-method: different disassembly for frontier replay
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-342-f9532545/001-4ea3e1/work/verification/experiments/concurrency-proof-library/commission.py", line 170, in <module>
+    main()
+    ~~~~^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-342-f9532545/001-4ea3e1/work/verification/experiments/concurrency-proof-library/commission.py", line 159, in main
+    decisions, numbered = rerun(args.number, folder, read(folder / "target.json"), prior, out, args.trial)
+                          ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-342-f9532545/001-4ea3e1/work/verification/experiments/concurrency-proof-library/commission.py", line 88, in rerun
+    recheck_frontier(number, contract, fresh[0], out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-342-f9532545/001-4ea3e1/work/verification/experiments/concurrency-proof-library/commission.py", line 52, in recheck_frontier
+    command(number, "--monitor-histories", contract["id"], "--check-frontier", str(receipt))
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-342-f9532545/001-4ea3e1/work/verification/experiments/concurrency-proof-library/commission.py", line 28, in command
+    subprocess.run([sys.executable, str(BUILD), number, *args], cwd=ROOT, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-342-f9532545/001-4ea3e1/work/examples/tools/build.py', '342', '--monitor-histories', 'tickets-method', '--check-frontier', '/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-342-f9532545/001-4ea3e1/work/examples/342-two-thread-tickets/records/monitor-histories/tickets-method/c10ad47e3612997e6793/result.json']' returned non-zero exit status 1.

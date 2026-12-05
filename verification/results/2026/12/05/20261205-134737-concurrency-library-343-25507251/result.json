@@ -1,0 +1,389 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-134737-concurrency-library-343-25507251",
+  "title": "Check compiled schedule coverage and registered observations for example 343",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 6.8s, peak 223.3 MiB (estimated 3m00s, 2.0 GiB); 2 output file(s) changed; not fulfilled: required output verification/experiments/concurrency-proof-library/runs/qualified/343/summary.json is not there (missing)",
+  "attention": [
+    "declared output verification/experiments/concurrency-proof-library/runs/qualified/343/summary.json was not produced",
+    "step 1 (Run numbered targets and check observations) exited 1, expected 0",
+    "required output verification/experiments/concurrency-proof-library/runs/qualified/343/summary.json is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-134737-concurrency-library-343-25507251.json",
+    "sha256": "71646b12790258a5a84ed73509b3871fd2696a1e9355b4edda8abdcb628a3252",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-134737-concurrency-library-343-25507251",
+      "title": "Check compiled schedule coverage and registered observations for example 343",
+      "description": "Run each registered fixture through build.py on the same original subject. For tickets and map reservations, reopen the compiled class and JDK in a second process, compare every enabled successor and terminal observation, and challenge a deleted enabled edge. Preserve the seat corpus and its original JVM falsifier.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "native:monitor-histories",
+          "target:replay"
+        ]
+      },
+      "case": "concurrency-proof-library",
+      "batch": {
+        "id": "concurrency-library-frontier-commission",
+        "row": "343",
+        "work": "255072512c40b9ad6c52ddb652122db506d5625cee4b3b5ee89a94919d2d6309"
+      },
+      "submitted": {
+        "at": "2026-12-05T13:47:37+00:00"
+      },
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run numbered targets and check observations",
+          "phase": "proof",
+          "run": "python3 verification/experiments/concurrency-proof-library/commission.py qualified 343"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/concurrency-proof-library/runs/qualified/343/summary.json",
+        "examples/343-synchronized-map-reservations/records/monitor-histories/reservations-whole",
+        "examples/343-synchronized-map-reservations/records/monitor-histories/reservations-split"
+      ]
+    }
+  },
+  "sourceCommit": "013747b94371eaf9c2d4385700354c5fc83c27c1",
+  "runnerRoles": {
+    "source": "013747b94371eaf9c2d4385700354c5fc83c27c1",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "a9bd91acccdb2d4750719e3a990299c7f1ff16a8",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "a9bd91acccdb2d4750719e3a990299c7f1ff16a8",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T14:04:32+00:00",
+  "finishedAt": "2026-12-05T14:04:58+00:00",
+  "wallSeconds": 26.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2497063,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+      "commit": "a9bd91acccdb2d4750719e3a990299c7f1ff16a8",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 234151936,
+    "wallSeconds": 6.8,
+    "cpuSeconds": 11.2,
+    "memoryOfEstimate": 0.11,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run numbered targets and check observations",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py qualified 343",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 6.824,
+      "cpuSeconds": 11.178,
+      "cpuThrottledSeconds": 0.589,
+      "peakMemoryBytes": 234151936,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-numbered-targets-and-check.log",
+        "lines": 22,
+        "bytes": 2838,
+        "sha256": "d2f3db93ce4e0c59d2da93ddc32c00c9d6df41c272b101d710fc6b1513d8ea6a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "reservations-whole established {'same-ab': (55, 54, 1), 'same-ba': (55, 54, 1), 'same-overlap': (949, 1644, 10), 'distinct-ab': (65, 64, 1), 'distinct-ba': (65, 64, 1), 'distinct-overlap': (1087, 1884, 6)}",
+        "reservations-whole: different disassembly for frontier replay",
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-343-25507251/001-5ad58c/work/verification/experiments/concurrency-proof-library/commission.py\", line 170, in <module>",
+        "    main()",
+        "    ~~~~^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-343-25507251/001-5ad58c/work/verification/experiments/concurrency-proof-library/commission.py\", line 159, in main",
+        "    decisions, numbered = rerun(args.number, folder, read(folder / \"target.json\"), prior, out, args.trial)",
+        "                          ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-343-25507251/001-5ad58c/work/verification/experiments/concurrency-proof-library/commission.py\", line 88, in rerun",
+        "    recheck_frontier(number, contract, fresh[0], out)",
+        "    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-343-25507251/001-5ad58c/work/verification/experiments/concurrency-proof-library/commission.py\", line 52, in recheck_frontier",
+        "    command(number, \"--monitor-histories\", contract[\"id\"], \"--check-frontier\", str(receipt))",
+        "    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-343-25507251/001-5ad58c/work/verification/experiments/concurrency-proof-library/commission.py\", line 28, in command",
+        "    subprocess.run([sys.executable, str(BUILD), number, *args], cwd=ROOT, check=True)",
+        "    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/subprocess.py\", line 578, in run",
+        "    raise CalledProcessError(retcode, process.args,",
+        "                             output=stdout, stderr=stderr)",
+        "subprocess.CalledProcessError: Command '['/usr/bin/python3', '/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-343-25507251/001-5ad58c/work/examples/tools/build.py', '343', '--monitor-histories', 'reservations-whole', '--check-frontier', '/home/filip/code"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "examples/343-synchronized-map-reservations/records/monitor-histories/reservations-whole/4bf76d1b6a70c011e61a/frontier.json.gz",
+      "change": "added",
+      "bytes": 5167,
+      "sha256": "b4097fb45c16dbe54ef30b73a0ff9e8baf32dfb85d8380e82bd0c6311fa39467",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/343-synchronized-map-reservations/records/monitor-histories/reservations-whole/4bf76d1b6a70c011e61a/result.json",
+      "change": "added",
+      "bytes": 144186,
+      "sha256": "cab4b5092d6d96dd6e0d410abdbee3af79661e71b9f6530056217138bd25fa96",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T14:06:56+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "examples/343-synchronized-map-reservations/records/monitor-histories/reservations-whole/4bf76d1b6a70c011e61a/frontier.json.gz",
+      "examples/343-synchronized-map-reservations/records/monitor-histories/reservations-whole/4bf76d1b6a70c011e61a/result.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "cb4b5df0f2f2e672795eab10f6162e3001cbd32bc924bc96f661fc094c2e483e",
+    "disk": {
+      "resultBytes": 368640,
+      "retainedBytes": 385024
+    }
+  },
+  "attempt": {
+    "id": "20261205-134737-concurrency-library-343-25507251.001.5ad58c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-343-25507251/001-5ad58c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 19.0,
+  "declared": [
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/qualified/343/summary.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261205-134737-concurrency-library-343-25507251.001.5ad58c"
+    },
+    {
+      "path": "examples/343-synchronized-map-reservations/records/monitor-histories/reservations-whole",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 2,
+        "unchanged": 3
+      },
+      "producer": "20261205-134737-concurrency-library-343-25507251.001.5ad58c"
+    },
+    {
+      "path": "examples/343-synchronized-map-reservations/records/monitor-histories/reservations-split",
+      "required": true,
+      "state": "unchanged",
+      "files": {
+        "unchanged": 2
+      },
+      "producer": "20261205-134737-concurrency-library-343-25507251.001.5ad58c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Run numbered targets and check observations",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/concurrency-proof-library/runs/qualified/343/summary.json",
+        "state": "missing",
+        "why": "required output verification/experiments/concurrency-proof-library/runs/qualified/343/summary.json is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1015.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 26.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 11.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 6.8
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T14:04:36+00:00",
+      "seenAt": "2026-12-05T14:04:31+00:00",
+      "admittedAt": "2026-12-05T14:04:32+00:00",
+      "startedAt": "2026-12-05T14:04:32+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T140458Z-145031b88d1da1b3",
+      "outputs": "20261205T140458Z-1763065f173182d6",
+      "diff": "20261205T140458Z-200625b7ff50dd40",
+      "workdir": "20261205T140619Z-332174458ceaf03d"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-343-25507251/001-5ad58c/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 658462937088,
+    "peakBytes": 2908078080,
+    "endBytes": 2908078080,
+    "retainedBytes": 2908078080,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

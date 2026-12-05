@@ -1,0 +1,392 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-134737-concurrency-library-344-1170d141",
+  "title": "Check compiled schedule coverage and registered observations for example 344",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 3.7s, peak 237.6 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/experiments/concurrency-proof-library/runs/qualified/344/summary.json is not there (missing) (and 3 more)",
+  "attention": [
+    "declared output verification/experiments/concurrency-proof-library/runs/qualified/344/summary.json was not produced",
+    "declared output examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers was not produced",
+    "declared output examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers was not produced",
+    "declared output verification/experiments/concurrency-proof-library/runs/qualified/344/owners-named.json was not produced",
+    "step 1 (Run numbered targets and check observations) exited 1, expected 0",
+    "required output verification/experiments/concurrency-proof-library/runs/qualified/344/summary.json is not there (missing): the job is not fulfilled without it",
+    "required output examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers is not there (missing): the job is not fulfilled without it",
+    "required output examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers is not there (missing): the job is not fulfilled without it",
+    "required output verification/experiments/concurrency-proof-library/runs/qualified/344/owners-named.json is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-134737-concurrency-library-344-1170d141.json",
+    "sha256": "ad52701d085b524f30be8469583e684d2ce581d5916f8fb99fc39094e45f8fa8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-134737-concurrency-library-344-1170d141",
+      "title": "Check compiled schedule coverage and registered observations for example 344",
+      "description": "Run each registered fixture through build.py on the same original subject. For tickets and map reservations, reopen the compiled class and JDK in a second process, compare every enabled successor and terminal observation, and challenge a deleted enabled edge. Preserve the seat corpus and its original JVM falsifier.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "native:monitor-histories",
+          "target:replay"
+        ]
+      },
+      "case": "concurrency-proof-library",
+      "batch": {
+        "id": "concurrency-library-frontier-commission",
+        "row": "344",
+        "work": "1170d1410d8d648f1ad41668dcc93468fe75e6e03eed9c47f90f6456c5b5f461"
+      },
+      "submitted": {
+        "at": "2026-12-05T13:47:37+00:00"
+      },
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run numbered targets and check observations",
+          "phase": "proof",
+          "run": "python3 verification/experiments/concurrency-proof-library/commission.py qualified 344"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/concurrency-proof-library/runs/qualified/344/summary.json",
+        "examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers",
+        "examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers",
+        "verification/experiments/concurrency-proof-library/runs/qualified/344/owners-named.json"
+      ]
+    }
+  },
+  "sourceCommit": "013747b94371eaf9c2d4385700354c5fc83c27c1",
+  "runnerRoles": {
+    "source": "013747b94371eaf9c2d4385700354c5fc83c27c1",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "a9bd91acccdb2d4750719e3a990299c7f1ff16a8",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "a9bd91acccdb2d4750719e3a990299c7f1ff16a8",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T14:04:32+00:00",
+  "finishedAt": "2026-12-05T14:04:54+00:00",
+  "wallSeconds": 22.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2497063,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+      "commit": "a9bd91acccdb2d4750719e3a990299c7f1ff16a8",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 249188352,
+    "wallSeconds": 3.7,
+    "cpuSeconds": 5.2,
+    "memoryOfEstimate": 0.12,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run numbered targets and check observations",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py qualified 344",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 3.653,
+      "cpuSeconds": 5.153,
+      "cpuThrottledSeconds": 0.076,
+      "peakMemoryBytes": 249188352,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-numbered-targets-and-check.log",
+        "lines": 18,
+        "bytes": 1984,
+        "sha256": "b7ec9cc3334eb39813432a740e2b30e56eb097de38938b0b3ef8df628a30eb1b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "schedule reduction unresolved: invalid registered call counts",
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-344-1170d141/001-de1606/work/verification/experiments/concurrency-proof-library/commission.py\", line 170, in <module>",
+        "    main()",
+        "    ~~~~^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-344-1170d141/001-de1606/work/verification/experiments/concurrency-proof-library/commission.py\", line 159, in main",
+        "    decisions, numbered = rerun(args.number, folder, read(folder / \"target.json\"), prior, out, args.trial)",
+        "                          ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-344-1170d141/001-de1606/work/verification/experiments/concurrency-proof-library/commission.py\", line 102, in rerun",
+        "    command(number, \"--schedule-reduction\", \"--workers\", str(workers))",
+        "    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-344-1170d141/001-de1606/work/verification/experiments/concurrency-proof-library/commission.py\", line 28, in command",
+        "    subprocess.run([sys.executable, str(BUILD), number, *args], cwd=ROOT, check=True)",
+        "    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/subprocess.py\", line 578, in run",
+        "    raise CalledProcessError(retcode, process.args,",
+        "                             output=stdout, stderr=stderr)",
+        "subprocess.CalledProcessError: Command '['/usr/bin/python3', '/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-344-1170d141/001-de1606/work/examples/tools/build.py', '344', '--schedule-reduction', '--workers', '2']' returned non-zero exit status 1."
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-05T14:07:00+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "fbc83c73894689fcbec5ac7c9cc334574eb904382e0af051ea0e536512cb8020",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 2907561984
+    }
+  },
+  "attempt": {
+    "id": "20261205-134737-concurrency-library-344-1170d141.001.de1606",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-344-1170d141/001-de1606",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 19.0,
+  "declared": [
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/qualified/344/summary.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261205-134737-concurrency-library-344-1170d141.001.de1606"
+    },
+    {
+      "path": "examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261205-134737-concurrency-library-344-1170d141.001.de1606"
+    },
+    {
+      "path": "examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261205-134737-concurrency-library-344-1170d141.001.de1606"
+    },
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/qualified/344/owners-named.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261205-134737-concurrency-library-344-1170d141.001.de1606"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Run numbered targets and check observations",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/concurrency-proof-library/runs/qualified/344/summary.json",
+        "state": "missing",
+        "why": "required output verification/experiments/concurrency-proof-library/runs/qualified/344/summary.json is not there (missing)"
+      },
+      {
+        "kind": "output",
+        "path": "examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers",
+        "state": "missing",
+        "why": "required output examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers is not there (missing)"
+      },
+      {
+        "kind": "output",
+        "path": "examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers",
+        "state": "missing",
+        "why": "required output examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers is not there (missing)"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/concurrency-proof-library/runs/qualified/344/owners-named.json",
+        "state": "missing",
+        "why": "required output verification/experiments/concurrency-proof-library/runs/qualified/344/owners-named.json is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1015.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 22.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 5.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 3.7
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T14:04:36+00:00",
+      "seenAt": "2026-12-05T14:04:31+00:00",
+      "admittedAt": "2026-12-05T14:04:32+00:00",
+      "startedAt": "2026-12-05T14:04:32+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T140454Z-91600897f28c3eb4",
+      "outputs": "20261205T140454Z-936735a68cef1904",
+      "workdir": "20261205T140544Z-686682145b90d169"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134737-concurrency-library-344-1170d141/001-de1606/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 658462916608,
+    "peakBytes": 2907545600,
+    "endBytes": 2907545600,
+    "retainedBytes": 2907545600,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

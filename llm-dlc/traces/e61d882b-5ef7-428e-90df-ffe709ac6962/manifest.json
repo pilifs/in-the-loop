@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-05T13:52:44.193Z",
-  "duration_seconds": 1559701,
+  "ended": "2026-12-05T14:00:11.743Z",
+  "duration_seconds": 1560148,
   "stats": {
-    "turns": 565,
-    "api_calls": 6104,
-    "tool_calls": 5323,
+    "turns": 568,
+    "api_calls": 6117,
+    "tool_calls": 5336,
     "tool_errors": 40,
     "compactions": 20,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 114135,
-      "output_tokens": 3879667,
-      "cache_read_input_tokens": 2087472688,
-      "cache_creation_input_tokens": 11859315
+      "input_tokens": 114169,
+      "output_tokens": 3891493,
+      "cache_read_input_tokens": 2090068664,
+      "cache_creation_input_tokens": 11878108
     }
   },
   "tools": {
-    "Bash": 4755,
+    "Bash": 4768,
     "SendMessage": 209,
     "Edit": 109,
     "Read": 74,
@@ -428,24 +428,24 @@
     {
       "index": 20,
       "started": "2026-12-05T13:09:30.929Z",
-      "ended": "2026-12-05T13:52:44.193Z",
-      "turns": 6,
-      "api_calls": 51,
+      "ended": "2026-12-05T14:00:11.743Z",
+      "turns": 9,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 122,
-        "output_tokens": 37598,
-        "cache_read_input_tokens": 7821706,
-        "cache_creation_input_tokens": 157826
+        "input_tokens": 156,
+        "output_tokens": 49424,
+        "cache_read_input_tokens": 10417682,
+        "cache_creation_input_tokens": 176619
       },
-      "peak_context_tokens": 189470
+      "peak_context_tokens": 210112
     }
   ],
   "log": {
-    "sha256": "62cf524b8e9054c42954836f23f43cec5e6d8e846ceb09d8773f6601f9def0e0",
-    "bytes": 106024007,
-    "lines": 51315,
-    "gzip_bytes": 17875941,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/62cf524b8e9054c42954836f23f43cec5e6d8e846ceb09d8773f6601f9def0e0.jsonl.gz"
+    "sha256": "e8eab522a779c55515a2f2fd7106245e4122bee15d9b79433908f24193fc1c2a",
+    "bytes": 106256849,
+    "lines": 51436,
+    "gzip_bytes": 17911510,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e8eab522a779c55515a2f2fd7106245e4122bee15d9b79433908f24193fc1c2a.jsonl.gz"
   },
   "subagents": [
     {
@@ -28822,6 +28822,14 @@
       "summary": "Number the findings the landing brought",
       "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-shared-state-writes-recorded-and-serialised is VF-121. The ids were rewritten in 1 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
       "log_sha256": "62cf524b8e9054c42954836f23f43cec5e6d8e846ceb09d8773f6601f9def0e0"
+    },
+    {
+      "change_id": "sxywnvyrtulrsqmvuqttnwnwvmtltnyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 0 of the 3 job(s); 1 declared or produced none; 2 kept under outputs/, not applied (the job didn't pass). 20261205-134737-concurrency-library-342-f9532545: failed: 1 failed step(s) in 4.5s, peak 213.5 MiB (estimated 3m00s, 2.0 GiB); 2 output file(s) changed; not fulfilled: required output verification/experiments/concurrency-proof-library/runs/qualified/342/summary.json is not there (missing) (and 1 more) 20261205-134737-concurrency-library-343-25507251: failed: 1 failed step(s) in 6.8s, peak 223.3 MiB (estimated 3m00s, 2.0 GiB); 2 output file(s) changed; not fulfilled: required output verification/experiments/concurrency-proof-library/runs/qualified/343/summary.json is not there (missing) 20261205-134737-concurrency-library-344-1170d141: failed: 1 failed step(s) in 3.7s, peak 237.6 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/experiments/concurrency-proof-library/runs/qualified/344/summary.json is not there (missing) (and 3 more) Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
+      "log_sha256": "e8eab522a779c55515a2f2fd7106245e4122bee15d9b79433908f24193fc1c2a"
     }
   ],
   "logs": {
@@ -33087,6 +33095,12 @@
       "bytes": 101900278,
       "lines": 49479,
       "gzip_bytes": 17116322,
+      "url": null
+    },
+    "e8eab522a779c55515a2f2fd7106245e4122bee15d9b79433908f24193fc1c2a": {
+      "bytes": 106256849,
+      "lines": 51436,
+      "gzip_bytes": 17911510,
       "url": null
     },
     "e97835925ffe3ef8375e1577a62ac8a64456fb60454b4b0373cbbae914817c54": {
