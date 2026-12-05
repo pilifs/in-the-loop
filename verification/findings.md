@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-parent-child-rounds: a product brief now delegates rounds of proofs and the queue works one family at a time; what was shown on stand-ins, what history showed, and what is left
+### VF-120: a product brief now delegates rounds of proofs and the queue works one family at a time; what was shown on stand-ins, what history showed, and what is left
 
 - **Status**: open (the first live round has not run; five items below wait for the watcher, a person or a later brief)
 - **Raised**: 2026-12-05 on `claude-vm`, by the run of [`in-the-loop-parent-child-assembly-operations-brief.md`](../llm-dlc/loops/in-the-loop-parent-child-assembly-operations-brief.md). No verification job was submitted. Results: [`its results page`](../llm-dlc/loops/in-the-loop-parent-child-assembly-operations-brief-results.md).

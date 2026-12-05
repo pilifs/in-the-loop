@@ -1,6 +1,6 @@
 # Let a product brief delegate a round of proofs and evaluate what comes back: results
 
-The brief is [`in-the-loop-parent-child-assembly-operations-brief.md`](in-the-loop-parent-child-assembly-operations-brief.md). One agent worked on it on 2026-12-05 in the workspace `in-the-loop-foundation-domain-streams`, on `klpuollq` (`3491ea21`, `develop` after the formal-verification-opportunities run landed). It had no setup phase and submitted no verification job. The finding that records it is [`VF-NEW-parent-child-rounds`](../../verification/findings.md), numbered when this lands.
+The brief is [`in-the-loop-parent-child-assembly-operations-brief.md`](in-the-loop-parent-child-assembly-operations-brief.md). One agent worked on it on 2026-12-05 in the workspace `in-the-loop-foundation-domain-streams`, on `klpuollq` (`3491ea21`, `develop` after the formal-verification-opportunities run landed). It had no setup phase and submitted no verification job. The finding that records it is [`VF-120`](../../verification/findings.md), numbered when this lands.
 
 ## Stopping point
 
