@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-05T13:21:12.690Z",
-  "duration_seconds": 1557809,
+  "ended": "2026-12-05T13:25:21.127Z",
+  "duration_seconds": 1558058,
   "stats": {
     "turns": 560,
-    "api_calls": 6057,
-    "tool_calls": 5277,
+    "api_calls": 6058,
+    "tool_calls": 5278,
     "tool_errors": 40,
     "compactions": 20,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 114023,
-      "output_tokens": 3846687,
-      "cache_read_input_tokens": 2080072296,
-      "cache_creation_input_tokens": 11803199
+      "input_tokens": 114027,
+      "output_tokens": 3847173,
+      "cache_read_input_tokens": 2080205648,
+      "cache_creation_input_tokens": 11804010
     }
   },
   "tools": {
-    "Bash": 4712,
+    "Bash": 4713,
     "SendMessage": 206,
     "Edit": 109,
     "Read": 74,
@@ -428,24 +428,24 @@
     {
       "index": 20,
       "started": "2026-12-05T13:09:30.929Z",
-      "ended": "2026-12-05T13:21:12.690Z",
+      "ended": "2026-12-05T13:25:21.127Z",
       "turns": 1,
-      "api_calls": 4,
+      "api_calls": 5,
       "usage": {
-        "input_tokens": 10,
-        "output_tokens": 4618,
-        "cache_read_input_tokens": 421314,
-        "cache_creation_input_tokens": 101710
+        "input_tokens": 14,
+        "output_tokens": 5104,
+        "cache_read_input_tokens": 554666,
+        "cache_creation_input_tokens": 102521
       },
-      "peak_context_tokens": 133354
+      "peak_context_tokens": 134167
     }
   ],
   "log": {
-    "sha256": "b29f536e822778e41ebad01148ca5b6dcc1f4de7acc4a7401bfef607379c7802",
-    "bytes": 105341405,
-    "lines": 50933,
-    "gzip_bytes": 17777634,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/b29f536e822778e41ebad01148ca5b6dcc1f4de7acc4a7401bfef607379c7802.jsonl.gz"
+    "sha256": "747b02bca5219cc27114ddb12ba083e49d881bd4db8984d478ed30027523a853",
+    "bytes": 105356860,
+    "lines": 50942,
+    "gzip_bytes": 17780054,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/747b02bca5219cc27114ddb12ba083e49d881bd4db8984d478ed30027523a853.jsonl.gz"
   },
   "subagents": [
     {
@@ -28726,6 +28726,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "b29f536e822778e41ebad01148ca5b6dcc1f4de7acc4a7401bfef607379c7802"
+    },
+    {
+      "change_id": "kkqvvywynkkyywlyzrzkvuywknpptyxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say in CLAUDE.md how a product brief gets its proofs: by delegating rounds",
+      "body": "At the user's word, adds under Runs the line the parent-child assembly run proposed in its finding: a product brief that needs proofs delegates them in rounds (brief_queue.py delegate FILE, then ends its turn; the watcher's word is await-round), is started again by the queue when the round is back and never asks to be requeued, and the queue works one family at a time (brief_queue.py families, rounds), linking llm-dlc/specification.md#families-and-rounds, which the landed run added.",
+      "log_sha256": "747b02bca5219cc27114ddb12ba083e49d881bd4db8984d478ed30027523a853"
     }
   ],
   "logs": {
@@ -30791,6 +30799,12 @@
       "bytes": 92078097,
       "lines": 45145,
       "gzip_bytes": 15336858,
+      "url": null
+    },
+    "747b02bca5219cc27114ddb12ba083e49d881bd4db8984d478ed30027523a853": {
+      "bytes": 105356860,
+      "lines": 50942,
+      "gzip_bytes": 17780054,
       "url": null
     },
     "74e9fec14e79873ef2d6a3be212fe3c64bca924877021e0020d93c6c07baf316": {

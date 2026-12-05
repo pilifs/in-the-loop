@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T13:22:31.130Z",
-  "duration_seconds": 1713304,
+  "ended": "2026-12-05T13:25:01.997Z",
+  "duration_seconds": 1713455,
   "stats": {
-    "turns": 3036,
-    "api_calls": 12712,
-    "tool_calls": 11091,
+    "turns": 3037,
+    "api_calls": 12715,
+    "tool_calls": 11095,
     "tool_errors": 112,
     "compactions": 28,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 31782,
-      "output_tokens": 5000648,
-      "cache_read_input_tokens": 4180366800,
-      "cache_creation_input_tokens": 16823471
+      "input_tokens": 31790,
+      "output_tokens": 5001997,
+      "cache_read_input_tokens": 4181747459,
+      "cache_creation_input_tokens": 16826172
     }
   },
   "tools": {
-    "Bash": 10623,
+    "Bash": 10626,
     "SendMessage": 222,
-    "Edit": 77,
+    "Edit": 78,
     "ToolSearch": 39,
     "Read": 33,
     "Write": 30,
@@ -492,24 +492,24 @@
     {
       "index": 28,
       "started": "2026-12-05T00:58:16.625Z",
-      "ended": "2026-12-05T13:22:31.130Z",
-      "turns": 112,
-      "api_calls": 437,
+      "ended": "2026-12-05T13:25:01.997Z",
+      "turns": 113,
+      "api_calls": 440,
       "usage": {
-        "input_tokens": 1114,
-        "output_tokens": 159424,
-        "cache_read_input_tokens": 125339867,
-        "cache_creation_input_tokens": 430640
+        "input_tokens": 1122,
+        "output_tokens": 160773,
+        "cache_read_input_tokens": 126720526,
+        "cache_creation_input_tokens": 433341
       },
-      "peak_context_tokens": 459403
+      "peak_context_tokens": 462104
     }
   ],
   "log": {
-    "sha256": "22db92c7b1c7fab61f65db0958b8d308f31acc13c31363357543a4c81e745773",
-    "bytes": 192207224,
-    "lines": 113656,
-    "gzip_bytes": 29788716,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/22db92c7b1c7fab61f65db0958b8d308f31acc13c31363357543a4c81e745773.jsonl.gz"
+    "sha256": "5511f6ec6ce787e4d342221cec25dc0621f78ca67fb85e0f34cde24e5e403d5a",
+    "bytes": 192244631,
+    "lines": 113682,
+    "gzip_bytes": 29793604,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5511f6ec6ce787e4d342221cec25dc0621f78ca67fb85e0f34cde24e5e403d5a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -31920,6 +31920,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "22db92c7b1c7fab61f65db0958b8d308f31acc13c31363357543a4c81e745773"
+    },
+    {
+      "change_id": "kkqvvywynkkyywlyzrzkvuywknpptyxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say in CLAUDE.md how a product brief gets its proofs: by delegating rounds",
+      "body": "At the user's word, adds under Runs the line the parent-child assembly run proposed in its finding: a product brief that needs proofs delegates them in rounds (brief_queue.py delegate FILE, then ends its turn; the watcher's word is await-round), is started again by the queue when the round is back and never asks to be requeued, and the queue works one family at a time (brief_queue.py families, rounds), linking llm-dlc/specification.md#families-and-rounds, which the landed run added.",
+      "log_sha256": "5511f6ec6ce787e4d342221cec25dc0621f78ca67fb85e0f34cde24e5e403d5a"
     }
   ],
   "logs": {
@@ -35952,6 +35960,12 @@
       "lines": 45998,
       "gzip_bytes": 13169335,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/55071ffff0e47fcfc92f185571cc9668c27c09c1d1101ca18d20b6e7c92e564a.jsonl.gz"
+    },
+    "5511f6ec6ce787e4d342221cec25dc0621f78ca67fb85e0f34cde24e5e403d5a": {
+      "bytes": 192244631,
+      "lines": 113682,
+      "gzip_bytes": 29793604,
+      "url": null
     },
     "5516bd3f4d2b7374429caaa17b397bbe096e922c0f2c2c5ee20267b2cb23c3e0": {
       "bytes": 37861348,
