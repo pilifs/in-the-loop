@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-05T12:14:18.309Z",
-  "duration_seconds": 1553795,
+  "ended": "2026-12-05T12:16:05.473Z",
+  "duration_seconds": 1553902,
   "stats": {
-    "turns": 549,
-    "api_calls": 6011,
-    "tool_calls": 5239,
+    "turns": 550,
+    "api_calls": 6013,
+    "tool_calls": 5242,
     "tool_errors": 40,
     "compactions": 19,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 113899,
-      "output_tokens": 3805939,
-      "cache_read_input_tokens": 2061101409,
-      "cache_creation_input_tokens": 11646474
+      "input_tokens": 113905,
+      "output_tokens": 3807770,
+      "cache_read_input_tokens": 2061917689,
+      "cache_creation_input_tokens": 11652359
     }
   },
   "tools": {
-    "Bash": 4680,
+    "Bash": 4683,
     "SendMessage": 202,
     "Edit": 109,
     "Read": 74,
@@ -412,24 +412,24 @@
     {
       "index": 19,
       "started": "2026-12-04T15:24:03.368Z",
-      "ended": "2026-12-05T12:14:18.309Z",
-      "turns": 15,
-      "api_calls": 260,
+      "ended": "2026-12-05T12:16:05.473Z",
+      "turns": 16,
+      "api_calls": 262,
       "usage": {
-        "input_tokens": 656,
-        "output_tokens": 151292,
-        "cache_read_input_tokens": 71432389,
-        "cache_creation_input_tokens": 378875
+        "input_tokens": 662,
+        "output_tokens": 153123,
+        "cache_read_input_tokens": 72248669,
+        "cache_creation_input_tokens": 384760
       },
-      "peak_context_tokens": 407973
+      "peak_context_tokens": 413858
     }
   ],
   "log": {
-    "sha256": "501294ee5a27baf5e0abfd6876ec74da591c186519321010a9ab2f3d4508bfd9",
-    "bytes": 103354381,
-    "lines": 50372,
-    "gzip_bytes": 17315018,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/501294ee5a27baf5e0abfd6876ec74da591c186519321010a9ab2f3d4508bfd9.jsonl.gz"
+    "sha256": "a94177dd26d00e30a99e72302bdb0ab8d700b0ab4ecd59a5ad842e44c9713690",
+    "bytes": 103418860,
+    "lines": 50399,
+    "gzip_bytes": 17324984,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/a94177dd26d00e30a99e72302bdb0ab8d700b0ab4ecd59a5ad842e44c9713690.jsonl.gz"
   },
   "subagents": [
     {
@@ -28574,6 +28574,14 @@
       "summary": "Queue the brief in-the-loop-concurrency-proof-library",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-concurrency-proof-library-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-concurrency-proof-library-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), before apache-kafka-30-pr-project-affinity, with its own settings {\"kind\": \"product\", \"setup\": \"none\"}.",
       "log_sha256": "501294ee5a27baf5e0abfd6876ec74da591c186519321010a9ab2f3d4508bfd9"
+    },
+    {
+      "change_id": "wyzqnvkxkvlpxsxryyunsqymntokunox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-concurrency-proof-library on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-concurrency-proof-library`: {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "a94177dd26d00e30a99e72302bdb0ab8d700b0ab4ecd59a5ad842e44c9713690"
     }
   ],
   "logs": {
@@ -31504,6 +31512,12 @@
       "lines": 12347,
       "gzip_bytes": 5426423,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/a8861b678c7147bf251e47ec5d79c9125b5d84016397c49736e1d174bab08fd6.jsonl.gz"
+    },
+    "a94177dd26d00e30a99e72302bdb0ab8d700b0ab4ecd59a5ad842e44c9713690": {
+      "bytes": 103418860,
+      "lines": 50399,
+      "gzip_bytes": 17324984,
+      "url": null
     },
     "a98a5f5db65dd0933cf6e295f26c3eecffd67e8748344e74f0228135239a6ad8": {
       "bytes": 32731231,
