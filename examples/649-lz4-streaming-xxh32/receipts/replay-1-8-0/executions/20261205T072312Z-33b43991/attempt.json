@@ -1,0 +1,110 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261205T072312Z-33b43991",
+  "task": "replay-1-8-0",
+  "claimKey": "ce2db9b22c3757a9",
+  "revisions": [
+    "v1-8-0"
+  ],
+  "startedAt": "2026-12-05T07:23:12.211779+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 600
+  },
+  "strategy": {
+    "engine": null,
+    "gaps": null
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261205-070248-formal-stream-method-replay-history-1-8-0-73db8c79",
+  "sourceCommit": "ab3a5dc530f7789be0700805cb243020e50f1a7c",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "stage": "artifacts-ready",
+      "elapsedSeconds": 32.7683
+    },
+    {
+      "stage": "controls-returned",
+      "elapsedSeconds": 32.7833
+    },
+    {
+      "stage": "receipt-published",
+      "elapsedSeconds": 33.9378
+    }
+  ],
+  "status": "tool-error",
+  "lastCompletedStage": "receipt-published",
+  "bindings": {
+    "v1-8-0": {
+      "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+      "target": {
+        "class": "net.jpountz.xxhash.XXHashFactory",
+        "method": "safeInstance",
+        "descriptor": "()Lnet/jpountz/xxhash/XXHashFactory;",
+        "loadedFrom": "lib/org.lz4/lz4-java-1.8.0.jar",
+        "classSha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4",
+        "adapterCalls": [
+          "net.jpountz.xxhash.StreamingXXHash32#getValue()I",
+          "net.jpountz.xxhash.StreamingXXHash32#reset()V",
+          "net.jpountz.xxhash.StreamingXXHash32#update([BII)V",
+          "net.jpountz.xxhash.XXHashFactory#newStreamingHash32(I)Lnet/jpountz/xxhash/StreamingXXHash32;",
+          "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;"
+        ],
+        "adapterCallsTarget": true
+      },
+      "jdk": {
+        "feature": "21",
+        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from driver"
+        },
+        {
+          "path": "adapter-v1-8-0.jar",
+          "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+          "role": "adapter",
+          "coordinates": null,
+          "origin": "built from adapter"
+        },
+        {
+          "path": "lib/org.lz4/lz4-java-1.8.0.jar",
+          "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+          "role": "original",
+          "coordinates": "org.lz4:lz4-java:1.8.0",
+          "origin": "https://repo.maven.apache.org/maven2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar"
+        }
+      ]
+    }
+  },
+  "bindingId": "8a0ed358c8d5c564d59c3f1e41e5db8854a3b0ad963b0dadf65ba9f291d32246",
+  "receipt": "receipts/replay-1-8-0/20261205T072312Z-33b43991/result.json",
+  "preparedClaim": "d687b118e3e4eddb",
+  "firstBlocker": "revision v1-8-0: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list); revision v1-8-0 has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced",
+  "missing": [
+    "eligible conclusion"
+  ],
+  "endedAt": "2026-12-05T07:23:46.149757+00:00"
+}
