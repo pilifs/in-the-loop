@@ -334,8 +334,18 @@ def codec_side(report: Report, version: str) -> None:
     with zipfile.ZipFile(sources) as z:
         released_source = z.read("org/apache/commons/codec/digest/MurmurHash3.java")
     pinned_source = show(mirror, pin["commit"], main_src)
-    report.check(f"sources-{version}-murmur-equals-pin", released_source == pinned_source,
-                 f"sources jar {hashlib.sha256(released_source).hexdigest()}, pin {hashlib.sha256(pinned_source).hexdigest()}")
+    # A release built from a Windows checkout ships CRLF line endings (1.14 does: J10). The text must
+    # still be the pin's, character for character, once CRLF is read as LF; any other difference fails.
+    def lf(data: bytes) -> bytes:
+        return data.replace(b"\r\n", b"\n")
+    exact = released_source == pinned_source
+    same_text = lf(released_source) == lf(pinned_source)
+    crlf = released_source.count(b"\r\n")
+    report.check(f"sources-{version}-murmur-equals-pin", exact or same_text,
+                 f"{'exact' if exact else 'line endings only' if same_text else 'differs'}: "
+                 f"sources jar {hashlib.sha256(released_source).hexdigest()} "
+                 f"({crlf} CRLF), pin {hashlib.sha256(pinned_source).hexdigest()}, "
+                 f"LF text {hashlib.sha256(lf(released_source)).hexdigest()} vs {hashlib.sha256(lf(pinned_source)).hexdigest()}")
     keep = OUT / "codec" / version / "upstream"
     keep.mkdir(parents=True, exist_ok=True)
     (keep / "MurmurHash3Test.java").write_bytes(show(mirror, pin["commit"], test_src))
