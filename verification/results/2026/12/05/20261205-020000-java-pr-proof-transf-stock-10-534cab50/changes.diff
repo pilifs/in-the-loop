@@ -1,0 +1,647 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/stock/10/20261205-020000-java-pr-proof-transf-stock-10-534cab50/result.json
+@@ -0,0 +1,644 @@
++{
++  "schema": "transfer-execution/v1",
++  "job": "20261205-020000-java-pr-proof-transf-stock-10-534cab50",
++  "position": 10,
++  "arm": "stock",
++  "statementSha256": "44000133d1b1e5b6d7b5f98881c5fee182a3b8702f276a03f15c9c94b171ea38",
++  "sourceSha256": "52fee1c0fa3deffe811e8667e3cbb0a7b29dc66daffd3d3ac9e3c4884862851d",
++  "jdk": {
++    "id": "jdk-21.0.13-9-LTS",
++    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  },
++  "sides": {
++    "fix": {
++      "revision": "158b64c235ecec44791923e4155d7e74e1217c30",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "resilience4j-micrometer-0.1.0-SNAPSHOT.jar",
++          "sha256": "f41b4834584c5c619d0f67f86f4398fc366a7b79a08f07c0abdd222f2c16c4dd",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "own"
++        },
++        {
++          "file": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++          "sha256": "7428b30675553176f6894d5d9907ea8034e775aa953d0674399b55f44b0961b2",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "sibling"
++        },
++        {
++          "file": "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar",
++          "sha256": "937aaf1be516e77ce5b9ce2da8a52bef30ba5b2a2e9d0c88b91b0f8a96db9a34",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "sibling"
++        },
++        {
++          "file": "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar",
++          "sha256": "f80e2a925b391e0020c0d916e0dae5de27f5874aed7156db87a851dac9197757",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "sibling"
++        },
++        {
++          "file": "resilience4j-retry-0.1.0-SNAPSHOT.jar",
++          "sha256": "32dd7a38f0210881422f29cd136ea3ea2d6c26f9e26570fa4c8729073c63cd10",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "sibling"
++        },
++        {
++          "file": "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar",
++          "sha256": "3459cac50931a65f840ce827eff0367c2c5386c5467be9674bf8c1c35dd75097",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "sibling"
++        },
++        {
++          "file": "resilience4j-core-0.1.0-SNAPSHOT.jar",
++          "sha256": "dade1ea0a33f3a3696dfcba57dd062c943c1f83f971b00dc0aad0e01b381fb49",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "sibling"
++        },
++        {
++          "file": "micrometer-registry-prometheus-1.16.0.jar",
++          "sha256": "3c6c3a541e0defe36ffe68a4184c6f9b539c32e0954b836c510729cd65014d77",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "micrometer-core-1.16.0.jar",
++          "sha256": "92592d26635960b6bdda582f9c4cf011e44322bbf34ad64b18413c4c39e6a82b",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "micrometer-observation-1.16.0.jar",
++          "sha256": "cd7bc6d61a05edeaf4a503969f65541d2db45ee291eaba1fc9adf3088fe1ca84",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "micrometer-commons-1.16.0.jar",
++          "sha256": "9655e601f913ad93e2a7e740e998259b36c2844649e5e668bb8f2fe8392bae3f",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "jspecify-1.0.0.jar",
++          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "prometheus-metrics-core-1.4.2.jar",
++          "sha256": "66af3cf3455784b90a04bc268b4aa438820a3a7d50ec78eddc78ec7142174a93",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "prometheus-metrics-tracer-common-1.4.2.jar",
++          "sha256": "cbf09bcc5257188cb80f4dff418a99edb75e7083c64000dcaeeff29733837972",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "prometheus-metrics-exposition-formats-1.4.2.jar",
++          "sha256": "064d6ca1ec3549a49d27410703faaa10009d9bcc7a99d6f927db4f217a0766f4",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "HdrHistogram-2.2.2.jar",
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "LatencyUtils-2.0.3.jar",
++          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "prometheus-metrics-exposition-textformats-1.4.2.jar",
++          "sha256": "cd777ab40ac449af149f974ae772dc465f541689670ec479b7e618ddc88d4e98",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "prometheus-metrics-model-1.4.2.jar",
++          "sha256": "65a0a9e847244f5efb2d7a0d677aae57adfefec6db709a77b6f182a376244daf",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "prometheus-metrics-config-1.4.2.jar",
++          "sha256": "0e1e8edf607233a0ea0256ffae7888d76fe4d8611015141e92be608c6e7b7b30",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "slf4j-api-1.7.30.jar",
++          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "success_first_success_count=1.0\nsuccess_first_failed_count=1.0\nsuccess_first_empty_success_label=true\nsuccess_first_failure_class_label=true\nsuccess_first_registration_failures=0\nfailure_first_success_count=1.0\nfailure_first_failed_count=1.0\nfailure_first_empty_success_label=true\nfailure_first_failure_class_label=true\nfailure_first_registration_failures=0\nonly_failure_control_success_count=-1.0\nonly_failure_control_failed_count=1.0\nonly_failure_control_empty_success_label=false\nonly_failure_control_failure_class_label=true\nonly_failure_control_registration_failures=0\n",
++          "stderr": "SLF4J: Failed to load class \"org.slf4j.impl.StaticLoggerBinder\".\nSLF4J: Defaulting to no-operation (NOP) logger implementation\nSLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.\n",
++          "seconds": 0.194,
++          "cpuSeconds": 0.316,
++          "peakMB": 51.3,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8uby5p2i",
++            "-cp",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P10"
++          ]
++        }
++      ],
++      "jvmReplays": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "replayed=property\n",
++          "stderr": "SLF4J: Failed to load class \"org.slf4j.impl.StaticLoggerBinder\".\nSLF4J: Defaulting to no-operation (NOP) logger implementation\nSLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.\n",
++          "seconds": 0.183,
++          "cpuSeconds": 0.313,
++          "peakMB": 50.8,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8uby5p2i",
++            "-cp",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P10",
++            "property",
++            "false"
++          ]
++        },
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "replayed=property\n",
++          "stderr": "SLF4J: Failed to load class \"org.slf4j.impl.StaticLoggerBinder\".\nSLF4J: Defaulting to no-operation (NOP) logger implementation\nSLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.\n",
++          "seconds": 0.206,
++          "cpuSeconds": 0.314,
++          "peakMB": 48.5,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8uby5p2i",
++            "-cp",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P10",
++            "property",
++            "true"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "SLF4J: Failed to load class \"org.slf4j.impl.StaticLoggerBinder\".\nSLF4J: Defaulting to no-operation (NOP) logger implementation\nSLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.\nException in thread \"main\" java.lang.AssertionError: P10 false after Prometheus scrape\n\tat P10.falseControl(P10.java:62)\n\tat P10.main(P10.java:82)\n",
++          "seconds": 0.193,
++          "cpuSeconds": 0.318,
++          "peakMB": 49.6,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8uby5p2i",
++            "-cp",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P10",
++            "falseControl",
++            "false"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "SLF4J: Failed to load class \"org.slf4j.impl.StaticLoggerBinder\".\nSLF4J: Defaulting to no-operation (NOP) logger implementation\nSLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.\nException in thread \"main\" java.lang.AssertionError: P10 false after Prometheus scrape\n\tat P10.falseControl(P10.java:62)\n\tat P10.main(P10.java:82)\n",
++          "seconds": 0.163,
++          "cpuSeconds": 0.271,
++          "peakMB": 49.3,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8uby5p2i",
++            "-cp",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P10",
++            "falseControl",
++            "true"
++          ]
++        }
++      ],
++      "stock": {
++        "property": {
++          "exit": -9,
++          "killed": true,
++          "seconds": 120.321,
++          "cpuSeconds": 120.301,
++          "peakMB": 3483.7,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P10",
++            "--classpath",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P10.property",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "eeabe465bcd11ffe1e08aa02f3de21080d9e37ffda7f6b74e11bf553b56c4584",
++          "stderr": "",
++          "diagnostic": "nwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 29\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 30\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion org.slf4j.helpers.SubstituteLogger.debug(java.lang.String) iteration 31\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.helpers.NOPLogger.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        },
++        "falseControl": {
++          "exit": -9,
++          "killed": true,
++          "seconds": 120.366,
++          "cpuSeconds": 120.351,
++          "peakMB": 3533.1,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P10",
++            "--classpath",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P10.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "f3c56ece76aba5bdc1c8fd9ec050e45b64760771db89386e3a476755f32ed6be",
++          "stderr": "",
++          "diagnostic": "tion 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        }
++      }
++    },
++    "parent": {
++      "revision": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "resilience4j-micrometer-0.1.0-SNAPSHOT.jar",
++          "sha256": "2ae2fb08eb400df3338e8d5ebc52bb4547e81eb109cc60d875f08c8e622256e8",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "own"
++        },
++        {
++          "file": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++          "sha256": "e879ca1fa365b684ab675de4e2f7414609866c0f13c51d48345a47596eee9ee1",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "sibling"
++        },
++        {
++          "file": "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar",
++          "sha256": "9507227a05e9881de5a81783475a2a7125bcad4885f6884c0ff08a10674229c4",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "sibling"
++        },
++        {
++          "file": "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar",
++          "sha256": "5ee5a22cf92293973ff4114f03e9252c13303abe580554516ea74d5f637fb5af",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "sibling"
++        },
++        {
++          "file": "resilience4j-retry-0.1.0-SNAPSHOT.jar",
++          "sha256": "213d87e6c3ae4e468d547815ab793242a039adbd6fa4563734e8bc5f6e9aa8d6",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "sibling"
++        },
++        {
++          "file": "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar",
++          "sha256": "c9fa825ee89e2a7acc1960283cfab0feb9cb0f3633557ea36926ba5a6f383457",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "sibling"
++        },
++        {
++          "file": "resilience4j-core-0.1.0-SNAPSHOT.jar",
++          "sha256": "5ab5ff97ceb6c42676fbbda6350d6be8ba115774a6e6d18b801f4a2c53e1407e",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "sibling"
++        },
++        {
++          "file": "micrometer-registry-prometheus-1.16.0.jar",
++          "sha256": "3c6c3a541e0defe36ffe68a4184c6f9b539c32e0954b836c510729cd65014d77",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "micrometer-core-1.16.0.jar",
++          "sha256": "92592d26635960b6bdda582f9c4cf011e44322bbf34ad64b18413c4c39e6a82b",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "micrometer-observation-1.16.0.jar",
++          "sha256": "cd7bc6d61a05edeaf4a503969f65541d2db45ee291eaba1fc9adf3088fe1ca84",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "micrometer-commons-1.16.0.jar",
++          "sha256": "9655e601f913ad93e2a7e740e998259b36c2844649e5e668bb8f2fe8392bae3f",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "jspecify-1.0.0.jar",
++          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "prometheus-metrics-core-1.4.2.jar",
++          "sha256": "66af3cf3455784b90a04bc268b4aa438820a3a7d50ec78eddc78ec7142174a93",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "prometheus-metrics-tracer-common-1.4.2.jar",
++          "sha256": "cbf09bcc5257188cb80f4dff418a99edb75e7083c64000dcaeeff29733837972",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "prometheus-metrics-exposition-formats-1.4.2.jar",
++          "sha256": "064d6ca1ec3549a49d27410703faaa10009d9bcc7a99d6f927db4f217a0766f4",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "HdrHistogram-2.2.2.jar",
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "LatencyUtils-2.0.3.jar",
++          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "prometheus-metrics-exposition-textformats-1.4.2.jar",
++          "sha256": "cd777ab40ac449af149f974ae772dc465f541689670ec479b7e618ddc88d4e98",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "prometheus-metrics-model-1.4.2.jar",
++          "sha256": "65a0a9e847244f5efb2d7a0d677aae57adfefec6db709a77b6f182a376244daf",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "prometheus-metrics-config-1.4.2.jar",
++          "sha256": "0e1e8edf607233a0ea0256ffae7888d76fe4d8611015141e92be608c6e7b7b30",
++          "receipt": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
++          "kind": "repository"
++        },
++        {
++          "file": "slf4j-api-1.7.30.jar",
++          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
++          "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "success_first_success_count=1.0\nsuccess_first_failed_count=-1.0\nsuccess_first_empty_success_label=false\nsuccess_first_failure_class_label=false\nsuccess_first_registration_failures=1\nfailure_first_success_count=-1.0\nfailure_first_failed_count=1.0\nfailure_first_empty_success_label=false\nfailure_first_failure_class_label=true\nfailure_first_registration_failures=1\nonly_failure_control_success_count=-1.0\nonly_failure_control_failed_count=1.0\nonly_failure_control_empty_success_label=false\nonly_failure_control_failure_class_label=true\nonly_failure_control_registration_failures=0\n",
++          "stderr": "SLF4J: Failed to load class \"org.slf4j.impl.StaticLoggerBinder\".\nSLF4J: Defaulting to no-operation (NOP) logger implementation\nSLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.\nDec 05, 2026 2:52:43 AM io.micrometer.common.util.internal.logging.WarnThenDebugLogger log\nWARNING: The meter (MeterId{name='resilience4j.timer.calls', tags=[tag(failure=IllegalStateException),tag(kind=failed),tag(name=observed)]}) registration has failed: Prometheus requires that all meters with the same name have the same set of tag keys. There is already an existing meter named 'resilience4j_timer_calls_seconds' containing tag keys [kind, name]. The meter you are attempting to register has keys [failure, kind, name]. Note that subsequent logs will be logged at debug level.\n",
++          "seconds": 0.172,
++          "cpuSeconds": 0.297,
++          "peakMB": 54.2,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8uby5p2i",
++            "-cp",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P10"
++          ]
++        }
++      ],
++      "jvmReplays": [
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "SLF4J: Failed to load class \"org.slf4j.impl.StaticLoggerBinder\".\nSLF4J: Defaulting to no-operation (NOP) logger implementation\nSLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.\nDec 05, 2026 2:52:43 AM io.micrometer.common.util.internal.logging.WarnThenDebugLogger log\nWARNING: The meter (MeterId{name='resilience4j.timer.calls', tags=[tag(kind=successful),tag(name=observed)]}) registration has failed: Prometheus requires that all meters with the same name have the same set of tag keys. There is already an existing meter named 'resilience4j_timer_calls_seconds' containing tag keys [failure, kind, name]. The meter you are attempting to register has keys [kind, name]. Note that subsequent logs will be logged at debug level.\nException in thread \"main\" java.lang.AssertionError: P10 both Prometheus count series\n\tat P10.property(P10.java:56)\n\tat P10.main(P10.java:80)\n",
++          "seconds": 0.163,
++          "cpuSeconds": 0.279,
++          "peakMB": 53.7,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8uby5p2i",
++            "-cp",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P10",
++            "property",
++            "false"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "SLF4J: Failed to load class \"org.slf4j.impl.StaticLoggerBinder\".\nSLF4J: Defaulting to no-operation (NOP) logger implementation\nSLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.\nDec 05, 2026 2:52:44 AM io.micrometer.common.util.internal.logging.WarnThenDebugLogger log\nWARNING: The meter (MeterId{name='resilience4j.timer.calls', tags=[tag(failure=IllegalStateException),tag(kind=failed),tag(name=observed)]}) registration has failed: Prometheus requires that all meters with the same name have the same set of tag keys. There is already an existing meter named 'resilience4j_timer_calls_seconds' containing tag keys [kind, name]. The meter you are attempting to register has keys [failure, kind, name]. Note that subsequent logs will be logged at debug level.\nException in thread \"main\" java.lang.AssertionError: P10 both Prometheus count series\n\tat P10.property(P10.java:56)\n\tat P10.main(P10.java:80)\n",
++          "seconds": 0.182,
++          "cpuSeconds": 0.294,
++          "peakMB": 53.2,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8uby5p2i",
++            "-cp",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P10",
++            "property",
++            "true"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "SLF4J: Failed to load class \"org.slf4j.impl.StaticLoggerBinder\".\nSLF4J: Defaulting to no-operation (NOP) logger implementation\nSLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.\nDec 05, 2026 2:52:44 AM io.micrometer.common.util.internal.logging.WarnThenDebugLogger log\nWARNING: The meter (MeterId{name='resilience4j.timer.calls', tags=[tag(kind=successful),tag(name=observed)]}) registration has failed: Prometheus requires that all meters with the same name have the same set of tag keys. There is already an existing meter named 'resilience4j_timer_calls_seconds' containing tag keys [failure, kind, name]. The meter you are attempting to register has keys [kind, name]. Note that subsequent logs will be logged at debug level.\nException in thread \"main\" java.lang.AssertionError: P10 false after Prometheus scrape\n\tat P10.falseControl(P10.java:62)\n\tat P10.main(P10.java:82)\n",
++          "seconds": 0.162,
++          "cpuSeconds": 0.291,
++          "peakMB": 53.6,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8uby5p2i",
++            "-cp",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P10",
++            "falseControl",
++            "false"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "SLF4J: Failed to load class \"org.slf4j.impl.StaticLoggerBinder\".\nSLF4J: Defaulting to no-operation (NOP) logger implementation\nSLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.\nDec 05, 2026 2:52:44 AM io.micrometer.common.util.internal.logging.WarnThenDebugLogger log\nWARNING: The meter (MeterId{name='resilience4j.timer.calls', tags=[tag(failure=IllegalStateException),tag(kind=failed),tag(name=observed)]}) registration has failed: Prometheus requires that all meters with the same name have the same set of tag keys. There is already an existing meter named 'resilience4j_timer_calls_seconds' containing tag keys [kind, name]. The meter you are attempting to register has keys [failure, kind, name]. Note that subsequent logs will be logged at debug level.\nException in thread \"main\" java.lang.AssertionError: P10 false after Prometheus scrape\n\tat P10.falseControl(P10.java:62)\n\tat P10.main(P10.java:82)\n",
++          "seconds": 0.192,
++          "cpuSeconds": 0.329,
++          "peakMB": 53.2,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8uby5p2i",
++            "-cp",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P10",
++            "falseControl",
++            "true"
++          ]
++        }
++      ],
++      "stock": {
++        "property": {
++          "exit": -9,
++          "killed": true,
++          "seconds": 120.351,
++          "cpuSeconds": 120.331,
++          "peakMB": 3564.0,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P10",
++            "--classpath",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P10.property",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "4f9237c81388cd8b2e91f6566e0718e663d8f1a958a22843458b12824972a44b",
++          "stderr": "",
++          "diagnostic": "tion 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        },
++        "falseControl": {
++          "exit": -9,
++          "killed": true,
++          "seconds": 120.321,
++          "cpuSeconds": 120.314,
++          "peakMB": 3620.0,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P10",
++            "--classpath",
++            "/tmp/tmp8uby5p2i/caller:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P10.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "8526286849127df24c1f218bf5d92ea4c0925472a00b686eb905da8c9db3c9f0",
++          "stderr": "",
++          "diagnostic": "tion 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Unwinding recursion java::org.slf4j.event.Level.<clinit_wrapper> iteration 1\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        }
++      }
++    }
++  },
++  "compile": {
++    "exit": 0,
++    "killed": false,
++    "stdout": "",
++    "stderr": "",
++    "seconds": 0.798,
++    "cpuSeconds": 1.527,
++    "peakMB": 121.2,
++    "argv": [
++      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
++      "-proc:none",
++      "-g",
++      "-parameters",
++      "--release",
++      "21",
++      "-cp",
++      "/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-micrometer-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-retry-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-timelimiter-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/765c7612fc3114f0-8342d241/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-registry-prometheus/1.16.0/micrometer-registry-prometheus-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-core/1.16.0/micrometer-core-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-core/1.4.2/prometheus-metrics-core-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-tracer-common/1.4.2/prometheus-metrics-tracer-common-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-formats/1.4.2/prometheus-metrics-exposition-formats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-exposition-textformats/1.4.2/prometheus-metrics-exposition-textformats-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-model/1.4.2/prometheus-metrics-model-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87/m2/io/prometheus/prometheus-metrics-config/1.4.2/prometheus-metrics-config-1.4.2.jar:/home/filip/.cache/in-the-loop/readiness/bundles/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++      "-d",
++      "/tmp/tmp8uby5p2i/caller",
++      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-stock-10-534cab50/001-daefb0/work/verification/experiments/java-pr-proof-transfer-20/first/stock/callers/P10.java"
++    ]
++  },
++  "callerClasses": {
++    "P10$Counts.class": "58765b439bc56bbe1d01ab3290605e9310905a05d429a577b8930047d53effba",
++    "P10.class": "ddb50b17bba7219d05b8b299e37d6f5578f6db688924254dce95351a4bfbc250"
++  },
++  "registrationSha256": "7182b6eb772f7856e03659fada84d68f019f566531b19d7086c63e32cd82a39a"
++}
