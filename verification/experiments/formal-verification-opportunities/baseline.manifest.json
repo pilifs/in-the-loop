@@ -1,0 +1,686 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "formal-stream-baselines",
+  "created": "2026-12-05T06:52:03+00:00",
+  "title": "Original stream entry baselines and independent JVM histories",
+  "template": {},
+  "rows": [
+    {
+      "row": "monolith-units-stream",
+      "override": {
+        "title": "341 units-stream on the original stream (monolith)",
+        "description": "Measure the registered chunks.Inputs#units(I)I on the exact stream deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "monolith units-stream",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-stream monolith"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/monolith/units-stream"
+        ]
+      }
+    },
+    {
+      "row": "monolith-history-1-7-1",
+      "override": {
+        "title": "649 history-1-7-1 on the original xxh32-stream (monolith)",
+        "description": "Measure the registered streams.Partitions#history(I)I on the exact 1.7.1 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "monolith history-1-7-1",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py history-1-7-1 monolith"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/monolith/history-1-7-1"
+        ]
+      }
+    },
+    {
+      "row": "monolith-history-1-8-0",
+      "override": {
+        "title": "649 history-1-8-0 on the original xxh32-stream (monolith)",
+        "description": "Measure the registered streams.Partitions#history(I)I on the exact 1.8.0 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "monolith history-1-8-0",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py history-1-8-0 monolith"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/monolith/history-1-8-0"
+        ]
+      }
+    },
+    {
+      "row": "monolith-eof-stream",
+      "override": {
+        "title": "341 eof-stream on the original stream (monolith)",
+        "description": "Measure the registered chunks.Inputs#eof(I)I on the exact stream deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "monolith eof-stream",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py eof-stream monolith"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/monolith/eof-stream"
+        ]
+      }
+    },
+    {
+      "row": "monolith-units-bom",
+      "override": {
+        "title": "341 units-bom on the original bom (monolith)",
+        "description": "Measure the registered chunks.Inputs#units(I)I on the exact bom deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "monolith units-bom",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-bom monolith"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/monolith/units-bom"
+        ]
+      }
+    },
+    {
+      "row": "monolith-eof-bom",
+      "override": {
+        "title": "341 eof-bom on the original bom (monolith)",
+        "description": "Measure the registered chunks.Inputs#eof(I)I on the exact bom deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "monolith eof-bom",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py eof-bom monolith"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/monolith/eof-bom"
+        ]
+      }
+    },
+    {
+      "row": "monolith-eof-separate",
+      "override": {
+        "title": "341 eof-separate on the original separate (monolith)",
+        "description": "Measure the registered chunks.Inputs#eof(I)I on the exact separate deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "monolith eof-separate",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py eof-separate monolith"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/monolith/eof-separate"
+        ]
+      }
+    },
+    {
+      "row": "monolith-units-separate",
+      "override": {
+        "title": "341 units-separate on the original separate (monolith)",
+        "description": "Measure the registered chunks.Inputs#units(I)I on the exact separate deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "monolith units-separate",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-separate monolith"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/monolith/units-separate"
+        ]
+      }
+    },
+    {
+      "row": "monolith-chunks-1-15",
+      "override": {
+        "title": "648 chunks-1-15 on the original codec-stream (monolith)",
+        "description": "Measure the registered Incremental#chunks([BIIII)Z on the exact 1.15 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "monolith chunks-1-15",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 monolith"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/monolith/chunks-1-15"
+        ]
+      }
+    },
+    {
+      "row": "monolith-resetthree-1-15",
+      "override": {
+        "title": "648 resetthree-1-15 on the original codec-stream (monolith)",
+        "description": "Measure the registered Incremental#resetThree([BIII)Z on the exact 1.15 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "monolith resetthree-1-15",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py resetthree-1-15 monolith"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/monolith/resetthree-1-15"
+        ]
+      }
+    },
+    {
+      "row": "monolith-chunks-1-14",
+      "override": {
+        "title": "648 chunks-1-14 on the original codec-stream (monolith)",
+        "description": "Measure the registered Incremental#chunks([BIIII)Z on the exact 1.14 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "monolith chunks-1-14",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-14 monolith"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/monolith/chunks-1-14"
+        ]
+      }
+    },
+    {
+      "row": "monolith-resetthree-1-14",
+      "override": {
+        "title": "648 resetthree-1-14 on the original codec-stream (monolith)",
+        "description": "Measure the registered Incremental#resetThree([BIII)Z on the exact 1.14 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "source:provenance"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "10m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "monolith resetthree-1-14",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py resetthree-1-14 monolith"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/monolith/resetthree-1-14"
+        ]
+      }
+    },
+    {
+      "row": "jvm-units-stream",
+      "override": {
+        "title": "341 units-stream on the original stream (jvm)",
+        "description": "Measure the registered chunks.Inputs#units(I)I on the exact stream deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "original-jvm"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "1m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "jvm units-stream",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-stream jvm"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/jvm/units-stream"
+        ]
+      }
+    },
+    {
+      "row": "jvm-units-separate",
+      "override": {
+        "title": "341 units-separate on the original separate (jvm)",
+        "description": "Measure the registered chunks.Inputs#units(I)I on the exact separate deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "original-jvm"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "1m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "jvm units-separate",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-separate jvm"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/jvm/units-separate"
+        ]
+      }
+    },
+    {
+      "row": "jvm-units-bom",
+      "override": {
+        "title": "341 units-bom on the original bom (jvm)",
+        "description": "Measure the registered chunks.Inputs#units(I)I on the exact bom deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "original-jvm"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "1m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "jvm units-bom",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-bom jvm"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/jvm/units-bom"
+        ]
+      }
+    },
+    {
+      "row": "jvm-chunks-1-15",
+      "override": {
+        "title": "648 chunks-1-15 on the original codec-stream (jvm)",
+        "description": "Measure the registered Incremental#chunks([BIIII)Z on the exact 1.15 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "original-jvm"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "1m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "jvm chunks-1-15",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 jvm"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/jvm/chunks-1-15"
+        ]
+      }
+    },
+    {
+      "row": "jvm-chunks-1-14",
+      "override": {
+        "title": "648 chunks-1-14 on the original codec-stream (jvm)",
+        "description": "Measure the registered Incremental#chunks([BIIII)Z on the exact 1.14 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "original-jvm"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "1m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "jvm chunks-1-14",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-14 jvm"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/jvm/chunks-1-14"
+        ]
+      }
+    },
+    {
+      "row": "jvm-history-1-7-1",
+      "override": {
+        "title": "649 history-1-7-1 on the original xxh32-stream (jvm)",
+        "description": "Measure the registered streams.Partitions#history(I)I on the exact 1.7.1 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "original-jvm"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "1m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "jvm history-1-7-1",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py history-1-7-1 jvm"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/jvm/history-1-7-1"
+        ]
+      }
+    },
+    {
+      "row": "jvm-history-1-8-0",
+      "override": {
+        "title": "649 history-1-8-0 on the original xxh32-stream (jvm)",
+        "description": "Measure the registered streams.Partitions#history(I)I on the exact 1.8.0 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "formal-verification-opportunities",
+        "labels": {
+          "capability": [
+            "original-jvm"
+          ]
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "4G",
+          "memoryLimit": "4G",
+          "duration": "1m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "jvm history-1-8-0",
+            "phase": "other",
+            "run": "python3 verification/experiments/formal-verification-opportunities/measure.py history-1-8-0 jvm"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/formal-verification-opportunities/attempts/first/jvm/history-1-8-0"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schema/target-claim.schema.json",
+  "schema": "example-target-claim/v1",
+  "kind": "property",
+  "property": "history",
+  "statement": "After a 15-byte prefix, reset, empty update and every indicated partition, prefix, empty and both final digests agree with scalar XXH32 and both complete input frames survive.",
+  "assume": "code >= 0 && code < 262144",
+  "observations": [
+    "result",
+    "exception"
+  ],
+  "bounds": {
+    "unwind": 160,
+    "maxArrayLength": 128
+  },
+  "assert": "result == 1",
+  "adapter": {
+    "entry": "streams.Partitions#history(I)I",
+    "mapping": "After a 15-byte prefix, reset, empty update and every indicated partition, prefix, empty and both final digests agree with scalar XXH32 and both complete input frames survive.",
+    "correspondence": "finite-oracle",
+    "cases": 262144
+  }
+}

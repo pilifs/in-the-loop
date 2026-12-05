@@ -1,0 +1,42 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "649",
+  "title": "Streaming XXH32 across every partition through 17 bytes",
+  "summary": "After a 15-byte prefix, reset, empty update and every indicated partition, prefix, empty and both final digests agree with scalar XXH32 and both complete input frames survive.",
+  "origin": "real-world",
+  "categories": [
+    "functional"
+  ],
+  "tags": [
+    "numeric-code",
+    "dropped-case",
+    "external-target",
+    "own-checker"
+  ],
+  "severity": "medium",
+  "subject": {
+    "system": "lz4-java",
+    "file": "adapter/streams/Partitions.java",
+    "symbol": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;"
+  },
+  "approach": {
+    "id": "B11",
+    "name": "Property proofs",
+    "tool": "lib",
+    "engine": "native"
+  },
+  "change": {
+    "kind": "refactor",
+    "description": "Compare the two released implementations on the same registered caller."
+  },
+  "target": "target.json",
+  "verdictLabel": "Registered release preservation",
+  "source": {
+    "kind": "commit",
+    "repository": "https://github.com/lz4/lz4-java",
+    "url": "https://github.com/lz4/lz4-java/commit/78eae489e8163e4df56735a79dd8ef9c4f4ec056"
+  },
+  "notes": [
+    "The selected archive is checked independently on both releases. The comparison and controls are fixed in the stream-partitions assessment."
+  ]
+}

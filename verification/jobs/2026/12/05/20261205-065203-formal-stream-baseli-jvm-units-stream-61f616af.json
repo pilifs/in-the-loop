@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af",
+  "title": "341 units-stream on the original stream (jvm)",
+  "description": "Measure the registered chunks.Inputs#units(I)I on the exact stream deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-baselines",
+    "row": "jvm-units-stream",
+    "work": "61f616af5402882a782a94b649e8b1efbd0eae002e3d8ed1a8c2f7f728d2fa77"
+  },
+  "submitted": {
+    "at": "2026-12-05T06:52:03+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "1m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "jvm units-stream",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-stream jvm"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/first/jvm/units-stream"
+  ]
+}

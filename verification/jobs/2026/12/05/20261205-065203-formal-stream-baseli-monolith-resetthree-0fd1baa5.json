@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-065203-formal-stream-baseli-monolith-resetthree-0fd1baa5",
+  "title": "648 resetthree-1-14 on the original codec-stream (monolith)",
+  "description": "Measure the registered Incremental#resetThree([BIII)Z on the exact 1.14 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-baselines",
+    "row": "monolith-resetthree-1-14",
+    "work": "0fd1baa5218a149f2a8c90d99a49fcd02a2ceb4d952d84e409467069bb7e9312"
+  },
+  "submitted": {
+    "at": "2026-12-05T06:52:03+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "monolith resetthree-1-14",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py resetthree-1-14 monolith"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/first/monolith/resetthree-1-14"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-065203-formal-stream-baseli-monolith-eof-separat-7fcafcad",
+  "title": "341 eof-separate on the original separate (monolith)",
+  "description": "Measure the registered chunks.Inputs#eof(I)I on the exact separate deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-baselines",
+    "row": "monolith-eof-separate",
+    "work": "7fcafcade0ed575f8801159b6f1598d4ec256d1c1d7f5be20597514002b777e8"
+  },
+  "submitted": {
+    "at": "2026-12-05T06:52:03+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "monolith eof-separate",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py eof-separate monolith"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/first/monolith/eof-separate"
+  ]
+}

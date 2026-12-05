@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schema/target-claim.schema.json",
+  "schema": "example-target-claim/v1",
+  "kind": "property",
+  "property": "reset-three",
+  "statement": "For a non-null array of length at most eight, consume the prefix with the complemented seed, restart, and compare three updates and two ends to the independent one-shot hash for every ordered pair of cuts and int seed. Invalid cuts return true as in the caller.",
+  "assume": "a != null && a.length <= 8",
+  "observations": [
+    "result",
+    "exception"
+  ],
+  "bounds": {
+    "unwind": 16,
+    "maxArrayLength": 8
+  },
+  "assert": "result == true",
+  "adapter": {
+    "entry": "Incremental#resetThree([BIII)Z",
+    "mapping": "For a non-null array of length at most eight, consume the prefix with the complemented seed, restart, and compare three updates and two ends to the independent one-shot hash for every ordered pair of cuts and int seed. Invalid cuts return true as in the caller.",
+    "correspondence": "finite-oracle",
+    "cases": 990
+  }
+}

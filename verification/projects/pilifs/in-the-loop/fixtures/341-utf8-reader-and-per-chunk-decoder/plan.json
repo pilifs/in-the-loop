@@ -1,0 +1,169 @@
+{
+  "schema": "stream-proof-plan/v1",
+  "claims": [
+    {
+      "id": "units-stream",
+      "example": "341",
+      "task": "units-stream",
+      "role": "Preservation",
+      "subject": "stream",
+      "side": "stream",
+      "revision": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+      "entry": "chunks.Inputs#units(I)I",
+      "guard": "code >= 0 && code < 5578",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 48
+      },
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "prediction": "Unit equality or a second EOF on every admitted partition, as selected by the registered method.",
+      "control": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder",
+      "readiness": "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "eof-stream",
+      "example": "341",
+      "task": "eof-stream",
+      "role": "Preservation",
+      "subject": "stream",
+      "side": "stream",
+      "revision": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+      "entry": "chunks.Inputs#eof(I)I",
+      "guard": "code >= 0 && code < 5578",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 48
+      },
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "prediction": "Unit equality or a second EOF on every admitted partition, as selected by the registered method.",
+      "control": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder",
+      "readiness": "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "eof-separate",
+      "example": "341",
+      "task": "eof-separate",
+      "role": "Preservation",
+      "subject": "separate",
+      "side": "separate",
+      "revision": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+      "entry": "chunks.Inputs#eof(I)I",
+      "guard": "code >= 0 && code < 5578",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 48
+      },
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "prediction": "Unit equality or a second EOF on every admitted partition, as selected by the registered method.",
+      "control": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder",
+      "readiness": "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    },
+    {
+      "id": "units-separate",
+      "example": "341",
+      "task": "units-separate",
+      "role": "Remaining defect",
+      "subject": "separate",
+      "side": "separate",
+      "revision": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+      "entry": "chunks.Inputs#units(I)I",
+      "guard": "code >= 0 && code < 5578",
+      "bounds": {
+        "unwind": 160,
+        "maxArrayLength": 48
+      },
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "prediction": "The stream sibling keeps 00e9; separate yields fffdfffd at code 3, EOF true on both.",
+      "control": "cut é, streaming sibling, raw units and second read after EOF inspected independently",
+      "falsifier": "any differing admitted selector; EOF-only mutant changes the subsequent read while preserving text",
+      "methods": [
+        "strict monolith",
+        "symbolic cut intervals",
+        "exhaustive original JVM"
+      ],
+      "comparison": "verification/projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder",
+      "readiness": "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918",
+      "roleToolchains": {
+        "observation": "Eclipse Temurin 21.0.13+9",
+        "compiler": "Temurin 21.0.13+9 javac",
+        "checker": "matched-checker; native strict, bundled CaDiCaL, no extra models",
+        "model": "Lean 4.36.0 at the locked executable algebra"
+      }
+    }
+  ],
+  "maintainerQuestions": [],
+  "inputLock": {
+    "path": "verification/setups/formal-verification-opportunities/input-lock.json",
+    "sha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+  },
+  "cap": {
+    "cpus": 1,
+    "processTreeGiB": 4,
+    "elapsedSeconds": 600
+  },
+  "order": [
+    "unmodified monolith and cut-é",
+    "both cold XXH32 releases",
+    "word-range then EOF",
+    "MurmurHash3 crossing and reset; C03 then C04",
+    "XXH32 transfer and independent clean replay"
+  ],
+  "mutations": {
+    "utf8": [
+      "per-chunk decoder",
+      "correct text but non-EOF second read",
+      "remove last mask and duplicate another",
+      "cross decoder receipt"
+    ],
+    "codec": [
+      "retain live tail length on restart",
+      "corrupt high-bit pending byte"
+    ],
+    "xxh32": [
+      "false after normal return",
+      "retain reset tail",
+      "lose byte across stripe",
+      "failing safe factory self-check"
+    ]
+  },
+  "scope": "Only the named subject on its exact deployment."
+}

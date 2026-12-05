@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4",
+  "title": "649 history-1-8-0 on the original xxh32-stream (monolith)",
+  "description": "Measure the registered streams.Partitions#history(I)I on the exact 1.8.0 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-baselines",
+    "row": "monolith-history-1-8-0",
+    "work": "31318cd407be08a4f15bf1ad7e2ecdd426e8b6694cf35d0faf2ab44c9eeed98d"
+  },
+  "submitted": {
+    "at": "2026-12-05T06:52:03+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "monolith history-1-8-0",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py history-1-8-0 monolith"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/first/monolith/history-1-8-0"
+  ]
+}
