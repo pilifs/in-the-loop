@@ -90,10 +90,11 @@ def rerun(number, folder, target, prior, out):
             reviewed = json.loads(replay.stdout)
         packet = folder / reviewed["path"]
         result = read(packet)
-        if (reviewed["status"] != "witness-reproduced" or result.get("reproduced") is not True
-                or result["sides"]["named"]["values"] != [0]):
-            raise ValueError("the original JVM did not reproduce the named-seat control")
         shutil.copyfile(packet, out / "owners-named.json")
+        if (reviewed["status"] != "witness-reproduced" or result.get("reproduced") is not True
+                or result["observations"] != ["result", "exception"]
+                or result["inputs"] != read(archived)["inputs"] or result["sides"]["named"]["values"] != [0, None]):
+            raise ValueError("the original JVM did not reproduce the named-seat control")
         decisions["owners-named"] = {"status": "refuted", "method": "original JVM replay"}
     actual = {k: v["status"] for k, v in decisions.items()}
     expected = {c["task"]: c["expected"] for c in prior["claims"]}
@@ -104,14 +105,14 @@ def rerun(number, folder, target, prior, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("trial", choices=("baseline", "qualified"))
+    parser.add_argument("trial", choices=("baseline", "baseline-repeat", "qualified"))
     parser.add_argument("number", choices=("342", "343", "344"))
     args = parser.parse_args()
     folder, = (ROOT / "examples").glob(args.number + "-*")
     prior = next(x for x in read(CAMPAIGN)["examples"] if str(x["example"]) == args.number)
     baseline = read(HERE / "first-read.json")
     implementation = {name: digest(ROOT / name) for name in baseline["methods"]}
-    if args.trial == "baseline" and implementation != baseline["methods"]:
+    if args.trial.startswith("baseline") and implementation != baseline["methods"]:
         raise ValueError("the baseline job requires the original proof and publication methods")
     out = HERE / "runs" / args.trial / args.number
     out.mkdir(parents=True, exist_ok=True)

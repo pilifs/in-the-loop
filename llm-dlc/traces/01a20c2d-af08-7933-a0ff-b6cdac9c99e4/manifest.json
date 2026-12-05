@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-05T13:37:45.274Z",
-  "duration_seconds": 977214,
+  "ended": "2026-12-05T13:44:42.571Z",
+  "duration_seconds": 977632,
   "stats": {
     "turns": 80,
-    "api_calls": 12720,
-    "tool_calls": 30413,
+    "api_calls": 12740,
+    "tool_calls": 30456,
     "tool_errors": 642,
     "compactions": 54,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 17830450,
-      "output_tokens": 7467346,
-      "cache_read_input_tokens": 3539480832,
+      "input_tokens": 17842184,
+      "output_tokens": 7483398,
+      "cache_read_input_tokens": 3543665920,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 16249,
-    "exec": 12160,
-    "apply_patch": 1640,
+    "Bash": 16265,
+    "exec": 12180,
+    "apply_patch": 1647,
     "wait": 175,
     "sleep": 125,
     "send_message": 43,
@@ -184,11 +184,13 @@
     "examples/tools/targets/change_plan.py",
     "examples/tools/targets/deployment_graph.py",
     "examples/tools/targets/entry_discovery.py",
+    "examples/tools/targets/interval_cover.py",
     "examples/tools/targets/java/PublicHistoryAgent.cpp",
     "examples/tools/targets/java/ResourceObserver.java.template",
     "examples/tools/targets/java/RuntimeHelperBytes.java",
     "examples/tools/targets/java/UpgradeClassLookup.java",
     "examples/tools/targets/java/UpgradeTrace.java",
+    "examples/tools/targets/monitor_cover.py",
     "examples/tools/targets/monitor_histories.py",
     "examples/tools/targets/observer_actions.py",
     "examples/tools/targets/observer_fields.py",
@@ -217,7 +219,9 @@
     "examples/tools/targets/resource_workflows.py",
     "examples/tools/targets/runtime.py",
     "examples/tools/targets/runtime_jdk.py",
+    "examples/tools/targets/schedule_reduction.py",
     "examples/tools/targets/startup_facts.py",
+    "examples/tools/targets/synchronized_map.py",
     "examples/tools/targets/test_change_plan.py",
     "examples/tools/targets/test_observer_generation.py",
     "examples/tools/targets/test_observer_review.py",
@@ -370,6 +374,7 @@
     "lib/benchmark/startup-facts/transfer_avro.py",
     "lib/benchmark/startup-facts/transfers.py",
     "lib/benchmark/test_run.py",
+    "lib/python/proof_coverage.py",
     "lib/src/bmc/byte_views.rs",
     "lib/src/bmc/bytes.rs",
     "lib/src/bmc/calendar.rs",
@@ -1729,24 +1734,24 @@
     {
       "index": 54,
       "started": "2026-12-05T08:51:23.473Z",
-      "ended": "2026-12-05T13:37:45.274Z",
+      "ended": "2026-12-05T13:44:42.571Z",
       "turns": 2,
-      "api_calls": 42,
+      "api_calls": 62,
       "usage": {
-        "input_tokens": 244875,
-        "output_tokens": 30750,
-        "cache_read_input_tokens": 6043264,
+        "input_tokens": 256609,
+        "output_tokens": 46802,
+        "cache_read_input_tokens": 10228352,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 206770
+      "peak_context_tokens": 233434
     }
   ],
   "log": {
-    "sha256": "ef9eed5bdf38fb680ded65d870f5db01da603b9c24823fa7652aba240ae22952",
-    "bytes": 210606597,
-    "lines": 99525,
-    "gzip_bytes": 38566828,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/ef9eed5bdf38fb680ded65d870f5db01da603b9c24823fa7652aba240ae22952.jsonl.gz"
+    "sha256": "14a8214d790baffce64395fd860521ca00b46314a37fe1b76d9e12225efaa8fb",
+    "bytes": 210885576,
+    "lines": 99671,
+    "gzip_bytes": 38614044,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/14a8214d790baffce64395fd860521ca00b46314a37fe1b76d9e12225efaa8fb.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8003,16 +8008,16 @@
     },
     {
       "change_id": "pwktszswolxqwowkrvyxmvzyqstyvszy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3bbb656c751409430c7c5bc017fdb66694a8efd6",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-parent-child-assembly on the brief queue",
       "body": "`brief_queue.py set in-the-loop-parent-child-assembly`: {\"holdAfter\": \"no\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "ef9eed5bdf38fb680ded65d870f5db01da603b9c24823fa7652aba240ae22952"
     },
     {
       "change_id": "rkvnvnslxsrousmpxkunylpryrympyww",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8b1e899c9fb0fb1cb2856b6d4928e4edc9d302a7",
+      "immutable": true,
       "summary": "Resume the brief queue after the parent-child landing",
       "body": "At the user's word: the hold the queue set after in-the-loop-parent-child-assembly (holdAfter=yes, so the user could add the proposed CLAUDE.md line) is lifted, and in-the-loop-concurrency-proof-library is next.",
       "log_sha256": "ef9eed5bdf38fb680ded65d870f5db01da603b9c24823fa7652aba240ae22952"
@@ -8024,6 +8029,14 @@
       "summary": "Freeze the concurrency commissioning baseline (verification pending)",
       "body": "Reopen the 14 original ticket, reservation and seat claims and retain two observed false acceptances in the public schedule record reader. The monitor reader published a record missing overlap and the seat reader accepted an empty case list. Every baseline input digest was checked, the two monitor claim oracles reproduced all 12 registered outcomes from the archived packets, and the changed-test selector found no affected suites.\n\nJobs 20261205-133646-concurrency-library-342-816f325d, 20261205-133646-concurrency-library-343-133bdc55 and 20261205-133646-concurrency-library-344-c50ffdea repeat the normal numbered target commands at the pinned original method hashes. Each writes a fresh receipt and its own summary, preserving earlier results.",
       "log_sha256": "ef9eed5bdf38fb680ded65d870f5db01da603b9c24823fa7652aba240ae22952"
+    },
+    {
+      "change_id": "znyxovsunttwvzzxyvwsxkwxwmpxytso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read both observations in the named-seat witness (verification pending)",
+      "body": "The unchanged ticket and map baseline jobs reproduced all twelve claims. The first seat job finished both schedule corpora and a successful original JVM replay, then its reader expected a single result where the registered observations contain the result and the exception. Preserve that failed first job. The archived original has the typed selector 12 and the pair [0, null].\n\nJob 20261205-134424-concurrency-library-344-9a5543a3 repeats the registered seat row on the same original method hashes and saves its witness before interpreting it. The reader checks its argument, result and normal return against the original.",
+      "log_sha256": "14a8214d790baffce64395fd860521ca00b46314a37fe1b76d9e12225efaa8fb"
     }
   ],
   "logs": {
@@ -8139,6 +8152,12 @@
       "bytes": 163808482,
       "lines": 78862,
       "gzip_bytes": 29819157,
+      "url": null
+    },
+    "14a8214d790baffce64395fd860521ca00b46314a37fe1b76d9e12225efaa8fb": {
+      "bytes": 210885576,
+      "lines": 99671,
+      "gzip_bytes": 38614044,
       "url": null
     },
     "1566d08aafeeae3dd6dd6aef16b7fa4679b618f4f75ac5ff18b16e4093507e0b": {
