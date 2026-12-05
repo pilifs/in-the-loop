@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-shared-state-writes-recorded-and-serialised: every change to shared state should be queued, recorded and serialised; source grants, person commands and the trace trailer still are not
+### VF-121: every change to shared state should be queued, recorded and serialised; source grants, person commands and the trace trailer still are not
 
 - **Status**: open, for the next operations-focused product brief.
 - **Raised**: 2026-12-05 by the user, after their terminal commands crossed with incoming work. Written up by the advisor session from the watcher's account and the jj operation log. Nothing is built.
