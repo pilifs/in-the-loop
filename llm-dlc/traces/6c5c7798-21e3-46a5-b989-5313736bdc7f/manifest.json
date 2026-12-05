@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T13:25:01.997Z",
-  "duration_seconds": 1713455,
+  "ended": "2026-12-05T13:26:40.975Z",
+  "duration_seconds": 1713554,
   "stats": {
     "turns": 3037,
-    "api_calls": 12715,
-    "tool_calls": 11095,
+    "api_calls": 12720,
+    "tool_calls": 11102,
     "tool_errors": 112,
     "compactions": 28,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 31790,
-      "output_tokens": 5001997,
-      "cache_read_input_tokens": 4181747459,
-      "cache_creation_input_tokens": 16826172
+      "input_tokens": 31804,
+      "output_tokens": 5004572,
+      "cache_read_input_tokens": 4184068017,
+      "cache_creation_input_tokens": 16830828
     }
   },
   "tools": {
-    "Bash": 10626,
-    "SendMessage": 222,
+    "Bash": 10632,
+    "SendMessage": 223,
     "Edit": 78,
     "ToolSearch": 39,
     "Read": 33,
@@ -492,24 +492,24 @@
     {
       "index": 28,
       "started": "2026-12-05T00:58:16.625Z",
-      "ended": "2026-12-05T13:25:01.997Z",
+      "ended": "2026-12-05T13:26:40.975Z",
       "turns": 113,
-      "api_calls": 440,
+      "api_calls": 445,
       "usage": {
-        "input_tokens": 1122,
-        "output_tokens": 160773,
-        "cache_read_input_tokens": 126720526,
-        "cache_creation_input_tokens": 433341
+        "input_tokens": 1136,
+        "output_tokens": 163348,
+        "cache_read_input_tokens": 129041084,
+        "cache_creation_input_tokens": 437997
       },
-      "peak_context_tokens": 462104
+      "peak_context_tokens": 466760
     }
   ],
   "log": {
-    "sha256": "5511f6ec6ce787e4d342221cec25dc0621f78ca67fb85e0f34cde24e5e403d5a",
-    "bytes": 192244631,
-    "lines": 113682,
-    "gzip_bytes": 29793604,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5511f6ec6ce787e4d342221cec25dc0621f78ca67fb85e0f34cde24e5e403d5a.jsonl.gz"
+    "sha256": "439a50474cd79977fc85c32cd1f21f75f9101c06ec4388582508d722df227272",
+    "bytes": 192325926,
+    "lines": 113734,
+    "gzip_bytes": 29803459,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/439a50474cd79977fc85c32cd1f21f75f9101c06ec4388582508d722df227272.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -31915,19 +31915,27 @@
     },
     {
       "change_id": "kpyunosxposoplqmxzsqolpqwolyqoqn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "07dab70748905529b46f88bc78c7b362e199d4ab",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "22db92c7b1c7fab61f65db0958b8d308f31acc13c31363357543a4c81e745773"
     },
     {
       "change_id": "kkqvvywynkkyywlyzrzkvuywknpptyxs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b2e83f5de8527f759a53dc08178d909f53d073e3",
+      "immutable": true,
       "summary": "Say in CLAUDE.md how a product brief gets its proofs: by delegating rounds",
       "body": "At the user's word, adds under Runs the line the parent-child assembly run proposed in its finding: a product brief that needs proofs delegates them in rounds (brief_queue.py delegate FILE, then ends its turn; the watcher's word is await-round), is started again by the queue when the round is back and never asks to be requeued, and the queue works one family at a time (brief_queue.py families, rounds), linking llm-dlc/specification.md#families-and-rounds, which the landed run added.",
       "log_sha256": "5511f6ec6ce787e4d342221cec25dc0621f78ca67fb85e0f34cde24e5e403d5a"
+    },
+    {
+      "change_id": "pwktszswolxqwowkrvyxmvzyqstyvszy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-parent-child-assembly on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-parent-child-assembly`: {\"holdAfter\": \"no\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "439a50474cd79977fc85c32cd1f21f75f9101c06ec4388582508d722df227272"
     }
   ],
   "logs": {
@@ -35204,6 +35212,12 @@
       "lines": 86107,
       "gzip_bytes": 22253906,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4384b186cdf5990e2bfd81819be1ff2b89a3f582805cf0e8c5c9b6dd2484453a.jsonl.gz"
+    },
+    "439a50474cd79977fc85c32cd1f21f75f9101c06ec4388582508d722df227272": {
+      "bytes": 192325926,
+      "lines": 113734,
+      "gzip_bytes": 29803459,
+      "url": null
     },
     "43a4ade282b14e46f7c37c442d632208269e8adcc5a0b1e4142568f657d66265": {
       "bytes": 78725068,
