@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s",
+  "title": "Resolve readiness aa0973f61cbb: codec-stream: both signed Commons Codec JARs through the door, held to the checked digests and their signatures; each release's MurmurHash3Test run on its JAR; the C03/",
+  "description": "Makes the operation in verification/readiness/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261205-061531-codec-stream-codec-stream-on-the-prepare, 20261205-100000-formal-verification-codec-stream-codec-s-9f811d30.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261205-061531-codec-stream-codec-stream-on-the-prepare",
+      "20261205-100000-formal-verification-codec-stream-codec-s-9f811d30"
+    ],
+    "paths": [
+      "verification/readiness/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "codec-stream",
+  "submitted": {
+    "at": "2026-12-05T06:16:34+00:00",
+    "session": "b61bc133-39db-43d1-a934-a0e2330a8b20",
+    "run": "single-formal-verification-opportunities-brief-setup",
+    "phase": "setup"
+  },
+  "source": {
+    "revision": "2cd84aab36012c9082fe36d90b0bdc2e9293d641"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "40m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json --receipt verification/readiness/receipts/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

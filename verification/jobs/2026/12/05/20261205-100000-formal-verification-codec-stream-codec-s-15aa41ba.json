@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba",
+  "title": "codec-stream: codec-stream on the prepared inputs",
+  "description": "A task of the setup formal-verification-opportunities (request verification/setups/formal-verification-opportunities/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "formal-verification-opportunities"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "codec-stream",
+  "batch": {
+    "id": "formal-verification-opportunities",
+    "row": "codec-stream-codec-stream",
+    "work": "15aa41ba5016c0de9fc40403bb22945fba8504c054ef55abcf198b544d0c6404"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/formal-verification-opportunities-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-05T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "40m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "side-1.14",
+      "run": "mkdir -p verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream side-1.14",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "reports": [
+            "reports/**/TEST-*.xml"
+          ],
+          "min": 25
+        }
+      }
+    },
+    {
+      "name": "side-1.15",
+      "run": "mkdir -p verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream side-1.15",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "reports": [
+            "reports/**/TEST-*.xml"
+          ],
+          "min": 26
+        }
+      }
+    },
+    {
+      "name": "lean",
+      "run": "mkdir -p verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream lean",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.14.json",
+    "verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/side-1.15.json",
+    "verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream/lean.json"
+  ],
+  "supersedes": "20261205-061531-codec-stream-codec-stream-on-the-prepare"
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-100000-formal-verification-matched-checker-matc-ee0c81c7",
+  "title": "matched-checker: matched-checker on the prepared inputs",
+  "description": "A task of the setup formal-verification-opportunities (request verification/setups/formal-verification-opportunities/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "formal-verification-opportunities"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "matched-checker",
+  "batch": {
+    "id": "formal-verification-opportunities",
+    "row": "matched-checker-matched-checker",
+    "work": "ee0c81c7ca3d10d498c8742e34b7bf7a3955ab94b3242851da9cc1aa1e083dd3"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/formal-verification-opportunities-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-05T10:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "40m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "build",
+      "run": "mkdir -p verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker\" && python3 -I verification/setups/formal-verification-opportunities/step.py matched-checker build",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/build.json",
+    "verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/checker/jvmcontract"
+  ]
+}

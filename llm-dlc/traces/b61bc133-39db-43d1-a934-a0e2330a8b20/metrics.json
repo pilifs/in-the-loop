@@ -1,0 +1,67 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "b61bc133-39db-43d1-a934-a0e2330a8b20",
+  "source": {"log_sha256":"58a6de1912272a4acb88249977f8f70212f35b7634460b48413d10c57840c679","log_lines":596,"redaction_policy":10},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":2,"peak_context_tokens":246165,"api_calls":68,"tool_calls":69,"input_tokens":142,"output_tokens":67817,"thinking_tokens":27591,"cache_read_tokens":10705238,"cache_write_tokens":234442,"cache_write_5m_tokens":0,"cache_write_1h_tokens":234442,"usd":5.373493,"uncached_usd":45.115628,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":1012474,"agent_ms":1000275,"model_ms":724044,"tool_ms":275096,"busy_ms":998091,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"claude-opus-5-5","api_calls":68,"tool_calls":69,"input_tokens":142,"output_tokens":67817,"thinking_tokens":27591,"cache_read_tokens":10705238,"cache_write_tokens":234442,"cache_write_5m_tokens":0,"cache_write_1h_tokens":234442,"usd":5.373493,"uncached_usd":45.115628,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"high","api_calls":68,"tool_calls":69,"input_tokens":142,"output_tokens":67817,"thinking_tokens":27591,"cache_read_tokens":10705238,"cache_write_tokens":234442,"cache_write_5m_tokens":0,"cache_write_1h_tokens":234442,"usd":5.373493,"uncached_usd":45.115628,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":61,"errors":2,"no_result":1,"total_ms":273450,"median_ms":594,"max_ms":125480,"result_chars":169121},
+    {"name":"Read","calls":3,"errors":0,"no_result":0,"total_ms":445,"median_ms":152,"max_ms":160,"result_chars":132805},
+    {"name":"Write","calls":3,"errors":0,"no_result":0,"total_ms":1266,"median_ms":106,"max_ms":1121,"result_chars":619},
+    {"name":"Skill","calls":1,"errors":0,"no_result":0,"total_ms":538,"median_ms":538,"max_ms":538,"result_chars":26},
+    {"name":"ToolSearch","calls":1,"errors":0,"no_result":0,"total_ms":8,"median_ms":8,"max_ms":8,"result_chars":0}
+  ],
+  "by_bash_family": [
+    {"family":"grep","calls":14,"errors":0,"no_result":0,"total_ms":26192,"median_ms":312,"max_ms":19853,"result_chars":21845},
+    {"family":"python3","calls":8,"errors":0,"no_result":1,"total_ms":8089,"median_ms":809,"max_ms":2400,"result_chars":23801},
+    {"family":"sed","calls":8,"errors":0,"no_result":0,"total_ms":2920,"median_ms":305,"max_ms":626,"result_chars":62973},
+    {"family":"shell","calls":6,"errors":0,"no_result":0,"total_ms":20069,"median_ms":1178,"max_ms":12596,"result_chars":9214},
+    {"family":"cat","calls":5,"errors":0,"no_result":0,"total_ms":1809,"median_ms":278,"max_ms":788,"result_chars":17151},
+    {"family":"ls","calls":5,"errors":0,"no_result":0,"total_ms":38130,"median_ms":829,"max_ms":33710,"result_chars":10383},
+    {"family":"timeout","calls":2,"errors":0,"no_result":0,"total_ms":144425,"median_ms":125480,"max_ms":125480,"result_chars":3261},
+    {"family":"agent","calls":1,"errors":0,"no_result":0,"total_ms":1505,"median_ms":1505,"max_ms":1505,"result_chars":5922},
+    {"family":"evidence.py","calls":1,"errors":0,"no_result":0,"total_ms":551,"median_ms":551,"max_ms":551,"result_chars":3669},
+    {"family":"examples","calls":1,"errors":0,"no_result":0,"total_ms":1262,"median_ms":1262,"max_ms":1262,"result_chars":1929},
+    {"family":"find","calls":1,"errors":0,"no_result":0,"total_ms":196,"median_ms":196,"max_ms":196,"result_chars":1005},
+    {"family":"git","calls":1,"errors":0,"no_result":0,"total_ms":550,"median_ms":550,"max_ms":550,"result_chars":2586},
+    {"family":"jj","calls":1,"errors":0,"no_result":0,"total_ms":1919,"median_ms":1919,"max_ms":1919,"result_chars":1739},
+    {"family":"mkdir","calls":1,"errors":0,"no_result":0,"total_ms":22831,"median_ms":22831,"max_ms":22831,"result_chars":27},
+    {"family":"rm","calls":1,"errors":0,"no_result":0,"total_ms":1167,"median_ms":1167,"max_ms":1167,"result_chars":152},
+    {"family":"sha256sum","calls":1,"errors":0,"no_result":0,"total_ms":293,"median_ms":293,"max_ms":293,"result_chars":2325},
+    {"family":"sleep","calls":1,"errors":1,"no_result":0,"total_ms":8,"median_ms":8,"max_ms":8,"result_chars":426},
+    {"family":"tail","calls":1,"errors":0,"no_result":0,"total_ms":861,"median_ms":861,"max_ms":861,"result_chars":125},
+    {"family":"wc","calls":1,"errors":0,"no_result":0,"total_ms":539,"median_ms":539,"max_ms":539,"result_chars":267},
+    {"family":"which","calls":1,"errors":1,"no_result":0,"total_ms":134,"median_ms":134,"max_ms":134,"result_chars":321}
+  ],
+  "by_cache_cause": [
+    {"cause":"session_start","events":1,"tokens":31779,"write_usd":0.254232,"excess_usd":0.247876,"reread_usd":0}
+  ],
+  "by_day": [
+    {"date":"2026-12-05","api_calls":68,"tool_calls":69,"input_tokens":142,"output_tokens":67817,"thinking_tokens":27591,"cache_read_tokens":10705238,"cache_write_tokens":234442,"cache_write_5m_tokens":0,"cache_write_1h_tokens":234442,"usd":5.373493,"uncached_usd":45.115628,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-05T05:06:12.447Z","ended":"2026-12-05T05:23:03.779Z","prompts":1,"peak_context_tokens":246165,"api_calls":68,"tool_calls":69,"input_tokens":142,"output_tokens":67817,"thinking_tokens":27591,"cache_read_tokens":10705238,"cache_write_tokens":234442,"cache_write_5m_tokens":0,"cache_write_1h_tokens":234442,"usd":5.373493,"uncached_usd":45.115628,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"oylvxwqzwonmxyrwzlovkrwprroqukyr","summary":"Ask for the setup of the formal-verification-opportunities brief and pin its inputs (verification pending)","log_sha256":"58a6de1912272a4acb88249977f8f70212f35b7634460b48413d10c57840c679","log_lines":596,"log_bytes":2003043,"log_gzip_bytes":458141,"ts":"2026-12-05T05:23:03.779Z","api_calls":68,"tool_calls":69,"input_tokens":142,"output_tokens":67817,"thinking_tokens":27591,"cache_read_tokens":10705238,"cache_write_tokens":234442,"cache_write_5m_tokens":0,"cache_write_1h_tokens":234442,"usd":5.373493,"uncached_usd":45.115628,"unpriced_calls":0,"prompts":1,"agent_ms":1000275,"tool_errors":2}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-05T05:06:12.075Z","end":"2026-12-05T05:21:40.462Z","line":5,"window":0,"commit":0,"chars":6833,"text":"You are the SETUP AGENT for `llm-dlc/loops/formal-verification-opportunities-brief.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup…","api_calls":62,"tool_calls":63,"input_tokens":128,"output_tokens":65701,"thinking_tokens":27386,"cache_read_tokens":9241399,"cache_write_tokens":231322,"cache_write_5m_tokens":0,"cache_write_1h_tokens":231322,"usd":5.013388,"uncached_usd":39.205416,"unpriced_calls":0,"tool_errors":2,"models":["claude-opus-5-5"],"agent_ms":928387,"model_ms":695469,"tool_ms":231959,"busy_ms":926379,"peak_context_tokens":243045,"efforts":["high"],"by_model":[{"model":"claude-opus-5-5","api_calls":62,"usd":5.013388}]},
+    {"index":1,"kind":"task_notification","ts":"2026-12-05T05:21:51.891Z","end":"2026-12-05T05:23:03.779Z","line":558,"window":0,"commit":0,"chars":0,"text":"","api_calls":6,"tool_calls":6,"input_tokens":14,"output_tokens":2116,"thinking_tokens":205,"cache_read_tokens":1463839,"cache_write_tokens":3120,"cache_write_5m_tokens":0,"cache_write_1h_tokens":3120,"usd":0.360105,"uncached_usd":5.910212,"unpriced_calls":0,"tool_errors":0,"models":["claude-opus-5-5"],"agent_ms":71888,"model_ms":28575,"tool_ms":43137,"busy_ms":71712,"peak_context_tokens":246165,"efforts":["high"],"by_model":[{"model":"claude-opus-5-5","api_calls":6,"usd":0.360105}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":68,"tools":69,"bytes":54340,"sha256":"c056394445cff6e8399f846e72ea3ca2f4223dfe74792976084429e193c4d718"},
+  "cache_events": [
+    {"seq":0,"agent":null,"start":"2026-12-05T05:06:12.447Z","window":0,"prompt":0,"cause":"session_start","also":[],"tokens":31779,"cache_read_tokens":11721,"previous_context_tokens":null,"gap_ms":null,"after_tools":[],"later_calls":0,"write_usd":0.254232,"excess_usd":0.247876,"reread_usd":0}
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "formal-verification-opportunities",
+  "request": "verification/setups/formal-verification-opportunities/request.json",
+  "folder": "verification/setups/formal-verification-opportunities",
+  "askedBy": "the setup agent of llm-dlc/loops/formal-verification-opportunities-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+  "lock": {
+    "path": "verification/setups/formal-verification-opportunities/input-lock.json",
+    "state": "pinned",
+    "entries": 22
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "asked": [
+    {
+      "case": "utf8-grid",
+      "source": "commons-io",
+      "revisions": {
+        "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+        "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c"
+      },
+      "task": "utf8-grid",
+      "level": "tests-run"
+    },
+    {
+      "case": "codec-stream",
+      "source": "commons-codec",
+      "revisions": {
+        "1.14": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "1.15": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
+      },
+      "task": "codec-stream",
+      "level": "tests-run"
+    },
+    {
+      "case": "xxh32-stream",
+      "source": "lz4-java",
+      "revisions": {
+        "1.7.1": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+        "1.8.0": "78eae489e8163e4df56735a79dd8ef9c4f4ec056"
+      },
+      "task": "xxh32-stream",
+      "level": "tests-run"
+    },
+    {
+      "case": "matched-checker",
+      "source": "in-the-loop",
+      "revisions": {
+        "baseline": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f"
+      },
+      "task": "matched-checker",
+      "level": "builds"
+    }
+  ],
+  "ready": [
+    {
+      "case": "utf8-grid",
+      "task": "utf8-grid",
+      "level": "tests-run",
+      "key": "7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918",
+      "operation": "verification/readiness/7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918.json",
+      "job": {
+        "id": "20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1045,
+        "bytes": 158919959,
+        "seconds": 1.521,
+        "reused": 1045,
+        "reusedBytes": 158919959,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1821,
+          "outside": 776
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 19,
+      "lock": [
+        "revision:commons-io@16bcc65a493123dfc1eeba7b3943a69acf03e47c",
+        "revision:commons-io@4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+        "tool:jdk-21.0.13-9",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "ced685741a011ac85f575d6207fa037dacb350226eb3734ce10e551b05186346"
+    },
+    {
+      "case": "codec-stream",
+      "task": "codec-stream",
+      "level": "tests-run",
+      "key": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+      "operation": "verification/readiness/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json",
+      "job": {
+        "id": "20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 274,
+        "bytes": 26214285,
+        "seconds": 0.118,
+        "reused": 274,
+        "reusedBytes": 26214285,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 468,
+          "outside": 194
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 80,
+      "lock": [
+        "revision:commons-codec@af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "revision:commons-codec@c89d2af770f05457fbefa5fb4713c888bf177fb2",
+        "tool:jdk-21.0.13-9",
+        "tool:lean-4.36.0",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "dc9b76f31fbb1f1f74473b2174e1bf1122c4dc1216f8bf15b149a2f6206f0431"
+    },
+    {
+      "case": "xxh32-stream",
+      "task": "xxh32-stream",
+      "level": "tests-run",
+      "key": "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab",
+      "operation": "verification/readiness/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab.json",
+      "job": {
+        "id": "20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 190,
+        "bytes": 18609503,
+        "seconds": 1.141,
+        "reused": 188,
+        "reusedBytes": 17957514,
+        "outside": {
+          "files": 2,
+          "bytes": 651989
+        },
+        "doorAsked": {
+          "questions": 305,
+          "outside": 115
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 31,
+      "lock": [
+        "revision:lz4-java@45639f68a3c46df4ddb17ec28ce05738272e3349",
+        "revision:lz4-java@78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+        "tool:jdk-21.0.13-9",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "6014f8dc61852aa9647ede8ed90fb829d2713f748f80bb5a502b6b21c60027c5"
+    },
+    {
+      "case": "matched-checker",
+      "task": "matched-checker",
+      "level": "builds",
+      "key": "042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395",
+      "operation": "verification/readiness/042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395.json",
+      "job": {
+        "id": "20261205-100000-formal-verification-matched-checker-matc-ee0c81c7",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395.json",
+      "starts": {
+        "fetchRun": 0,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 0,
+        "bytes": 0,
+        "seconds": 0,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:in-the-loop@0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+        "tool:bitwuzla-0.8.2",
+        "tool:jdk-21.0.13-9",
+        "tool:jdk-25.0.5-8",
+        "tool:rust-stable",
+        "tool:z3-5.3.3"
+      ],
+      "bundle": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Build only the repair side (4f1e3e5) of Commons IO, by the exact recipe example 341's controls/libraries.json states (Maven, JDK 21, tests skipped), and hold the JAR to the catalog's digest a9c4200f...; the parent 16bcc65 is pinned and not built",
+      "why": "The brief says only the latter JAR belongs to the BOM subject, and the example's workflow refuses a library JAR whose digest is not the catalog's, so a JAR that differs is no input for the run: the step fails rather than hand it over",
+      "case": "utf8-grid",
+      "at": "2026-12-05T05:18:58+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "The smoke compiles each subject with JDK 21.0.13 in the order the replay receipt records (driver, original, then the Commons IO JAR for bom), drives all 5,578 histories with the example's own driver, and reads them with the example's own oracle; the split é and the read after EOF are checks of that census",
+      "why": "These are the brief's setup checks and use only files the example already holds; no new driver, assertion or claim is written, which stays the run's",
+      "case": "utf8-grid",
+      "at": "2026-12-05T05:18:59+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Fetch both Commons Codec JARs and sources through the Maven door and hold them to the digests the beyond-JBMC setup checked against Central's checksums; verify each JAR's .asc with gpgv against that setup's retained keyring (~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx, read against its digest)",
+      "why": "Alex Herbert's 1.15 signing key is held only in that keyring, not in any keys folder a setup retained, and no key may be looked up; the request's own keys folder (n01-n05) holds Gary Gregory's 1.14 key and checks the git pins",
+      "case": "codec-stream",
+      "at": "2026-12-05T05:18:59+00:00",
+      "n": 3
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Run each release's own MurmurHash3Test (from its source pin, JUnit 4.12 for 1.14 and 4.13 for 1.15) against the released JAR, in a throwaway Maven project that also compiles the C03/C04 caller lib/benchmark/beyond-jbmc/extended/Incremental.java (sha256 f030f14c..., the digest the kernel receipt names) and checks with javap that start/add/end and hash32x86 resolve",
+      "why": "The brief asks for the released tests or vectors and that both bindings resolve on each side; the historical caller's class bytes are not recorded anywhere this setup found (only its source digest), so the setup compiles them and records the class digest as new, not historical",
+      "case": "codec-stream",
+      "at": "2026-12-05T05:18:59+00:00",
+      "n": 4
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Take the official XXH32 vector of the empty input (0x02CC5D05, seed 0), through the safe streaming API, after a reset too, as the positive per-release check; do not run lz4-java's XXHash32Test",
+      "why": "The brief accepts an upstream test or an official vector; the upstream test needs the randomizedtesting harness of lz4-java's Ant build and compares implementations with each other, while the vector checks the released safe streaming class itself on its published JAR. The brief's finite family and independent oracle are the run's",
+      "case": "xxh32-stream",
+      "at": "2026-12-05T05:18:59+00:00",
+      "n": 5
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Name https://github.com/lz4/lz4-java.git and https://github.com/Cyan4973/xxHash.git as sources, which no list on this machine allows, so the pin job clones them with a warning and proposes their folders",
+      "why": "They are the projects' own repositories and the brief pins commits in both; no mirror of either is on this machine; adding them to the list stays the user's",
+      "case": "xxh32-stream",
+      "at": "2026-12-05T05:18:59+00:00",
+      "n": 6
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Build the baseline jvmcontract at 0682e7c7 (the brief's queued commit) from this repository's own git directory, offline with the pinned stable Rust toolchain and a copy of ~/.cargo/registry, and record the bundled CaDiCaL crate, the model set's digest, Z3 5.3.3, Bitwuzla 0.8.2, JBMC and both JDK images; level builds",
+      "why": "The brief asks for the checker, compiler, solvers, model set and JDK image to be pinned before any pair is measured; cargo needs no repository door, and the arms' commands themselves are the run's to choose",
+      "case": "matched-checker",
+      "at": "2026-12-05T05:18:59+00:00",
+      "n": 7
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Pin the XXH32 specification's xxHash commit as a case without a task; the xxh32-stream task reads that mirror and keeps doc/xxhash_spec.md with its digest",
+      "why": "A case has one source, and the specification is an input of xxh32-stream; the brief's task table has no task of its own for it",
+      "case": "xxh32-spec",
+      "at": "2026-12-05T05:18:59+00:00",
+      "n": 8
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Pin commons-codec from this machine's full mirror ~/.cache/in-the-loop/git-mirrors/commons-codec-full.git instead of commons-codec.git",
+      "why": "The first pin job (20261205-100000-formal-verification-pin-870daf90) was blocked: commons-codec.git is a shallow blob:none partial clone lacking 47 objects of the 1.14 tree (af7b947), so no offline step could check it out. The full mirror on this machine has both af7b947 and c89d2af with no missing objects in either tree; a local mirror needs no permission and nothing is fetched from outside",
+      "case": "codec-stream",
+      "rely": "may",
+      "at": "2026-12-05T05:39:41+00:00",
+      "n": 9
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "The codec-stream check that the released sources JAR's MurmurHash3.java is the pinned commit's file passes when the two are byte-identical or differ only by CRLF line endings, and records which, with both raw digests and the LF-normalized digests; any other difference still fails. The task is resolved again on that check.",
+      "why": "The first resolution (20261205-054839-resolve-aa0973f61cbb-codec-stream-both-s) withheld codec-stream at the consumer stage on one check of eleven: the signed 1.14 sources JAR's MurmurHash3.java has sha256 65841f99... (46,269 bytes, 1,238 CRLF), the file at af7b9475 has c657aa55... (45,031 bytes, no CR). With CRLF read as LF they are identical (checked from the job's own kept sources JAR and the local commons-codec-full mirror; nothing fetched or built). 1.14 was released from a checkout with CRLF endings; 1.15 matched byte for byte. Everything the claims bind passed on 1.14: the JAR digest a128e4f9..., the JAR and sources signatures (GOODSIG 86FDC7E2A11262CB), 26 MurmurHash3Test tests run, the caller compiled, start/add/end/hash32x86 resolved by javap.",
+      "case": "codec-stream",
+      "rely": "may",
+      "at": "2026-12-05T06:05:11+00:00",
+      "n": 10
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Resubmitted the codec-stream task job (20261205-100000-...-9f811d30, admitted at c7663358) at 2cd84aab, the commit that holds J10's step change, as job 20261205-061531-codec-stream-codec-stream-on-the-prepare, and resolved readiness aa0973f61cbb again from it. The work is unchanged (same work identity 9f811d30...); only the revision it runs at moved.",
+      "why": "A resolution job runs on the tree of the job that asks for it. The first re-resolution after J10 (20261205-060609) therefore ran the old step script at c7663358 and failed the same check in the old wording: J10's change had not been tried. 'resolve --rev' only changes the view, so the asking job itself had to move to the fixed commit.",
+      "case": "codec-stream",
+      "at": "2026-12-05T06:15:43+00:00",
+      "n": 11
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "The codec-stream task's own job (the batch row) holds each step to its own test count: side-1.14 at least 25 executed, side-1.15 at least 26, and the lean step (a Lean kernel check, no JUnit) to its required output alone, through the request's 'consumer' steps. The readiness operation keeps the task's total of at least 40, so its key (aa0973f61cbb) and its ready receipt are unchanged; the row's job is 20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba, superseding 20261205-061531.",
+      "why": "Resolution 20261205-061634 passed and made aa0973f61cbb ready (both sides' 11/11 and 13/13 checks, lean 5/5). The task job 20261205-061531 then failed although step side-1.14 exited 0 with 11/11 checks: setup.py tasks copies the task's 'tests.min' (40, meant for the whole task) to every step, and each step is counted on its own log, so side-1.14's 25 executed tests (26 run, 1 skipped) fell short and the lean step, which runs no JUnit, could never reach 40. The counts are the ones the passed resolution's log shows for each side (MurmurHash3Test: 1.14 26 run/1 skipped, 1.15 27 run/1 skipped).",
+      "case": "codec-stream",
+      "rely": "may",
+      "at": "2026-12-05T06:28:07+00:00",
+      "n": 12
+    }
+  ],
+  "rely": {
+    "may": [
+      "utf8-grid utf8-grid: ready at `tests-run` by receipt `7271ba676c83`: the task ran through with no network on the base and the bundle the receipt names, and 19 test(s) executed.",
+      "codec-stream codec-stream: ready at `tests-run` by receipt `aa0973f61cbb`: the task ran through with no network on the base and the bundle the receipt names, and 80 test(s) executed.",
+      "xxh32-stream xxh32-stream: ready at `tests-run` by receipt `f6a03a02680d`: the task ran through with no network on the base and the bundle the receipt names, and 31 test(s) executed.",
+      "matched-checker matched-checker: ready at `builds` by receipt `042cc9534a0f`: the task ran through with no network on the base and the bundle the receipt names.",
+      "codec-stream: Pin commons-codec from this machine's full mirror ~/.cache/in-the-loop/git-mirrors/commons-codec-full.git instead of commons-codec.git (setup agent (Claude Opus 5.5): The first pin job (20261205-100000-formal-verification-pin-870daf90) was blocked: commons-codec.git is a shallow blob:none partial clone lacking 47 objects of the 1.14 tree (af7b947), so no offline step could check it out. The full mirror on this machine has both af7b947 and c89d2af with no missing objects in either tree; a local mirror needs no permission and nothing is fetched from outside)",
+      "codec-stream: The codec-stream check that the released sources JAR's MurmurHash3.java is the pinned commit's file passes when the two are byte-identical or differ only by CRLF line endings, and records which, with both raw digests and the LF-normalized digests; any other difference still fails. The task is resolved again on that check. (setup agent (Claude Opus 5.5): The first resolution (20261205-054839-resolve-aa0973f61cbb-codec-stream-both-s) withheld codec-stream at the consumer stage on one check of eleven: the signed 1.14 sources JAR's MurmurHash3.java has sha256 65841f99... (46,269 bytes, 1,238 CRLF), the file at af7b9475 has c657aa55... (45,031 bytes, no CR). With CRLF read as LF they are identical (checked from the job's own kept sources JAR and the local commons-codec-full mirror; nothing fetched or built). 1.14 was released from a checkout with CRLF endings; 1.15 matched byte for byte. Everything the claims bind passed on 1.14: the JAR digest a128e4f9..., the JAR and sources signatures (GOODSIG 86FDC7E2A11262CB), 26 MurmurHash3Test tests run, the caller compiled, start/add/end/hash32x86 resolved by javap.)",
+      "codec-stream: The codec-stream task's own job (the batch row) holds each step to its own test count: side-1.14 at least 25 executed, side-1.15 at least 26, and the lean step (a Lean kernel check, no JUnit) to its required output alone, through the request's 'consumer' steps. The readiness operation keeps the task's total of at least 40, so its key (aa0973f61cbb) and its ready receipt are unchanged; the row's job is 20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba, superseding 20261205-061531. (setup agent (Claude Opus 5.5): Resolution 20261205-061634 passed and made aa0973f61cbb ready (both sides' 11/11 and 13/13 checks, lean 5/5). The task job 20261205-061531 then failed although step side-1.14 exited 0 with 11/11 checks: setup.py tasks copies the task's 'tests.min' (40, meant for the whole task) to every step, and each step is counted on its own log, so side-1.14's 25 executed tests (26 run, 1 skipped) fell short and the lean step, which runs no JUnit, could never reach 40. The counts are the ones the passed resolution's log shows for each side (MurmurHash3Test: 1.14 26 run/1 skipped, 1.15 27 run/1 skipped).)"
+    ],
+    "mayNot": [
+      "revision `4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce` of commons-io is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`).",
+      "revision `16bcc65a493123dfc1eeba7b3943a69acf03e47c` of commons-io is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `530AA5F25C25011F`).",
+      "revision `af7b94750e2178b8437d9812b28e36ac87a455f2` of commons-codec is pinned by its id alone: its signature is missing.",
+      "revision `c89d2af770f05457fbefa5fb4713c888bf177fb2` of commons-codec is pinned by its id alone: its signature is missing.",
+      "revision `45639f68a3c46df4ddb17ec28ce05738272e3349` of lz4-java is pinned by its id alone: its signature is missing.",
+      "revision `78eae489e8163e4df56735a79dd8ef9c4f4ec056` of lz4-java is pinned by its id alone: its signature is missing.",
+      "tag `1.7.1` of lz4-java is pinned by its id alone: its signature is missing.",
+      "tag `1.8.0` of lz4-java is pinned by its id alone: its signature is missing.",
+      "revision `e626a72bc2321cd320e953a0ccf1584cad60f363` of xxHash is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`).",
+      "revision `0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f` of in-the-loop is pinned by its id alone: its signature is missing."
+    ]
+  }
+}
