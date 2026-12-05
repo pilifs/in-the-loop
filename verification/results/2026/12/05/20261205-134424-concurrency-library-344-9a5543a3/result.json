@@ -1,0 +1,374 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-134424-concurrency-library-344-9a5543a3",
+  "title": "Repeat the original concurrency fixture claims on example 344",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6.6s, peak 180.2 MiB (estimated 3m00s, 2.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-134424-concurrency-library-344-9a5543a3.json",
+    "sha256": "772aa31cd98577b0914d48605e0abe1b81f12502c16a130e720c8879538f8a40",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-134424-concurrency-library-344-9a5543a3",
+      "title": "Repeat the original concurrency fixture claims on example 344",
+      "description": "Reopen each registered fixture claim on its compiled original using the numbered target. Retain fresh JVM controls, schedule records, distinct outcomes and the registered worker bounds. Pin the starting implementation by digest.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "native:monitor-histories",
+          "target:replay"
+        ]
+      },
+      "case": "concurrency-proof-library",
+      "batch": {
+        "id": "concurrency-library-original-seat-readback",
+        "row": "344",
+        "work": "9a5543a3d5d1749c4b3fbdc0df7d9a53d98c5ae8dbac550c5c40337e6b97594a"
+      },
+      "submitted": {
+        "at": "2026-12-05T13:44:24+00:00"
+      },
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run numbered targets and check observations",
+          "phase": "proof",
+          "run": "python3 verification/experiments/concurrency-proof-library/commission.py baseline-repeat 344"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/summary.json",
+        "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/2-workers.json",
+        "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/3-workers.json",
+        "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/owners-named.json"
+      ]
+    }
+  },
+  "sourceCommit": "ec14cb397997915db724bcef483e08ba04bfca51",
+  "runnerRoles": {
+    "source": "ec14cb397997915db724bcef483e08ba04bfca51",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "8620ef9bc61ee8e71148e83825c14aa0acbfb767",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "8620ef9bc61ee8e71148e83825c14aa0acbfb767",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T13:45:17+00:00",
+  "finishedAt": "2026-12-05T13:45:35+00:00",
+  "wallSeconds": 18.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2089897,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+      "commit": "8620ef9bc61ee8e71148e83825c14aa0acbfb767",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 188940288,
+    "wallSeconds": 6.6,
+    "cpuSeconds": 10.7,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run numbered targets and check observations",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py baseline-repeat 344",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 6.613,
+      "cpuSeconds": 10.749,
+      "cpuThrottledSeconds": 0.396,
+      "peakMemoryBytes": 188940288,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-numbered-targets-and-check.log",
+        "lines": 3,
+        "bytes": 150,
+        "sha256": "8d98bb662b03b2bd3b0d12d5ae6b4cfb853f21d0f2c5a7dd5dbba565f41d0f22",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "2 workers: 12 exact set comparisons and 36 JVM histories",
+        "3 workers: 3 exact set comparisons and 0 JVM histories",
+        "344: 2 registered verdicts reproduced"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/summary.json",
+      "change": "added",
+      "bytes": 1543,
+      "sha256": "c06382a9a454330748955eb2fb5fc61361af3db8af86119fcc8f14dd191f40e2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/2-workers.json",
+      "change": "added",
+      "bytes": 24752,
+      "sha256": "7b4ea6447bda5e65bc54bc56cc2c6f34f3f24a14d006463e83575ebb70df175a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/3-workers.json",
+      "change": "added",
+      "bytes": 9823,
+      "sha256": "38f3ac4913f553f41bd4ece61c91147a8c70da798643a9239a7351c295d95ee2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/owners-named.json",
+      "change": "added",
+      "bytes": 1407,
+      "sha256": "971a1630550d96e795bbc595b1ee667288f89e3f8c29b3763d46520a88b196e4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T13:48:42+00:00",
+    "applied": [
+      "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/summary.json",
+      "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/2-workers.json",
+      "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/3-workers.json",
+      "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/owners-named.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "5c805df83131b7358600e44d0288d1febdad6d41903ebe7fbc17de7583a07956",
+    "disk": {
+      "resultBytes": 65536,
+      "retainedBytes": 159744
+    }
+  },
+  "attempt": {
+    "id": "20261205-134424-concurrency-library-344-9a5543a3.001.eb82cf",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-134424-concurrency-library-344-9a5543a3/001-eb82cf",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.9,
+  "declared": [
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/summary.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-134424-concurrency-library-344-9a5543a3.001.eb82cf"
+    },
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/2-workers.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-134424-concurrency-library-344-9a5543a3.001.eb82cf"
+    },
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/3-workers.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-134424-concurrency-library-344-9a5543a3.001.eb82cf"
+    },
+    {
+      "path": "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/owners-named.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-134424-concurrency-library-344-9a5543a3.001.eb82cf"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 53.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 18.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 10.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 6.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T13:45:02+00:00",
+      "seenAt": "2026-12-05T13:45:16+00:00",
+      "admittedAt": "2026-12-05T13:45:17+00:00",
+      "startedAt": "2026-12-05T13:45:17+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 14.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T134535Z-803906103eb6c569",
+      "outputs": "20261205T134535Z-8219029875c915a1",
+      "diff": "20261205T134535Z-8375328de1978408"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 680029609984,
+    "peakBytes": 2907820032,
+    "endBytes": 2907820032,
+    "retainedBytes": 147456,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

@@ -1,0 +1,1545 @@
+--- /dev/null
++++ b/verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/summary.json
+@@ -0,0 +1,31 @@
++{
++  "schema": "concurrency-commissioning/v1",
++  "example": "344",
++  "trial": "baseline-repeat",
++  "targetSha256": "28794afc1a615925f6f76c69994b4a6db4932745867a65555c952bbf02269ebf",
++  "methods": {
++    "lib/python/jvm_disassembly.py": "1bac05d6186b5bce98ce250f59a3ecb15f5658718d2941e67a185c4581b46eed",
++    "examples/tools/targets/monitor_histories.py": "0499b88696598264645cec9d345b29acc4109d0e175872709ddcc73711942cab",
++    "examples/tools/targets/synchronized_map.py": "3fdd47be9c70c275f4848a9314bf6da3dd4ec5492b3c456c20a1183216121066",
++    "examples/tools/targets/schedule_reduction.py": "41377180ac0c89c858288915254e8b6cdd99ac27680b97823609c5fbbdd38176",
++    "examples/tools/targets/interval_cover.py": "b0ba84de66580efaa92a45db1edb351468d475abb19215a053735072bfb97fd2",
++    "examples/tools/targets/native_selectors.py": "d0f13349d50b57bf01f4e7ddab73d64919c139e52acffcdb2caa825df5cbc471",
++    "examples/tools/targets/route.py": "03c70d4d04028831a73c714e4d4007d9df3950261b33e062634d0316e7f4a2d8"
++  },
++  "claims": {
++    "owners-identity": {
++      "status": "established",
++      "twoWorkerJVMHistories": 36,
++      "threeWorkerJVMHistories": 0
++    },
++    "owners-named": {
++      "status": "refuted",
++      "method": "original JVM replay"
++    }
++  },
++  "receipts": {
++    "2-workers.json": "7b4ea6447bda5e65bc54bc56cc2c6f34f3f24a14d006463e83575ebb70df175a",
++    "3-workers.json": "38f3ac4913f553f41bd4ece61c91147a8c70da798643a9239a7351c295d95ee2",
++    "owners-named.json": "971a1630550d96e795bbc595b1ee667288f89e3f8c29b3763d46520a88b196e4"
++  }
++}
+--- /dev/null
++++ b/verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/2-workers.json
+@@ -0,0 +1,1028 @@
++{
++  "schema": "java-seat-reduction/v1",
++  "sourceKey": "e30a04ce3d535f29c3c2dab88ed681e6efd71d57549b78b5bbc329cb899ae4bb",
++  "workers": 2,
++  "exactOutcomeAgreement": true,
++  "scope": "completed calls under sequential consistency; fixed objects, monitors and audit capacity",
++  "bytecode": {
++    "classes": {
++      "seats/Seat": "d2ef4caf5e15156783e24eb25e07e9dc553c077cfe0170bd77d0ec59f72317f8",
++      "seats/Audit": "58556d5e00dfef0021e404fcb5b05c6a0044b5e04aab40a27b8403b88a228aef",
++      "seats/Handles": "5586a34b74923b3fa52ca8444640a566507c283e07fcf00a111f1c869285a736"
++    },
++    "seat": [
++      {
++        "pc": 0,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 1,
++        "op": "getfield",
++        "arg": "#7",
++        "member": "Field owner:I"
++      },
++      {
++        "pc": 4,
++        "op": "ifeq",
++        "arg": "15",
++        "member": ""
++      },
++      {
++        "pc": 7,
++        "op": "aload_2",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 8,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 9,
++        "op": "ineg",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 10,
++        "op": "invokevirtual",
++        "arg": "#13",
++        "member": "Method seats/Audit.append:(I)V"
++      },
++      {
++        "pc": 13,
++        "op": "iconst_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 14,
++        "op": "ireturn",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 15,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 16,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 17,
++        "op": "putfield",
++        "arg": "#7",
++        "member": "Field owner:I"
++      },
++      {
++        "pc": 20,
++        "op": "aload_2",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 21,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 22,
++        "op": "invokevirtual",
++        "arg": "#13",
++        "member": "Method seats/Audit.append:(I)V"
++      },
++      {
++        "pc": 25,
++        "op": "iconst_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 26,
++        "op": "ireturn",
++        "arg": "",
++        "member": ""
++      }
++    ],
++    "audit": [
++      {
++        "pc": 0,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 1,
++        "op": "getfield",
++        "arg": "#7",
++        "member": "Field events:[I"
++      },
++      {
++        "pc": 4,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 5,
++        "op": "getfield",
++        "arg": "#13",
++        "member": "Field used:I"
++      },
++      {
++        "pc": 8,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 9,
++        "op": "iastore",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 10,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 11,
++        "op": "dup",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 12,
++        "op": "getfield",
++        "arg": "#13",
++        "member": "Field used:I"
++      },
++      {
++        "pc": 15,
++        "op": "iconst_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 16,
++        "op": "iadd",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 17,
++        "op": "putfield",
++        "arg": "#13",
++        "member": "Field used:I"
++      },
++      {
++        "pc": 20,
++        "op": "return",
++        "arg": "",
++        "member": ""
++      }
++    ],
++    "fact": "The seat stays locked from the first owner read until after the synchronized audit append. Audit methods acquire no seat monitor."
++  },
++  "originalJarSha256": "2e289f59bf2b414e4e48d573b42f926b91366ed645728b34ed2417353ec0cbe8",
++  "jdk": {
++    "feature": "21",
++    "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++    "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++    "release": {
++      "JAVA_VERSION": "21.0.13",
++      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++      "IMPLEMENTOR": "Eclipse Adoptium",
++      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++      "OS_ARCH": "x86_64"
++    }
++  },
++  "checkerSha256": "41377180ac0c89c858288915254e8b6cdd99ac27680b97823609c5fbbdd38176",
++  "JVMHistoriesMatched": 36,
++  "cases": [
++    {
++      "shape": "distinct",
++      "calls": [
++        1,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 163,
++          "transitions": 270,
++          "sleepSetPruned": 0,
++          "outcomes": 6,
++          "outcomesSha256": "4d256b476e4f894c46a340c453d2a8335337360bcfacb05f647cbd229ee79b07",
++          "wallSeconds": 0.001452,
++          "peakProcessKiB": 54028
++        },
++        "identity": {
++          "visitedStates": 163,
++          "transitions": 162,
++          "sleepSetPruned": 108,
++          "outcomes": 6,
++          "outcomesSha256": "4d256b476e4f894c46a340c453d2a8335337360bcfacb05f647cbd229ee79b07",
++          "wallSeconds": 0.002256,
++          "peakProcessKiB": 54028
++        },
++        "sequential": {
++          "visitedStates": 33,
++          "transitions": 40,
++          "outcomes": 6,
++          "outcomesSha256": "4d256b476e4f894c46a340c453d2a8335337360bcfacb05f647cbd229ee79b07",
++          "wallSeconds": 0.000442,
++          "peakProcessKiB": 54028
++        },
++        "by-name": {
++          "visitedStates": 139,
++          "transitions": 138,
++          "sleepSetPruned": 88,
++          "outcomes": 6,
++          "outcomesSha256": "4d256b476e4f894c46a340c453d2a8335337360bcfacb05f647cbd229ee79b07",
++          "wallSeconds": 0.001326,
++          "peakProcessKiB": 54028
++        }
++      },
++      "byNameMissing": 0,
++      "firstMissing": null
++    },
++    {
++      "shape": "distinct",
++      "calls": [
++        1,
++        2
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 487,
++          "transitions": 810,
++          "sleepSetPruned": 0,
++          "outcomes": 15,
++          "outcomesSha256": "a3ac54235225c4d50f65cea1a67be0939267984eab176b8c645b68198864b023",
++          "wallSeconds": 0.003459,
++          "peakProcessKiB": 54028
++        },
++        "identity": {
++          "visitedStates": 487,
++          "transitions": 486,
++          "sleepSetPruned": 324,
++          "outcomes": 15,
++          "outcomesSha256": "a3ac54235225c4d50f65cea1a67be0939267984eab176b8c645b68198864b023",
++          "wallSeconds": 0.006805,
++          "peakProcessKiB": 54028
++        },
++        "sequential": {
++          "visitedStates": 97,
++          "transitions": 120,
++          "outcomes": 15,
++          "outcomesSha256": "a3ac54235225c4d50f65cea1a67be0939267984eab176b8c645b68198864b023",
++          "wallSeconds": 0.000753,
++          "peakProcessKiB": 54028
++        },
++        "by-name": {
++          "visitedStates": 407,
++          "transitions": 406,
++          "sleepSetPruned": 252,
++          "outcomes": 15,
++          "outcomesSha256": "a3ac54235225c4d50f65cea1a67be0939267984eab176b8c645b68198864b023",
++          "wallSeconds": 0.003712,
++          "peakProcessKiB": 54028
++        }
++      },
++      "byNameMissing": 0,
++      "firstMissing": null
++    },
++    {
++      "shape": "distinct",
++      "calls": [
++        2,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 487,
++          "transitions": 810,
++          "sleepSetPruned": 0,
++          "outcomes": 15,
++          "outcomesSha256": "7bbab45c82ac8b301fdd4da85951a34138f1014e61b319754f1cc05aca4f9c75",
++          "wallSeconds": 0.00342,
++          "peakProcessKiB": 54028
++        },
++        "identity": {
++          "visitedStates": 487,
++          "transitions": 486,
++          "sleepSetPruned": 324,
++          "outcomes": 15,
++          "outcomesSha256": "7bbab45c82ac8b301fdd4da85951a34138f1014e61b319754f1cc05aca4f9c75",
++          "wallSeconds": 0.005407,
++          "peakProcessKiB": 54028
++        },
++        "sequential": {
++          "visitedStates": 97,
++          "transitions": 120,
++          "outcomes": 15,
++          "outcomesSha256": "7bbab45c82ac8b301fdd4da85951a34138f1014e61b319754f1cc05aca4f9c75",
++          "wallSeconds": 0.000733,
++          "peakProcessKiB": 54028
++        },
++        "by-name": {
++          "visitedStates": 415,
++          "transitions": 414,
++          "sleepSetPruned": 264,
++          "outcomes": 15,
++          "outcomesSha256": "7bbab45c82ac8b301fdd4da85951a34138f1014e61b319754f1cc05aca4f9c75",
++          "wallSeconds": 0.003041,
++          "peakProcessKiB": 54028
++        }
++      },
++      "byNameMissing": 0,
++      "firstMissing": null
++    },
++    {
++      "shape": "distinct",
++      "calls": [
++        2,
++        2
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 2351,
++          "transitions": 3970,
++          "sleepSetPruned": 0,
++          "outcomes": 70,
++          "outcomesSha256": "aa5cae33e7d018851448dd265113d92c3abe84ea607382c10190d683693323df",
++          "wallSeconds": 0.018534,
++          "peakProcessKiB": 54028
++        },
++        "identity": {
++          "visitedStates": 2351,
++          "transitions": 2350,
++          "sleepSetPruned": 1620,
++          "outcomes": 70,
++          "outcomesSha256": "aa5cae33e7d018851448dd265113d92c3abe84ea607382c10190d683693323df",
++          "wallSeconds": 0.026974,
++          "peakProcessKiB": 54028
++        },
++        "sequential": {
++          "visitedStates": 451,
++          "transitions": 570,
++          "outcomes": 70,
++          "outcomesSha256": "aa5cae33e7d018851448dd265113d92c3abe84ea607382c10190d683693323df",
++          "wallSeconds": 0.002527,
++          "peakProcessKiB": 54028
++        },
++        "by-name": {
++          "visitedStates": 1967,
++          "transitions": 1966,
++          "sleepSetPruned": 1284,
++          "outcomes": 70,
++          "outcomesSha256": "aa5cae33e7d018851448dd265113d92c3abe84ea607382c10190d683693323df",
++          "wallSeconds": 0.018164,
++          "peakProcessKiB": 54028
++        }
++      },
++      "byNameMissing": 0,
++      "firstMissing": null
++    },
++    {
++      "shape": "alias",
++      "calls": [
++        1,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 123,
++          "transitions": 158,
++          "sleepSetPruned": 0,
++          "outcomes": 10,
++          "outcomesSha256": "96619693d75d036c0193f34232255d146eb5928f5c70df503212ba14af3c2978",
++          "wallSeconds": 0.00103,
++          "peakProcessKiB": 54028
++        },
++        "identity": {
++          "visitedStates": 123,
++          "transitions": 122,
++          "sleepSetPruned": 36,
++          "outcomes": 10,
++          "outcomesSha256": "96619693d75d036c0193f34232255d146eb5928f5c70df503212ba14af3c2978",
++          "wallSeconds": 0.001206,
++          "peakProcessKiB": 54028
++        },
++        "sequential": {
++          "visitedStates": 43,
++          "transitions": 48,
++          "outcomes": 10,
++          "outcomesSha256": "96619693d75d036c0193f34232255d146eb5928f5c70df503212ba14af3c2978",
++          "wallSeconds": 0.000515,
++          "peakProcessKiB": 54028
++        },
++        "by-name": {
++          "visitedStates": 79,
++          "transitions": 78,
++          "sleepSetPruned": 26,
++          "outcomes": 6,
++          "outcomesSha256": "deccdecf6ad8569b94788c28c3c330804968ba1e67671cf410a21d37fcc0cbcd",
++          "wallSeconds": 0.001305,
++          "peakProcessKiB": 54028
++        }
++      },
++      "byNameMissing": 4,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2
++        ],
++        [
++          [
++            -1
++          ],
++          [
++            1
++          ]
++        ],
++        [
++          2,
++          2
++        ],
++        [
++          [
++            -1
++          ],
++          [
++            2
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "alias",
++      "calls": [
++        1,
++        2
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 413,
++          "transitions": 536,
++          "sleepSetPruned": 0,
++          "outcomes": 23,
++          "outcomesSha256": "e5f610eca87623f26a412e533fa25609aff4f128f6d4251aa264ebb160684067",
++          "wallSeconds": 0.002511,
++          "peakProcessKiB": 54028
++        },
++        "identity": {
++          "visitedStates": 417,
++          "transitions": 424,
++          "sleepSetPruned": 120,
++          "outcomes": 23,
++          "outcomesSha256": "e5f610eca87623f26a412e533fa25609aff4f128f6d4251aa264ebb160684067",
++          "wallSeconds": 0.004168,
++          "peakProcessKiB": 54028
++        },
++        "sequential": {
++          "visitedStates": 133,
++          "transitions": 156,
++          "outcomes": 23,
++          "outcomesSha256": "e5f610eca87623f26a412e533fa25609aff4f128f6d4251aa264ebb160684067",
++          "wallSeconds": 0.000842,
++          "peakProcessKiB": 54028
++        },
++        "by-name": {
++          "visitedStates": 223,
++          "transitions": 222,
++          "sleepSetPruned": 64,
++          "outcomes": 15,
++          "outcomesSha256": "5eca032051805d68fdf5655dc931d77ac220f1ff4bb2de9179f9e2085c3023c9",
++          "wallSeconds": 0.001477,
++          "peakProcessKiB": 54028
++        }
++      },
++      "byNameMissing": 8,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2,
++          2,
++          -2
++        ],
++        [
++          [
++            -1
++          ],
++          [
++            1,
++            -1
++          ]
++        ],
++        [
++          2,
++          2
++        ],
++        [
++          [
++            -1
++          ],
++          [
++            2,
++            -2
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "alias",
++      "calls": [
++        2,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 413,
++          "transitions": 536,
++          "sleepSetPruned": 0,
++          "outcomes": 23,
++          "outcomesSha256": "a10e298efb8c1968e373c1f139f377e611253d4793f2f57c64f6d5a21e35b98b",
++          "wallSeconds": 0.003223,
++          "peakProcessKiB": 54028
++        },
++        "identity": {
++          "visitedStates": 417,
++          "transitions": 424,
++          "sleepSetPruned": 120,
++          "outcomes": 23,
++          "outcomesSha256": "a10e298efb8c1968e373c1f139f377e611253d4793f2f57c64f6d5a21e35b98b",
++          "wallSeconds": 0.003531,
++          "peakProcessKiB": 54028
++        },
++        "sequential": {
++          "visitedStates": 133,
++          "transitions": 156,
++          "outcomes": 23,
++          "outcomesSha256": "a10e298efb8c1968e373c1f139f377e611253d4793f2f57c64f6d5a21e35b98b",
++          "wallSeconds": 0.001018,
++          "peakProcessKiB": 54028
++        },
++        "by-name": {
++          "visitedStates": 235,
++          "transitions": 234,
++          "sleepSetPruned": 78,
++          "outcomes": 15,
++          "outcomesSha256": "98d5f3af61a70210169a3fbe1163802ee88c9a664ccb49f10c81f49ad4290f69",
++          "wallSeconds": 0.001611,
++          "peakProcessKiB": 54028
++        }
++      },
++      "byNameMissing": 8,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2,
++          1,
++          -1
++        ],
++        [
++          [
++            -1,
++            -1
++          ],
++          [
++            1
++          ]
++        ],
++        [
++          2,
++          2
++        ],
++        [
++          [
++            -1,
++            -1
++          ],
++          [
++            2
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "alias",
++      "calls": [
++        2,
++        2
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 2351,
++          "transitions": 3170,
++          "sleepSetPruned": 0,
++          "outcomes": 110,
++          "outcomesSha256": "51af366ec2e6c66c698ad0d982c6df2bb1b6690d9242bdeedcc8eaaed42f1a08",
++          "wallSeconds": 0.019156,
++          "peakProcessKiB": 54028
++        },
++        "identity": {
++          "visitedStates": 2395,
++          "transitions": 2478,
++          "sleepSetPruned": 780,
++          "outcomes": 110,
++          "outcomesSha256": "51af366ec2e6c66c698ad0d982c6df2bb1b6690d9242bdeedcc8eaaed42f1a08",
++          "wallSeconds": 0.021647,
++          "peakProcessKiB": 54028
++        },
++        "sequential": {
++          "visitedStates": 681,
++          "transitions": 850,
++          "outcomes": 110,
++          "outcomesSha256": "51af366ec2e6c66c698ad0d982c6df2bb1b6690d9242bdeedcc8eaaed42f1a08",
++          "wallSeconds": 0.003844,
++          "peakProcessKiB": 54028
++        },
++        "by-name": {
++          "visitedStates": 1055,
++          "transitions": 1054,
++          "sleepSetPruned": 348,
++          "outcomes": 70,
++          "outcomesSha256": "0a29d8ca964dffe0b91c00ac75411e12fb71116ac550cdafa34fe96a689185ff",
++          "wallSeconds": 0.010966,
++          "peakProcessKiB": 54028
++        }
++      },
++      "byNameMissing": 40,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2,
++          1,
++          -1,
++          2,
++          -2
++        ],
++        [
++          [
++            -1,
++            -1
++          ],
++          [
++            1,
++            -1
++          ]
++        ],
++        [
++          2,
++          2
++        ],
++        [
++          [
++            -1,
++            -1
++          ],
++          [
++            2,
++            -2
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "shared-log",
++      "calls": [
++        1,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 175,
++          "transitions": 270,
++          "sleepSetPruned": 0,
++          "outcomes": 10,
++          "outcomesSha256": "5444da7f2709ab24922891babee2ab23da16abf77a98e9f1fecbf9e619929a14",
++          "wallSeconds": 0.00143,
++          "peakProcessKiB": 54028
++        },
++        "identity": {
++          "visitedStates": 175,
++          "transitions": 174,
++          "sleepSetPruned": 96,
++          "outcomes": 10,
++          "outcomesSha256": "5444da7f2709ab24922891babee2ab23da16abf77a98e9f1fecbf9e619929a14",
++          "wallSeconds": 0.002746,
++          "peakProcessKiB": 54028
++        },
++        "sequential": {
++          "visitedStates": 43,
++          "transitions": 48,
++          "outcomes": 10,
++          "outcomesSha256": "5444da7f2709ab24922891babee2ab23da16abf77a98e9f1fecbf9e619929a14",
++          "wallSeconds": 0.000411,
++          "peakProcessKiB": 54028
++        },
++        "by-name": {
++          "visitedStates": 119,
++          "transitions": 118,
++          "sleepSetPruned": 68,
++          "outcomes": 6,
++          "outcomesSha256": "5bb696e0546be6fe970d05bdb2b6ab3d353d57c6a7e66ba21516a51250422e8d",
++          "wallSeconds": 0.001895,
++          "peakProcessKiB": 54028
++        }
++      },
++      "byNameMissing": 4,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2
++        ],
++        [
++          [
++            1
++          ],
++          [
++            1
++          ]
++        ],
++        [
++          1,
++          2
++        ],
++        [
++          [
++            2,
++            1
++          ],
++          [
++            2,
++            1
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "shared-log",
++      "calls": [
++        1,
++        2
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 605,
++          "transitions": 920,
++          "sleepSetPruned": 0,
++          "outcomes": 31,
++          "outcomesSha256": "e88f55fd94847573395996b6a5f1168709ff151d253359c5c52d9612a620dec3",
++          "wallSeconds": 0.004,
++          "peakProcessKiB": 54028
++        },
++        "identity": {
++          "visitedStates": 605,
++          "transitions": 604,
++          "sleepSetPruned": 316,
++          "outcomes": 31,
++          "outcomesSha256": "e88f55fd94847573395996b6a5f1168709ff151d253359c5c52d9612a620dec3",
++          "wallSeconds": 0.005801,
++          "peakProcessKiB": 54028
++        },
++        "sequential": {
++          "visitedStates": 153,
++          "transitions": 172,
++          "outcomes": 31,
++          "outcomesSha256": "e88f55fd94847573395996b6a5f1168709ff151d253359c5c52d9612a620dec3",
++          "wallSeconds": 0.001273,
++          "peakProcessKiB": 54028
++        },
++        "by-name": {
++          "visitedStates": 335,
++          "transitions": 334,
++          "sleepSetPruned": 180,
++          "outcomes": 15,
++          "outcomesSha256": "2a5ce3bad79c7ceea26fe063c20d1acc02daf4169ee3037906740bea33cde541",
++          "wallSeconds": 0.003325,
++          "peakProcessKiB": 54028
++        }
++      },
++      "byNameMissing": 16,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2,
++          2,
++          -2
++        ],
++        [
++          [
++            1
++          ],
++          [
++            1,
++            -1
++          ]
++        ],
++        [
++          1,
++          2
++        ],
++        [
++          [
++            2,
++            1,
++            -2
++          ],
++          [
++            2,
++            1,
++            -2
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "shared-log",
++      "calls": [
++        2,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 605,
++          "transitions": 920,
++          "sleepSetPruned": 0,
++          "outcomes": 31,
++          "outcomesSha256": "40adbf797b98de5a1200c1076a32e8ab2d9cbb4963f9cba2308e1b7253b5bb2f",
++          "wallSeconds": 0.004204,
++          "peakProcessKiB": 54028
++        },
++        "identity": {
++          "visitedStates": 605,
++          "transitions": 604,
++          "sleepSetPruned": 316,
++          "outcomes": 31,
++          "outcomesSha256": "40adbf797b98de5a1200c1076a32e8ab2d9cbb4963f9cba2308e1b7253b5bb2f",
++          "wallSeconds": 0.008645,
++          "peakProcessKiB": 54028
++        },
++        "sequential": {
++          "visitedStates": 153,
++          "transitions": 172,
++          "outcomes": 31,
++          "outcomesSha256": "40adbf797b98de5a1200c1076a32e8ab2d9cbb4963f9cba2308e1b7253b5bb2f",
++          "wallSeconds": 0.001262,
++          "peakProcessKiB": 54028
++        },
++        "by-name": {
++          "visitedStates": 355,
++          "transitions": 354,
++          "sleepSetPruned": 204,
++          "outcomes": 15,
++          "outcomesSha256": "4aa790392257161f8401cd0caf69ac40d4494ff1237186c4c9a2fe89b0575c4a",
++          "wallSeconds": 0.002588,
++          "peakProcessKiB": 54028
++        }
++      },
++      "byNameMissing": 16,
++      "firstMissing": [
++        [
++          1,
++          -1,
++          1,
++          2,
++          -1,
++          -2
++        ],
++        [
++          [
++            1,
++            -1
++          ],
++          [
++            1
++          ]
++        ],
++        [
++          1,
++          2
++        ],
++        [
++          [
++            1,
++            2,
++            -1
++          ],
++          [
++            1,
++            2,
++            -1
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "shared-log",
++      "calls": [
++        2,
++        2
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 4003,
++          "transitions": 6186,
++          "sleepSetPruned": 0,
++          "outcomes": 206,
++          "outcomesSha256": "36e83b28472de1c9b7a359671656d617433d4974b3617feccaa75540b657fbcb",
++          "wallSeconds": 0.026803,
++          "peakProcessKiB": 54028
++        },
++        "identity": {
++          "visitedStates": 4003,
++          "transitions": 4002,
++          "sleepSetPruned": 2184,
++          "outcomes": 206,
++          "outcomesSha256": "36e83b28472de1c9b7a359671656d617433d4974b3617feccaa75540b657fbcb",
++          "wallSeconds": 0.039383,
++          "peakProcessKiB": 54028
++        },
++        "sequential": {
++          "visitedStates": 985,
++          "transitions": 1122,
++          "outcomes": 206,
++          "outcomesSha256": "36e83b28472de1c9b7a359671656d617433d4974b3617feccaa75540b657fbcb",
++          "wallSeconds": 0.00606,
++          "peakProcessKiB": 54028
++        },
++        "by-name": {
++          "visitedStates": 1631,
++          "transitions": 1630,
++          "sleepSetPruned": 948,
++          "outcomes": 70,
++          "outcomesSha256": "7630ba9fb1d400859e188dc60c21343b6f17786e0bb6bc761b04aa5ac150edc8",
++          "wallSeconds": 0.012078,
++          "peakProcessKiB": 54028
++        }
++      },
++      "byNameMissing": 136,
++      "firstMissing": [
++        [
++          1,
++          -1,
++          1,
++          2,
++          -1,
++          -2,
++          2,
++          -2
++        ],
++        [
++          [
++            1,
++            -1
++          ],
++          [
++            1,
++            -1
++          ]
++        ],
++        [
++          1,
++          2
++        ],
++        [
++          [
++            1,
++            2,
++            -1,
++            -2
++          ],
++          [
++            1,
++            2,
++            -1,
++            -2
++          ]
++        ]
++      ]
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/3-workers.json
+@@ -0,0 +1,435 @@
++{
++  "schema": "java-seat-reduction/v1",
++  "sourceKey": "e30a04ce3d535f29c3c2dab88ed681e6efd71d57549b78b5bbc329cb899ae4bb",
++  "workers": 3,
++  "exactOutcomeAgreement": true,
++  "scope": "completed calls under sequential consistency; fixed objects, monitors and audit capacity",
++  "bytecode": {
++    "classes": {
++      "seats/Seat": "d2ef4caf5e15156783e24eb25e07e9dc553c077cfe0170bd77d0ec59f72317f8",
++      "seats/Audit": "58556d5e00dfef0021e404fcb5b05c6a0044b5e04aab40a27b8403b88a228aef",
++      "seats/Handles": "5586a34b74923b3fa52ca8444640a566507c283e07fcf00a111f1c869285a736"
++    },
++    "seat": [
++      {
++        "pc": 0,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 1,
++        "op": "getfield",
++        "arg": "#7",
++        "member": "Field owner:I"
++      },
++      {
++        "pc": 4,
++        "op": "ifeq",
++        "arg": "15",
++        "member": ""
++      },
++      {
++        "pc": 7,
++        "op": "aload_2",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 8,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 9,
++        "op": "ineg",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 10,
++        "op": "invokevirtual",
++        "arg": "#13",
++        "member": "Method seats/Audit.append:(I)V"
++      },
++      {
++        "pc": 13,
++        "op": "iconst_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 14,
++        "op": "ireturn",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 15,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 16,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 17,
++        "op": "putfield",
++        "arg": "#7",
++        "member": "Field owner:I"
++      },
++      {
++        "pc": 20,
++        "op": "aload_2",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 21,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 22,
++        "op": "invokevirtual",
++        "arg": "#13",
++        "member": "Method seats/Audit.append:(I)V"
++      },
++      {
++        "pc": 25,
++        "op": "iconst_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 26,
++        "op": "ireturn",
++        "arg": "",
++        "member": ""
++      }
++    ],
++    "audit": [
++      {
++        "pc": 0,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 1,
++        "op": "getfield",
++        "arg": "#7",
++        "member": "Field events:[I"
++      },
++      {
++        "pc": 4,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 5,
++        "op": "getfield",
++        "arg": "#13",
++        "member": "Field used:I"
++      },
++      {
++        "pc": 8,
++        "op": "iload_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 9,
++        "op": "iastore",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 10,
++        "op": "aload_0",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 11,
++        "op": "dup",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 12,
++        "op": "getfield",
++        "arg": "#13",
++        "member": "Field used:I"
++      },
++      {
++        "pc": 15,
++        "op": "iconst_1",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 16,
++        "op": "iadd",
++        "arg": "",
++        "member": ""
++      },
++      {
++        "pc": 17,
++        "op": "putfield",
++        "arg": "#13",
++        "member": "Field used:I"
++      },
++      {
++        "pc": 20,
++        "op": "return",
++        "arg": "",
++        "member": ""
++      }
++    ],
++    "fact": "The seat stays locked from the first owner read until after the synchronized audit append. Audit methods acquire no seat monitor."
++  },
++  "originalJarSha256": "2e289f59bf2b414e4e48d573b42f926b91366ed645728b34ed2417353ec0cbe8",
++  "jdk": {
++    "feature": "21",
++    "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++    "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++    "release": {
++      "JAVA_VERSION": "21.0.13",
++      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++      "IMPLEMENTOR": "Eclipse Adoptium",
++      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++      "OS_ARCH": "x86_64"
++    }
++  },
++  "checkerSha256": "41377180ac0c89c858288915254e8b6cdd99ac27680b97823609c5fbbdd38176",
++  "JVMHistoriesMatched": 0,
++  "cases": [
++    {
++      "shape": "distinct",
++      "calls": [
++        1,
++        1,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 5005,
++          "transitions": 11556,
++          "sleepSetPruned": 0,
++          "outcomes": 90,
++          "outcomesSha256": "88eb06c8f1f2c2c2b30232191a6c647336c4b98ebced1b404b61041812ecd715",
++          "wallSeconds": 0.045798,
++          "peakProcessKiB": 42664
++        },
++        "identity": {
++          "visitedStates": 5005,
++          "transitions": 5004,
++          "sleepSetPruned": 6552,
++          "outcomes": 90,
++          "outcomesSha256": "88eb06c8f1f2c2c2b30232191a6c647336c4b98ebced1b404b61041812ecd715",
++          "wallSeconds": 0.083035,
++          "peakProcessKiB": 42672
++        },
++        "sequential": {
++          "visitedStates": 550,
++          "transitions": 801,
++          "outcomes": 90,
++          "outcomesSha256": "88eb06c8f1f2c2c2b30232191a6c647336c4b98ebced1b404b61041812ecd715",
++          "wallSeconds": 0.003413,
++          "peakProcessKiB": 39320
++        },
++        "by-name": {
++          "visitedStates": 3575,
++          "transitions": 3621,
++          "sleepSetPruned": 4309,
++          "outcomes": 90,
++          "outcomesSha256": "88eb06c8f1f2c2c2b30232191a6c647336c4b98ebced1b404b61041812ecd715",
++          "wallSeconds": 0.030351,
++          "peakProcessKiB": 41248
++        }
++      },
++      "byNameMissing": 0,
++      "firstMissing": null
++    },
++    {
++      "shape": "alias",
++      "calls": [
++        1,
++        1,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 3367,
++          "transitions": 5130,
++          "sleepSetPruned": 0,
++          "outcomes": 198,
++          "outcomesSha256": "3a2c62c7fd26b740cc64564ff2d5de0b3df15977a7cb23142e1ff1b878311c6b",
++          "wallSeconds": 0.02251,
++          "peakProcessKiB": 41260
++        },
++        "identity": {
++          "visitedStates": 3427,
++          "transitions": 3540,
++          "sleepSetPruned": 1728,
++          "outcomes": 198,
++          "outcomesSha256": "3a2c62c7fd26b740cc64564ff2d5de0b3df15977a7cb23142e1ff1b878311c6b",
++          "wallSeconds": 0.034041,
++          "peakProcessKiB": 41280
++        },
++        "sequential": {
++          "visitedStates": 982,
++          "transitions": 1305,
++          "outcomes": 198,
++          "outcomesSha256": "3a2c62c7fd26b740cc64564ff2d5de0b3df15977a7cb23142e1ff1b878311c6b",
++          "wallSeconds": 0.005872,
++          "peakProcessKiB": 39600
++        },
++        "by-name": {
++          "visitedStates": 1180,
++          "transitions": 1179,
++          "sleepSetPruned": 577,
++          "outcomes": 96,
++          "outcomesSha256": "7cd6fb54bd632a24c0b4565df7b8a97d4280b4b43b961d2423a9cb1461dac32d",
++          "wallSeconds": 0.007736,
++          "peakProcessKiB": 39868
++        }
++      },
++      "byNameMissing": 102,
++      "firstMissing": [
++        [
++          1,
++          2,
++          -1,
++          -2,
++          3,
++          -3
++        ],
++        [
++          [
++            -1
++          ],
++          [
++            1
++          ],
++          [
++            -1
++          ]
++        ],
++        [
++          2,
++          2,
++          2
++        ],
++        [
++          [
++            -1
++          ],
++          [
++            2
++          ],
++          [
++            -3
++          ]
++        ]
++      ]
++    },
++    {
++      "shape": "shared-log",
++      "calls": [
++        1,
++        1,
++        1
++      ],
++      "measurements": {
++        "exhaustive": {
++          "visitedStates": 7105,
++          "transitions": 14100,
++          "sleepSetPruned": 0,
++          "outcomes": 342,
++          "outcomesSha256": "9387fa1758bc215cd9a5ecbe7f12fef35039d7b4ae7e5c34bfbbae455e30172a",
++          "wallSeconds": 0.056927,
++          "peakProcessKiB": 43960
++        },
++        "identity": {
++          "visitedStates": 7105,
++          "transitions": 7104,
++          "sleepSetPruned": 6996,
++          "outcomes": 342,
++          "outcomesSha256": "9387fa1758bc215cd9a5ecbe7f12fef35039d7b4ae7e5c34bfbbae455e30172a",
++          "wallSeconds": 0.101087,
++          "peakProcessKiB": 43992
++        },
++        "sequential": {
++          "visitedStates": 1360,
++          "transitions": 1647,
++          "outcomes": 342,
++          "outcomesSha256": "9387fa1758bc215cd9a5ecbe7f12fef35039d7b4ae7e5c34bfbbae455e30172a",
++          "wallSeconds": 0.007913,
++          "peakProcessKiB": 39984
++        },
++        "by-name": {
++          "visitedStates": 2582,
++          "transitions": 2602,
++          "sleepSetPruned": 2680,
++          "outcomes": 96,
++          "outcomesSha256": "14be04e1382d142569ec87e7945243fee07e3127aaa2e2817ef56264529ff46a",
++          "wallSeconds": 0.022049,
++          "peakProcessKiB": 41044
++        }
++      },
++      "byNameMissing": 246,
++      "firstMissing": [
++        [
++          1,
++          -1,
++          2,
++          3,
++          -2,
++          -3
++        ],
++        [
++          [
++            1
++          ],
++          [
++            1
++          ],
++          [
++            1
++          ]
++        ],
++        [
++          1,
++          2,
++          3
++        ],
++        [
++          [
++            1,
++            3,
++            2
++          ],
++          [
++            1,
++            3,
++            2
++          ],
++          [
++            1,
++            3,
++            2
++          ]
++        ]
++      ]
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/owners-named.json
+@@ -0,0 +1,39 @@
++{
++  "claimKey": "2d70922c5336fb65",
++  "entry": "seats.Reservations#singleOwner(I)I",
++  "inputs": [
++    {
++      "name": "code",
++      "type": "int",
++      "value": 12
++    }
++  ],
++  "observations": [
++    "result",
++    "exception"
++  ],
++  "by": "jvm",
++  "reproduced": true,
++  "sides": {
++    "named": {
++      "entryClassSha256": "4f022101e24f11ed67ed84e627caf8e575d653c644aa7dc7b6120e57de5320ca",
++      "classpath": [
++        "01f8680a12d62e8e35fb8e5644a67d82ab27c3775cee0f57d0ba13d170fa042e"
++      ],
++      "program": "class CandidateReplay { public static void main(String[] args) {\nint code = 12;\nif (!(code >= 0 && code < 36)) { System.out.println(\"outside\"); return; }\nint result = 0;\nThrowable failure = null;\ntry { result = seats.Reservations.singleOwner(code); } catch (Throwable t) { failure = t; }\nSystem.out.println(\"admitted\");\nSystem.out.println(failure == null && (result == 1));\nSystem.out.println(failure == null ? Long.toString(result) : \"null\");\nSystem.out.println(failure == null ? \"null\" : ((char)34 + failure.getClass().getName() + (char)34));\n} }\n",
++      "admitted": true,
++      "values": [
++        0,
++        null
++      ],
++      "satisfies": false
++    }
++  },
++  "jdkRelease": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  }
++}
