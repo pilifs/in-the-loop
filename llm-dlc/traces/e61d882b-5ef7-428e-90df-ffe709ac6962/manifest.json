@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-05T13:49:06.263Z",
-  "duration_seconds": 1559483,
+  "ended": "2026-12-05T13:52:44.193Z",
+  "duration_seconds": 1559701,
   "stats": {
     "turns": 565,
-    "api_calls": 6096,
-    "tool_calls": 5315,
+    "api_calls": 6104,
+    "tool_calls": 5323,
     "tool_errors": 40,
     "compactions": 20,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 114119,
-      "output_tokens": 3872020,
-      "cache_read_input_tokens": 2085995540,
-      "cache_creation_input_tokens": 11849755
+      "input_tokens": 114135,
+      "output_tokens": 3879667,
+      "cache_read_input_tokens": 2087472688,
+      "cache_creation_input_tokens": 11859315
     }
   },
   "tools": {
-    "Bash": 4748,
-    "SendMessage": 208,
+    "Bash": 4755,
+    "SendMessage": 209,
     "Edit": 109,
     "Read": 74,
     "Write": 68,
@@ -428,24 +428,24 @@
     {
       "index": 20,
       "started": "2026-12-05T13:09:30.929Z",
-      "ended": "2026-12-05T13:49:06.263Z",
+      "ended": "2026-12-05T13:52:44.193Z",
       "turns": 6,
-      "api_calls": 43,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 106,
-        "output_tokens": 29951,
-        "cache_read_input_tokens": 6344558,
-        "cache_creation_input_tokens": 148266
+        "input_tokens": 122,
+        "output_tokens": 37598,
+        "cache_read_input_tokens": 7821706,
+        "cache_creation_input_tokens": 157826
       },
-      "peak_context_tokens": 179912
+      "peak_context_tokens": 189470
     }
   ],
   "log": {
-    "sha256": "e98b197713a3df6871a87e39f10efa9e8ce83e8aee847cd4595fc98bde6ae1e9",
-    "bytes": 105925406,
-    "lines": 51254,
-    "gzip_bytes": 17862017,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e98b197713a3df6871a87e39f10efa9e8ce83e8aee847cd4595fc98bde6ae1e9.jsonl.gz"
+    "sha256": "62cf524b8e9054c42954836f23f43cec5e6d8e846ceb09d8773f6601f9def0e0",
+    "bytes": 106024007,
+    "lines": 51315,
+    "gzip_bytes": 17875941,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/62cf524b8e9054c42954836f23f43cec5e6d8e846ceb09d8773f6601f9def0e0.jsonl.gz"
   },
   "subagents": [
     {
@@ -28798,6 +28798,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-134424-concurrency-library-344-9a5543a3: passed: 1 passed step(s) in 6.6s, peak 180.2 MiB (estimated 3m00s, 2.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
       "log_sha256": "e98b197713a3df6871a87e39f10efa9e8ce83e8aee847cd4595fc98bde6ae1e9"
+    },
+    {
+      "change_id": "mzqnkuowppkqvxxvskrsvkntpxzoluvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record a finding: every change to shared state should be queued, recorded and serialised",
+      "body": "At the user's word (2026-12-05), after their terminal commands crossed with incoming work, verification/findings.md gains VF-NEW-shared-state-writes-recorded-and-serialised, for the next operations-focused product brief. It states the user's principle (queue everything vigilantly: each change to shared state recorded as its own change, taking its turn with every other writer, never leaving the shared working copy dirty or rewriting another writer's unpushed commits; queue rather than refuse) and three cases from the day: source grants live only in a machine-local file and are never recorded on the line; a person's self-committing allow-list commands raced the watcher's queue commits and produced a divergent approval commit; and a side workspace's sync.py commit added its trace trailer to three unpushed line commits while a checkpoint pushed them, duplicating each. It lists the commands known not to follow the principle, those not yet checked, and what would close it. Nothing is built.",
+      "log_sha256": "de18040d8e9d1b1846756bcb2856ed2abe1a49febc84f9bc832dcf46a754cdd3"
+    },
+    {
+      "change_id": "wxmppvwslsspttloyuolyomrywoqmqlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's finding on queuing every change to shared state",
+      "body": "Brings in change mzqnkuowppkq from advisor-notes, at the user's word: a new finding (VF-NEW-shared-state-writes-recorded-and-serialised) that takes the user's principle, queue everything vigilantly, and records three of today's cases: source grants written only to the machine-local file, the allow-list re-key and approval racing the queue's commits, and the advisor's trace trailer racing the watcher's checkpoint. It is for the next operations product brief.",
+      "log_sha256": "62cf524b8e9054c42954836f23f43cec5e6d8e846ceb09d8773f6601f9def0e0"
     }
   ],
   "logs": {
@@ -30624,6 +30640,12 @@
       "lines": 23090,
       "gzip_bytes": 8324267,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/62b24695794227dc2c1a76b46e9a30f83877eca23ada476fc7c05bd4657e7a2f.jsonl.gz"
+    },
+    "62cf524b8e9054c42954836f23f43cec5e6d8e846ceb09d8773f6601f9def0e0": {
+      "bytes": 106024007,
+      "lines": 51315,
+      "gzip_bytes": 17875941,
+      "url": null
     },
     "62df8e07c18edeb0d1e2a9ccb440034a1f4456effd28227862d506417fac32c0": {
       "bytes": 91157282,
@@ -32793,6 +32815,12 @@
       "bytes": 87120615,
       "lines": 42664,
       "gzip_bytes": 14481010,
+      "url": null
+    },
+    "de18040d8e9d1b1846756bcb2856ed2abe1a49febc84f9bc832dcf46a754cdd3": {
+      "bytes": 105987745,
+      "lines": 51290,
+      "gzip_bytes": 17871191,
       "url": null
     },
     "de44b67ac6921d76a2eea7c2ea816105c5f92f3bddcc8e20f0603fc579c3455f": {

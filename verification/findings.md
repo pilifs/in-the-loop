@@ -18,6 +18,28 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-shared-state-writes-recorded-and-serialised: every change to shared state should be queued, recorded and serialised; source grants, person commands and the trace trailer still are not
+
+- **Status**: open, for the next operations-focused product brief.
+- **Raised**: 2026-12-05 by the user, after their terminal commands crossed with incoming work. Written up by the advisor session from the watcher's account and the jj operation log. Nothing is built.
+- **The principle** (the user, 2026-12-05): "We should queue everything vigilantly given the pace at which we are moving." Every command that changes shared state should:
+  - record the change on the line as a small change of its own, or as a queued operation;
+  - take its turn with every other writer;
+  - never leave the shared working copy dirty, and never rewrite another writer's commits that are not yet pushed.
+
+  Since `in-the-loop-proof-workflow-operations` (VF-116), the brief queue's own commands (`add`, `move`, `remove`, `set`, `defaults`) work this way: each commits its own log line. The commands below do not. As the user said of the queue lock on 2026-12-04, blocking is bad: the answer is to queue and serialise, not to refuse.
+- **Found**, three cases on 2026-12-05:
+  1. **A source grant is never recorded on the line.** `pipeline.py sources allow` and `sources replace` write the grant, with its `--reason`, only to a file beside the machine's runner settings (`fetch_grants_file()` in `jobs/pipeline.py`). Nothing is committed or logged. The five sources the user allowed on 2026-12-05 (`repo.gradle.org/gradle/`, `dl.google.com/dl/`, `releases.usethesource.io/maven/`, `storage.googleapis.com/r8-releases/`, `github.com/aeron-io/`) exist on this machine only. A reader of the repository, another machine or a promotion cannot see who allowed what, when or why, and there is no history to undo from. To the user it looked like work left uncommitted.
+  2. **A person's self-committing commands raced the watcher in the shared working copy.** The user ran `sync.py allow rekey` and `allow approve` in the default checkout while the watcher's queue commands were committing there. At 13:37:55–13:38:02 jj reconciled divergent operations, and the approval commit (`oxwwtvvt`) came out in two copies, which differed only in a session's trace manifest. The watcher found the extra copy (`3167e59f`) and abandoned it by hand. Not every jj writer in a workspace takes its turn with the others.
+  3. **One workspace's commit rewrote the line's unpushed commits while a checkpoint pushed them.** At 13:42:20 a `sync.py commit` in `advisor-notes` added its `LLM-Trace` trailer to three line commits not yet on `origin`: `oxwwtvvt` (the approval), `qrxzspwq` (CLAUDE.md, VF-115 item 8) and `lvszlwut` (job results). At the same moment the watcher's checkpoint pushed them as they were (`dd8419a7`). Each ended up in two copies, and the advisor's working copy went stale. The watcher rebased onto `develop`, abandoned three duplicates and settled a manifest conflict by hand. The workaround until this is fixed: base side-workspace work on `origin/develop` right before committing, or ask the watcher to hold checkpoints.
+- **Needs**: an operations brief that:
+  - lists every command that writes shared state (the repository, the queue, the machine's grants, the runner's state) and says, for each, how it records and how it serialises;
+  - makes those that don't follow the principle do so. Known so far: `sources allow` and `sources replace`; the person's self-committing commands (`allow approve`, `allow rekey`, `allow vouch`, `review accept`); the trailer step of `sync.py commit`, which rewrites commits it does not own; and a checkpoint racing that step.
+  - checks the rest. Not looked at: `sync.py delegate`, `single_run.py start` and `unhang`, `pipeline.py resolve` and `admit`, `artifacts.py withdraw`.
+
+  For a source grant, the record could be a committed log line (who, when, why) beside the machine file the runner reads. A person's command could hand its change to the writer that is already committing, rather than commit beside it.
+- **Closes when**: every such command records and serialises. A replay of today's three cases (a grant, a person's approval during a queue commit, and a side-workspace commit during a checkpoint) then leaves no divergent change, no stale workspace, no dirty shared working copy, and a record of the grant on the line.
+
 ### VF-120: a product brief now delegates rounds of proofs and the queue works one family at a time; what was shown on stand-ins, what history showed, and what is left
 
 - **Status**: open (the first live round has not run; five items below wait for the watcher, a person or a later brief)
