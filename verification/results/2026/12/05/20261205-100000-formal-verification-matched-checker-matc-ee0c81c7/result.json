@@ -1,0 +1,464 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-100000-formal-verification-matched-checker-matc-ee0c81c7",
+  "title": "matched-checker: matched-checker on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3m50s, peak 5.6 GiB (estimated 40m00s, 8.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7.json",
+    "sha256": "9aa64734d1fc7ac91cbb4cbc83c696dc9eb9680c048f5f8cbb6592159f72aa8d",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-100000-formal-verification-matched-checker-matc-ee0c81c7",
+      "title": "matched-checker: matched-checker on the prepared inputs",
+      "description": "A task of the setup formal-verification-opportunities (request verification/setups/formal-verification-opportunities/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "formal-verification-opportunities"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "matched-checker",
+      "batch": {
+        "id": "formal-verification-opportunities",
+        "row": "matched-checker-matched-checker",
+        "work": "ee0c81c7ca3d10d498c8742e34b7bf7a3955ab94b3242851da9cc1aa1e083dd3"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/formal-verification-opportunities-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-05T10:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "40m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "build",
+          "run": "mkdir -p verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker\" && python3 -I verification/setups/formal-verification-opportunities/step.py matched-checker build",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/build.json",
+        "verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/checker/jvmcontract"
+      ]
+    }
+  },
+  "sourceCommit": "c7663358c6c64c8361b8b52b43252917a62cf54d",
+  "runnerRoles": {
+    "source": "c7663358c6c64c8361b8b52b43252917a62cf54d",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "1639c1723072c6b15dc869bac37e12b17d802f38",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261205-054839-resolve-042cc9534a0f-matched-checker-the",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "1639c1723072c6b15dc869bac37e12b17d802f38",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T05:55:40+00:00",
+  "finishedAt": "2026-12-05T05:59:51+00:00",
+  "wallSeconds": 251.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 876730,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+      "commit": "1639c1723072c6b15dc869bac37e12b17d802f38",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 9600.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 2400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6035697664,
+    "wallSeconds": 230.6,
+    "cpuSeconds": 301.4,
+    "memoryOfEstimate": 0.7,
+    "durationOfEstimate": 0.1
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "build",
+      "run": "mkdir -p verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker\" && python3 -I verification/setups/formal-verification-opportunities/step.py matched-checker build",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 9600.0,
+      "cancelled": false,
+      "wallSeconds": 230.64,
+      "cpuSeconds": 301.35,
+      "cpuThrottledSeconds": 8.542,
+      "peakMemoryBytes": 6035697664,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-build.log",
+        "lines": 83,
+        "bytes": 4147,
+        "sha256": "0683d6a3f1bcf9345b856a21e1354ec5203d64c2a4f90de65a2b907330ea8511",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling regex-syntax v0.8.11",
+        "   Compiling serde_json v1.0.154",
+        "   Compiling heck v0.5.0",
+        "   Compiling serde v1.0.229",
+        "   Compiling strsim v0.11.1",
+        "   Compiling simd-adler32 v0.3.10",
+        "   Compiling clap_lex v1.1.1",
+        "   Compiling adler2 v2.0.1",
+        "   Compiling linux-raw-sys v0.12.1",
+        "   Compiling bitflags v2.13.2",
+        "   Compiling regex-automata v0.4.18",
+        "   Compiling miniz_oxide v0.9.1",
+        "   Compiling clap_builder v4.6.7",
+        "   Compiling clap_derive v4.6.7",
+        "   Compiling num-bigint v0.4.8",
+        "   Compiling serde_derive v1.0.229",
+        "   Compiling fastrand v2.5.0",
+        "   Compiling itoa v1.0.18",
+        "   Compiling once_cell v1.21.4",
+        "   Compiling tempfile v3.27.0",
+        "   Compiling flate2 v1.1.10",
+        "   Compiling num-rational v0.4.2",
+        "   Compiling clap v4.6.7",
+        "   Compiling regex v1.13.1",
+        "   Compiling jvmcontract v0.1.0 (/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/work/.fvo-work/baseline/lib)",
+        "    Finished `release` profile [optimized] target(s) in 3m 31s",
+        "PASS checker-built",
+        "+ /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/work/verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/checker/jvmcontract --version",
+        "jvmcontract 0.1.0",
+        "PASS checker-runs: jvmcontract 0.1.0",
+        "+ git -C /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/work/.fvo-work/baseline rev-parse 0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f:lib",
+        "f665d2fdf5891c27f0eaf15cd4633be20bca766c",
+        "PASS jdk-21-is-21.0.13+9: 21.0.13+9-LTS",
+        "PASS jdk-21-modules-as-historical",
+        "PASS jdk-25-modules-as-historical",
+        "+ /home/filip/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc -V",
+        "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+        "+ /home/filip/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3 --version",
+        "Z3 version 5.3.3 - 64 bit - build hashcode 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e",
+        "matched-checker build: passed (5/5 checks)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/build.json",
+      "change": "added",
+      "bytes": 2900,
+      "sha256": "5a32985ba89fc2dec739ce25f5f57784d98424cae9616990353d324e612e16a1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/checker/jvmcontract",
+      "change": "added",
+      "bytes": 18224016,
+      "sha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T06:01:22+00:00",
+    "applied": [
+      "verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/build.json",
+      "verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/checker/jvmcontract"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0107141186aa6878d4ce37f537e01c374d61ab2c130cec678fd9678887df3964",
+    "disk": {
+      "resultBytes": 40960,
+      "retainedBytes": 18350080
+    }
+  },
+  "attempt": {
+    "id": "20261205-100000-formal-verification-matched-checker-matc-ee0c81c7.001.880514",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/readiness/042cc9534a0f4119",
+      "env": "FVO_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/readiness/042cc9534a0f4119/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/readiness/042cc9534a0f4119/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/readiness/042cc9534a0f4119/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-05T05:55:10+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cargo/registry",
+          "verified": false
+        },
+        {
+          "path": "~/code/in-the-loop/.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu",
+          "verified": true,
+          "sha256": "33fc8c6cca64dbab44206dd20b56221b3cc848d6bc7518c41e860dde772844f5",
+          "files": 154,
+          "bytes": 621105178
+        },
+        {
+          "path": "~/tools/z3/z3-5.3.3-x64-glibc-2.39",
+          "verified": true,
+          "sha256": "3916939f4bd155693acef39798409113993d2caee3745ad83bd154bb9bc3464d",
+          "files": 41,
+          "bytes": 223038427
+        },
+        {
+          "path": "~/tools/bitwuzla/bitwuzla-0.8.2",
+          "verified": true,
+          "sha256": "b2f8a1faa6cc2730f443874bb6f890d3e21d74bb42a7c0f2c1fc70f76c912aff",
+          "files": 13,
+          "bytes": 5724432
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261205-054839-resolve-042cc9534a0f-matched-checker-the",
+        "host": "claude-vm"
+      }
+    }
+  ],
+  "preparationSeconds": 19.9,
+  "declared": [
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/build.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-100000-formal-verification-matched-checker-matc-ee0c81c7.001.880514"
+    },
+    {
+      "path": "verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/checker/jvmcontract",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-100000-formal-verification-matched-checker-matc-ee0c81c7.001.880514"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 251.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 230.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 301.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 230.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-05T05:47:34+00:00",
+      "announcedAt": "2026-12-05T05:48:06+00:00",
+      "seenAt": "2026-12-05T05:50:49+00:00",
+      "admittedAt": "2026-12-05T05:55:40+00:00",
+      "startedAt": "2026-12-05T05:55:40+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 32.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 163.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 291.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 486.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261205-054839-resolve-042cc9534a0f-matched-checker-the for readiness 042cc9534a0f has not finished",
+          "at": "2026-12-05T05:50:49+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T055951Z-383883932ac600af",
+      "outputs": "20261205T055952Z-0404594c48c54027",
+      "diff": "20261205T055952Z-105529cfb8f5c3ba"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 682869841920,
+    "peakBytes": 6590664704,
+    "endBytes": 6590664704,
+    "retainedBytes": 18329600,
+    "samples": 17,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

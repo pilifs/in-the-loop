@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-05T05:25:41.975Z",
-  "duration_seconds": 1529279,
+  "ended": "2026-12-05T06:01:43.474Z",
+  "duration_seconds": 1531440,
   "stats": {
     "turns": 544,
-    "api_calls": 5947,
-    "tool_calls": 5191,
+    "api_calls": 5949,
+    "tool_calls": 5193,
     "tool_errors": 40,
     "compactions": 19,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 113729,
-      "output_tokens": 3771689,
-      "cache_read_input_tokens": 2037157655,
-      "cache_creation_input_tokens": 11585219
+      "input_tokens": 113735,
+      "output_tokens": 3772322,
+      "cache_read_input_tokens": 2037851667,
+      "cache_creation_input_tokens": 11586958
     }
   },
   "tools": {
-    "Bash": 4636,
+    "Bash": 4638,
     "SendMessage": 198,
     "Edit": 109,
     "Read": 74,
@@ -412,24 +412,24 @@
     {
       "index": 19,
       "started": "2026-12-04T15:24:03.368Z",
-      "ended": "2026-12-05T05:25:41.975Z",
+      "ended": "2026-12-05T06:01:43.474Z",
       "turns": 10,
-      "api_calls": 196,
+      "api_calls": 198,
       "usage": {
-        "input_tokens": 486,
-        "output_tokens": 117042,
-        "cache_read_input_tokens": 47488635,
-        "cache_creation_input_tokens": 317620
+        "input_tokens": 492,
+        "output_tokens": 117675,
+        "cache_read_input_tokens": 48182647,
+        "cache_creation_input_tokens": 319359
       },
-      "peak_context_tokens": 346665
+      "peak_context_tokens": 348404
     }
   ],
   "log": {
-    "sha256": "48f9976b67ad4893ce861bb57a26cbde5d72e77d23e660b753dda2aac29529bf",
-    "bytes": 102513800,
-    "lines": 49850,
-    "gzip_bytes": 17201697,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/48f9976b67ad4893ce861bb57a26cbde5d72e77d23e660b753dda2aac29529bf.jsonl.gz"
+    "sha256": "9585e8eb13eda1907a3bc2654e45abb23810c81b69493fd156dc74734963c898",
+    "bytes": 102536053,
+    "lines": 49867,
+    "gzip_bytes": 17203705,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/9585e8eb13eda1907a3bc2654e45abb23810c81b69493fd156dc74734963c898.jsonl.gz"
   },
   "subagents": [
     {
@@ -28046,6 +28046,38 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-100000-formal-verification-pin-c5e25add: passed: 1 passed step(s) in 9.6s, peak 3.5 GiB (estimated 1h00m, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the formal-verification-opportunities-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "48f9976b67ad4893ce861bb57a26cbde5d72e77d23e660b753dda2aac29529bf"
+    },
+    {
+      "change_id": "nxzoozwoorzoumtmyvoqrkwmysulyvkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 4 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "9585e8eb13eda1907a3bc2654e45abb23810c81b69493fd156dc74734963c898"
+    },
+    {
+      "change_id": "tytkvlouokuosyulsoovrpkxrrqmnmoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261205-054839-resolve-7271ba676c83-utf8-grid-example-3: passed: 1 passed step(s) in 1m29s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the formal-verification-opportunities-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "9585e8eb13eda1907a3bc2654e45abb23810c81b69493fd156dc74734963c898"
+    },
+    {
+      "change_id": "msssqwtrvxtupvltmlvumvtyvosszysq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 5 job(s)",
+      "body": "Outputs applied for 2 of the 5 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261205-054839-resolve-042cc9534a0f-matched-checker-the: passed: 1 passed step(s) in 4m07s, peak 5.2 GiB (estimated 40m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261205-054839-resolve-aa0973f61cbb-codec-stream-both-s: failed: 1 failed step(s) in 58.4s, peak 3.5 GiB (estimated 40m00s, 4.0 GiB); 1 output file(s) changed 20261205-054839-resolve-f6a03a02680d-xxh32-stream-both-p: passed: 1 passed step(s) in 20.8s, peak 322.0 MiB (estimated 20m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09: failed: 1 failed, 1 skipped step(s) in 37.7s, peak 669.9 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed; not fulfilled: 0 test(s) executed, and the step promised at least 15 (no file matches reports/**/TEST-*.xml, and the log has no test summary of this repository's test runner, cargo, unittest, pytest, Maven or Gradle) (and 4 more) 20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8: failed: 1 failed, 2 skipped step(s) in 0.2s, peak 35.0 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed; not fulfilled: 0 test(s) executed, and the step promised at least 10 (no file matches reports/**/TEST-*.xml, and the log has no test summary of this repository's test runner, cargo, unittest, pytest, Maven or Gradle) (and 2 more) Collected by the watcher of the formal-verification-opportunities-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "9585e8eb13eda1907a3bc2654e45abb23810c81b69493fd156dc74734963c898"
+    },
+    {
+      "change_id": "lqmsvonovkqvxrxtwtxrlmpyvpzwlwrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261205-100000-formal-verification-matched-checker-matc-ee0c81c7: passed: 1 passed step(s) in 3m50s, peak 5.6 GiB (estimated 40m00s, 8.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the formal-verification-opportunities-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "9585e8eb13eda1907a3bc2654e45abb23810c81b69493fd156dc74734963c898"
     }
   ],
   "logs": {
@@ -30640,6 +30672,12 @@
       "lines": 10773,
       "gzip_bytes": 4809611,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/9580852fadee2325de1d30c0f16390a0b8b814265c69322321bc4d56d908564c.jsonl.gz"
+    },
+    "9585e8eb13eda1907a3bc2654e45abb23810c81b69493fd156dc74734963c898": {
+      "bytes": 102536053,
+      "lines": 49867,
+      "gzip_bytes": 17203705,
+      "url": null
     },
     "960a57323376cb1f5a65fd1a1f8fd0788409448e6f410d81968cdcf02552f60f": {
       "bytes": 816643,

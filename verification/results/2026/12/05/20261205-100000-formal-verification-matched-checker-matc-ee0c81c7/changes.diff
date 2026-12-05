@@ -1,0 +1,90 @@
+--- /dev/null
++++ b/verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/build.json
+@@ -0,0 +1,86 @@
++{
++  "step": "build",
++  "checks": [
++    {
++      "name": "checker-built",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "checker-runs",
++      "passed": true,
++      "detail": "jvmcontract 0.1.0"
++    },
++    {
++      "name": "jdk-21-is-21.0.13+9",
++      "passed": true,
++      "detail": "21.0.13+9-LTS"
++    },
++    {
++      "name": "jdk-21-modules-as-historical",
++      "passed": true,
++      "detail": ""
++    },
++    {
++      "name": "jdk-25-modules-as-historical",
++      "passed": true,
++      "detail": ""
++    }
++  ],
++  "baseline": {
++    "commit": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
++    "libTree": "f665d2fdf5891c27f0eaf15cd4633be20bca766c"
++  },
++  "binary": {
++    "file": "checker/jvmcontract",
++    "sha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
++    "version": "jvmcontract 0.1.0",
++    "buildSeconds": 211.4,
++    "command": "cargo build --release --locked --offline --bin jvmcontract (in lib/, CARGO_HOME a copy of ~/.cargo/registry)"
++  },
++  "compiler": {
++    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
++    "toolchain": "/home/filip/.rustup/toolchains/stable-x86_64-unknown-linux-gnu"
++  },
++  "solver": {
++    "bundled": "CaDiCaL",
++    "crate": "0.1.16",
++    "sysCrate": null,
++    "z3": "Z3 version 5.3.3 - 64 bit - build hashcode 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e"
++  },
++  "models": {
++    "folder": "lib/models",
++    "files": 81,
++    "sha256": "9c89cfc56ee6a1bff850bbf4af439dd82888b8ac319cc4a2314073233ac0c083"
++  },
++  "tools": {
++    "jdk-21.0.13+9 lib/modules": {
++      "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/lib/modules",
++      "sha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c"
++    },
++    "jdk-25.0.5+8 lib/modules": {
++      "path": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/lib/modules",
++      "sha256": "f5463cffa81c51b3c13f57e2c23eacceab2b12e842069acf2facd5485f63bc85"
++    },
++    "z3 5.3.3": {
++      "path": "/home/filip/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3",
++      "sha256": "fcd0ca765d1c0b4eac776f442ec0f10294b9a6416be91fad4e52fa19012c8d01"
++    },
++    "bitwuzla 0.8.2 libbitwuzla": {
++      "path": "/home/filip/tools/bitwuzla/bitwuzla-0.8.2/lib/x86_64-linux-gnu/libbitwuzla.so",
++      "sha256": "eac09e6d6f892ae07e5940c4c2e5c6ac2624d7e236c3968703f69b555b6edf99"
++    },
++    "jbmc /usr/bin/jbmc": {
++      "path": "/usr/bin/jbmc",
++      "sha256": "200f4cbb273d94268cdf933ee1f7c5ea96c8abc95af83836c2ffc082a722ec35"
++    },
++    "jbmc core-models /usr/lib/core-models.jar": {
++      "path": "/usr/lib/core-models.jar",
++      "sha256": "a31ef93bfe898d373bb7eca6aef3b9ee2ebf05b0fe8efb305f86528396ea49df"
++    }
++  },
++  "historical": {
++    "jdk": "Temurin 21.0.13+9 (the Codec C03/C04 receipts and example 341's binding); Temurin 25.0.5+8 is the historical benchmark profile (lib/benchmark/results.json environment)",
++    "jbmc": "6.11.0, Ubuntu 24.04 package at /usr/bin/jbmc"
++  }
++}
+Binary file verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/checker/jvmcontract changed

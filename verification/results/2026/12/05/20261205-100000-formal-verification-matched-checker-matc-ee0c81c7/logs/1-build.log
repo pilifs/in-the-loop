@@ -1,0 +1,83 @@
+case=matched-checker step=build door=none phase=
++ git -c init.defaultBranch=pin init -q /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/work/.fvo-work/baseline
+
++ git -C /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/work/.fvo-work/baseline fetch -q --no-tags --depth=1 --upload-pack=git -c uploadpack.allowAnySHA1InWant=true upload-pack /home/filip/code/in-the-loop/.git 0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f
+
++ git -C /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/work/.fvo-work/baseline -c advice.detachedHead=false checkout -q --detach FETCH_HEAD
+
++ git -C /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/work/.fvo-work/baseline rev-parse HEAD
+0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f
++ /home/filip/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo build --release --locked --offline --bin jvmcontract
+
+   Compiling libc v0.2.191
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling object v0.39.1
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling memchr v2.8.3
+   Compiling num-traits v0.2.19
+   Compiling cfg-if v1.0.5
+   Compiling syn v3.0.9
+   Compiling utf8parse v0.2.2
+   Compiling serde_core v1.0.229
+   Compiling jobserver v0.1.35
+   Compiling cc v1.10.0
+   Compiling anstyle-parse v1.0.0
+   Compiling anstyle v1.0.14
+   Compiling getrandom v0.4.3
+   Compiling zmij v1.0.23
+   Compiling crc32fast v1.5.3
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling colorchoice v1.0.5
+   Compiling ar_archive_writer v0.5.3
+   Compiling rustix v1.1.6
+   Compiling anstyle-query v1.1.5
+   Compiling anstream v1.0.0
+   Compiling num-integer v0.1.47
+   Compiling cadical v0.1.16
+   Compiling stacker v0.1.25
+   Compiling psm v0.1.32
+   Compiling aho-corasick v1.1.5
+   Compiling regex-syntax v0.8.11
+   Compiling serde_json v1.0.154
+   Compiling heck v0.5.0
+   Compiling serde v1.0.229
+   Compiling strsim v0.11.1
+   Compiling simd-adler32 v0.3.10
+   Compiling clap_lex v1.1.1
+   Compiling adler2 v2.0.1
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitflags v2.13.2
+   Compiling regex-automata v0.4.18
+   Compiling miniz_oxide v0.9.1
+   Compiling clap_builder v4.6.7
+   Compiling clap_derive v4.6.7
+   Compiling num-bigint v0.4.8
+   Compiling serde_derive v1.0.229
+   Compiling fastrand v2.5.0
+   Compiling itoa v1.0.18
+   Compiling once_cell v1.21.4
+   Compiling tempfile v3.27.0
+   Compiling flate2 v1.1.10
+   Compiling num-rational v0.4.2
+   Compiling clap v4.6.7
+   Compiling regex v1.13.1
+   Compiling jvmcontract v0.1.0 (/home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/work/.fvo-work/baseline/lib)
+    Finished `release` profile [optimized] target(s) in 3m 31s
+PASS checker-built
++ /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/work/verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/checker/jvmcontract --version
+jvmcontract 0.1.0
+PASS checker-runs: jvmcontract 0.1.0
++ git -C /home/filip/code/in-the-loop/verification/.state/attempts/20261205-100000-formal-verification-matched-checker-matc-ee0c81c7/001-880514/work/.fvo-work/baseline rev-parse 0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f:lib
+f665d2fdf5891c27f0eaf15cd4633be20bca766c
+PASS jdk-21-is-21.0.13+9: 21.0.13+9-LTS
+PASS jdk-21-modules-as-historical
+PASS jdk-25-modules-as-historical
++ /home/filip/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc -V
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
++ /home/filip/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3 --version
+Z3 version 5.3.3 - 64 bit - build hashcode 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e
+matched-checker build: passed (5/5 checks)
