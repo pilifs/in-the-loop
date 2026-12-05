@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T13:26:40.975Z",
-  "duration_seconds": 1713554,
+  "ended": "2026-12-05T13:27:48.183Z",
+  "duration_seconds": 1713621,
   "stats": {
-    "turns": 3037,
-    "api_calls": 12720,
-    "tool_calls": 11102,
+    "turns": 3038,
+    "api_calls": 12723,
+    "tool_calls": 11105,
     "tool_errors": 112,
-    "compactions": 28,
+    "compactions": 29,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 31804,
-      "output_tokens": 5004572,
-      "cache_read_input_tokens": 4184068017,
-      "cache_creation_input_tokens": 16830828
+      "input_tokens": 31810,
+      "output_tokens": 5005530,
+      "cache_read_input_tokens": 4184376355,
+      "cache_creation_input_tokens": 16943138
     }
   },
   "tools": {
-    "Bash": 10632,
+    "Bash": 10635,
     "SendMessage": 223,
     "Edit": 78,
     "ToolSearch": 39,
@@ -492,7 +492,7 @@
     {
       "index": 28,
       "started": "2026-12-05T00:58:16.625Z",
-      "ended": "2026-12-05T13:26:40.975Z",
+      "ended": "2026-12-05T13:27:31.488Z",
       "turns": 113,
       "api_calls": 445,
       "usage": {
@@ -502,14 +502,28 @@
         "cache_creation_input_tokens": 437997
       },
       "peak_context_tokens": 466760
+    },
+    {
+      "index": 29,
+      "started": "2026-12-05T13:27:32.083Z",
+      "ended": "2026-12-05T13:27:48.183Z",
+      "turns": 1,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 958,
+        "cache_read_input_tokens": 308338,
+        "cache_creation_input_tokens": 112310
+      },
+      "peak_context_tokens": 140911
     }
   ],
   "log": {
-    "sha256": "439a50474cd79977fc85c32cd1f21f75f9101c06ec4388582508d722df227272",
-    "bytes": 192325926,
-    "lines": 113734,
-    "gzip_bytes": 29803459,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/439a50474cd79977fc85c32cd1f21f75f9101c06ec4388582508d722df227272.jsonl.gz"
+    "sha256": "f4e5eef71c5aba9b782797358e47750ba8507c56cbda45197d738295cf191084",
+    "bytes": 193833898,
+    "lines": 113939,
+    "gzip_bytes": 30222847,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f4e5eef71c5aba9b782797358e47750ba8507c56cbda45197d738295cf191084.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -31936,6 +31950,14 @@
       "summary": "Change the settings of in-the-loop-parent-child-assembly on the brief queue",
       "body": "`brief_queue.py set in-the-loop-parent-child-assembly`: {\"holdAfter\": \"no\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "439a50474cd79977fc85c32cd1f21f75f9101c06ec4388582508d722df227272"
+    },
+    {
+      "change_id": "rkvnvnslxsrousmpxkunylpryrympyww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume the brief queue after the parent-child landing",
+      "body": "At the user's word: the hold the queue set after in-the-loop-parent-child-assembly (holdAfter=yes, so the user could add the proposed CLAUDE.md line) is lifted, and in-the-loop-concurrency-proof-library is next.",
+      "log_sha256": "f4e5eef71c5aba9b782797358e47750ba8507c56cbda45197d738295cf191084"
     }
   ],
   "logs": {
@@ -43320,6 +43342,12 @@
       "lines": 80519,
       "gzip_bytes": 20850295,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f4c959246af20e8bf6ad7623fef86570301dc882101cb93b4f44f3a7e9b0eed0.jsonl.gz"
+    },
+    "f4e5eef71c5aba9b782797358e47750ba8507c56cbda45197d738295cf191084": {
+      "bytes": 193833898,
+      "lines": 113939,
+      "gzip_bytes": 30222847,
+      "url": null
     },
     "f4f3032706740abe0a8b261f6b7496ce933db6dbc7bd4523466159e00c7679ff": {
       "bytes": 99103284,
