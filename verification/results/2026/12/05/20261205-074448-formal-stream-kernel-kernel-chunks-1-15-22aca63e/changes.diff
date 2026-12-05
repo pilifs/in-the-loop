@@ -1,0 +1,168 @@
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/kernel-identity/kernel/chunks-1-15/Bridge.lean
+@@ -0,0 +1,26 @@
++import StreamHash
++open StreamHash
++namespace ReleasedStream
++theorem rot13 (h : Word) : ((h <<< 13) ||| (h >>> 19)) = h.rotateLeft 13 := by bv_decide
++theorem rot15 (h : Word) : ((h <<< 15) ||| (h >>> 17)) = h.rotateLeft 15 := by bv_decide
++theorem pack1 (a : Byte) : ((a.signExtend 32) &&& (0x000000ff : BitVec 32)) = (a).zeroExtend 32 := by bv_decide
++theorem pack2 (a b : Byte) : (((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) = (b ++ a).zeroExtend 32 := by bv_decide
++theorem pack3 (a b c : Byte) : ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) = (c ++ b ++ a).zeroExtend 32 := by bv_decide
++theorem pack4 (a b c d : Byte) : (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) = (d ++ c ++ b ++ a) := by bv_decide
++theorem keyed (h : Word) : ((((h * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((h * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32)) = key h := by simp only [key, rot15]
++theorem mixed (h : Word) (a b c d : Byte) : (((((h ^^^ (((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) <<< 13) ||| ((h ^^^ (((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) ||| (((d.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 24)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) >>> 19)) * (0x00000005 : BitVec 32)) + (0xe6546b64 : BitVec 32)) = block h a b c d := by
++  unfold block
++  rw [pack4, keyed, rot13]
++theorem end0 (h count : Word) : ((((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ ((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ ((((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ ((((h ^^^ count) ^^^ ((h ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .zero⟩ count := by
++  simp only [finish, finalMix, BitVec.xor_zero]
++theorem end1 (h count : Word) (a : Byte) : (((((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ (((((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .one a⟩ count := by
++  simp only [finish, finalMix, pack1, keyed]
++theorem end2 (h count : Word) (a b : Byte) : (((((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ (((((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ (((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| (((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .two a b⟩ count := by
++  simp only [finish, finalMix, pack2, keyed]
++theorem end3 (h count : Word) (a b c : Byte) : (((((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) ^^^ (((((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) ^^^ (((((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) ^^^ (((h ^^^ ((((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) <<< 15) ||| ((((((a.signExtend 32) &&& (0x000000ff : BitVec 32)) ||| (((b.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 8)) ||| (((c.signExtend 32) &&& (0x000000ff : BitVec 32)) <<< 16)) * (0xcc9e2d51 : BitVec 32)) >>> 17)) * (0x1b873593 : BitVec 32))) ^^^ count) >>> 16)) * (0x85ebca6b : BitVec 32)) >>> 13)) * (0xc2b2ae35 : BitVec 32)) >>> 16)) = finish ⟨h, .three a b c⟩ count := by
++  simp only [finish, finalMix, pack3, keyed]
++#check arbitrary_stream
++#check reset_stream
++#print axioms mixed
++#print axioms end3
++end ReleasedStream
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/kernel-identity/kernel/chunks-1-15/attempt.json
+@@ -0,0 +1,87 @@
++{
++  "schema": "stream-arm/v1",
++  "task": "chunks-1-15",
++  "arm": "kernel",
++  "trial": "kernel-identity",
++  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
++  "environment": {
++    "cold": true,
++    "osPageCache": "unknown",
++    "cpus": 1,
++    "memoryLimitBytes": 4294967296
++  },
++  "subject": "codec-stream",
++  "side": "1.15",
++  "binding": {
++    "checkedEntry": "Incremental#chunks([BIIII)Z",
++    "entry": {
++      "entry": "Incremental#chunks([BIIII)Z",
++      "classSha256": "2b190de09b6037ba0b62e94d757a8741eccac4d1b6eecc927d5cc1bb166d0706",
++      "loadedFrom": "adapter-v1-15.jar",
++      "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
++      "subjectClassSha256": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70"
++    },
++    "classpath": [
++      {
++        "path": "driver.jar",
++        "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
++        "role": "driver"
++      },
++      {
++        "path": "adapter-v1-15.jar",
++        "sha256": "dc9677837988ebd01e75c53156775d903c87d76ab23e94f0639d83e8b9145c1b",
++        "role": "adapter"
++      },
++      {
++        "path": "lib/commons-codec/commons-codec-1.15.jar",
++        "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
++        "role": "original"
++      }
++    ],
++    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
++    "guard": "a != null && a.length <= 8",
++    "assertion": "result == true",
++    "bounds": {
++      "unwind": 16,
++      "maxArrayLength": 8
++    },
++    "subject": "codec-stream",
++    "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
++    "task": "chunks-1-15",
++    "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
++  },
++  "targetPreparationSeconds": 59.1553,
++  "observation": {
++    "status": "open",
++    "first": "Bridge.lean:14:452: error: unsolved goals\nh count : Word\n⊢ ((h ^^^ count ^^^ (h ^^^ count) >>> 16) * 2246822507 ^^^\n          ((h ^^^ count ^^^ (h ^^^ count) >>> 16) * 2246822507) >>> 13) *\n        3266489909 ^^^\n      (((h ^^^ count ^^^ (h ^^^ count) >>> 16) * 2246822507 ^^^\n            ((h ^^^ count ^^^ (h ^^^ count) >>> 16) * 2246822507) >>> 13) *\n          3266489909) >>>\n        16 =\n    ((h ^^^ 0 ^^^ count ^^^ (h ^^^ 0 ^^^ count) >>> 16) * 2246822507 ^^^\n          ((h ^^^ 0 ^^^ count ^^^ (h ^^^ 0 ^^^ count) >>> 16) * 2246822507) >>> 13) *\n        3266489909 ^^^\n      (((h ^^^ 0 ^^^ count ^^^ (h ^^^ 0 ^^^ count) >>> 16) * 2246822507 ^^^\n            ((h ^^^ 0 ^^^ count ^^^ (h ^^^ 0 ^^^ count) >>> 16) * 2246822507) >>> 13) *\n          3266489909) >>>\n        16\nBridge.lean:15:31: warning: This simp argument is unused:\n  BitVec.xor_zero\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [finish, finalMix]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nStreamHash.arbitrary_stream (parts : List (List Byte)) (seed : Word) :\n  endValue (List.foldl add (start seed) parts) = oneShot parts.flatten seed\nStreamHash.reset_stream (before : State) (parts : List (List Byte)) (seed : Word) :\n  endValue (List.foldl add (reset before seed) parts) = oneShot parts.flatten seed\n'ReleasedStream.mixed' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n pack4._native.bv_decide.ax_1_5,\n rot13._native.bv_decide.ax_1_5,\n rot15._native.bv_decide.ax_1_5]\n'ReleasedStream.end3' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n pack3._native.bv_decide.ax_1_5,\n rot15._native.bv_decide.ax_1_5]\n",
++    "executions": {
++      "kernel-model": {
++        "status": "exited",
++        "exit": 0,
++        "wallSeconds": 29.997,
++        "cpuSeconds": 1.6752,
++        "peakRssBytes": 703234048,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "stdout": "kernel-model.stdout",
++        "stdoutSha256": "bd7256ddbb2b4ea6a53b3e3bb75898d7e95290176ebb294af43aac1243289b94",
++        "stderr": "kernel-model.stderr",
++        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "kernel-bridge": {
++        "status": "exited",
++        "exit": 1,
++        "wallSeconds": 14.302,
++        "cpuSeconds": 1.2724,
++        "peakRssBytes": 707497984,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "stdout": "kernel-bridge.stdout",
++        "stdoutSha256": "a55edb9a996efe5a4c26a7ae5b9fc0a0c622b0703204bf2a5c1cbcd5b208fcc0",
++        "stderr": "kernel-bridge.stderr",
++        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    }
++  },
++  "elapsedSeconds": 106.7752
++}
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/kernel-identity/kernel/chunks-1-15/kernel-bridge.stdout
+@@ -0,0 +1,38 @@
++Bridge.lean:14:452: error: unsolved goals
++h count : Word
++⊢ ((h ^^^ count ^^^ (h ^^^ count) >>> 16) * 2246822507 ^^^
++          ((h ^^^ count ^^^ (h ^^^ count) >>> 16) * 2246822507) >>> 13) *
++        3266489909 ^^^
++      (((h ^^^ count ^^^ (h ^^^ count) >>> 16) * 2246822507 ^^^
++            ((h ^^^ count ^^^ (h ^^^ count) >>> 16) * 2246822507) >>> 13) *
++          3266489909) >>>
++        16 =
++    ((h ^^^ 0 ^^^ count ^^^ (h ^^^ 0 ^^^ count) >>> 16) * 2246822507 ^^^
++          ((h ^^^ 0 ^^^ count ^^^ (h ^^^ 0 ^^^ count) >>> 16) * 2246822507) >>> 13) *
++        3266489909 ^^^
++      (((h ^^^ 0 ^^^ count ^^^ (h ^^^ 0 ^^^ count) >>> 16) * 2246822507 ^^^
++            ((h ^^^ 0 ^^^ count ^^^ (h ^^^ 0 ^^^ count) >>> 16) * 2246822507) >>> 13) *
++          3266489909) >>>
++        16
++Bridge.lean:15:31: warning: This simp argument is unused:
++  BitVec.xor_zero
++
++Hint: Omit it from the simp argument list.
++  [apply] simp only [finish, finalMix]
++
++Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
++StreamHash.arbitrary_stream (parts : List (List Byte)) (seed : Word) :
++  endValue (List.foldl add (start seed) parts) = oneShot parts.flatten seed
++StreamHash.reset_stream (before : State) (parts : List (List Byte)) (seed : Word) :
++  endValue (List.foldl add (reset before seed) parts) = oneShot parts.flatten seed
++'ReleasedStream.mixed' depends on axioms: [propext,
++ Classical.choice,
++ Quot.sound,
++ pack4._native.bv_decide.ax_1_5,
++ rot13._native.bv_decide.ax_1_5,
++ rot15._native.bv_decide.ax_1_5]
++'ReleasedStream.end3' depends on axioms: [propext,
++ Classical.choice,
++ Quot.sound,
++ pack3._native.bv_decide.ax_1_5,
++ rot15._native.bv_decide.ax_1_5]
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/kernel-identity/kernel/chunks-1-15/kernel-model.stdout
+@@ -0,0 +1,5 @@
++'StreamHash.fold_blocks' depends on axioms: [propext, Quot.sound]
++'StreamHash.all_partitions' depends on axioms: [propext, Quot.sound]
++'StreamHash.arbitrary_stream' depends on axioms: [propext, Quot.sound]
++'StreamHash.reset_stream' depends on axioms: [propext, Quot.sound]
++'StreamHash.empty_negative_byte' depends on axioms: [propext, Quot.sound]

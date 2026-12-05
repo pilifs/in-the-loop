@@ -1,0 +1,87 @@
+{
+  "schema": "stream-arm/v1",
+  "task": "chunks-1-15",
+  "arm": "kernel",
+  "trial": "kernel-identity",
+  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
+  "environment": {
+    "cold": true,
+    "osPageCache": "unknown",
+    "cpus": 1,
+    "memoryLimitBytes": 4294967296
+  },
+  "subject": "codec-stream",
+  "side": "1.15",
+  "binding": {
+    "checkedEntry": "Incremental#chunks([BIIII)Z",
+    "entry": {
+      "entry": "Incremental#chunks([BIIII)Z",
+      "classSha256": "2b190de09b6037ba0b62e94d757a8741eccac4d1b6eecc927d5cc1bb166d0706",
+      "loadedFrom": "adapter-v1-15.jar",
+      "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+      "subjectClassSha256": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70"
+    },
+    "classpath": [
+      {
+        "path": "driver.jar",
+        "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+        "role": "driver"
+      },
+      {
+        "path": "adapter-v1-15.jar",
+        "sha256": "dc9677837988ebd01e75c53156775d903c87d76ab23e94f0639d83e8b9145c1b",
+        "role": "adapter"
+      },
+      {
+        "path": "lib/commons-codec/commons-codec-1.15.jar",
+        "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+        "role": "original"
+      }
+    ],
+    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+    "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
+    "guard": "a != null && a.length <= 8",
+    "assertion": "result == true",
+    "bounds": {
+      "unwind": 16,
+      "maxArrayLength": 8
+    },
+    "subject": "codec-stream",
+    "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+    "task": "chunks-1-15",
+    "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+  },
+  "targetPreparationSeconds": 59.1553,
+  "observation": {
+    "status": "open",
+    "first": "Bridge.lean:14:452: error: unsolved goals\nh count : Word\n⊢ ((h ^^^ count ^^^ (h ^^^ count) >>> 16) * 2246822507 ^^^\n          ((h ^^^ count ^^^ (h ^^^ count) >>> 16) * 2246822507) >>> 13) *\n        3266489909 ^^^\n      (((h ^^^ count ^^^ (h ^^^ count) >>> 16) * 2246822507 ^^^\n            ((h ^^^ count ^^^ (h ^^^ count) >>> 16) * 2246822507) >>> 13) *\n          3266489909) >>>\n        16 =\n    ((h ^^^ 0 ^^^ count ^^^ (h ^^^ 0 ^^^ count) >>> 16) * 2246822507 ^^^\n          ((h ^^^ 0 ^^^ count ^^^ (h ^^^ 0 ^^^ count) >>> 16) * 2246822507) >>> 13) *\n        3266489909 ^^^\n      (((h ^^^ 0 ^^^ count ^^^ (h ^^^ 0 ^^^ count) >>> 16) * 2246822507 ^^^\n            ((h ^^^ 0 ^^^ count ^^^ (h ^^^ 0 ^^^ count) >>> 16) * 2246822507) >>> 13) *\n          3266489909) >>>\n        16\nBridge.lean:15:31: warning: This simp argument is unused:\n  BitVec.xor_zero\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [finish, finalMix]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nStreamHash.arbitrary_stream (parts : List (List Byte)) (seed : Word) :\n  endValue (List.foldl add (start seed) parts) = oneShot parts.flatten seed\nStreamHash.reset_stream (before : State) (parts : List (List Byte)) (seed : Word) :\n  endValue (List.foldl add (reset before seed) parts) = oneShot parts.flatten seed\n'ReleasedStream.mixed' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n pack4._native.bv_decide.ax_1_5,\n rot13._native.bv_decide.ax_1_5,\n rot15._native.bv_decide.ax_1_5]\n'ReleasedStream.end3' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n pack3._native.bv_decide.ax_1_5,\n rot15._native.bv_decide.ax_1_5]\n",
+    "executions": {
+      "kernel-model": {
+        "status": "exited",
+        "exit": 0,
+        "wallSeconds": 29.997,
+        "cpuSeconds": 1.6752,
+        "peakRssBytes": 703234048,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "stdout": "kernel-model.stdout",
+        "stdoutSha256": "bd7256ddbb2b4ea6a53b3e3bb75898d7e95290176ebb294af43aac1243289b94",
+        "stderr": "kernel-model.stderr",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "kernel-bridge": {
+        "status": "exited",
+        "exit": 1,
+        "wallSeconds": 14.302,
+        "cpuSeconds": 1.2724,
+        "peakRssBytes": 707497984,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "stdout": "kernel-bridge.stdout",
+        "stdoutSha256": "a55edb9a996efe5a4c26a7ae5b9fc0a0c622b0703204bf2a5c1cbcd5b208fcc0",
+        "stderr": "kernel-bridge.stderr",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "elapsedSeconds": 106.7752
+}
