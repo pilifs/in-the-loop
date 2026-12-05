@@ -1,0 +1,27 @@
+{
+  "schema": "java-transfer-task/v1",
+  "arm": "matched",
+  "position": 5,
+  "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+  "merge": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+  "statementSha256": "05914d782aaeba544539e90d966b4e2624be1972181b87b985898d2948406a14",
+  "statement": "Compare the real bulk backing with independently built single-put backing and literal keys and pairs. Mode 0 expects k:[a,b], mode 1 Tk:[va,vb], mode 2 Tk:[oa,ob]. Mode 3 uses the configured empty iterable and expects false and an empty map.",
+  "class": "M05",
+  "source": "matched/M05.java",
+  "sourceSha256": "d346cdaa8885e7939bbdf43b63374d4a75400b9d365482006f8549968afa834b",
+  "receipt": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
+  "modules": [
+    "."
+  ],
+  "options": [
+    "-ea",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "needs": "20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247",
+  "nativeMethod": "property",
+  "assume": "mode >= 0 && mode <= 3",
+  "checker": {
+    "property": "M05.check",
+    "falseControl": "M05.falseControl"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-020000-java-pr-proof-transf-matched-09-cac25b6f",
+  "title": "Java proof transfer matched-09 on the pinned original pair",
+  "description": "Measure the matched caller and its registered controls at position 9. Bind each side to its original inventory. Retain the first failed operation and both side results.",
+  "purpose": "test",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance",
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "java-pr-proof-transfer-20",
+  "batch": {
+    "id": "java-pr-proof-transfer-20-matched",
+    "row": "matched-09",
+    "work": "cac25b6f757a6d34bef10ceb9b7e99fe8970152c54f63eafa9d2e5b0d43f6cb8"
+  },
+  "submitted": {
+    "at": "2026-12-05T02:00:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "jbmc",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Recover original artifacts and measure both sides",
+      "phase": "other",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/matched/09.json 9e31dc334f0e3709ec7134fe83ff4e1e5bb4048297a49b1298f5fa39128062fa"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/java-pr-proof-transfer-20/measurements/matched/09"
+  ]
+}

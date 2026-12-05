@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-020000-java-pr-proof-transf-conventional-05-4d878b61",
+  "title": "Java proof transfer conventional-05 on the pinned original pair",
+  "description": "Measure the conventional caller and its registered controls at position 5. Bind each side to its original inventory. Retain the first failed operation and both side results.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "java-pr-proof-transfer-20",
+  "batch": {
+    "id": "java-pr-proof-transfer-20-conventional",
+    "row": "conventional-05",
+    "work": "4d878b6139a248529d50bca8ea3eb92374c7627ebd1c7415ea8e18598358a6c3"
+  },
+  "submitted": {
+    "at": "2026-12-05T02:00:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Recover original artifacts and measure both sides",
+      "phase": "other",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/conventional/05.json 781383858256c0407fb647f9d11220a208c514d45831ce86124434bc15d61b86"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/java-pr-proof-transfer-20/measurements/conventional/05"
+  ]
+}

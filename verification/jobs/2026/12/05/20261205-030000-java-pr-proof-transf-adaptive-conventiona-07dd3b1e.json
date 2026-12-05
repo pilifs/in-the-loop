@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-030000-java-pr-proof-transf-adaptive-conventiona-07dd3b1e",
+  "title": "Recover the conventional observation for Java transfer position 1",
+  "description": "Recover two missing repacked libraries from another retained setup, checked against all original ordered digests. The first collector receipt and the original statement remain attached.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "java-pr-proof-transfer-20",
+  "batch": {
+    "id": "java-pr-proof-transfer-20-adaptive-conventional",
+    "row": "adaptive-conventional-01",
+    "work": "07dd3b1e4fb99ed51b99a89346755aafc461b28668ff7ad48fc45dd1b661d3d1"
+  },
+  "submitted": {
+    "at": "2026-12-05T03:00:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261203-223644-pr-spring-framewo-37-pr-37234-landed-test-69a2ac9b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Apply the registered repair and repeat the original observation",
+      "phase": "other",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/adaptive-conventional/01.json ae47fe58b6db8e243f33a8cbfd937c51ed78d7519bbf295471c30819001dc1c8"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/01"
+  ]
+}

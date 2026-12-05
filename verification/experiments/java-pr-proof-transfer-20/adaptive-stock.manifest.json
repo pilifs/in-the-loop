@@ -1,0 +1,97 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "java-pr-proof-transfer-20-adaptive-stock",
+  "created": "2026-12-05T03:00:00Z",
+  "title": "Recovered original inputs and conventional observers after the first ledger",
+  "template": {},
+  "rows": [
+    {
+      "row": "adaptive-stock-01",
+      "override": {
+        "title": "Recover the stock observation for Java transfer position 1",
+        "description": "Recover two missing repacked libraries from another retained setup, checked against all original ordered digests. The first collector receipt and the original statement remain attached.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "job": "20261203-223644-pr-spring-framewo-37-pr-37234-landed-test-69a2ac9b"
+          }
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m"
+        },
+        "steps": [
+          {
+            "name": "Apply the registered repair and repeat the original observation",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/adaptive-stock/01.json 9ae4194fe63694e52529982ff844ea590cf51664f9d2d5ac903e952b32422d45"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-stock/01"
+        ]
+      }
+    },
+    {
+      "row": "adaptive-stock-12",
+      "override": {
+        "title": "Recover the stock observation for Java transfer position 12",
+        "description": "Run the existing original consumer build on its prepared offline operation with CASE_JARS_TO. Bind every ordered runtime entry before running the unchanged caller. The first collector receipt and the original statement remain attached.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f"
+          }
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "12m"
+        },
+        "steps": [
+          {
+            "name": "Apply the registered repair and repeat the original observation",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/adaptive_imaging.py verification/experiments/java-pr-proof-transfer-20/tasks/adaptive-stock/12.json 9e4ac76e7a810e630aa5e15b108d94150413ae40500a784c29a0e5d79f6ca66a"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-stock/12"
+        ]
+      }
+    }
+  ]
+}

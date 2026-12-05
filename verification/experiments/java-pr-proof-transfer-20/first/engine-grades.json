@@ -1,0 +1,1361 @@
+{
+  "guided": {
+    "13": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "-2147483648"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "-2147483647"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "-2147483632"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "-2147483631"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "-17"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "-1"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "0"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::P13.check:(I)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::P13.falseControl:(I)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 7,
+          "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+        },
+        "native": {
+          "status": "qualified bounded proof",
+          "replays": 7,
+          "raw": "verified",
+          "falseControl": "violation",
+          "reason": "jvmcontract's own checker (CaDiCaL): 1 properties proved over offset: int in 0.0 s; loops unwound 32 times with unwinding assertions"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "-2147483648"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "-2147483647"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "-2147483632"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "-2147483631"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "-17"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "-1"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "0"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::P13.check:(I)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::P13.falseControl:(I)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 7,
+          "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+        },
+        "native": {
+          "status": "original JVM refutation",
+          "replays": 7,
+          "raw": "violation",
+          "falseControl": "violation",
+          "input": [
+            "-2147483632"
+          ]
+        }
+      }
+    },
+    "14": {},
+    "15": {},
+    "16": {},
+    "17": {},
+    "18": {},
+    "19": {},
+    "20": {}
+  },
+  "matched": {
+    "3": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::com.fasterxml.jackson.core.M03.check:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "otherFailures": [
+            "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+          ],
+          "otherControlFailures": [
+            "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+          ],
+          "replays": 2,
+          "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+        },
+        "native": {
+          "status": "open",
+          "replays": 2,
+          "raw": "unverifiable",
+          "falseControl": "unverifiable",
+          "reason": "outside the fragment: arraycopy of summarized array cells"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::com.fasterxml.jackson.core.M03.check:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "otherFailures": [
+            "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+          ],
+          "otherControlFailures": [
+            "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+          ],
+          "replays": 2,
+          "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+        },
+        "native": {
+          "status": "open",
+          "replays": 2,
+          "raw": "unverifiable",
+          "falseControl": "unverifiable",
+          "reason": "outside the fragment: arraycopy of summarized array cells"
+        }
+      }
+    },
+    "4": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::M04.check:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::M04.falseControl:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "otherFailures": [
+            "java::tools.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+          ],
+          "otherControlFailures": [
+            "java::tools.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+          ],
+          "replays": 2,
+          "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+        },
+        "native": {
+          "status": "open",
+          "replays": 2,
+          "raw": "unverifiable",
+          "falseControl": "unverifiable",
+          "reason": "the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::M04.check:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::M04.falseControl:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "otherFailures": [
+            "java::tools.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+          ],
+          "otherControlFailures": [
+            "java::tools.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+          ],
+          "replays": 2,
+          "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+        },
+        "native": {
+          "status": "open",
+          "replays": 2,
+          "raw": "unverifiable",
+          "falseControl": "unverifiable",
+          "reason": "the unwinding of 3 loops was exhausted at --unwind 32, and that is the first stop: java.util.Arrays.fill (line 3178, pc 5), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); tools.jackson.core.io.CharTypes.<clinit> (line 48, pc 121), which goes round 128 times: --unwind 128 covers it; tools.jackson.core.io.CharTypes.<clinit> (line 80, pc 206), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.copyOf([II)[I@jdk-25.0.5 (java.util.Arrays.copyOf(int[], int) at tools.jackson.core.io.CharTypes.<clinit>:103). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised). A larger --unwind follows more iterations exactly, and what follows may not be reached then"
+        }
+      }
+    },
+    "5": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "0"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "1"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "2"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "3"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 4,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "open",
+          "replays": 4,
+          "raw": "unverifiable",
+          "falseControl": "violation",
+          "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.util.Map.keySet()Ljava/util/Set;@jdk-25.0.5 (java.util.Map.keySet() at org.apache.commons.collections4.multimap.AbstractMultiValuedMap.keySet:747). With --gaps assume it assumes instead that java.util.Map.keySet() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "0"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "1"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "2"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "3"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 4,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "original JVM refutation",
+          "replays": 4,
+          "raw": "violation",
+          "falseControl": "violation",
+          "input": [
+            "0"
+          ]
+        }
+      }
+    },
+    "7": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "0"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "1"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "2"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "3"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 4,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "open",
+          "replays": 4,
+          "raw": "unverifiable",
+          "falseControl": "unverifiable",
+          "reason": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174); jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.jsoup.internal.StringUtil.<clinit>:300). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "0"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "1"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "2"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "3"
+            ],
+            "property": false
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 4,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "original JVM refutation",
+          "replays": 4,
+          "raw": "violation",
+          "falseControl": "violation",
+          "input": [
+            "2"
+          ]
+        }
+      }
+    },
+    "8": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "0"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "1"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "2"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "3"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 4,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "open",
+          "replays": 4,
+          "raw": "unverifiable",
+          "falseControl": "unverifiable",
+          "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174, org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "0"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "1"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "2"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "3"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 4,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "open",
+          "replays": 4,
+          "raw": "unverifiable",
+          "falseControl": "unverifiable",
+          "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174, org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+        }
+      }
+    },
+    "9": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "1"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "5"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "refutation rejected on original JVM",
+          "targets": [
+            [
+              "java::M09.check:(I)V.assertion.1",
+              "FAILURE"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::M09.falseControl:(I)V.assertion.1",
+              "FAILURE"
+            ]
+          ],
+          "otherFailures": [
+            "java::M09.check:(I)V.1"
+          ],
+          "otherControlFailures": [
+            "java::M09.falseControl:(I)V.1"
+          ],
+          "replays": 2,
+          "input": [
+            "1"
+          ],
+          "reason": "the same original call satisfied the registered property"
+        },
+        "native": {
+          "status": "open",
+          "replays": 2,
+          "raw": "unverifiable",
+          "falseControl": "unverifiable",
+          "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "1"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "5"
+            ],
+            "property": false
+          }
+        ],
+        "stock": {
+          "status": "original JVM refutation",
+          "targets": [
+            [
+              "java::M09.check:(I)V.assertion.1",
+              "FAILURE"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::M09.falseControl:(I)V.assertion.1",
+              "FAILURE"
+            ]
+          ],
+          "otherFailures": [
+            "java::M09.check:(I)V.1"
+          ],
+          "otherControlFailures": [
+            "java::M09.falseControl:(I)V.1"
+          ],
+          "replays": 2,
+          "input": [
+            "1"
+          ],
+          "reason": "the named assertion failed and the original JVM returned false on the same input"
+        },
+        "native": {
+          "status": "open",
+          "replays": 2,
+          "raw": "unverifiable",
+          "falseControl": "unverifiable",
+          "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+        }
+      }
+    },
+    "10": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 2,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "open",
+          "replays": 2,
+          "raw": "unverifiable",
+          "falseControl": "unverifiable",
+          "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:io.micrometer.core.instrument.MeterRegistry.<clinit>()V (io.micrometer.core.instrument.MeterRegistry.<clinit>() at M10.property:41). With --gaps assume it assumes instead that io.micrometer.core.instrument.MeterRegistry.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": false
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 2,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "open",
+          "replays": 2,
+          "raw": "unverifiable",
+          "falseControl": "unverifiable",
+          "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:io.micrometer.core.instrument.MeterRegistry.<clinit>()V (io.micrometer.core.instrument.MeterRegistry.<clinit>() at M10.property:41). With --gaps assume it assumes instead that io.micrometer.core.instrument.MeterRegistry.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+        }
+      }
+    },
+    "11": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "1"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "2"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::M11.check:(I)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::M11.falseControl:(I)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "otherFailures": [
+            "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+          ],
+          "otherControlFailures": [
+            "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+          ],
+          "replays": 2,
+          "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+        },
+        "native": {
+          "status": "open",
+          "replays": 2,
+          "raw": "unverifiable",
+          "falseControl": "unverifiable",
+          "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getCanonicalName()Ljava/lang/String;@jdk-25.0.5 (java.lang.Class.getCanonicalName() at org.apache.commons.imaging.common.Allocator.<clinit>:29). With --gaps assume it assumes instead that java.lang.Class.getCanonicalName() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "1"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "2"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::M11.check:(I)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::M11.falseControl:(I)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "otherFailures": [
+            "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+          ],
+          "otherControlFailures": [
+            "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+          ],
+          "replays": 2,
+          "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+        },
+        "native": {
+          "status": "open",
+          "replays": 2,
+          "raw": "unverifiable",
+          "falseControl": "unverifiable",
+          "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getCanonicalName()Ljava/lang/String;@jdk-25.0.5 (java.lang.Class.getCanonicalName() at org.apache.commons.imaging.common.Allocator.<clinit>:29). With --gaps assume it assumes instead that java.lang.Class.getCanonicalName() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+        }
+      }
+    }
+  },
+  "stock": {
+    "1": {},
+    "2": {},
+    "3": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::P03.property:()V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::P03.falseControl:()V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "otherFailures": [
+            "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+          ],
+          "otherControlFailures": [
+            "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+          ],
+          "replays": 1,
+          "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::P03.property:()V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::P03.falseControl:()V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "otherFailures": [
+            "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+          ],
+          "otherControlFailures": [
+            "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+          ],
+          "replays": 1,
+          "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      }
+    },
+    "4": {},
+    "5": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 2,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": false
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 2,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      }
+    },
+    "6": {},
+    "7": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::P07.property:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::P07.falseControl:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 2,
+          "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": false
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 2,
+          "reason": "missing or ambiguous registered post-call assertion"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      }
+    },
+    "8": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 1,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [],
+            "property": false
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 1,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      }
+    },
+    "9": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::P09.property:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::P09.falseControl:(Z)V.assertion.1",
+              "FAILURE"
+            ]
+          ],
+          "otherFailures": [
+            "java::P09.property:(Z)V.1"
+          ],
+          "otherControlFailures": [
+            "java::P09.falseControl:(Z)V.1"
+          ],
+          "replays": 2,
+          "reason": "another exception, incomplete unwinding or missing successful target"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": false
+          }
+        ],
+        "stock": {
+          "status": "original JVM refutation",
+          "targets": [
+            [
+              "java::P09.property:(Z)V.assertion.1",
+              "FAILURE"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::P09.falseControl:(Z)V.assertion.1",
+              "FAILURE"
+            ]
+          ],
+          "otherFailures": [
+            "java::P09.property:(Z)V.1"
+          ],
+          "otherControlFailures": [
+            "java::P09.falseControl:(Z)V.1"
+          ],
+          "replays": 2,
+          "input": [
+            "false"
+          ],
+          "reason": "the named assertion failed and the original JVM returned false on the same input"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      }
+    },
+    "10": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 2,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": false
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": false
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [],
+          "falseControls": [],
+          "otherFailures": [],
+          "otherControlFailures": [],
+          "replays": 2,
+          "reason": "wall-time ceiling before target and control completed"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      }
+    },
+    "11": {
+      "fix": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::P11.property:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::P11.falseControl:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "otherFailures": [
+            "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+          ],
+          "otherControlFailures": [
+            "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+          ],
+          "replays": 2,
+          "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      },
+      "parent": {
+        "actualJVM": [
+          {
+            "input": [
+              "false"
+            ],
+            "property": true
+          },
+          {
+            "input": [
+              "true"
+            ],
+            "property": true
+          }
+        ],
+        "stock": {
+          "status": "open",
+          "targets": [
+            [
+              "java::P11.property:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "falseControls": [
+            [
+              "java::P11.falseControl:(Z)V.assertion.1",
+              "SUCCESS"
+            ]
+          ],
+          "otherFailures": [
+            "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+          ],
+          "otherControlFailures": [
+            "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+          ],
+          "replays": 2,
+          "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+        },
+        "native": {
+          "status": "not requested"
+        }
+      }
+    },
+    "12": {}
+  }
+}

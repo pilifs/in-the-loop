@@ -1,0 +1,45 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1875",
+  "revisions": {
+    "parent": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+    "fix": "8fb5908762d48add7c2666dab9daffd1a63a6f97"
+  },
+  "routingSha256": "fe4a781eb159c84ac075ef592611ad890742918760bb36bb8ad983b5437990c2",
+  "summary": "For abcdefghijklmnop and width 10 every nonpositive signed int offset produces abcdefg...",
+  "sourceSetup": {
+    "case": "p13-lang-1875",
+    "request": "verification/setups/java-pr-proof-transfer-20/request.json",
+    "record": "verification/setups/java-pr-proof-transfer-20/setup-record.json",
+    "created": false
+  },
+  "claims": [
+    {
+      "id": "intent",
+      "role": "Intent",
+      "subjectId": "subject-8adc474d8f76",
+      "statement": "For abcdefghijklmnop and width 10 every nonpositive signed int offset produces abcdefg...",
+      "domain": "all signed int offsets <= 0 on both original releases",
+      "basis": "API and source example plus literal expected prefix of length seven and ellipsis",
+      "falsifier": "reachable post-call false assertion and JVM replay of a violating offset",
+      "control": "preserve",
+      "blocker": "General native transfer depends on a qualified original call and post-call control on each side."
+    },
+    {
+      "id": "preserve",
+      "role": "Preserve",
+      "subjectId": "subject-8adc474d8f76",
+      "statement": "short unchanged string abc and offset zero",
+      "domain": "all signed int offsets <= 0 on both original releases",
+      "basis": "API and source example plus literal expected prefix of length seven and ellipsis",
+      "falsifier": "reachable post-call false assertion and JVM replay of a violating offset",
+      "blocker": "Case observer receipt and independent readback are required."
+    }
+  ],
+  "questions": [],
+  "blocker": "General native transfer depends on a qualified original call and post-call control on each side.",
+  "limitations": [
+    "General native transfer depends on a qualified original call and post-call control on each side."
+  ],
+  "authoring": "Directed position with a frozen case registration and a separate evaluator. The study scorecard links its measured evidence."
+}

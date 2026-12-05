@@ -1,0 +1,293 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-lang/pull/1875",
+  "kind": "landed",
+  "summary": "For abcdefghijklmnop and width 10 every nonpositive signed int offset produces abcdefg...",
+  "revisions": {
+    "parent": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+    "fix": "8fb5908762d48add7c2666dab9daffd1a63a6f97"
+  },
+  "compare": "https://github.com/apache/commons-lang/compare/9e964a88ebb3249ec5a144d7cf2020eeea99f402...8fb5908762d48add7c2666dab9daffd1a63a6f97",
+  "submittedHead": "0ff92b7039dc5f13ff8963095214ce153dc0d51a",
+  "targetTip": "b712c8dfd594e5a53d14d0717d5301c6f137e980",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "intent",
+      "role": "Intent",
+      "subjectId": "subject-8adc474d8f76",
+      "statement": "For abcdefghijklmnop and width 10 every nonpositive signed int offset produces abcdefg...",
+      "domain": "all signed int offsets <= 0 on both original releases",
+      "basis": "API and source example plus literal expected prefix of length seven and ellipsis",
+      "falsifier": "reachable post-call false assertion and JVM replay of a violating offset",
+      "control": "preserve",
+      "blocker": "General native transfer depends on a qualified original call and post-call control on each side.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "General native transfer depends on a qualified original call and post-call control on each side."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "General native transfer depends on a qualified original call and post-call control on each side."
+        }
+      }
+    },
+    {
+      "id": "preserve",
+      "role": "Control",
+      "subjectId": "subject-8adc474d8f76",
+      "statement": "short unchanged string abc and offset zero",
+      "domain": "all signed int offsets <= 0 on both original releases",
+      "basis": "API and source example plus literal expected prefix of length seven and ellipsis",
+      "falsifier": "reachable post-call false assertion and JVM replay of a violating offset",
+      "blocker": "Case observer receipt and independent readback are required.",
+      "control": "preserve",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Case observer receipt and independent readback are required."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Case observer receipt and independent readback are required."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setupRecord": "../../../../../setups/java-pr-proof-transfer-20/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "preserve"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 4
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "54c33a5035da13763e6aaf69f5d84d77cebb24e2107ed27201a8cd091d96786d",
+    "frozenSha256": "a018a8c737c21a74667987185338b6409520dd450c67f476e2aaea5d395b0220",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "java-pr-proof-transfer-20"
+        },
+        "at": "2026-12-05T02:20:22Z",
+        "what": "Bind the existing independent preservation observation to the registered Control role.",
+        "why": "The first publication check refused the preservation label and its missing control reference. The original observation, domain and falsifier stay on record.",
+        "kinds": [
+          "control"
+        ],
+        "planSha256": "54c33a5035da13763e6aaf69f5d84d77cebb24e2107ed27201a8cd091d96786d",
+        "registers": [
+          "preserve"
+        ]
+      }
+    ]
+  },
+  "planSha256": "54c33a5035da13763e6aaf69f5d84d77cebb24e2107ed27201a8cd091d96786d",
+  "assessment": null,
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "3c477deb3168490744f59f0b2bfac3a217f7e2fe9143abb28954a3fc08dcfe4a"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-lang/pull/1875",
+    "revisions": {
+      "parent": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+      "fix": "8fb5908762d48add7c2666dab9daffd1a63a6f97"
+    },
+    "trees": {
+      "parent": "e5853ff37f8c00b7c6580ec58a05bff72ed108f7",
+      "fix": "ff306cda10157e83e7f7ad0af684c02553d42fbb"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-8adc474d8f76",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/lang3/StringUtils.java",
+            "blob": "ca181ac87a53b9dccd0852ed370ded5a6550a4f4",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "875ab1c3c01b1f2401d5cbd533145b384818c63f"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/lang3/StringUtils.java",
+            "blob": "dba9e825660c326d7974de22ab76aa839b8c7b5b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "875ab1c3c01b1f2401d5cbd533145b384818c63f"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-5a78ae0d60eb",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the commons-lang3:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java",
+            "blob": "9b37cc808daad947b6253dfee4c887b7f5de27c7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "875ab1c3c01b1f2401d5cbd533145b384818c63f",
+              "testArchive": "tests"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java",
+            "blob": "c9a73d25746ce3000b5cccd93cab0fa155b43b0d",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "875ab1c3c01b1f2401d5cbd533145b384818c63f",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "intent",
+      "domain": "all signed int offsets <= 0 on both original releases",
+      "role": "Intent",
+      "population": "new",
+      "statement": "For abcdefghijklmnop and width 10 every nonpositive signed int offset produces abcdefg...",
+      "basis": "API and source example plus literal expected prefix of length seven and ellipsis",
+      "falsifier": "reachable post-call false assertion and JVM replay of a violating offset",
+      "control": "preserve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "General native transfer depends on a qualified original call and post-call control on each side."
+    },
+    {
+      "id": "preserve",
+      "domain": "all signed int offsets <= 0 on both original releases",
+      "role": "Control",
+      "population": "new",
+      "statement": "short unchanged string abc and offset zero",
+      "basis": "API and source example plus literal expected prefix of length seven and ellipsis",
+      "falsifier": "reachable post-call false assertion and JVM replay of a violating offset",
+      "control": "preserve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Case observer receipt and independent readback are required."
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 2
+  },
+  "pairedProductProofs": 0,
+  "limitation": "General native transfer depends on a qualified original call and post-call control on each side.",
+  "findings": []
+}

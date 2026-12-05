@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-023600-java-pr-proof-transf-calibration-00-5b4ea4f1",
+  "title": "Calibrate the packaged stock assertion controls on independent arithmetic",
+  "description": "Evaluate known positive and deliberately false post-call assertions using only a primitive helper unrelated to any of the twelve evaluation PRs. Repeat the same source at Java 8 and 17 classfile targets with the unmodified packaged JBMC and model JAR.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "stock-jbmc"
+    ]
+  },
+  "case": "java-pr-proof-transfer-20",
+  "batch": {
+    "id": "java-pr-proof-transfer-20-calibration",
+    "row": "calibration-00",
+    "work": "5b4ea4f1dba7da764bae46529352980d4da9a67a32d460ce0e199c0d85f7e628"
+  },
+  "submitted": {
+    "at": "2026-12-05T02:36:00Z"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "jbmc",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check two class-file versions and replay both controls on the JVM",
+      "phase": "other",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/calibration/run_job.py"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/java-pr-proof-transfer-20/measurements/calibration/00"
+  ]
+}

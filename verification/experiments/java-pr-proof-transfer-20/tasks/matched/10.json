@@ -1,0 +1,27 @@
+{
+  "schema": "java-transfer-task/v1",
+  "arm": "matched",
+  "position": 10,
+  "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+  "merge": "158b64c235ecec44791923e4155d7e74e1217c30",
+  "statementSha256": "bb1ec68aeebdb03e5764d86d85e0fc4d8d8d40d40750da484e9b05bc11bc55dc",
+  "statement": "In the real Prometheus scrape there are exactly two local count series with identical four label names, count 1 each, success failure label empty and classified failure demo. The classifier runs once and no registration fails.",
+  "class": "M10",
+  "source": "matched/M10.java",
+  "sourceSha256": "11af6db571ef24493b87bf4e76026cfde39af613fa7dc8558e5a79181e1dc160",
+  "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
+  "modules": [
+    "resilience4j-micrometer"
+  ],
+  "options": [
+    "-ea",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "needs": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56",
+  "nativeMethod": "property",
+  "assume": "true",
+  "checker": {
+    "property": "M10.check",
+    "falseControl": "M10.falseControl"
+  }
+}

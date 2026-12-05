@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261204-230517-java-pr-proof-transf-p17-maven-12237-xml-fbed9028",
+  "title": "p17-maven-12237: xml-provider-closure on the prepared inputs",
+  "description": "A task of the setup java-pr-proof-transfer-20 (request verification/setups/java-pr-proof-transfer-20/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "java-pr-proof-transfer-20"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "p17-maven-12237",
+  "batch": {
+    "id": "java-pr-proof-transfer-20",
+    "row": "p17-maven-12237-xml-provider-closure",
+    "work": "fbed90282499e61a25eca7ee2f0165e3dc0d886b0983ce8704a3e7bf13bc9313"
+  },
+  "submitted": {
+    "by": "setup agent of llm-dlc/loops/java-pr-proof-transfer-20-brief.md",
+    "at": "2026-12-04T23:05:17+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237-xml-provider-closure.json fix verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/xml-provider-closure",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237-xml-provider-closure.json parent verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/xml-provider-closure",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/xml-provider-closure/artifacts-fix.json",
+    "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/xml-provider-closure/artifacts-parent.json"
+  ]
+}

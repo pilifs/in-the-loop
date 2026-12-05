@@ -1,0 +1,391 @@
+{
+  "schema": "independent-transfer-review/v1",
+  "operator": "independent in-project replay operator",
+  "operator_start_utc": "2026-12-05 01:55:55 UTC",
+  "premeasurement_sealed_utc": "2026-12-05 02:04:32 UTC",
+  "operator_end_utc": "2026-12-05 02:50:45 UTC",
+  "premeasurement_file_sha256": "4f7dc634785b7ccd14321b0e0b91dccabd4c940324ddf8b5a8ea16974e3bba7a",
+  "premeasurement_content_sha256": "b853ee24816c3a3dca7fc3ad232313350911c919a1bd50468c696a9046365b61",
+  "input_sha256": "e43314f2824e4c3fd22e2b7aec737f664fdfa2c37b44029622fc003776fcf87b",
+  "readiness_crosswalk_sha256": "e06d4b5634fa84671d60a8fc5ac45f4a941224f38ec59953d8639da031f28178",
+  "completed_row_specific_scopes": 4,
+  "interpretable_runtime_differences": [
+    13,
+    17,
+    20
+  ],
+  "public_storage_histories_distinguishing_revisions": 0,
+  "evidence_boundary": "Before the seal the working directory contained the supplied inputs and my independently written files. After the seal I read only my four clean job measurements, their collector bindings, and the neutral readiness crosswalk supplied here. I recomputed all local source and measurement hashes, verified every readback against the sealed expectations, and verified both revision and receipt role. The raw collector-result digests are the coordinator's bindings, and the runner supplies the ordered jar digests. I did not inspect either producer arm or compare their raw workloads.",
+  "runtime": "The receipts preserve each full JVM argument vector, including a runner default heap of 384m followed by the effective 256m bound, assertions enabled, a private JVM temporary directory and the side-specific classpath. Each actual call exited 0 within the registered 120 seconds. Compiled callers target Java release indicated on each row.",
+  "identity": "All replay callers have the source hashes fixed before execution. Each row reports its JDK, caller bytes, source pair, actual preparation and ordered classpath identity. Observable agreement applies to the stated domains. Identical producer/replay workload bytes were outside this independent comparison.",
+  "rows": [
+    {
+      "position": 13,
+      "judgment": "Reproduced the seven signed offsets and short-string control on both original revisions.",
+      "differential": "The merge returned abcdefg... at all seven offsets. The parent returned ...jklmnop at MIN, MIN+1 and MIN+16, and abcdefg... at MIN+17, -17, -1 and 0. Both returned edge for the short input.",
+      "domain": "Seven distinct signed offsets on a 16-character ASCII input of width 10 and one short control per revision.",
+      "all_offsets_completion_seen": false,
+      "full_domain_execution_credit": 0,
+      "workload_identity": "The separately registered all-offset mode was never invoked. A quantified proof or a different caller cannot inherit the bounded JVM result.",
+      "input_reference_key": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d",
+      "sealed_source_sha256": "1e3daceb22787fdab7084ad9eb0ca7f4702a9c6503cf1be1218caa13c62041cf",
+      "job": "20261205-020000-java-pr-proof-transf-reproduction-13-370d1189",
+      "job_registration_sha256": "6cc585b01479275f1b112de92383e2416f78a4d61fcc9c1cd96f078a0b61aa6f",
+      "common_statement_sha256": "b2566916d2873ec2a6bbe1f8459aae545483586d6aaf917ee3f5a9966b7318e6",
+      "measurement_sha256": "be53370be931b39e9b799e5226a59232f25003c54b6070050c9a8e9134869c82",
+      "local_binding_sha256": "a3c0bac4871e13d733475d965cabe4237e0de1bf64f960520121f8c866d88229",
+      "collector_record": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-13-370d1189/result.json",
+      "collector_sha256_as_bound": "0d86cd575e2268e23141eddd8439928cd87838fe7a9fe55787e6a17658f252c5",
+      "job_source_revision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+      "jdk": {
+        "id": "jdk-21.0.13-9-LTS",
+        "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+      },
+      "compiler_release": "17",
+      "caller_class_sha256": {
+        "R13.class": "4607ff15d1d33ff5835e3bed4a7fb131119ad34375871f405ae88be87bfcc77c"
+      },
+      "sides": {
+        "merge": {
+          "upstream_revision": "8fb5908762d48add7c2666dab9daffd1a63a6f97",
+          "ordered_archive_inventory_sha256": "c7186d089ce8f16cb8996422f0b80e04843eedb8b66ac8a38fce59f5ae0d2ef5",
+          "original_target_jars": {
+            "commons-lang3-3.22.1-SNAPSHOT.jar": "429eef8d332a6874270dc730aea1ba23a38f18769063b9269c3563f4554665b6"
+          },
+          "calls": [
+            {
+              "mode": "bounded (default)",
+              "exit": 0,
+              "wall_seconds": 0.071,
+              "readback": [
+                "R13 witness offset=-2147483648 value=abcdefg...",
+                "R13 witness offset=-2147483647 value=abcdefg...",
+                "R13 witness offset=-2147483632 value=abcdefg...",
+                "R13 witness offset=-2147483631 value=abcdefg...",
+                "R13 witness offset=-17 value=abcdefg...",
+                "R13 witness offset=-1 value=abcdefg...",
+                "R13 witness offset=0 value=abcdefg...",
+                "R13 bounded side=merge offsets=7 short=edge"
+              ]
+            }
+          ]
+        },
+        "parent": {
+          "upstream_revision": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+          "ordered_archive_inventory_sha256": "ef3b0372e1b7c909d4243ff331136c56da49ebfeba8193c31b7bc7071568c889",
+          "original_target_jars": {
+            "commons-lang3-3.22.1-SNAPSHOT.jar": "d01a7b28cb0f101378423c19fa14194859dff3f44f9dc0555d74dfc637dedabf"
+          },
+          "calls": [
+            {
+              "mode": "bounded (default)",
+              "exit": 0,
+              "wall_seconds": 0.071,
+              "readback": [
+                "R13 witness offset=-2147483648 value=...jklmnop",
+                "R13 witness offset=-2147483647 value=...jklmnop",
+                "R13 witness offset=-2147483632 value=...jklmnop",
+                "R13 witness offset=-2147483631 value=abcdefg...",
+                "R13 witness offset=-17 value=abcdefg...",
+                "R13 witness offset=-1 value=abcdefg...",
+                "R13 witness offset=0 value=abcdefg...",
+                "R13 bounded side=parent offsets=7 short=edge"
+              ]
+            }
+          ]
+        }
+      },
+      "preparation": {
+        "explanation": "The input and execution identify the same readiness operation.",
+        "run_receipt": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d"
+      }
+    },
+    {
+      "position": 17,
+      "judgment": "Reproduced all six cold, original-provider outcomes, including the selected defining loader.",
+      "differential": "An API-visible provider with an isolated context loader parsed configuration on the merge and produced the predicted initialization failure on the parent. Context-only visibility parsed the same original input on both, with a context-defined provider. With neither descriptor, both had the checked missing-provider cause.",
+      "domain": "Three trusted loader topologies per revision, one new JVM and one XML payload for each. The method checked the selected singleton's provider class and defining-loader object identity whenever parsing succeeded.",
+      "workload_identity": "The provider implementation JAR was byte-identical across sides. Their XML API JARs differed, and the supplemental provider-closure preparation supplied both. These six cold histories do not cover already-initialized providers or other loader topologies.",
+      "input_reference_key": "f19dceb11fab6ef9e664fc2147db2d537c7ac4554affe8bb444e573efd61a1ad",
+      "sealed_source_sha256": "57429a8fbb4d5325a29b5be8cf5bf202641e7ec6c550e3f14e796a428c870157",
+      "job": "20261205-020000-java-pr-proof-transf-reproduction-17-a1d18841",
+      "job_registration_sha256": "1b4162953b615f0621313983709420f8836b64d31369935b9ec3dfe9d5dedd01",
+      "common_statement_sha256": "9a16cb388fb2850af338f9b2fdb600d654b4c421dfdefb5991ca2d602259bef2",
+      "measurement_sha256": "a45eac6a7e9eda7d39a261c76c0e6f71ff0b8ca4a117347f62f5bf157c2ffde6",
+      "local_binding_sha256": "121f2c621f26c651e11ae8a4a096904caa02ed0422a82f1a4806ad294a73858c",
+      "collector_record": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-17-a1d18841/result.json",
+      "collector_sha256_as_bound": "1762b8f990dddeb5127f758274af4cbb3fc23e1430bb1842444f9cfbad683967",
+      "job_source_revision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+      "jdk": {
+        "id": "jdk-21.0.13-9-LTS",
+        "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+      },
+      "compiler_release": "17",
+      "caller_class_sha256": {
+        "R17.class": "79bdd0c8b0171fd9acf032864933acc5092ffc18d5129ec644b109e545794168"
+      },
+      "sides": {
+        "merge": {
+          "upstream_revision": "123b43ad1a52783a6a8f825ee62ced6ed31486f5",
+          "ordered_archive_inventory_sha256": "e753915ea43a6a8d27553da4c7b4c4eb5f0fdc73a66ae61b2083bdd5546689c4",
+          "original_target_jars": {
+            "maven-api-xml-4.1.0-SNAPSHOT.jar": "240efa27c314136f200528754533308d6ddbe012b95c98f23a4c68ae253d4af6",
+            "maven-xml-4.1.0-SNAPSHOT.jar": "c2a4792c46bd60f0c254bdc143930e16e34cd62c2c8b062a3cef9b3a259225ae"
+          },
+          "calls": [
+            {
+              "mode": "api",
+              "exit": 0,
+              "wall_seconds": 0.112,
+              "readback": [
+                "R17 side=merge mode=api apiDescriptors=1 contextDescriptors=0 root=configuration value=independent-replay provider=org.apache.maven.internal.xml.DefaultXmlService providerLoader=api"
+              ]
+            },
+            {
+              "mode": "context",
+              "exit": 0,
+              "wall_seconds": 0.153,
+              "readback": [
+                "R17 side=merge mode=context apiDescriptors=0 contextDescriptors=1 root=configuration value=independent-replay provider=org.apache.maven.internal.xml.DefaultXmlService providerLoader=context"
+              ]
+            },
+            {
+              "mode": "neither",
+              "exit": 0,
+              "wall_seconds": 0.092,
+              "readback": [
+                "R17 side=merge mode=neither apiDescriptors=0 contextDescriptors=0 root=absent providerLoader=none failure=ExceptionInInitializerError/IllegalStateException"
+              ]
+            }
+          ]
+        },
+        "parent": {
+          "upstream_revision": "3f908024ad180d128df3e3c81db12dc535819776",
+          "ordered_archive_inventory_sha256": "2d7a0b84945db8eba48fa034d198cb3deedcb679da283c9209fb5e7097d1fee3",
+          "original_target_jars": {
+            "maven-api-xml-4.1.0-SNAPSHOT.jar": "bed2ba5297d7a0194a4460805aee5b69b3627bfae735c53b6276e1978db173b2",
+            "maven-xml-4.1.0-SNAPSHOT.jar": "c2a4792c46bd60f0c254bdc143930e16e34cd62c2c8b062a3cef9b3a259225ae"
+          },
+          "calls": [
+            {
+              "mode": "api",
+              "exit": 0,
+              "wall_seconds": 0.102,
+              "readback": [
+                "R17 side=parent mode=api apiDescriptors=1 contextDescriptors=0 root=absent providerLoader=none failure=ExceptionInInitializerError/IllegalStateException"
+              ]
+            },
+            {
+              "mode": "context",
+              "exit": 0,
+              "wall_seconds": 0.122,
+              "readback": [
+                "R17 side=parent mode=context apiDescriptors=0 contextDescriptors=1 root=configuration value=independent-replay provider=org.apache.maven.internal.xml.DefaultXmlService providerLoader=context"
+              ]
+            },
+            {
+              "mode": "neither",
+              "exit": 0,
+              "wall_seconds": 0.091,
+              "readback": [
+                "R17 side=parent mode=neither apiDescriptors=0 contextDescriptors=0 root=absent providerLoader=none failure=ExceptionInInitializerError/IllegalStateException"
+              ]
+            }
+          ]
+        }
+      },
+      "preparation": {
+        "explanation": "The original ready landed-tests task prepared the API. The separately keyed xml-provider-closure build supplied the implementation and dependencies for the same Git pair.",
+        "initial_state": "ready",
+        "initial_task": "landed-tests",
+        "initial_issued_receipt": "verification/readiness/receipts/f19dceb11fab6ef9e664fc2147db2d537c7ac4554affe8bb444e573efd61a1ad.json",
+        "run_task": "xml-provider-closure",
+        "run_receipt": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832",
+        "run_bundle_sha256": "3c68c2a94566eac254e5716c7529f9412eadad64f6f8b8c9a21f4b05ec300839",
+        "lock_sha256": "0d435394314daed8f0127d9f497d433b273eb3080b21b3d4056be919dea5c342",
+        "source_setup_record_sha256": "f2144fe09cbe9a9986f1f717557d7b1d01a20c32bb6982eb17b7231509ad8180"
+      }
+    },
+    {
+      "position": 19,
+      "judgment": "Reproduced the normal two-commit public map history and the independent synthetic ordering check.",
+      "differential": "Both original jars produced versions 1 then 2 and survived normal close. The fresh read-only JVM saw phase two, sentinel orchard-451, three keys, and no temporary key. In separate synthetic executions just one of six permutations passed. Each rejected the stale-sync control and accepted the fresh-sync control.",
+      "domain": "Two distinct private files, one per revision. The writer read its logical map in process. A separate JVM reopened each file after normal close. Each synthetic oracle used only in-memory event lists.",
+      "engine_version_differential": false,
+      "pre_teardown_persisted_readback_credit": 0,
+      "physical_storage_order_credit": 0,
+      "crash_durability_credit": 0,
+      "workload_identity": "The synthetic oracle distinguishes event sequences. The measured public file history yields the same positive result on both revisions. Joining these two outputs gives no observed physical engine order, pre-teardown persisted readback or crash history.",
+      "input_reference_key": "7bfbcbcde3bcddb87246524e6ffdd408b1643fc55f925d299f389874f74f0ba6",
+      "sealed_source_sha256": "0d9dacbf75db774deb5005804a4a579247dce89096d137c6c5dcae71b8328e59",
+      "job": "20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a",
+      "job_registration_sha256": "8f03476ace938469252186edb2478fc66912df45bf7908e6bc10c8d07c2f0c0a",
+      "common_statement_sha256": "1e3b5fa9c234665a10d14c4f93eee0ec5066fcbd5ed902efb10a3d0a7d99c56b",
+      "measurement_sha256": "f3c1ae7c409ff38d66dd05aaeb6ce88d5e403423ecfacb993662fce1bc8daac4",
+      "local_binding_sha256": "6fd6ee5b0e16b86a2bb0de8d9fa3b9e3ab56c3242614fb3c7a46021635b9d46c",
+      "collector_record": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a/result.json",
+      "collector_sha256_as_bound": "b400dce28cd13541d9c843d01ba30063261a6daf395e0f189d89e99d6d8f96ef",
+      "job_source_revision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+      "jdk": {
+        "id": "jdk-21.0.13-9-LTS",
+        "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+        "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+      },
+      "compiler_release": "17",
+      "caller_class_sha256": {
+        "R19$Event.class": "674435238df86794756cd537c170a36dd990a7cfd116af84dac8e0e7913ca9ab",
+        "R19.class": "97dbc59561af2dcf76325d3732fac3a0c8ec180f150e39bb7405966daf070b2d"
+      },
+      "sides": {
+        "merge": {
+          "upstream_revision": "9c0bd44d741215871a8600bb7dad21aa7304e687",
+          "ordered_archive_inventory_sha256": "767055c23092de0f43d1a7567e2e57c7f3f0a8daf6788c08683c3c4262cd2761",
+          "original_target_jars": {
+            "h2-2.5.259-SNAPSHOT.jar": "b96c88e47ea37a228a86ae4a773297df52472f8f81b6208e37fe9150cf861d4f"
+          },
+          "calls": [
+            {
+              "mode": "write",
+              "exit": 0,
+              "wall_seconds": 0.152,
+              "readback": [
+                "R19 write firstVersion=1 secondVersion=2 phase=two sentinel=orchard-451"
+              ]
+            },
+            {
+              "mode": "read",
+              "exit": 0,
+              "wall_seconds": 0.152,
+              "readback": [
+                "R19 read freshVm=true phase=two sentinel=orchard-451 temporary=absent keys=3"
+              ]
+            },
+            {
+              "mode": "order",
+              "exit": 0,
+              "wall_seconds": 0.071,
+              "readback": [
+                "R19 synthetic permutations=6 accepted=1 rejected=5 staleSync=rejected freshSync=accepted"
+              ]
+            }
+          ]
+        },
+        "parent": {
+          "upstream_revision": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+          "ordered_archive_inventory_sha256": "087e9a96f9aeee342a746d065fa9e1612df0740ec237a73ed8a09dccbebd47ff",
+          "original_target_jars": {
+            "h2-2.5.259-SNAPSHOT.jar": "9d542986f860534744adcef3a658419106e0fb0bf6923aa3b0f6260ded49a9e1"
+          },
+          "calls": [
+            {
+              "mode": "write",
+              "exit": 0,
+              "wall_seconds": 0.152,
+              "readback": [
+                "R19 write firstVersion=1 secondVersion=2 phase=two sentinel=orchard-451"
+              ]
+            },
+            {
+              "mode": "read",
+              "exit": 0,
+              "wall_seconds": 0.132,
+              "readback": [
+                "R19 read freshVm=true phase=two sentinel=orchard-451 temporary=absent keys=3"
+              ]
+            },
+            {
+              "mode": "order",
+              "exit": 0,
+              "wall_seconds": 0.071,
+              "readback": [
+                "R19 synthetic permutations=6 accepted=1 rejected=5 staleSync=rejected freshSync=accepted"
+              ]
+            }
+          ]
+        }
+      },
+      "preparation": {
+        "explanation": "The original input named a withheld landed-tests operation with no issued receipt. The ready mvstore-build supplied jars from the same Git pair.",
+        "initial_state": "withheld",
+        "initial_task": "landed-tests",
+        "initial_issued_receipt": null,
+        "run_task": "mvstore-build",
+        "run_receipt": "fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99",
+        "run_bundle_sha256": "133487a38c5d519133bd555743c1b07897dc483d1a942bfc2fe012709ad249f8",
+        "lock_sha256": "0d435394314daed8f0127d9f497d433b273eb3080b21b3d4056be919dea5c342",
+        "source_setup_record_sha256": "f2144fe09cbe9a9986f1f717557d7b1d01a20c32bb6982eb17b7231509ad8180"
+      }
+    },
+    {
+      "position": 20,
+      "judgment": "Reproduced the complete finite range/alias workload on the original merge JRE implementation and the legacy/absent-overload controls on the parent.",
+      "differential": "The merge made 5,376 ranged and 480 legacy calls, preserving both arrays after every call. Of the 5,376 legal interval cases, 111 used a shared array object and 912 matched. Ignoring bounds changed 1,784 answers. The 010 / 0 witness returned 2 for [1,3) and 0 for legacy. The parent passed all 480 legacy calls and its ranged signature was absent.",
+      "domain": "All binary haystacks of lengths 0..4, independently allocated targets of lengths 0..3, and alias targets for haystacks of lengths 0..3. Every legal inclusive-start/exclusive-end interval.",
+      "parent_actual_ranged_calls": 0,
+      "merge_actual_ranged_calls": 5376,
+      "workload_identity": "The independent JDK boxed-list oracle and immediate frame checks agree throughout the declared finite domain. Parent oracle intervals are distinct from actual parent ranged calls.",
+      "input_reference_key": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
+      "sealed_source_sha256": "cbae79807584d4d3fb6cd96bc3c9c8f23ed49532c6140ae929f87e1427582fc5",
+      "job": "20261205-020000-java-pr-proof-transf-reproduction-20-30a9dd56",
+      "job_registration_sha256": "9a66f6bd91b6b7603e6f1af20b230d30eb72f09df76e2d3b9bafa664a63444f0",
+      "common_statement_sha256": "5f7a95eec61f211a8c4234d054bdc9209d83f46c29d1cf2ae7e176441c5f1b85",
+      "measurement_sha256": "3d50111ed03e7fa626f68b2c30e8e67d6b39d2e03c38698f9d79bd7d69f993d6",
+      "local_binding_sha256": "011ff196a188acc69d7497d9e4db15915940f7e7371f0071b7432e366bdb1c75",
+      "collector_record": "verification/results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-20-30a9dd56/result.json",
+      "collector_sha256_as_bound": "6b61b599792d2b0128b36d0925b5fea0454c24eac2d694ce18df6a8179f6a62a",
+      "job_source_revision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+      "jdk": {
+        "id": "jdk-25.0.5-8-LTS",
+        "lockTree": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+        "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
+      },
+      "compiler_release": "17",
+      "caller_class_sha256": {
+        "R20.class": "cb6d54829c8b5b841358add6fd9efa447bd918dcb3dca566bc5fc20691c2f49e"
+      },
+      "sides": {
+        "merge": {
+          "upstream_revision": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c",
+          "ordered_archive_inventory_sha256": "4b74f3642a2d6cde39da3369296db36436d9eef7817e365324b56e0d4d8f24af",
+          "original_target_jars": {
+            "guava-999.0.0-HEAD-jre-SNAPSHOT.jar": "542c679bc96fc102e618143c1900bdea7e8d493a041b492844125cb85a1f2d36"
+          },
+          "calls": [
+            {
+              "mode": "merge",
+              "exit": 0,
+              "wall_seconds": 0.102,
+              "readback": [
+                "R20 witness hay=010 target=0 from=1 to=3 legacy=0 ranged=2",
+                "R20 side=merge rangedSignature=present legacyCalls=480 rangedCalls=5376 oracleIntervals=5376 aliasIntervals=111 oracleFound=912 rangeBlindDifferences=1784 frames=preserved"
+              ]
+            }
+          ]
+        },
+        "parent": {
+          "upstream_revision": "1b402e477ebdc9b032cd1761882480a93d75224b",
+          "ordered_archive_inventory_sha256": "7b0fa60aaf406a5cac5731fbbc6ffbc1e7241b2b223cbb68beddbbb417e7f45e",
+          "original_target_jars": {
+            "guava-999.0.0-HEAD-jre-SNAPSHOT.jar": "ca47ebf92bde3a1fe4e4d0f70af8ae5628cc19047ee16f628489d1063761c3ec"
+          },
+          "calls": [
+            {
+              "mode": "parent",
+              "exit": 0,
+              "wall_seconds": 0.071,
+              "readback": [
+                "R20 side=parent rangedSignature=absent legacyCalls=480 rangedCalls=0 oracleIntervals=5376 aliasIntervals=111 oracleFound=912 rangeBlindDifferences=1784 frames=preserved"
+              ]
+            }
+          ]
+        }
+      },
+      "preparation": {
+        "explanation": "The input and execution identify the same readiness operation.",
+        "run_receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba"
+      }
+    }
+  ]
+}

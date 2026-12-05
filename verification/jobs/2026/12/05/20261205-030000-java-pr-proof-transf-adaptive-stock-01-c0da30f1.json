@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-030000-java-pr-proof-transf-adaptive-stock-01-c0da30f1",
+  "title": "Recover the stock observation for Java transfer position 1",
+  "description": "Recover two missing repacked libraries from another retained setup, checked against all original ordered digests. The first collector receipt and the original statement remain attached.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "java-pr-proof-transfer-20",
+  "batch": {
+    "id": "java-pr-proof-transfer-20-adaptive-stock",
+    "row": "adaptive-stock-01",
+    "work": "c0da30f17db7b2010d46dd0eadeb23fdbfe2300762d5db65bf9e5fc71499b69f"
+  },
+  "submitted": {
+    "at": "2026-12-05T03:00:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261203-223644-pr-spring-framewo-37-pr-37234-landed-test-69a2ac9b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Apply the registered repair and repeat the original observation",
+      "phase": "other",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/adaptive-stock/01.json 9ae4194fe63694e52529982ff844ea590cf51664f9d2d5ac903e952b32422d45"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-stock/01"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/google/guava/pull/8850",
+  "revisions": {
+    "parent": "1b402e477ebdc9b032cd1761882480a93d75224b",
+    "fix": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c"
+  },
+  "routingSha256": "5848a7ce242907b8defd74db3875c2b7ffb6681f09bc44f51260ceceee9ce794",
+  "summary": "The earliest complete int sub-array match in the selected half-open interval is returned and both inputs are preserved",
+  "sourceSetup": {
+    "case": "p20-guava-8850",
+    "request": "verification/setups/java-pr-proof-transfer-20/request.json",
+    "record": "verification/setups/java-pr-proof-transfer-20/setup-record.json",
+    "created": false
+  },
+  "claims": [
+    {
+      "id": "intent",
+      "role": "Intent",
+      "subjectId": "subject-ea87e2cf6048",
+      "statement": "The earliest complete int sub-array match in the selected half-open interval is returned and both inputs are preserved",
+      "domain": "binary haystacks length 0..4, needles 0..3, every legal interval and alias within these bounds",
+      "basis": "method Javadoc plus independent copyOfRange/Arrays.equals oracle",
+      "falsifier": "omit final candidate; use scalar-search bytecode certificate against array-target descriptor",
+      "control": "preserve",
+      "blocker": "A theorem about all legal lengths requires independent checking of the nested-loop method and its frame."
+    },
+    {
+      "id": "preserve",
+      "role": "Preserve",
+      "subjectId": "subject-ea87e2cf6048",
+      "statement": "legacy public entry on both original revisions",
+      "domain": "binary haystacks length 0..4, needles 0..3, every legal interval and alias within these bounds",
+      "basis": "method Javadoc plus independent copyOfRange/Arrays.equals oracle",
+      "falsifier": "omit final candidate; use scalar-search bytecode certificate against array-target descriptor",
+      "blocker": "Case observer receipt and independent readback are required."
+    }
+  ],
+  "questions": [],
+  "blocker": "A theorem about all legal lengths requires independent checking of the nested-loop method and its frame.",
+  "limitations": [
+    "A theorem about all legal lengths requires independent checking of the nested-loop method and its frame."
+  ],
+  "authoring": "Directed position with a frozen case registration and a separate evaluator. The study scorecard links its measured evidence."
+}

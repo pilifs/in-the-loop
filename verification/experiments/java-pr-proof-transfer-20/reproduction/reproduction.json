@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "premeasurement": {
+    "operator": "independent in-project replay operator",
+    "start_utc": "2026-12-05 01:55:55 UTC",
+    "design_end_utc": "2026-12-05 02:04:32 UTC",
+    "input_sha256": "e43314f2824e4c3fd22e2b7aec737f664fdfa2c37b44029622fc003776fcf87b",
+    "isolation": {
+      "starting_directory": "proof-transfer-20/reproduction",
+      "initial_directory_entries": [
+        "inputs.json"
+      ],
+      "allowed_initial_material": "Position-level task statements, coordinator's mandatory P13 bounded probes, the four upstream URLs/pins/receipt identifiers in inputs.json, and those upstream Git mirrors.",
+      "upstream_inspection": "Read-only git rev-parse, diff --stat, and targeted inspection of production public APIs, production changes or comments, and the Maven provider descriptor/dependency list. No upstream test bodies were opened.",
+      "contemporaneous_records": "The operator's first ls -la found only inputs.json. No producer drivers, prompts, logs, reports, run artifacts or comparison-arm state were opened. No target code was compiled or executed and no remote was fetched before this seal. A Python enumeration on synthetic binary strings only gave the planned counts for position 20.",
+      "artifact_roles": "The coordinator supplies neutral job submission/build plumbing. An independent review of separately collected, checksum-bound execution outputs follows this seal. Receipt identifiers are transcribed from the input set. Their supplied bundle contents have not been accessed by this operator."
+    },
+    "sides": [
+      "parent",
+      "merge"
+    ],
+    "first_parent_check": "All four input parent hashes equal git rev-parse MERGE^1 in the given mirrors.",
+    "blob_columns": [
+      "upstream_path",
+      "parent_git_blob",
+      "merge_git_blob"
+    ],
+    "planned_java_options": [
+      "-ea",
+      "-Xmx256m"
+    ],
+    "execution_status_at_seal": "No independent replay measured",
+    "budget": "Use the comparison's 120-second primary budget; bounded P13 is the primary run. Track optional all-offset execution and any timeout separately.",
+    "identity_rule": "Common pins and receipts identify the source inputs. Exact replay identity additionally needs the driver, target bytes/classpath, argument vector, bound/domain, JDK and toolchain. The four separately authored drivers were fixed before seeing producer workloads or results.",
+    "positions": [
+      {
+        "position": 13,
+        "url": "https://github.com/apache/commons-lang/pull/1875",
+        "parent": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+        "merge": "8fb5908762d48add7c2666dab9daffd1a63a6f97",
+        "mirror": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+        "receipt": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d",
+        "driver": "R13.java",
+        "sha256": "1e3daceb22787fdab7084ad9eb0ca7f4702a9c6503cf1be1218caa13c62041cf",
+        "production_blobs": [
+          [
+            "src/main/java/org/apache/commons/lang3/StringUtils.java",
+            "ca181ac87a53b9dccd0852ed370ded5a6550a4f4",
+            "dba9e825660c326d7974de22ab76aa839b8c7b5b"
+          ]
+        ],
+        "public_api": "org.apache.commons.lang3.StringUtils.abbreviate(String,int,int)",
+        "workload": "Text abcdefghijklmnop, ASCII default marker, width 10. Bounded is the primary independently executed mode. All is an optional separately timed mode.",
+        "commands": [
+          "java -ea -Xmx256m -cp HARNESS:COMMONS_LANG R13 SIDE bounded",
+          "java -ea -Xmx256m -cp HARNESS:COMMONS_LANG R13 SIDE all"
+        ],
+        "primary": {
+          "offsets": [
+            -2147483648,
+            -2147483647,
+            -2147483632,
+            -2147483631,
+            -17,
+            -1,
+            0
+          ],
+          "merge": [
+            "abcdefg...",
+            "abcdefg...",
+            "abcdefg...",
+            "abcdefg...",
+            "abcdefg...",
+            "abcdefg...",
+            "abcdefg..."
+          ],
+          "short_input": "edge",
+          "short_offset": -2147483648,
+          "short_readback_both": "edge"
+        },
+        "negative": {
+          "parent": [
+            "...jklmnop",
+            "...jklmnop",
+            "...jklmnop",
+            "abcdefg...",
+            "abcdefg...",
+            "abcdefg...",
+            "abcdefg..."
+          ],
+          "why": "For 16 characters the signed 32-bit difference leaves the positive int range exactly below offset -2147483631. This fixes the boundary before observing either binary."
+        },
+        "optional_all": {
+          "domain": "Every Java int from MIN_VALUE through 0 inclusive, direct public calls",
+          "calls_per_revision": 2147483649,
+          "merge_expected": {
+            "abcdefg...": 2147483649,
+            "...jklmnop": 0
+          },
+          "parent_expected": {
+            "abcdefg...": 2147483632,
+            "...jklmnop": 17
+          },
+          "claim_gate": "Count this mode as executed only after the R13 all completion line in a passing job. The seven mandatory witnesses have a separate output line."
+        },
+        "identity": "A bounded JVM readback can independently confirm concrete result strings. It cannot give the full-domain result without the separate full enumeration or other proof. A source-derived formula, its solver, and a JVM call loop have different workload identities."
+      },
+      {
+        "position": 17,
+        "url": "https://github.com/apache/maven/pull/12237",
+        "parent": "3f908024ad180d128df3e3c81db12dc535819776",
+        "merge": "123b43ad1a52783a6a8f825ee62ced6ed31486f5",
+        "mirror": "~/.cache/in-the-loop/git-mirrors/maven.git",
+        "receipt": "f19dceb11fab6ef9e664fc2147db2d537c7ac4554affe8bb444e573efd61a1ad",
+        "driver": "R17.java",
+        "sha256": "57429a8fbb4d5325a29b5be8cf5bf202641e7ec6c550e3f14e796a428c870157",
+        "production_blobs": [
+          [
+            "api/maven-api-xml/src/main/java/org/apache/maven/api/xml/XmlService.java",
+            "e6735e255f54f4326e0e1f43e0bc01bf54852445",
+            "ea4b1593d468a339bb964d0eb26251e096ef4a2f"
+          ],
+          [
+            "impl/maven-xml/src/main/java/org/apache/maven/internal/xml/DefaultXmlService.java",
+            "085bf468067255020a888ee7467755b7e0dfda05",
+            "085bf468067255020a888ee7467755b7e0dfda05"
+          ],
+          [
+            "impl/maven-xml/src/main/resources/META-INF/services/org.apache.maven.api.xml.XmlService",
+            "a45fa845e73e8d0853ca9997fbdcf104d318a3ce",
+            "a45fa845e73e8d0853ca9997fbdcf104d318a3ce"
+          ]
+        ],
+        "public_api": "org.apache.maven.api.xml.XmlService.read(java.io.Reader)",
+        "commands": [
+          "java -ea -Xmx256m -cp HARNESS_ONLY R17 SIDE MODE API_CP IMPL_CP"
+        ],
+        "modes": [
+          "api",
+          "context",
+          "neither"
+        ],
+        "workload": "One fresh JVM per side and mode. Only harness classes are visible to the application loader. API_CP is a path-separated list of original API and annotation classes. IMPL_CP is a path-separated list of the trusted pinned provider, original service descriptor and dependencies. The api mode requires an API loader with both classpaths plus a sibling empty context loader; context uses API_CP in the API parent and IMPL_CP in the context child; neither omits IMPL_CP from both loaders. Descriptor visibility is checked before the first API call.",
+        "xml": "<configuration>independent-replay</configuration>",
+        "primary": {
+          "merge_api": "API descriptor count 1, context count 0, root configuration, text independent-replay, original DefaultXmlService defined by the API loader",
+          "merge_context": "API descriptor count 0, context count 1, same root and text, original DefaultXmlService defined by the context loader",
+          "parent_context": "Same successful readback and context defining loader"
+        },
+        "negative": {
+          "parent_api": "API descriptor count 1, context count 0, ExceptionInInitializerError caused by IllegalStateException with message No XmlService implementation found",
+          "both_neither": "Zero descriptors at both loaders and the same checked exception chain"
+        },
+        "identity": "Successful rows inspect the actual selected singleton's class and compare its defining loader by object identity. The XML payload, classpath contents, fresh JVM count and loader topology identify this workload; a producer's different harness or provider could share its observable claim."
+      },
+      {
+        "position": 19,
+        "url": "https://github.com/h2database/h2database/pull/4572",
+        "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+        "merge": "9c0bd44d741215871a8600bb7dad21aa7304e687",
+        "mirror": "~/.cache/in-the-loop/git-mirrors/h2database.git",
+        "receipt": "7bfbcbcde3bcddb87246524e6ffdd408b1643fc55f925d299f389874f74f0ba6",
+        "driver": "R19.java",
+        "sha256": "0d9dacbf75db774deb5005804a4a579247dce89096d137c6c5dcae71b8328e59",
+        "production_blobs": [
+          [
+            "h2/src/main/org/h2/mvstore/MVStore.java",
+            "0ea38d495063a7b6cab7c6562a6157c338a992b4",
+            "8caeb7103a414b8e953fdc02d3e7f22c2657bb1b"
+          ],
+          [
+            "h2/src/main/org/h2/mvstore/FileStore.java",
+            "50757dd902c1c67c7c8b9936fda5cad6a0fcdc8c",
+            "b72e7db56e720606d45e5b9e2291289ce3d00051"
+          ]
+        ],
+        "public_api": "org.h2.mvstore.MVStore.Builder, MVStore.commit, MVMap put/get/remove, close, and a fresh JVM read-only open",
+        "commands": [
+          "java -ea -Xmx256m -cp HARNESS:H2 R19 write NEW_PRIVATE_FILE",
+          "java -ea -Xmx256m -cp HARNESS:H2 R19 read SAME_PRIVATE_FILE",
+          "java -ea -Xmx256m -cp HARNESS:H2 R19 order"
+        ],
+        "workload": "Use one disposable file per revision under the job's scratch space. The writer creates two ordinary versions with auto-commit disabled and closes normally. The separate reader checks the writer's stored VM nonce differs from its own and reads the same file read-only. The ordering mode operates on in-memory event lists.",
+        "primary": {
+          "parent_and_merge": "Writer obtains 0 < firstVersion < secondVersion. The fresh reader sees map independent-map, phase two, sentinel orchard-451, no temporary key and three total entries.",
+          "abstract_order": "All six permutations of one publish, one sync and one eligibility event are checked against the preselected order. Exactly one is accepted and five are rejected."
+        },
+        "negative": {
+          "ordinary_stale_value": "The phase one and temporary key from the first commit must be superseded after reopen.",
+          "ordering": "A second publish after a prior sync requires another sync before eligibility. The stale-sync abstract trace must be rejected and the fresh-sync trace accepted.",
+          "differential": "Both upstream revisions are expected to pass the public smoke. The discriminating input belongs to the independent abstract oracle."
+        },
+        "identity": "The upstream Javadoc supplied the abstract order. A passing public reopen and a synthetic ordering check provide separate evidence. This harness does not observe internal ordering during the public run or induce storage faults, so the smoke cannot distinguish the H2 versions or establish crash durability."
+      },
+      {
+        "position": 20,
+        "url": "https://github.com/google/guava/pull/8850",
+        "parent": "1b402e477ebdc9b032cd1761882480a93d75224b",
+        "merge": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c",
+        "mirror": "~/.cache/in-the-loop/git-mirrors/guava.git",
+        "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
+        "driver": "R20.java",
+        "sha256": "cbae79807584d4d3fb6cd96bc3c9c8f23ed49532c6140ae929f87e1427582fc5",
+        "production_blobs": [
+          [
+            "guava/src/com/google/common/primitives/Ints.java",
+            "ac769734194095f80790296d73aed6cd95db91d6",
+            "31656f004a626bf24265c55a935de416f225f2de"
+          ]
+        ],
+        "public_api": "The original Guava JRE com.google.common.primitives.Ints.indexOf(int[],int[]) and exact four-argument int[] target overload",
+        "commands": [
+          "java -ea -Xmx256m -cp HARNESS:GUAVA_JRE R20 SIDE"
+        ],
+        "workload": "Generate all binary haystacks of lengths 0 through 4 and independent targets of lengths 0 through 3. Add same-object targets for all haystacks satisfying both bounds, lengths 0 through 3. For each pair examine all legal half-open intervals. The oracle searches a detached boxed list slice with JDK Collections.indexOfSubList and converts the local match to its absolute index. Both input arrays must match their original snapshots after every actual call.",
+        "primary": {
+          "both_legacy_calls": 480,
+          "merge_ranged_calls": 5376,
+          "nonalias_intervals": 5265,
+          "alias_intervals": 111,
+          "oracle_matches": 912,
+          "merge_witness": "hay 010, target 0, interval [1,3) gives absolute index 2; legacy gives 0",
+          "frames": "preserved after every actual invocation"
+        },
+        "negative": {
+          "parent_ranged_signature": "absent (an exact reflection lookup throws NoSuchMethodException); zero actual ranged calls and 480 legacy calls",
+          "range_blind_control": "An oracle that ignores the bounds and reuses the full-range answer disagrees on 1784 of 5376 intervals (1688 distinct-object and 96 alias)."
+        },
+        "identity": "The driver and boxed-list oracle are independent implementations. Equal semantic coverage requires both length bounds, alias convention, interval hypothesis, absolute indices and frame conditions. A different case count or oracle byte hash alone cannot establish an identical executable workload."
+      }
+    ]
+  },
+  "execution_review": {
+    "status": "awaiting collected independent jobs",
+    "operator_end_utc": null
+  },
+  "premeasurement_sha256": "b853ee24816c3a3dca7fc3ad232313350911c919a1bd50468c696a9046365b61",
+  "seal_encoding": "UTF-8 JSON of premeasurement with sorted keys, no ASCII escaping and compact separators"
+}

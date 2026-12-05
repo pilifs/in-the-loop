@@ -1,0 +1,1071 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/google/guava/pull/8850",
+  "kind": "landed",
+  "summary": "The earliest complete int sub-array match in the selected half-open interval is returned and both inputs are preserved",
+  "revisions": {
+    "parent": "1b402e477ebdc9b032cd1761882480a93d75224b",
+    "fix": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c"
+  },
+  "compare": "https://github.com/google/guava/compare/1b402e477ebdc9b032cd1761882480a93d75224b...d0eedd30a2c4f3ac140aefff77444cd2a4beae1c",
+  "submittedHead": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c",
+  "targetTip": "1b402e477ebdc9b032cd1761882480a93d75224b",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "intent",
+      "role": "Intent",
+      "subjectId": "subject-ea87e2cf6048",
+      "statement": "The earliest complete int sub-array match in the selected half-open interval is returned and both inputs are preserved",
+      "domain": "binary haystacks length 0..4, needles 0..3, every legal interval and alias within these bounds",
+      "basis": "method Javadoc plus independent copyOfRange/Arrays.equals oracle",
+      "falsifier": "omit final candidate; use scalar-search bytecode certificate against array-target descriptor",
+      "control": "preserve",
+      "blocker": "A theorem about all legal lengths requires independent checking of the nested-loop method and its frame.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "A theorem about all legal lengths requires independent checking of the nested-loop method and its frame."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "A theorem about all legal lengths requires independent checking of the nested-loop method and its frame."
+        }
+      }
+    },
+    {
+      "id": "preserve",
+      "role": "Control",
+      "subjectId": "subject-ea87e2cf6048",
+      "statement": "legacy public entry on both original revisions",
+      "domain": "binary haystacks length 0..4, needles 0..3, every legal interval and alias within these bounds",
+      "basis": "method Javadoc plus independent copyOfRange/Arrays.equals oracle",
+      "falsifier": "omit final candidate; use scalar-search bytecode certificate against array-target descriptor",
+      "blocker": "Case observer receipt and independent readback are required.",
+      "control": "preserve",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Case observer receipt and independent readback are required."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Case observer receipt and independent readback are required."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setupRecord": "../../../../../setups/java-pr-proof-transfer-20/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "preserve"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 4
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "44cd6882bfc9621a87c24cec4bd0fc3e2dfb32cec130665feab64b6667e2595c",
+    "frozenSha256": "da730612da23e595e585c815b4aeee56420db97c498e026febad81244d425d55",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "java-pr-proof-transfer-20"
+        },
+        "at": "2026-12-05T02:20:22Z",
+        "what": "Bind the existing independent preservation observation to the registered Control role.",
+        "why": "The first publication check refused the preservation label and its missing control reference. The original observation, domain and falsifier stay on record.",
+        "kinds": [
+          "control"
+        ],
+        "planSha256": "44cd6882bfc9621a87c24cec4bd0fc3e2dfb32cec130665feab64b6667e2595c",
+        "registers": [
+          "preserve"
+        ]
+      }
+    ]
+  },
+  "planSha256": "44cd6882bfc9621a87c24cec4bd0fc3e2dfb32cec130665feab64b6667e2595c",
+  "assessment": null,
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "9b531dc2a3e7b7f9804b8513282e021188528a0f36079d92e2932a2ba1fd4aec"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/google/guava/pull/8850",
+    "revisions": {
+      "parent": "1b402e477ebdc9b032cd1761882480a93d75224b",
+      "fix": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c"
+    },
+    "trees": {
+      "parent": "c7cb9ceeae7ef58770f5ac465b2347b845c9f977",
+      "fix": "81fb28b304940a70ca610323ed62e9ca148bb324"
+    },
+    "changedFiles": 32,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-1856d757a537",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "android/guava-tests/test/com/google/common/primitives/BooleansTest.java",
+            "blob": "7cf8a895b0a90397d085c1fa04b91999ce3e0c1a",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava-tests/test/com/google/common/primitives/BooleansTest.java",
+            "blob": "041c989bd4e500cd843fd09b9334296b3285f394",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava-tests/test/com/google/common/primitives/BytesTest.java",
+            "blob": "13f5de312bf1991b2b30a86b5f2ad8ffb2e3f07f",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava-tests/test/com/google/common/primitives/BytesTest.java",
+            "blob": "17e64360fcb5ce0e31dfc8fafab6e13ff2b6373c",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava-tests/test/com/google/common/primitives/CharsTest.java",
+            "blob": "b9b402bc4075f9bed24cbfadd4b07e364a765737",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava-tests/test/com/google/common/primitives/CharsTest.java",
+            "blob": "a75148fd24135a2ed0c9ac1be020fe3a00a2eb06",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava-tests/test/com/google/common/primitives/DoublesTest.java",
+            "blob": "9fa15108ac8d80469f38d64e191031f078c247ab",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava-tests/test/com/google/common/primitives/DoublesTest.java",
+            "blob": "00b3c04e4fc178753d94c7eb83fa3c6b9887e006",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava-tests/test/com/google/common/primitives/FloatsTest.java",
+            "blob": "8ec4995c37ed4989005c9603d954284ab3b239e5",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava-tests/test/com/google/common/primitives/FloatsTest.java",
+            "blob": "56ce90aeae733bf4457dca7e603d9c39adcee91d",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava-tests/test/com/google/common/primitives/IntsTest.java",
+            "blob": "05f73da57bf80bf83515bfd5d526baf483a44119",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava-tests/test/com/google/common/primitives/IntsTest.java",
+            "blob": "3de04854f750fbc56445eed1831e462b791cc7d7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava-tests/test/com/google/common/primitives/LongsTest.java",
+            "blob": "dc54ab5f251012c2d7d66a16dc8255017d87a9bd",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava-tests/test/com/google/common/primitives/LongsTest.java",
+            "blob": "422e672e580a81a2c7a7ef1ce2449e10b2810ca7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava-tests/test/com/google/common/primitives/ShortsTest.java",
+            "blob": "bc8cf70dc5c8f67555bd7e01fc82efb5d8ec33b3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava-tests/test/com/google/common/primitives/ShortsTest.java",
+            "blob": "c712ba069f94f8a5fbe8512740d4952541c714a7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "android/guava-tests/pom.xml",
+              "blob": "85f47dc3c94dbba6fe8cc2c0f35f7f1b4ca7f1dc"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava-tests/test/com/google/common/primitives/BooleansTest.java",
+            "blob": "7cf8a895b0a90397d085c1fa04b91999ce3e0c1a",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava-tests/test/com/google/common/primitives/BooleansTest.java",
+            "blob": "041c989bd4e500cd843fd09b9334296b3285f394",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava-tests/test/com/google/common/primitives/BytesTest.java",
+            "blob": "13f5de312bf1991b2b30a86b5f2ad8ffb2e3f07f",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava-tests/test/com/google/common/primitives/BytesTest.java",
+            "blob": "17e64360fcb5ce0e31dfc8fafab6e13ff2b6373c",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava-tests/test/com/google/common/primitives/CharsTest.java",
+            "blob": "b9b402bc4075f9bed24cbfadd4b07e364a765737",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava-tests/test/com/google/common/primitives/CharsTest.java",
+            "blob": "a75148fd24135a2ed0c9ac1be020fe3a00a2eb06",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava-tests/test/com/google/common/primitives/DoublesTest.java",
+            "blob": "9fa15108ac8d80469f38d64e191031f078c247ab",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava-tests/test/com/google/common/primitives/DoublesTest.java",
+            "blob": "00b3c04e4fc178753d94c7eb83fa3c6b9887e006",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava-tests/test/com/google/common/primitives/FloatsTest.java",
+            "blob": "8ec4995c37ed4989005c9603d954284ab3b239e5",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava-tests/test/com/google/common/primitives/FloatsTest.java",
+            "blob": "56ce90aeae733bf4457dca7e603d9c39adcee91d",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava-tests/test/com/google/common/primitives/IntsTest.java",
+            "blob": "05f73da57bf80bf83515bfd5d526baf483a44119",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava-tests/test/com/google/common/primitives/IntsTest.java",
+            "blob": "3de04854f750fbc56445eed1831e462b791cc7d7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava-tests/test/com/google/common/primitives/LongsTest.java",
+            "blob": "dc54ab5f251012c2d7d66a16dc8255017d87a9bd",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava-tests/test/com/google/common/primitives/LongsTest.java",
+            "blob": "422e672e580a81a2c7a7ef1ce2449e10b2810ca7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava-tests/test/com/google/common/primitives/ShortsTest.java",
+            "blob": "bc8cf70dc5c8f67555bd7e01fc82efb5d8ec33b3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava-tests/test/com/google/common/primitives/ShortsTest.java",
+            "blob": "c712ba069f94f8a5fbe8512740d4952541c714a7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava-tests",
+              "type": "jar",
+              "path": "guava-tests/pom.xml",
+              "blob": "d72c8a10251a618415c5eab98b4da231b1b5353a"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-ea87e2cf6048",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "android/guava/src/com/google/common/primitives/Booleans.java",
+            "blob": "94394672ee114c8c2c343db94322b085b053d575",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava/src/com/google/common/primitives/Booleans.java",
+            "blob": "13c66b5b905e2fab1aabebfddffe2ccdef4a199f",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava/src/com/google/common/primitives/Bytes.java",
+            "blob": "7884ae34e9ac9d1ce529f03a09148967b227a79b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava/src/com/google/common/primitives/Bytes.java",
+            "blob": "1e2e812bb781a077212a9e5cb52d49c2b09dcbf5",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava/src/com/google/common/primitives/Chars.java",
+            "blob": "4da2b5a9bb24d7be6c2e684730352076ab6363eb",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava/src/com/google/common/primitives/Chars.java",
+            "blob": "fa43ab3ad28a8b0720ce68bfb737a9ab547e3419",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava/src/com/google/common/primitives/Doubles.java",
+            "blob": "04632064bb1d9097c4077eefcc931bc877e28882",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava/src/com/google/common/primitives/Doubles.java",
+            "blob": "8f42736c156fca8bc703c0a00f5642043952e0c6",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava/src/com/google/common/primitives/Floats.java",
+            "blob": "931a74f7a4dddf22f29b8d268f998995c3637597",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava/src/com/google/common/primitives/Floats.java",
+            "blob": "a58781d31a2c34c98813baa89ae0dee3e149a776",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava/src/com/google/common/primitives/Ints.java",
+            "blob": "e49cafaa970d39ea253a1731ea725f767e137955",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava/src/com/google/common/primitives/Ints.java",
+            "blob": "81e72bb9e34e8db159fb5bdd1e337dacde2702e8",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava/src/com/google/common/primitives/Longs.java",
+            "blob": "14811dd454161a8c3a1ae22495861608f687af32",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava/src/com/google/common/primitives/Longs.java",
+            "blob": "0ee3d81453a0eefb711d17fdff2b93844528c626",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "android/guava/src/com/google/common/primitives/Shorts.java",
+            "blob": "a2f3555040a0c8845ff1793a095e2363b0a29c71",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "android/guava/src/com/google/common/primitives/Shorts.java",
+            "blob": "394aaece751aa26bd1dd7b85d728182d21324fee",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "android/guava/pom.xml",
+              "blob": "0c6454463eeea3e685752664e00bce0b03bc9c9b"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava/src/com/google/common/primitives/Booleans.java",
+            "blob": "94394672ee114c8c2c343db94322b085b053d575",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava/src/com/google/common/primitives/Booleans.java",
+            "blob": "13c66b5b905e2fab1aabebfddffe2ccdef4a199f",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava/src/com/google/common/primitives/Bytes.java",
+            "blob": "7884ae34e9ac9d1ce529f03a09148967b227a79b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava/src/com/google/common/primitives/Bytes.java",
+            "blob": "1e2e812bb781a077212a9e5cb52d49c2b09dcbf5",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava/src/com/google/common/primitives/Chars.java",
+            "blob": "4da2b5a9bb24d7be6c2e684730352076ab6363eb",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava/src/com/google/common/primitives/Chars.java",
+            "blob": "fa43ab3ad28a8b0720ce68bfb737a9ab547e3419",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava/src/com/google/common/primitives/Doubles.java",
+            "blob": "e0a17cd2ceca3cd571567c52954cd24745d0b546",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava/src/com/google/common/primitives/Doubles.java",
+            "blob": "63ba08a09c98c97aa430c19f997d92d04953d411",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava/src/com/google/common/primitives/Floats.java",
+            "blob": "931a74f7a4dddf22f29b8d268f998995c3637597",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava/src/com/google/common/primitives/Floats.java",
+            "blob": "a58781d31a2c34c98813baa89ae0dee3e149a776",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava/src/com/google/common/primitives/Ints.java",
+            "blob": "ac769734194095f80790296d73aed6cd95db91d6",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava/src/com/google/common/primitives/Ints.java",
+            "blob": "31656f004a626bf24265c55a935de416f225f2de",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava/src/com/google/common/primitives/Longs.java",
+            "blob": "81c36378135eeba51901a93ae713926e56d8ceb9",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava/src/com/google/common/primitives/Longs.java",
+            "blob": "7e626782216298d295c4e2e34d494e0ead7c5631",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "guava/src/com/google/common/primitives/Shorts.java",
+            "blob": "a2f3555040a0c8845ff1793a095e2363b0a29c71",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "guava/src/com/google/common/primitives/Shorts.java",
+            "blob": "394aaece751aa26bd1dd7b85d728182d21324fee",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "guava",
+              "type": "bundle",
+              "path": "guava/pom.xml",
+              "blob": "4431f1839cc463d87740d1b15d4479679db0d1a8"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "intent",
+      "domain": "binary haystacks length 0..4, needles 0..3, every legal interval and alias within these bounds",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The earliest complete int sub-array match in the selected half-open interval is returned and both inputs are preserved",
+      "basis": "method Javadoc plus independent copyOfRange/Arrays.equals oracle",
+      "falsifier": "omit final candidate; use scalar-search bytecode certificate against array-target descriptor",
+      "control": "preserve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "A theorem about all legal lengths requires independent checking of the nested-loop method and its frame."
+    },
+    {
+      "id": "preserve",
+      "domain": "binary haystacks length 0..4, needles 0..3, every legal interval and alias within these bounds",
+      "role": "Control",
+      "population": "new",
+      "statement": "legacy public entry on both original revisions",
+      "basis": "method Javadoc plus independent copyOfRange/Arrays.equals oracle",
+      "falsifier": "omit final candidate; use scalar-search bytecode certificate against array-target descriptor",
+      "control": "preserve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Case observer receipt and independent readback are required."
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 2
+  },
+  "pairedProductProofs": 0,
+  "limitation": "A theorem about all legal lengths requires independent checking of the nested-loop method and its frame.",
+  "findings": []
+}

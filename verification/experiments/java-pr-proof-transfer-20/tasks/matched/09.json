@@ -1,0 +1,27 @@
+{
+  "schema": "java-transfer-task/v1",
+  "arm": "matched",
+  "position": 9,
+  "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+  "merge": "cec580d01b3fc33dcb501043463f18ca881b9779",
+  "statementSha256": "a2b2a65636fa1d3ed0589beb8ed746ba10abc6fe705fb7c41c4713e59c442890",
+  "statement": "Base queue remains 3 before and after build; derived queue equals q and both config and propagator-list references differ. Pool sizes, duration, writable flag and handler are preserved.",
+  "class": "M09",
+  "source": "matched/M09.java",
+  "sourceSha256": "dcf60f5a27e46f909e399ba4a5a96a39806c526e32eda523d355ccc4f1f9363e",
+  "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+  "modules": [
+    "resilience4j-bulkhead"
+  ],
+  "options": [
+    "-ea",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "needs": "20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45",
+  "nativeMethod": "property",
+  "assume": "q == 1 || q == 5",
+  "checker": {
+    "property": "M09.check",
+    "falseControl": "M09.falseControl"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "itl-case-task/v1",
+  "case": "p19-h2-4572",
+  "repository": "h2database/h2database",
+  "mirror": "~/.cache/in-the-loop/git-mirrors/h2database.git",
+  "revisions": {
+    "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+    "fix": "9c0bd44d741215871a8600bb7dad21aa7304e687"
+  },
+  "tool": "maven",
+  "jdk": "jdk-21.0.13-9-LTS",
+  "jdks": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "feature": 21,
+      "version": "21.0.13+9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    }
+  ],
+  "settings": [],
+  "viewEnv": "PT20_VIEW",
+  "base": "h2",
+  "runtime": true,
+  "maven": "~/.sdkman/candidates/maven/3.10.0",
+  "jarModules": [
+    "."
+  ],
+  "skipTests": [
+    "org.h2.test.store.TestMVStore",
+    "org.h2.test.TestAllJunit"
+  ],
+  "layout": {
+    "main": "^(?:(.+?)/)?src/main/(.+)\\.java$",
+    "test": "^(?:(.+?)/)?src/test/(.+)\\.java$"
+  }
+}

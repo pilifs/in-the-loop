@@ -357,6 +357,46 @@
       }
     },
     {
+      "row": "p17-maven-12237-xml-provider-closure",
+      "override": {
+        "title": "p17-maven-12237: xml-provider-closure on the prepared inputs",
+        "case": "p17-maven-12237",
+        "description": "A task of the setup java-pr-proof-transfer-20 (request verification/setups/java-pr-proof-transfer-20/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237-xml-provider-closure.json fix verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/xml-provider-closure",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237-xml-provider-closure.json parent verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/xml-provider-closure",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/xml-provider-closure/artifacts-fix.json",
+          "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/xml-provider-closure/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "p18-reactor-4440-landed-tests",
       "override": {
         "title": "p18-reactor-4440: landed-tests on the prepared inputs",
@@ -468,6 +508,46 @@
         "requires": [],
         "stopOnFailure": false,
         "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "p19-h2-4572-mvstore-build",
+      "override": {
+        "title": "p19-h2-4572: mvstore-build on the prepared inputs",
+        "case": "p19-h2-4572",
+        "description": "A task of the setup java-pr-proof-transfer-20 (request verification/setups/java-pr-proof-transfer-20/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572-mvstore-build.json fix verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572-mvstore-build.json parent verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/artifacts-fix.json",
+          "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
       }
     },
     {

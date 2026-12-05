@@ -1,0 +1,141 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "java-pr-proof-transfer-20-adaptive-conventional",
+  "created": "2026-12-05T03:00:00Z",
+  "title": "Recovered original inputs and conventional observers after the first ledger",
+  "template": {},
+  "rows": [
+    {
+      "row": "adaptive-conventional-01",
+      "override": {
+        "title": "Recover the conventional observation for Java transfer position 1",
+        "description": "Recover two missing repacked libraries from another retained setup, checked against all original ordered digests. The first collector receipt and the original statement remain attached.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "job": "20261203-223644-pr-spring-framewo-37-pr-37234-landed-test-69a2ac9b"
+          }
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m"
+        },
+        "steps": [
+          {
+            "name": "Apply the registered repair and repeat the original observation",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/adaptive-conventional/01.json ae47fe58b6db8e243f33a8cbfd937c51ed78d7519bbf295471c30819001dc1c8"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/01"
+        ]
+      }
+    },
+    {
+      "row": "adaptive-conventional-10",
+      "override": {
+        "title": "Recover the conventional observation for Java transfer position 10",
+        "description": "Close the real registry in finally. The frozen version incorrectly assumed it implemented AutoCloseable. The first collector receipt and the original statement remain attached.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "job": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56"
+          }
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m"
+        },
+        "steps": [
+          {
+            "name": "Apply the registered repair and repeat the original observation",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/adaptive-conventional/10.json c70a1f3f2386edb864255a712bc55179f868ad5f1bc99534c3e02cbd1fc8f24a"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/10"
+        ]
+      }
+    },
+    {
+      "row": "adaptive-conventional-12",
+      "override": {
+        "title": "Recover the conventional observation for Java transfer position 12",
+        "description": "Run the existing original consumer build on its prepared offline operation with CASE_JARS_TO. Bind every ordered runtime entry before running the unchanged caller. The first collector receipt and the original statement remain attached.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f"
+          }
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "12m"
+        },
+        "steps": [
+          {
+            "name": "Apply the registered repair and repeat the original observation",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/adaptive_imaging.py verification/experiments/java-pr-proof-transfer-20/tasks/adaptive-conventional/12.json db62830570119f83b16dae45b0da776e31c729008f67846cdcb89167bab6737c"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/12"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/maven/pull/12237",
+  "kind": "landed",
+  "summary": "Trusted provider discovery on a cold XmlService deployment follows the registered loader visibility",
+  "revisions": {
+    "parent": "3f908024ad180d128df3e3c81db12dc535819776",
+    "fix": "123b43ad1a52783a6a8f825ee62ced6ed31486f5"
+  },
+  "compare": "https://github.com/apache/maven/compare/3f908024ad180d128df3e3c81db12dc535819776...123b43ad1a52783a6a8f825ee62ced6ed31486f5",
+  "submittedHead": "0ec7265525118c2a1db6f13a2f3798e781500d3f",
+  "targetTip": "e48cb83eec1469ee020c9a0209dfd7bc31fa5876",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "intent",
+      "role": "Intent",
+      "subjectId": "subject-4359636e9b42",
+      "statement": "Trusted provider discovery on a cold XmlService deployment follows the registered loader visibility",
+      "domain": "fresh JVM for API-only/context-only/neither; same root configuration, actual original providers",
+      "basis": "service descriptor in original provider jar and independent XML root",
+      "falsifier": "changing topology invalidates prior deployment identity even for identical parsed output",
+      "control": "preserve",
+      "blocker": "Any change to provider visibility requires requalification of its deployment.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Any change to provider visibility requires requalification of its deployment."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Any change to provider visibility requires requalification of its deployment."
+        }
+      }
+    },
+    {
+      "id": "preserve",
+      "role": "Control",
+      "subjectId": "subject-4359636e9b42",
+      "statement": "context-only resolves on both, neither reports missing provider",
+      "domain": "fresh JVM for API-only/context-only/neither; same root configuration, actual original providers",
+      "basis": "service descriptor in original provider jar and independent XML root",
+      "falsifier": "changing topology invalidates prior deployment identity even for identical parsed output",
+      "blocker": "Case observer receipt and independent readback are required.",
+      "control": "preserve",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Case observer receipt and independent readback are required."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Case observer receipt and independent readback are required."
+        }
+      }
+    }
+  ],
+  "attempts": [],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setupRecord": "../../../../../setups/java-pr-proof-transfer-20/setup-record.json",
+  "setup": null,
+  "preservation": {
+    "controls": [
+      "preserve"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 4
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "3395bad52cf394c20da13bd8e24b8b5e2efb726886cc011b020fccb5bde7ab8e",
+    "frozenSha256": "04f6259e22920368c5736478d719c0845f6b673c7e0cd229db36b11cb7017f77",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "java-pr-proof-transfer-20"
+        },
+        "at": "2026-12-05T02:20:22Z",
+        "what": "Bind the existing independent preservation observation to the registered Control role.",
+        "why": "The first publication check refused the preservation label and its missing control reference. The original observation, domain and falsifier stay on record.",
+        "kinds": [
+          "control"
+        ],
+        "planSha256": "3395bad52cf394c20da13bd8e24b8b5e2efb726886cc011b020fccb5bde7ab8e",
+        "registers": [
+          "preserve"
+        ]
+      }
+    ]
+  },
+  "planSha256": "3395bad52cf394c20da13bd8e24b8b5e2efb726886cc011b020fccb5bde7ab8e",
+  "assessment": null,
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "c2932a50dfc7d5bf0df421aa4d85f1d5a61e4400592040bd929b67b83a1a39d6"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/maven/pull/12237",
+    "revisions": {
+      "parent": "3f908024ad180d128df3e3c81db12dc535819776",
+      "fix": "123b43ad1a52783a6a8f825ee62ced6ed31486f5"
+    },
+    "trees": {
+      "parent": "7d297e012c8f09e8141c35352f23b48574e655a7",
+      "fix": "80a7951fce297c7db428bd82b14e5d80b16f103c"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4359636e9b42",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "api/maven-api-xml/src/main/java/org/apache/maven/api/xml/XmlService.java",
+            "blob": "e6735e255f54f4326e0e1f43e0bc01bf54852445",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "maven-api-xml",
+              "type": "jar",
+              "path": "api/maven-api-xml/pom.xml",
+              "blob": "4842b6541f076569faec4ff3ceb51de847767fef"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "api/maven-api-xml/src/main/java/org/apache/maven/api/xml/XmlService.java",
+            "blob": "ea4b1593d468a339bb964d0eb26251e096ef4a2f",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "maven-api-xml",
+              "type": "jar",
+              "path": "api/maven-api-xml/pom.xml",
+              "blob": "4842b6541f076569faec4ff3ceb51de847767fef"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-f1bfd3db95c2",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "impl/maven-xml/src/test/java/org/apache/maven/internal/xml/XmlServiceLoadingTest.java",
+            "blob": "f5110742639428ecbc9b2d94ecc0b7f1436e4653",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "maven-xml",
+              "type": "jar",
+              "path": "impl/maven-xml/pom.xml",
+              "blob": "fce318be3d4e9c4fe2e36b93b75370a6d2ecc295"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "intent",
+      "domain": "fresh JVM for API-only/context-only/neither; same root configuration, actual original providers",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Trusted provider discovery on a cold XmlService deployment follows the registered loader visibility",
+      "basis": "service descriptor in original provider jar and independent XML root",
+      "falsifier": "changing topology invalidates prior deployment identity even for identical parsed output",
+      "control": "preserve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Any change to provider visibility requires requalification of its deployment."
+    },
+    {
+      "id": "preserve",
+      "domain": "fresh JVM for API-only/context-only/neither; same root configuration, actual original providers",
+      "role": "Control",
+      "population": "new",
+      "statement": "context-only resolves on both, neither reports missing provider",
+      "basis": "service descriptor in original provider jar and independent XML root",
+      "falsifier": "changing topology invalidates prior deployment identity even for identical parsed output",
+      "control": "preserve",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Case observer receipt and independent readback are required."
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 2
+  },
+  "pairedProductProofs": 0,
+  "limitation": "Any change to provider visibility requires requalification of its deployment.",
+  "findings": []
+}
