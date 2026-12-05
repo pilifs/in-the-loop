@@ -146,9 +146,9 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 - **Needs**: the user, for item 1 (item 8 is settled); a decision whether to build item 3; item 9 as a change to the rules of its own, with a stamp; the rest is for whoever next changes those parts.
 - **Closes when**: the allow list is re-keyed, `CLAUDE.md` says what the tools do, and items 3 to 5 are decided or moved to entries of their own.
 
-### VF-114: putting an approved value back into a log that is already published, written up and not built
+### VF-114: putting an approved value back into a log that is already published: declined, not built
 
-- **Status**: open, for the user to decide. Nothing here is built (the brief [`in-the-loop-redact-by-default-brief.md`](../llm-dlc/loops/in-the-loop-redact-by-default-brief.md) leaves it out: "it is expensive").
+- **Status**: decided, 2026-12-05, by the user: declined. Nothing is built. A published log keeps its markers, and an approval reaches only logs sealed afterwards or sealed and not uploaded yet, as policy 10 does now. The cost below (every touched log read whole again, uploaded and verified again, a second name, a relation carried by later receipts) is not worth the readability it buys. If readability of particular published logs is wanted later, the shape under *If it is wanted* is the starting point, as a new entry. (The brief [`in-the-loop-redact-by-default-brief.md`](../llm-dlc/loops/in-the-loop-redact-by-default-brief.md) left it out: "it is expensive".)
 - **Raised**: 2026-12-04 by the redact-by-default work (VF-115).
 - **Found**: since redaction policy 10 a value of a review kind is a marker in a log unless a person approved it first. An approval reaches every log sealed afterwards and every log that is sealed and not uploaded yet (it is sealed again before its upload). It does not reach a log that is already published: that log keeps `[REDACTED:kind#id]` where the value stood. Nothing is lost by it but readability, and it is permanent: a log's name is the hash of its bytes, the bucket never writes over a name, the commits of `main` name logs by that hash in their `LLM-Trace` lines, and a promotion's receipt is an annotated tag. So "republishing" can only mean publishing a second log under a second name and recording that the first is to be read as the second, which is the relation a log sealed again before its upload already has (`resealed` in a manifest, a publication fact and a receipt).
 - **What it would take**, for one approval after publication:
@@ -160,8 +160,8 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
   6. *Decide what happens to the first log.* Left in place, both are public, and the cost is storage. Taken down, it is a withdrawal (`unpublish`), which is a person's, purges the CDN, and breaks every address already cited.
 - **What makes it expensive**: one approval can touch many logs (a section number, a registry's address, a tool's cache path recur across the sessions of a campaign), each read whole a second time, each uploaded and verified a second time, each with a second archive record, and the whole repeated at every later approval of another value in the same log, which makes a third name. The promotion of 2026-12-02 named 1,088 traces; a campaign's logs run to several megabytes each.
 - **If it is wanted**: build it as a person's command for named logs (`sync.py republish SESSION SHA256`, or `--since DATE`), additive only (the first log stays), batched so that a log is restored once for all the approvals outstanding, and carried by the next promotion's receipt. Not as something an approval sets off by itself.
-- **Needs**: the user's word on whether readability of published logs is worth that, and if so for which logs.
-- **Closes when**: decided: built as above with its own test and specification text, or declined here.
+- **Needs**: nothing.
+- **Closes when**: closed: declined here on 2026-12-05.
 
 ### VF-113: remaining-defect claims in published reviews are not triaged
 
