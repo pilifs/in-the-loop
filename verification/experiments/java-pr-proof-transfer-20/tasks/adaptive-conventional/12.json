@@ -1,0 +1,100 @@
+{
+  "schema": "java-transfer-task/v1",
+  "arm": "adaptive-conventional",
+  "position": 12,
+  "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+  "merge": "cb880244831a5a1dc11144b5002993050aad01f2",
+  "statementSha256": "e29727f1d04502b90e6f5076be4f302a1248cdbb012903d2e700cacb189a2254",
+  "statement": "With only commons-imaging declared by an ordinary consumer, which Lang version enters the runtime, and does PNG extension acceptance keep working through it?",
+  "class": "P12",
+  "source": "first/conventional/callers/P12.java",
+  "sourceSha256": "a0154859d52ead8c31f86270ab3918443e6bd9f336ef1620bcb25da1878866b9",
+  "receipt": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f",
+  "modules": [],
+  "options": [
+    "-ea",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "needs": "20261203-224538-pr-commons-imaging-5-pr-558-consumer-runt-a991333c",
+  "previousJob": "20261205-020000-java-pr-proof-transf-conventional-12-86c37648",
+  "firstReceipt": "5854a3c3d7bd74cf1a95a75dc224a5e1d3615534180257c03f113c7edd7752a1",
+  "previousStatementSha256": "e29727f1d04502b90e6f5076be4f302a1248cdbb012903d2e700cacb189a2254",
+  "frozenLedgerSha256": "2b1221e09a636684f6e7fa2d352b5583ef75b05f3d374fd7b1b34a92cfd934ec",
+  "recipe": "verification/setups/pr-commons-imaging-558-db574b819c7c/consumer_runtime.py",
+  "recipeSha256": "22f5d80aec171777b0df6a921c4be9c319cc370818b3f54d589e7208eab2d0a2",
+  "expectedDeployment": {
+    "parent": {
+      "entries": [
+        {
+          "bytes": 864809,
+          "coordinates": "org.apache.commons:commons-imaging:1.0.0-alpha7-SNAPSHOT",
+          "file": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "index": 0,
+          "path": "$M2/org/apache/commons/commons-imaging/1.0.0-alpha7-SNAPSHOT/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "sha256": "1e33ef7b8a0fa5d0be8f0d239f2416a829cfb4a3a39a2fe6851b71f87c8b7c0e"
+        },
+        {
+          "bytes": 609182,
+          "coordinates": "commons-io:commons-io:2.22.0",
+          "file": "commons-io-2.22.0.jar",
+          "index": 1,
+          "path": "$M2/commons-io/commons-io/2.22.0/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "bytes": 713862,
+          "coordinates": "org.apache.commons:commons-lang3:3.20.0",
+          "file": "commons-lang3-3.20.0.jar",
+          "index": 2,
+          "path": "$M2/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+        }
+      ],
+      "archive": {
+        "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+        "sha256": "1e33ef7b8a0fa5d0be8f0d239f2416a829cfb4a3a39a2fe6851b71f87c8b7c0e",
+        "entries": {
+          "count": 579,
+          "sha256": "00d183bbf3515e9933695f59f6e326a5173fbb51ebe44a16e0f07eda0a0746bd"
+        }
+      }
+    },
+    "fix": {
+      "entries": [
+        {
+          "bytes": 864811,
+          "coordinates": "org.apache.commons:commons-imaging:1.0.0-alpha7-SNAPSHOT",
+          "file": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "index": 0,
+          "path": "$M2/org/apache/commons/commons-imaging/1.0.0-alpha7-SNAPSHOT/commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+          "sha256": "0a48ed91b651ea4880f34cc04b4a0a84bdfe6fa040b92e7b62f1a1691b4321ad"
+        },
+        {
+          "bytes": 609182,
+          "coordinates": "commons-io:commons-io:2.22.0",
+          "file": "commons-io-2.22.0.jar",
+          "index": 1,
+          "path": "$M2/commons-io/commons-io/2.22.0/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "bytes": 749083,
+          "coordinates": "org.apache.commons:commons-lang3:3.21.0",
+          "file": "commons-lang3-3.21.0.jar",
+          "index": 2,
+          "path": "$M2/org/apache/commons/commons-lang3/3.21.0/commons-lang3-3.21.0.jar",
+          "sha256": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe"
+        }
+      ],
+      "archive": {
+        "name": "commons-imaging-1.0.0-alpha7-SNAPSHOT.jar",
+        "sha256": "0a48ed91b651ea4880f34cc04b4a0a84bdfe6fa040b92e7b62f1a1691b4321ad",
+        "entries": {
+          "count": 579,
+          "sha256": "883890bfff8f262504fe42f883843bb85c52fd427fe73603d1cdbf2292a62402"
+        }
+      }
+    }
+  },
+  "change": "Run the existing original consumer build on its prepared offline operation with CASE_JARS_TO. Bind every ordered runtime entry before running the unchanged caller."
+}

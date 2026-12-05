@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-030000-java-pr-proof-transf-adaptive-conventiona-4487076f",
+  "title": "Recover the conventional observation for Java transfer position 10",
+  "description": "Close the real registry in finally. The frozen version incorrectly assumed it implemented AutoCloseable. The first collector receipt and the original statement remain attached.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "java-pr-proof-transfer-20",
+  "batch": {
+    "id": "java-pr-proof-transfer-20-adaptive-conventional",
+    "row": "adaptive-conventional-10",
+    "work": "4487076fd10b3754ce1067dc8123c5a96eb218c29e419ef85b4eaf604f269040"
+  },
+  "submitted": {
+    "at": "2026-12-05T03:00:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Apply the registered repair and repeat the original observation",
+      "phase": "other",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/adaptive-conventional/10.json c70a1f3f2386edb864255a712bc55179f868ad5f1bc99534c3e02cbd1fc8f24a"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/10"
+  ]
+}

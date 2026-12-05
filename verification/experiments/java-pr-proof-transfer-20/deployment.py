@@ -44,7 +44,7 @@ def stock_jdk(pin):
     return home, {"id": key, "lockTree": tool["tree"]["sha256"], "release": sha(home / "release")}
 
 
-def original_archives(key, side, position, modules):
+def original_archives(key, side, position, modules, auxiliary=None):
     pin = INPUTS[position - 1]
     receipt = classpath.receipt_at(key)
     inv = source_output(receipt, f"artifacts-{side}.json")
@@ -88,10 +88,17 @@ def original_archives(key, side, position, modules):
         if row.get("bundle"):
             choices += [STORE / "bundles" / k / row["bundle"]]
             choices += sorted((STORE / "work").glob(k[:16] + "-*/view-*/" + row["bundle"]))
+        holder=(auxiliary or {}).get(name)
+        if holder:
+            inventory=source_output(classpath.receipt_at(holder["holder"]), holder["inventory"])
+            if not any(j["name"]==name and j["sha256"]==row["sha256"]==holder["sha256"] for j in inventory["jars"]):
+                raise ValueError("the supplementary source does not attest the exact registered dependency "+name)
+            choices+=sorted((STORE/"work").glob(holder["holder"][:16]+"-*/out-*/artifacts/"+holder["archive"]))
         path = checked(choices, row["sha256"], name)
         if path not in paths:
             paths.append(path)
-            manifest.append({"file": name, "sha256": row["sha256"], "receipt": k, "kind": row["kind"]})
+            manifest.append({"file": name, "sha256": row["sha256"], "receipt": k, "kind": row["kind"],
+                             **({"recoveredFrom":holder["holder"]} if holder else {})})
     if not paths:
         raise ValueError("the original deployment has an empty class path")
     return paths, manifest

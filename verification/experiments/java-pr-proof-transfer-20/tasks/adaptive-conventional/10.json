@@ -1,0 +1,26 @@
+{
+  "schema": "java-transfer-task/v1",
+  "arm": "adaptive-conventional",
+  "position": 10,
+  "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+  "merge": "158b64c235ecec44791923e4155d7e74e1217c30",
+  "statementSha256": "921ed9ce37231c9ad2e37324a5839c43a5eb4c1ce519e335bcb1a138383d343f",
+  "statement": "Does a Prometheus scrape expose a timer's success and failure counts after recording one of each, in either order?",
+  "class": "P10",
+  "source": "adaptive/P10.java",
+  "sourceSha256": "8f7963e5f6303562f785a2329d1829fa3d43f11593479c904bdb9eed910ba2a6",
+  "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
+  "modules": [
+    "resilience4j-micrometer"
+  ],
+  "options": [
+    "-ea",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "needs": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56",
+  "previousJob": "20261205-020000-java-pr-proof-transf-conventional-10-c7cdac62",
+  "firstReceipt": "e57c274aa6f79283c214889e96574b3267a3639d5e91bbdacaf5279f2766d41a",
+  "previousStatementSha256": "921ed9ce37231c9ad2e37324a5839c43a5eb4c1ce519e335bcb1a138383d343f",
+  "frozenLedgerSha256": "2b1221e09a636684f6e7fa2d352b5583ef75b05f3d374fd7b1b34a92cfd934ec",
+  "change": "Close the real registry in finally. The frozen version incorrectly assumed it implemented AutoCloseable."
+}

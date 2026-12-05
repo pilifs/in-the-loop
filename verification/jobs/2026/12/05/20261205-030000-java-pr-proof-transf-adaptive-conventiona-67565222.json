@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-030000-java-pr-proof-transf-adaptive-conventiona-67565222",
+  "title": "Recover the conventional observation for Java transfer position 12",
+  "description": "Run the existing original consumer build on its prepared offline operation with CASE_JARS_TO. Bind every ordered runtime entry before running the unchanged caller. The first collector receipt and the original statement remain attached.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "java-pr-proof-transfer-20",
+  "batch": {
+    "id": "java-pr-proof-transfer-20-adaptive-conventional",
+    "row": "adaptive-conventional-12",
+    "work": "6756522291d29175d648a0389a493267e5126bfa18cd6e56fa3b22211b01cdd3"
+  },
+  "submitted": {
+    "at": "2026-12-05T03:00:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Apply the registered repair and repeat the original observation",
+      "phase": "other",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/adaptive_imaging.py verification/experiments/java-pr-proof-transfer-20/tasks/adaptive-conventional/12.json db62830570119f83b16dae45b0da776e31c729008f67846cdcb89167bab6737c"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/java-pr-proof-transfer-20/measurements/adaptive-conventional/12"
+  ]
+}

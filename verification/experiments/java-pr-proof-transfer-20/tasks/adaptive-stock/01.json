@@ -1,0 +1,43 @@
+{
+  "schema": "java-transfer-task/v1",
+  "arm": "adaptive-stock",
+  "position": 1,
+  "parent": "2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
+  "merge": "85c8bb674cd7dbef46f172da8b7fc048f45f53be",
+  "statementSha256": "58a3209eedc77eb3db01c201f32423d2c14c165247000508e8101617f98371c4",
+  "statement": "Can an HTTP client explicitly clear a prior read timeout through either zero-valued setter and still receive the body of a delayed local GET?",
+  "class": "P01",
+  "source": "first/stock/callers/P01.java",
+  "sourceSha256": "a5f2f2cf3eab997db9d975cfcbc014fc556984a8611ad2aa943c07b3eb57e4c5",
+  "receipt": "01086f6319560ab1d4e3c3c663882d1f4c75854f7f1c9e1a84e83dc38898dc49",
+  "modules": [
+    "spring-web"
+  ],
+  "options": [
+    "-ea",
+    "-Dfile.encoding=UTF-8",
+    "--add-modules",
+    "jdk.httpserver"
+  ],
+  "needs": "20261203-223644-pr-spring-framewo-37-pr-37234-landed-test-69a2ac9b",
+  "release": 17,
+  "previousJob": "20261205-020000-java-pr-proof-transf-stock-01-47e813e1",
+  "firstReceipt": "87007e70f900f1bbe1d7bde82f2a5319a685e1d8077a2e5d55dba753f785ce39",
+  "previousStatementSha256": "58a3209eedc77eb3db01c201f32423d2c14c165247000508e8101617f98371c4",
+  "frozenLedgerSha256": "2b1221e09a636684f6e7fa2d352b5583ef75b05f3d374fd7b1b34a92cfd934ec",
+  "auxiliary": {
+    "spring-javapoet-repack-0.10.0.jar": {
+      "sha256": "44f626eed79def0bc72ef00c3844d05f80755a83f29afdefd68665f6f69a13fd",
+      "holder": "0b9e6b69659997cebf5d810afedccd732217e9ff307d2fe0746f22472475d992",
+      "inventory": "artifacts-fix.json",
+      "archive": "fix/spring-javapoet-repack-0.10.0.jar"
+    },
+    "spring-objenesis-repack-3.5.jar": {
+      "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3",
+      "holder": "0b9e6b69659997cebf5d810afedccd732217e9ff307d2fe0746f22472475d992",
+      "inventory": "artifacts-fix.json",
+      "archive": "fix/spring-objenesis-repack-3.5.jar"
+    }
+  },
+  "change": "Recover two missing repacked libraries from another retained setup, checked against all original ordered digests."
+}

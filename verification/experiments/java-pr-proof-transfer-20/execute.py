@@ -170,7 +170,7 @@ def side_label(side):
     return "merge" if side == "fix" else side
 
 
-def execute(spec, job):
+def execute(spec, job, supplied=None):
     pin = dep.INPUTS[spec["position"]-1]
     if (spec["parent"], spec["merge"]) != (pin["parent"], pin["merge"]):
         raise ValueError("registration differs from the frozen pair")
@@ -188,7 +188,12 @@ def execute(spec, job):
         for side in ("fix", "parent"):
             observed = row["sides"][side] = {"revision": pin["merge" if side=="fix" else "parent"], "stage":"bind original deployment"}
             try:
-                cp, identity = ([], []) if spec.get("upstreamSource") else dep.original_archives(spec["receipt"], side, spec["position"], spec["modules"])
+                if supplied:
+                    cp,identity=supplied(side)
+                elif spec.get("upstreamSource"):
+                    cp,identity=[],[]
+                else:
+                    cp,identity=dep.original_archives(spec["receipt"],side,spec["position"],spec["modules"],spec.get("auxiliary"))
                 paths[side] = cp
                 observed["orderedArchives"] = identity
             except (OSError, ValueError, KeyError, dep.classpath.Problem) as err:
