@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-05T14:10:41.311Z",
-  "duration_seconds": 1560778,
+  "ended": "2026-12-05T14:26:56.958Z",
+  "duration_seconds": 1561753,
   "stats": {
-    "turns": 568,
-    "api_calls": 6122,
-    "tool_calls": 5339,
+    "turns": 569,
+    "api_calls": 6133,
+    "tool_calls": 5352,
     "tool_errors": 40,
     "compactions": 20,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 114181,
-      "output_tokens": 3893504,
-      "cache_read_input_tokens": 2091129038,
-      "cache_creation_input_tokens": 11882994
+      "input_tokens": 114205,
+      "output_tokens": 3901924,
+      "cache_read_input_tokens": 2093587909,
+      "cache_creation_input_tokens": 11900721
     }
   },
   "tools": {
-    "Bash": 4771,
+    "Bash": 4784,
     "SendMessage": 209,
     "Edit": 109,
     "Read": 74,
@@ -428,24 +428,24 @@
     {
       "index": 20,
       "started": "2026-12-05T13:09:30.929Z",
-      "ended": "2026-12-05T14:10:41.311Z",
-      "turns": 9,
-      "api_calls": 69,
+      "ended": "2026-12-05T14:26:56.958Z",
+      "turns": 10,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 168,
-        "output_tokens": 51435,
-        "cache_read_input_tokens": 11478056,
-        "cache_creation_input_tokens": 181505
+        "input_tokens": 192,
+        "output_tokens": 59855,
+        "cache_read_input_tokens": 13936927,
+        "cache_creation_input_tokens": 199232
       },
-      "peak_context_tokens": 214998
+      "peak_context_tokens": 232725
     }
   ],
   "log": {
-    "sha256": "7daeb4162f3d4493505efdaf6834adc3596733a8340a6d4b51b0f5ab528eb85d",
-    "bytes": 106332257,
-    "lines": 51479,
-    "gzip_bytes": 17923154,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7daeb4162f3d4493505efdaf6834adc3596733a8340a6d4b51b0f5ab528eb85d.jsonl.gz"
+    "sha256": "c6c21e73433c685dce502abc4a44830708f5317f2de86202abcfd08c5d264e13",
+    "bytes": 106476595,
+    "lines": 51561,
+    "gzip_bytes": 17941615,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/c6c21e73433c685dce502abc4a44830708f5317f2de86202abcfd08c5d264e13.jsonl.gz"
   },
   "subagents": [
     {
@@ -28792,20 +28792,20 @@
       "log_sha256": "633d5b72a23523e045293994c8afdb067ff893f9b1ce5298d8ca003c8690667c"
     },
     {
-      "change_id": "oomokozoznzmvsyoyqkvuvqkzpotqksk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record verification results for 1 job(s)",
-      "body": "Outputs applied for 1 of the 1 job(s). 20261205-134424-concurrency-library-344-9a5543a3: passed: 1 passed step(s) in 6.6s, peak 180.2 MiB (estimated 3m00s, 2.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
-      "log_sha256": "e98b197713a3df6871a87e39f10efa9e8ce83e8aee847cd4595fc98bde6ae1e9"
-    },
-    {
       "change_id": "mzqnkuowppkqvxxvskrsvkntpxzoluvv",
       "commit_id": null,
       "immutable": false,
       "summary": "Record a finding: every change to shared state should be queued, recorded and serialised",
       "body": "At the user's word (2026-12-05), after their terminal commands crossed with incoming work, verification/findings.md gains VF-NEW-shared-state-writes-recorded-and-serialised, for the next operations-focused product brief. It states the user's principle (queue everything vigilantly: each change to shared state recorded as its own change, taking its turn with every other writer, never leaving the shared working copy dirty or rewriting another writer's unpushed commits; queue rather than refuse) and three cases from the day: source grants live only in a machine-local file and are never recorded on the line; a person's self-committing allow-list commands raced the watcher's queue commits and produced a divergent approval commit; and a side workspace's sync.py commit added its trace trailer to three unpushed line commits while a checkpoint pushed them, duplicating each. It lists the commands known not to follow the principle, those not yet checked, and what would close it. Nothing is built.",
       "log_sha256": "de18040d8e9d1b1846756bcb2856ed2abe1a49febc84f9bc832dcf46a754cdd3"
+    },
+    {
+      "change_id": "oomokozoznzmvsyoyqkvuvqkzpotqksk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261205-134424-concurrency-library-344-9a5543a3: passed: 1 passed step(s) in 6.6s, peak 180.2 MiB (estimated 3m00s, 2.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
+      "log_sha256": "e98b197713a3df6871a87e39f10efa9e8ce83e8aee847cd4595fc98bde6ae1e9"
     },
     {
       "change_id": "wxmppvwslsspttloyuolyomrywoqmqlv",
@@ -28838,6 +28838,14 @@
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 3 of the 3 job(s). 20261205-140919-concurrency-library-342-4cf51c44: passed: 1 passed step(s) in 13.1s, peak 217.7 MiB (estimated 3m00s, 2.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261205-140919-concurrency-library-343-3f06a224: passed: 1 passed step(s) in 12.5s, peak 217.5 MiB (estimated 3m00s, 2.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261205-140919-concurrency-library-344-8fed6612: passed: 1 passed step(s) in 8.0s, peak 206.2 MiB (estimated 3m00s, 2.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
       "log_sha256": "7daeb4162f3d4493505efdaf6834adc3596733a8340a6d4b51b0f5ab528eb85d"
+    },
+    {
+      "change_id": "luzvozuxrlwotxkutsmzmzsqrsnvqlpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage round 1 of in-the-loop-concurrency-proof-library",
+      "body": "The brief in-the-loop-concurrency-proof-library declared its round 1 (2 position(s), 3 membership(s), plan 6edb35b731e5). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
+      "log_sha256": "c6c21e73433c685dce502abc4a44830708f5317f2de86202abcfd08c5d264e13"
     }
   ],
   "logs": {
@@ -32388,6 +32396,12 @@
       "lines": 22223,
       "gzip_bytes": 8165469,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/c67da963332dd054c595bd162c2cb80c1b9a22ae5830c28c469073b801d03ffe.jsonl.gz"
+    },
+    "c6c21e73433c685dce502abc4a44830708f5317f2de86202abcfd08c5d264e13": {
+      "bytes": 106476595,
+      "lines": 51561,
+      "gzip_bytes": 17941615,
+      "url": null
     },
     "c723d46a8d42e05c0aaef76e4d37a6cd4079b25531158f5f27653f4e96bd31b6": {
       "bytes": 48825706,
