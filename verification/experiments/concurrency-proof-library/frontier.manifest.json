@@ -1,0 +1,87 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "concurrency-library-frontier-commission",
+  "created": "2026-12-05T13:47:37+00:00",
+  "title": "Independently reopen compiled actor frontiers and the complete reduction corpus",
+  "template": {
+    "case": "concurrency-proof-library",
+    "purpose": "verify",
+    "workload": "generic",
+    "description": "Run each registered fixture through build.py on the same original subject. For tickets and map reservations, reopen the compiled class and JDK in a second process, compare every enabled successor and terminal observation, and challenge a deleted enabled edge. Preserve the seat corpus and its original JVM falsifier.",
+    "labels": {
+      "capability": [
+        "native:monitor-histories",
+        "target:replay"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "resources": {
+      "cpus": 2,
+      "memory": "2G",
+      "memoryLimit": "4G",
+      "duration": "3m",
+      "timeout": "12m"
+    }
+  },
+  "rows": [
+    {
+      "row": "342",
+      "override": {
+        "title": "Check compiled schedule coverage and registered observations for example 342",
+        "steps": [
+          {
+            "name": "Run numbered targets and check observations",
+            "phase": "proof",
+            "run": "python3 verification/experiments/concurrency-proof-library/commission.py qualified 342"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/concurrency-proof-library/runs/qualified/342/summary.json",
+          "examples/342-two-thread-tickets/records/monitor-histories/tickets-method",
+          "examples/342-two-thread-tickets/records/monitor-histories/tickets-block",
+          "examples/342-two-thread-tickets/records/monitor-histories/tickets-split",
+          "verification/experiments/concurrency-proof-library/runs/qualified/342/missing-successor.json"
+        ]
+      }
+    },
+    {
+      "row": "343",
+      "override": {
+        "title": "Check compiled schedule coverage and registered observations for example 343",
+        "steps": [
+          {
+            "name": "Run numbered targets and check observations",
+            "phase": "proof",
+            "run": "python3 verification/experiments/concurrency-proof-library/commission.py qualified 343"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/concurrency-proof-library/runs/qualified/343/summary.json",
+          "examples/343-synchronized-map-reservations/records/monitor-histories/reservations-whole",
+          "examples/343-synchronized-map-reservations/records/monitor-histories/reservations-split"
+        ]
+      }
+    },
+    {
+      "row": "344",
+      "override": {
+        "title": "Check compiled schedule coverage and registered observations for example 344",
+        "steps": [
+          {
+            "name": "Run numbered targets and check observations",
+            "phase": "proof",
+            "run": "python3 verification/experiments/concurrency-proof-library/commission.py qualified 344"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/concurrency-proof-library/runs/qualified/344/summary.json",
+          "examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers",
+          "examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers",
+          "verification/experiments/concurrency-proof-library/runs/qualified/344/owners-named.json"
+        ]
+      }
+    }
+  ]
+}

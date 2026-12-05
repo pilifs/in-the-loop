@@ -7,6 +7,7 @@ executes explicit starts and joins. Invocation and response events determine rea
 import argparse
 from collections import deque
 from dataclasses import dataclass, replace
+import hashlib
 from itertools import permutations
 import json
 from pathlib import Path
@@ -16,7 +17,8 @@ import tempfile
 import time
 
 import jvm_disassembly
-from targets import interfaces, route, runtime, runtime_jar, runtime_jdk, sidecar, workflow
+import proof_coverage
+from targets import interfaces, monitor_cover, route, runtime, runtime_jar, runtime_jdk, sidecar, workflow
 
 
 @dataclass(frozen=True)
@@ -171,7 +173,7 @@ class CounterProgram:
         return False
 
 
-def explore(program, mode):
+def explore(program, mode, *, frontier=None):
     first = 1 if mode == "ba" else 0
     second = 1 - first
     actions = (
@@ -182,12 +184,20 @@ def explore(program, mode):
     initial = State(0, (Worker(), Worker()), ((-1, 0),), getattr(program, "initial_memory", (0,)), ())
     seen = {initial: None}
     queue = deque([initial])
+    numbers = {initial: 0}
+    if frontier is None:
+        frontier = {}
+    frontier.update(actors=list(monitor_cover.ACTORS), nodes=[], terminals={})
     transitions = 0
     stuck = 0
     finals = {}
     while queue:
         state = queue.popleft()
+        node = numbers[state]
+        row = [-1, -1, -1]
+        frontier["nodes"].append(row)
         if state.main == len(actions) and all(w.pc == -3 for w in state.workers):
+            frontier["terminals"][str(node)] = "normal"
             values = tuple(w.result for w in state.workers)
             key = (state.history, values, state.memory)
             finals.setdefault(key, state)
@@ -208,16 +218,22 @@ def explore(program, mode):
                 moves.append((replace(state, main=state.main + 1), "main", f"join {who}"))
         for who, w in enumerate(state.workers):
             if w.pc >= -1 or w.pc in (-4, -5):
-                nxt = program.step(state, who)
+                try:
+                    nxt = program.step(state, who)
+                except ValueError as error:
+                    raise ValueError(f"worker-{who} at PC {w.pc}: {error}") from error
                 if nxt:
                     moves.append((nxt[0], who, nxt[1]))
         if not moves:
             stuck += 1
+            frontier["terminals"][str(node)] = "blocked"
         for nxt, actor, event in moves:
             transitions += 1
             if nxt not in seen:
                 seen[nxt] = (state, (actor, event))
+                numbers[nxt] = len(numbers)
                 queue.append(nxt)
+            row[0 if actor == "main" else actor + 1] = numbers[nxt]
     results = []
     for (history, values, memory), state in finals.items():
         trace = []
@@ -263,7 +279,7 @@ def receiver_problem(data, name, descriptor, model):
     return None
 
 
-def run(folder, example, target, spec):
+def run(folder, example, target, spec, check_frontier=None):
     start = time.monotonic()
     plan = route.resolve(folder, example, target, spec["bindingTask"])
     if isinstance(plan, interfaces.Unsupported) or tuple(plan.revisions) != (spec["revision"],):
@@ -287,7 +303,7 @@ def run(folder, example, target, spec):
         jdk = Path(runtime_jdk.home(feat))
         file = work / (owner.split(".")[-1] + ".class")
         file.write_bytes(data)
-        code, dis = jvm_disassembly.methods(jdk / "bin/javap", file)
+        code, dis = jvm_disassembly.methods(jdk / "bin/javap", file, jvm_options=("-XX:-UsePerfData",))
         ctor = code.get((owner.split(".")[-1], "()V"))
         if ("<clinit>", "()V") in runtime_jar.methods(data):
             raise ValueError("unrepresented receiver startup")
@@ -302,14 +318,30 @@ def run(folder, example, target, spec):
             from targets import synchronized_map
 
             p = synchronized_map.MapProgram(code, (name, desc), jdk, work, False)
-            results = {}
-            for distinct in (False, True):
-                p.distinct = distinct
-                for mode in ("ab", "ba", "overlap"):
-                    results[("distinct-" if distinct else "same-") + mode] = explore(p, mode)
         else:
             p = CounterProgram(code, (name, desc))
-            results = {mode: explore(p, mode) for mode in ("ab", "ba", "overlap")}
+        rules = {Path(module.__file__).name: runtime.sha256(Path(module.__file__))
+                 for module in (monitor_cover, proof_coverage, jvm_disassembly)}
+        binding = {"sourceKey": key, "entry": spec["entry"], "revision": spec["revision"],
+                   "classSha256": runtime.sha256(file), "originalJarSha256": original.sha256,
+                   "jdk": runtime_jdk.identity(jdk), "jdkModulesSha256": runtime.sha256(jdk / "lib/modules"),
+                   "disassembly": dis, "javapVmFlags": ["-XX:-UsePerfData"], "checkerSha256": runtime.sha256(Path(__file__))}
+        if is_map:
+            rules["synchronized_map.py"] = runtime.sha256(Path(synchronized_map.__file__))
+            binding["jdkWrapper"] = {"classes": p.classes, "methods": p.wrapper, "mutex": "the wrapper itself",
+                                     "delegate": p.delegate, "translatorSha256": rules["synchronized_map.py"]}
+        if check_frontier is not None:
+            count = monitor_cover.reopen(check_frontier, spec, p, binding, rules)
+            print(f"{spec['id']}: reopened all {count} enabled transitions")
+            return True
+        results, graphs, checked_counts = {}, {}, {}
+        for mode in monitor_cover.modes(is_map):
+            order = mode.split("-")[-1]
+            if is_map:
+                p.distinct = mode.startswith("distinct-")
+            graphs[mode] = {}
+            results[mode] = explore(p, order, frontier=graphs[mode])
+            checked_counts[mode] = monitor_cover.verify(p, order, results[mode], graphs[mode])
         if any(not m["completed"] or m["blockedTerminal"] for m in results.values()):
             raise ValueError("unfinished or vacuous bounded execution")
         # The independent real-thread control's concrete ordering and terminal heap must occur in the execution set.
@@ -318,28 +350,8 @@ def run(folder, example, target, spec):
             raise ValueError("the real JVM thread control did not complete")
         matched = []
         for row in controls[0].observations:
-            mode = ("ab", "ba", "overlap")[row["mode"]]
-            if is_map:
-                mode = ("distinct-" if row["distinct"] else "same-") + mode
-                values = row["success"]
-                final = tuple((None, "A", "B").index(owner) for owner in row["owners"])
-                if row["size"] != sum(value != 0 for value in final):
-                    raise ValueError("reported map size and stored owners disagree")
-            else:
-                values, final = row["tickets"], row["final"]
-            events = sorted(
-                [(t, ("invoke", i)) for i, t in enumerate(row["invoked"])]
-                + [(t, ("return", i)) for i, t in enumerate(row["returned"])]
-            )
-            history = tuple(event for _, event in events)
-            match = next(
-                (
-                    r
-                    for r in results[mode]["completed"]
-                    if r["history"] == history and list(r["returns"]) == values and r["field"] == final
-                ),
-                None,
-            )
+            mode, observation = monitor_cover.jvm_observation(row, is_map)
+            match = next((r for r in results[mode]["completed"] if monitor_cover.observation(r) == observation), None)
             if match is None:
                 raise ValueError(f"JVM thread history outside the bytecode exploration at {mode}")
             matched.append(
@@ -356,10 +368,8 @@ def run(folder, example, target, spec):
         if refuted and all(r["linearizable"] for r in matched):
             raise ValueError("the non-linearizable history needs a real JVM replay")
         doc = {
-            "schema": "java-monitor-histories/v1",
-            "sourceKey": key,
-            "entry": spec["entry"],
-            "revision": spec["revision"],
+            "schema": "java-monitor-histories/v2",
+            **binding,
             "status": "refuted" if refuted else "established",
             "scope": {
                 "memory": "sequentially consistent",
@@ -370,16 +380,14 @@ def run(folder, example, target, spec):
                 "completedCalls": 2,
                 "allocation": "one exact receiver and two fixed worker identities",
                 "scheduling": "all enabled compiled instructions plus start and join",
+                "startup": "two fixed platform workers, successful construction and start",
+                "externalWakeups": [],
+                "observer": "completed calls, real-time precedence, returns and terminal heap",
             },
-            "originalJarSha256": original.sha256,
-            "classSha256": runtime.sha256(file),
             "synchronizedMethod": p.synchronized,
             "field": p.field,
-            "jdk": runtime_jdk.identity(jdk),
-            "disassembly": dis,
             "explorations": results,
             "jvmReplays": matched,
-            "checkerSha256": runtime.sha256(Path(__file__)),
             "wallSeconds": round(time.monotonic() - start, 5),
             "peakProcessKiB": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         }
@@ -388,15 +396,13 @@ def run(folder, example, target, spec):
                 "one reservation receiver, one synchronized wrapper and its private HashMap, two fixed workers and up to two named keys"
             )
             doc["scope"]["initialValue"] = "empty map"
-            doc["jdkWrapper"] = {
-                "classes": p.classes,
-                "methods": p.wrapper,
-                "mutex": "the wrapper itself",
-                "delegate": p.delegate,
-                "translatorSha256": runtime.sha256(Path(synchronized_map.__file__)),
-            }
+        if monitor_cover.check_observations(doc, spec) != doc["status"]:
+            raise ValueError("recomputed terminal verdict differs")
+        packed = monitor_cover.pack({"sourceKey": key, "classSha256": doc["classSha256"], "modes": graphs})
+        doc["frontier"] = {"sha256": hashlib.sha256(packed).hexdigest(), "checked": checked_counts, "rules": rules}
         dest = folder / "records/monitor-histories" / spec["id"] / workflow.canonical_digest(doc)[:20]
         dest.mkdir(parents=True, exist_ok=True)
+        (dest / "frontier.json.gz").write_bytes(packed)
         (dest / "result.json").write_text(json.dumps(doc, indent=2) + "\n")
         print(
             spec["id"],
@@ -421,19 +427,39 @@ def evidence(folder, target, plan):
         }
         root = folder / "records/monitor-histories" / spec["id"]
         matched = []
+        refused = []
         for path in [root / "result.json", *sorted(root.glob("*/result.json"))]:
             if not path.is_file():
                 continue
-            doc = json.loads(path.read_text())
-            runs = doc.get("explorations", {})
-            if (doc.get("sourceKey") != key or not runs or not doc.get("jvmReplays")
-                or any(run.get("blockedTerminal") or not run.get("completed") for run in runs.values())):
-                continue
-            status = "refuted" if any(not row["linearizable"] for run in runs.values() for row in run["completed"]) else "established"
-            if doc.get("status") == status:
-                matched.append({"status": status, "record": path.relative_to(folder).as_posix()})
+            relative = path.relative_to(folder).as_posix()
+            try:
+                doc = json.loads(path.read_bytes())
+                if doc.get("sourceKey") != key:
+                    continue
+                status = monitor_cover.check_observations(doc, spec)
+                if doc.get("status") != status:
+                    raise ValueError("different terminal verdict")
+                item = {"status": status, "record": relative, "scope": doc["scope"]}
+                if doc.get("schema") == "java-monitor-histories/v2":
+                    if path.parent.name != workflow.canonical_digest(doc)[:20]:
+                        raise ValueError("changed content-addressed monitor receipt")
+                    graphs = monitor_cover.read_graphs(path, doc)
+                    proof_coverage.index_cover(monitor_cover.modes(spec.get("model") == "synchronized-map"),
+                                              graphs, lambda name: name)
+                    item["frontier"] = doc["frontier"]["sha256"]
+                    item["checked"] = doc["frontier"]["checked"]
+                    item["classSha256"] = doc["classSha256"]
+                    item["jdkModulesSha256"] = doc["jdkModulesSha256"]
+                elif doc.get("schema") != "java-monitor-histories/v1":
+                    raise ValueError("unknown monitor receipt schema")
+                matched.append(item)
+            except (OSError, ValueError, TypeError, KeyError, IndexError) as error:
+                refused.append({"record": relative, "reason": str(error)})
+        if refused:
+            entry["refused"] = refused
         if matched:
-            entry.update(matched[-1], records=matched)
+            best = next((r for r in reversed(matched) if "frontier" in r), matched[-1])
+            entry.update(best, records=matched)
         result.append(entry)
     return result
 
@@ -444,6 +470,7 @@ def main(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("example")
     parser.add_argument("contract")
+    parser.add_argument("--check-frontier", type=Path, help="rebuild the original subject and replay a v2 result.json")
     a = parser.parse_args(argv)
     (folder,) = build.EXAMPLES.glob(a.example + "-*")
     example = build.load_example(folder)
@@ -452,6 +479,6 @@ def main(argv):
     if len(match) != 1:
         parser.error("expected one declared bounded monitor contract")
     try:
-        return 0 if run(folder, example, target, match[0]) else 1
+        return 0 if run(folder, example, target, match[0], a.check_frontier) else 1
     except (OSError, ValueError, KeyError, IndexError) as error:
         parser.exit(1, f"{a.contract}: {error}\n")

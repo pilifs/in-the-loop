@@ -1,0 +1,25 @@
+{
+  "schema": "concurrency-publication-controls/v1",
+  "controls": {
+    "ticket-omit-overlap": {
+      "original": "examples/342-two-thread-tickets/records/monitor-histories/tickets-method/a2fcc538c40972d27177/result.json",
+      "originalSha256": "3ca227d5e4b9eba6ebbd9e51c29165c6b64892de4a1043ebc34612ed9c0f8ec6",
+      "before": "established",
+      "after": "refused",
+      "reason": "first missing coverage member 'overlap'"
+    },
+    "seats-empty-corpus": {
+      "original": "examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers.json",
+      "originalSha256": "5b0e114b619ff854e77b57ab612cd5230909fad594e46e8bcc226a592e0162ef",
+      "before": [
+        {
+          "workers": 2,
+          "cases": 0,
+          "record": "records/schedule-reduction/2-workers.json"
+        }
+      ],
+      "after": "refused",
+      "reason": "first missing coverage member ('distinct', (1, 1))"
+    }
+  }
+}

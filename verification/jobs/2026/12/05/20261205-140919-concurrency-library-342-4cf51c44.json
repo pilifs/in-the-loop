@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-140919-concurrency-library-342-4cf51c44",
+  "title": "Check compiled schedule coverage and registered observations for example 342",
+  "description": "Run each registered fixture through build.py on the same original subject. For tickets and map reservations, reopen the compiled class and JDK in a second process, compare every enabled successor and terminal observation, and challenge a deleted enabled edge. Preserve the seat corpus and its original JVM falsifier.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "native:monitor-histories",
+      "target:replay"
+    ]
+  },
+  "case": "concurrency-proof-library",
+  "batch": {
+    "id": "concurrency-library-frontier-recheck",
+    "row": "342",
+    "work": "4cf51c447fe07878d2aa3bfa54e185083ea3647cc5f1a987aa0f5ef54c22f603"
+  },
+  "submitted": {
+    "at": "2026-12-05T14:09:19+00:00"
+  },
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run numbered targets and check observations",
+      "phase": "proof",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py qualified-repeat 342"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/concurrency-proof-library/runs/qualified-repeat/342/summary.json",
+    "examples/342-two-thread-tickets/records/monitor-histories/tickets-method",
+    "examples/342-two-thread-tickets/records/monitor-histories/tickets-block",
+    "examples/342-two-thread-tickets/records/monitor-histories/tickets-split",
+    "verification/experiments/concurrency-proof-library/runs/qualified-repeat/342/missing-successor.json"
+  ]
+}

@@ -1,0 +1,63 @@
+# Concurrent Java proof coverage
+
+The first phase examines whether a proof receipt accounts for every actor it admits. The numbered ticket and map checks can now emit a graph and reopen it against the original compiled method and JDK. The second traversal derives the enabled actors independently and checks state identity, every terminal observation and each instruction of the recorded witnesses. Both traversals use the same bytecode instruction semantics and JDK-wrapper contract. The public reader checks the registered serial and overlapping calls against the original-JVM controls. [Library method and replay command](../../lib/README.md#bounded-schedule-coverage)
+
+## Starting evidence
+
+At `722522c5ad96`, the ticket reader accepted a copy of an authentic receipt with the entire overlap run removed. The seat reader accepted an empty two-worker corpus. The two calls used the original source locks and left the original receipts intact. The repaired record readers identify the missing overlap order and the first missing seat case, two distinct seats with one call per actor. [First attempts and input digests](../../verification/experiments/concurrency-proof-library/first-read.json) · [Results with the same changed receipts](../../verification/experiments/concurrency-proof-library/publication-controls.json)
+
+The original fixture jobs accounted for 14 registered claims. The compiled schedule checks established eleven and refuted two. The fourteenth has an original-JVM counterexample on the named-seat fixture. The first new seat job completed its two- and three-worker corpora and replayed the witness. Its readback expected one field where the observation contains both result and exception. The corrected baseline read back `[0, null]` at selector 12 on the same implementation. [Commissioning receipts](../../verification/experiments/concurrency-proof-library/commissioning-receipts.json)
+
+The first frontier jobs retained two further stops. Two JVMs running the pinned disassembler printed a HotSpot performance-counter warning into one listing. Exact comparison correctly refused those bytes. The corrected launcher suppresses that diagnostic and still checks the original class, JDK image and complete listing. The first seat producer passed a Python tuple to a check of the JSON call-count vector. Its corrected producer constructs the registered list before checking and serializing it.
+
+All three corrected jobs passed and reproduced all 14 registered verdicts. Across 21 invocation-order and alias configurations, fresh processes rebuilt the subjects and checked **8,293 states and 14,118 enabled actor transitions**. Removing a runnable worker's edge and recomputing the certificate digest was refused at state 2, worker 1, before that worker's invocation. Ten commissioning jobs settled in total, including four failed first attempts. [Ticket receipts](../../verification/experiments/concurrency-proof-library/runs/qualified-repeat/342/summary.json) · [Map receipts](../../verification/experiments/concurrency-proof-library/runs/qualified-repeat/343/summary.json) · [Deleted edge](../../verification/experiments/concurrency-proof-library/runs/qualified-repeat/342/missing-successor.json)
+
+| Final numbered job | What its fresh process checked | Job step time | Peak memory |
+|---|---|---:|---:|
+| 342 · tickets | 9 configurations, 2,715 states, 4,442 enabled transitions, and a rehashed missing-edge certificate | 13.098 s | 217.7 MiB |
+| 343 · map reservations | 12 configurations, 5,578 states, 9,676 enabled transitions, and same-key and distinct-key JVM readbacks | 12.497 s | 217.5 MiB |
+| 344 · seats | 12 two-worker cases, 3 three-worker cases, 36 JVM histories and the original named-seat JVM counterexample | 8.048 s | 206.2 MiB |
+
+For two workers making two calls each to seats sharing one ordered log, both sound strategies visited 4,003 distinct machine states and preserved all 206 observable outcomes. Exhaustive search explored 6,186 edges in 0.063587 s. Identity-aware reduction explored 4,002 and justified pruning 2,184 in 0.042090 s. Both measurements peaked at 54,256 KiB. The wrong by-name rule lost 136 outcomes. The baseline repeat took 0.026803 s exhaustive and 0.039383 s reduced on that same case, so the relative timing changed between runs. [Final two-worker costs](../../examples/344-seat-schedule-reduction/records/schedule-reduction/2-workers/26f0e88f8b0c95f2b9d0/result.json) · [Three-worker costs](../../examples/344-seat-schedule-reduction/records/schedule-reduction/3-workers/16182780408fa8f0f3f7/result.json)
+
+Run `python3 verification/experiments/concurrency-proof-library/commission.py --read-results` to verify the receipt digests and recover the per-job counts. A 46-file copy containing the reader, sealed receipts and recorded outputs reproduced the same table in a directory without Git or a runner. The seat records distinguish unique machine states from visited search nodes, which also contain the sleep set. They report enabled, explored and justified-pruned edges, terminal classes, wall time and peak resident memory. The deliberately incorrect by-name comparison has its own outcomes. Its pruning contributes zero to the justified count.
+
+The command `python3 examples/tools/build.py --plan 343 --task history-split` exposes the original class and JDK image digests, scope, recorded observations and frontier counts. The commissioning jobs use the following command for a fresh-process check of the ticket-method certificate. The manifests give the corresponding jobs for the other cases. [Original jobs](../../verification/experiments/concurrency-proof-library/baseline.manifest.json) · [Final verification jobs](../../verification/experiments/concurrency-proof-library/frontier-repeat.manifest.json)
+
+```sh
+python3 examples/tools/build.py 342 --monitor-histories tickets-method --check-frontier \
+  examples/342-two-thread-tickets/records/monitor-histories/tickets-method/805cc97ee8fe5f269f94/result.json
+```
+
+## Which claim each gate covers
+
+| Gate | Disposition and scope |
+|---|---|
+| Ticket issuance, example 342 | **Established** for the protected methods within two fixed workers, one invocation per worker and SC execution. **Refuted** for the overlapping split operation. Both serial orders meet their registered property. |
+| Map reservations, example 343 | **Established** for whole-method exclusion, final size and distinct keys. **Refuted** for the split operation on the same key. Both callers can succeed while only one owner is stored. The bounded check binds the JDK wrapper mutex and private delegate. |
+| Seat reduction, example 344 | **Established** for the registered alias and shared-log cases. The two-worker JVM controls cover 36 histories. Three-worker support covers one call per worker. Its exhaustive, identity-aware and sequential results have 90 distinct-seat, 198 aliased-seat and 342 shared-log outcomes. JVM witnesses for the three-worker corpus remain **open**. The by-name reduction is **refuted**. |
+| Platform startup, example 391 | **Open** from the three original public entries at `Thread.<init>()V`. Under successful construction the two protected cases are **established**, and the mixed-lock case is **refuted**. The pre-start and conditional claims have separate registrations. The eight JVM controls include absent, stored-null and removed parent bindings and a throwing `childValue`. [Registrations and original receipts](../../verification/experiments/concurrency-proof-library/startup-registration.json) |
+| Three-worker duty mask, example 402 | The earlier fixture checked six atomic orders and 90 split orders. The split included 48 zero observations at the third commit. Bringing the original three-worker assertion through the new shared frontier remains **open**. [Original measurement](../../verification/receiver-discovery/deeper/opening/schedule/schedules/measurement.json) |
+| Exception unwinding, opposite-order locks, reentrancy and a runnable third actor | **Open** on new compiled fixtures. The library's small graph controls distinguish disabled actions, live peers, normal exits and exceptional exits. They establish properties of the coverage verifier. [Verifier controls](../../lib/python/test_proof_coverage.py) |
+| Java memory model and reference-array atomics | **Open**. The current monitor receipts cover SC. The release/acquire publication positive, refusal of a Java-wide exclusion for the plain-field store-buffer case, race-freedom coverage, and the exact VarHandle operations each need a compiled binding. [Java happens-before rules](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4.5) · [VarHandle access modes](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/invoke/VarHandle.html) |
+| Jackson Core #1825 | **Open** for the repaired caller's bounded SC property and bytecode-linked arbitrary-history induction. The first assessment registers fresh link identities, callback entries, unchanged controls, exceptional return and the precise boundary at the public caller. The parent comparison uses existing upstream regression evidence for the reported concurrent failure. [Scoped assessment](../../verification/experiments/concurrency-proof-library/round-1/jackson.md) |
+| Kafka #24425 | **Established** in the earlier bounded protocol model, with six original-JVM readbacks per revision. Java-to-model correspondence across listener entry, return and exceptional retry remains **open**. The first new assessment asks for one checked transition and the observable interference boundary. [Scoped assessment](../../verification/experiments/concurrency-proof-library/round-1/kafka.md) |
+| Reactor #3707 and subsequent transfers | **Open**. The disclosed Reactor artifacts have not been opened for this campaign. Freeze the shared implementation and its admitted signatures before the first attempt. The Kafka deadline, Netty timer, Spring permit and lz4 cold-loader extensions depend on the observed blocker. |
+
+## Independent selector coverage
+
+Example 341 reuses the same exact-membership check with a domain derived independently from the UTF-8 oracle. For each claim the recheck opens its measured registration, collector packet, classpath, checker output for every leaf and historical four-byte proof. It then unions only the decisions on the original binding. [Machine-readable coverage](../../verification/experiments/concurrency-proof-library/utf8-cover.json) · [Recheck command implementation](../../verification/experiments/concurrency-proof-library/utf8_cover.py)
+
+| Original claim | Strictly decided out of 5,578 | First open selector |
+|---|---:|---:|
+| Stream text | 98 | 14 |
+| Stream repeated EOF | 98 | 18 |
+| BOM text | 46 | 14 |
+| BOM repeated EOF | 46 | 14 |
+| Per-chunk repeated EOF | 3,530 | 3,530 |
+
+Deleting an authentic singleton exposed selector 4. Replacing a passed one-selector interval with another passed interval kept the apparent count but exposed the missing interval `[0, 1)`. Using the text evidence for the EOF question failed the original claim binding. All five broader strict obligations remain open.
+
+## Stopping point
+
+**The bounded fixture coverage gate is established. The upstream product gate awaits round 1.** The staged declaration pins two comparisons and three memberships. Jackson receives the new `pool-link-coverage-1` assessment. Kafka receives the new `callback-ownership-1` assessment alongside its already-landed `protocol-1` review. Both new workers receive their case scopes at the verified library snapshot `26305c3dff11`. The watcher handoff is `await-round`. The return will identify the first uncovered bytecode transition on each project. Jackson's arbitrary-history induction, the Java memory-model gate and the frozen Reactor transfer remain open. [Round 1 declaration](rounds/in-the-loop-concurrency-proof-library/1/declaration.json)

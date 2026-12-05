@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-134424-concurrency-library-344-9a5543a3",
+  "title": "Repeat the original concurrency fixture claims on example 344",
+  "description": "Reopen each registered fixture claim on its compiled original using the numbered target. Retain fresh JVM controls, schedule records, distinct outcomes and the registered worker bounds. Pin the starting implementation by digest.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "native:monitor-histories",
+      "target:replay"
+    ]
+  },
+  "case": "concurrency-proof-library",
+  "batch": {
+    "id": "concurrency-library-original-seat-readback",
+    "row": "344",
+    "work": "9a5543a3d5d1749c4b3fbdc0df7d9a53d98c5ae8dbac550c5c40337e6b97594a"
+  },
+  "submitted": {
+    "at": "2026-12-05T13:44:24+00:00"
+  },
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run numbered targets and check observations",
+      "phase": "proof",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py baseline-repeat 344"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/summary.json",
+    "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/2-workers.json",
+    "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/3-workers.json",
+    "verification/experiments/concurrency-proof-library/runs/baseline-repeat/344/owners-named.json"
+  ]
+}

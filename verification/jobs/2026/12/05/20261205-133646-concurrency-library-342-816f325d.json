@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-133646-concurrency-library-342-816f325d",
+  "title": "Repeat the original concurrency fixture claims on example 342",
+  "description": "Reopen each registered fixture claim on its compiled original using the numbered target. Retain fresh JVM controls, schedule records, distinct outcomes and the registered worker bounds. Pin the starting implementation by digest.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "native:monitor-histories",
+      "target:replay"
+    ]
+  },
+  "case": "concurrency-proof-library",
+  "batch": {
+    "id": "concurrency-library-original-commission",
+    "row": "342",
+    "work": "816f325da2fa177d9c58551f2d4b0976e9925ef32c9e281478c5a6c33b2f560e"
+  },
+  "submitted": {
+    "at": "2026-12-05T13:36:46+00:00"
+  },
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run numbered targets and check observations",
+      "phase": "proof",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py baseline 342"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/concurrency-proof-library/runs/baseline/342/summary.json",
+    "verification/experiments/concurrency-proof-library/runs/baseline/342/tickets-method.json",
+    "verification/experiments/concurrency-proof-library/runs/baseline/342/tickets-block.json",
+    "verification/experiments/concurrency-proof-library/runs/baseline/342/tickets-split.json"
+  ]
+}

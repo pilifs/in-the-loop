@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-133646-concurrency-library-343-133bdc55",
+  "title": "Repeat the original concurrency fixture claims on example 343",
+  "description": "Reopen each registered fixture claim on its compiled original using the numbered target. Retain fresh JVM controls, schedule records, distinct outcomes and the registered worker bounds. Pin the starting implementation by digest.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "native:monitor-histories",
+      "target:replay"
+    ]
+  },
+  "case": "concurrency-proof-library",
+  "batch": {
+    "id": "concurrency-library-original-commission",
+    "row": "343",
+    "work": "133bdc55721e689653761ec5536eca533cfbcd9b07a64971828e51664041a158"
+  },
+  "submitted": {
+    "at": "2026-12-05T13:36:46+00:00"
+  },
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run numbered targets and check observations",
+      "phase": "proof",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py baseline 343"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/concurrency-proof-library/runs/baseline/343/summary.json",
+    "verification/experiments/concurrency-proof-library/runs/baseline/343/reservations-whole.json",
+    "verification/experiments/concurrency-proof-library/runs/baseline/343/reservations-split.json"
+  ]
+}

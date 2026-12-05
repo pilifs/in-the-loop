@@ -1,0 +1,238 @@
+{
+  "schema": "monitor-startup-obligations/v1",
+  "numberedTarget": {
+    "path": "examples/391-class-monitor-identity/target.json",
+    "sha256": "220841ad670101dff64b34e3e59c16dddba3c9ea5b93db65d87b840eaa825a94"
+  },
+  "caller": {
+    "path": "examples/391-class-monitor-identity/adapter/MonitorIdentity.java",
+    "sha256": "df041fba436a8ffeb7df59a0961ba53ba383b8b3af47c049cb872a2067a89076"
+  },
+  "originalClasses": {
+    "MonitorIdentity$1.class": "10d18593a4cc6e0703f2841bec8838a662b0921329908e035589aa655bafcdd5",
+    "MonitorIdentity$Worker.class": "50c56bcda12eeeb85a8e6982f14e28caddbb2a79be0c663314624c33f571186e",
+    "MonitorIdentity.class": "6bfcc992c1d5bd773a7eebe861460b0c871cf62a6b78974c59b0a3e4d9534096"
+  },
+  "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+  "actors": [
+    "caller",
+    "one platform worker"
+  ],
+  "heap": "One worker instance, its defining class monitor and the shared static field.",
+  "claims": [
+    {
+      "id": "monitors-matched-public-entry",
+      "targetTask": "monitors-matched",
+      "entry": "MonitorIdentity#matched()Z",
+      "phase": "public-entry",
+      "claim": {
+        "path": "examples/391-class-monitor-identity/claims/monitoridentity-matched.json",
+        "sha256": "3ac6c3ac1822c55e95217f9c03ec1ad7dde6d579f1de063ad886532e349b7135"
+      },
+      "guard": "true",
+      "assertion": "result",
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 8
+      },
+      "prediction": "established",
+      "method": "strict original caller",
+      "status": "open",
+      "firstOperation": "java.lang.Thread.<init>()V in MonitorIdentity$Worker.<init>",
+      "controls": {
+        "path": "verification/java-semantics-gap/monitor-startup/measurement.json",
+        "sha256": "cb6a13c86316c28cd9882203d5de3d8ffb487962bc5aac4fe8a8192da20ac556"
+      },
+      "falsifier": "A stored-null entry fails to call childValue, an absent entry calls it, or a throwing childValue fails to escape before a shared write."
+    },
+    {
+      "id": "monitors-matched-post-construction",
+      "targetTask": "monitors-matched",
+      "entry": "MonitorIdentity#matched()Z",
+      "phase": "post-construction",
+      "claim": {
+        "path": "examples/391-class-monitor-identity/claims/monitoridentity-matched.json",
+        "sha256": "3ac6c3ac1822c55e95217f9c03ec1ad7dde6d579f1de063ad886532e349b7135"
+      },
+      "guard": "true",
+      "assertion": "result",
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 8
+      },
+      "prediction": "established",
+      "method": "bounded SC bytecode exploration",
+      "assumption": "Successful worker construction. The named start, join and monitor operations then follow the registered schedule model.",
+      "evidence": {
+        "path": "verification/java-semantics-gap/monitor-schedules/measurement.json",
+        "sha256": "f9f9b44886b495a780870a8c48542a088a99f7712662a3a7849c89df43c43dd8"
+      },
+      "status": "established",
+      "falsifier": "Use the instance and class as different locks, or drop the implicit static synchronized acquisition.",
+      "states": 131,
+      "transitions": 204
+    },
+    {
+      "id": "monitors-mixed-public-entry",
+      "targetTask": "monitors-mixed",
+      "entry": "MonitorIdentity#mixed()Z",
+      "phase": "public-entry",
+      "claim": {
+        "path": "examples/391-class-monitor-identity/claims/monitoridentity-mixed.json",
+        "sha256": "03d24625370eed187ad5a2217510fa895fdca4d72cc28ccabcb9159b4fd5336f"
+      },
+      "guard": "true",
+      "assertion": "result",
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 8
+      },
+      "prediction": "refuted",
+      "method": "strict original caller",
+      "status": "open",
+      "firstOperation": "java.lang.Thread.<init>()V in MonitorIdentity$Worker.<init>",
+      "controls": {
+        "path": "verification/java-semantics-gap/monitor-startup/measurement.json",
+        "sha256": "cb6a13c86316c28cd9882203d5de3d8ffb487962bc5aac4fe8a8192da20ac556"
+      },
+      "falsifier": "A stored-null entry fails to call childValue, an absent entry calls it, or a throwing childValue fails to escape before a shared write."
+    },
+    {
+      "id": "monitors-mixed-post-construction",
+      "targetTask": "monitors-mixed",
+      "entry": "MonitorIdentity#mixed()Z",
+      "phase": "post-construction",
+      "claim": {
+        "path": "examples/391-class-monitor-identity/claims/monitoridentity-mixed.json",
+        "sha256": "03d24625370eed187ad5a2217510fa895fdca4d72cc28ccabcb9159b4fd5336f"
+      },
+      "guard": "true",
+      "assertion": "result",
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 8
+      },
+      "prediction": "refuted",
+      "method": "bounded SC bytecode exploration",
+      "assumption": "Successful worker construction. The named start, join and monitor operations then follow the registered schedule model.",
+      "evidence": {
+        "path": "verification/java-semantics-gap/monitor-schedules/measurement.json",
+        "sha256": "f9f9b44886b495a780870a8c48542a088a99f7712662a3a7849c89df43c43dd8"
+      },
+      "status": "refuted",
+      "falsifier": "Use the instance and class as different locks, or drop the implicit static synchronized acquisition.",
+      "states": 239,
+      "transitions": 399
+    },
+    {
+      "id": "monitors-synchronized-method-public-entry",
+      "targetTask": "monitors-synchronized-method",
+      "entry": "MonitorIdentity#synchronizedMethod()Z",
+      "phase": "public-entry",
+      "claim": {
+        "path": "examples/391-class-monitor-identity/claims/monitoridentity-synchronized-method.json",
+        "sha256": "cb32e2b1b50348400edfa194fd4e0e44762250f8deedb4d268f2a2efeaab0ba2"
+      },
+      "guard": "true",
+      "assertion": "result",
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 8
+      },
+      "prediction": "established",
+      "method": "strict original caller",
+      "status": "open",
+      "firstOperation": "java.lang.Thread.<init>()V in MonitorIdentity$Worker.<init>",
+      "controls": {
+        "path": "verification/java-semantics-gap/monitor-startup/measurement.json",
+        "sha256": "cb6a13c86316c28cd9882203d5de3d8ffb487962bc5aac4fe8a8192da20ac556"
+      },
+      "falsifier": "A stored-null entry fails to call childValue, an absent entry calls it, or a throwing childValue fails to escape before a shared write."
+    },
+    {
+      "id": "monitors-synchronized-method-post-construction",
+      "targetTask": "monitors-synchronized-method",
+      "entry": "MonitorIdentity#synchronizedMethod()Z",
+      "phase": "post-construction",
+      "claim": {
+        "path": "examples/391-class-monitor-identity/claims/monitoridentity-synchronized-method.json",
+        "sha256": "cb32e2b1b50348400edfa194fd4e0e44762250f8deedb4d268f2a2efeaab0ba2"
+      },
+      "guard": "true",
+      "assertion": "result",
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 8
+      },
+      "prediction": "established",
+      "method": "bounded SC bytecode exploration",
+      "assumption": "Successful worker construction. The named start, join and monitor operations then follow the registered schedule model.",
+      "evidence": {
+        "path": "verification/java-semantics-gap/monitor-schedules/measurement.json",
+        "sha256": "f9f9b44886b495a780870a8c48542a088a99f7712662a3a7849c89df43c43dd8"
+      },
+      "status": "established",
+      "falsifier": "Use the instance and class as different locks, or drop the implicit static synchronized acquisition.",
+      "states": 95,
+      "transitions": 136
+    }
+  ],
+  "unchangedControls": [
+    {
+      "entry": "constructor",
+      "parentBinding": "absent",
+      "childValueCalls": 0,
+      "result": "NEW",
+      "finalShared": 41
+    },
+    {
+      "entry": "constructor",
+      "parentBinding": "null",
+      "childValueCalls": 1,
+      "result": "NEW",
+      "finalShared": 41
+    },
+    {
+      "entry": "constructor",
+      "parentBinding": "present",
+      "childValueCalls": 1,
+      "result": "NEW",
+      "finalShared": 41
+    },
+    {
+      "entry": "constructor",
+      "parentBinding": "removed",
+      "childValueCalls": 0,
+      "result": "NEW",
+      "finalShared": 41
+    },
+    {
+      "entry": "matched",
+      "parentBinding": "present",
+      "childValueCalls": 1,
+      "result": "true",
+      "finalShared": 6
+    },
+    {
+      "entry": "matched",
+      "parentBinding": "throw",
+      "childValueCalls": 1,
+      "result": "original exception",
+      "finalShared": 41
+    },
+    {
+      "entry": "mixed",
+      "parentBinding": "throw",
+      "childValueCalls": 1,
+      "result": "original exception",
+      "finalShared": 41
+    },
+    {
+      "entry": "synchronizedMethod",
+      "parentBinding": "throw",
+      "childValueCalls": 1,
+      "result": "original exception",
+      "finalShared": 41
+    }
+  ]
+}

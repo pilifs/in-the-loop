@@ -8,11 +8,16 @@ import json
 import multiprocessing
 from pathlib import Path
 import resource
+import re
 import tempfile
 import time
 
 import jvm_disassembly
+import proof_coverage
 from targets import interfaces, route, runtime, runtime_jar, runtime_jdk, sidecar, workflow
+
+
+SCOPE = "completed calls under sequential consistency; fixed objects, monitors and audit capacity"
 
 
 def replace_at(values, index, value):
@@ -102,6 +107,8 @@ def execute(shape, limits, strategy):
     final = set()
     seen = set()
     transitions = pruned = 0
+    enabled_count = diamonds = 0
+    completed_states = set()
     stack = [(initial(n), frozenset())]
     while stack:
         s, sleep = stack.pop()
@@ -111,6 +118,7 @@ def execute(shape, limits, strategy):
         seen.add(node)
         if s.pcs == tuple(8 * c for c in limits):
             final.add(outcome(s, shape))
+            completed_states.add(s)
             continue
         enabled = {}
         for who in range(n):
@@ -118,7 +126,8 @@ def execute(shape, limits, strategy):
             if move:
                 enabled[who] = move
         if not enabled:
-            raise ValueError("unfinished deadlocked history")
+            raise ValueError(f"unfinished deadlocked history at actor PCs {s.pcs}")
+        enabled_count += len(enabled)
         if strategy == "by-name":
             # A deliberately incorrect persistent set picks one named monitor
             # when two acquisitions appear independent. A second handle can
@@ -146,11 +155,16 @@ def execute(shape, limits, strategy):
                             b = concrete(enabled[other][0], shape, limits, who)
                             if not a or not b or a[0] != b[0]:
                                 raise ValueError("claimed independent transitions do not commute")
+                            diamonds += 1
                         preserved.add(other)
                 prior.add(who)
             transitions += 1
             stack.append((successor, frozenset(preserved)))
-    return final, {"visitedStates": len(seen), "transitions": transitions, "sleepSetPruned": pruned}
+    return final, {"visitedStates": len(seen), "uniqueMachineStates": len({s for s, _ in seen}),
+                   "enabledTransitions": enabled_count, "transitions": transitions, "sleepSetPruned": pruned,
+                   "justifiedPruned": pruned if strategy == "identity" else 0,
+                   "commutingPairsChecked": diamonds,
+                   "terminalClasses": {"normal": len(completed_states), "blocked": 0, "exceptional": 0}}
 
 
 def sequential(shape, limits):
@@ -298,8 +312,9 @@ def run(folder, example, target, spec, workers):
     out.mkdir(parents=True, exist_ok=True)
     if workers == 3:
         previous = json.loads((out / "2-workers.json").read_text())
-        if previous["sourceKey"] != key or not previous["exactOutcomeAgreement"]:
+        if previous["sourceKey"] != key:
             raise ValueError("the two-worker corpus must agree first")
+        check_record(previous, 2)
     rows = []
     jvm_matches = 0
     with tempfile.TemporaryDirectory(prefix="seat-reduction-") as temp:
@@ -365,7 +380,7 @@ def run(folder, example, target, spec, workers):
                 rows.append(
                     {
                         "shape": shape,
-                        "calls": limits,
+                        "calls": list(limits),
                         "measurements": metrics,
                         "byNameMissing": len(missing),
                         "firstMissing": json.loads(missing[0]) if missing else None,
@@ -377,21 +392,73 @@ def run(folder, example, target, spec, workers):
         if not any(row["byNameMissing"] for row in rows if row["shape"] == shape):
             raise ValueError("the by-name control failed to distinguish " + shape)
     report = {
-        "schema": "java-seat-reduction/v1",
+        "schema": "java-seat-reduction/v2",
         "sourceKey": key,
         "workers": workers,
         "exactOutcomeAgreement": True,
-        "scope": "completed calls under sequential consistency; fixed objects, monitors and audit capacity",
+        "scope": SCOPE,
         "bytecode": binding,
         "originalJarSha256": original.sha256,
         "jdk": runtime_jdk.identity(home),
+        "jdkModulesSha256": runtime.sha256(home / "lib/modules"),
         "checkerSha256": runtime.sha256(Path(__file__)),
         "JVMHistoriesMatched": jvm_matches,
         "cases": rows,
     }
-    (out / f"{workers}-workers.json").write_text(json.dumps(report, indent=2) + "\n")
+    check_record(report, workers)
+    payload = json.dumps(report, indent=2) + "\n"
+    attempt = out / f"{workers}-workers" / workflow.canonical_digest(report)[:20]
+    attempt.mkdir(parents=True, exist_ok=True)
+    (attempt / "result.json").write_text(payload)
+    (out / f"{workers}-workers.json").write_text(payload)
     print(f"{workers} workers: {len(rows)} exact set comparisons and {jvm_matches} JVM histories")
     return 0
+
+
+def check_record(doc, workers):
+    if (doc.get("schema") not in ("java-seat-reduction/v1", "java-seat-reduction/v2")
+            or type(workers) is not int or workers not in (2, 3)
+            or doc.get("workers") != workers or doc.get("exactOutcomeAgreement") is not True):
+        raise ValueError("different worker count or outcome agreement")
+    if doc.get("scope") != SCOPE:
+        raise ValueError("different schedule memory model or execution bounds")
+    if type(doc["JVMHistoriesMatched"]) is not int or doc["JVMHistoriesMatched"] != (36 if workers == 2 else 0):
+        raise ValueError("different original-JVM history coverage")
+    calls = tuple(product((1, 2), repeat=2)) if workers == 2 else ((1, 1, 1),)
+    domain = [(shape, counts) for shape in ("distinct", "alias", "shared-log") for counts in calls]
+    def coordinates(case):
+        if not isinstance(case["calls"], list) or any(type(n) is not int for n in case["calls"]):
+            raise ValueError("invalid registered call counts")
+        return case["shape"], tuple(case["calls"])
+
+    cases = proof_coverage.index_cover(domain, doc["cases"], coordinates)
+    falsified = set()
+    for (shape, _), case in cases.items():
+        metrics = case["measurements"]
+        results = [(metrics[name]["outcomes"], metrics[name]["outcomesSha256"])
+                   for name in ("exhaustive", "identity", "sequential")]
+        size, digest = results[0]
+        if (type(size) is not int or size < 1 or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                or any(item != results[0] for item in results)):
+            raise ValueError("different exhaustive, reduced or sequential outcome sets")
+        lost = case["byNameMissing"]
+        if (type(lost) is not int or not 0 <= lost < size or metrics["by-name"]["outcomes"] != size-lost
+                or (case["firstMissing"] is None) != (lost == 0)
+                or (metrics["by-name"]["outcomesSha256"] == digest) != (lost == 0)):
+            raise ValueError("the by-name falsifier disagrees with the recorded outcomes")
+        if lost:
+            falsified.add(shape)
+        if doc["schema"] == "java-seat-reduction/v2":
+            for name in ("exhaustive", "identity", "by-name"):
+                row = metrics[name]
+                if (row["enabledTransitions"] != row["transitions"] + row["sleepSetPruned"]
+                        or row["justifiedPruned"] != (row["sleepSetPruned"] if name == "identity" else 0)
+                        or not 0 < row["uniqueMachineStates"] <= row["visitedStates"]
+                        or row["terminalClasses"] != {"normal": row["terminalClasses"]["normal"], "blocked": 0, "exceptional": 0}
+                        or row["terminalClasses"]["normal"] < row["outcomes"]):
+                    raise ValueError(f"incomplete {name} transition accounting")
+    if not {"alias", "shared-log"} <= falsified:
+        raise ValueError("missing alias or shared-log falsifier")
 
 
 def evidence(folder, plan, spec):
@@ -402,28 +469,29 @@ def evidence(folder, plan, spec):
         return None
     key = workflow.canonical_digest({"spec": spec, "lock": locked.source})
     completed = []
-    for path in sorted((folder / "records/schedule-reduction").glob("*-workers.json")):
-        doc = json.loads(path.read_text())
-        if doc.get("sourceKey") != key or not doc.get("exactOutcomeAgreement"):
-            continue
-        if all(
-            len(
-                {
-                    case["measurements"][name]["outcomesSha256"]
-                    for name in ("exhaustive", "identity", "sequential")
-                }
-            )
-            == 1
-            for case in doc["cases"]
-        ):
-            completed.append(
-                {
-                    "workers": doc["workers"],
-                    "cases": len(doc["cases"]),
-                    "record": path.relative_to(folder).as_posix(),
-                }
-            )
-    return {"sourceKey": key, "recorded": completed}
+    refused = []
+    records = folder / "records/schedule-reduction"
+    seen = set()
+    for path in [*sorted(records.glob("*-workers/*/result.json")), *sorted(records.glob("*-workers.json"))]:
+        relative = path.relative_to(folder).as_posix()
+        try:
+            doc = json.loads(path.read_text())
+            if doc.get("sourceKey") != key:
+                continue
+            identity = workflow.canonical_digest(doc)
+            if path.name == "result.json" and path.parent.name != identity[:20]:
+                raise ValueError("changed content-addressed seat receipt")
+            name = path.parent.parent.name if path.name == "result.json" else path.stem
+            workers = int(name.removesuffix("-workers"))
+            check_record(doc, workers)
+            if identity in seen:
+                continue
+            seen.add(identity)
+            completed.append({"workers": workers, "cases": len(doc["cases"]), "record": relative,
+                              "scope": doc["scope"], "JVMHistoriesMatched": doc["JVMHistoriesMatched"]})
+        except (ValueError, KeyError, TypeError, OSError) as error:
+            refused.append({"record": relative, "reason": str(error)})
+    return {"sourceKey": key, "recorded": completed, **({"refused": refused} if refused else {})}
 
 
 def main(argv):
