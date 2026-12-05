@@ -1,0 +1,170 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/guided/20/20261205-020000-java-pr-proof-transf-guided-20-b6374762/result.json
+@@ -0,0 +1,167 @@
++{
++  "schema": "transfer-execution/v1",
++  "job": "20261205-020000-java-pr-proof-transf-guided-20-b6374762",
++  "position": 20,
++  "arm": "guided",
++  "statementSha256": "c7cbe3c59608f7f07382c86acb848b9d12f077accdd951d53514b31821618ba9",
++  "sourceSha256": "b1f48a25b9094838eeb5367cb06e23c9cf571d17504566b645cd855a372e7c6d",
++  "jdk": {
++    "id": "jdk-25.0.5-8-LTS",
++    "lockTree": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++    "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
++  },
++  "sides": {
++    "fix": {
++      "revision": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "sha256": "542c679bc96fc102e618143c1900bdea7e8d493a041b492844125cb85a1f2d36",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "own"
++        },
++        {
++          "file": "failureaccess-1.0.3.jar",
++          "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "error_prone_annotations-2.52.0.jar",
++          "sha256": "24822b246a2da324006fc5a1c940b1d2cf9cd716e530155c39fea695d5ab01c4",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "j2objc-annotations-3.1.jar",
++          "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "ranged=true\nlegacy=480\nslices=5376\naliases=15\nmismatches=0\n",
++          "stderr": "",
++          "seconds": 0.051,
++          "cpuSeconds": 0.075,
++          "peakMB": 42.4,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpvy697zdq",
++            "-cp",
++            "/tmp/tmpvy697zdq/caller:/home/filip/.cache/in-the-loop/readiness/work/cfe8f2b5fe3c1bb3-fee35956/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/errorprone/error_prone_annotations/2.52.0/error_prone_annotations-2.52.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
++            "P20"
++          ]
++        }
++      ]
++    },
++    "parent": {
++      "revision": "1b402e477ebdc9b032cd1761882480a93d75224b",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "sha256": "ca47ebf92bde3a1fe4e4d0f70af8ae5628cc19047ee16f628489d1063761c3ec",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "own"
++        },
++        {
++          "file": "failureaccess-1.0.3.jar",
++          "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "error_prone_annotations-2.52.0.jar",
++          "sha256": "24822b246a2da324006fc5a1c940b1d2cf9cd716e530155c39fea695d5ab01c4",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "j2objc-annotations-3.1.jar",
++          "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "ranged=false\nlegacy=480\nslices=0\naliases=15\nmismatches=0\n",
++          "stderr": "",
++          "seconds": 0.061,
++          "cpuSeconds": 0.086,
++          "peakMB": 42.2,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpvy697zdq",
++            "-cp",
++            "/tmp/tmpvy697zdq/caller:/home/filip/.cache/in-the-loop/readiness/work/cfe8f2b5fe3c1bb3-fee35956/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/errorprone/error_prone_annotations/2.52.0/error_prone_annotations-2.52.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
++            "P20"
++          ]
++        }
++      ]
++    }
++  },
++  "compile": {
++    "exit": 0,
++    "killed": false,
++    "stdout": "[0.002s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/4 because it is locked by another process (errno = 11)\n",
++    "stderr": "",
++    "seconds": 0.904,
++    "cpuSeconds": 1.719,
++    "peakMB": 103.4,
++    "argv": [
++      "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/javac",
++      "-proc:none",
++      "-g",
++      "-parameters",
++      "--release",
++      "17",
++      "-cp",
++      "/home/filip/.cache/in-the-loop/readiness/work/cfe8f2b5fe3c1bb3-fee35956/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/errorprone/error_prone_annotations/2.52.0/error_prone_annotations-2.52.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
++      "-d",
++      "/tmp/tmpvy697zdq/caller",
++      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-guided-20-b6374762/001-edbb7d/work/verification/experiments/java-pr-proof-transfer-20/guided/P20.java"
++    ]
++  },
++  "callerClasses": {
++    "P20.class": "1c58f9366dd8ea29c1d1efc90060a037b57b5389ce6fe4b6d8c5b8b64f94d264"
++  },
++  "registrationSha256": "0f4aa3bf387a9ebf22330a6b41326b22c7135fdb15d8d6cb2e6f5e11e2f016b2"
++}

@@ -1,0 +1,312 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-020000-java-pr-proof-transf-guided-20-b6374762",
+  "title": "Java proof transfer guided-20 on the pinned original pair",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.2s, peak 99.4 MiB (estimated 4m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-020000-java-pr-proof-transf-guided-20-b6374762.json",
+    "sha256": "293ad0fecc54f803befce0dd3f0d4e5e61786b6d8bb8f77129618445cb49ca66",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-020000-java-pr-proof-transf-guided-20-b6374762",
+      "title": "Java proof transfer guided-20 on the pinned original pair",
+      "description": "Measure the guided caller and its registered controls at position 20. Bind each side to its original inventory. Retain the first failed operation and both side results.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "original-jvm",
+          "source:provenance"
+        ]
+      },
+      "case": "java-pr-proof-transfer-20",
+      "batch": {
+        "id": "java-pr-proof-transfer-20-guided",
+        "row": "guided-20",
+        "work": "b6374762416ecc2e0bba66f95658d94a28f20c9dbd9b3ba0d4f4d98034151e1e"
+      },
+      "submitted": {
+        "at": "2026-12-05T02:00:00Z"
+      },
+      "needs": [
+        {
+          "job": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "4m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Recover original artifacts and measure both sides",
+          "phase": "other",
+          "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/guided/20.json 0f4aa3bf387a9ebf22330a6b41326b22c7135fdb15d8d6cb2e6f5e11e2f016b2"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/java-pr-proof-transfer-20/measurements/guided/20"
+      ]
+    }
+  },
+  "sourceCommit": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+  "startedAt": "2026-12-05T02:32:47+00:00",
+  "finishedAt": "2026-12-05T02:33:30+00:00",
+  "wallSeconds": 43.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2720410,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "2f4707499cc7eba489a39581bdabcb6c3768d12b",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 104230912,
+    "wallSeconds": 1.2,
+    "cpuSeconds": 2.0,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Recover original artifacts and measure both sides",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/guided/20.json 0f4aa3bf387a9ebf22330a6b41326b22c7135fdb15d8d6cb2e6f5e11e2f016b2",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 1.206,
+      "cpuSeconds": 2.027,
+      "cpuThrottledSeconds": 0.2,
+      "peakMemoryBytes": 104230912,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-recover-original-artifacts-and.log",
+        "lines": 1,
+        "bytes": 54,
+        "sha256": "7ce830bb7aebb780515da313e52d1761e540cc45a1c9476afd7597b9c043e552",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[('fix', 'measured', ''), ('parent', 'measured', '')]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/java-pr-proof-transfer-20/measurements/guided/20/20261205-020000-java-pr-proof-transf-guided-20-b6374762/result.json",
+      "change": "added",
+      "bytes": 9680,
+      "sha256": "4435e430523decff0241a1fa9d166f8490533952b17f38e44ae07afd8a7da245",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T02:39:16+00:00",
+    "applied": [
+      "verification/experiments/java-pr-proof-transfer-20/measurements/guided/20/20261205-020000-java-pr-proof-transf-guided-20-b6374762/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "57115e94da7579cd6699ed66d728eceb1460eda5fe984ab99b2dcf5554c7c6ff",
+    "disk": {
+      "resultBytes": 36864,
+      "retainedBytes": 98304
+    }
+  },
+  "attempt": {
+    "id": "20261205-020000-java-pr-proof-transf-guided-20-b6374762.001.edbb7d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-guided-20-b6374762/001-edbb7d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 41.6,
+  "declared": [
+    {
+      "path": "verification/experiments/java-pr-proof-transfer-20/measurements/guided/20",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261205-020000-java-pr-proof-transf-guided-20-b6374762.001.edbb7d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1967.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 43.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 41.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 1.2
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T02:18:15+00:00",
+      "seenAt": "2026-12-05T02:17:57+00:00",
+      "admittedAt": "2026-12-05T02:32:47+00:00",
+      "startedAt": "2026-12-05T02:32:47+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 890.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-05T02:17:58+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T023330Z-835892c0fb350274",
+      "outputs": "20261205T023330Z-897740d9f0fb0f90",
+      "diff": "20261205T023330Z-93320431b19504e1"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 684788842496,
+    "peakBytes": 2868326400,
+    "endBytes": 2868326400,
+    "retainedBytes": 86016,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

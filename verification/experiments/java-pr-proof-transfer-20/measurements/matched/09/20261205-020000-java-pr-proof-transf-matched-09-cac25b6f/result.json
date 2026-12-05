@@ -1,0 +1,959 @@
+{
+  "schema": "transfer-execution/v1",
+  "job": "20261205-020000-java-pr-proof-transf-matched-09-cac25b6f",
+  "position": 9,
+  "arm": "matched",
+  "statementSha256": "a2b2a65636fa1d3ed0589beb8ed746ba10abc6fe705fb7c41c4713e59c442890",
+  "sourceSha256": "dcf60f5a27e46f909e399ba4a5a96a39806c526e32eda523d355ccc4f1f9363e",
+  "jdk": {
+    "id": "jdk-21.0.13-9-LTS",
+    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+  },
+  "sides": {
+    "fix": {
+      "revision": "cec580d01b3fc33dcb501043463f18ca881b9779",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "sha256": "c39ed6bf25171967b14d4e4c404f86ee8bca1f5b6191bb24c0e14773cafa375d",
+          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+          "kind": "own"
+        },
+        {
+          "file": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "sha256": "521e243c87a29dc436b8ecc0ce5801ad95e3a83b73b1765edd6dfa250f9cd8c7",
+          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+          "kind": "sibling"
+        },
+        {
+          "file": "slf4j-api-1.7.30.jar",
+          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
+          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "q=1 independentCopy=true\nq=5 independentCopy=true\n",
+          "stderr": "",
+          "seconds": 0.061,
+          "cpuSeconds": 0.067,
+          "peakMB": 38.4,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpf8w60lb8",
+            "-cp",
+            "/tmp/tmpf8w60lb8/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+            "M09"
+          ]
+        }
+      ],
+      "stock": {
+        "property": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 0.294,
+          "cpuSeconds": 0.289,
+          "peakMB": 47.9,
+          "argv": [
+            "/usr/bin/jbmc",
+            "M09",
+            "--classpath",
+            "/tmp/tmpf8w60lb8/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar:/usr/lib/core-models.jar",
+            "--function",
+            "M09.check",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "115eca6e4dc9f2a3ab9e5f74b4f69cc2fefda7174b5281a74aadfe5d8edf5621",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::M09.check:(I)V.1",
+              "status": "FAILURE",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "M09.java",
+                "function": "java::M09.check:(I)V",
+                "line": "29",
+                "propertyId": "java::M09.check:(I)V.1"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000000000000000000000000001",
+                    "data": "1",
+                    "name": "integer",
+                    "type": "int",
+                    "width": 32
+                  }
+                ]
+              ]
+            },
+            {
+              "property": "java::M09.check:(I)V.assertion.1",
+              "status": "FAILURE",
+              "description": "assertion at file M09.java line 33 function java::M09.check:(I)V bytecode-index 17",
+              "sourceLocation": {
+                "bytecodeIndex": "17",
+                "comment": "assertion at file M09.java line 33 function java::M09.check:(I)V bytecode-index 17",
+                "file": "M09.java",
+                "function": "java::M09.check:(I)V",
+                "line": "33",
+                "propertyClass": "assertion",
+                "propertyId": "java::M09.check:(I)V.assertion.1"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000000000000000000000000001",
+                    "data": "1",
+                    "name": "integer",
+                    "type": "int",
+                    "width": 32
+                  }
+                ]
+              ]
+            }
+          ],
+          "propertyCount": 2,
+          "messages": []
+        },
+        "falseControl": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 0.304,
+          "cpuSeconds": 0.301,
+          "peakMB": 47.6,
+          "argv": [
+            "/usr/bin/jbmc",
+            "M09",
+            "--classpath",
+            "/tmp/tmpf8w60lb8/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar:/usr/lib/core-models.jar",
+            "--function",
+            "M09.falseControl",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "f15d21c196d535fc9214adbebb5fcde5252658fb63fc45d4c2e31c2211045d53",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::M09.falseControl:(I)V.1",
+              "status": "FAILURE",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "M09.java",
+                "function": "java::M09.falseControl:(I)V",
+                "line": "37",
+                "propertyId": "java::M09.falseControl:(I)V.1"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000000000000000000000000001",
+                    "data": "1",
+                    "name": "integer",
+                    "type": "int",
+                    "width": 32
+                  }
+                ]
+              ]
+            },
+            {
+              "property": "java::M09.falseControl:(I)V.assertion.1",
+              "status": "FAILURE",
+              "description": "assertion at file M09.java line 41 function java::M09.falseControl:(I)V bytecode-index 15",
+              "sourceLocation": {
+                "bytecodeIndex": "15",
+                "comment": "assertion at file M09.java line 41 function java::M09.falseControl:(I)V bytecode-index 15",
+                "file": "M09.java",
+                "function": "java::M09.falseControl:(I)V",
+                "line": "41",
+                "propertyClass": "assertion",
+                "propertyId": "java::M09.falseControl:(I)V.assertion.1"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000000000000000000000000001",
+                    "data": "1",
+                    "name": "integer",
+                    "type": "int",
+                    "width": 32
+                  }
+                ]
+              ]
+            }
+          ],
+          "propertyCount": 2,
+          "messages": []
+        }
+      },
+      "native": {
+        "property": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.031,
+          "cpuSeconds": 0.022,
+          "peakMB": 31.4,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmpf8w60lb8/caller",
+            "M09#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+            "--assert",
+            "result",
+            "--assume",
+            "q == 1 || q == 5",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmpf8w60lb8/fixproperty",
+            "--json"
+          ],
+          "stdoutSha256": "b48d7d9f34475a0dbaa3cad7c88cf8a3087f05293919fe97ff287b93c763cc8b",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "M09#property",
+              "domain": "q: int",
+              "assume": "q == 1 || q == 5",
+              "assert": "result",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+              "statement": "/tmp/tmpf8w60lb8/fixproperty/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "M09#property cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+                  "uri": null,
+                  "line": 7
+                }
+              ],
+              "output": "✗ M09#property cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
+              "work": "/tmp/tmpf8w60lb8/fixproperty",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "q",
+                      "type": "int",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "q: int"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "q == 1 || q == 5",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against result",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        },
+        "falseControl": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.021,
+          "cpuSeconds": 0.02,
+          "peakMB": 31.4,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmpf8w60lb8/caller",
+            "M09#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+            "--assert",
+            "false",
+            "--assume",
+            "q == 1 || q == 5",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmpf8w60lb8/fixfalseControl",
+            "--json"
+          ],
+          "stdoutSha256": "3cd67043b0e74577a318f245aa4eb9111f3f1403123cf01c4168815573428017",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "M09#property",
+              "domain": "q: int",
+              "assume": "q == 1 || q == 5",
+              "assert": "false",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+              "statement": "/tmp/tmpf8w60lb8/fixfalseControl/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "M09#property cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+                  "uri": null,
+                  "line": 7
+                }
+              ],
+              "output": "✗ M09#property cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
+              "work": "/tmp/tmpf8w60lb8/fixfalseControl",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "q",
+                      "type": "int",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "q: int"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "q == 1 || q == 5",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against false",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        }
+      }
+    },
+    "parent": {
+      "revision": "158b64c235ecec44791923e4155d7e74e1217c30",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+          "sha256": "4a6973e3e743a144d9561d9bddbe9667759e1c0dd87a53b111d73eb68dc29c11",
+          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+          "kind": "own"
+        },
+        {
+          "file": "resilience4j-core-0.1.0-SNAPSHOT.jar",
+          "sha256": "08fe202415b0b4f0c23134a72bd57c3e89ddf3db9f2c70af1525d08b85c78588",
+          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+          "kind": "sibling"
+        },
+        {
+          "file": "slf4j-api-1.7.30.jar",
+          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
+          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "q=1 independentCopy=false\nq=5 independentCopy=false\n",
+          "stderr": "",
+          "seconds": 0.051,
+          "cpuSeconds": 0.068,
+          "peakMB": 38.7,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpf8w60lb8",
+            "-cp",
+            "/tmp/tmpf8w60lb8/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+            "M09"
+          ]
+        }
+      ],
+      "stock": {
+        "property": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 0.243,
+          "cpuSeconds": 0.235,
+          "peakMB": 45.8,
+          "argv": [
+            "/usr/bin/jbmc",
+            "M09",
+            "--classpath",
+            "/tmp/tmpf8w60lb8/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar:/usr/lib/core-models.jar",
+            "--function",
+            "M09.check",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "21771bdf914ff30cdaf02931efbfc2a0d64ef5c6d174f80cca6b2d13496088ee",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::M09.check:(I)V.1",
+              "status": "FAILURE",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "M09.java",
+                "function": "java::M09.check:(I)V",
+                "line": "29",
+                "propertyId": "java::M09.check:(I)V.1"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000000000000000000000000001",
+                    "data": "1",
+                    "name": "integer",
+                    "type": "int",
+                    "width": 32
+                  }
+                ]
+              ]
+            },
+            {
+              "property": "java::M09.check:(I)V.assertion.1",
+              "status": "FAILURE",
+              "description": "assertion at file M09.java line 33 function java::M09.check:(I)V bytecode-index 17",
+              "sourceLocation": {
+                "bytecodeIndex": "17",
+                "comment": "assertion at file M09.java line 33 function java::M09.check:(I)V bytecode-index 17",
+                "file": "M09.java",
+                "function": "java::M09.check:(I)V",
+                "line": "33",
+                "propertyClass": "assertion",
+                "propertyId": "java::M09.check:(I)V.assertion.1"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000000000000000000000000001",
+                    "data": "1",
+                    "name": "integer",
+                    "type": "int",
+                    "width": 32
+                  }
+                ]
+              ]
+            }
+          ],
+          "propertyCount": 2,
+          "messages": []
+        },
+        "falseControl": {
+          "exit": 10,
+          "killed": false,
+          "seconds": 0.213,
+          "cpuSeconds": 0.205,
+          "peakMB": 45.8,
+          "argv": [
+            "/usr/bin/jbmc",
+            "M09",
+            "--classpath",
+            "/tmp/tmpf8w60lb8/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar:/usr/lib/core-models.jar",
+            "--function",
+            "M09.falseControl",
+            "--unwind",
+            "32",
+            "--unwinding-assertions",
+            "--throw-runtime-exceptions",
+            "--max-nondet-array-length",
+            "16",
+            "--max-nondet-tree-depth",
+            "4",
+            "--sat-solver",
+            "cadical",
+            "--trace",
+            "--json-ui"
+          ],
+          "stdoutSha256": "22e8e3f5f54eb10c9046bd1593a49705e7f9825f343772a4ec676533b049144b",
+          "stderr": "",
+          "properties": [
+            {
+              "property": "java::M09.falseControl:(I)V.1",
+              "status": "FAILURE",
+              "description": "no uncaught exception",
+              "sourceLocation": {
+                "comment": "no uncaught exception",
+                "file": "M09.java",
+                "function": "java::M09.falseControl:(I)V",
+                "line": "37",
+                "propertyId": "java::M09.falseControl:(I)V.1"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000000000000000000000000001",
+                    "data": "1",
+                    "name": "integer",
+                    "type": "int",
+                    "width": 32
+                  }
+                ]
+              ]
+            },
+            {
+              "property": "java::M09.falseControl:(I)V.assertion.1",
+              "status": "FAILURE",
+              "description": "assertion at file M09.java line 41 function java::M09.falseControl:(I)V bytecode-index 15",
+              "sourceLocation": {
+                "bytecodeIndex": "15",
+                "comment": "assertion at file M09.java line 41 function java::M09.falseControl:(I)V bytecode-index 15",
+                "file": "M09.java",
+                "function": "java::M09.falseControl:(I)V",
+                "line": "41",
+                "propertyClass": "assertion",
+                "propertyId": "java::M09.falseControl:(I)V.assertion.1"
+              },
+              "inputs": [
+                [
+                  {
+                    "binary": "00000000000000000000000000000001",
+                    "data": "1",
+                    "name": "integer",
+                    "type": "int",
+                    "width": 32
+                  }
+                ]
+              ]
+            }
+          ],
+          "propertyCount": 2,
+          "messages": []
+        }
+      },
+      "native": {
+        "property": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.021,
+          "cpuSeconds": 0.02,
+          "peakMB": 31.4,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmpf8w60lb8/caller",
+            "M09#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+            "--assert",
+            "result",
+            "--assume",
+            "q == 1 || q == 5",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmpf8w60lb8/parentproperty",
+            "--json"
+          ],
+          "stdoutSha256": "dd8d157660e0080ea5961fb48462e3c9f3cb1e176a17a3f9979913f00f98bbc3",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "M09#property",
+              "domain": "q: int",
+              "assume": "q == 1 || q == 5",
+              "assert": "result",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+              "statement": "/tmp/tmpf8w60lb8/parentproperty/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "M09#property cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+                  "uri": null,
+                  "line": 7
+                }
+              ],
+              "output": "✗ M09#property cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
+              "work": "/tmp/tmpf8w60lb8/parentproperty",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "q",
+                      "type": "int",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "q: int"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "q == 1 || q == 5",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against result",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        },
+        "falseControl": {
+          "exit": 1,
+          "killed": false,
+          "seconds": 0.031,
+          "cpuSeconds": 0.022,
+          "peakMB": 31.4,
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/61e2204021b19d6d1aad262c3e8be36cee0ac1dc/jvmcontract",
+            "prove",
+            "--classes",
+            "/tmp/tmpf8w60lb8/caller",
+            "M09#property",
+            "--classpath",
+            "/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+            "--assert",
+            "false",
+            "--assume",
+            "q == 1 || q == 5",
+            "--engine",
+            "native",
+            "--gaps",
+            "strict",
+            "--unwind",
+            "32",
+            "--max-array-length",
+            "16",
+            "--timeout",
+            "120",
+            "--work",
+            "/tmp/tmpf8w60lb8/parentfalseControl",
+            "--json"
+          ],
+          "stdoutSha256": "dd561370509668bbc508969f5b3f100ccf5b30c705f79f16dda862eda10ae7c7",
+          "stderr": "",
+          "outcomes": [
+            {
+              "wire_version": 1,
+              "verdict": "unverifiable",
+              "target": "M09#property",
+              "domain": "q: int",
+              "assume": "q == 1 || q == 5",
+              "assert": "false",
+              "throws": [],
+              "throws_checked": [],
+              "counterexample": null,
+              "proof": null,
+              "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+              "statement": "/tmp/tmpf8w60lb8/parentfalseControl/harness/PropertyHarness.java",
+              "findings": [
+                {
+                  "rule_id": "unverifiable",
+                  "message": "M09#property cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+                  "uri": null,
+                  "line": 7
+                }
+              ],
+              "output": "✗ M09#property cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
+              "work": "/tmp/tmpf8w60lb8/parentfalseControl",
+              "stated": {
+                "kind": "property",
+                "domain": {
+                  "parameters": [
+                    {
+                      "name": "q",
+                      "type": "int",
+                      "kind": "primitive",
+                      "null": false
+                    }
+                  ],
+                  "shared_arrays": false,
+                  "text": "q: int"
+                },
+                "assumptions": [
+                  {
+                    "kind": "precondition",
+                    "text": "q == 1 || q == 5",
+                    "basis": "stated"
+                  },
+                  {
+                    "kind": "initialization",
+                    "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                    "basis": "engine"
+                  }
+                ],
+                "observations": {
+                  "result": "the result and the parameters, against false",
+                  "exceptions": "none may be thrown"
+                },
+                "bounds": {
+                  "unwind": 32,
+                  "max_array_length": null,
+                  "complete": false
+                },
+                "models": {
+                  "used": true,
+                  "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+                  "classes": 40,
+                  "jdk": "25.0.5"
+                },
+                "checker": {
+                  "engine": "native",
+                  "name": "jvmcontract's own checker (CaDiCaL)",
+                  "solver": "CaDiCaL 1.9.5 (bundled)",
+                  "fallback": null,
+                  "sat": {
+                    "solver": "CaDiCaL",
+                    "version": "1.9.5",
+                    "source": "bundled by the Rust crate cadical 0.1.16",
+                    "configuration": [
+                      "CaDiCaL's default options",
+                      "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                      "the run's deadline through CaDiCaL's terminate callback",
+                      "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+                    ]
+                  }
+                },
+                "gap_mode": "strict",
+                "confirmation": null
+              }
+            }
+          ],
+          "libTree": "61e2204021b19d6d1aad262c3e8be36cee0ac1dc",
+          "binarySha256": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
+        }
+      }
+    }
+  },
+  "compile": {
+    "exit": 0,
+    "killed": false,
+    "stdout": "",
+    "stderr": "",
+    "seconds": 0.607,
+    "cpuSeconds": 1.158,
+    "peakMB": 94.4,
+    "argv": [
+      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
+      "-proc:none",
+      "-g",
+      "-parameters",
+      "--release",
+      "17",
+      "-cp",
+      "/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+      "-d",
+      "/tmp/tmpf8w60lb8/caller",
+      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/001-bc4e13/work/verification/experiments/java-pr-proof-transfer-20/matched/M09.java"
+    ]
+  },
+  "callerClasses": {
+    "M09.class": "ab772a4b266751c7a6a24d375679cadeb571126223b583ac0978c529c99b75f9"
+  },
+  "registrationSha256": "9e31dc334f0e3709ec7134fe83ff4e1e5bb4048297a49b1298f5fa39128062fa"
+}
