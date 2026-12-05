@@ -44,7 +44,8 @@ task was resolved again from it (J11). That resolution passed, and `codec-stream
 although every check passed: the task's total of 40 tests was promised by each step, counted on that step's log, so
 the 1.14 step's 25 fell short and the Lean step, which runs no JUnit, could never meet it. The row's job now holds
 each step to its own count (25 and 26) and the Lean step to its output, with the readiness operation, its key and
-its receipt unchanged (J12); it runs as `20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba`. The
+its receipt unchanged (J12); that job, `20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba`, passed
+all three steps with every promise kept. Setup is complete: all four tasks are ready. The
 results of all four rows are recorded in change `qrtlpznk`, which this line does not include until it is merged.
 
 ## Setup record
@@ -63,7 +64,7 @@ Written by `jobs/setup.py record` from `verification/setups/formal-verification-
 ### What is ready, at which level, by which receipt
 
 - utf8-grid: utf8-grid at `tests-run`, by receipt `verification/readiness/receipts/7271ba676c83ea82a54b6d703d8c1d8ebd0061615b46bf953158662feb925918.json` (1 fetch run and 1 offline run(s), 19 test(s) executed). Lock entries: `revision:commons-io@16bcc65a493123dfc1eeba7b3943a69acf03e47c`, `revision:commons-io@4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce`, `tool:jdk-21.0.13-9`, `tool:maven-3.10.0`. Job `20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09`: recorded-elsewhere.
-- codec-stream: codec-stream at `tests-run`, by receipt `verification/readiness/receipts/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json` (1 fetch run and 1 offline run(s), 80 test(s) executed). Lock entries: `revision:commons-codec@af7b94750e2178b8437d9812b28e36ac87a455f2`, `revision:commons-codec@c89d2af770f05457fbefa5fb4713c888bf177fb2`, `tool:jdk-21.0.13-9`, `tool:lean-4.36.0`, `tool:maven-3.10.0`. Job `20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba`: running.
+- codec-stream: codec-stream at `tests-run`, by receipt `verification/readiness/receipts/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json` (1 fetch run and 1 offline run(s), 80 test(s) executed). Lock entries: `revision:commons-codec@af7b94750e2178b8437d9812b28e36ac87a455f2`, `revision:commons-codec@c89d2af770f05457fbefa5fb4713c888bf177fb2`, `tool:jdk-21.0.13-9`, `tool:lean-4.36.0`, `tool:maven-3.10.0`. Job `20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba`: recorded-elsewhere.
 - xxh32-stream: xxh32-stream at `tests-run`, by receipt `verification/readiness/receipts/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab.json` (1 fetch run and 1 offline run(s), 31 test(s) executed). Lock entries: `revision:lz4-java@45639f68a3c46df4ddb17ec28ce05738272e3349`, `revision:lz4-java@78eae489e8163e4df56735a79dd8ef9c4f4ec056`, `tool:jdk-21.0.13-9`, `tool:maven-3.10.0`. Job `20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8`: recorded-elsewhere.
 - matched-checker: matched-checker at `builds`, by receipt `verification/readiness/receipts/042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395.json` (0 fetch run and 1 offline run(s)). Lock entries: `revision:in-the-loop@0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f`, `tool:bitwuzla-0.8.2`, `tool:jdk-21.0.13-9`, `tool:jdk-25.0.5-8`, `tool:rust-stable`, `tool:z3-5.3.3`. Job `20261205-100000-formal-verification-matched-checker-matc-ee0c81c7`: recorded-elsewhere.
 
