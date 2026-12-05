@@ -1,6 +1,7 @@
 """Run one registered arm on the prepared release. Every return keeps its first operation."""
 import argparse
 from dataclasses import replace
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -141,7 +142,7 @@ def prepared(row, reg, work, trial):
     made = runtime.prepare(plan, revision, directory)
     if getattr(made, "stage", None) != "artifacts-ready":
         raise ValueError(f"target preparation {getattr(made, 'failedStage', '')}: {getattr(made, 'diagnostic', made)}")
-    if trial in ("setup-class", "confirm-setup"):
+    if trial in ("setup-class", "confirm-setup", "whole-setup"):
         made = recorded_caller(row,folder,home,directory,made)
     cp = [directory / name for name in made.classpath]
     artifacts = {a.path: a for a in made.artifacts}
@@ -224,6 +225,24 @@ def census(row, data, work, dest, deadline):
     return dict(binding=binding, targetPreparationSeconds=prep, execution=ran, observation=readback)
 
 
+def whole_deadline(start):
+    job=os.environ.get("VERIFY_JOB_ID")
+    if not job:
+        raise ValueError("runner attempt identity is required for the 600-second whole-job cap")
+    locations=[ROOT.parent/"attempt.json"]
+    for home in (Path(os.environ.get("VERIFY_REPO",ROOT)),Path.home()/"code/in-the-loop"):
+        locations.extend(sorted((home/"verification/.state/attempts"/job).glob("*/attempt.json"),reverse=True))
+    for path in locations:
+        if not path.is_file():continue
+        attempt=read(path)
+        if attempt.get("job")!=job or attempt.get("state")!="running":continue
+        age=(datetime.now(timezone.utc)-datetime.fromisoformat(attempt["startedAt"])).total_seconds()
+        if age<0 or age>=ARM_SECONDS-10:raise ValueError("no remaining whole-job budget after checkout export")
+        return start+ARM_SECONDS-age-8,{"runnerStartedAt":attempt["startedAt"],"attempt":attempt["id"],
+                                       "secondsUsedBeforeWorker":round(age,3),"captureReserveSeconds":8}
+    raise ValueError("cannot bind the original runner attempt start for the whole-job cap")
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task")
@@ -243,6 +262,9 @@ def main():
         work=Path(temp)
         operation="check frozen sources and prepare numbered target"
         try:
+            deadline=start+ARM_SECONDS
+            if args.trial in ("whole-job","whole-setup"):
+                deadline,record["wholeJobBudget"]=whole_deadline(start)
             for name, wanted in reg["sources"].items(): checked(ROOT/name, wanted)
             data=prepared(row,reg,work,args.trial)
             record["binding"]=data[5]
@@ -252,7 +274,7 @@ def main():
             else:
                 from methods import run
                 process=lambda *a:run(args.arm,*a)
-            record.update(process(row,data,work,dest,start+ARM_SECONDS))
+            record.update(process(row,data,work,dest,deadline))
         except Exception as e:
             record["firstFailedOperation"]=operation
             record["error"]=f"{type(e).__name__}: {e}"

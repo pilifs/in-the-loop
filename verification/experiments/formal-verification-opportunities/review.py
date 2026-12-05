@@ -59,6 +59,19 @@ def reopened(entry, row, registration):
     out['binding']=a['binding'];o=a['observation'];arm=entry['arm']
     if arm=='ranges':
         summary=stream_evidence.ranges(a,row,files,expected_cells(row['example']))
+        native_stats=[]; incomplete=0
+        for leaf in a['leaves']:
+            execution=leaf['execution']
+            decoded, ended=checker_output.wire.read(files[execution['stdout']].decode(errors='replace'),'prove',execution['exit'],rows=1)
+            if ended.ok:
+                stats=(decoded.outcomes[0].get('search') or {}).get('native') or {}
+                if stats.get('solver_calls') is not None:native_stats.append(stats)
+                else:incomplete+=1
+            else:incomplete+=1
+        measured.update(solverCalls=sum(v.get('solver_calls',0) for v in native_stats) if native_stats else None,
+                        solverSeconds=sum(v.get('solving_seconds',0) for v in native_stats) if native_stats else None,
+                        leavesWithoutSolverMetrics=incomplete,enumerationJvmSeconds=(a.get('selectorObservation') or {}).get('wallSeconds'),
+                        checkerCommandsSeconds=sum(l['execution']['wallSeconds'] for l in a['leaves']))
         tail=summary['residual']
         return {**out,'status':summary['status'],'selectors':summary['admitted'],'covered':summary['provedSelectors'],
                 'residual':tail,'first':(f"selector {tail[0]['lo']}, {tail[0]['reason']}" if tail else None)}
@@ -167,8 +180,15 @@ def summarize(reg,found):
         methods_in_cap=lambda r: 0 < (r.get('cost',{}).get('wholeElapsedSeconds') or float('inf')) <= 600
         baseline=next((r for r in trials['monolith'] if r.get('gaps') or r.get('first')),None)
         first=(baseline or {}).get('first') or 'Strict baseline receipt outstanding.'
+        if baseline and baseline.get('gaps'):
+            gap=next((g for g in baseline['gaps'] if g.get('id')), {})
+            if gap:first=f"{gap.get('call',gap['id'])} at {', '.join(gap.get('sites') or [])}"
         active=next((r for r in trials['ranges'] if r.get('residual')),None)
-        if active:first=active['first']
+        if active:
+            cell=active['residual'][0]
+            first=f"selector {cell['lo']} (word/seed-length {cell['label']!r}, first mask 0, interval [{cell['lo']},{cell['hi']})): "+str(cell['reason'])
+            if cells_gap:=next((v for v in (baseline or {}).get('gaps',[]) if v.get('call')),None):
+                if 'checker met' in str(cell['reason']):first=f"selector {cell['lo']} (mask 0), {cells_gap['call']} at {', '.join(cells_gap.get('sites') or [])}"
         if key=='units-separate' and jvm:first='The original universal units question is refuted at selector 3. The independent second EOF still holds on the complete finite JVM domain.'
         if num=='649' and baseline and baseline.get('gaps'):first=baseline['first']
         qualified='open'
@@ -225,6 +245,8 @@ def publish():
         save(folder/'review.json',review)
         head=review_findings.headline(review,anchors=False)
         if isinstance(head,list):head='\n'.join(head)
+        if pair['kind']=='fixture':
+            head='**Remaining defect.** The per-chunk decoder loses a split multibyte character. Its two-fixture JVM observations and receipts are registered as `RC-f9513f7408`.'
         lead={'fixture':'At the split inside é, the streaming reader returns <code>00e9</code> and the deliberately wrong per-chunk decoder returns <code>fffdfffd</code>. Each reads EOF again.','release':''}.get(pair['kind'],'')
         if any(c['subject']=='xxh32-stream' for c in registrations) and all('covered on the finite' in c['qualified'] for c in r.values()):
             lead='All 262,144 fixed histories on each release returned the scalar prefix, empty and final digests, with both framed inputs intact. The strict cold factory still needs its class-loading and startup semantics.'

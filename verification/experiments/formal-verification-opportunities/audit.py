@@ -41,6 +41,14 @@ def main():
         refuse('final mask missing',lambda:interval_cover.check_cover(guard,short,expected))
         short[0]['hi']+=1
         refuse('same total with an overlapping different mask',lambda:interval_cover.check_cover(guard,short,expected))
+        # An actual leaf for the same registered input interval on the other decoder
+        # must not be interchangeable with the leaf from the intended implementation.
+        _,bom,bom_files=get('units-bom','ranges','first')
+        _,reader,reader_files=get('units-stream','ranges','first')
+        if not reader['leaves'] or not bom['leaves']:raise ValueError('missing two actual decoder leaves')
+        swapped=copy.deepcopy(reader);swapped['leaves'][0]=bom['leaves'][0]
+        refuse('actual BOM leaf substituted for streaming decoder',
+               lambda:stream_evidence.ranges(swapped,claims['units-stream'],reader_files,expected))
         item,raw,files=get('history-1-7-1','ranges','first')
         stream_evidence.ranges(raw,claims['history-1-7-1'],files,expected_cells('649'))
         other,_,_=get('units-stream','jvm','first')

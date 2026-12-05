@@ -111,7 +111,7 @@ def check_binding(repo, study, registration, claim, job, b):
         if (b["revision"] != claim["revision"] or target["history"]["revisions"][rev]["commit"]!=claim["revision"]
                 or [a["sha256"] for a in b["classpath"] if a["role"]=="original"]!=[archive["sha256"]]):
             raise ValueError("released classpath or Revision differs")
-        if claim["example"]=="648" and job["trial"] in ("setup-class","confirm-setup"):
+        if claim["example"]=="648" and job["trial"] in ("setup-class","confirm-setup","whole-setup"):
             expected=json.loads((study/"setup-caller.json").read_bytes())["classSha256"]
             if b["entry"]["classSha256"] != expected:raise ValueError("original setup caller class differs")
 

@@ -8,7 +8,7 @@ Comparison `16bcc65a493123dfc1eeba7b3943a69acf03e47c` → `4f1e3e564d0be5e2a0170
 
 | Original question | Evidence | First broader obligation or stop |
 |---|---|---|
-| `units-bom` | covered on the finite original JVM domain | selector 14, the engine did not finish within the time limit |
-| `eof-bom` | covered on the finite original JVM domain | selector 14, the engine did not finish within the time limit |
+| `units-bom` | covered on the finite original JVM domain | selector 14 (word/seed-length '41c3a9', first mask 0, interval [14,18)): the engine did not finish within the time limit |
+| `eof-bom` | covered on the finite original JVM domain | selector 14 (word/seed-length '41c3a9', first mask 0, interval [14,18)): the engine did not finish within the time limit |
 
 [Frozen claims, controls and falsifiers](plan.json) · [Every arm, receipt and cost](../../../../../../../experiments/formal-verification-opportunities/comparison.json)

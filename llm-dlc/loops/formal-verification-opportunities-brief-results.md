@@ -49,6 +49,6 @@ One CPU, 4 GiB and a 600-second envelope were registered per arm. The cost table
 
 **Product outcome open.** The phase records finite JVM coverage, checked transition evidence where available, and strict cold-entry results separately. The conditions for promoting an original-scope proof or a matched performance improvement have not all been established.
 
-40 registered job receipts await collection in this snapshot.
+51 registered job receipts await collection in this snapshot.
 
 The first cold XXH32 operation still requiring semantics is `XXHashFactory.classInstance:164 → ClassLoader.loadClass(String)` on both releases. Cold preservation additionally needs the randomized factory self-checks, their throws and the actual per-release selection. The per-claim table retains the first outstanding cut or transition for each attempt. [Product finding](../../verification/findings.md#vf-new-stream-safe-factory-loader-strict-cold-execution-stops-at-the-safe-xxh-factorys-class-lookup)
