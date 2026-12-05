@@ -1,0 +1,624 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/stock/09/20261205-020000-java-pr-proof-transf-stock-09-d50176c0/result.json
+@@ -0,0 +1,621 @@
++{
++  "schema": "transfer-execution/v1",
++  "job": "20261205-020000-java-pr-proof-transf-stock-09-d50176c0",
++  "position": 9,
++  "arm": "stock",
++  "statementSha256": "5bf1124abffc22c2304e61593abbf85f1f4e6e973df8bbf12922de3659db5d1f",
++  "sourceSha256": "700f121d9b67098322a48aa72aeb3579b83649a61adde7f09ae503338694f8a1",
++  "jdk": {
++    "id": "jdk-21.0.13-9-LTS",
++    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  },
++  "sides": {
++    "fix": {
++      "revision": "cec580d01b3fc33dcb501043463f18ca881b9779",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++          "sha256": "c39ed6bf25171967b14d4e4c404f86ee8bca1f5b6191bb24c0e14773cafa375d",
++          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
++          "kind": "own"
++        },
++        {
++          "file": "resilience4j-core-0.1.0-SNAPSHOT.jar",
++          "sha256": "521e243c87a29dc436b8ecc0ce5801ad95e3a83b73b1765edd6dfa250f9cd8c7",
++          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
++          "kind": "sibling"
++        },
++        {
++          "file": "slf4j-api-1.7.30.jar",
++          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
++          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "requested=2 base=1 derived=2 identical=false untouched_cores=1/1\nrequested=5 base=1 derived=5 identical=false untouched_cores=1/1\nindependent_queue_control=8\n",
++          "stderr": "",
++          "seconds": 0.081,
++          "cpuSeconds": 0.098,
++          "peakMB": 40.5,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8i3cgunx",
++            "-cp",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P09"
++          ]
++        }
++      ],
++      "jvmReplays": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "replayed=property\n",
++          "stderr": "",
++          "seconds": 0.041,
++          "cpuSeconds": 0.049,
++          "peakMB": 37.9,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8i3cgunx",
++            "-cp",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P09",
++            "property",
++            "false"
++          ]
++        },
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "replayed=property\n",
++          "stderr": "",
++          "seconds": 0.051,
++          "cpuSeconds": 0.058,
++          "peakMB": 38.7,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8i3cgunx",
++            "-cp",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P09",
++            "property",
++            "true"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P09 false after changing queue capacity\n\tat P09.falseControl(P09.java:24)\n\tat P09.main(P09.java:36)\n",
++          "seconds": 0.051,
++          "cpuSeconds": 0.051,
++          "peakMB": 37.4,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8i3cgunx",
++            "-cp",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P09",
++            "falseControl",
++            "false"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P09 false after changing queue capacity\n\tat P09.falseControl(P09.java:24)\n\tat P09.main(P09.java:36)\n",
++          "seconds": 0.041,
++          "cpuSeconds": 0.044,
++          "peakMB": 37.7,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8i3cgunx",
++            "-cp",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P09",
++            "falseControl",
++            "true"
++          ]
++        }
++      ],
++      "stock": {
++        "property": {
++          "exit": 10,
++          "killed": false,
++          "seconds": 0.172,
++          "cpuSeconds": 0.167,
++          "peakMB": 46.0,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P09",
++            "--classpath",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P09.property",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "34304ee8eb8935111c335666f1e06e20136ee0716df3c33111abff9ebcdd5cf3",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::P09.property:(Z)V.1",
++              "status": "FAILURE",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "P09.java",
++                "function": "java::P09.property:(Z)V",
++                "line": "16",
++                "propertyId": "java::P09.property:(Z)V.1"
++              },
++              "inputs": [
++                [
++                  {
++                    "binary": "00000000",
++                    "data": "false",
++                    "name": "integer",
++                    "type": "const boolean",
++                    "width": 8
++                  }
++                ]
++              ]
++            },
++            {
++              "property": "java::P09.property:(Z)V.assertion.1",
++              "status": "SUCCESS",
++              "description": "assertion at file P09.java line 18 function java::P09.property:(Z)V bytecode-index 32",
++              "sourceLocation": {
++                "bytecodeIndex": "32",
++                "comment": "assertion at file P09.java line 18 function java::P09.property:(Z)V bytecode-index 32",
++                "file": "P09.java",
++                "function": "java::P09.property:(Z)V",
++                "line": "18",
++                "propertyClass": "assertion",
++                "propertyId": "java::P09.property:(Z)V.assertion.1"
++              }
++            }
++          ],
++          "propertyCount": 2,
++          "messages": []
++        },
++        "falseControl": {
++          "exit": 10,
++          "killed": false,
++          "seconds": 0.203,
++          "cpuSeconds": 0.2,
++          "peakMB": 46.0,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P09",
++            "--classpath",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P09.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "fa73bc130416c4df112d1a5022daa6ee7181d16f0195edce525a17557b036510",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::P09.falseControl:(Z)V.1",
++              "status": "FAILURE",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "P09.java",
++                "function": "java::P09.falseControl:(Z)V",
++                "line": "23",
++                "propertyId": "java::P09.falseControl:(Z)V.1"
++              },
++              "inputs": [
++                [
++                  {
++                    "binary": "00000000",
++                    "data": "false",
++                    "name": "integer",
++                    "type": "const boolean",
++                    "width": 8
++                  }
++                ]
++              ]
++            },
++            {
++              "property": "java::P09.falseControl:(Z)V.assertion.1",
++              "status": "FAILURE",
++              "description": "assertion at file P09.java line 24 function java::P09.falseControl:(Z)V bytecode-index 20",
++              "sourceLocation": {
++                "bytecodeIndex": "20",
++                "comment": "assertion at file P09.java line 24 function java::P09.falseControl:(Z)V bytecode-index 20",
++                "file": "P09.java",
++                "function": "java::P09.falseControl:(Z)V",
++                "line": "24",
++                "propertyClass": "assertion",
++                "propertyId": "java::P09.falseControl:(Z)V.assertion.1"
++              },
++              "inputs": [
++                [
++                  {
++                    "binary": "00000000",
++                    "data": "false",
++                    "name": "integer",
++                    "type": "const boolean",
++                    "width": 8
++                  }
++                ]
++              ]
++            }
++          ],
++          "propertyCount": 2,
++          "messages": []
++        }
++      }
++    },
++    "parent": {
++      "revision": "158b64c235ecec44791923e4155d7e74e1217c30",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++          "sha256": "4a6973e3e743a144d9561d9bddbe9667759e1c0dd87a53b111d73eb68dc29c11",
++          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
++          "kind": "own"
++        },
++        {
++          "file": "resilience4j-core-0.1.0-SNAPSHOT.jar",
++          "sha256": "08fe202415b0b4f0c23134a72bd57c3e89ddf3db9f2c70af1525d08b85c78588",
++          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
++          "kind": "sibling"
++        },
++        {
++          "file": "slf4j-api-1.7.30.jar",
++          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
++          "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "requested=2 base=2 derived=2 identical=true untouched_cores=1/1\nrequested=5 base=5 derived=5 identical=true untouched_cores=1/1\nindependent_queue_control=8\n",
++          "stderr": "",
++          "seconds": 0.071,
++          "cpuSeconds": 0.091,
++          "peakMB": 40.5,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8i3cgunx",
++            "-cp",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P09"
++          ]
++        }
++      ],
++      "jvmReplays": [
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P09 retain base and update copy\n\tat P09.property(P09.java:18)\n\tat P09.main(P09.java:34)\n",
++          "seconds": 0.041,
++          "cpuSeconds": 0.045,
++          "peakMB": 37.4,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8i3cgunx",
++            "-cp",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P09",
++            "property",
++            "false"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P09 retain base and update copy\n\tat P09.property(P09.java:18)\n\tat P09.main(P09.java:34)\n",
++          "seconds": 0.041,
++          "cpuSeconds": 0.046,
++          "peakMB": 37.7,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8i3cgunx",
++            "-cp",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P09",
++            "property",
++            "true"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P09 false after changing queue capacity\n\tat P09.falseControl(P09.java:24)\n\tat P09.main(P09.java:36)\n",
++          "seconds": 0.051,
++          "cpuSeconds": 0.05,
++          "peakMB": 37.8,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8i3cgunx",
++            "-cp",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P09",
++            "falseControl",
++            "false"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P09 false after changing queue capacity\n\tat P09.falseControl(P09.java:24)\n\tat P09.main(P09.java:36)\n",
++          "seconds": 0.041,
++          "cpuSeconds": 0.046,
++          "peakMB": 37.8,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmp8i3cgunx",
++            "-cp",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++            "P09",
++            "falseControl",
++            "true"
++          ]
++        }
++      ],
++      "stock": {
++        "property": {
++          "exit": 10,
++          "killed": false,
++          "seconds": 0.233,
++          "cpuSeconds": 0.229,
++          "peakMB": 46.1,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P09",
++            "--classpath",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P09.property",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "c0b4233e14718a80bf639e4933dad7fb8ac70194b387fe159d8a877acef843a3",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::P09.property:(Z)V.1",
++              "status": "FAILURE",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "P09.java",
++                "function": "java::P09.property:(Z)V",
++                "line": "16",
++                "propertyId": "java::P09.property:(Z)V.1"
++              },
++              "inputs": [
++                [
++                  {
++                    "binary": "00000000",
++                    "data": "false",
++                    "name": "integer",
++                    "type": "const boolean",
++                    "width": 8
++                  }
++                ]
++              ]
++            },
++            {
++              "property": "java::P09.property:(Z)V.assertion.1",
++              "status": "FAILURE",
++              "description": "assertion at file P09.java line 18 function java::P09.property:(Z)V bytecode-index 32",
++              "sourceLocation": {
++                "bytecodeIndex": "32",
++                "comment": "assertion at file P09.java line 18 function java::P09.property:(Z)V bytecode-index 32",
++                "file": "P09.java",
++                "function": "java::P09.property:(Z)V",
++                "line": "18",
++                "propertyClass": "assertion",
++                "propertyId": "java::P09.property:(Z)V.assertion.1"
++              },
++              "inputs": [
++                [
++                  {
++                    "binary": "00000000",
++                    "data": "false",
++                    "name": "integer",
++                    "type": "const boolean",
++                    "width": 8
++                  }
++                ]
++              ]
++            }
++          ],
++          "propertyCount": 2,
++          "messages": []
++        },
++        "falseControl": {
++          "exit": 10,
++          "killed": false,
++          "seconds": 0.192,
++          "cpuSeconds": 0.188,
++          "peakMB": 45.9,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P09",
++            "--classpath",
++            "/tmp/tmp8i3cgunx/caller:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/parent/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P09.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "d601d17fdb92282c674f817c68839d071309eab2ac64592fedd3e3ce52012c8c",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::P09.falseControl:(Z)V.1",
++              "status": "FAILURE",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "P09.java",
++                "function": "java::P09.falseControl:(Z)V",
++                "line": "23",
++                "propertyId": "java::P09.falseControl:(Z)V.1"
++              },
++              "inputs": [
++                [
++                  {
++                    "binary": "00000000",
++                    "data": "false",
++                    "name": "integer",
++                    "type": "const boolean",
++                    "width": 8
++                  }
++                ]
++              ]
++            },
++            {
++              "property": "java::P09.falseControl:(Z)V.assertion.1",
++              "status": "FAILURE",
++              "description": "assertion at file P09.java line 24 function java::P09.falseControl:(Z)V bytecode-index 20",
++              "sourceLocation": {
++                "bytecodeIndex": "20",
++                "comment": "assertion at file P09.java line 24 function java::P09.falseControl:(Z)V bytecode-index 20",
++                "file": "P09.java",
++                "function": "java::P09.falseControl:(Z)V",
++                "line": "24",
++                "propertyClass": "assertion",
++                "propertyId": "java::P09.falseControl:(Z)V.assertion.1"
++              },
++              "inputs": [
++                [
++                  {
++                    "binary": "00000000",
++                    "data": "false",
++                    "name": "integer",
++                    "type": "const boolean",
++                    "width": 8
++                  }
++                ]
++              ]
++            }
++          ],
++          "propertyCount": 2,
++          "messages": []
++        }
++      }
++    }
++  },
++  "compile": {
++    "exit": 0,
++    "killed": false,
++    "stdout": "",
++    "stderr": "",
++    "seconds": 0.536,
++    "cpuSeconds": 1.046,
++    "peakMB": 100.7,
++    "argv": [
++      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
++      "-proc:none",
++      "-g",
++      "-parameters",
++      "--release",
++      "21",
++      "-cp",
++      "/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/work/426c29e0afc40642-143d1fcd/out-1/artifacts/fix/resilience4j-core-0.1.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab/m2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
++      "-d",
++      "/tmp/tmp8i3cgunx/caller",
++      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-stock-09-d50176c0/001-56f325/work/verification/experiments/java-pr-proof-transfer-20/first/stock/callers/P09.java"
++    ]
++  },
++  "callerClasses": {
++    "P09$Derived.class": "e8c0fa8ba43e904aa117e22bcf92bfc76fe9579c3adcc954c7671acd878430d5",
++    "P09.class": "8c94c8dcad9ce8edfcd9d71a28ed410cc6652d98b787a124f61ff7b58ddbd4c6"
++  },
++  "registrationSha256": "603c46487f14352979aa9099786121815cc147cff900edbb6fb7fa6802c9e5ef"
++}

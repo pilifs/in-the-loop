@@ -1,0 +1,351 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/calibration/00/20261205-023600-java-pr-proof-transf-calibration-00-5b4ea4f1/result.json
+@@ -0,0 +1,348 @@
++{
++  "position": 0,
++  "job": "20261205-023600-java-pr-proof-transf-calibration-00-5b4ea4f1",
++  "status": "complete",
++  "profiles": {
++    "8": {
++      "classSha256": "9d93f36b7036ec0f9bed27da3173831630d0225b43b4d64ad0945091f2f0f56b",
++      "calls": {
++        "check": {
++          "exit": 0,
++          "killed": false,
++          "stdout": "",
++          "stderr": "",
++          "seconds": 0.031,
++          "cpuSeconds": 0.037,
++          "peakMB": 36.7,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-ea",
++            "-cp",
++            "/tmp/tmp0q_h8xwi/8",
++            "ReachCalibration",
++            "true"
++          ]
++        },
++        "falseControl": {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: false post-call readback\n\tat ReachCalibration.falseControl(ReachCalibration.java:15)\n\tat ReachCalibration.main(ReachCalibration.java:20)\n",
++          "seconds": 0.041,
++          "cpuSeconds": 0.038,
++          "peakMB": 36.7,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-ea",
++            "-cp",
++            "/tmp/tmp0q_h8xwi/8",
++            "ReachCalibration",
++            "false"
++          ]
++        }
++      },
++      "stock": {
++        "check": {
++          "exit": 0,
++          "killed": false,
++          "seconds": 0.121,
++          "cpuSeconds": 0.117,
++          "peakMB": 43.1,
++          "argv": [
++            "/usr/bin/jbmc",
++            "ReachCalibration",
++            "--classpath",
++            "/tmp/tmp0q_h8xwi/8:/usr/lib/core-models.jar",
++            "--function",
++            "ReachCalibration.check",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "b83b973aa33ef016443ded7e04e812630e560fd1093253018e17ee0f05c99913",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::ReachCalibration.check:(I)V.1",
++              "status": "SUCCESS",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "ReachCalibration.java",
++                "function": "java::ReachCalibration.check:(I)V",
++                "line": "6",
++                "propertyId": "java::ReachCalibration.check:(I)V.1"
++              }
++            },
++            {
++              "property": "java::ReachCalibration.check:(I)V.assertion.1",
++              "status": "SUCCESS",
++              "description": "assertion at file ReachCalibration.java line 8 function java::ReachCalibration.check:(I)V bytecode-index 17",
++              "sourceLocation": {
++                "bytecodeIndex": "17",
++                "comment": "assertion at file ReachCalibration.java line 8 function java::ReachCalibration.check:(I)V bytecode-index 17",
++                "file": "ReachCalibration.java",
++                "function": "java::ReachCalibration.check:(I)V",
++                "line": "8",
++                "propertyClass": "assertion",
++                "propertyId": "java::ReachCalibration.check:(I)V.assertion.1"
++              }
++            }
++          ],
++          "propertyCount": 2,
++          "messages": []
++        },
++        "falseControl": {
++          "exit": 10,
++          "killed": false,
++          "seconds": 0.101,
++          "cpuSeconds": 0.099,
++          "peakMB": 43.0,
++          "argv": [
++            "/usr/bin/jbmc",
++            "ReachCalibration",
++            "--classpath",
++            "/tmp/tmp0q_h8xwi/8:/usr/lib/core-models.jar",
++            "--function",
++            "ReachCalibration.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "3ce154807a21f53e80ea0864d7800b98422b131dcb78cbe08aa8f45972677d65",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::ReachCalibration.falseControl:(I)V.1",
++              "status": "SUCCESS",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "ReachCalibration.java",
++                "function": "java::ReachCalibration.falseControl:(I)V",
++                "line": "13",
++                "propertyId": "java::ReachCalibration.falseControl:(I)V.1"
++              }
++            },
++            {
++              "property": "java::ReachCalibration.falseControl:(I)V.assertion.1",
++              "status": "FAILURE",
++              "description": "assertion at file ReachCalibration.java line 15 function java::ReachCalibration.falseControl:(I)V bytecode-index 16",
++              "sourceLocation": {
++                "bytecodeIndex": "16",
++                "comment": "assertion at file ReachCalibration.java line 15 function java::ReachCalibration.falseControl:(I)V bytecode-index 16",
++                "file": "ReachCalibration.java",
++                "function": "java::ReachCalibration.falseControl:(I)V",
++                "line": "15",
++                "propertyClass": "assertion",
++                "propertyId": "java::ReachCalibration.falseControl:(I)V.assertion.1"
++              },
++              "inputs": [
++                [
++                  {
++                    "binary": "00000000000000000000000000000000",
++                    "data": "0",
++                    "name": "integer",
++                    "type": "int",
++                    "width": 32
++                  }
++                ]
++              ]
++            }
++          ],
++          "propertyCount": 2,
++          "messages": []
++        }
++      }
++    },
++    "17": {
++      "classSha256": "98463c85dc9482cb286a3961a27536c34af200f3f8f8d82e7797f1e9e462f486",
++      "calls": {
++        "check": {
++          "exit": 0,
++          "killed": false,
++          "stdout": "",
++          "stderr": "",
++          "seconds": 0.031,
++          "cpuSeconds": 0.029,
++          "peakMB": 36.7,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-ea",
++            "-cp",
++            "/tmp/tmp0q_h8xwi/17",
++            "ReachCalibration",
++            "true"
++          ]
++        },
++        "falseControl": {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: false post-call readback\n\tat ReachCalibration.falseControl(ReachCalibration.java:15)\n\tat ReachCalibration.main(ReachCalibration.java:20)\n",
++          "seconds": 0.031,
++          "cpuSeconds": 0.033,
++          "peakMB": 37.0,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-ea",
++            "-cp",
++            "/tmp/tmp0q_h8xwi/17",
++            "ReachCalibration",
++            "false"
++          ]
++        }
++      },
++      "stock": {
++        "check": {
++          "exit": 0,
++          "killed": false,
++          "seconds": 0.092,
++          "cpuSeconds": 0.084,
++          "peakMB": 43.0,
++          "argv": [
++            "/usr/bin/jbmc",
++            "ReachCalibration",
++            "--classpath",
++            "/tmp/tmp0q_h8xwi/17:/usr/lib/core-models.jar",
++            "--function",
++            "ReachCalibration.check",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "3dceb4bfe07446732512c78e7f247037db9ab8932671fe4fccddf7db8d0ae33e",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::ReachCalibration.check:(I)V.1",
++              "status": "SUCCESS",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "ReachCalibration.java",
++                "function": "java::ReachCalibration.check:(I)V",
++                "line": "6",
++                "propertyId": "java::ReachCalibration.check:(I)V.1"
++              }
++            },
++            {
++              "property": "java::ReachCalibration.check:(I)V.assertion.1",
++              "status": "SUCCESS",
++              "description": "assertion at file ReachCalibration.java line 8 function java::ReachCalibration.check:(I)V bytecode-index 17",
++              "sourceLocation": {
++                "bytecodeIndex": "17",
++                "comment": "assertion at file ReachCalibration.java line 8 function java::ReachCalibration.check:(I)V bytecode-index 17",
++                "file": "ReachCalibration.java",
++                "function": "java::ReachCalibration.check:(I)V",
++                "line": "8",
++                "propertyClass": "assertion",
++                "propertyId": "java::ReachCalibration.check:(I)V.assertion.1"
++              }
++            }
++          ],
++          "propertyCount": 2,
++          "messages": []
++        },
++        "falseControl": {
++          "exit": 10,
++          "killed": false,
++          "seconds": 0.111,
++          "cpuSeconds": 0.104,
++          "peakMB": 42.7,
++          "argv": [
++            "/usr/bin/jbmc",
++            "ReachCalibration",
++            "--classpath",
++            "/tmp/tmp0q_h8xwi/17:/usr/lib/core-models.jar",
++            "--function",
++            "ReachCalibration.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "237b67853b07064dd875b35dc796e266752db4d7410a6a033999c861a457b7ac",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::ReachCalibration.falseControl:(I)V.1",
++              "status": "SUCCESS",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "ReachCalibration.java",
++                "function": "java::ReachCalibration.falseControl:(I)V",
++                "line": "13",
++                "propertyId": "java::ReachCalibration.falseControl:(I)V.1"
++              }
++            },
++            {
++              "property": "java::ReachCalibration.falseControl:(I)V.assertion.1",
++              "status": "FAILURE",
++              "description": "assertion at file ReachCalibration.java line 15 function java::ReachCalibration.falseControl:(I)V bytecode-index 16",
++              "sourceLocation": {
++                "bytecodeIndex": "16",
++                "comment": "assertion at file ReachCalibration.java line 15 function java::ReachCalibration.falseControl:(I)V bytecode-index 16",
++                "file": "ReachCalibration.java",
++                "function": "java::ReachCalibration.falseControl:(I)V",
++                "line": "15",
++                "propertyClass": "assertion",
++                "propertyId": "java::ReachCalibration.falseControl:(I)V.assertion.1"
++              },
++              "inputs": [
++                [
++                  {
++                    "binary": "00000000000000000000000000000000",
++                    "data": "0",
++                    "name": "integer",
++                    "type": "int",
++                    "width": 32
++                  }
++                ]
++              ]
++            }
++          ],
++          "propertyCount": 2,
++          "messages": []
++        }
++      }
++    }
++  },
++  "sourceSha256": "e15155fb4fd9aced7a253be1d957347871a3b50690f620ddd94dbc847a56652b"
++}

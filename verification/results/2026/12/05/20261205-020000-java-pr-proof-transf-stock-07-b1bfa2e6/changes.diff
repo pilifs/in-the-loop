@@ -1,0 +1,476 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/stock/07/20261205-020000-java-pr-proof-transf-stock-07-b1bfa2e6/result.json
+@@ -0,0 +1,473 @@
++{
++  "schema": "transfer-execution/v1",
++  "job": "20261205-020000-java-pr-proof-transf-stock-07-b1bfa2e6",
++  "position": 7,
++  "arm": "stock",
++  "statementSha256": "f3a966c263b97724b2ad5ef7371f659505a6d4160f201edd06a166d05897718e",
++  "sourceSha256": "1e77c8fa3e3bf7e19dcbd304ee18e2654c9bb1995d4e83f6333f796802c02e3f",
++  "jdk": {
++    "id": "jdk-21.0.13-9-LTS",
++    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  },
++  "sides": {
++    "fix": {
++      "revision": "444c5a5d9ebf958aa5e834841455bf74384b9297",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "jsoup-1.24.1-SNAPSHOT.jar",
++          "sha256": "1a31fd9c46792586fd11fe7c15dae67bdb0875bd33d0fc05df36676ecc75136c",
++          "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
++          "kind": "own"
++        },
++        {
++          "file": "re2j-1.8.jar",
++          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
++          "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "programmatic_x=x-É\nprogrammatic_y=y-É\nparsed_tag=x-É\nascii_programmatic_control=x-z\nascii_parsed_control=x-z\n",
++          "stderr": "",
++          "seconds": 0.122,
++          "cpuSeconds": 0.199,
++          "peakMB": 46.2,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpxf96k0rg",
++            "-cp",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P07"
++          ]
++        }
++      ],
++      "jvmReplays": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "replayed=property\n",
++          "stderr": "",
++          "seconds": 0.051,
++          "cpuSeconds": 0.056,
++          "peakMB": 38.5,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpxf96k0rg",
++            "-cp",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P07",
++            "property",
++            "false"
++          ]
++        },
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "replayed=property\n",
++          "stderr": "",
++          "seconds": 0.051,
++          "cpuSeconds": 0.057,
++          "peakMB": 38.6,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpxf96k0rg",
++            "-cp",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P07",
++            "property",
++            "true"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P07 false after public normalization\n\tat P07.falseControl(P07.java:16)\n\tat P07.main(P07.java:28)\n",
++          "seconds": 0.051,
++          "cpuSeconds": 0.055,
++          "peakMB": 38.7,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpxf96k0rg",
++            "-cp",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P07",
++            "falseControl",
++            "false"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P07 false after public normalization\n\tat P07.falseControl(P07.java:16)\n\tat P07.main(P07.java:28)\n",
++          "seconds": 0.051,
++          "cpuSeconds": 0.061,
++          "peakMB": 38.4,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpxf96k0rg",
++            "-cp",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P07",
++            "falseControl",
++            "true"
++          ]
++        }
++      ],
++      "stock": {
++        "property": {
++          "exit": 0,
++          "killed": false,
++          "seconds": 0.526,
++          "cpuSeconds": 0.524,
++          "peakMB": 162.7,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P07",
++            "--classpath",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P07.property",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "444e5892c12c3badb1fb7ae8a85062f9a71fa8258c1b348d1340f1db4ddb2e98",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::P07.property:(Z)V.1",
++              "status": "SUCCESS",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "P07.java",
++                "function": "java::P07.property:(Z)V",
++                "line": "10",
++                "propertyId": "java::P07.property:(Z)V.1"
++              }
++            },
++            {
++              "property": "java::P07.property:(Z)V.assertion.1",
++              "status": "SUCCESS",
++              "description": "assertion at file P07.java line 11 function java::P07.property:(Z)V bytecode-index 17",
++              "sourceLocation": {
++                "bytecodeIndex": "17",
++                "comment": "assertion at file P07.java line 11 function java::P07.property:(Z)V bytecode-index 17",
++                "file": "P07.java",
++                "function": "java::P07.property:(Z)V",
++                "line": "11",
++                "propertyClass": "assertion",
++                "propertyId": "java::P07.property:(Z)V.assertion.1"
++              }
++            }
++          ],
++          "propertyCount": 2,
++          "messages": []
++        },
++        "falseControl": {
++          "exit": 0,
++          "killed": false,
++          "seconds": 0.577,
++          "cpuSeconds": 0.572,
++          "peakMB": 162.5,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P07",
++            "--classpath",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P07.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "02a023d2d4e3c3f12b5f42a97ccb4f7b239bc18a73d82ca758f9c0a6bdc7a5cc",
++          "stderr": "",
++          "properties": [
++            {
++              "property": "java::P07.falseControl:(Z)V.1",
++              "status": "SUCCESS",
++              "description": "no uncaught exception",
++              "sourceLocation": {
++                "comment": "no uncaught exception",
++                "file": "P07.java",
++                "function": "java::P07.falseControl:(Z)V",
++                "line": "15",
++                "propertyId": "java::P07.falseControl:(Z)V.1"
++              }
++            },
++            {
++              "property": "java::P07.falseControl:(Z)V.assertion.1",
++              "status": "SUCCESS",
++              "description": "assertion at file P07.java line 16 function java::P07.falseControl:(Z)V bytecode-index 13",
++              "sourceLocation": {
++                "bytecodeIndex": "13",
++                "comment": "assertion at file P07.java line 16 function java::P07.falseControl:(Z)V bytecode-index 13",
++                "file": "P07.java",
++                "function": "java::P07.falseControl:(Z)V",
++                "line": "16",
++                "propertyClass": "assertion",
++                "propertyId": "java::P07.falseControl:(Z)V.assertion.1"
++              }
++            }
++          ],
++          "propertyCount": 2,
++          "messages": []
++        }
++      }
++    },
++    "parent": {
++      "revision": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "jsoup-1.24.1-SNAPSHOT.jar",
++          "sha256": "643b65216131a9b6e39c9ea965b60c580258768396ad4730c14d0f44dbf39ef1",
++          "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
++          "kind": "own"
++        },
++        {
++          "file": "re2j-1.8.jar",
++          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
++          "receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "programmatic_x=x-é\nprogrammatic_y=y-é\nparsed_tag=x-é\nascii_programmatic_control=x-z\nascii_parsed_control=x-z\n",
++          "stderr": "",
++          "seconds": 0.122,
++          "cpuSeconds": 0.208,
++          "peakMB": 47.2,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpxf96k0rg",
++            "-cp",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P07"
++          ]
++        }
++      ],
++      "jvmReplays": [
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P07 ASCII folding and retained accent\n\tat P07.property(P07.java:11)\n\tat P07.main(P07.java:26)\n",
++          "seconds": 0.041,
++          "cpuSeconds": 0.046,
++          "peakMB": 37.9,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpxf96k0rg",
++            "-cp",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P07",
++            "property",
++            "false"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P07 ASCII folding and retained accent\n\tat P07.property(P07.java:11)\n\tat P07.main(P07.java:26)\n",
++          "seconds": 0.051,
++          "cpuSeconds": 0.054,
++          "peakMB": 37.9,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpxf96k0rg",
++            "-cp",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P07",
++            "property",
++            "true"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P07 false after public normalization\n\tat P07.falseControl(P07.java:16)\n\tat P07.main(P07.java:28)\n",
++          "seconds": 0.041,
++          "cpuSeconds": 0.044,
++          "peakMB": 37.7,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpxf96k0rg",
++            "-cp",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P07",
++            "falseControl",
++            "false"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P07 false after public normalization\n\tat P07.falseControl(P07.java:16)\n\tat P07.main(P07.java:28)\n",
++          "seconds": 0.041,
++          "cpuSeconds": 0.05,
++          "peakMB": 37.9,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpxf96k0rg",
++            "-cp",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P07",
++            "falseControl",
++            "true"
++          ]
++        }
++      ],
++      "stock": {
++        "property": {
++          "exit": -9,
++          "killed": false,
++          "seconds": 5.18,
++          "cpuSeconds": 5.173,
++          "peakMB": 6127.6,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P07",
++            "--classpath",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P07.property",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "60ca005b3785be8dcea7203e91c10bc4a5a85e7fa24e37fd27bd540910c63f59",
++          "stderr": "",
++          "diagnostic": "ker inconsistent: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Post-process: 2.31e-07s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"33 variables, 0 clauses\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"SAT checker inconsistent: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Post-process: 1.4e-07s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"65 variables, 4 clauses\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"SAT checker inconsistent: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Post-process: 1.7e-07s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"169 variables, 153 clauses\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"SAT checker: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Solver: 0.0118665s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime decision procedure: 0.0145852s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        },
++        "falseControl": {
++          "exit": -9,
++          "killed": false,
++          "seconds": 5.464,
++          "cpuSeconds": 5.443,
++          "peakMB": 6128.0,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P07",
++            "--classpath",
++            "/tmp/tmpxf96k0rg/caller:/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P07.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "152d8451cbef8f4fc6acbf9f5ab897a4c817a48dcd81635c583cafbd53ed36b3",
++          "stderr": "",
++          "diagnostic": " inconsistent: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Post-process: 2.8e-07s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"33 variables, 0 clauses\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"SAT checker inconsistent: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Post-process: 1.373e-06s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"65 variables, 4 clauses\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"SAT checker inconsistent: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Post-process: 1.543e-06s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"169 variables, 153 clauses\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"SAT checker: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime Solver: 0.0106016s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Runtime decision procedure: 0.0125269s\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        }
++      }
++    }
++  },
++  "compile": {
++    "exit": 0,
++    "killed": false,
++    "stdout": "[0.002s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/4 because it is locked by another process (errno = 11)\n",
++    "stderr": "warning: [options] source value 8 is obsolete and will be removed in a future release\nwarning: [options] target value 8 is obsolete and will be removed in a future release\nwarning: [options] To suppress warnings about obsolete options, use -Xlint:-options.\n3 warnings\n",
++    "seconds": 0.575,
++    "cpuSeconds": 1.105,
++    "peakMB": 94.5,
++    "argv": [
++      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
++      "-proc:none",
++      "-g",
++      "-parameters",
++      "--release",
++      "8",
++      "-cp",
++      "/home/filip/.cache/in-the-loop/readiness/work/80c9f8d29d36944d-b8b40fc0/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++      "-d",
++      "/tmp/tmpxf96k0rg/caller",
++      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-stock-07-b1bfa2e6/001-a802e8/work/verification/experiments/java-pr-proof-transfer-20/first/stock/callers/P07.java"
++    ]
++  },
++  "callerClasses": {
++    "P07.class": "330904ece6bd8a812ac02d3ec9106a8bee2b15152cec69ba2e122d061ae12bef"
++  },
++  "registrationSha256": "95f04d5dffcf975db332ca400f4a06a36fa32494e1b5a75929035e50cbd5ab2d"
++}
