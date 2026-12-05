@@ -28521,202 +28521,210 @@
     },
     {
       "change_id": "zzqkwxkttnmlmnxzkzlosxqqsyxtvkmz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "138771f8f78ef3a49cc08b29a4b579bd397906b1",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "cf9767dd4aeb91f8a45565a2181725e82606a75c88cb8e3a1250a7bac655d9c2"
     },
     {
       "change_id": "ommmtwxtrlwmzmyzvrqnzkvpypvuuoou",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "906991a475c2dfeec4f27d0d383e2802278681d4",
+      "immutable": true,
       "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
       "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "cf9767dd4aeb91f8a45565a2181725e82606a75c88cb8e3a1250a7bac655d9c2"
     },
     {
       "change_id": "lvnkypmkxywkmmyoxkyqytptvmkukzqn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e233c592aad1fff602d022de8ae624375bee172f",
+      "immutable": true,
       "summary": "Record the watcher's compaction answer on the parent-child assembly run",
       "body": "D001: continue after a compaction with no commit. The work was moving: about 3,700 uncommitted lines of round and family tooling with tests, the agent fixing the failing new handoff tests minutes before.",
       "log_sha256": "eeaba7d5a731076eb826d5de3e18115d58ab780ba2bd4d6ab99628979cb71adf"
     },
     {
       "change_id": "orkzxrtmqyqwouvluxlrnwopmutkuwxn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9a7074bdc29b1a02373ee18c6d5fe4579a06c259",
+      "immutable": true,
       "summary": "Record the watcher's continue answers on the parent-child assembly run",
       "body": "D002 and D003: continue after cycles 1 and 2 of a product brief still in progress (the round and family delegation, the bounded worker view, then the fixes from two reviews, with the reviewers re-running their probes).",
       "log_sha256": "39a6351b9ab5073b8f48fd317a6509b8dce57d93a70689715e88804f03b6305a"
     },
     {
       "change_id": "zpsoonozqsrvktxlzuqklormzzmxwnsn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a29d645098a24d8cf89228c2cb3f31928c5e1575",
+      "immutable": true,
       "summary": "Stage the PR first-attempt evidence brief for the queue",
       "body": "At the user's word, the product brief pr-first-attempt-evidence-brief.md (front matter: queue.kind product, queue.setup none) is copied unchanged into llm-dlc/loops/ from the user's analysis folder, so that the watcher can merge it and queue it at the end of the queue. It follows up java-pr-proof-transfer-20's first-attempt losses: check a caller's actual path to its artifacts before dispatch, challenge what the observer measures, publish checked bytecode rules in the standard review, and recognise a complete finite JVM check and its limits; it reassesses Spring #37234, jsoup #2595 and Resilience4j #2510 under new keys while their original withdrawals stay in the study.",
       "log_sha256": "eeaba7d5a731076eb826d5de3e18115d58ab780ba2bd4d6ab99628979cb71adf"
     },
     {
       "change_id": "vxtomorllmpstupuxtyvtsqzvyunlwoz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bbb80bf6c967c94866a0501471fa684b5671610a",
+      "immutable": true,
       "summary": "Merge the advisor's staging of the PR first-attempt evidence brief",
       "body": "Brings in change zpsoonozqsrv from advisor-notes, at the user's word: llm-dlc/loops/pr-first-attempt-evidence-brief.md, an unchanged copy of the user's source (checked byte for byte), staged to be queued at the end of the brief queue.",
       "log_sha256": "304f583528a990f4c802289315114b72eb2a5cb5536d77fb3c2f34a5b6a8dde1"
     },
     {
       "change_id": "mssllsqyxlnzxzxoooozwsnvtlpzkust",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "561931c7f98e9407d3e5fb9d8e8ef4b45deb4fb8",
+      "immutable": true,
       "summary": "Queue the brief pr-first-attempt-evidence",
       "body": "The brief ~/code/scripts/analysis/pr-first-attempt-evidence-brief.md is copied unchanged to llm-dlc/loops/pr-first-attempt-evidence-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end, with its own settings {\"kind\": \"product\", \"setup\": \"none\"}.",
       "log_sha256": "304f583528a990f4c802289315114b72eb2a5cb5536d77fb3c2f34a5b6a8dde1"
     },
     {
       "change_id": "zyktosvznnsmsqsrszlzqrksvzpxrxnz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3610ab9bdf30224438a58b1aa349a63121614649",
+      "immutable": true,
       "summary": "Stage the concurrency proof library brief for the queue",
       "body": "At the user's word, the product brief in-the-loop-concurrency-proof-library-brief.md (prove concurrent Java behaviour on the shipped bytecode: bounded concurrency as a normal proof route, atomics and the Java memory model, removing a history bound with a checked invariant, transfer to original project callers; first upstream target Jackson Core #1825) is copied unchanged into llm-dlc/loops/ from the user's analysis folder, so that the watcher can merge it and queue it next, before the Kafka brief. Its PR cases go through the Proof Workflow's own setup, so the brief itself needs none.",
       "log_sha256": "b2f278a70a4f0bee82156ab81928a6c8345e3f3cdb6721240a3ca6eb21f96225"
     },
     {
       "change_id": "lvswklmsszmtpymtqvwtryzolwnytzlz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fe1e0d11e316d3e8c03d8862e047e7a2bd8eb681",
+      "immutable": true,
       "summary": "Queue the brief in-the-loop-concurrency-proof-library",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-concurrency-proof-library-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-concurrency-proof-library-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), before apache-kafka-30-pr-project-affinity, with its own settings {\"kind\": \"product\", \"setup\": \"none\"}.",
       "log_sha256": "501294ee5a27baf5e0abfd6876ec74da591c186519321010a9ab2f3d4508bfd9"
     },
     {
       "change_id": "wyzqnvkxkvlpxsxryyunsqymntokunox",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3d12c539802c39272ed014865dc859a3495dfd31",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-concurrency-proof-library on the brief queue",
       "body": "`brief_queue.py set in-the-loop-concurrency-proof-library`: {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "a94177dd26d00e30a99e72302bdb0ab8d700b0ab4ecd59a5ad842e44c9713690"
     },
     {
       "change_id": "mwnrmoxoppkuuurktqvulzvpwzuwwtmt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e63e404a01b5597a03b53822a1043370f16aeb34",
+      "immutable": true,
       "summary": "Stage a planning handoff for the proof follow-ups",
       "body": "At the user's word, a handoff for the product planner (Astra 6.2 ultra) is staged in llm-dlc/loops/ from the user's analysis folder: the next formal round (the kernel-checked stream route that proved Commons Codec's MurmurHash3, and new ideas where the UTF-8 interval route and lz4's cold-start proof stopped), the 20-PR study's per-case proof gaps, confirming the strongest upstream regressions (VF-065 30-32, the register's 25 regression candidates, JUnit #6281) with cheap observations for Maven #12744, Micronaut #14581 and Commons Imaging #551, and sorting the stock JBMC reports that don't reproduce. It names the briefs that own adjacent work, the protected study ledger and the user's preferences. The planned brief is to run on Astra max after an Opus setup.",
       "log_sha256": "1392e174b1341bac20218efd3860eb5c75d6386331acd9b50d82926614a8e13f"
     },
     {
       "change_id": "zknwymmppplkpvvlqvqmytytqosuvkqr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7eea0544b50ea303a24751c11875d6edfef356e4",
+      "immutable": true,
       "summary": "Queue a brief to be planned from a handoff: proof-follow-ups",
       "body": "The handoff ~/code/scripts/analysis/proof-follow-ups-planning-handoff-2026-12-05.md is copied unchanged to llm-dlc/loops/proof-follow-ups-planning-handoff-2026-12-05.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A planner (gpt-6.2-astra, generation of kind product-planning) writes its brief into llm-dlc/loops/proof-follow-ups-brief.md, and that brief is then queued right after the handoff, as product work, with a setup phase and a domain run as any other.",
       "log_sha256": "11564b3771f99c294a3cc0315cca2254120c5af8c7546acb3935457d88d8dd3b"
     },
     {
       "change_id": "tsuwqunloxxxkxzvuuzmrutkknpzupvv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "906ad4451c2edf4b0996d976736565849e2039a1",
+      "immutable": true,
       "summary": "Move proof-follow-ups on the brief queue",
       "body": "proof-follow-ups (queued) is moved after in-the-loop-concurrency-proof-library on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "b6c8e39e98cbe84f0e06c603fc436691393dfabc4036635a9080a0b2c4ebe6c3"
     },
     {
       "change_id": "qpvpowywxwryxrqvsppllxmvtwtzmvqr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8abad9f64c7b1d5c1cf66fd8d5a940363361df1e",
+      "immutable": true,
       "summary": "Record the watcher's continue answer after the parent-child run's third cycle",
       "body": "D004: continue. Commit 4 takes up the second review's 16 findings, and both reviewers are doing a narrow third pass the agent will act on.",
       "log_sha256": "e2f1c4adac047a966553de77b17ca068d9ec9ce1840b8e72bdc49dfd5b5835a9"
     },
     {
       "change_id": "nlnxozxywznzqomwqwnsvqmlsvluoxrr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "10bb4a8fe44f72b2bfa9128e115d0a26d6d3de86",
+      "immutable": true,
       "summary": "Stage the concurrency transfer-10 brief for the queue",
       "body": "At the user's word, the fast-follow brief in-the-loop-concurrency-transfer-10-brief.md (ten merged PRs from new repositories through the ordinary Proof Workflow after the concurrency library's first implementation: six transfers against the frozen library, four extensions) is copied unchanged into llm-dlc/loops/ from the user's analysis folder, so that the watcher can merge it and queue it right after in-the-loop-concurrency-proof-library, with an Opus setup and an Astra max domain run.",
       "log_sha256": "bf2453302c94f13c6845b81f9beda468a7e69035df8e7081d13c4db5b3af7eb0"
     },
     {
       "change_id": "snpuwkuxkymnrztuwyqplmktyzzvqzxs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fb956f1df0ab778289bc1fbb45081ac99fe89773",
+      "immutable": true,
       "summary": "Queue the brief in-the-loop-concurrency-transfer-10",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-concurrency-transfer-10-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after in-the-loop-concurrency-proof-library, with its own settings {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"previous\", \"setup\": \"claude-opus-5-5\"}.",
       "log_sha256": "35c4a939e66b6e455454456895043218d15189a66fa5002bbd6c631d400c6601"
     },
     {
       "change_id": "xrwxnmvlvqtpvmltvzwyrxlxxtlzpwyn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9164594f7b2f81f77a4ceacfcd319dc29ca99d37",
+      "immutable": true,
       "summary": "Record the watcher's stop on the parent-child assembly run",
       "body": "D005: stop after cycle 4. The agent states the brief's stopping point reached on stand-ins: five commits (families, rounds and the await-round handoff, views for delegated workers, Kafka's converted brief, and fixes from three review rounds), 75 of 75 changed test files passing.",
       "log_sha256": "3a978e1473822c4248bb5719e924d7600f41f1a820f1f05ee9ec9d15d748eb64"
     },
     {
       "change_id": "sllsvlxkpwumotnvrzlxtslspztpwnyq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "655623c0799f74f22ae1bc2262de39270fc266a8",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-parent-child-assembly on the brief queue",
       "body": "`brief_queue.py set in-the-loop-parent-child-assembly`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "b29f536e822778e41ebad01148ca5b6dcc1f4de7acc4a7401bfef607379c7802"
     },
     {
       "change_id": "pqrussztxxtnskrssuvxnvooyunlroql",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9a3b64e1077f91b95e134dbcffd7867fe8fdbce0",
+      "immutable": true,
       "summary": "Let a brief delegate rounds of proofs; one family at a time",
       "body": "A product brief could not have proofs run for it: the queue took the first unfinished entry, so the cases a brief submitted waited behind the brief itself, and Kafka's 30-PR brief asked the watcher to requeue it by hand after each of five rounds. The queue now works for one family of entries at a time and a brief delegates in rounds (brief in-the-loop-parent-child-assembly-operations, increments 1 to 3, with the dry run of increment 5).\n\nFamilies (llm-dlc/tools/families.py): a brief is its own family, a standalone pull request belongs to bau, a delegated case inherits its parent's. One family is active; its turn ends when it is drained after its round's last landing (for bau: the entries queued when the turn began, or bauQuantum of them), and the next turn goes to the ready family first in the queue's order, with a pass limit as the one use of age. A family that waits for a person, the budget or a stalled prerequisite gives its turn up. A word for a parked family's run is refused as stale. A brief's exclusive span keeps other briefs out between two of its rounds. The runner reads a gate the queue writes (jobs/family_gate.py): a queued job labelled with a parked family is left waiting with the reason, a job with no family is never held.\n\nRounds (rounds.py, round_handoff.py): brief_queue.py delegate stages a declaration for the parent's own run; the await-round word (single_run.py answer or handoff) and the landed declaration release it; each membership gets its entry and an immutable record; the round's one results receipt is written when every member has a landed report or a recorded disposition, and the brief is then started again once, in its own session or in a fresh one with the change recorded. Observed reviews run nothing and are counted once; a question reported already, mismatched pins and a changed sealed plan are refused with what differs. Positions may wait for others (after) and declare writes: one writer at a time is admitted for an overlapping scope, and the landing admits a declared file only from a base the line has not changed (assembly_records, the declared rule). A budget stop under policy seal returns the round with what it has.\n\nVerified with stand-in clients and a stand-in line, no model and no job: llm-dlc/tools/test_round_handoff.py (27 tests: two rounds end to end, the four restart points, a lost session, identity and refusals, two arms, observe across two families, family order, quantum, early park, the span, write scopes, blocked and budget-stopped rounds), jobs/test_family_gate.py (4, one through a real runner in a throwaway repository), two new tests in test_phase_outputs.py (stale base held whole; two siblings' test-cost observations in one projection). python3 lib/tools/test_costs.py run --changed passed: 87 test files. rounds.py forecast on the Kafka plan gives rounds of 6, 6, 6, 12 and 12 memberships, 30 comparisons, 42 first attempts, six evaluator phases and five handoffs; nothing of Kafka was started.\n\nNot in this commit: what a delegated worker may see (increment 4; worker_view.py is a stand-in that binds the hint and earlier-report inputs only), the conversion of Kafka's queued brief, and the results page.",
       "log_sha256": "b29f536e822778e41ebad01148ca5b6dcc1f4de7acc4a7401bfef607379c7802"
     },
     {
       "change_id": "onwuntksuyponytozuxrtuswynkmlqqo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5af6253766d3ce00e3ccfedc82267864a80e50bd",
+      "immutable": true,
       "summary": "Bound what a delegated worker sees; Kafka's brief delegates",
       "body": "Until now both arms of a transfer comparison ran from the same line, which held every earlier review and hint of the project and the campaign's own brief, and Kafka's queued brief asked its agent to build the isolation itself and the watcher to requeue it five times (brief in-the-loop-parent-child-assembly-operations, increments 4 and 5).\n\nViews (llm-dlc/tools/worker_view.py). A member's declared view is resolved before anything is generated. Enforced: its comparison names exactly the view's hints and no earlier report; its jj workspace is made sparse by single_run.py start, so the project's other cases and shared files (unless at the view's snapshot or listed as assets), the other arm of its pull request, the parent's round records and brief, and its siblings' phase files are not on its disk, while its commit keeps every hidden file; a view whose asset is not on the line with the named digest, or a fork with no fallback, refuses the member. An evaluator's sealed note is a digest on the line until its round is sealed, when the queue publishes the text. Detected, not closed: the repository's history, other checkouts, the web and other sessions' logs; a round's receipt lists a hidden path or another session named in a command, a read or a fetch, lines of a hidden document in the member's log, a log that could not be read and a checkout that was not narrowed, and a position with an exposed arm is not a pair. Not built, and said so in ARCHITECTURE.md: a sandbox around a worker's session, and a member started as a fork.\n\nKafka's queued brief (llm-dlc/loops/apache-kafka-30-pr-project-affinity-brief.md) now declares rounds and reads receipts: its hand requeues, its hand-made second arm and its isolation-building work are gone. The user's analysis copy is unchanged. brief_queue.py rounds project reads an older batch or brief as a family would hold it and writes nothing; on this machine's records the held batch ad6115c7 shows 12 positions (9 reported, 3 withdrawn) and 274.25 dollars over 30 executions, unchanged.\n\nVerified without a model, a job or spend: llm-dlc/tools/test_worker_view.py (10 tests: a real jj workspace narrowed to a blind and an assisted view with planted lines out of reach and the worker's own files still committed; the sealed store; each detected route; refusals; Kafka's plan as committed, 6, 6, 6, 12 and 12 with 30 comparisons and 42 memberships, and the same plan worked by stand-ins through five rounds and six evaluator phases with the receipts, the family total and the runs' records agreeing on cost), a real single_run.py generate to its landing under a view (test_phase_outputs.py), and two projection tests. python3 lib/tools/test_costs.py run --changed passed. The results page, llm-dlc/loops/in-the-loop-parent-child-assembly-operations-brief-results.md, separates what was simulated from what was observed, and VF-NEW-parent-child-rounds lists what waits for the watcher and the user.",
       "log_sha256": "b29f536e822778e41ebad01148ca5b6dcc1f4de7acc4a7401bfef607379c7802"
     },
     {
       "change_id": "rxquxvwvolpryywovklxrxkwwwwsnluw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "44720154e3bf502fe9928f8033ff71edf69dda5b",
+      "immutable": true,
       "summary": "Fix what two reviews found in rounds, families and views",
       "body": "Two reviewers with no part in the work read the first two commits of in-the-loop-parent-child-assembly-operations, each in a private copy with probes and mutants of their own, and reported 29 defects. This commit fixes them, each with a test that fails without the fix. The table of what was wrong and what holds now is in the results page (llm-dlc/loops/in-the-loop-parent-child-assembly-operations-brief-results.md, The review).\n\nThe queue (families.py, round_handoff.py, rounds.py, brief_queue.py). 'families next KEY' is honoured for a family that cannot go on by itself, and that family keeps the turn for the word it waits for, where the request used to be dropped. A case held by a parked family's writer, a return that fails, and a round that can be neither released nor settled give their family's turn up with a reason instead of holding the queue. A return the budget kept back is due again as soon as the limit allows. A brief that waits for its round is out of the lane whichever agent it began as. A round is recorded as settled only once its receipt is on the line, and a release commits every record of its round, so a call cut off at a commit leaves nothing uncommitted. A repeat of a sealed attempt is refused as a first attempt under a new key. A budget stop reaches only the members whose own next start the budget refuses, in the family that was dispatched. A declaration's fields are type-checked. The evaluator's starts are counted one a leg.\n\nViews (worker_view.py, single_run.py, sync.py, landing.py). A worker's checkout now also hides what any run recorded outside its case since the view's snapshot that is not the worker's own (a sibling's job, result, attempt, notification and session summary, the evaluator's decisions, a later example, the review candidates, the findings, the queue's log) and an asset only another view lists. What a session writes outside its sparse checkout is taken into its commit (worker_view.adopt, called by sync.py commit and at each start), where jj left it out with nothing said. The list of what a worker is not shown is taken out of its environment and kept on each leg's record, and a round's receipt judges each run against its own legs' lists. Detection subtracts lines a file the worker was shown also holds, counts only what an agent wrote, matches whole path names, reads subagents' logs, a search's output and the sealed notes' folder, and says what it left out. One matching line is listed for the evaluator and not held against a pair. A landing takes a case's declared write scope from the queue's entry, never from the marker in the worker's checkout, and asks a moved file as a removal. A sealed note's digest is salted, its store is verified, an unreadable index is refused, and a note inside the checkout is refused. A blind or assisted view must name its snapshot.\n\nVerified with python3 lib/tools/test_costs.py run --changed (log in the session's scratch): test_round_handoff.py 53 tests, test_worker_view.py 26 (five in real jj workspaces), test_phase_outputs.py 10 (five run single_run.py to a landing), jobs/test_family_gate.py 5, and the queue's, the dispatcher's, the landing's and sync.py's own suites. Nothing ran live: no model session, no job and no spend. The specification, the architecture page, the operating notes, the delegation guide, Kafka's queued brief, the results page and the finding VF-NEW-parent-child-rounds say what changed; what is still not built (a sandbox, fork members, the generated indexes left in every checkout, short lines, Codex subagent threads) is under What is not built yet.",
       "log_sha256": "b29f536e822778e41ebad01148ca5b6dcc1f4de7acc4a7401bfef607379c7802"
     },
     {
       "change_id": "zqmzkwkxtwzuvvrusqssyquxuotvoukk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b5650aee4340f672e0d28ff261c2bd2078c20713",
+      "immutable": true,
       "summary": "Fix what the second review found; leave trace folders in a view",
       "body": "The two reviewers of the first two commits read the third one, each in a fresh private copy, re-ran their probes and surviving mutants, and looked for what its fixes had broken. They confirmed the 29 first findings fixed and reported 16 more, two of which would have stopped any live round under a view.\n\nViews. With real session logs on the machine no view was ever enforced: the logs adopt-logs stores sit in the trace folders, jj leaves an ignored file where it is, so the hidden folders were still on the disk and the checkout was made whole again. And every sync.py commit in a narrowed checkout failed its check, since the check reads each session's manifest. Other sessions' trace folders (llm-dlc/traces/SESSION) are therefore left in a worker's checkout and watched: each one that is later than the view and not the worker's own is on the leg's watch list, and naming it in a command, a read or a fetch is an exposure. A Codex run's own thread is its own session. Another case's later entry files and the data twin of the review candidates are hidden.\n\nDetection. Each run is judged against what none of its legs had as its own to read (worker_view.unseen): what a leg was started without or left with and watched, and what the line did not hold yet when the leg began, so a sibling's record that landed while a leg ran is found by its path. A line counts as shown only if a file of the commits the legs began on holds it. Lines of data, table rows and quotations are listed as 'quoted lines' for the evaluator and not held against a pair. A subagent's own subagents are read. The landing refuses a marker that names another case than the run was started for.\n\nQueue and rounds. A handoff that failed once no longer leaves a problem that keeps the brief's return waiting for a person; a product brief a generation wrote has not begun, takes its list's family and can start as a further agent (both were regressions of the third commit). A word for a run of the active family is taken in the call that would have parked it, and a stale-word refusal saves the selection it follows. A turn kept for an operator's word is not ended by a changed limit. Each brief's round is released and sealed by itself. A reassessment names an attempt of its own pull request; a member refused at release attempted nothing; the refusal of a repeated first attempt names the form the declaration accepts.\n\nVerified: test_round_handoff (60), test_worker_view (29), test_phase_outputs (10) and test_brief_queue pass; each new test was seen to fail with its fix taken out; test_costs.py run --changed passed. Nothing ran live. The results page (The second round) lists every finding and what was left; the finding VF-NEW-parent-child-rounds and the five owning pages are updated.",
       "log_sha256": "b29f536e822778e41ebad01148ca5b6dcc1f4de7acc4a7401bfef607379c7802"
     },
     {
       "change_id": "uyyxlvuorsrsspxnzrvkvnzxytnzlzqo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "19f3060a509707f6d37d1c6c6f90beffcc269ad5",
+      "immutable": true,
       "summary": "Fix what the third review pass found in rounds and views",
       "body": "The two independent reviewers read the fourth commit of this line (families, rounds, the await-round handoff and views, for the brief in-the-loop-parent-child-assembly-operations). All 16 findings of their second round were confirmed fixed, with no regression. They reported 12 further things, most older than that commit. Nine are fixed here and three are left, with reasons, in the results page (The third pass).\n\nRounds. Nothing of a round starts before each of its memberships has its queue entry and its record: a release that failed for its second member used to leave the first one's case in the queue, where the same call started it, against the brief's rule that a partial submission releases zero children (rounds.unreleased, held by proof_line.held_for_scope; families.stand calls such a case unreleased, and a round that stays so for ten minutes gives its family's turn up with the reason). An outage is no longer a refusal: when GitHub cannot be asked about a member's pull request (no connection, a rate limit, a server's error: project_pr.Unreachable), no membership record is written, the members behind it wait, and the next call asks again; before, one outage refused the member for good. What keeps a round from its release or its seal is now one round-problem line in the queue's log when it is new, and brief_queue.py rounds shows it.\n\nViews and detection. A command that names the watched trace folders as a whole (a wildcard or a variable in a session's place, or the folder itself) is reported as an exposure; a wildcard read of every stored log used to go unreported. A narrowed checkout is given a .rgignore for those folders, which the repository's .gitignore keeps out of every commit, so that an ordinary search no longer prints a sibling's session summary and costs the pair. Hidden lines are given to git on standard input, a very long one by its beginning: as arguments, a few thousand of them made the seal fail at every poll. A file that landed in a folder a leg already had counts as hidden from that leg. Where git cannot say what a leg's line held, the receipt says so. A sealed note that was published marks with any one line, whatever its file is called.\n\nLanding. The queue's look at whether a refused landing would still be refused had its own copy of the phase rules, without the comparison of the worker's marker and the run's record. Both now call landing.phase_scope and landing.phase_files.\n\nVerified: each fix was taken out in turn (27 mutants) and its test seen to fail; the two mutants the second round left untested now have tests (the commit command's order of steps, and rename detection in the queue's look, which is the landing's own code now); python3 lib/tools/test_costs.py run --changed passed (75 of 75 test files). Nothing ran live: no session, job or spend was started, and that ripgrep honours the ignore file is its documented behaviour, not something seen here with either client. Left as it was: a pull request an earlier round only observed is repeated as a reassessment of the observed slot; the marker comparison would refuse an earlier phase's landing after the next phase started, which the queue's order does not reach; a hidden path under 24 characters is not matched by name.",
       "log_sha256": "b29f536e822778e41ebad01148ca5b6dcc1f4de7acc4a7401bfef607379c7802"
     },
     {
       "change_id": "qxomrxzrrzyuxpspqxnluzospzvltull",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bc8475f54e3ab3c8b1adb391ad786fd5a607259f",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-parent-child-assembly into the line",
       "body": "The single-agent run in-the-loop-parent-child-assembly (session 2dca147d-9441-4ae8-ae79-418de6a68614) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "b29f536e822778e41ebad01148ca5b6dcc1f4de7acc4a7401bfef607379c7802"
     },
     {
       "change_id": "pvlmpquuxxpnoloswrswtympwnyuvkyo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "eb006bb51f61a79a08e74846978248b19b901901",
+      "immutable": true,
       "summary": "Number the findings the landing brought",
       "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-parent-child-rounds is VF-120. The ids were rewritten in 2 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
+      "log_sha256": "b29f536e822778e41ebad01148ca5b6dcc1f4de7acc4a7401bfef607379c7802"
+    },
+    {
+      "change_id": "kpyunosxposoplqmxzsqolpqwolyqoqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "b29f536e822778e41ebad01148ca5b6dcc1f4de7acc4a7401bfef607379c7802"
     }
   ],
