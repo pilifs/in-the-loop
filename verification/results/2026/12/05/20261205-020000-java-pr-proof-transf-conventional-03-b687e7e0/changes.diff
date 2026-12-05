@@ -1,0 +1,122 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/conventional/03/20261205-020000-java-pr-proof-transf-conventional-03-b687e7e0/result.json
+@@ -0,0 +1,119 @@
++{
++  "schema": "transfer-execution/v1",
++  "job": "20261205-020000-java-pr-proof-transf-conventional-03-b687e7e0",
++  "position": 3,
++  "arm": "conventional",
++  "statementSha256": "145ea09b1385cf3b6ac5881d79ad1624e0aa2e9427401e96d283b5577fafff91",
++  "sourceSha256": "0c50cf4cc82e7b0bd3b376fcbd3569f24216578fa8a1b7a9456884e7ba9e122d",
++  "jdk": {
++    "id": "jdk-21.0.13-9-LTS",
++    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  },
++  "sides": {
++    "fix": {
++      "revision": "211cf2c5d91abbec38067f37efc1363cd4e88ee3",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "jackson-core-2.18.11-SNAPSHOT.jar",
++          "sha256": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb",
++          "receipt": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
++          "kind": "own"
++        },
++        {
++          "file": "fastdoubleparser-1.0.90.jar",
++          "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f",
++          "receipt": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "data_input_parser=com.fasterxml.jackson.core.json.UTF8DataInputJsonParser\ndata_input_valid=START_ARRAY|VALUE_NUMBER_INT=7|END_ARRAY\nstream_valid=START_ARRAY|VALUE_NUMBER_INT=7|END_ARRAY\n",
++          "stderr": "",
++          "seconds": 0.133,
++          "cpuSeconds": 0.162,
++          "peakMB": 43.6,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpcob1t24p",
++            "-cp",
++            "/tmp/tmpcob1t24p/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
++            "P03"
++          ]
++        }
++      ]
++    },
++    "parent": {
++      "revision": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "jackson-core-2.18.11-SNAPSHOT.jar",
++          "sha256": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238",
++          "receipt": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
++          "kind": "own"
++        },
++        {
++          "file": "fastdoubleparser-1.0.90.jar",
++          "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f",
++          "receipt": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "data_input_parser=com.fasterxml.jackson.core.json.UTF8DataInputJsonParser\ndata_input_valid=START_ARRAY|VALUE_NUMBER_INT=7|END_ARRAY\nstream_valid=START_ARRAY|VALUE_NUMBER_INT=7|END_ARRAY\n",
++          "stderr": "",
++          "seconds": 0.109,
++          "cpuSeconds": 0.137,
++          "peakMB": 43.1,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpcob1t24p",
++            "-cp",
++            "/tmp/tmpcob1t24p/caller:/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
++            "P03"
++          ]
++        }
++      ]
++    }
++  },
++  "compile": {
++    "exit": 0,
++    "killed": false,
++    "stdout": "",
++    "stderr": "",
++    "seconds": 0.826,
++    "cpuSeconds": 1.434,
++    "peakMB": 90.8,
++    "argv": [
++      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
++      "-proc:none",
++      "-g",
++      "-parameters",
++      "--release",
++      "17",
++      "-cp",
++      "/home/filip/.cache/in-the-loop/readiness/work/dfb77acf7b3f5e15-9b8743f5/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
++      "-d",
++      "/tmp/tmpcob1t24p/caller",
++      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-conventional-03-b687e7e0/001-e2c715/work/verification/experiments/java-pr-proof-transfer-20/first/conventional/callers/P03.java"
++    ]
++  },
++  "callerClasses": {
++    "P03.class": "b82296bc8b41fa0d46b6c6efaab74aef89c7c4a1956dd80b0130cac81f80623e"
++  },
++  "registrationSha256": "3ffec16b812fe42646240a1e007c1f2978bd49e6356642f3692379747cb5b271"
++}

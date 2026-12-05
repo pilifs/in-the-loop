@@ -1,0 +1,631 @@
+{
+  "position": 14,
+  "jdk": {
+    "id": "jdk-21.0.13-9-LTS",
+    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+  },
+  "steps": [
+    {
+      "step": "compile independent observer",
+      "exit": 0,
+      "killed": false,
+      "stdout": "[0.002s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/4 because it is locked by another process (errno = 11)\n",
+      "stderr": "",
+      "seconds": 1.038,
+      "cpuSeconds": 1.849,
+      "peakMB": 107.6,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
+        "--release",
+        "11",
+        "-proc:none",
+        "-d",
+        "/tmp/tmp28racume/observers",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-14-b038d89a/001-5cbf82/work/verification/experiments/java-pr-proof-transfer-20/assurance/SeedObservers.java"
+      ]
+    },
+    {
+      "step": "parent bytecode",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"case\": 14, \"side\": \"parent\", \"status\": \"guard and iterator check ordering established\", \"out\": \"/tmp/tmp28racume/parent.json\"}\n",
+      "stderr": "",
+      "seconds": 0.834,
+      "cpuSeconds": 1.342,
+      "peakMB": 55.5,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-14-b038d89a/001-5cbf82/work/verification/experiments/java-pr-proof-transfer-20/assurance/assure.py",
+        "--case",
+        "14",
+        "--side",
+        "parent",
+        "--jar",
+        "/home/filip/.cache/in-the-loop/readiness/work/c3401ad1617f432c-dc339782/out-1/artifacts/parent/commons-collections4-4.6.0-SNAPSHOT.jar",
+        "--javap",
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javap",
+        "--out",
+        "/tmp/tmp28racume/parent.json"
+      ]
+    },
+    {
+      "step": "fix bytecode",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"case\": 14, \"side\": \"fix\", \"status\": \"guard and iterator check ordering established\", \"out\": \"/tmp/tmp28racume/fix.json\"}\n",
+      "stderr": "",
+      "seconds": 0.843,
+      "cpuSeconds": 1.338,
+      "peakMB": 55.6,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-14-b038d89a/001-5cbf82/work/verification/experiments/java-pr-proof-transfer-20/assurance/assure.py",
+        "--case",
+        "14",
+        "--side",
+        "fix",
+        "--jar",
+        "/home/filip/.cache/in-the-loop/readiness/work/c3401ad1617f432c-dc339782/out-1/artifacts/fix/commons-collections4-4.6.0-SNAPSHOT.jar",
+        "--javap",
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javap",
+        "--out",
+        "/tmp/tmp28racume/fix.json"
+      ]
+    },
+    {
+      "step": "p14-early-modcount apply",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"variant\": \"p14-early-modcount\", \"sourceSha256\": \"4356dddebc33f9deb714d365d3579fd5fcfaffe8f7874a60593e535fcee118c6\"}\n",
+      "stderr": "",
+      "seconds": 0.065,
+      "cpuSeconds": 0.056,
+      "peakMB": 32.2,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-14-b038d89a/001-5cbf82/work/verification/experiments/java-pr-proof-transfer-20/assurance/patch_variant.py",
+        "p14-early-modcount",
+        "--source",
+        "/tmp/tmp28racume/TreeList.java",
+        "--out",
+        "/tmp/tmp28racume/p14-early-modcount/TreeList.java"
+      ]
+    },
+    {
+      "step": "p14-early-modcount compile",
+      "exit": 0,
+      "killed": false,
+      "stdout": "",
+      "stderr": "warning: [options] source value 8 is obsolete and will be removed in a future release\nwarning: [options] target value 8 is obsolete and will be removed in a future release\nwarning: [options] To suppress warnings about obsolete options, use -Xlint:-options.\n3 warnings\n",
+      "seconds": 0.899,
+      "cpuSeconds": 1.714,
+      "peakMB": 122.9,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
+        "--release",
+        "8",
+        "-proc:none",
+        "-cp",
+        "/tmp/tmp28racume/observers:/home/filip/.cache/in-the-loop/readiness/work/c3401ad1617f432c-dc339782/out-1/artifacts/fix/commons-collections4-4.6.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
+        "-d",
+        "/tmp/tmp28racume/p14-early-modcount/classes",
+        "/tmp/tmp28racume/p14-early-modcount/TreeList.java"
+      ]
+    },
+    {
+      "step": "p14-early-modcount original",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"variant\":\"p14-early-modcount\",\"side\":\"original\",\"weak\":true,\"strong\":true,\"preserved\":true,\"observed\":\"11\",\"loadedClassSha256\":\"e2bef8b5752fe8efce23b5f39cf89a0527811c5fd4181e6c4e8459e26065cbbd\",\"driverSha256\":\"ad002848e6adf8cb9e18f363a77d963da2245527dd1670b0d812e26ab3aa8bc9\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.122,
+      "cpuSeconds": 0.193,
+      "peakMB": 44.0,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx384m",
+        "-cp",
+        "/tmp/tmp28racume/observers:/home/filip/.cache/in-the-loop/readiness/work/c3401ad1617f432c-dc339782/out-1/artifacts/fix/commons-collections4-4.6.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
+        "SeedObservers",
+        "p14-early-modcount",
+        "original"
+      ]
+    },
+    {
+      "step": "p14-early-modcount mutant",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"variant\":\"p14-early-modcount\",\"side\":\"mutant\",\"weak\":true,\"strong\":false,\"preserved\":true,\"observed\":\"ConcurrentModificationException\",\"loadedClassSha256\":\"07cea1da4329855c7dba9626d2b9f01a9043dde63f500d8d679131d3be79e094\",\"driverSha256\":\"ad002848e6adf8cb9e18f363a77d963da2245527dd1670b0d812e26ab3aa8bc9\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.147,
+      "cpuSeconds": 0.207,
+      "peakMB": 43.7,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx384m",
+        "-cp",
+        "/tmp/tmp28racume/observers:/tmp/tmp28racume/p14-early-modcount/classes:/home/filip/.cache/in-the-loop/readiness/work/c3401ad1617f432c-dc339782/out-1/artifacts/fix/commons-collections4-4.6.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
+        "SeedObservers",
+        "p14-early-modcount",
+        "mutant"
+      ]
+    },
+    {
+      "step": "p14-early-modcount bytecode refusal",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"case\": 14, \"side\": \"fix\", \"status\": \"seeded class rejected by original bytecode rule\", \"out\": \"/tmp/tmp28racume/p14-early-modcount/checked.json\"}\n",
+      "stderr": "",
+      "seconds": 1.137,
+      "cpuSeconds": 1.887,
+      "peakMB": 56.6,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-14-b038d89a/001-5cbf82/work/verification/experiments/java-pr-proof-transfer-20/assurance/assure.py",
+        "--case",
+        "14",
+        "--side",
+        "fix",
+        "--javap",
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javap",
+        "--jar",
+        "/home/filip/.cache/in-the-loop/readiness/work/c3401ad1617f432c-dc339782/out-1/artifacts/fix/commons-collections4-4.6.0-SNAPSHOT.jar",
+        "--seed",
+        "p14-early-modcount",
+        "--classes",
+        "/tmp/tmp28racume/p14-early-modcount/classes",
+        "--out",
+        "/tmp/tmp28racume/p14-early-modcount/checked.json"
+      ]
+    },
+    {
+      "step": "original parent iterator outcomes",
+      "exit": 0,
+      "killed": false,
+      "stdout": "{\"variant\":\"p14-early-modcount\",\"side\":\"parent\",\"weak\":true,\"strong\":false,\"preserved\":false,\"observed\":\"ConcurrentModificationException\",\"loadedClassSha256\":\"cc50d4ab46a99d932a34b7231c46e2b2cc3f9dfc8aa8806327de436a4520c2a0\",\"driverSha256\":\"ad002848e6adf8cb9e18f363a77d963da2245527dd1670b0d812e26ab3aa8bc9\",\"asRegistered\":true}\n",
+      "stderr": "",
+      "seconds": 0.135,
+      "cpuSeconds": 0.197,
+      "peakMB": 44.3,
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx384m",
+        "-cp",
+        "/tmp/tmp28racume/observers:/home/filip/.cache/in-the-loop/readiness/work/c3401ad1617f432c-dc339782/out-1/artifacts/parent/commons-collections4-4.6.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
+        "SeedObservers",
+        "p14-early-modcount",
+        "parent"
+      ]
+    }
+  ],
+  "originals": {
+    "parent": {
+      "archives": [
+        {
+          "file": "commons-collections4-4.6.0-SNAPSHOT.jar",
+          "sha256": "f202a9f8e2babe1544a0607cc5ef22835900739be35e9a4114050d3c796a33d4",
+          "receipt": "c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b",
+          "kind": "own"
+        },
+        {
+          "file": "commons-codec-1.22.0.jar",
+          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
+          "receipt": "c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b",
+          "kind": "module"
+        }
+      ],
+      "result": {
+        "case": 14,
+        "side": "parent",
+        "revision": "dc4d1c92c2c68d1e7b74d20e73991f751eec64f1",
+        "receipt": "c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b",
+        "status": "guard and iterator check ordering established",
+        "seed": null,
+        "condition": "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
+        "checker": {
+          "assure.py": "8f1a060e9b4f4fc30d71ce43623776ccf5a2770198822f96665fe881d41b623c",
+          "rules.py": "6ed696f4f572b4a21c571e3fd63a7c4a6fba2118167be30b2e51d24f65692454",
+          "pins.json": "4c00e34cb03b2cc6db6ef28b198afa3b5ded1a32e3d755609b5f41b2cef309b1",
+          "variants.json": "f59104efe0730969c46481b4f9edff35782fa705e873a272da86c56bc51971fb"
+        },
+        "javap": {
+          "binarySha256": "b2146e8dcfe5662c04d14f3fad68756a1a597d01461ca475a2cdbeb44c84a678",
+          "version": "21.0.13"
+        },
+        "jar": {
+          "level": "archive",
+          "sha256": "f202a9f8e2babe1544a0607cc5ef22835900739be35e9a4114050d3c796a33d4"
+        },
+        "classes": {
+          "org/apache/commons/collections4/list/TreeList": {
+            "sha256": "cc50d4ab46a99d932a34b7231c46e2b2cc3f9dfc8aa8806327de436a4520c2a0",
+            "bytes": 6125,
+            "origin": "bound-jar"
+          },
+          "org/apache/commons/collections4/list/TreeList$TreeListIterator": {
+            "sha256": "2b932319dedd02f5a8b9b6cfbd9ef7f2853d711cf2103edcec51667d9e9f315b",
+            "bytes": 4349,
+            "origin": "bound-jar"
+          }
+        },
+        "methodEvidence": [
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.add:(ILjava/lang/Object;)V",
+            "extent": "entry prefix",
+            "instructionCountChecked": 12,
+            "normalizedCodeSha256": "6a0354146012899a988db4eb713c006313bdfe2e68b0bfc00b09d4d07a1f661a"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.remove:(I)Ljava/lang/Object;",
+            "extent": "entry prefix",
+            "instructionCountChecked": 14,
+            "normalizedCodeSha256": "11dd0403b67ae2da3f1fc9e9afa0d485f2f1f7b1b2418cfa85f8c60ca0268b98"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.size:()I",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 3,
+            "normalizedCodeSha256": "6597881b53f530dfa9b3e9911bb792cc0633ba7688f302a0ab0a7fc96f51f8fd"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.checkInterval:(III)V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 7,
+            "normalizedCodeSha256": "974bd0e449e6b1a4c93406aa202e493f1858dff033fa87e830db0a659861d9ac"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.checkInterval:(IIII)V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 23,
+            "normalizedCodeSha256": "3e382149447af80a2e8323b02df160d960240a0f55deb5248fc68930ec728fcd"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.listIterator:(I)Ljava/util/ListIterator;",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 6,
+            "normalizedCodeSha256": "2ef66904c761007c3af85bd1085d174b2d82acf8bd2fb601ba7b0b9abfde22ca"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList$TreeListIterator.<init>:(Lorg/apache/commons/collections4/list/TreeList;I)V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 34,
+            "normalizedCodeSha256": "3c997bdcf800ac34533365d17de8fc26f81f92d4017a141613e3b5dd8836641a"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.access$200:(Lorg/apache/commons/collections4/list/TreeList;)Lorg/apache/commons/collections4/list/TreeList$AVLNode;",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 3,
+            "normalizedCodeSha256": "97458f2c738cb6a70114828889ff469c049428dc1a8059639357791a98cefcc8"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.access$000:(IIII)V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 6,
+            "normalizedCodeSha256": "dfecf684e86db1a94c26532ca28c544616fa31940c82f7e0fa675a5fef9bf657"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.access$100:(Lorg/apache/commons/collections4/list/TreeList;)I",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 3,
+            "normalizedCodeSha256": "c087cbf0876a3cb92f179797ad0ad710caa36be129d1eab15ee7c3d2becddaf0"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.access$300:(Lorg/apache/commons/collections4/list/TreeList;)I",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 3,
+            "normalizedCodeSha256": "baa6d9411ad659f7b041814418a5552fd1c128547eff4995ad3b42c7d0670d3c"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList$TreeListIterator.next:()Ljava/lang/Object;",
+            "extent": "entry prefix",
+            "instructionCountChecked": 2,
+            "normalizedCodeSha256": "15131ebbcd0aa62eb391e49e9bf3da5b9f265a87089c7002c47181f23deb7e29"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList$TreeListIterator.checkModCount:()V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 11,
+            "normalizedCodeSha256": "0c7b60c63f48f4afda271ac407f58dca050ca2f5a173fa685ec89d77732e4c87"
+          }
+        ],
+        "domain": "Exact TreeList and its own iterator, initially valid and synchronized. One rejected indexed edit.",
+        "observedOrder": "modCount increment before range guard",
+        "interpretation": "The rejected edit advances the counter and the saved iterator fails its next check.",
+        "limits": "Bytecode ordering and exceptional-path witness. Round-trip iterator contents are observed separately on the JVM."
+      }
+    },
+    "fix": {
+      "archives": [
+        {
+          "file": "commons-collections4-4.6.0-SNAPSHOT.jar",
+          "sha256": "392cb273d3dd5d13b39f65c38f0cc3bbee1a37e97f9a3f973a03e53c09f26d89",
+          "receipt": "c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b",
+          "kind": "own"
+        },
+        {
+          "file": "commons-codec-1.22.0.jar",
+          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
+          "receipt": "c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b",
+          "kind": "module"
+        }
+      ],
+      "result": {
+        "case": 14,
+        "side": "fix",
+        "revision": "fe8eb4989392cb436438978b151aa800b70195b9",
+        "receipt": "c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b",
+        "status": "guard and iterator check ordering established",
+        "seed": null,
+        "condition": "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
+        "checker": {
+          "assure.py": "8f1a060e9b4f4fc30d71ce43623776ccf5a2770198822f96665fe881d41b623c",
+          "rules.py": "6ed696f4f572b4a21c571e3fd63a7c4a6fba2118167be30b2e51d24f65692454",
+          "pins.json": "4c00e34cb03b2cc6db6ef28b198afa3b5ded1a32e3d755609b5f41b2cef309b1",
+          "variants.json": "f59104efe0730969c46481b4f9edff35782fa705e873a272da86c56bc51971fb"
+        },
+        "javap": {
+          "binarySha256": "b2146e8dcfe5662c04d14f3fad68756a1a597d01461ca475a2cdbeb44c84a678",
+          "version": "21.0.13"
+        },
+        "jar": {
+          "level": "archive",
+          "sha256": "392cb273d3dd5d13b39f65c38f0cc3bbee1a37e97f9a3f973a03e53c09f26d89"
+        },
+        "classes": {
+          "org/apache/commons/collections4/list/TreeList": {
+            "sha256": "e2bef8b5752fe8efce23b5f39cf89a0527811c5fd4181e6c4e8459e26065cbbd",
+            "bytes": 6125,
+            "origin": "bound-jar"
+          },
+          "org/apache/commons/collections4/list/TreeList$TreeListIterator": {
+            "sha256": "2b932319dedd02f5a8b9b6cfbd9ef7f2853d711cf2103edcec51667d9e9f315b",
+            "bytes": 4349,
+            "origin": "bound-jar"
+          }
+        },
+        "methodEvidence": [
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.add:(ILjava/lang/Object;)V",
+            "extent": "entry prefix",
+            "instructionCountChecked": 12,
+            "normalizedCodeSha256": "664e448bdbbe8ef2d3ba03c8ef043a7bad9db23d57c25d6f3da90a75584bd804"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.remove:(I)Ljava/lang/Object;",
+            "extent": "entry prefix",
+            "instructionCountChecked": 14,
+            "normalizedCodeSha256": "7cd385948ca13f97440d0f75fd086b1458f45e84b2b608c05b81fc53fcb1f939"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.size:()I",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 3,
+            "normalizedCodeSha256": "6597881b53f530dfa9b3e9911bb792cc0633ba7688f302a0ab0a7fc96f51f8fd"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.checkInterval:(III)V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 7,
+            "normalizedCodeSha256": "974bd0e449e6b1a4c93406aa202e493f1858dff033fa87e830db0a659861d9ac"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.checkInterval:(IIII)V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 23,
+            "normalizedCodeSha256": "3e382149447af80a2e8323b02df160d960240a0f55deb5248fc68930ec728fcd"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.listIterator:(I)Ljava/util/ListIterator;",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 6,
+            "normalizedCodeSha256": "2ef66904c761007c3af85bd1085d174b2d82acf8bd2fb601ba7b0b9abfde22ca"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList$TreeListIterator.<init>:(Lorg/apache/commons/collections4/list/TreeList;I)V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 34,
+            "normalizedCodeSha256": "3c997bdcf800ac34533365d17de8fc26f81f92d4017a141613e3b5dd8836641a"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.access$200:(Lorg/apache/commons/collections4/list/TreeList;)Lorg/apache/commons/collections4/list/TreeList$AVLNode;",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 3,
+            "normalizedCodeSha256": "97458f2c738cb6a70114828889ff469c049428dc1a8059639357791a98cefcc8"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.access$000:(IIII)V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 6,
+            "normalizedCodeSha256": "dfecf684e86db1a94c26532ca28c544616fa31940c82f7e0fa675a5fef9bf657"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.access$100:(Lorg/apache/commons/collections4/list/TreeList;)I",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 3,
+            "normalizedCodeSha256": "c087cbf0876a3cb92f179797ad0ad710caa36be129d1eab15ee7c3d2becddaf0"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.access$300:(Lorg/apache/commons/collections4/list/TreeList;)I",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 3,
+            "normalizedCodeSha256": "baa6d9411ad659f7b041814418a5552fd1c128547eff4995ad3b42c7d0670d3c"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList$TreeListIterator.next:()Ljava/lang/Object;",
+            "extent": "entry prefix",
+            "instructionCountChecked": 2,
+            "normalizedCodeSha256": "15131ebbcd0aa62eb391e49e9bf3da5b9f265a87089c7002c47181f23deb7e29"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList$TreeListIterator.checkModCount:()V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 11,
+            "normalizedCodeSha256": "0c7b60c63f48f4afda271ac407f58dca050ca2f5a173fa685ec89d77732e4c87"
+          }
+        ],
+        "domain": "Exact TreeList and its own iterator, initially valid and synchronized. One rejected indexed edit.",
+        "observedOrder": "range guard before modCount increment",
+        "interpretation": "The rejected edit preserves the counter seen by the iterator.",
+        "limits": "Bytecode ordering and exceptional-path witness. Round-trip iterator contents are observed separately on the JVM."
+      }
+    }
+  },
+  "seeds": {
+    "p14-early-modcount": {
+      "originalSource": "2250ff1edf5c70df80d3622551b009931e378e12954cf57d9029fe3291514ca0",
+      "variantSource": "4356dddebc33f9deb714d365d3579fd5fcfaffe8f7874a60593e535fcee118c6",
+      "classes": {
+        "org/apache/commons/collections4/list/TreeList$1.class": "7c4e3eb56830d2a91296d5449668464853e33bd8f51fd19c446beec6b9a3f7f8",
+        "org/apache/commons/collections4/list/TreeList$AVLNode.class": "2881f0f994f5150ad779a0365c0ac4b0a53874ff33659b0c93e15833ca882802",
+        "org/apache/commons/collections4/list/TreeList$TreeListIterator.class": "d9e33602d080cff429ea9d54fd09814f1fdd204b072cf9ca047c80d472586f2f",
+        "org/apache/commons/collections4/list/TreeList.class": "07cea1da4329855c7dba9626d2b9f01a9043dde63f500d8d679131d3be79e094"
+      },
+      "result": {
+        "case": 14,
+        "side": "fix",
+        "revision": "fe8eb4989392cb436438978b151aa800b70195b9",
+        "receipt": "c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b",
+        "status": "seeded class rejected by original bytecode rule",
+        "seed": "p14-early-modcount",
+        "condition": "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
+        "checker": {
+          "assure.py": "8f1a060e9b4f4fc30d71ce43623776ccf5a2770198822f96665fe881d41b623c",
+          "rules.py": "6ed696f4f572b4a21c571e3fd63a7c4a6fba2118167be30b2e51d24f65692454",
+          "pins.json": "4c00e34cb03b2cc6db6ef28b198afa3b5ded1a32e3d755609b5f41b2cef309b1",
+          "variants.json": "f59104efe0730969c46481b4f9edff35782fa705e873a272da86c56bc51971fb"
+        },
+        "javap": {
+          "binarySha256": "b2146e8dcfe5662c04d14f3fad68756a1a597d01461ca475a2cdbeb44c84a678",
+          "version": "21.0.13"
+        },
+        "jar": {
+          "level": "archive",
+          "sha256": "392cb273d3dd5d13b39f65c38f0cc3bbee1a37e97f9a3f973a03e53c09f26d89"
+        },
+        "classes": {
+          "org/apache/commons/collections4/list/TreeList": {
+            "sha256": "e2bef8b5752fe8efce23b5f39cf89a0527811c5fd4181e6c4e8459e26065cbbd",
+            "bytes": 6125,
+            "origin": "bound-jar"
+          },
+          "org/apache/commons/collections4/list/TreeList$TreeListIterator": {
+            "sha256": "2b932319dedd02f5a8b9b6cfbd9ef7f2853d711cf2103edcec51667d9e9f315b",
+            "bytes": 4349,
+            "origin": "bound-jar"
+          }
+        },
+        "methodEvidence": [
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.add:(ILjava/lang/Object;)V",
+            "extent": "entry prefix",
+            "instructionCountChecked": 12,
+            "normalizedCodeSha256": "664e448bdbbe8ef2d3ba03c8ef043a7bad9db23d57c25d6f3da90a75584bd804"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.remove:(I)Ljava/lang/Object;",
+            "extent": "entry prefix",
+            "instructionCountChecked": 14,
+            "normalizedCodeSha256": "7cd385948ca13f97440d0f75fd086b1458f45e84b2b608c05b81fc53fcb1f939"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.size:()I",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 3,
+            "normalizedCodeSha256": "6597881b53f530dfa9b3e9911bb792cc0633ba7688f302a0ab0a7fc96f51f8fd"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.checkInterval:(III)V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 7,
+            "normalizedCodeSha256": "974bd0e449e6b1a4c93406aa202e493f1858dff033fa87e830db0a659861d9ac"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.checkInterval:(IIII)V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 23,
+            "normalizedCodeSha256": "3e382149447af80a2e8323b02df160d960240a0f55deb5248fc68930ec728fcd"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.listIterator:(I)Ljava/util/ListIterator;",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 6,
+            "normalizedCodeSha256": "2ef66904c761007c3af85bd1085d174b2d82acf8bd2fb601ba7b0b9abfde22ca"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList$TreeListIterator.<init>:(Lorg/apache/commons/collections4/list/TreeList;I)V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 34,
+            "normalizedCodeSha256": "3c997bdcf800ac34533365d17de8fc26f81f92d4017a141613e3b5dd8836641a"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.access$200:(Lorg/apache/commons/collections4/list/TreeList;)Lorg/apache/commons/collections4/list/TreeList$AVLNode;",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 3,
+            "normalizedCodeSha256": "97458f2c738cb6a70114828889ff469c049428dc1a8059639357791a98cefcc8"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.access$000:(IIII)V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 6,
+            "normalizedCodeSha256": "dfecf684e86db1a94c26532ca28c544616fa31940c82f7e0fa675a5fef9bf657"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.access$100:(Lorg/apache/commons/collections4/list/TreeList;)I",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 3,
+            "normalizedCodeSha256": "c087cbf0876a3cb92f179797ad0ad710caa36be129d1eab15ee7c3d2becddaf0"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.access$300:(Lorg/apache/commons/collections4/list/TreeList;)I",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 3,
+            "normalizedCodeSha256": "baa6d9411ad659f7b041814418a5552fd1c128547eff4995ad3b42c7d0670d3c"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList$TreeListIterator.next:()Ljava/lang/Object;",
+            "extent": "entry prefix",
+            "instructionCountChecked": 2,
+            "normalizedCodeSha256": "15131ebbcd0aa62eb391e49e9bf3da5b9f265a87089c7002c47181f23deb7e29"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList$TreeListIterator.checkModCount:()V",
+            "extent": "whole code and exception table",
+            "instructionCountChecked": 11,
+            "normalizedCodeSha256": "0c7b60c63f48f4afda271ac407f58dca050ca2f5a173fa685ec89d77732e4c87"
+          }
+        ],
+        "domain": "Exact TreeList and its own iterator, initially valid and synchronized. One rejected indexed edit.",
+        "observedOrder": "range guard before modCount increment",
+        "interpretation": "The rejected edit preserves the counter seen by the iterator.",
+        "limits": "Bytecode ordering and exceptional-path witness. Round-trip iterator contents are observed separately on the JVM.",
+        "seedClasses": {
+          "org/apache/commons/collections4/list/TreeList": {
+            "sha256": "07cea1da4329855c7dba9626d2b9f01a9043dde63f500d8d679131d3be79e094",
+            "bytes": 4766,
+            "origin": "evaluator-overlay"
+          }
+        },
+        "seedMethodEvidence": [
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.add:(ILjava/lang/Object;)V",
+            "extent": "entry prefix",
+            "instructionCountChecked": 12,
+            "normalizedCodeSha256": "6a0354146012899a988db4eb713c006313bdfe2e68b0bfc00b09d4d07a1f661a"
+          },
+          {
+            "method": "org/apache/commons/collections4/list/TreeList.remove:(I)Ljava/lang/Object;",
+            "extent": "entry prefix",
+            "instructionCountChecked": 14,
+            "normalizedCodeSha256": "7cd385948ca13f97440d0f75fd086b1458f45e84b2b608c05b81fc53fcb1f939"
+          }
+        ],
+        "originalStatus": "guard and iterator check ordering established",
+        "registeredSeedShape": "Rejected add increments modCount before the guard. Remove still checks first.",
+        "ruleMismatch": "instruction 1: expected iload_1, decoded dup"
+      }
+    }
+  },
+  "job": "20261205-020000-java-pr-proof-transf-assurance-14-b038d89a",
+  "status": "complete"
+}

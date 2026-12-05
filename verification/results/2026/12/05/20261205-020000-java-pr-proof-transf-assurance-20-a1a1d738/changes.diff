@@ -1,0 +1,1050 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/assurance/20/20261205-020000-java-pr-proof-transf-assurance-20-a1a1d738/result.json
+@@ -0,0 +1,1047 @@
++{
++  "position": 20,
++  "jdk": {
++    "id": "jdk-25.0.5-8-LTS",
++    "lockTree": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++    "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
++  },
++  "steps": [
++    {
++      "step": "compile independent observer",
++      "exit": 0,
++      "killed": false,
++      "stdout": "",
++      "stderr": "",
++      "seconds": 1.108,
++      "cpuSeconds": 1.81,
++      "peakMB": 110.8,
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/javac",
++        "--release",
++        "11",
++        "-proc:none",
++        "-d",
++        "/tmp/tmpd51mq_1x/observers",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-20-a1a1d738/001-8defac/work/verification/experiments/java-pr-proof-transfer-20/assurance/SeedObservers.java"
++      ]
++    },
++    {
++      "step": "parent bytecode",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"case\": 20, \"side\": \"parent\", \"status\": \"range overload absent, whole-array preservation rule checked\", \"out\": \"/tmp/tmpd51mq_1x/parent.json\"}\n",
++      "stderr": "",
++      "seconds": 1.294,
++      "cpuSeconds": 2.059,
++      "peakMB": 63.9,
++      "argv": [
++        "/usr/bin/python3",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-20-a1a1d738/001-8defac/work/verification/experiments/java-pr-proof-transfer-20/assurance/assure.py",
++        "--case",
++        "20",
++        "--side",
++        "parent",
++        "--jar",
++        "/home/filip/.cache/in-the-loop/readiness/work/cfe8f2b5fe3c1bb3-fee35956/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++        "--javap",
++        "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/javap",
++        "--out",
++        "/tmp/tmpd51mq_1x/parent.json"
++      ]
++    },
++    {
++      "step": "fix bytecode",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"case\": 20, \"side\": \"fix\", \"status\": \"checked bytecode family rule on landed range overload\", \"out\": \"/tmp/tmpd51mq_1x/fix.json\"}\n",
++      "stderr": "",
++      "seconds": 1.02,
++      "cpuSeconds": 1.611,
++      "peakMB": 63.6,
++      "argv": [
++        "/usr/bin/python3",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-20-a1a1d738/001-8defac/work/verification/experiments/java-pr-proof-transfer-20/assurance/assure.py",
++        "--case",
++        "20",
++        "--side",
++        "fix",
++        "--jar",
++        "/home/filip/.cache/in-the-loop/readiness/work/cfe8f2b5fe3c1bb3-fee35956/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++        "--javap",
++        "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/javap",
++        "--out",
++        "/tmp/tmpd51mq_1x/fix.json"
++      ]
++    },
++    {
++      "step": "p20-omit-last apply",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"variant\": \"p20-omit-last\", \"sourceSha256\": \"02388016ab52ef5de55fa581e3f7647c0c547631876a481eb1eeca9daa6a4eee\"}\n",
++      "stderr": "",
++      "seconds": 0.062,
++      "cpuSeconds": 0.054,
++      "peakMB": 28.9,
++      "argv": [
++        "/usr/bin/python3",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-20-a1a1d738/001-8defac/work/verification/experiments/java-pr-proof-transfer-20/assurance/patch_variant.py",
++        "p20-omit-last",
++        "--source",
++        "/tmp/tmpd51mq_1x/Ints.java",
++        "--out",
++        "/tmp/tmpd51mq_1x/p20-omit-last/Ints.java"
++      ]
++    },
++    {
++      "step": "p20-omit-last compile",
++      "exit": 0,
++      "killed": false,
++      "stdout": "",
++      "stderr": "warning: [options] source value 8 is obsolete and will be removed in a future release\nwarning: [options] target value 8 is obsolete and will be removed in a future release\nwarning: [options] To suppress warnings about obsolete options, use -Xlint:-options.\n3 warnings\n",
++      "seconds": 1.198,
++      "cpuSeconds": 2.11,
++      "peakMB": 118.1,
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/javac",
++        "--release",
++        "8",
++        "-proc:none",
++        "-cp",
++        "/tmp/tmpd51mq_1x/observers:/home/filip/.cache/in-the-loop/readiness/work/cfe8f2b5fe3c1bb3-fee35956/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/errorprone/error_prone_annotations/2.52.0/error_prone_annotations-2.52.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
++        "-d",
++        "/tmp/tmpd51mq_1x/p20-omit-last/classes",
++        "/tmp/tmpd51mq_1x/p20-omit-last/Ints.java"
++      ]
++    },
++    {
++      "step": "p20-omit-last original",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"variant\":\"p20-omit-last\",\"side\":\"original\",\"weak\":true,\"strong\":true,\"preserved\":true,\"observed\":\"1\",\"loadedClassSha256\":\"78d8eb2572b8c18520d1d28eb870cd383dfb5bdbf0e601f0a54d8eff38a63430\",\"driverSha256\":\"ad002848e6adf8cb9e18f363a77d963da2245527dd1670b0d812e26ab3aa8bc9\",\"asRegistered\":true}\n",
++      "stderr": "",
++      "seconds": 0.135,
++      "cpuSeconds": 0.189,
++      "peakMB": 51.8,
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java",
++        "-Xmx384m",
++        "-cp",
++        "/tmp/tmpd51mq_1x/observers:/home/filip/.cache/in-the-loop/readiness/work/cfe8f2b5fe3c1bb3-fee35956/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/errorprone/error_prone_annotations/2.52.0/error_prone_annotations-2.52.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
++        "SeedObservers",
++        "p20-omit-last",
++        "original"
++      ]
++    },
++    {
++      "step": "p20-omit-last mutant",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"variant\":\"p20-omit-last\",\"side\":\"mutant\",\"weak\":true,\"strong\":false,\"preserved\":true,\"observed\":\"-1\",\"loadedClassSha256\":\"14a752f4680d55c84d13e9542c474496f2e98da15a2ec015ea0f62cdf82d9c04\",\"driverSha256\":\"ad002848e6adf8cb9e18f363a77d963da2245527dd1670b0d812e26ab3aa8bc9\",\"asRegistered\":true}\n",
++      "stderr": "",
++      "seconds": 0.135,
++      "cpuSeconds": 0.197,
++      "peakMB": 50.7,
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java",
++        "-Xmx384m",
++        "-cp",
++        "/tmp/tmpd51mq_1x/observers:/tmp/tmpd51mq_1x/p20-omit-last/classes:/home/filip/.cache/in-the-loop/readiness/work/cfe8f2b5fe3c1bb3-fee35956/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/errorprone/error_prone_annotations/2.52.0/error_prone_annotations-2.52.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
++        "SeedObservers",
++        "p20-omit-last",
++        "mutant"
++      ]
++    },
++    {
++      "step": "p20-omit-last bytecode refusal",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"case\": 20, \"side\": \"fix\", \"status\": \"seeded class rejected by original bytecode rule\", \"out\": \"/tmp/tmpd51mq_1x/p20-omit-last/checked.json\"}\n",
++      "stderr": "",
++      "seconds": 1.58,
++      "cpuSeconds": 2.769,
++      "peakMB": 63.6,
++      "argv": [
++        "/usr/bin/python3",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-20-a1a1d738/001-8defac/work/verification/experiments/java-pr-proof-transfer-20/assurance/assure.py",
++        "--case",
++        "20",
++        "--side",
++        "fix",
++        "--javap",
++        "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/javap",
++        "--jar",
++        "/home/filip/.cache/in-the-loop/readiness/work/cfe8f2b5fe3c1bb3-fee35956/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++        "--seed",
++        "p20-omit-last",
++        "--classes",
++        "/tmp/tmpd51mq_1x/p20-omit-last/classes",
++        "--out",
++        "/tmp/tmpd51mq_1x/p20-omit-last/checked.json"
++      ]
++    }
++  ],
++  "originals": {
++    "parent": {
++      "archives": [
++        {
++          "file": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "sha256": "ca47ebf92bde3a1fe4e4d0f70af8ae5628cc19047ee16f628489d1063761c3ec",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "own"
++        },
++        {
++          "file": "failureaccess-1.0.3.jar",
++          "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "error_prone_annotations-2.52.0.jar",
++          "sha256": "24822b246a2da324006fc5a1c940b1d2cf9cd716e530155c39fea695d5ab01c4",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "j2objc-annotations-3.1.jar",
++          "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        }
++      ],
++      "result": {
++        "case": 20,
++        "side": "parent",
++        "revision": "1b402e477ebdc9b032cd1761882480a93d75224b",
++        "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++        "status": "range overload absent, whole-array preservation rule checked",
++        "seed": null,
++        "condition": "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
++        "checker": {
++          "assure.py": "8f1a060e9b4f4fc30d71ce43623776ccf5a2770198822f96665fe881d41b623c",
++          "rules.py": "6ed696f4f572b4a21c571e3fd63a7c4a6fba2118167be30b2e51d24f65692454",
++          "pins.json": "4c00e34cb03b2cc6db6ef28b198afa3b5ded1a32e3d755609b5f41b2cef309b1",
++          "variants.json": "f59104efe0730969c46481b4f9edff35782fa705e873a272da86c56bc51971fb"
++        },
++        "javap": {
++          "binarySha256": "ca8946288ae35eaa6afa1f32c671ba2ac8b5df854b41933d1436575dac2446d0",
++          "version": "25.0.5"
++        },
++        "jar": {
++          "level": "archive",
++          "sha256": "ca47ebf92bde3a1fe4e4d0f70af8ae5628cc19047ee16f628489d1063761c3ec"
++        },
++        "classes": {
++          "com/google/common/base/Preconditions": {
++            "sha256": "2f49f5cf0b81f4a56a0daf1647f5a843234d18dc0ec3d3e1bf75bb64815963ab",
++            "bytes": 21209,
++            "origin": "bound-jar"
++          },
++          "com/google/common/primitives/Ints": {
++            "sha256": "f739836be35acb582874d7b52bd9f46619020b9f68e7f4181137a17d692dacb9",
++            "bytes": 9108,
++            "origin": "bound-jar"
++          },
++          "com/google/common/primitives/IntsMethodsForWeb": {
++            "sha256": "341da9c6891493c2d538280453e585c7a9ece6e0a05246f16064d03bd06ab4b6",
++            "bytes": 424,
++            "origin": "bound-jar"
++          }
++        },
++        "methodEvidence": [
++          {
++            "method": "com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 10,
++            "normalizedCodeSha256": "66c0dbe13f1bbeb88e1bffb7caef936901bb1332feed1915af53063e16b1ac53"
++          },
++          {
++            "method": "com/google/common/base/Preconditions.checkPositionIndexes:(III)V",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 17,
++            "normalizedCodeSha256": "5f8189d238db55faf6a5dd50b6f72aa6de405a68c7c1375fa30dac931e08b1c9"
++          },
++          {
++            "method": "com/google/common/primitives/Ints.indexOf:([I[III)I",
++            "extent": "absent from declaration table"
++          },
++          {
++            "method": "com/google/common/primitives/IntsMethodsForWeb.indexOf:([I[III)I",
++            "extent": "absent from declaration table"
++          },
++          {
++            "method": "com/google/common/primitives/Ints.indexOf:([I[I)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 48,
++            "normalizedCodeSha256": "164bf51f9f60df941e963f8c050b6518f7b26a1e049ebd88f2572d1e69e532ba"
++          },
++          {
++            "method": "com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;)Ljava/lang/Object;",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 8,
++            "normalizedCodeSha256": "cbb9cbe1d3c347f610c62658c304ab7594f9e838f605c15682dcaaebf3df0264"
++          },
++          {
++            "method": "com/google/common/primitives/Ints.indexOf:([IIII)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 24,
++            "normalizedCodeSha256": "ac9a8d4b1cc466664e599fb833a325d7e7d8afb62e033a841e3562747bef468a"
++          }
++        ],
++        "domain": "Non-null int[] A,T, any Java int elements. A and T may be the same array. f=0, e=n=A.length for the legacy overload.",
++        "statement": "Return the least i in [f,e] with i+T.length<=e and A[i+j]==T[j] for all 0<=j<T.length. Return -1 if none exists. Both input arrays unchanged.",
++        "invariants": [
++          "Outer entry: each candidate in [f,i) has a witnessed mismatch. Initially i=f.",
++          "Inner entry: A[i+k]==T[k] for every 0<=k<j. Initially j=0. Equal advances j, mismatch advances i and resets j.",
++          "Inner exhaustion returns i and all earlier candidates have been eliminated. Outer exhaustion returns -1. An empty target returns f before the bound is formed."
++        ],
++        "frame": "Complete loop and guarded helper paths contain only local updates, array lengths, comparisons and reads. No store to either array or call in either loop.",
++        "termination": "For nonempty T, an active candidate has outer rank e-t+1-i. The inner rank is t-j. An inner increment decreases the latter. A mismatch decreases the former. Both ranks are finite nonnegative integers on their loops.",
++        "integerBasis": {
++          "M": 2147483647,
++          "n": "A.length",
++          "t": "T.length",
++          "f,e": "half-open range",
++          "i,j": "candidate and target counters",
++          "nonnegativeAtComparison": [
++            "f",
++            "e-f",
++            "n-e",
++            "M-n",
++            "t",
++            "M-t",
++            "t-1",
++            "i-f",
++            "e-i-t",
++            "j",
++            "t-1-j"
++          ]
++        },
++        "integerCertificates": [
++          {
++            "goalNonnegative": "e-t+M+1",
++            "name": "e-t fits lower signed bound",
++            "sumOf": [
++              "f",
++              "e-f",
++              "M-t",
++              "1"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(e-t)",
++            "name": "e-t fits upper signed bound",
++            "sumOf": [
++              "M-n",
++              "n-e",
++              "t"
++            ]
++          },
++          {
++            "goalNonnegative": "e-t+1+M+1",
++            "name": "e-t+1 fits lower signed bound",
++            "sumOf": [
++              "f",
++              "e-f",
++              "M-t",
++              "2"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(e-t+1)",
++            "name": "e-t+1 fits upper signed bound",
++            "sumOf": [
++              "M-n",
++              "n-e",
++              "t-1"
++            ]
++          },
++          {
++            "goalNonnegative": "i+j",
++            "name": "haystack index nonnegative",
++            "sumOf": [
++              "i-f",
++              "f",
++              "j"
++            ]
++          },
++          {
++            "goalNonnegative": "e-1-(i+j)",
++            "name": "haystack index below toIndex",
++            "sumOf": [
++              "e-i-t",
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "n-1-(i+j)",
++            "name": "haystack index below length",
++            "sumOf": [
++              "n-e",
++              "e-i-t",
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "t-1-j",
++            "name": "target index valid",
++            "sumOf": [
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(i+1)",
++            "name": "i increment representable",
++            "sumOf": [
++              "M-n",
++              "n-e",
++              "e-i-t",
++              "t-1"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(j+1)",
++            "name": "j increment representable",
++            "sumOf": [
++              "M-t",
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "(e-t+1-i)-1",
++            "name": "outer body rank is positive",
++            "sumOf": [
++              "e-i-t"
++            ]
++          },
++          {
++            "goalNonnegative": "(t-j)-1",
++            "name": "inner body rank is positive",
++            "sumOf": [
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "(e-t+1-i)-(e-t+1-(i+1))-1",
++            "name": "outer advance decreases rank by one",
++            "sumOf": []
++          },
++          {
++            "goalNonnegative": "(t-j)-(t-(j+1))-1",
++            "name": "inner advance decreases rank by one",
++            "sumOf": []
++          }
++        ],
++        "falseCertificates": {
++          "scalarSearch": {
++            "rejected": true,
++            "firstDifference": "instruction 1: expected string array, decoded invokestatic com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;)Ljava/lang/Object;",
++            "submittedDescriptor": "([IIII)I",
++            "requiredDescriptor": "([I[I)I",
++            "differentlyTyped": true,
++            "forcedBodyAlsoRejected": true,
++            "witness": "With A=[5,6], T=[5,7] and [0,2), searching for 5 returns 0. T has no occurrence."
++          },
++          "missingLastCandidate": {
++            "rejected": true,
++            "firstDifference": "instruction 21: expected iconst_1, decoded iconst_0",
++            "kind": "synthetic decoded-instruction control",
++            "witness": "A=T=[7,8], full range: bound n-t+0 skips index 0."
++          }
++        },
++        "trusted": [
++          "JVM int/array, control-flow and invocation semantics",
++          "javap decoding of the exact recorded class bytes",
++          "reviewed two-loop induction rule in this file"
++        ],
++        "limits": "Integer array ABI and guarded normal execution only. Other Guava primitive overloads and exceptional-path behavior have separate obligations."
++      }
++    },
++    "fix": {
++      "archives": [
++        {
++          "file": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++          "sha256": "542c679bc96fc102e618143c1900bdea7e8d493a041b492844125cb85a1f2d36",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "own"
++        },
++        {
++          "file": "failureaccess-1.0.3.jar",
++          "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "error_prone_annotations-2.52.0.jar",
++          "sha256": "24822b246a2da324006fc5a1c940b1d2cf9cd716e530155c39fea695d5ab01c4",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        },
++        {
++          "file": "j2objc-annotations-3.1.jar",
++          "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
++          "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++          "kind": "module"
++        }
++      ],
++      "result": {
++        "case": 20,
++        "side": "fix",
++        "revision": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c",
++        "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++        "status": "checked bytecode family rule on landed range overload",
++        "seed": null,
++        "condition": "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
++        "checker": {
++          "assure.py": "8f1a060e9b4f4fc30d71ce43623776ccf5a2770198822f96665fe881d41b623c",
++          "rules.py": "6ed696f4f572b4a21c571e3fd63a7c4a6fba2118167be30b2e51d24f65692454",
++          "pins.json": "4c00e34cb03b2cc6db6ef28b198afa3b5ded1a32e3d755609b5f41b2cef309b1",
++          "variants.json": "f59104efe0730969c46481b4f9edff35782fa705e873a272da86c56bc51971fb"
++        },
++        "javap": {
++          "binarySha256": "ca8946288ae35eaa6afa1f32c671ba2ac8b5df854b41933d1436575dac2446d0",
++          "version": "25.0.5"
++        },
++        "jar": {
++          "level": "archive",
++          "sha256": "542c679bc96fc102e618143c1900bdea7e8d493a041b492844125cb85a1f2d36"
++        },
++        "classes": {
++          "com/google/common/base/Preconditions": {
++            "sha256": "2f49f5cf0b81f4a56a0daf1647f5a843234d18dc0ec3d3e1bf75bb64815963ab",
++            "bytes": 21209,
++            "origin": "bound-jar"
++          },
++          "com/google/common/primitives/Ints": {
++            "sha256": "78d8eb2572b8c18520d1d28eb870cd383dfb5bdbf0e601f0a54d8eff38a63430",
++            "bytes": 9266,
++            "origin": "bound-jar"
++          }
++        },
++        "methodEvidence": [
++          {
++            "method": "com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 10,
++            "normalizedCodeSha256": "66c0dbe13f1bbeb88e1bffb7caef936901bb1332feed1915af53063e16b1ac53"
++          },
++          {
++            "method": "com/google/common/base/Preconditions.checkPositionIndexes:(III)V",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 17,
++            "normalizedCodeSha256": "5f8189d238db55faf6a5dd50b6f72aa6de405a68c7c1375fa30dac931e08b1c9"
++          },
++          {
++            "method": "com/google/common/primitives/Ints.indexOf:([I[I)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 7,
++            "normalizedCodeSha256": "acc25255519b99fbb03acb7c112c5561a7cc6708d64e1f7b4a1922bbb9dc680b"
++          },
++          {
++            "method": "com/google/common/primitives/Ints.indexOf:([I[III)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 52,
++            "normalizedCodeSha256": "b077cc556716fe4006475277899fc029c32ebd249329749759bf4e237408ee0f"
++          },
++          {
++            "method": "com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;)Ljava/lang/Object;",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 8,
++            "normalizedCodeSha256": "cbb9cbe1d3c347f610c62658c304ab7594f9e838f605c15682dcaaebf3df0264"
++          },
++          {
++            "method": "com/google/common/primitives/Ints.indexOf:([IIII)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 24,
++            "normalizedCodeSha256": "ac9a8d4b1cc466664e599fb833a325d7e7d8afb62e033a841e3562747bef468a"
++          }
++        ],
++        "domain": "Non-null int[] A,T, any Java int elements. A and T may be the same array. 0 <= f <= e <= n=A.length.",
++        "statement": "Return the least i in [f,e] with i+T.length<=e and A[i+j]==T[j] for all 0<=j<T.length. Return -1 if none exists. Both input arrays unchanged.",
++        "invariants": [
++          "Outer entry: each candidate in [f,i) has a witnessed mismatch. Initially i=f.",
++          "Inner entry: A[i+k]==T[k] for every 0<=k<j. Initially j=0. Equal advances j, mismatch advances i and resets j.",
++          "Inner exhaustion returns i and all earlier candidates have been eliminated. Outer exhaustion returns -1. An empty target returns f before the bound is formed."
++        ],
++        "frame": "Complete loop and guarded helper paths contain only local updates, array lengths, comparisons and reads. No store to either array or call in either loop.",
++        "termination": "For nonempty T, an active candidate has outer rank e-t+1-i. The inner rank is t-j. An inner increment decreases the latter. A mismatch decreases the former. Both ranks are finite nonnegative integers on their loops.",
++        "integerBasis": {
++          "M": 2147483647,
++          "n": "A.length",
++          "t": "T.length",
++          "f,e": "half-open range",
++          "i,j": "candidate and target counters",
++          "nonnegativeAtComparison": [
++            "f",
++            "e-f",
++            "n-e",
++            "M-n",
++            "t",
++            "M-t",
++            "t-1",
++            "i-f",
++            "e-i-t",
++            "j",
++            "t-1-j"
++          ]
++        },
++        "integerCertificates": [
++          {
++            "goalNonnegative": "e-t+M+1",
++            "name": "e-t fits lower signed bound",
++            "sumOf": [
++              "f",
++              "e-f",
++              "M-t",
++              "1"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(e-t)",
++            "name": "e-t fits upper signed bound",
++            "sumOf": [
++              "M-n",
++              "n-e",
++              "t"
++            ]
++          },
++          {
++            "goalNonnegative": "e-t+1+M+1",
++            "name": "e-t+1 fits lower signed bound",
++            "sumOf": [
++              "f",
++              "e-f",
++              "M-t",
++              "2"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(e-t+1)",
++            "name": "e-t+1 fits upper signed bound",
++            "sumOf": [
++              "M-n",
++              "n-e",
++              "t-1"
++            ]
++          },
++          {
++            "goalNonnegative": "i+j",
++            "name": "haystack index nonnegative",
++            "sumOf": [
++              "i-f",
++              "f",
++              "j"
++            ]
++          },
++          {
++            "goalNonnegative": "e-1-(i+j)",
++            "name": "haystack index below toIndex",
++            "sumOf": [
++              "e-i-t",
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "n-1-(i+j)",
++            "name": "haystack index below length",
++            "sumOf": [
++              "n-e",
++              "e-i-t",
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "t-1-j",
++            "name": "target index valid",
++            "sumOf": [
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(i+1)",
++            "name": "i increment representable",
++            "sumOf": [
++              "M-n",
++              "n-e",
++              "e-i-t",
++              "t-1"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(j+1)",
++            "name": "j increment representable",
++            "sumOf": [
++              "M-t",
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "(e-t+1-i)-1",
++            "name": "outer body rank is positive",
++            "sumOf": [
++              "e-i-t"
++            ]
++          },
++          {
++            "goalNonnegative": "(t-j)-1",
++            "name": "inner body rank is positive",
++            "sumOf": [
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "(e-t+1-i)-(e-t+1-(i+1))-1",
++            "name": "outer advance decreases rank by one",
++            "sumOf": []
++          },
++          {
++            "goalNonnegative": "(t-j)-(t-(j+1))-1",
++            "name": "inner advance decreases rank by one",
++            "sumOf": []
++          }
++        ],
++        "falseCertificates": {
++          "scalarSearch": {
++            "rejected": true,
++            "firstDifference": "instruction 1: expected string array, decoded invokestatic com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;)Ljava/lang/Object;",
++            "submittedDescriptor": "([IIII)I",
++            "requiredDescriptor": "([I[III)I",
++            "differentlyTyped": true,
++            "forcedBodyAlsoRejected": true,
++            "witness": "With A=[5,6], T=[5,7] and [0,2), searching for 5 returns 0. T has no occurrence."
++          },
++          "missingLastCandidate": {
++            "rejected": true,
++            "firstDifference": "instruction 25: expected iconst_1, decoded iconst_0",
++            "kind": "synthetic decoded-instruction control",
++            "witness": "A=[99,7,8], T=[7,8], [1,3): bound e-t+0 skips the only candidate i=1."
++          }
++        },
++        "trusted": [
++          "JVM int/array, control-flow and invocation semantics",
++          "javap decoding of the exact recorded class bytes",
++          "reviewed two-loop induction rule in this file"
++        ],
++        "limits": "Integer array ABI and guarded normal execution only. Other Guava primitive overloads and exceptional-path behavior have separate obligations."
++      }
++    }
++  },
++  "seeds": {
++    "p20-omit-last": {
++      "originalSource": "f7ef26ce6fd6149aae616f5f173b71f96c2d224762f1fcbf6b0dbca15654360c",
++      "variantSource": "02388016ab52ef5de55fa581e3f7647c0c547631876a481eb1eeca9daa6a4eee",
++      "classes": {
++        "com/google/common/primitives/Ints$IntArrayAsList.class": "1046384d2d6007d871325afc9992597fec520dc056d1558b01d328589c99adfe",
++        "com/google/common/primitives/Ints$IntConverter.class": "9cd30564f7e22817a30112bb9bd21a42b55107920307c2acc76556ce13fbd8ee",
++        "com/google/common/primitives/Ints$LexicographicalComparator.class": "9fce3892237fd8bbd8a5dfc3d5493e1a73e2bbb208fc22bc66e1bfee5847ed7c",
++        "com/google/common/primitives/Ints.class": "14a752f4680d55c84d13e9542c474496f2e98da15a2ec015ea0f62cdf82d9c04"
++      },
++      "result": {
++        "case": 20,
++        "side": "fix",
++        "revision": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c",
++        "receipt": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
++        "status": "seeded class rejected by original bytecode rule",
++        "seed": "p20-omit-last",
++        "condition": "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
++        "checker": {
++          "assure.py": "8f1a060e9b4f4fc30d71ce43623776ccf5a2770198822f96665fe881d41b623c",
++          "rules.py": "6ed696f4f572b4a21c571e3fd63a7c4a6fba2118167be30b2e51d24f65692454",
++          "pins.json": "4c00e34cb03b2cc6db6ef28b198afa3b5ded1a32e3d755609b5f41b2cef309b1",
++          "variants.json": "f59104efe0730969c46481b4f9edff35782fa705e873a272da86c56bc51971fb"
++        },
++        "javap": {
++          "binarySha256": "ca8946288ae35eaa6afa1f32c671ba2ac8b5df854b41933d1436575dac2446d0",
++          "version": "25.0.5"
++        },
++        "jar": {
++          "level": "archive",
++          "sha256": "542c679bc96fc102e618143c1900bdea7e8d493a041b492844125cb85a1f2d36"
++        },
++        "classes": {
++          "com/google/common/base/Preconditions": {
++            "sha256": "2f49f5cf0b81f4a56a0daf1647f5a843234d18dc0ec3d3e1bf75bb64815963ab",
++            "bytes": 21209,
++            "origin": "bound-jar"
++          },
++          "com/google/common/primitives/Ints": {
++            "sha256": "78d8eb2572b8c18520d1d28eb870cd383dfb5bdbf0e601f0a54d8eff38a63430",
++            "bytes": 9266,
++            "origin": "bound-jar"
++          }
++        },
++        "methodEvidence": [
++          {
++            "method": "com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 10,
++            "normalizedCodeSha256": "66c0dbe13f1bbeb88e1bffb7caef936901bb1332feed1915af53063e16b1ac53"
++          },
++          {
++            "method": "com/google/common/base/Preconditions.checkPositionIndexes:(III)V",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 17,
++            "normalizedCodeSha256": "5f8189d238db55faf6a5dd50b6f72aa6de405a68c7c1375fa30dac931e08b1c9"
++          },
++          {
++            "method": "com/google/common/primitives/Ints.indexOf:([I[I)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 7,
++            "normalizedCodeSha256": "acc25255519b99fbb03acb7c112c5561a7cc6708d64e1f7b4a1922bbb9dc680b"
++          },
++          {
++            "method": "com/google/common/primitives/Ints.indexOf:([I[III)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 52,
++            "normalizedCodeSha256": "b077cc556716fe4006475277899fc029c32ebd249329749759bf4e237408ee0f"
++          },
++          {
++            "method": "com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;)Ljava/lang/Object;",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 8,
++            "normalizedCodeSha256": "cbb9cbe1d3c347f610c62658c304ab7594f9e838f605c15682dcaaebf3df0264"
++          },
++          {
++            "method": "com/google/common/primitives/Ints.indexOf:([IIII)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 24,
++            "normalizedCodeSha256": "ac9a8d4b1cc466664e599fb833a325d7e7d8afb62e033a841e3562747bef468a"
++          }
++        ],
++        "domain": "Non-null int[] A,T, any Java int elements. A and T may be the same array. 0 <= f <= e <= n=A.length.",
++        "statement": "Return the least i in [f,e] with i+T.length<=e and A[i+j]==T[j] for all 0<=j<T.length. Return -1 if none exists. Both input arrays unchanged.",
++        "invariants": [
++          "Outer entry: each candidate in [f,i) has a witnessed mismatch. Initially i=f.",
++          "Inner entry: A[i+k]==T[k] for every 0<=k<j. Initially j=0. Equal advances j, mismatch advances i and resets j.",
++          "Inner exhaustion returns i and all earlier candidates have been eliminated. Outer exhaustion returns -1. An empty target returns f before the bound is formed."
++        ],
++        "frame": "Complete loop and guarded helper paths contain only local updates, array lengths, comparisons and reads. No store to either array or call in either loop.",
++        "termination": "For nonempty T, an active candidate has outer rank e-t+1-i. The inner rank is t-j. An inner increment decreases the latter. A mismatch decreases the former. Both ranks are finite nonnegative integers on their loops.",
++        "integerBasis": {
++          "M": 2147483647,
++          "n": "A.length",
++          "t": "T.length",
++          "f,e": "half-open range",
++          "i,j": "candidate and target counters",
++          "nonnegativeAtComparison": [
++            "f",
++            "e-f",
++            "n-e",
++            "M-n",
++            "t",
++            "M-t",
++            "t-1",
++            "i-f",
++            "e-i-t",
++            "j",
++            "t-1-j"
++          ]
++        },
++        "integerCertificates": [
++          {
++            "goalNonnegative": "e-t+M+1",
++            "name": "e-t fits lower signed bound",
++            "sumOf": [
++              "f",
++              "e-f",
++              "M-t",
++              "1"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(e-t)",
++            "name": "e-t fits upper signed bound",
++            "sumOf": [
++              "M-n",
++              "n-e",
++              "t"
++            ]
++          },
++          {
++            "goalNonnegative": "e-t+1+M+1",
++            "name": "e-t+1 fits lower signed bound",
++            "sumOf": [
++              "f",
++              "e-f",
++              "M-t",
++              "2"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(e-t+1)",
++            "name": "e-t+1 fits upper signed bound",
++            "sumOf": [
++              "M-n",
++              "n-e",
++              "t-1"
++            ]
++          },
++          {
++            "goalNonnegative": "i+j",
++            "name": "haystack index nonnegative",
++            "sumOf": [
++              "i-f",
++              "f",
++              "j"
++            ]
++          },
++          {
++            "goalNonnegative": "e-1-(i+j)",
++            "name": "haystack index below toIndex",
++            "sumOf": [
++              "e-i-t",
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "n-1-(i+j)",
++            "name": "haystack index below length",
++            "sumOf": [
++              "n-e",
++              "e-i-t",
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "t-1-j",
++            "name": "target index valid",
++            "sumOf": [
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(i+1)",
++            "name": "i increment representable",
++            "sumOf": [
++              "M-n",
++              "n-e",
++              "e-i-t",
++              "t-1"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(j+1)",
++            "name": "j increment representable",
++            "sumOf": [
++              "M-t",
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "(e-t+1-i)-1",
++            "name": "outer body rank is positive",
++            "sumOf": [
++              "e-i-t"
++            ]
++          },
++          {
++            "goalNonnegative": "(t-j)-1",
++            "name": "inner body rank is positive",
++            "sumOf": [
++              "t-1-j"
++            ]
++          },
++          {
++            "goalNonnegative": "(e-t+1-i)-(e-t+1-(i+1))-1",
++            "name": "outer advance decreases rank by one",
++            "sumOf": []
++          },
++          {
++            "goalNonnegative": "(t-j)-(t-(j+1))-1",
++            "name": "inner advance decreases rank by one",
++            "sumOf": []
++          }
++        ],
++        "falseCertificates": {
++          "scalarSearch": {
++            "rejected": true,
++            "firstDifference": "instruction 1: expected string array, decoded invokestatic com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;)Ljava/lang/Object;",
++            "submittedDescriptor": "([IIII)I",
++            "requiredDescriptor": "([I[III)I",
++            "differentlyTyped": true,
++            "forcedBodyAlsoRejected": true,
++            "witness": "With A=[5,6], T=[5,7] and [0,2), searching for 5 returns 0. T has no occurrence."
++          },
++          "missingLastCandidate": {
++            "rejected": true,
++            "firstDifference": "instruction 25: expected iconst_1, decoded iconst_0",
++            "kind": "synthetic decoded-instruction control",
++            "witness": "A=[99,7,8], T=[7,8], [1,3): bound e-t+0 skips the only candidate i=1."
++          }
++        },
++        "trusted": [
++          "JVM int/array, control-flow and invocation semantics",
++          "javap decoding of the exact recorded class bytes",
++          "reviewed two-loop induction rule in this file"
++        ],
++        "limits": "Integer array ABI and guarded normal execution only. Other Guava primitive overloads and exceptional-path behavior have separate obligations.",
++        "seedClasses": {
++          "com/google/common/primitives/Ints": {
++            "sha256": "14a752f4680d55c84d13e9542c474496f2e98da15a2ec015ea0f62cdf82d9c04",
++            "bytes": 7123,
++            "origin": "evaluator-overlay"
++          },
++          "com/google/common/base/Preconditions": {
++            "sha256": "2f49f5cf0b81f4a56a0daf1647f5a843234d18dc0ec3d3e1bf75bb64815963ab",
++            "bytes": 21209,
++            "origin": "bound-jar"
++          }
++        },
++        "seedMethodEvidence": [
++          {
++            "method": "com/google/common/primitives/Ints.indexOf:([I[III)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 50,
++            "normalizedCodeSha256": "4b5b9b89b800757e64fbbc6b61610c97cf9c29eb2906eb0e64a635aa8b804680"
++          },
++          {
++            "method": "com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 10,
++            "normalizedCodeSha256": "66c0dbe13f1bbeb88e1bffb7caef936901bb1332feed1915af53063e16b1ac53"
++          },
++          {
++            "method": "com/google/common/base/Preconditions.checkPositionIndexes:(III)V",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 17,
++            "normalizedCodeSha256": "5f8189d238db55faf6a5dd50b6f72aa6de405a68c7c1375fa30dac931e08b1c9"
++          },
++          {
++            "method": "com/google/common/primitives/Ints.indexOf:([I[I)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 7,
++            "normalizedCodeSha256": "acc25255519b99fbb03acb7c112c5561a7cc6708d64e1f7b4a1922bbb9dc680b"
++          }
++        ],
++        "originalStatus": "checked bytecode family rule on landed range overload",
++        "registeredSeedShape": "Exact two-loop body with strict i < end - target.length.",
++        "ruleMismatch": "instruction 25: expected iconst_1, decoded if_icmpge @48"
++      }
++    }
++  },
++  "job": "20261205-020000-java-pr-proof-transf-assurance-20-a1a1d738",
++  "status": "complete"
++}

@@ -1,0 +1,992 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/assurance/15/20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6/result.json
+@@ -0,0 +1,989 @@
++{
++  "position": 15,
++  "jdk": {
++    "id": "jdk-21.0.13-9-LTS",
++    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  },
++  "steps": [
++    {
++      "step": "compile independent observer",
++      "exit": 0,
++      "killed": false,
++      "stdout": "",
++      "stderr": "",
++      "seconds": 1.109,
++      "cpuSeconds": 1.829,
++      "peakMB": 112.4,
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
++        "--release",
++        "11",
++        "-proc:none",
++        "-d",
++        "/tmp/tmpj3qz1w8j/observers",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6/001-90d499/work/verification/experiments/java-pr-proof-transfer-20/assurance/SeedObservers.java"
++      ]
++    },
++    {
++      "step": "parent bytecode",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"case\": 15, \"side\": \"parent\", \"status\": \"registered overload absent from parent\", \"out\": \"/tmp/tmpj3qz1w8j/parent.json\"}\n",
++      "stderr": "",
++      "seconds": 0.886,
++      "cpuSeconds": 1.463,
++      "peakMB": 104.2,
++      "argv": [
++        "/usr/bin/python3",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6/001-90d499/work/verification/experiments/java-pr-proof-transfer-20/assurance/assure.py",
++        "--case",
++        "15",
++        "--side",
++        "parent",
++        "--jar",
++        "/home/filip/.cache/in-the-loop/readiness/work/d075f0f87669cc23-52b72e76/out-1/artifacts/parent/commons-lang3-3.21.0-SNAPSHOT.jar",
++        "--javap",
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javap",
++        "--out",
++        "/tmp/tmpj3qz1w8j/parent.json"
++      ]
++    },
++    {
++      "step": "fix bytecode",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"case\": 15, \"side\": \"fix\", \"status\": \"checked conditional concat family rule\", \"out\": \"/tmp/tmpj3qz1w8j/fix.json\"}\n",
++      "stderr": "",
++      "seconds": 1.037,
++      "cpuSeconds": 1.754,
++      "peakMB": 76.0,
++      "argv": [
++        "/usr/bin/python3",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6/001-90d499/work/verification/experiments/java-pr-proof-transfer-20/assurance/assure.py",
++        "--case",
++        "15",
++        "--side",
++        "fix",
++        "--jar",
++        "/home/filip/.cache/in-the-loop/readiness/work/d075f0f87669cc23-52b72e76/out-1/artifacts/fix/commons-lang3-3.21.0-SNAPSHOT.jar",
++        "--javap",
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javap",
++        "--out",
++        "/tmp/tmpj3qz1w8j/fix.json"
++      ]
++    },
++    {
++      "step": "p15-shift-second apply",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"variant\": \"p15-shift-second\", \"sourceSha256\": \"4b0325276267965e7bb57e1c1f3b62775ed712a635ead3923e8229f68bb07c45\"}\n",
++      "stderr": "",
++      "seconds": 0.072,
++      "cpuSeconds": 0.063,
++      "peakMB": 32.7,
++      "argv": [
++        "/usr/bin/python3",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6/001-90d499/work/verification/experiments/java-pr-proof-transfer-20/assurance/patch_variant.py",
++        "p15-shift-second",
++        "--source",
++        "/tmp/tmpj3qz1w8j/ArrayUtils.java",
++        "--out",
++        "/tmp/tmpj3qz1w8j/p15-shift-second/ArrayUtils.java"
++      ]
++    },
++    {
++      "step": "p15-shift-second compile",
++      "exit": 0,
++      "killed": false,
++      "stdout": "",
++      "stderr": "warning: [options] source value 8 is obsolete and will be removed in a future release\nwarning: [options] target value 8 is obsolete and will be removed in a future release\nwarning: [options] To suppress warnings about obsolete options, use -Xlint:-options.\nNote: /tmp/tmpj3qz1w8j/p15-shift-second/ArrayUtils.java uses unchecked or unsafe operations.\nNote: Recompile with -Xlint:unchecked for details.\n3 warnings\n",
++      "seconds": 1.748,
++      "cpuSeconds": 3.347,
++      "peakMB": 139.5,
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
++        "--release",
++        "8",
++        "-proc:none",
++        "-cp",
++        "/tmp/tmpj3qz1w8j/observers:/home/filip/.cache/in-the-loop/readiness/work/d075f0f87669cc23-52b72e76/out-1/artifacts/fix/commons-lang3-3.21.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy/1.17.5/byte-buddy-1.17.5.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/objenesis/objenesis/3.4/objenesis-3.4.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-inline/4.11.0/mockito-inline-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-core/4.11.0/mockito-core-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy-agent/1.12.19/byte-buddy-agent-1.12.19.jar",
++        "-d",
++        "/tmp/tmpj3qz1w8j/p15-shift-second/classes",
++        "/tmp/tmpj3qz1w8j/p15-shift-second/ArrayUtils.java"
++      ]
++    },
++    {
++      "step": "p15-shift-second original",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"variant\":\"p15-shift-second\",\"side\":\"original\",\"weak\":true,\"strong\":true,\"preserved\":true,\"observed\":\"[11, 22, 33]\",\"loadedClassSha256\":\"0860448e77421cd7ebe83d6468f451afeb629920073eb552e0e2f65c9dfbcddd\",\"driverSha256\":\"ad002848e6adf8cb9e18f363a77d963da2245527dd1670b0d812e26ab3aa8bc9\",\"asRegistered\":true}\n",
++      "stderr": "",
++      "seconds": 0.187,
++      "cpuSeconds": 0.246,
++      "peakMB": 45.5,
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++        "-Xmx384m",
++        "-cp",
++        "/tmp/tmpj3qz1w8j/observers:/home/filip/.cache/in-the-loop/readiness/work/d075f0f87669cc23-52b72e76/out-1/artifacts/fix/commons-lang3-3.21.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy/1.17.5/byte-buddy-1.17.5.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/objenesis/objenesis/3.4/objenesis-3.4.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-inline/4.11.0/mockito-inline-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-core/4.11.0/mockito-core-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy-agent/1.12.19/byte-buddy-agent-1.12.19.jar",
++        "SeedObservers",
++        "p15-shift-second",
++        "original"
++      ]
++    },
++    {
++      "step": "p15-shift-second mutant",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"variant\":\"p15-shift-second\",\"side\":\"mutant\",\"weak\":true,\"strong\":false,\"preserved\":true,\"observed\":\"[11, 33, 0]\",\"loadedClassSha256\":\"db84ab46767bd9f9bdb8c1e2f585e368c2ae41f9314a7fc78085e55087332f3a\",\"driverSha256\":\"ad002848e6adf8cb9e18f363a77d963da2245527dd1670b0d812e26ab3aa8bc9\",\"asRegistered\":true}\n",
++      "stderr": "",
++      "seconds": 0.134,
++      "cpuSeconds": 0.17,
++      "peakMB": 45.2,
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++        "-Xmx384m",
++        "-cp",
++        "/tmp/tmpj3qz1w8j/observers:/tmp/tmpj3qz1w8j/p15-shift-second/classes:/home/filip/.cache/in-the-loop/readiness/work/d075f0f87669cc23-52b72e76/out-1/artifacts/fix/commons-lang3-3.21.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy/1.17.5/byte-buddy-1.17.5.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/objenesis/objenesis/3.4/objenesis-3.4.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-inline/4.11.0/mockito-inline-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-core/4.11.0/mockito-core-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy-agent/1.12.19/byte-buddy-agent-1.12.19.jar",
++        "SeedObservers",
++        "p15-shift-second",
++        "mutant"
++      ]
++    },
++    {
++      "step": "p15-shift-second bytecode refusal",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"case\": 15, \"side\": \"fix\", \"status\": \"seeded class rejected by original bytecode rule\", \"out\": \"/tmp/tmpj3qz1w8j/p15-shift-second/checked.json\"}\n",
++      "stderr": "",
++      "seconds": 1.894,
++      "cpuSeconds": 3.176,
++      "peakMB": 88.2,
++      "argv": [
++        "/usr/bin/python3",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6/001-90d499/work/verification/experiments/java-pr-proof-transfer-20/assurance/assure.py",
++        "--case",
++        "15",
++        "--side",
++        "fix",
++        "--javap",
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javap",
++        "--jar",
++        "/home/filip/.cache/in-the-loop/readiness/work/d075f0f87669cc23-52b72e76/out-1/artifacts/fix/commons-lang3-3.21.0-SNAPSHOT.jar",
++        "--seed",
++        "p15-shift-second",
++        "--classes",
++        "/tmp/tmpj3qz1w8j/p15-shift-second/classes",
++        "--out",
++        "/tmp/tmpj3qz1w8j/p15-shift-second/checked.json"
++      ]
++    },
++    {
++      "step": "p15-empty-alias apply",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"variant\": \"p15-empty-alias\", \"sourceSha256\": \"877dabd1c0ff6915e95ce45cd5e896609340c7e417b337e2f8d6245fa84486a6\"}\n",
++      "stderr": "",
++      "seconds": 0.051,
++      "cpuSeconds": 0.047,
++      "peakMB": 32.7,
++      "argv": [
++        "/usr/bin/python3",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6/001-90d499/work/verification/experiments/java-pr-proof-transfer-20/assurance/patch_variant.py",
++        "p15-empty-alias",
++        "--source",
++        "/tmp/tmpj3qz1w8j/ArrayUtils.java",
++        "--out",
++        "/tmp/tmpj3qz1w8j/p15-empty-alias/ArrayUtils.java"
++      ]
++    },
++    {
++      "step": "p15-empty-alias compile",
++      "exit": 0,
++      "killed": false,
++      "stdout": "",
++      "stderr": "warning: [options] source value 8 is obsolete and will be removed in a future release\nwarning: [options] target value 8 is obsolete and will be removed in a future release\nwarning: [options] To suppress warnings about obsolete options, use -Xlint:-options.\nNote: /tmp/tmpj3qz1w8j/p15-empty-alias/ArrayUtils.java uses unchecked or unsafe operations.\nNote: Recompile with -Xlint:unchecked for details.\n3 warnings\n",
++      "seconds": 1.781,
++      "cpuSeconds": 3.412,
++      "peakMB": 138.2,
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
++        "--release",
++        "8",
++        "-proc:none",
++        "-cp",
++        "/tmp/tmpj3qz1w8j/observers:/home/filip/.cache/in-the-loop/readiness/work/d075f0f87669cc23-52b72e76/out-1/artifacts/fix/commons-lang3-3.21.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy/1.17.5/byte-buddy-1.17.5.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/objenesis/objenesis/3.4/objenesis-3.4.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-inline/4.11.0/mockito-inline-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-core/4.11.0/mockito-core-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy-agent/1.12.19/byte-buddy-agent-1.12.19.jar",
++        "-d",
++        "/tmp/tmpj3qz1w8j/p15-empty-alias/classes",
++        "/tmp/tmpj3qz1w8j/p15-empty-alias/ArrayUtils.java"
++      ]
++    },
++    {
++      "step": "p15-empty-alias original",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"variant\":\"p15-empty-alias\",\"side\":\"original\",\"weak\":true,\"strong\":true,\"preserved\":true,\"observed\":\"fresh=true,head[0]=11\",\"loadedClassSha256\":\"0860448e77421cd7ebe83d6468f451afeb629920073eb552e0e2f65c9dfbcddd\",\"driverSha256\":\"ad002848e6adf8cb9e18f363a77d963da2245527dd1670b0d812e26ab3aa8bc9\",\"asRegistered\":true}\n",
++      "stderr": "",
++      "seconds": 0.19,
++      "cpuSeconds": 0.248,
++      "peakMB": 45.3,
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++        "-Xmx384m",
++        "-cp",
++        "/tmp/tmpj3qz1w8j/observers:/home/filip/.cache/in-the-loop/readiness/work/d075f0f87669cc23-52b72e76/out-1/artifacts/fix/commons-lang3-3.21.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy/1.17.5/byte-buddy-1.17.5.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/objenesis/objenesis/3.4/objenesis-3.4.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-inline/4.11.0/mockito-inline-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-core/4.11.0/mockito-core-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy-agent/1.12.19/byte-buddy-agent-1.12.19.jar",
++        "SeedObservers",
++        "p15-empty-alias",
++        "original"
++      ]
++    },
++    {
++      "step": "p15-empty-alias mutant",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"variant\":\"p15-empty-alias\",\"side\":\"mutant\",\"weak\":true,\"strong\":false,\"preserved\":true,\"observed\":\"fresh=false,head[0]=91\",\"loadedClassSha256\":\"9b6c29258f299edb0d2963fe950ec0db8ce6a830950ee2f3617d59a01c63d118\",\"driverSha256\":\"ad002848e6adf8cb9e18f363a77d963da2245527dd1670b0d812e26ab3aa8bc9\",\"asRegistered\":true}\n",
++      "stderr": "",
++      "seconds": 0.123,
++      "cpuSeconds": 0.185,
++      "peakMB": 44.5,
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++        "-Xmx384m",
++        "-cp",
++        "/tmp/tmpj3qz1w8j/observers:/tmp/tmpj3qz1w8j/p15-empty-alias/classes:/home/filip/.cache/in-the-loop/readiness/work/d075f0f87669cc23-52b72e76/out-1/artifacts/fix/commons-lang3-3.21.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy/1.17.5/byte-buddy-1.17.5.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/objenesis/objenesis/3.4/objenesis-3.4.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-inline/4.11.0/mockito-inline-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-core/4.11.0/mockito-core-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy-agent/1.12.19/byte-buddy-agent-1.12.19.jar",
++        "SeedObservers",
++        "p15-empty-alias",
++        "mutant"
++      ]
++    },
++    {
++      "step": "p15-empty-alias bytecode refusal",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"case\": 15, \"side\": \"fix\", \"status\": \"seeded class rejected by original bytecode rule\", \"out\": \"/tmp/tmpj3qz1w8j/p15-empty-alias/checked.json\"}\n",
++      "stderr": "",
++      "seconds": 1.751,
++      "cpuSeconds": 3.015,
++      "peakMB": 104.3,
++      "argv": [
++        "/usr/bin/python3",
++        "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6/001-90d499/work/verification/experiments/java-pr-proof-transfer-20/assurance/assure.py",
++        "--case",
++        "15",
++        "--side",
++        "fix",
++        "--javap",
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javap",
++        "--jar",
++        "/home/filip/.cache/in-the-loop/readiness/work/d075f0f87669cc23-52b72e76/out-1/artifacts/fix/commons-lang3-3.21.0-SNAPSHOT.jar",
++        "--seed",
++        "p15-empty-alias",
++        "--classes",
++        "/tmp/tmpj3qz1w8j/p15-empty-alias/classes",
++        "--out",
++        "/tmp/tmpj3qz1w8j/p15-empty-alias/checked.json"
++      ]
++    },
++    {
++      "step": "finite JDK arraycopy frame",
++      "exit": 0,
++      "killed": false,
++      "stdout": "{\"scope\":\"actual JVM int[] lengths 0..3, elements 0 or 1, valid ranges\",\"distinct\":4021,\"aliased\":307,\"wrongPositionRejected\":true,\"systemClassSha256\":\"6e8032510fcd1d3e5df60093c2e45ca1a4b07c3bb9a58c6ab594fac29c09bc03\",\"libjvmSha256\":\"b1a6a98962406718a491922ea6a3f8d898ea7c4a9ebe814a7963defc61ce62b2\",\"libjavaSha256\":\"424cd3c925897c3f4c285e2220b48482e00af95baf6e8d934375503b596eb540\",\"runtime\":\"21.0.13+9-LTS\",\"arch\":\"amd64\"}\n",
++      "stderr": "",
++      "seconds": 0.163,
++      "cpuSeconds": 0.266,
++      "peakMB": 46.1,
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++        "-Xmx384m",
++        "-cp",
++        "/tmp/tmpj3qz1w8j/observers",
++        "SeedObservers",
++        "arraycopy-bounded"
++      ]
++    }
++  ],
++  "originals": {
++    "parent": {
++      "archives": [
++        {
++          "file": "commons-lang3-3.21.0-SNAPSHOT.jar",
++          "sha256": "ac58e73ca31e9f66597b05b9590bf26c2b15ccfde1054bbde8380ee3bb413f98",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "own"
++        }
++      ],
++      "result": {
++        "case": 15,
++        "side": "parent",
++        "revision": "d4cb5926ad85e592c22834f219710d31415e9f87",
++        "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++        "status": "registered overload absent from parent",
++        "seed": null,
++        "condition": "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
++        "checker": {
++          "assure.py": "8f1a060e9b4f4fc30d71ce43623776ccf5a2770198822f96665fe881d41b623c",
++          "rules.py": "6ed696f4f572b4a21c571e3fd63a7c4a6fba2118167be30b2e51d24f65692454",
++          "pins.json": "4c00e34cb03b2cc6db6ef28b198afa3b5ded1a32e3d755609b5f41b2cef309b1",
++          "variants.json": "f59104efe0730969c46481b4f9edff35782fa705e873a272da86c56bc51971fb"
++        },
++        "javap": {
++          "binarySha256": "b2146e8dcfe5662c04d14f3fad68756a1a597d01461ca475a2cdbeb44c84a678",
++          "version": "21.0.13"
++        },
++        "jar": {
++          "level": "archive",
++          "sha256": "ac58e73ca31e9f66597b05b9590bf26c2b15ccfde1054bbde8380ee3bb413f98"
++        },
++        "classes": {
++          "org/apache/commons/lang3/ArrayUtils": {
++            "sha256": "5f8ab2986e00822af8b04ee3651fd3d7ed1280f2e61929d7a7690c92832658c3",
++            "bytes": 79729,
++            "origin": "bound-jar"
++          }
++        },
++        "methodEvidence": [
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils.concat:([[I)[I",
++            "extent": "absent from declaration table"
++          }
++        ],
++        "interpretation": "There is no primary int[][] concat call on this parent. No success, exception or content theorem for it is inferred."
++      }
++    },
++    "fix": {
++      "archives": [
++        {
++          "file": "commons-lang3-3.21.0-SNAPSHOT.jar",
++          "sha256": "323e5aa76c7c4b5350dcb110d7f034f29df1f30798c6b5a1a12a2dfe4d41bb38",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "own"
++        },
++        {
++          "file": "byte-buddy-1.17.5.jar",
++          "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "module"
++        },
++        {
++          "file": "objenesis-3.4.jar",
++          "sha256": "95488102feaf2e2858adf6b299353677dac6c15294006f8ed1c5556f8e3cd251",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "module"
++        },
++        {
++          "file": "mockito-inline-4.11.0.jar",
++          "sha256": "ee52e1c299a632184fba274a9370993e09140429f5e516e6c5570fd6574b297f",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "module"
++        },
++        {
++          "file": "mockito-core-4.11.0.jar",
++          "sha256": "4b909690cab288c761eb94c0bf0e814496cf3921d8affac84cd87774530351e5",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "module"
++        },
++        {
++          "file": "byte-buddy-agent-1.12.19.jar",
++          "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "module"
++        }
++      ],
++      "result": {
++        "case": 15,
++        "side": "fix",
++        "revision": "eefe5c88bc54a164380652f8c48c375c0ed2fa31",
++        "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++        "status": "checked conditional concat family rule",
++        "seed": null,
++        "condition": "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
++        "checker": {
++          "assure.py": "8f1a060e9b4f4fc30d71ce43623776ccf5a2770198822f96665fe881d41b623c",
++          "rules.py": "6ed696f4f572b4a21c571e3fd63a7c4a6fba2118167be30b2e51d24f65692454",
++          "pins.json": "4c00e34cb03b2cc6db6ef28b198afa3b5ded1a32e3d755609b5f41b2cef309b1",
++          "variants.json": "f59104efe0730969c46481b4f9edff35782fa705e873a272da86c56bc51971fb"
++        },
++        "javap": {
++          "binarySha256": "b2146e8dcfe5662c04d14f3fad68756a1a597d01461ca475a2cdbeb44c84a678",
++          "version": "21.0.13"
++        },
++        "jar": {
++          "level": "archive",
++          "sha256": "323e5aa76c7c4b5350dcb110d7f034f29df1f30798c6b5a1a12a2dfe4d41bb38"
++        },
++        "classes": {
++          "org/apache/commons/lang3/ArrayUtils": {
++            "sha256": "0860448e77421cd7ebe83d6468f451afeb629920073eb552e0e2f65c9dfbcddd",
++            "bytes": 82784,
++            "origin": "bound-jar"
++          },
++          "org/apache/commons/lang3/ArrayUtils$MathBridge": {
++            "sha256": "a664f5380bdddb8433a1ef935aa52d07d0f23a87aa108c7b06de3fd98cfa55b0",
++            "bytes": 545,
++            "origin": "bound-jar"
++          }
++        },
++        "methodEvidence": [
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils.concat:([[I)[I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 62,
++            "normalizedCodeSha256": "52621d5f6d927f9239ecf74f68ad9cee3e0faff453d338daf7e0dbe373d37119"
++          },
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils.getLength:(Ljava/lang/Object;)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 7,
++            "normalizedCodeSha256": "677666105e4359d5a714d94b367d798011aa2d3313db8b79c8e46c3e1a69f83f"
++          },
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils.addExact:(ILjava/lang/Object;)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 21,
++            "normalizedCodeSha256": "baa3ba368e484da03b0197cef2c52e84ec68cfecf73bb33cd56cb846f293ff81"
++          },
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils$MathBridge.addExact:(II)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 4,
++            "normalizedCodeSha256": "cd84b6eb12fe9293060d915d9ff136306b66597b5cb8deb5c5ec7218f5a2bf20"
++          }
++        ],
++        "domain": "Non-null int[][] rows. Rows may be null, empty, repeated or share an int[] object. The mathematical sum T of non-null row lengths is <= 2147483639 and allocation succeeds.",
++        "statement": "Return a fresh int[T] containing each non-null row in order, with equal values. The outer references and every input int[] remain unchanged. This includes T=0 and one nonempty row followed by an empty suffix.",
++        "invariants": [
++          "Pass 1 at k holds p=sum of the lengths of rows before k, treating null as length zero. Checked addExact returns p+l.",
++          "The single newarray allocates int[T] before pass 2, so it differs from every pre-existing input, including zero-length inputs.",
++          "Pass 2 at k holds position p with result[0:p] equal to the input prefix. A null/empty row skips the copy and position update. A nonempty row copies then advances by its full length.",
++          "At k=n, p=T, so every result index belongs to exactly one nonempty row's copy."
++        ],
++        "copyCall": {
++          "method": "invokestatic java/lang/System.arraycopy:(Ljava/lang/Object;ILjava/lang/Object;II)V",
++          "source": "non-null input int[] at k",
++          "sourcePosition": 0,
++          "destination": "sole fresh newarray int[T]",
++          "destinationPosition": "p",
++          "length": "current row length l > 0",
++          "preconditions": [
++            "source.length=l, 0<=0 and 0+l<=source.length",
++            "destination.length=T, 0<=p and p+l<=T, both component types int",
++            "fresh destination cannot alias a source. Input rows may alias each other"
++          ],
++          "assumedContract": "Only destination[p:p+l] changes and receives pre-call source[0:l]. All other destination cells, source cells, references and other objects retain pre-call state."
++        },
++        "frame": "The only potential heap mutation after newarray is the exact arraycopy call. All destinations are the fresh result. Neither pass writes outer-array references. Repeated source references therefore present the same row on both passes.",
++        "termination": "Both passes increment a bounded outer index by one on every back edge. The exact helper bytecode is loop free. Termination of the guarded standard-library calls is assumed.",
++        "integerBasis": {
++          "M": 2147483647,
++          "S": 2147483639,
++          "T": "whole-input length sum",
++          "p": "mathematical prefix sum",
++          "l": "current row length or zero",
++          "n,k": "outer array length and loop index",
++          "nonnegativeInBody": [
++            "k",
++            "n-k-1",
++            "M-n",
++            "p",
++            "l",
++            "T-p-l",
++            "S-T",
++            "M-S"
++          ]
++        },
++        "integerCertificates": [
++          {
++            "goalNonnegative": "M-(k+1)",
++            "name": "outer increment is representable",
++            "sumOf": [
++              "M-n",
++              "n-k-1"
++            ]
++          },
++          {
++            "goalNonnegative": "n-k-1",
++            "name": "remaining-row rank is positive",
++            "sumOf": [
++              "n-k-1"
++            ]
++          },
++          {
++            "goalNonnegative": "(n-k)-(n-(k+1))-1",
++            "name": "row advance decreases rank by one",
++            "sumOf": []
++          },
++          {
++            "goalNonnegative": "p",
++            "name": "destination position is nonnegative",
++            "sumOf": [
++              "p"
++            ]
++          },
++          {
++            "goalNonnegative": "l",
++            "name": "source and destination count is not negative",
++            "sumOf": [
++              "l"
++            ]
++          },
++          {
++            "goalNonnegative": "T-(p+l)",
++            "name": "copy and length-add endpoint is within result",
++            "sumOf": [
++              "T-p-l"
++            ]
++          },
++          {
++            "goalNonnegative": "S-(p+l)",
++            "name": "length-add result does not exceed safe cap",
++            "sumOf": [
++              "S-T",
++              "T-p-l"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(p+l)",
++            "name": "offset increment cannot wrap positive int",
++            "sumOf": [
++              "M-S",
++              "S-T",
++              "T-p-l"
++            ]
++          }
++        ],
++        "falseCertificates": {
++          "wrongDestination": {
++            "rejected": true,
++            "firstDifference": "instruction 49: expected iload_3, decoded iconst_0",
++            "kind": "decoded-instruction control",
++            "witness": "Constant destination zero overwrites the first row when rows [[11,22],[33]] are copied."
++          }
++        },
++        "trusted": [
++          "JVM semantics of newarray, int arithmetic, arraylength and aaload",
++          "java.lang.reflect.Array.getLength returns the input array's length without writes",
++          "java.lang.Math.addExact returns the mathematical sum in range without writes",
++          "java.lang.System.arraycopy copies the source snapshot to exactly the destination interval",
++          "javap decoding of the exact class bytes and the reviewed two-pass induction rule"
++        ],
++        "limits": "Native arraycopy and reflective length are imported contracts. SeedObservers arraycopy-bounded independently exercises the real JVM on its stated finite domain. No general native implementation proof or resource/overflow failure result is claimed."
++      }
++    }
++  },
++  "seeds": {
++    "p15-shift-second": {
++      "originalSource": "ecf6ed81e25950b28998287d488eefb76053c5fa7eec693ee39a449006294420",
++      "variantSource": "4b0325276267965e7bb57e1c1f3b62775ed712a635ead3923e8229f68bb07c45",
++      "classes": {
++        "org/apache/commons/lang3/ArrayUtils$MathBridge.class": "9eabc27029a6b207edf4cc7e0cd041113e505f7443dd8c2f3b113e0acd7aa0fb",
++        "org/apache/commons/lang3/ArrayUtils.class": "db84ab46767bd9f9bdb8c1e2f585e368c2ae41f9314a7fc78085e55087332f3a"
++      },
++      "result": {
++        "case": 15,
++        "side": "fix",
++        "revision": "eefe5c88bc54a164380652f8c48c375c0ed2fa31",
++        "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++        "status": "seeded class rejected by original bytecode rule",
++        "seed": "p15-shift-second",
++        "condition": "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
++        "checker": {
++          "assure.py": "8f1a060e9b4f4fc30d71ce43623776ccf5a2770198822f96665fe881d41b623c",
++          "rules.py": "6ed696f4f572b4a21c571e3fd63a7c4a6fba2118167be30b2e51d24f65692454",
++          "pins.json": "4c00e34cb03b2cc6db6ef28b198afa3b5ded1a32e3d755609b5f41b2cef309b1",
++          "variants.json": "f59104efe0730969c46481b4f9edff35782fa705e873a272da86c56bc51971fb"
++        },
++        "javap": {
++          "binarySha256": "b2146e8dcfe5662c04d14f3fad68756a1a597d01461ca475a2cdbeb44c84a678",
++          "version": "21.0.13"
++        },
++        "jar": {
++          "level": "archive",
++          "sha256": "323e5aa76c7c4b5350dcb110d7f034f29df1f30798c6b5a1a12a2dfe4d41bb38"
++        },
++        "classes": {
++          "org/apache/commons/lang3/ArrayUtils": {
++            "sha256": "0860448e77421cd7ebe83d6468f451afeb629920073eb552e0e2f65c9dfbcddd",
++            "bytes": 82784,
++            "origin": "bound-jar"
++          },
++          "org/apache/commons/lang3/ArrayUtils$MathBridge": {
++            "sha256": "a664f5380bdddb8433a1ef935aa52d07d0f23a87aa108c7b06de3fd98cfa55b0",
++            "bytes": 545,
++            "origin": "bound-jar"
++          }
++        },
++        "methodEvidence": [
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils.concat:([[I)[I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 62,
++            "normalizedCodeSha256": "52621d5f6d927f9239ecf74f68ad9cee3e0faff453d338daf7e0dbe373d37119"
++          },
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils.getLength:(Ljava/lang/Object;)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 7,
++            "normalizedCodeSha256": "677666105e4359d5a714d94b367d798011aa2d3313db8b79c8e46c3e1a69f83f"
++          },
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils.addExact:(ILjava/lang/Object;)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 21,
++            "normalizedCodeSha256": "baa3ba368e484da03b0197cef2c52e84ec68cfecf73bb33cd56cb846f293ff81"
++          },
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils$MathBridge.addExact:(II)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 4,
++            "normalizedCodeSha256": "cd84b6eb12fe9293060d915d9ff136306b66597b5cb8deb5c5ec7218f5a2bf20"
++          }
++        ],
++        "domain": "Non-null int[][] rows. Rows may be null, empty, repeated or share an int[] object. The mathematical sum T of non-null row lengths is <= 2147483639 and allocation succeeds.",
++        "statement": "Return a fresh int[T] containing each non-null row in order, with equal values. The outer references and every input int[] remain unchanged. This includes T=0 and one nonempty row followed by an empty suffix.",
++        "invariants": [
++          "Pass 1 at k holds p=sum of the lengths of rows before k, treating null as length zero. Checked addExact returns p+l.",
++          "The single newarray allocates int[T] before pass 2, so it differs from every pre-existing input, including zero-length inputs.",
++          "Pass 2 at k holds position p with result[0:p] equal to the input prefix. A null/empty row skips the copy and position update. A nonempty row copies then advances by its full length.",
++          "At k=n, p=T, so every result index belongs to exactly one nonempty row's copy."
++        ],
++        "copyCall": {
++          "method": "invokestatic java/lang/System.arraycopy:(Ljava/lang/Object;ILjava/lang/Object;II)V",
++          "source": "non-null input int[] at k",
++          "sourcePosition": 0,
++          "destination": "sole fresh newarray int[T]",
++          "destinationPosition": "p",
++          "length": "current row length l > 0",
++          "preconditions": [
++            "source.length=l, 0<=0 and 0+l<=source.length",
++            "destination.length=T, 0<=p and p+l<=T, both component types int",
++            "fresh destination cannot alias a source. Input rows may alias each other"
++          ],
++          "assumedContract": "Only destination[p:p+l] changes and receives pre-call source[0:l]. All other destination cells, source cells, references and other objects retain pre-call state."
++        },
++        "frame": "The only potential heap mutation after newarray is the exact arraycopy call. All destinations are the fresh result. Neither pass writes outer-array references. Repeated source references therefore present the same row on both passes.",
++        "termination": "Both passes increment a bounded outer index by one on every back edge. The exact helper bytecode is loop free. Termination of the guarded standard-library calls is assumed.",
++        "integerBasis": {
++          "M": 2147483647,
++          "S": 2147483639,
++          "T": "whole-input length sum",
++          "p": "mathematical prefix sum",
++          "l": "current row length or zero",
++          "n,k": "outer array length and loop index",
++          "nonnegativeInBody": [
++            "k",
++            "n-k-1",
++            "M-n",
++            "p",
++            "l",
++            "T-p-l",
++            "S-T",
++            "M-S"
++          ]
++        },
++        "integerCertificates": [
++          {
++            "goalNonnegative": "M-(k+1)",
++            "name": "outer increment is representable",
++            "sumOf": [
++              "M-n",
++              "n-k-1"
++            ]
++          },
++          {
++            "goalNonnegative": "n-k-1",
++            "name": "remaining-row rank is positive",
++            "sumOf": [
++              "n-k-1"
++            ]
++          },
++          {
++            "goalNonnegative": "(n-k)-(n-(k+1))-1",
++            "name": "row advance decreases rank by one",
++            "sumOf": []
++          },
++          {
++            "goalNonnegative": "p",
++            "name": "destination position is nonnegative",
++            "sumOf": [
++              "p"
++            ]
++          },
++          {
++            "goalNonnegative": "l",
++            "name": "source and destination count is not negative",
++            "sumOf": [
++              "l"
++            ]
++          },
++          {
++            "goalNonnegative": "T-(p+l)",
++            "name": "copy and length-add endpoint is within result",
++            "sumOf": [
++              "T-p-l"
++            ]
++          },
++          {
++            "goalNonnegative": "S-(p+l)",
++            "name": "length-add result does not exceed safe cap",
++            "sumOf": [
++              "S-T",
++              "T-p-l"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(p+l)",
++            "name": "offset increment cannot wrap positive int",
++            "sumOf": [
++              "M-S",
++              "S-T",
++              "T-p-l"
++            ]
++          }
++        ],
++        "falseCertificates": {
++          "wrongDestination": {
++            "rejected": true,
++            "firstDifference": "instruction 49: expected iload_3, decoded iconst_0",
++            "kind": "decoded-instruction control",
++            "witness": "Constant destination zero overwrites the first row when rows [[11,22],[33]] are copied."
++          }
++        },
++        "trusted": [
++          "JVM semantics of newarray, int arithmetic, arraylength and aaload",
++          "java.lang.reflect.Array.getLength returns the input array's length without writes",
++          "java.lang.Math.addExact returns the mathematical sum in range without writes",
++          "java.lang.System.arraycopy copies the source snapshot to exactly the destination interval",
++          "javap decoding of the exact class bytes and the reviewed two-pass induction rule"
++        ],
++        "limits": "Native arraycopy and reflective length are imported contracts. SeedObservers arraycopy-bounded independently exercises the real JVM on its stated finite domain. No general native implementation proof or resource/overflow failure result is claimed.",
++        "seedClasses": {
++          "org/apache/commons/lang3/ArrayUtils": {
++            "sha256": "db84ab46767bd9f9bdb8c1e2f585e368c2ae41f9314a7fc78085e55087332f3a",
++            "bytes": 63295,
++            "origin": "evaluator-overlay"
++          }
++        },
++        "seedMethodEvidence": [
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils.concat:([[I)[I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 68,
++            "normalizedCodeSha256": "ed05ca6831be668bf2d27d25bd4dbb3d746220c8ca44056b8c034d6ee02a1dbb"
++          }
++        ],
++        "originalStatus": "checked conditional concat family rule",
++        "registeredSeedShape": "Copy destination is 0 for the first nonempty row and p-1 for subsequent nonempty rows.",
++        "ruleMismatch": "instruction 36: expected if_icmpge @60, decoded if_icmpge @66"
++      }
++    },
++    "p15-empty-alias": {
++      "originalSource": "ecf6ed81e25950b28998287d488eefb76053c5fa7eec693ee39a449006294420",
++      "variantSource": "877dabd1c0ff6915e95ce45cd5e896609340c7e417b337e2f8d6245fa84486a6",
++      "classes": {
++        "org/apache/commons/lang3/ArrayUtils$MathBridge.class": "3b142ea48c664e0e4251500f4a8763f2e4d644c86a5a8f4d66feb56ceaf53697",
++        "org/apache/commons/lang3/ArrayUtils.class": "9b6c29258f299edb0d2963fe950ec0db8ce6a830950ee2f3617d59a01c63d118"
++      },
++      "result": {
++        "case": 15,
++        "side": "fix",
++        "revision": "eefe5c88bc54a164380652f8c48c375c0ed2fa31",
++        "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++        "status": "seeded class rejected by original bytecode rule",
++        "seed": "p15-empty-alias",
++        "condition": "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
++        "checker": {
++          "assure.py": "8f1a060e9b4f4fc30d71ce43623776ccf5a2770198822f96665fe881d41b623c",
++          "rules.py": "6ed696f4f572b4a21c571e3fd63a7c4a6fba2118167be30b2e51d24f65692454",
++          "pins.json": "4c00e34cb03b2cc6db6ef28b198afa3b5ded1a32e3d755609b5f41b2cef309b1",
++          "variants.json": "f59104efe0730969c46481b4f9edff35782fa705e873a272da86c56bc51971fb"
++        },
++        "javap": {
++          "binarySha256": "b2146e8dcfe5662c04d14f3fad68756a1a597d01461ca475a2cdbeb44c84a678",
++          "version": "21.0.13"
++        },
++        "jar": {
++          "level": "archive",
++          "sha256": "323e5aa76c7c4b5350dcb110d7f034f29df1f30798c6b5a1a12a2dfe4d41bb38"
++        },
++        "classes": {
++          "org/apache/commons/lang3/ArrayUtils": {
++            "sha256": "0860448e77421cd7ebe83d6468f451afeb629920073eb552e0e2f65c9dfbcddd",
++            "bytes": 82784,
++            "origin": "bound-jar"
++          },
++          "org/apache/commons/lang3/ArrayUtils$MathBridge": {
++            "sha256": "a664f5380bdddb8433a1ef935aa52d07d0f23a87aa108c7b06de3fd98cfa55b0",
++            "bytes": 545,
++            "origin": "bound-jar"
++          }
++        },
++        "methodEvidence": [
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils.concat:([[I)[I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 62,
++            "normalizedCodeSha256": "52621d5f6d927f9239ecf74f68ad9cee3e0faff453d338daf7e0dbe373d37119"
++          },
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils.getLength:(Ljava/lang/Object;)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 7,
++            "normalizedCodeSha256": "677666105e4359d5a714d94b367d798011aa2d3313db8b79c8e46c3e1a69f83f"
++          },
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils.addExact:(ILjava/lang/Object;)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 21,
++            "normalizedCodeSha256": "baa3ba368e484da03b0197cef2c52e84ec68cfecf73bb33cd56cb846f293ff81"
++          },
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils$MathBridge.addExact:(II)I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 4,
++            "normalizedCodeSha256": "cd84b6eb12fe9293060d915d9ff136306b66597b5cb8deb5c5ec7218f5a2bf20"
++          }
++        ],
++        "domain": "Non-null int[][] rows. Rows may be null, empty, repeated or share an int[] object. The mathematical sum T of non-null row lengths is <= 2147483639 and allocation succeeds.",
++        "statement": "Return a fresh int[T] containing each non-null row in order, with equal values. The outer references and every input int[] remain unchanged. This includes T=0 and one nonempty row followed by an empty suffix.",
++        "invariants": [
++          "Pass 1 at k holds p=sum of the lengths of rows before k, treating null as length zero. Checked addExact returns p+l.",
++          "The single newarray allocates int[T] before pass 2, so it differs from every pre-existing input, including zero-length inputs.",
++          "Pass 2 at k holds position p with result[0:p] equal to the input prefix. A null/empty row skips the copy and position update. A nonempty row copies then advances by its full length.",
++          "At k=n, p=T, so every result index belongs to exactly one nonempty row's copy."
++        ],
++        "copyCall": {
++          "method": "invokestatic java/lang/System.arraycopy:(Ljava/lang/Object;ILjava/lang/Object;II)V",
++          "source": "non-null input int[] at k",
++          "sourcePosition": 0,
++          "destination": "sole fresh newarray int[T]",
++          "destinationPosition": "p",
++          "length": "current row length l > 0",
++          "preconditions": [
++            "source.length=l, 0<=0 and 0+l<=source.length",
++            "destination.length=T, 0<=p and p+l<=T, both component types int",
++            "fresh destination cannot alias a source. Input rows may alias each other"
++          ],
++          "assumedContract": "Only destination[p:p+l] changes and receives pre-call source[0:l]. All other destination cells, source cells, references and other objects retain pre-call state."
++        },
++        "frame": "The only potential heap mutation after newarray is the exact arraycopy call. All destinations are the fresh result. Neither pass writes outer-array references. Repeated source references therefore present the same row on both passes.",
++        "termination": "Both passes increment a bounded outer index by one on every back edge. The exact helper bytecode is loop free. Termination of the guarded standard-library calls is assumed.",
++        "integerBasis": {
++          "M": 2147483647,
++          "S": 2147483639,
++          "T": "whole-input length sum",
++          "p": "mathematical prefix sum",
++          "l": "current row length or zero",
++          "n,k": "outer array length and loop index",
++          "nonnegativeInBody": [
++            "k",
++            "n-k-1",
++            "M-n",
++            "p",
++            "l",
++            "T-p-l",
++            "S-T",
++            "M-S"
++          ]
++        },
++        "integerCertificates": [
++          {
++            "goalNonnegative": "M-(k+1)",
++            "name": "outer increment is representable",
++            "sumOf": [
++              "M-n",
++              "n-k-1"
++            ]
++          },
++          {
++            "goalNonnegative": "n-k-1",
++            "name": "remaining-row rank is positive",
++            "sumOf": [
++              "n-k-1"
++            ]
++          },
++          {
++            "goalNonnegative": "(n-k)-(n-(k+1))-1",
++            "name": "row advance decreases rank by one",
++            "sumOf": []
++          },
++          {
++            "goalNonnegative": "p",
++            "name": "destination position is nonnegative",
++            "sumOf": [
++              "p"
++            ]
++          },
++          {
++            "goalNonnegative": "l",
++            "name": "source and destination count is not negative",
++            "sumOf": [
++              "l"
++            ]
++          },
++          {
++            "goalNonnegative": "T-(p+l)",
++            "name": "copy and length-add endpoint is within result",
++            "sumOf": [
++              "T-p-l"
++            ]
++          },
++          {
++            "goalNonnegative": "S-(p+l)",
++            "name": "length-add result does not exceed safe cap",
++            "sumOf": [
++              "S-T",
++              "T-p-l"
++            ]
++          },
++          {
++            "goalNonnegative": "M-(p+l)",
++            "name": "offset increment cannot wrap positive int",
++            "sumOf": [
++              "M-S",
++              "S-T",
++              "T-p-l"
++            ]
++          }
++        ],
++        "falseCertificates": {
++          "wrongDestination": {
++            "rejected": true,
++            "firstDifference": "instruction 49: expected iload_3, decoded iconst_0",
++            "kind": "decoded-instruction control",
++            "witness": "Constant destination zero overwrites the first row when rows [[11,22],[33]] are copied."
++          }
++        },
++        "trusted": [
++          "JVM semantics of newarray, int arithmetic, arraylength and aaload",
++          "java.lang.reflect.Array.getLength returns the input array's length without writes",
++          "java.lang.Math.addExact returns the mathematical sum in range without writes",
++          "java.lang.System.arraycopy copies the source snapshot to exactly the destination interval",
++          "javap decoding of the exact class bytes and the reviewed two-pass induction rule"
++        ],
++        "limits": "Native arraycopy and reflective length are imported contracts. SeedObservers arraycopy-bounded independently exercises the real JVM on its stated finite domain. No general native implementation proof or resource/overflow failure result is claimed.",
++        "seedClasses": {
++          "org/apache/commons/lang3/ArrayUtils": {
++            "sha256": "9b6c29258f299edb0d2963fe950ec0db8ce6a830950ee2f3617d59a01c63d118",
++            "bytes": 63260,
++            "origin": "evaluator-overlay"
++          }
++        },
++        "seedMethodEvidence": [
++          {
++            "method": "org/apache/commons/lang3/ArrayUtils.concat:([[I)[I",
++            "extent": "whole code and exception table",
++            "instructionCountChecked": 83,
++            "normalizedCodeSha256": "2ae5f3ae0f225656780177008c9fdbc71d0eb003fb34c7f963237c34404d0ce7"
++          }
++        ],
++        "originalStatus": "checked conditional concat family rule",
++        "registeredSeedShape": "For two non-null rows ending in [], return the first input.",
++        "ruleMismatch": "instruction 0: expected iconst_0, decoded aload_0"
++      }
++    }
++  },
++  "job": "20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6",
++  "status": "complete"
++}
