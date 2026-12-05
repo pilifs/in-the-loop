@@ -816,6 +816,67 @@
               "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/landed-tests/tests-transplant.json"
             ]
           }
+        },
+        {
+          "name": "xml-provider-closure",
+          "level": "builds",
+          "independent": true,
+          "timeout": 1200,
+          "title": "Build the trusted Maven XML implementation, its API and provider runtime dependencies",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237-xml-provider-closure.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237-xml-provider-closure.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237-xml-provider-closure.json",
+              "sha256": "dbaec86e48c86688f5556c9fed1799884eea39087d1ce046543e9513816a8188"
+            },
+            "scope": "Build the trusted Maven XML implementation, its API and provider runtime dependencies"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237-xml-provider-closure.json fix verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/xml-provider-closure",
+                "phase": "build"
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p17-maven-12237-xml-provider-closure.json parent verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/xml-provider-closure",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/xml-provider-closure/artifacts-fix.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p17-maven-12237/xml-provider-closure/artifacts-parent.json"
+            ]
+          },
+          "missing": "The prepared API has no XML provider in its runtime scope. The three cold loader deployments need the original implementation jar and its own runtime dependencies.",
+          "askedBy": "Java PR proof transfer study"
         }
       ]
     },
@@ -1071,6 +1132,67 @@
               "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/landed-tests/tests-transplant.json"
             ]
           }
+        },
+        {
+          "name": "mvstore-build",
+          "level": "builds",
+          "independent": true,
+          "timeout": 1200,
+          "title": "Build the original H2 jar for the ordinary durable MVStore readback",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572-mvstore-build.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572-mvstore-build.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572-mvstore-build.json",
+              "sha256": "8e7627d800df808cec6b065e3fd8a3bae6b1c11793a5680a66a35dfcbddaa7fa"
+            },
+            "scope": "Build the original H2 jar for the ordinary durable MVStore readback"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572-mvstore-build.json fix verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build",
+                "phase": "build"
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p19-h2-4572-mvstore-build.json parent verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/artifacts-fix.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p19-h2-4572/mvstore-build/artifacts-parent.json"
+            ]
+          },
+          "missing": "The complete H2 CI bridge withheld both deployable jars. An ordinary clean commit and reopen needs the original artifacts on both pins.",
+          "askedBy": "Java PR proof transfer study"
         }
       ]
     },
