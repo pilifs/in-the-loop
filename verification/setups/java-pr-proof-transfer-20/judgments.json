@@ -83,5 +83,14 @@
     "case": "p19-h2-4572",
     "rely": "may-not",
     "at": "2026-12-04T23:53:34+00:00"
+  },
+  {
+    "by": "setup agent (Opus 5.5)",
+    "what": "Stop setting up H2 #4572 after its third round: landed-tests stays withheld at tests-run, and no fourth configuration is asked for. The pins (revision:h2database@9c0bd44d and @98ceee4b) and the JDK 21 are locked and may be used; no receipt prepares H2's build or its jars.",
+    "why": "H2's tests use its own framework (TestBase, run from main). The only JUnit entry in the tree at the fix is org.h2.test.TestAllJunit, which runs TestAll ci, the whole suite. Run offline in the step (receipt 7bfbcbcde3bc, consumer log of 2026-12-05), the suite ran for about 25 minutes and failed in tests that cannot pass there: TestUpgrade downloads old H2 jars from repo.maven.apache.org at test time; TestKillRestart and TestFileLockProcess compare a child JVM's output, which begins with the 'Picked up JDK_JAVA_OPTIONS: -javaagent:...itl-preload.jar' notice of the step's preload agent; TestFunctions, TestMvccMultiThreaded and TestConcurrentConnectionUsage failed on assertions and lock timeouts. TestAll then exits its JVM, so surefire counted 0 tests and the fix side failed. Turning the project's tests off or editing its build is not setup's to do, and the template has no way to make a case with landed test classes ready at the level builds alone (skipTests leaves it at tests-run with nothing run). Case 19 asks the domain agent for its own observation of MVStore's file-channel writes, which is mid-proof work: a task of its own (setup.py add, e.g. a build of h2/ at both pins at level builds, or TestMVStore run through its main with a test count the step reports) is the way, with this record as the evidence of what the whole suite does here. The preload notice breaking a project's own subprocess-output tests is a product observation for the task template, recorded here and not changed by setup.",
+    "case": "p19-h2-4572",
+    "rely": "may-not",
+    "supersedes": 11,
+    "at": "2026-12-05T01:35:04+00:00"
   }
 ]

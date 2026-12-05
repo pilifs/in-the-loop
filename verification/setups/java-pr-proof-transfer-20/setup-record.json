@@ -622,6 +622,153 @@
       }
     },
     {
+      "case": "p16-agrona-385",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
+      "operation": "verification/readiness/fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd.json",
+      "job": {
+        "id": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 176,
+        "bytes": 303301664,
+        "seconds": 0.886,
+        "reused": 176,
+        "reusedBytes": 303301664,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 249,
+          "outside": 72
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "testsExecuted": 14,
+      "lock": [
+        "revision:agrona@35faefdf13054e7bf284d6f9982bde51d040c682",
+        "revision:agrona@d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+        "tool:gradle-9.8.0-all",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "db8f0b1698e3731c74bc1e11bb07f0dc3414ec756647d23b4a0b937fcbafe0c1",
+      "template": {
+        "profile": [
+          "native-library-left-out"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.7.jar",
+                "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "native-library-left-out"
+          ],
+          "runtime": {
+            "agrona": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": false,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 0
+            },
+            "unbound": [
+              {
+                "name": "agrona-2.7.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (org/agrona/UnsafeApi.class)"
+              }
+            ]
+          },
+          "bindingControl": {
+            "archive": "agrona-2.7.0-SNAPSHOT.jar",
+            "entry": "org/agrona/AbstractMutableDirectBuffer.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 6
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.7.jar",
+                "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "native-library-left-out"
+          ],
+          "runtime": {
+            "agrona": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": false,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 0
+            },
+            "unbound": [
+              {
+                "name": "agrona-2.7.0-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (org/agrona/UnsafeApi.class)"
+              }
+            ]
+          },
+          "bindingControl": {
+            "archive": "agrona-2.7.0-SNAPSHOT.jar",
+            "entry": "org/agrona/AbstractMutableDirectBuffer.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
       "case": "p17-maven-12237",
       "task": "landed-tests",
       "level": "tests-run",
@@ -738,6 +885,180 @@
           "bindingControl": {
             "archive": "maven-api-xml-4.1.0-SNAPSHOT.jar",
             "entry": "org/apache/maven/api/xml/XmlService$Holder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
+      "case": "p18-reactor-4440",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f",
+      "operation": "verification/readiness/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json",
+      "job": {
+        "id": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 550,
+        "bytes": 278751522,
+        "seconds": 11.799,
+        "reused": 522,
+        "reusedBytes": 262796967,
+        "outside": {
+          "files": 17,
+          "bytes": 14875999
+        },
+        "doorAsked": {
+          "questions": 925,
+          "outside": 364
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.27/io.spring.develocity.conventions.gradle.plugin-0.0.27.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.27/io.spring.develocity.conventions.gradle.plugin-0.0.27.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/projectreactor/jsr166/1.0.0.RELEASE/jsr166-1.0.0.RELEASE.pom",
+            "to": "https://repo.maven.apache.org/maven2/io/projectreactor/jsr166/1.0.0.RELEASE/jsr166-1.0.0.RELEASE.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/projectreactor/jsr166/1.0.0.RELEASE/jsr166-1.0.0.RELEASE.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/projectreactor/jsr166/1.0.0.RELEASE/jsr166-1.0.0.RELEASE.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/milestone/io/projectreactor/jsr166/1.0.0.RELEASE/jsr166-1.0.0.RELEASE.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/1b/1b5ea6595235a21bfe6475079c0d92021534d207?…",
+            "code": 302
+          }
+        ]
+      },
+      "testsExecuted": 80,
+      "lock": [
+        "revision:reactor-core@23630dfe55bc874ff4e2f375f04380d228f8ec46",
+        "revision:reactor-core@4879646289bab14c87c9704fa518b1f1cd55152a",
+        "tool:gradle-9.9.1",
+        "tool:jdk-1.8.0_512",
+        "tool:jdk-11.0.33-10",
+        "tool:jdk-17.0.21-9",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "8840df83a34c27507f9ff5f4ad13ed8160508fd22a91e78f94a4ac7072b35a13",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.12.19.jar",
+                "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-1.8.0_512": "1.8.0_512",
+            "jdk-11.0.33-10": "11.0.33+10",
+            "jdk-17.0.21-9": "17.0.21+9",
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS",
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "reactor-core": {
+              "entries": 2,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": false,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 0
+            },
+            "unbound": [
+              {
+                "name": "reactor-core-3.8.10-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              }
+            ]
+          },
+          "bindingControl": {
+            "archive": "reactor-core-3.8.10-SNAPSHOT.jar",
+            "entry": "reactor/core/publisher/FluxRefCount$RefCountInner.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 36
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.12.19.jar",
+                "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-1.8.0_512": "1.8.0_512",
+            "jdk-11.0.33-10": "11.0.33+10",
+            "jdk-17.0.21-9": "17.0.21+9",
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS",
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "reactor-core": {
+              "entries": 2,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": false,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 0
+            },
+            "unbound": [
+              {
+                "name": "reactor-core-3.8.10-SNAPSHOT.jar",
+                "why": "its entries differ: 1 changed (META-INF/MANIFEST.MF)"
+              }
+            ]
+          },
+          "bindingControl": {
+            "archive": "reactor-core-3.8.10-SNAPSHOT.jar",
+            "entry": "reactor/core/publisher/FluxRefCount$RefCountInner.class",
             "repacked": "entries",
             "changed": null,
             "holds": true
@@ -889,36 +1210,6 @@
   ],
   "withheld": [
     {
-      "case": "p16-agrona-385",
-      "task": "landed-tests",
-      "level": "tests-run",
-      "key": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
-      "operation": "verification/readiness/fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd.json",
-      "job": {
-        "id": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87",
-        "state": "uncommitted",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
-    },
-    {
-      "case": "p18-reactor-4440",
-      "task": "landed-tests",
-      "level": "tests-run",
-      "key": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f",
-      "operation": "verification/readiness/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json",
-      "job": {
-        "id": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974",
-        "state": "uncommitted",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
-    },
-    {
       "case": "p19-h2-4572",
       "task": "landed-tests",
       "level": "tests-run",
@@ -926,12 +1217,12 @@
       "operation": "verification/readiness/7bfbcbcde3bcddb87246524e6ffdd408b1643fc55f925d299f389874f74f0ba6.json",
       "job": {
         "id": "20261204-230517-java-pr-proof-transf-p19-h2-4572-landed-t-59fbd87e",
-        "state": "uncommitted",
+        "state": "blocked",
         "status": null
       },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
+      "stage": "consumer",
+      "outcome": "undiagnosed",
+      "why": "step fix exited 1 offline and named nothing it lacks: copies of the landed test classes ran no test\", \"why\": \"ran-nothing\"}, \"profile\": [], \"runtime\": {}}, \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.h2.test.TestAllJunit\"], \"reports\": 0, \"revision\": \"98ceee4b768979d54e8fc9dfa195ec48b1ebb641\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 0} 0 jar(s) kept; changed classes found: 0"
     }
   ],
   "judgments": [
@@ -1029,7 +1320,18 @@
       "case": "p19-h2-4572",
       "rely": "may-not",
       "at": "2026-12-04T23:53:34+00:00",
-      "n": 11
+      "n": 11,
+      "supersededBy": 12
+    },
+    {
+      "by": "setup agent (Opus 5.5)",
+      "what": "Stop setting up H2 #4572 after its third round: landed-tests stays withheld at tests-run, and no fourth configuration is asked for. The pins (revision:h2database@9c0bd44d and @98ceee4b) and the JDK 21 are locked and may be used; no receipt prepares H2's build or its jars.",
+      "why": "H2's tests use its own framework (TestBase, run from main). The only JUnit entry in the tree at the fix is org.h2.test.TestAllJunit, which runs TestAll ci, the whole suite. Run offline in the step (receipt 7bfbcbcde3bc, consumer log of 2026-12-05), the suite ran for about 25 minutes and failed in tests that cannot pass there: TestUpgrade downloads old H2 jars from repo.maven.apache.org at test time; TestKillRestart and TestFileLockProcess compare a child JVM's output, which begins with the 'Picked up JDK_JAVA_OPTIONS: -javaagent:...itl-preload.jar' notice of the step's preload agent; TestFunctions, TestMvccMultiThreaded and TestConcurrentConnectionUsage failed on assertions and lock timeouts. TestAll then exits its JVM, so surefire counted 0 tests and the fix side failed. Turning the project's tests off or editing its build is not setup's to do, and the template has no way to make a case with landed test classes ready at the level builds alone (skipTests leaves it at tests-run with nothing run). Case 19 asks the domain agent for its own observation of MVStore's file-channel writes, which is mid-proof work: a task of its own (setup.py add, e.g. a build of h2/ at both pins at level builds, or TestMVStore run through its main with a test count the step reports) is the way, with this record as the evidence of what the whole suite does here. The preload notice breaking a project's own subprocess-output tests is a product observation for the task template, recorded here and not changed by setup.",
+      "case": "p19-h2-4572",
+      "rely": "may-not",
+      "supersedes": 11,
+      "at": "2026-12-05T01:35:04+00:00",
+      "n": 12
     }
   ],
   "rely": {
@@ -1061,11 +1363,24 @@
       "p15-lang-1519 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "p15-lang-1519 landed-tests: at the parent, the runtime closure was kept: .: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write d075f0f87669 --module MODULE`), not by hand.",
       "p15-lang-1519 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "p16-agrona-385 landed-tests: ready at `tests-run` by receipt `fd31e2051785`: the task ran through with no network on the base and the bundle the receipt names, and 14 test(s) executed.",
+      "p16-agrona-385 landed-tests: at the fix, the runtime closure was kept: agrona: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write fd31e2051785 --module MODULE`), not by hand.",
+      "p16-agrona-385 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "p16-agrona-385 landed-tests: at the parent, the runtime closure was kept: agrona: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write fd31e2051785 --module MODULE`), not by hand.",
+      "p16-agrona-385 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "p16-agrona-385 landed-tests: it starts from the build profile of aeron-io/agrona (native-library-left-out); each side's record says which of its settings applied to that tree.",
       "p17-maven-12237 landed-tests: ready at `tests-run` by receipt `f19dceb11fab`: the task ran through with no network on the base and the bundle the receipt names, and 1 test(s) executed.",
       "p17-maven-12237 landed-tests: at the fix, the runtime closure was kept: api/maven-api-xml: 1 entries, with the sibling jar(s) maven-api-annotations-4.1.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write f19dceb11fab --module MODULE`), not by hand.",
       "p17-maven-12237 landed-tests: the job's build of the fix is bound to the build its resolution proved: 2 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "p17-maven-12237 landed-tests: at the parent, the runtime closure was kept: api/maven-api-xml: 1 entries, with the sibling jar(s) maven-api-annotations-4.1.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write f19dceb11fab --module MODULE`), not by hand.",
       "p17-maven-12237 landed-tests: the job's build of the parent is bound to the build its resolution proved: 2 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "p18-reactor-4440 landed-tests: ready at `tests-run` by receipt `58d72512b4ef`: the task ran through with no network on the base and the bundle the receipt names, and 80 test(s) executed.",
+      "p18-reactor-4440 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 1.8.0_512, 11.0.33+10, 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.",
+      "p18-reactor-4440 landed-tests: at the fix, the runtime closure was kept: reactor-core: 2 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 58d72512b4ef --module MODULE`), not by hand.",
+      "p18-reactor-4440 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.12.19.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "p18-reactor-4440 landed-tests: at the parent, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 1.8.0_512, 11.0.33+10, 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.",
+      "p18-reactor-4440 landed-tests: at the parent, the runtime closure was kept: reactor-core: 2 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 58d72512b4ef --module MODULE`), not by hand.",
+      "p18-reactor-4440 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.12.19.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
       "p20-guava-8850 landed-tests: ready at `tests-run` by receipt `cfe8f2b5fe3c`: the task ran through with no network on the base and the bundle the receipt names, and 814 test(s) executed.",
       "p20-guava-8850 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 11.0.33+10, 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS, 27.0.1.1+4. None was offered as another version.",
       "p20-guava-8850 landed-tests: at the fix, the runtime closure was kept: guava: 5 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write cfe8f2b5fe3c --module MODULE`), not by hand.",
@@ -1085,10 +1400,12 @@
     ],
     "mayNot": [
       "p15-lang-1519 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
-      "p16-agrona-385 landed-tests: no readiness yet (not resolved yet).",
+      "p16-agrona-385 landed-tests: the job's build of the fix is not the build its resolution proved: agrona-2.7.0-SNAPSHOT.jar: its entries differ: 1 changed (org/agrona/UnsafeApi.class).",
+      "p16-agrona-385 landed-tests: the job's build of the parent is not the build its resolution proved: agrona-2.7.0-SNAPSHOT.jar: its entries differ: 1 changed (org/agrona/UnsafeApi.class).",
       "p17-maven-12237 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
-      "p18-reactor-4440 landed-tests: no readiness yet (not resolved yet).",
-      "p19-h2-4572 landed-tests: no readiness yet (not resolved yet).",
+      "p18-reactor-4440 landed-tests: the job's build of the fix is not the build its resolution proved: reactor-core-3.8.10-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF).",
+      "p18-reactor-4440 landed-tests: the job's build of the parent is not the build its resolution proved: reactor-core-3.8.10-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF).",
+      "p19-h2-4572 landed-tests: no readiness at `tests-run` (withheld at the consumer stage, undiagnosed).",
       "revision `29602e95b6e5ee6b948e65141c036ed1d2613dda` of spring-framework is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`).",
       "revision `0de56c41df6c1ac3c179457004e1c6dc6165963d` of spring-framework is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `B5690EEEBB952194`).",
       "revision `9e964a88ebb3249ec5a144d7cf2020eeea99f402` of commons-lang is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `530AA5F25C25011F`).",
@@ -1110,7 +1427,7 @@
       "p19-h2-4572: Expect the H2 landed-tests task may be withheld at tests-not-shown, and submit it unchanged (setup agent (Opus 5.5): The landed test, org.h2.test.store.TestMVStore, extends H2's own TestBase and runs from a main method; H2's Surefire configuration runs only TestAllJunit (the whole CI suite). Surefire may therefore select TestMVStore and run no test. The template is tried first because its build and runtime closure are what case 19 needs anyway, and a withheld receipt says exactly where it stopped. Until a receipt shows tests that ran, a domain agent may rely on the built jars only, not on the upstream test having been seen to run.)",
       "p18-reactor-4440: Leave Reactor's jcstress fixture (src/jcstress/.../FluxRefCountStressTest) out of setup; the landed-tests task covers FluxRefCountTest and FluxRefCountGraceTest (setup agent (Opus 5.5): The template runs the landed JUnit classes under src/test; the two-actor fixture is a jcstress source set (plugin io.github.reyerizo.gradle.jcstress 1.0.0, jcstress-core 0.16, run by :reactor-core:jcstress, which the build says takes hours and is not part of check). Running it is case 18's own observation. The plugin is applied by the build, so it is resolved with the landed tests; jcstress-core itself is resolved only when its configuration is asked for. A domain agent must not assume the fixture is built: ask for it mid-proof with setup.py add (a task building :reactor-core:jcstressJar or running the one test).)",
       "p16-agrona-385: Third round for Agrona #385: leave out :agrona-native-lib:bootstrapZig and :compileNative (profile setting native-library-left-out in jobs/profiles/aeron-io/agrona.json); the Java classes and tests build and run as the project has them, without the bundled JNI library (setup agent (Opus 5.5): Readiness cf2b6bf5d207 was withheld: :agrona:test depends on compileNative, whose bootstrapZig downloads Zig 0.16.0 from ziglang.org with curl (scripts/install-zig.sh), outside Gradle and outside any JVM, so the door cannot see it and a profile's prepared file cannot answer it (served to JVMs only, and never unpacked). Case 16 is about AbstractMutableDirectBuffer's Java copy and capacity checks, which do not use the native library. A domain agent may rely on the jars and tests for the Java buffer code, and may not cite anything about Agrona's native library or a path that loads it: the built jar lacks native/ resources.)",
-      "p19-h2-4572: Third round for H2 #4572: name org.h2.test.TestAllJunit as the case's test (template option tests), which runs H2's own ci suite (TestAll ci, TestMVStore among its store tests) at both pins; profile jobs/profiles/h2database/h2database.json gives the task 90 minutes and a 7200 s timeout. Replaces the expectation of J6, which stays on record (setup agent (Opus 5.5): Readiness 82a5fcad27b2 was withheld at the consumer stage: the build succeeded but Surefire ran 0 tests, because TestMVStore extends TestBase and runs from main; h2/pom.xml has Surefire include TestAllJunit.java alone, a single JUnit test calling TestAll.main(\"ci\"). The template has no way to make the task ready at builds while the landing changed a test class, so the project's own JUnit bridge is the way to tests-run. A domain agent may rely on the receipt as 'H2's ci suite passed at that pin' (one executed JUnit test; the step's log names the classes run), and may not read it as a JUnit report of TestMVStore's new test alone.)"
+      "p19-h2-4572: Stop setting up H2 #4572 after its third round: landed-tests stays withheld at tests-run, and no fourth configuration is asked for. The pins (revision:h2database@9c0bd44d and @98ceee4b) and the JDK 21 are locked and may be used; no receipt prepares H2's build or its jars. (setup agent (Opus 5.5): H2's tests use its own framework (TestBase, run from main). The only JUnit entry in the tree at the fix is org.h2.test.TestAllJunit, which runs TestAll ci, the whole suite. Run offline in the step (receipt 7bfbcbcde3bc, consumer log of 2026-12-05), the suite ran for about 25 minutes and failed in tests that cannot pass there: TestUpgrade downloads old H2 jars from repo.maven.apache.org at test time; TestKillRestart and TestFileLockProcess compare a child JVM's output, which begins with the 'Picked up JDK_JAVA_OPTIONS: -javaagent:...itl-preload.jar' notice of the step's preload agent; TestFunctions, TestMvccMultiThreaded and TestConcurrentConnectionUsage failed on assertions and lock timeouts. TestAll then exits its JVM, so surefire counted 0 tests and the fix side failed. Turning the project's tests off or editing its build is not setup's to do, and the template has no way to make a case with landed test classes ready at the level builds alone (skipTests leaves it at tests-run with nothing run). Case 19 asks the domain agent for its own observation of MVStore's file-channel writes, which is mid-proof work: a task of its own (setup.py add, e.g. a build of h2/ at both pins at level builds, or TestMVStore run through its main with a test count the step reports) is the way, with this record as the evidence of what the whole suite does here. The preload notice breaking a project's own subprocess-output tests is a product observation for the task template, recorded here and not changed by setup.)"
     ]
   }
 }
