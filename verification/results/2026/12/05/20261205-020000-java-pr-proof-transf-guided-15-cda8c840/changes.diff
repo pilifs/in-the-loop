@@ -1,0 +1,140 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/guided/15/20261205-020000-java-pr-proof-transf-guided-15-cda8c840/result.json
+@@ -0,0 +1,137 @@
++{
++  "schema": "transfer-execution/v1",
++  "job": "20261205-020000-java-pr-proof-transf-guided-15-cda8c840",
++  "position": 15,
++  "arm": "guided",
++  "statementSha256": "e1f444f88a8efcc667c77f1144bf6657c953a4b3fb5b8f98bcf9f348a547fc6a",
++  "sourceSha256": "ecd696089b3a9d3414511ee33c2d4280da0aac136efd460f6f3f2443863e470b",
++  "jdk": {
++    "id": "jdk-21.0.13-9-LTS",
++    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  },
++  "sides": {
++    "fix": {
++      "revision": "eefe5c88bc54a164380652f8c48c375c0ed2fa31",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "commons-lang3-3.21.0-SNAPSHOT.jar",
++          "sha256": "323e5aa76c7c4b5350dcb110d7f034f29df1f30798c6b5a1a12a2dfe4d41bb38",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "own"
++        },
++        {
++          "file": "byte-buddy-1.17.5.jar",
++          "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "module"
++        },
++        {
++          "file": "objenesis-3.4.jar",
++          "sha256": "95488102feaf2e2858adf6b299353677dac6c15294006f8ed1c5556f8e3cd251",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "module"
++        },
++        {
++          "file": "mockito-inline-4.11.0.jar",
++          "sha256": "ee52e1c299a632184fba274a9370993e09140429f5e516e6c5570fd6574b297f",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "module"
++        },
++        {
++          "file": "mockito-core-4.11.0.jar",
++          "sha256": "4b909690cab288c761eb94c0bf0e814496cf3921d8affac84cd87774530351e5",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "module"
++        },
++        {
++          "file": "byte-buddy-agent-1.12.19.jar",
++          "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "concat=present\nhistories=240\nmismatches=0\nlegacy=[1, 2]\n",
++          "stderr": "",
++          "seconds": 0.072,
++          "cpuSeconds": 0.075,
++          "peakMB": 39.0,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpfkwadjlu",
++            "-cp",
++            "/tmp/tmpfkwadjlu/caller:/home/filip/.cache/in-the-loop/readiness/work/d075f0f87669cc23-52b72e76/out-1/artifacts/fix/commons-lang3-3.21.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy/1.17.5/byte-buddy-1.17.5.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/objenesis/objenesis/3.4/objenesis-3.4.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-inline/4.11.0/mockito-inline-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-core/4.11.0/mockito-core-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy-agent/1.12.19/byte-buddy-agent-1.12.19.jar",
++            "P15"
++          ]
++        }
++      ]
++    },
++    "parent": {
++      "revision": "d4cb5926ad85e592c22834f219710d31415e9f87",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "commons-lang3-3.21.0-SNAPSHOT.jar",
++          "sha256": "ac58e73ca31e9f66597b05b9590bf26c2b15ccfde1054bbde8380ee3bb413f98",
++          "receipt": "d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55",
++          "kind": "own"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "concat=absent\nlegacy=[1, 2]\n",
++          "stderr": "",
++          "seconds": 0.061,
++          "cpuSeconds": 0.071,
++          "peakMB": 38.9,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpfkwadjlu",
++            "-cp",
++            "/tmp/tmpfkwadjlu/caller:/home/filip/.cache/in-the-loop/readiness/work/d075f0f87669cc23-52b72e76/out-1/artifacts/parent/commons-lang3-3.21.0-SNAPSHOT.jar",
++            "P15"
++          ]
++        }
++      ]
++    }
++  },
++  "compile": {
++    "exit": 0,
++    "killed": false,
++    "stdout": "[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/4 because it is locked by another process (errno = 11)\n",
++    "stderr": "",
++    "seconds": 0.72,
++    "cpuSeconds": 1.396,
++    "peakMB": 104.6,
++    "argv": [
++      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
++      "-proc:none",
++      "-g",
++      "-parameters",
++      "--release",
++      "17",
++      "-cp",
++      "/home/filip/.cache/in-the-loop/readiness/work/d075f0f87669cc23-52b72e76/out-1/artifacts/fix/commons-lang3-3.21.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy/1.17.5/byte-buddy-1.17.5.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/objenesis/objenesis/3.4/objenesis-3.4.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-inline/4.11.0/mockito-inline-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/org/mockito/mockito-core/4.11.0/mockito-core-4.11.0.jar:/home/filip/.cache/in-the-loop/readiness/bundles/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55/m2/net/bytebuddy/byte-buddy-agent/1.12.19/byte-buddy-agent-1.12.19.jar",
++      "-d",
++      "/tmp/tmpfkwadjlu/caller",
++      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-guided-15-cda8c840/001-2db760/work/verification/experiments/java-pr-proof-transfer-20/guided/P15.java"
++    ]
++  },
++  "callerClasses": {
++    "P15.class": "05525c035066a0cb18f769e0105a2556814174127d29545ce339d8202870683c"
++  },
++  "registrationSha256": "856fe4f7ea918ee35d949829720df83af709d5b798941a0ef05a28590b557dc9"
++}

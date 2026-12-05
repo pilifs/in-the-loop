@@ -1,0 +1,119 @@
+{
+  "schema": "transfer-execution/v1",
+  "job": "20261205-020000-java-pr-proof-transf-guided-14-8f905044",
+  "position": 14,
+  "arm": "guided",
+  "statementSha256": "fb28e3e6d34d320cc01d9b8e3cc8a1030d5a3eafa4572ddecdb0e87dfaed68bd",
+  "sourceSha256": "5c79c0c6af61bb5e8f00c56dc04f12a04635533a7c26a98ad02d2e36978c2548",
+  "jdk": {
+    "id": "jdk-21.0.13-9-LTS",
+    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+  },
+  "sides": {
+    "fix": {
+      "revision": "fe8eb4989392cb436438978b151aa800b70195b9",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "commons-collections4-4.6.0-SNAPSHOT.jar",
+          "sha256": "392cb273d3dd5d13b39f65c38f0cc3bbee1a37e97f9a3f973a03e53c09f26d89",
+          "receipt": "c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b",
+          "kind": "own"
+        },
+        {
+          "file": "commons-codec-1.22.0.jar",
+          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
+          "receipt": "c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/23 because it is locked by another process (errno = 11)\nadd-rejected=IndexOutOfBoundsException|first,second|first\nadd-valid=ok|first,middle,second|ConcurrentModificationException\nremove-rejected=IndexOutOfBoundsException|first,second|first\nremove-valid=ok|first|ConcurrentModificationException\n",
+          "stderr": "",
+          "seconds": 0.061,
+          "cpuSeconds": 0.094,
+          "peakMB": 41.6,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpitok66c5",
+            "-cp",
+            "/tmp/tmpitok66c5/caller:/home/filip/.cache/in-the-loop/readiness/work/c3401ad1617f432c-dc339782/out-1/artifacts/fix/commons-collections4-4.6.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
+            "P14"
+          ]
+        }
+      ]
+    },
+    "parent": {
+      "revision": "dc4d1c92c2c68d1e7b74d20e73991f751eec64f1",
+      "stage": "measured",
+      "orderedArchives": [
+        {
+          "file": "commons-collections4-4.6.0-SNAPSHOT.jar",
+          "sha256": "f202a9f8e2babe1544a0607cc5ef22835900739be35e9a4114050d3c796a33d4",
+          "receipt": "c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b",
+          "kind": "own"
+        },
+        {
+          "file": "commons-codec-1.22.0.jar",
+          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
+          "receipt": "c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b",
+          "kind": "module"
+        }
+      ],
+      "calls": [
+        {
+          "exit": 0,
+          "killed": false,
+          "stdout": "[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/41 because it is locked by another process (errno = 11)\nadd-rejected=IndexOutOfBoundsException|first,second|ConcurrentModificationException\nadd-valid=ok|first,middle,second|ConcurrentModificationException\nremove-rejected=IndexOutOfBoundsException|first,second|ConcurrentModificationException\nremove-valid=ok|first|ConcurrentModificationException\n",
+          "stderr": "",
+          "seconds": 0.071,
+          "cpuSeconds": 0.101,
+          "peakMB": 40.8,
+          "argv": [
+            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+            "-Xmx384m",
+            "-ea",
+            "-Dfile.encoding=UTF-8",
+            "-Djava.io.tmpdir=/tmp/tmpitok66c5",
+            "-cp",
+            "/tmp/tmpitok66c5/caller:/home/filip/.cache/in-the-loop/readiness/work/c3401ad1617f432c-dc339782/out-1/artifacts/parent/commons-collections4-4.6.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
+            "P14"
+          ]
+        }
+      ]
+    }
+  },
+  "compile": {
+    "exit": 0,
+    "killed": false,
+    "stdout": "[0.002s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/4 because it is locked by another process (errno = 11)\n",
+    "stderr": "",
+    "seconds": 0.739,
+    "cpuSeconds": 1.362,
+    "peakMB": 94.8,
+    "argv": [
+      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
+      "-proc:none",
+      "-g",
+      "-parameters",
+      "--release",
+      "17",
+      "-cp",
+      "/home/filip/.cache/in-the-loop/readiness/work/c3401ad1617f432c-dc339782/out-1/artifacts/fix/commons-collections4-4.6.0-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b/m2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
+      "-d",
+      "/tmp/tmpitok66c5/caller",
+      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-guided-14-8f905044/001-58b250/work/verification/experiments/java-pr-proof-transfer-20/guided/P14.java"
+    ]
+  },
+  "callerClasses": {
+    "P14.class": "162d2838cd9fff37ee341283d6bb0dedd1ae3ef9af1d6a653589f7fcadc0596b"
+  },
+  "registrationSha256": "305ba879c4c865c7fcd08e0a746b1614aa21c7e9e8939b7b1ce19e4970d008d3"
+}

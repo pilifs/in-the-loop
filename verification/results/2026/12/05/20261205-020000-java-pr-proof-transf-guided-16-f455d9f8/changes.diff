@@ -1,0 +1,114 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/guided/16/20261205-020000-java-pr-proof-transf-guided-16-f455d9f8/result.json
+@@ -0,0 +1,111 @@
++{
++  "schema": "transfer-execution/v1",
++  "job": "20261205-020000-java-pr-proof-transf-guided-16-f455d9f8",
++  "position": 16,
++  "arm": "guided",
++  "statementSha256": "48d6ae8fc7c9e9dc3b1798a4c83721fbd04c0710d9c5d1aff602ac906406cdc5",
++  "sourceSha256": "49538785181ba84f6e594547e1da746afb5cc9c9355aef92fa3f05146c3327d4",
++  "jdk": {
++    "id": "jdk-25.0.5-8-LTS",
++    "lockTree": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++    "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
++  },
++  "sides": {
++    "fix": {
++      "revision": "35faefdf13054e7bf284d6f9982bde51d040c682",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "agrona-2.7.0-SNAPSHOT.jar",
++          "sha256": "1a698663fcb8c433f192186fbe4f0cea71600349f8cbc77b68ccc0ec33ca1445",
++          "receipt": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
++          "kind": "own"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "expanded=true\ncontents=[1, 2, 3, 31, 32, 33]\nsource=[31, 32, 33]\nboundsChecks=true\n",
++          "stderr": "",
++          "seconds": 0.071,
++          "cpuSeconds": 0.092,
++          "peakMB": 43.2,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED",
++            "-Dagrona.disable.bounds.checks=false",
++            "-Djava.io.tmpdir=/tmp/tmp2338r2kr",
++            "-cp",
++            "/tmp/tmp2338r2kr/caller:/home/filip/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts/fix/agrona-2.7.0-SNAPSHOT.jar",
++            "P16"
++          ]
++        }
++      ]
++    },
++    "parent": {
++      "revision": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "agrona-2.7.0-SNAPSHOT.jar",
++          "sha256": "c286064b4d81ee1dd5413ec08fefcf5e7eab727d3d8557f66c4a025ee07122a8",
++          "receipt": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
++          "kind": "own"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "expanded=true\ncontents=[1, 2, 3, 31, 32, 33]\nsource=[31, 32, 33]\nboundsChecks=true\n",
++          "stderr": "",
++          "seconds": 0.081,
++          "cpuSeconds": 0.103,
++          "peakMB": 42.6,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED",
++            "-Dagrona.disable.bounds.checks=false",
++            "-Djava.io.tmpdir=/tmp/tmp2338r2kr",
++            "-cp",
++            "/tmp/tmp2338r2kr/caller:/home/filip/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts/parent/agrona-2.7.0-SNAPSHOT.jar",
++            "P16"
++          ]
++        }
++      ]
++    }
++  },
++  "compile": {
++    "exit": 0,
++    "killed": false,
++    "stdout": "[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/4 because it is locked by another process (errno = 11)\n",
++    "stderr": "",
++    "seconds": 0.76,
++    "cpuSeconds": 1.319,
++    "peakMB": 97.7,
++    "argv": [
++      "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/javac",
++      "-proc:none",
++      "-g",
++      "-parameters",
++      "--release",
++      "25",
++      "-cp",
++      "/home/filip/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts/fix/agrona-2.7.0-SNAPSHOT.jar",
++      "-d",
++      "/tmp/tmp2338r2kr/caller",
++      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-guided-16-f455d9f8/001-da7419/work/verification/experiments/java-pr-proof-transfer-20/guided/P16.java"
++    ]
++  },
++  "callerClasses": {
++    "P16.class": "7b8e215a0efc4d86c7c430cc1498e8ff222c0af2d384d9007a7dd16c5afd2044"
++  },
++  "registrationSha256": "1e5748f84ca44b8f6e95c491b44a5e834b1280a3be5d8f3480af6fb8afeeb604"
++}
