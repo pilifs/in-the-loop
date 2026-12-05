@@ -1,0 +1,90 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by its commit id, every Maven artifact through the door (this machine's S-batch mirror first, then Central), and each JDK and tool tree is read at its path against the lock's digest."
+  },
+  "view": {
+    "env": "FVO_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "xxh32-stream: both published lz4-java JARs through the door, the streaming template and its sources at each tag, the pinned XXH32 specification, and the safe streaming API on the official empty-input vector with the origin of each class on its path, offline, per release",
+  "consumer": "xxh32-stream",
+  "describes": {
+    "batch": "formal-verification-opportunities",
+    "case": "xxh32-stream",
+    "project": "https://github.com/lz4/lz4-java.git",
+    "revisions": {
+      "1.7.1": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+      "1.8.0": "78eae489e8163e4df56735a79dd8ef9c4f4ec056"
+    },
+    "task": "xxh32-stream",
+    "jdk": "jdk-21.0.13-9",
+    "platform": "linux-x86_64"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/xxHash.git",
+    "~/.cache/in-the-loop/git-mirrors/lz4-java.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/formal-verification-opportunities/input-lock.json",
+    "entries": [
+      "revision:lz4-java@45639f68a3c46df4ddb17ec28ce05738272e3349",
+      "revision:lz4-java@78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+      "tool:jdk-21.0.13-9",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "spec",
+        "run": "python3 -I verification/setups/formal-verification-opportunities/step.py xxh32-stream spec"
+      },
+      {
+        "name": "side-1.7.1",
+        "run": "python3 -I verification/setups/formal-verification-opportunities/step.py xxh32-stream side-1.7.1"
+      },
+      {
+        "name": "side-1.8.0",
+        "run": "python3 -I verification/setups/formal-verification-opportunities/step.py xxh32-stream side-1.8.0"
+      }
+    ],
+    "timeout": 2400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 10
+    },
+    "independent": true
+  },
+  "outputs": [
+    "spec.json",
+    "spec/xxhash_spec.md",
+    "side-1.7.1.json",
+    "side-1.8.0.json"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  }
+}

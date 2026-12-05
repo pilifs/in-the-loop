@@ -1,0 +1,101 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by its commit id, every Maven artifact through the door (this machine's S-batch mirror first, then Central), and each JDK and tool tree is read at its path against the lock's digest."
+  },
+  "view": {
+    "env": "FVO_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "codec-stream: both signed Commons Codec JARs through the door, held to the checked digests and their signatures; each release's MurmurHash3Test run on its JAR; the C03/C04 caller compiled with its bindings resolved; the Lean 4.36.0 kernel receipt checked again",
+  "consumer": "codec-stream",
+  "describes": {
+    "batch": "formal-verification-opportunities",
+    "case": "codec-stream",
+    "project": "https://github.com/apache/commons-codec.git",
+    "revisions": {
+      "1.14": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "1.15": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
+    },
+    "task": "codec-stream",
+    "jdk": "jdk-21.0.13-9",
+    "platform": "linux-x86_64"
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+      "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6"
+    },
+    {
+      "path": "~/.cache/in-the-loop/beyond-jbmc/keys/central/commons-codec",
+      "sha256": "ad5c34cf0ccf9e4d7ca6a6f3a7684159459b7f346000c82275255dfb126b625c"
+    },
+    "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    {
+      "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+      "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/formal-verification-opportunities/input-lock.json",
+    "entries": [
+      "revision:commons-codec@af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "revision:commons-codec@c89d2af770f05457fbefa5fb4713c888bf177fb2",
+      "tool:jdk-21.0.13-9",
+      "tool:lean-4.36.0",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "side-1.14",
+        "run": "python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream side-1.14"
+      },
+      {
+        "name": "side-1.15",
+        "run": "python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream side-1.15"
+      },
+      {
+        "name": "lean",
+        "run": "python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream lean"
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 40
+    },
+    "independent": true
+  },
+  "outputs": [
+    "side-1.14.json",
+    "side-1.15.json",
+    "lean.json"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "40m"
+  }
+}

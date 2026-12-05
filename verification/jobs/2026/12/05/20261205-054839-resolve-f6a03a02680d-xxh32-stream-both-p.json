@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-054839-resolve-f6a03a02680d-xxh32-stream-both-p",
+  "title": "Resolve readiness f6a03a02680d: xxh32-stream: both published lz4-java JARs through the door, the streaming template and its sources at each tag, the pinned XXH32 specification, and the safe streaming ",
+  "description": "Makes the operation in verification/readiness/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8"
+    ],
+    "paths": [
+      "verification/readiness/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "xxh32-stream",
+  "submitted": {
+    "at": "2026-12-05T05:48:39+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the formal-verification-opportunities-brief-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "c7663358c6c64c8361b8b52b43252917a62cf54d"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab.json --receipt verification/readiness/receipts/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
