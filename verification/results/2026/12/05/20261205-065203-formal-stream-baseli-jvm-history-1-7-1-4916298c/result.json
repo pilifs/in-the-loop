@@ -1,0 +1,331 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c",
+  "title": "649 history-1-7-1 on the original xxh32-stream (jvm)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 45.8s, peak 162.1 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/05/20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c.json",
+    "sha256": "24ecaed82ab3df18f0519a0580529f9fbab9ed132625aaf34879ab06fc09fca7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c",
+      "title": "649 history-1-7-1 on the original xxh32-stream (jvm)",
+      "description": "Measure the registered streams.Partitions#history(I)I on the exact 1.7.1 deployment with the locked Temurin JDK and baseline checker. Preserve original bounds, normal controls, first refusal and process-tree budget.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "original-jvm"
+        ]
+      },
+      "case": "formal-verification-opportunities",
+      "batch": {
+        "id": "formal-stream-baselines",
+        "row": "jvm-history-1-7-1",
+        "work": "4916298ca6aa442d3d8a75a99c94a3491119ffbdcfbabda85cdeacc49f0b70b4"
+      },
+      "submitted": {
+        "at": "2026-12-05T06:52:03+00:00"
+      },
+      "resources": {
+        "cpus": 1,
+        "memory": "4G",
+        "memoryLimit": "4G",
+        "duration": "1m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "jvm history-1-7-1",
+          "phase": "other",
+          "run": "python3 verification/experiments/formal-verification-opportunities/measure.py history-1-7-1 jvm"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/formal-verification-opportunities/attempts/first/jvm/history-1-7-1"
+      ]
+    }
+  },
+  "sourceCommit": "81e8677612f521dc6f89c2b5fdc6b102aeba9465",
+  "runnerRoles": {
+    "source": "81e8677612f521dc6f89c2b5fdc6b102aeba9465",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+        "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-05T06:54:22+00:00",
+  "finishedAt": "2026-12-05T06:56:42+00:00",
+  "wallSeconds": 140.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1339971,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "64e30a9dbd39db58b9c2e0044cdfe1a40aab802e863811853b135f1e73669433",
+      "commit": "d1921ef17281fd73628d52489877b296e83ee480",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 169934848,
+    "wallSeconds": 45.8,
+    "cpuSeconds": 3.9,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.76
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "jvm history-1-7-1",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py history-1-7-1 jvm",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 45.768,
+      "cpuSeconds": 3.944,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 169934848,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-jvm-history-1-7-1.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/first/jvm/history-1-7-1/attempt.json",
+      "change": "added",
+      "bytes": 2744,
+      "sha256": "4aa20c13d476ce416b238989699ee02bee238170971157dc253fdd7bc94b62d4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/first/jvm/history-1-7-1/jvm.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/first/jvm/history-1-7-1/jvm.stdout",
+      "change": "added",
+      "bytes": 159,
+      "sha256": "f4e76a72db49d0d850aadfd6c9bc0f8881da42aa4780ade23c31e3bd358a3627",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T07:03:28+00:00",
+    "applied": [
+      "verification/experiments/formal-verification-opportunities/attempts/first/jvm/history-1-7-1/attempt.json",
+      "verification/experiments/formal-verification-opportunities/attempts/first/jvm/history-1-7-1/jvm.stderr",
+      "verification/experiments/formal-verification-opportunities/attempts/first/jvm/history-1-7-1/jvm.stdout"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "a703af926f9b90dd77d7fda470c8518a57a364d7b83edad75ad2b351cae22394",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 81920
+    }
+  },
+  "attempt": {
+    "id": "20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c.001.8369df",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c/001-8369df",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 93.8,
+  "declared": [
+    {
+      "path": "verification/experiments/formal-verification-opportunities/attempts/first/jvm/history-1-7-1",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c.001.8369df"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 139.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 140.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 93.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 45.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 45.8
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-05T06:53:43+00:00",
+      "seenAt": "2026-12-05T06:54:21+00:00",
+      "admittedAt": "2026-12-05T06:54:22+00:00",
+      "startedAt": "2026-12-05T06:54:22+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 38.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T065642Z-19467255e7c77add",
+      "outputs": "20261205T065642Z-4661345f6c01efaf",
+      "diff": "20261205T065642Z-61155857531bd275"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 691155218432,
+    "peakBytes": 2885033984,
+    "endBytes": 2885033984,
+    "retainedBytes": 69632,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

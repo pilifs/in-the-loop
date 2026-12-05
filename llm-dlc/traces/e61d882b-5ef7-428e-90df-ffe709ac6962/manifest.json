@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-05T06:25:49.293Z",
-  "duration_seconds": 1532886,
+  "ended": "2026-12-05T07:01:52.423Z",
+  "duration_seconds": 1535049,
   "stats": {
     "turns": 544,
-    "api_calls": 5956,
-    "tool_calls": 5198,
+    "api_calls": 5959,
+    "tool_calls": 5200,
     "tool_errors": 40,
     "compactions": 19,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 113751,
-      "output_tokens": 3774559,
-      "cache_read_input_tokens": 2040301283,
-      "cache_creation_input_tokens": 11590925
+      "input_tokens": 113759,
+      "output_tokens": 3775863,
+      "cache_read_input_tokens": 2041360608,
+      "cache_creation_input_tokens": 11593231
     }
   },
   "tools": {
-    "Bash": 4643,
+    "Bash": 4645,
     "SendMessage": 198,
     "Edit": 109,
     "Read": 74,
@@ -412,24 +412,24 @@
     {
       "index": 19,
       "started": "2026-12-04T15:24:03.368Z",
-      "ended": "2026-12-05T06:25:49.293Z",
+      "ended": "2026-12-05T07:01:52.423Z",
       "turns": 10,
-      "api_calls": 205,
+      "api_calls": 208,
       "usage": {
-        "input_tokens": 508,
-        "output_tokens": 119912,
-        "cache_read_input_tokens": 50632263,
-        "cache_creation_input_tokens": 323326
+        "input_tokens": 516,
+        "output_tokens": 121216,
+        "cache_read_input_tokens": 51691588,
+        "cache_creation_input_tokens": 325632
       },
-      "peak_context_tokens": 352371
+      "peak_context_tokens": 354677
     }
   ],
   "log": {
-    "sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389",
-    "bytes": 102610358,
-    "lines": 49916,
-    "gzip_bytes": 17213931,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389.jsonl.gz"
+    "sha256": "9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa",
+    "bytes": 102643569,
+    "lines": 49940,
+    "gzip_bytes": 17217127,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa.jsonl.gz"
   },
   "subagents": [
     {
@@ -28024,6 +28024,70 @@
       "log_sha256": "5a8d2c297d64e2fe87352b8874cb73d8a7f51179d7abf82cf0dea9fecee4bf9d"
     },
     {
+      "change_id": "oylvxwqzwonmxyrwzlovkrwprroqukyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the setup of the formal-verification-opportunities brief and pin its inputs (verification pending)",
+      "body": "One setup request (verification/setups/formal-verification-opportunities/request.json) for the brief's four tasks: utf8-grid (example 341's Commons IO repair built by its catalog recipe and held to its digest, the three subjects driven over all 5,578 histories with the split é and the read after EOF), codec-stream (Commons Codec 1.14 and 1.15 JARs and sources through the Maven door, signatures, each release's MurmurHash3Test on its JAR, the C03/C04 caller's bindings, the Lean 4.36.0 kernel receipt rechecked), xxh32-stream (lz4-java 1.7.1 and 1.8.0 published JARs, the streaming template at each tag, the pinned XXH32 specification, the safe streaming API on the official empty-input vector with class origins) and matched-checker (jvmcontract built offline at 0682e7c7 with the identities of its solver, models, Z3, Bitwuzla, JBMC and both JDK images). The steps are one script, step.py, and a smoke class; judgment calls J1-J8 are in judgments.json, and the setup page is llm-dlc/loops/formal-verification-opportunities-brief-setup.md.\n\nThe pin job 20261205-100000-formal-verification-pin-870daf90 (batch formal-verification-opportunities-pin) is submitted: it clones lz4-java and xxHash from their GitHub repositories, which no list allows, so they are warned and proposed. Verified: setup.py check accepts the request; jobs/test_setup.py passes (26 tests) with TMPDIR under ~/.cache/in-the-loop, and fails under the session's /tmp for a reason in the environment.",
+      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
+    },
+    {
+      "change_id": "soxmyottlsmyzsukqttpwytxyytxkvrr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the formal-verification-opportunities inputs again from the full Commons Codec mirror (verification pending)",
+      "body": "The first pin job (20261205-100000-formal-verification-pin-870daf90) was blocked: ~/.cache/in-the-loop/git-mirrors/commons-codec.git is a shallow blob:none partial clone that lacks 47 objects of the Codec 1.14 tree (af7b947), so no offline step could check it out. The request and the codec-stream step now name this machine's full mirror commons-codec-full.git, which holds both af7b947 and c89d2af with no missing objects (checked with git rev-list --missing=print). Judgment J9 records the call; the blocked lock is kept as composed. New pin job: 20261205-100000-formal-verification-pin-c5e25add, batch formal-verification-opportunities-pin.",
+      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
+    },
+    {
+      "change_id": "vnzzlzrktrpvkwnmksttnkvtppyxkmzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compose the formal-verification-opportunities input lock from the second pin",
+      "body": "setup.py lock read the result of pin job 20261205-100000-formal-verification-pin-c5e25add (passed, recorded in commit 47e771a11180 on another line) and composed the input lock: state pinned, 22 entries, no problems. Every revision is in this machine's mirrors (Commons Codec now from commons-codec-full.git, judgment J9); no release commit carries a git signature (recorded as missing or not checked, pinned by commit id); the JDKs, Maven, Lean, Rust, Z3 and Bitwuzla are pinned by digest. The pin cloned nothing from outside.",
+      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
+    },
+    {
+      "change_id": "wmwnnsnkkzmzpvvtvmmzymkuwvxxynly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the four formal-verification-opportunities tasks ready from the pinned lock (verification pending)",
+      "body": "setup.py tasks wrote one readiness operation for each task of the request, from the pinned input lock: utf8-grid (tests-run), codec-stream (tests-run), xxh32-stream (tests-run) and matched-checker (builds), each behind the Maven door, and the batch formal-verification-opportunities was submitted from tasks.manifest.json. Jobs: 20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09, 20261205-100000-formal-verification-codec-stream-codec-s-9f811d30, 20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8 and 20261205-100000-formal-verification-matched-checker-matc-ee0c81c7. The setup page now says the second pin passed; its setup record is written once the receipts are in.",
+      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
+    },
+    {
+      "change_id": "stnmwvkouvzwylvuyltwktwtkoysttpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve codec-stream again after a line-ending-only source difference on 1.14 (verification pending)",
+      "body": "Three of the four formal-verification-opportunities tasks came back ready: utf8-grid (tests-run, 19 tests), xxh32-stream (tests-run, 31 tests) and matched-checker (builds). codec-stream was withheld at the consumer stage on one check of eleven: the MurmurHash3.java inside the signed Commons Codec 1.14 sources JAR (sha256 65841f99..., 1,238 CRLF) is not byte-identical to the file at the pinned commit af7b9475 (c657aa55...), though it is identical once CRLF is read as LF (checked from the resolution's kept sources JAR and the local commons-codec-full mirror). The JAR digest, both signatures, the 26 upstream MurmurHash3Test tests and the javap bindings all passed on 1.14, and 1.15 passed whole.\n\nThe setup's step script now passes that check on an exact or a line-ending-only match, saying which and recording raw and LF-normalized digests; any other difference still fails. Judgment J10 records the call. The withheld readiness aa0973f61cbb is resolved again by job 20261205-060609-resolve-aa0973f61cbb-codec-stream-both-s (pipeline.py resolve --again), which runs on this commit's tree. The setup record and page are rewritten by setup.py record: 3 ready, 1 withheld pending the new resolution.",
+      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
+    },
+    {
+      "change_id": "myrmvpyqnzwuvtkpmxlotkkusqqrnnyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resubmit the codec-stream task at the commit that holds its step fix (verification pending)",
+      "body": "The re-resolution of codec-stream after J10 (job 20261205-060609-resolve-aa0973f61cbb-codec-stream-both-s) failed the same 1.14 sources check in its old wording: a resolution runs on the tree of the job that asks for it, and the codec-stream task job 20261205-100000-formal-verification-codec-stream-codec-s-9f811d30 was admitted at c7663358, before the step script learned to accept a line-ending-only difference. The earlier commit's paragraph saying the resolution ran on its own tree was wrong.\n\nThis resubmits that task job, same work identity, at 2cd84aab36012c9082fe36d90b0bdc2e9293d641 as job 20261205-061531-codec-stream-codec-stream-on-the-prepare, which supersedes it as the batch row's job, and records the call as J11. The resolution of readiness aa0973f61cbb is admitted from it in the next commit.",
+      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
+    },
+    {
+      "change_id": "vqmnwtxtppoypmtolrkumnzwuqoyrzzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve codec-stream from its resubmitted task job, on the fixed step script (verification pending)",
+      "body": "Admits job 20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s, which resolves readiness aa0973f61cbb at 2cd84aab36012c9082fe36d90b0bdc2e9293d641, the revision of the resubmitted codec-stream task job 20261205-061531-codec-stream-codec-stream-on-the-prepare, so the step script that accepts the 1.14 sources JAR's line-ending-only difference (J10) is the one that runs. The job file was checked to name that revision before committing.\n\nThe setup page says why the first re-resolution ran the old script (J11), and its setup record is rewritten by setup.py record: 4 asked, 3 ready (utf8-grid and xxh32-stream at tests-run, matched-checker at builds), codec-stream withheld pending this resolution, 11 judgments.",
+      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
+    },
+    {
+      "change_id": "qnkwuwmzvuzrmpqxtnsnslpoxmssunkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the codec-stream row's job to each step's own test count (verification pending)",
+      "body": "The codec-stream readiness operation aa0973f61cbb came back ready from resolution 20261205-061634, on the step script that accepts the Commons Codec 1.14 sources JAR's CRLF-only difference: 1.14 passed 11/11 checks (line endings only, LF text equal to the pin), 1.15 13/13 (exact), the Lean receipt 5/5. The batch row's own job 20261205-061531 still failed with every check passed, because setup.py tasks copies the task's total test promise (40) to each step and each step is counted on its own log: the 1.14 step ran 25 tests and the Lean step runs none. The request now gives the codec task 'consumer' steps that promise 25 and 26 tests for the two sides (the counts the passed resolution's log shows) and hold the Lean step to its output; the readiness operation, its key and its receipt are unchanged, which setup.py tasks confirmed (no new operation was written). Recorded as judgment J12.\n\nNew job: 20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba (supersedes 20261205-061531-codec-stream-codec-stream-on-the-prepare). The setup page and its Setup record were rewritten by setup.py record: 4 tasks asked, 4 ready (utf8-grid tests-run 7271ba67, codec-stream tests-run aa0973f6, xxh32-stream tests-run f6a03a02, matched-checker builds 042cc953), none withheld, 12 judgments. The results of all four rows are recorded in change qrtlpznk, not yet on this line.",
+      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
+    },
+    {
       "change_id": "sytpzynsukzzlqtoqwonvtzsnsvkvpkm",
       "commit_id": null,
       "immutable": false,
@@ -28120,68 +28184,20 @@
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
     },
     {
-      "change_id": "oylvxwqzwonmxyrwzlovkrwprroqukyr",
+      "change_id": "wyyussvolmonlvmwuqonnnrnomywpwsw",
       "commit_id": null,
       "immutable": false,
-      "summary": "Ask for the setup of the formal-verification-opportunities brief and pin its inputs (verification pending)",
-      "body": "One setup request (verification/setups/formal-verification-opportunities/request.json) for the brief's four tasks: utf8-grid (example 341's Commons IO repair built by its catalog recipe and held to its digest, the three subjects driven over all 5,578 histories with the split é and the read after EOF), codec-stream (Commons Codec 1.14 and 1.15 JARs and sources through the Maven door, signatures, each release's MurmurHash3Test on its JAR, the C03/C04 caller's bindings, the Lean 4.36.0 kernel receipt rechecked), xxh32-stream (lz4-java 1.7.1 and 1.8.0 published JARs, the streaming template at each tag, the pinned XXH32 specification, the safe streaming API on the official empty-input vector with class origins) and matched-checker (jvmcontract built offline at 0682e7c7 with the identities of its solver, models, Z3, Bitwuzla, JBMC and both JDK images). The steps are one script, step.py, and a smoke class; judgment calls J1-J8 are in judgments.json, and the setup page is llm-dlc/loops/formal-verification-opportunities-brief-setup.md.\n\nThe pin job 20261205-100000-formal-verification-pin-870daf90 (batch formal-verification-opportunities-pin) is submitted: it clones lz4-java and xxHash from their GitHub repositories, which no list allows, so they are warned and proposed. Verified: setup.py check accepts the request; jobs/test_setup.py passes (26 tests) with TMPDIR under ~/.cache/in-the-loop, and fails under the session's /tmp for a reason in the environment.",
-      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
+      "summary": "Rewrite the formal-verification-opportunities setup record now that the codec row's job is committed",
+      "body": "setup.py record run again after the previous commit: the codec-stream row's job 20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba is now shown as running (it was shown as uncommitted). Nothing else changed: 4 asked, 4 ready, 0 withheld, 12 judgments.",
+      "log_sha256": "9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa"
     },
     {
-      "change_id": "soxmyottlsmyzsukqttpwytxyytxkvrr",
+      "change_id": "nwxrplvrouwyruuullqnpwqlyqwstqtp",
       "commit_id": null,
       "immutable": false,
-      "summary": "Pin the formal-verification-opportunities inputs again from the full Commons Codec mirror (verification pending)",
-      "body": "The first pin job (20261205-100000-formal-verification-pin-870daf90) was blocked: ~/.cache/in-the-loop/git-mirrors/commons-codec.git is a shallow blob:none partial clone that lacks 47 objects of the Codec 1.14 tree (af7b947), so no offline step could check it out. The request and the codec-stream step now name this machine's full mirror commons-codec-full.git, which holds both af7b947 and c89d2af with no missing objects (checked with git rev-list --missing=print). Judgment J9 records the call; the blocked lock is kept as composed. New pin job: 20261205-100000-formal-verification-pin-c5e25add, batch formal-verification-opportunities-pin.",
-      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
-    },
-    {
-      "change_id": "vnzzlzrktrpvkwnmksttnkvtppyxkmzw",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Compose the formal-verification-opportunities input lock from the second pin",
-      "body": "setup.py lock read the result of pin job 20261205-100000-formal-verification-pin-c5e25add (passed, recorded in commit 47e771a11180 on another line) and composed the input lock: state pinned, 22 entries, no problems. Every revision is in this machine's mirrors (Commons Codec now from commons-codec-full.git, judgment J9); no release commit carries a git signature (recorded as missing or not checked, pinned by commit id); the JDKs, Maven, Lean, Rust, Z3 and Bitwuzla are pinned by digest. The pin cloned nothing from outside.",
-      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
-    },
-    {
-      "change_id": "wmwnnsnkkzmzpvvtvmmzymkuwvxxynly",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Make the four formal-verification-opportunities tasks ready from the pinned lock (verification pending)",
-      "body": "setup.py tasks wrote one readiness operation for each task of the request, from the pinned input lock: utf8-grid (tests-run), codec-stream (tests-run), xxh32-stream (tests-run) and matched-checker (builds), each behind the Maven door, and the batch formal-verification-opportunities was submitted from tasks.manifest.json. Jobs: 20261205-100000-formal-verification-utf8-grid-utf8-grid-ed3aff09, 20261205-100000-formal-verification-codec-stream-codec-s-9f811d30, 20261205-100000-formal-verification-xxh32-stream-xxh32-s-9710f9f8 and 20261205-100000-formal-verification-matched-checker-matc-ee0c81c7. The setup page now says the second pin passed; its setup record is written once the receipts are in.",
-      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
-    },
-    {
-      "change_id": "stnmwvkouvzwylvuyltwktwtkoysttpv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Resolve codec-stream again after a line-ending-only source difference on 1.14 (verification pending)",
-      "body": "Three of the four formal-verification-opportunities tasks came back ready: utf8-grid (tests-run, 19 tests), xxh32-stream (tests-run, 31 tests) and matched-checker (builds). codec-stream was withheld at the consumer stage on one check of eleven: the MurmurHash3.java inside the signed Commons Codec 1.14 sources JAR (sha256 65841f99..., 1,238 CRLF) is not byte-identical to the file at the pinned commit af7b9475 (c657aa55...), though it is identical once CRLF is read as LF (checked from the resolution's kept sources JAR and the local commons-codec-full mirror). The JAR digest, both signatures, the 26 upstream MurmurHash3Test tests and the javap bindings all passed on 1.14, and 1.15 passed whole.\n\nThe setup's step script now passes that check on an exact or a line-ending-only match, saying which and recording raw and LF-normalized digests; any other difference still fails. Judgment J10 records the call. The withheld readiness aa0973f61cbb is resolved again by job 20261205-060609-resolve-aa0973f61cbb-codec-stream-both-s (pipeline.py resolve --again), which runs on this commit's tree. The setup record and page are rewritten by setup.py record: 3 ready, 1 withheld pending the new resolution.",
-      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
-    },
-    {
-      "change_id": "myrmvpyqnzwuvtkpmxlotkkusqqrnnyl",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Resubmit the codec-stream task at the commit that holds its step fix (verification pending)",
-      "body": "The re-resolution of codec-stream after J10 (job 20261205-060609-resolve-aa0973f61cbb-codec-stream-both-s) failed the same 1.14 sources check in its old wording: a resolution runs on the tree of the job that asks for it, and the codec-stream task job 20261205-100000-formal-verification-codec-stream-codec-s-9f811d30 was admitted at c7663358, before the step script learned to accept a line-ending-only difference. The earlier commit's paragraph saying the resolution ran on its own tree was wrong.\n\nThis resubmits that task job, same work identity, at 2cd84aab36012c9082fe36d90b0bdc2e9293d641 as job 20261205-061531-codec-stream-codec-stream-on-the-prepare, which supersedes it as the batch row's job, and records the call as J11. The resolution of readiness aa0973f61cbb is admitted from it in the next commit.",
-      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
-    },
-    {
-      "change_id": "vqmnwtxtppoypmtolrkumnzwuqoyrzzv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Resolve codec-stream from its resubmitted task job, on the fixed step script (verification pending)",
-      "body": "Admits job 20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s, which resolves readiness aa0973f61cbb at 2cd84aab36012c9082fe36d90b0bdc2e9293d641, the revision of the resubmitted codec-stream task job 20261205-061531-codec-stream-codec-stream-on-the-prepare, so the step script that accepts the 1.14 sources JAR's line-ending-only difference (J10) is the one that runs. The job file was checked to name that revision before committing.\n\nThe setup page says why the first re-resolution ran the old script (J11), and its setup record is rewritten by setup.py record: 4 asked, 3 ready (utf8-grid and xxh32-stream at tests-run, matched-checker at builds), codec-stream withheld pending this resolution, 11 judgments.",
-      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
-    },
-    {
-      "change_id": "qnkwuwmzvuzrmpqxtnsnslpoxmssunkz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Hold the codec-stream row's job to each step's own test count (verification pending)",
-      "body": "The codec-stream readiness operation aa0973f61cbb came back ready from resolution 20261205-061634, on the step script that accepts the Commons Codec 1.14 sources JAR's CRLF-only difference: 1.14 passed 11/11 checks (line endings only, LF text equal to the pin), 1.15 13/13 (exact), the Lean receipt 5/5. The batch row's own job 20261205-061531 still failed with every check passed, because setup.py tasks copies the task's total test promise (40) to each step and each step is counted on its own log: the 1.14 step ran 25 tests and the Lean step runs none. The request now gives the codec task 'consumer' steps that promise 25 and 26 tests for the two sides (the counts the passed resolution's log shows) and hold the Lean step to its output; the readiness operation, its key and its receipt are unchanged, which setup.py tasks confirmed (no new operation was written). Recorded as judgment J12.\n\nNew job: 20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba (supersedes 20261205-061531-codec-stream-codec-stream-on-the-prepare). The setup page and its Setup record were rewritten by setup.py record: 4 tasks asked, 4 ready (utf8-grid tests-run 7271ba67, codec-stream tests-run aa0973f6, xxh32-stream tests-run f6a03a02, matched-checker builds 042cc953), none withheld, 12 judgments. The results of all four rows are recorded in change qrtlpznk, not yet on this line.",
-      "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
+      "summary": "Record that the formal-verification-opportunities setup is complete",
+      "body": "The codec-stream row's job 20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba passed all three steps with every promise kept (its result is recorded in change qrtlpznk, commit c967c0b7f2d0): side-1.14 and side-1.15 each ran their release's MurmurHash3Test on the signed JAR, and the Lean step checked the kernel receipt again. The setup page now says setup is complete, and setup.py record rewrote its Setup record: 4 tasks asked, 4 ready (utf8-grid tests-run 7271ba67, codec-stream tests-run aa0973f6, xxh32-stream tests-run f6a03a02, matched-checker builds 042cc953), none withheld, 12 judgments.",
+      "log_sha256": "9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa"
     },
     {
       "change_id": "qrtlpznkwkwnvyqmltymwollkmxxynzm",
@@ -28198,6 +28214,30 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace foundation-domain-streams left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/setups/formal-verification-opportunities/step.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389"
+    },
+    {
+      "change_id": "pptvxlxlkyorvkpzktwqulrtwvlpplwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of formal-verification-opportunities-brief into its brief",
+      "body": "The setup run formal-verification-opportunities-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/formal-verification-opportunities-brief.md and ~/code/scripts/analysis/formal-verification-opportunities-brief.md, for the domain agent.",
+      "log_sha256": "9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa"
+    },
+    {
+      "change_id": "msnkpxxwysomoqzwmknppkvzqxzulomm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa"
+    },
+    {
+      "change_id": "xlkwttvrwwqynvqurkuxsklottrxtryp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 5 job(s)",
+      "body": "Outputs applied for 5 of the 5 job(s). 20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349: passed: 1 passed step(s) in 41.3s, peak 161.9 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c: passed: 1 passed step(s) in 45.8s, peak 162.1 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff: passed: 1 passed step(s) in 45.4s, peak 162.2 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493: passed: 1 passed step(s) in 48.4s, peak 161.8 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8: passed: 1 passed step(s) in 19.2s, peak 193.0 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the formal-verification-opportunities-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa"
     }
   ],
   "logs": {
@@ -30900,6 +30940,12 @@
       "lines": 17927,
       "gzip_bytes": 7038246,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/9a88ccce1e3afcf8c9bf913cd696b0743d0e785f539e7edf394b0649c56e3c99.jsonl.gz"
+    },
+    "9a89468cfed79411b0637962ff00d8753648ca94f8b0500ae22fe87fb3f64ffa": {
+      "bytes": 102643569,
+      "lines": 49940,
+      "gzip_bytes": 17217127,
+      "url": null
     },
     "9ab88e5f874886dbac83ef097800897b860220ceb949420a1bd121b35e6d7985": {
       "bytes": 14258822,
