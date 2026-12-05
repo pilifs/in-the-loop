@@ -1,0 +1,332 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/stock/08/20261205-020000-java-pr-proof-transf-stock-08-cd201226/result.json
+@@ -0,0 +1,329 @@
++{
++  "schema": "transfer-execution/v1",
++  "job": "20261205-020000-java-pr-proof-transf-stock-08-cd201226",
++  "position": 8,
++  "arm": "stock",
++  "statementSha256": "e2a34914e03910779182cac434252d92390647e0ba643640455fb384ba6987aa",
++  "sourceSha256": "7082646c25414bde78476111626ff9a55430e610a6709324941bafaa3395e0c9",
++  "jdk": {
++    "id": "jdk-21.0.13-9-LTS",
++    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  },
++  "sides": {
++    "fix": {
++      "revision": "1eb02ea3948ea7bc2aaac4019f615736f266828f",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "jsoup-1.24.1-SNAPSHOT.jar",
++          "sha256": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437",
++          "receipt": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
++          "kind": "own"
++        },
++        {
++          "file": "re2j-1.8.jar",
++          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
++          "receipt": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "template_count=2\ntemplate_has_inner=true\ntemplate_nested=true\nordinary_div_control_count=1\nordinary_div_control_has_inner=false\nordinary_div_control_nested=false\n",
++          "stderr": "",
++          "seconds": 0.142,
++          "cpuSeconds": 0.229,
++          "peakMB": 47.6,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpdzwa4wd5",
++            "-cp",
++            "/tmp/tmpdzwa4wd5/caller:/home/filip/.cache/in-the-loop/readiness/work/acac9f076c1a663c-c09e3c88/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P08"
++          ]
++        }
++      ],
++      "jvmReplays": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "replayed=property\n",
++          "stderr": "",
++          "seconds": 0.132,
++          "cpuSeconds": 0.222,
++          "peakMB": 47.6,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpdzwa4wd5",
++            "-cp",
++            "/tmp/tmpdzwa4wd5/caller:/home/filip/.cache/in-the-loop/readiness/work/acac9f076c1a663c-c09e3c88/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P08",
++            "property"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P08 false after fragment parsing\n\tat P08.falseControl(P08.java:33)\n\tat P08.main(P08.java:47)\n",
++          "seconds": 0.152,
++          "cpuSeconds": 0.244,
++          "peakMB": 47.4,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpdzwa4wd5",
++            "-cp",
++            "/tmp/tmpdzwa4wd5/caller:/home/filip/.cache/in-the-loop/readiness/work/acac9f076c1a663c-c09e3c88/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P08",
++            "falseControl"
++          ]
++        }
++      ],
++      "stock": {
++        "property": {
++          "exit": -9,
++          "killed": true,
++          "seconds": 120.057,
++          "cpuSeconds": 120.029,
++          "peakMB": 1341.2,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P08",
++            "--classpath",
++            "/tmp/tmpdzwa4wd5/caller:/home/filip/.cache/in-the-loop/readiness/work/acac9f076c1a663c-c09e3c88/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P08.property",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "7e7c00297f26b86588b71c4d4868a39052d3fd1fe57ba865b99f8eebf029d3fe",
++          "stderr": "",
++          "diagnostic": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        },
++        "falseControl": {
++          "exit": -9,
++          "killed": true,
++          "seconds": 120.054,
++          "cpuSeconds": 120.036,
++          "peakMB": 1341.3,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P08",
++            "--classpath",
++            "/tmp/tmpdzwa4wd5/caller:/home/filip/.cache/in-the-loop/readiness/work/acac9f076c1a663c-c09e3c88/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P08.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "7e7c00297f26b86588b71c4d4868a39052d3fd1fe57ba865b99f8eebf029d3fe",
++          "stderr": "",
++          "diagnostic": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        }
++      }
++    },
++    "parent": {
++      "revision": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "jsoup-1.24.1-SNAPSHOT.jar",
++          "sha256": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac",
++          "receipt": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
++          "kind": "own"
++        },
++        {
++          "file": "re2j-1.8.jar",
++          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
++          "receipt": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
++          "kind": "module"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "template_count=1\ntemplate_has_inner=false\ntemplate_nested=false\nordinary_div_control_count=1\nordinary_div_control_has_inner=false\nordinary_div_control_nested=false\n",
++          "stderr": "",
++          "seconds": 0.121,
++          "cpuSeconds": 0.178,
++          "peakMB": 47.9,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpdzwa4wd5",
++            "-cp",
++            "/tmp/tmpdzwa4wd5/caller:/home/filip/.cache/in-the-loop/readiness/work/acac9f076c1a663c-c09e3c88/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P08"
++          ]
++        }
++      ],
++      "jvmReplays": [
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P08 nested template fragment form\n\tat P08.property(P08.java:28)\n\tat P08.main(P08.java:45)\n",
++          "seconds": 0.122,
++          "cpuSeconds": 0.198,
++          "peakMB": 48.1,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpdzwa4wd5",
++            "-cp",
++            "/tmp/tmpdzwa4wd5/caller:/home/filip/.cache/in-the-loop/readiness/work/acac9f076c1a663c-c09e3c88/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P08",
++            "property"
++          ]
++        },
++        {
++          "exit": 1,
++          "killed": false,
++          "stdout": "",
++          "stderr": "Exception in thread \"main\" java.lang.AssertionError: P08 false after fragment parsing\n\tat P08.falseControl(P08.java:33)\n\tat P08.main(P08.java:47)\n",
++          "seconds": 0.162,
++          "cpuSeconds": 0.233,
++          "peakMB": 47.4,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Dfile.encoding=UTF-8",
++            "-Djava.io.tmpdir=/tmp/tmpdzwa4wd5",
++            "-cp",
++            "/tmp/tmpdzwa4wd5/caller:/home/filip/.cache/in-the-loop/readiness/work/acac9f076c1a663c-c09e3c88/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++            "P08",
++            "falseControl"
++          ]
++        }
++      ],
++      "stock": {
++        "property": {
++          "exit": -9,
++          "killed": true,
++          "seconds": 120.046,
++          "cpuSeconds": 120.017,
++          "peakMB": 1345.5,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P08",
++            "--classpath",
++            "/tmp/tmpdzwa4wd5/caller:/home/filip/.cache/in-the-loop/readiness/work/acac9f076c1a663c-c09e3c88/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P08.property",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "7e7c00297f26b86588b71c4d4868a39052d3fd1fe57ba865b99f8eebf029d3fe",
++          "stderr": "",
++          "diagnostic": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        },
++        "falseControl": {
++          "exit": -9,
++          "killed": true,
++          "seconds": 120.061,
++          "cpuSeconds": 120.031,
++          "peakMB": 1345.5,
++          "argv": [
++            "/usr/bin/jbmc",
++            "P08",
++            "--classpath",
++            "/tmp/tmpdzwa4wd5/caller:/home/filip/.cache/in-the-loop/readiness/work/acac9f076c1a663c-c09e3c88/out-1/artifacts/parent/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar:/usr/lib/core-models.jar",
++            "--function",
++            "P08.falseControl",
++            "--unwind",
++            "32",
++            "--unwinding-assertions",
++            "--throw-runtime-exceptions",
++            "--max-nondet-array-length",
++            "16",
++            "--max-nondet-tree-depth",
++            "4",
++            "--sat-solver",
++            "cadical",
++            "--trace",
++            "--json-ui"
++          ],
++          "stdoutSha256": "7e7c00297f26b86588b71c4d4868a39052d3fd1fe57ba865b99f8eebf029d3fe",
++          "stderr": "",
++          "diagnostic": "[\n  {\n    \"program\": \"JBMC 6.11.0 (cbmc-6.11.0)\"\n  },\n  {\n    \"messageText\": \"JBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Parsing ...\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Trying to load Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Found Java main class: P08\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Converting\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  }"
++        }
++      }
++    }
++  },
++  "compile": {
++    "exit": 0,
++    "killed": false,
++    "stdout": "",
++    "stderr": "warning: [options] source value 8 is obsolete and will be removed in a future release\nwarning: [options] target value 8 is obsolete and will be removed in a future release\nwarning: [options] To suppress warnings about obsolete options, use -Xlint:-options.\n3 warnings\n",
++    "seconds": 0.515,
++    "cpuSeconds": 0.985,
++    "peakMB": 101.8,
++    "argv": [
++      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
++      "-proc:none",
++      "-g",
++      "-parameters",
++      "--release",
++      "8",
++      "-cp",
++      "/home/filip/.cache/in-the-loop/readiness/work/acac9f076c1a663c-c09e3c88/out-1/artifacts/fix/jsoup-1.24.1-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/readiness/bundles/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84/m2/com/google/re2j/re2j/1.8/re2j-1.8.jar",
++      "-d",
++      "/tmp/tmpdzwa4wd5/caller",
++      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-stock-08-cd201226/001-07a164/work/verification/experiments/java-pr-proof-transfer-20/first/stock/callers/P08.java"
++    ]
++  },
++  "callerClasses": {
++    "P08$1.class": "829251f3ad5c1e2430cd18b605350ec4b57518c90068b8ca8d29ff2b9de8e5ea",
++    "P08$Fragment.class": "d0e575eab6e5cf30405f7248c1dd6639589dec3ac28e66bc532552fc60d9a03d",
++    "P08.class": "b4811c0ade5cbf964675b91bc2e35d659d64aa151b49761debff441ccae47822"
++  },
++  "registrationSha256": "7009786b780baa2e763d6d01ad1407bd57d461553709d10ac48db87b14c0eec1"
++}
