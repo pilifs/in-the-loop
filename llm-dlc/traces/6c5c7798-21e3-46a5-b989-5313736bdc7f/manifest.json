@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T13:41:21.584Z",
-  "duration_seconds": 1714435,
+  "ended": "2026-12-05T13:47:26.735Z",
+  "duration_seconds": 1714800,
   "stats": {
     "turns": 3040,
-    "api_calls": 12738,
-    "tool_calls": 11120,
+    "api_calls": 12756,
+    "tool_calls": 11140,
     "tool_errors": 112,
     "compactions": 29,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 31846,
-      "output_tokens": 5013965,
-      "cache_read_input_tokens": 4186602426,
-      "cache_creation_input_tokens": 16963254
+      "input_tokens": 31884,
+      "output_tokens": 5028542,
+      "cache_read_input_tokens": 4189709569,
+      "cache_creation_input_tokens": 16986837
     }
   },
   "tools": {
-    "Bash": 10650,
-    "SendMessage": 223,
+    "Bash": 10669,
+    "SendMessage": 224,
     "Edit": 78,
     "ToolSearch": 39,
     "Read": 33,
@@ -506,24 +506,24 @@
     {
       "index": 29,
       "started": "2026-12-05T13:27:32.083Z",
-      "ended": "2026-12-05T13:41:21.584Z",
+      "ended": "2026-12-05T13:47:26.735Z",
       "turns": 3,
-      "api_calls": 18,
+      "api_calls": 36,
       "usage": {
-        "input_tokens": 42,
-        "output_tokens": 9393,
-        "cache_read_input_tokens": 2534409,
-        "cache_creation_input_tokens": 132426
+        "input_tokens": 80,
+        "output_tokens": 23970,
+        "cache_read_input_tokens": 5641552,
+        "cache_creation_input_tokens": 156009
       },
-      "peak_context_tokens": 161316
+      "peak_context_tokens": 184899
     }
   ],
   "log": {
-    "sha256": "eb826e62eb467c2c024c1c7225205bc31c49b128530ec5607fd340e20af5e76c",
-    "bytes": 194108985,
-    "lines": 114074,
-    "gzip_bytes": 30261636,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/eb826e62eb467c2c024c1c7225205bc31c49b128530ec5607fd340e20af5e76c.jsonl.gz"
+    "sha256": "5dba78a5cefb674d8692d8d4b5e5d941931e9e0bd00c9c5983f630b14166643b",
+    "bytes": 194389613,
+    "lines": 114239,
+    "gzip_bytes": 30303594,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5dba78a5cefb674d8692d8d4b5e5d941931e9e0bd00c9c5983f630b14166643b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -31945,67 +31945,75 @@
     },
     {
       "change_id": "pwktszswolxqwowkrvyxmvzyqstyvszy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3bbb656c751409430c7c5bc017fdb66694a8efd6",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-parent-child-assembly on the brief queue",
       "body": "`brief_queue.py set in-the-loop-parent-child-assembly`: {\"holdAfter\": \"no\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "439a50474cd79977fc85c32cd1f21f75f9101c06ec4388582508d722df227272"
     },
     {
       "change_id": "rkvnvnslxsrousmpxkunylpryrympyww",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8b1e899c9fb0fb1cb2856b6d4928e4edc9d302a7",
+      "immutable": true,
       "summary": "Resume the brief queue after the parent-child landing",
       "body": "At the user's word: the hold the queue set after in-the-loop-parent-child-assembly (holdAfter=yes, so the user could add the proposed CLAUDE.md line) is lifted, and in-the-loop-concurrency-proof-library is next.",
       "log_sha256": "f4e5eef71c5aba9b782797358e47750ba8507c56cbda45197d738295cf191084"
     },
     {
       "change_id": "nxvtypkxlumtuwqrqotvtsxkqkmvzypw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "77654c54876bc83fa7375dd00a15ec6654204bbb",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "42df47a8bad065fcbaf1bad040ae1358c4cf7363ab206fca9a953880f464324c"
     },
     {
       "change_id": "ssnwruyrlkvotlvxltqkzvqsypwqvkyp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cca58a860b78f3ee2a6b0ffba53312983ab0f794",
+      "immutable": true,
       "summary": "Allow list: Filip Stankovic named its entries under this machine's key",
       "body": "Filip Stankovic ran `sync.py allow rekey` at their terminal: 1026 approved and 1 proposed entries are now named by a keyed id (HMAC-SHA256 under a key that stays on the machine) in place of the plain hash of the kind and the value, which could be matched to a value by hashing candidates. 0 were already so, 0 proposal(s) could not be re-keyed because their value is no longer held, and 0 were left out as doubles of an approved entry. Every approved entry is the entry it was: the command refuses to write otherwise. It committed the list itself.",
       "log_sha256": "f94519778dc189fa84c6be20ffb48395e3ff22a5c2a79ecf3802e4b3ba2559f5"
     },
     {
       "change_id": "oxwwtvvtzqsvoontzqvlzwlnmlswtuyy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Allow list: Filip Stankovic approved 9522610f",
-      "body": "Filip Stankovic approved 1 value(s) at their terminal with sync.py allow; the command committed the decision itself.\n\n9522610f  long-token  apa…-N (43 chars): The masked occurrences are the placeholder queue-entry name apache-kafka-30-pr-project-affinity-phase-N, which the brief queue's watcher wrote in its notes on re-queuing the Kafka affinity brief after each round (brief_queue.py add ... --name <that name>). It is a hyphenated English name of a brief, not a credential.",
-      "log_sha256": "f94519778dc189fa84c6be20ffb48395e3ff22a5c2a79ecf3802e4b3ba2559f5"
-    },
-    {
-      "change_id": "oxwwtvvtzqsvoontzqvlzwlnmlswtuyy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c5573a2e502086f2c9df2ebe8ab8ecf63363063a",
+      "immutable": true,
       "summary": "Allow list: Filip Stankovic approved 9522610f",
       "body": "Filip Stankovic approved 1 value(s) at their terminal with sync.py allow; the command committed the decision itself.\n\n9522610f  long-token  apa…-N (43 chars): The masked occurrences are the placeholder queue-entry name apache-kafka-30-pr-project-affinity-phase-N, which the brief queue's watcher wrote in its notes on re-queuing the Kafka affinity brief after each round (brief_queue.py add ... --name <that name>). It is a hyphenated English name of a brief, not a credential.",
       "log_sha256": "f94519778dc189fa84c6be20ffb48395e3ff22a5c2a79ecf3802e4b3ba2559f5"
     },
     {
       "change_id": "qrxzspwqktuwpmwtluumklwmkqlwwvwk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ad83951ce3bc0ba27e91f9caee0d0c50631eec8d",
+      "immutable": true,
       "summary": "Say in CLAUDE.md what the tools do with findings since redaction policy 10 (VF-115 item 8)",
       "body": "At the user's word, applies verbatim the five edits the redact-by-default run proposed in its results page (llm-dlc/loops/in-the-loop-redact-by-default-brief-results.md, For the user, item 2), settling VF-115 item 8: the checkpoint refuses a redaction decision no person is recorded as having taken; check's three levels now say that a value of a review kind is a marker and nothing waits for a review, with removed values still an ERROR and a new log still read before it goes out; the false-positive bullet now begins with 'A redacted value needs nothing from you' and says when and how to propose one, the rest of the bullet unchanged; the stamp proposes nothing; and the finding-id key and the record of redacted values are private, beside the secrets. Each sentence replaced was checked to be in CLAUDE.md word for word first, exactly once; nothing else in CLAUDE.md changed. VF-115 marks item 8 settled. The allow list's re-keying (item 1) stays the user's.",
       "log_sha256": "b986af64cd43ac8285e812a82145d5173d977c15cea8787e0b19b207fe66eca9"
     },
     {
       "change_id": "lvszlwuttvwzruttmrpwssowmupzmorp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dd8419a7a537bc5de9a96dbb970e93656474b43c",
+      "immutable": true,
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 2 of the 3 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261205-133646-concurrency-library-342-816f325d: passed: 1 passed step(s) in 5.6s, peak 172.0 MiB (estimated 3m00s, 2.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-133646-concurrency-library-343-133bdc55: passed: 1 passed step(s) in 6.0s, peak 134.9 MiB (estimated 3m00s, 2.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261205-133646-concurrency-library-344-c50ffdea: failed: 1 failed step(s) in 7.7s, peak 140.1 MiB (estimated 3m00s, 2.0 GiB); 2 output file(s) changed; not fulfilled: required output verification/experiments/concurrency-proof-library/runs/baseline/344/summary.json is not there (missing) (and 1 more) Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
       "log_sha256": "eb826e62eb467c2c024c1c7225205bc31c49b128530ec5607fd340e20af5e76c"
+    },
+    {
+      "change_id": "lsmrwtqlzruosquzwsuvlnnqptokxnrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-114 as decided: republishing published logs is declined",
+      "body": "At the user's word (2026-12-05), VF-114 is closed as decided and declined. Nothing is built: a published log keeps its redaction markers, and an approval reaches only logs sealed afterwards or sealed and not yet uploaded, as redaction policy 10 already does. The entry's account of what republishing would take stays as the starting point if readability of particular published logs is wanted later, as a new entry. Only the entry's title, status, needs and closing line changed.",
+      "log_sha256": "5dba78a5cefb674d8692d8d4b5e5d941931e9e0bd00c9c5983f630b14166643b"
+    },
+    {
+      "change_id": "lxtuumryzwsrtsmvnwrotruoqpoqtunl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land the advisor's closing of VF-114 onto develop's copy of the line",
+      "body": "Brings in change lsmrwtqlzruo from advisor-notes, at the user's word: VF-114 (putting an approved value back into a published log) is closed as decided and declined; only the entry's title, status, Needs and Closes-when changed. The advisor's commit had been made on copies of the last three commits that its own trace bookkeeping rewrote (adding its LLM-Trace line) while those commits were being checkpointed to develop as they were, which left each in two copies. The copies on develop are kept: the advisor's commit and the working copy were moved onto dd8419a7, the three duplicates (which differed only by that trailer and the advisor's trace manifest) were abandoned, and the advisor's manifest was taken from its own commit.",
+      "log_sha256": "5dba78a5cefb674d8692d8d4b5e5d941931e9e0bd00c9c5983f630b14166643b"
     }
   ],
   "logs": {
@@ -36470,6 +36478,12 @@
       "lines": 89615,
       "gzip_bytes": 23174570,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5da9a91f5678b44d9ea01ab3f454268649302e64fea8cbb6a3f7b5ac163b1343.jsonl.gz"
+    },
+    "5dba78a5cefb674d8692d8d4b5e5d941931e9e0bd00c9c5983f630b14166643b": {
+      "bytes": 194389613,
+      "lines": 114239,
+      "gzip_bytes": 30303594,
+      "url": null
     },
     "5dcc4800fbcb1c34d833eaa1d32c60755938060faa9fd6b4c826e407ff230042": {
       "bytes": 126855621,
