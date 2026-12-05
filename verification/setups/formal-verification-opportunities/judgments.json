@@ -77,5 +77,13 @@
     "why": "A resolution job runs on the tree of the job that asks for it. The first re-resolution after J10 (20261205-060609) therefore ran the old step script at c7663358 and failed the same check in the old wording: J10's change had not been tried. 'resolve --rev' only changes the view, so the asking job itself had to move to the fixed commit.",
     "case": "codec-stream",
     "at": "2026-12-05T06:15:43+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "The codec-stream task's own job (the batch row) holds each step to its own test count: side-1.14 at least 25 executed, side-1.15 at least 26, and the lean step (a Lean kernel check, no JUnit) to its required output alone, through the request's 'consumer' steps. The readiness operation keeps the task's total of at least 40, so its key (aa0973f61cbb) and its ready receipt are unchanged; the row's job is 20261205-100000-formal-verification-codec-stream-codec-s-15aa41ba, superseding 20261205-061531.",
+    "why": "Resolution 20261205-061634 passed and made aa0973f61cbb ready (both sides' 11/11 and 13/13 checks, lean 5/5). The task job 20261205-061531 then failed although step side-1.14 exited 0 with 11/11 checks: setup.py tasks copies the task's 'tests.min' (40, meant for the whole task) to every step, and each step is counted on its own log, so side-1.14's 25 executed tests (26 run, 1 skipped) fell short and the lean step, which runs no JUnit, could never reach 40. The counts are the ones the passed resolution's log shows for each side (MurmurHash3Test: 1.14 26 run/1 skipped, 1.15 27 run/1 skipped).",
+    "case": "codec-stream",
+    "rely": "may",
+    "at": "2026-12-05T06:28:07+00:00"
   }
 ]

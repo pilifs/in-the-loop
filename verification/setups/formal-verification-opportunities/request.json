@@ -190,6 +190,27 @@
             "cpus": 2,
             "memory": "4G",
             "duration": "40m"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "side-1.14",
+                "run": "mkdir -p verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream side-1.14",
+                "phase": "test",
+                "promises": {"tests": {"reports": ["reports/**/TEST-*.xml"], "min": 25}}
+              },
+              {
+                "name": "side-1.15",
+                "run": "mkdir -p verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream side-1.15",
+                "phase": "test",
+                "promises": {"tests": {"reports": ["reports/**/TEST-*.xml"], "min": 26}}
+              },
+              {
+                "name": "lean",
+                "run": "mkdir -p verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream && export ITL_READINESS_OUT=\"$PWD/verification/setups/formal-verification-opportunities/out/codec-stream/codec-stream\" && python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream lean",
+                "phase": "build"
+              }
+            ]
           }
         }
       ]
