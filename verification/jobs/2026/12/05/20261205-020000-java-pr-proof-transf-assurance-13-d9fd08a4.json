@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4",
+  "title": "Check the signed abbreviation partition on both original revisions",
+  "description": "Bind the actual compiled abbreviation methods and an independent caller to each original JAR. Determine which output each signed nonpositive 32-bit offset selects under the named JDK contracts. Record boundary observations and the deliberately negated post-call control separately.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "bytecode-inspection",
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "java-pr-proof-transfer-20",
+  "batch": {
+    "id": "java-pr-proof-transfer-20-assurance",
+    "row": "assurance-13",
+    "work": "d9fd08a41285e18899b19b2994acca55ebdb4c912be555ad6615e7b13f09394c"
+  },
+  "submitted": {
+    "at": "2026-12-05T02:00:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "4m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the partition and replay original boundary witnesses",
+      "phase": "other",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/assurance13/run_job.py"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/java-pr-proof-transfer-20/measurements/assurance/13"
+  ]
+}

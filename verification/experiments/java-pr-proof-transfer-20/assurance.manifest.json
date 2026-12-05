@@ -6,6 +6,51 @@
   "template": {},
   "rows": [
     {
+      "row": "assurance-13",
+      "override": {
+        "title": "Check the signed abbreviation partition on both original revisions",
+        "description": "Bind the actual compiled abbreviation methods and an independent caller to each original JAR. Determine which output each signed nonpositive 32-bit offset selects under the named JDK contracts. Record boundary observations and the deliberately negated post-call control separately.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "bytecode-inspection",
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "needs": [
+          {
+            "job": "20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "2G",
+          "duration": "4m"
+        },
+        "steps": [
+          {
+            "name": "Check the partition and replay original boundary witnesses",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/assurance13/run_job.py"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/assurance/13"
+        ]
+      }
+    },
+    {
       "row": "assurance-14",
       "override": {
         "title": "Check original bytecode and evaluator variants at transfer position 14",
