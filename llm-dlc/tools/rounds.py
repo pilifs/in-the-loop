@@ -293,6 +293,9 @@ def normalized(document) -> dict:
             slots.add(member["slot"])
             questions.add((url, assessment))
             out.append(member)
+        if len(out) > 1 and any(m["assessment"] is None for m in out) and any(views[m["view"]]["mode"] != "ordinary" for m in out):
+            raise Problem(f"position {key}: two arms under declared views each have an assessment key of their own. An arm with "
+                          f"none works in the pair's own folder, so the other works inside the other's folder and cannot be hidden from it")
         positions.append({"position": key, "url": url, **({"revisions": {"parent": pins["parent"], "fix": pins["fix"]}} if pins else {}),
                           "workType": work, "writes": writes, "after": list(dict.fromkeys(after)), "members": out,
                           **({"note": str(row["note"])} if row.get("note") else {})})

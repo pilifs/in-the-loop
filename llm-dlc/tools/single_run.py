@@ -333,6 +333,7 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                       f"a run of another name works elsewhere")
     brief = brief_named(run, a.brief, workspace) if a.brief else data.get("brief")
     folder, made = workspace_folder(run, workspace) if workspace else (run.root, False)
+    narrowed = None   # for a delegated case under a declared view: whether its checkout holds only the view
     if workspace and workspace.startswith("proof-line-"):
         marker = folder / "verification/.state/assembly-worker"
         marker.parent.mkdir(parents=True, exist_ok=True)
@@ -346,6 +347,14 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
             if marker.is_file() and marker.stat().st_size and json.loads(marker.read_bytes())["case"] != claim["case"]:
                 raise Problem("this workspace belongs to a different project comparison")
             marker.write_text(scope)
+            if os.environ.get("ITL_PROOF_VIEW"):
+                # Before anything is generated: the checkout is made to hold only the view the round declared for
+                # this case (worker_view.py). When that cannot be done the run starts all the same, in a whole
+                # checkout, and its record says so: the round's receipt then reports the member as exposed.
+                import worker_view
+                tree = json.loads(os.environ["ITL_PROOF_VIEW"])
+                narrowed = ({"enforced": False, "why": tree["unresolved"], "view": tree.get("view")} if tree.get("unresolved")
+                            else worker_view.materialize(run.root, folder, tree))
             if new:
                 # The phase is told what it may put on the line, from the declaration its landing is checked
                 # against (jobs/assembly_records.py, PHASE_RULES): in its first text, and in its continue message,
@@ -463,6 +472,8 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
     base = change_id(folder)
     legs = list(data.get("legs") or []) + [{"started": conductor.now(), "first": "the prompt" if prompt else "the continue message",
                                             "base": base, **({"compactFirst": True} if compact_first else {})}]
+    if narrowed is not None:
+        run.update(view=narrowed)
     run.update(name=run.name, session=session, fork=a.fork if new else data.get("fork"), continued=bool(a.session) or data.get("continued", False),
                folder=str(folder), workspace=workspace, brief=brief, model=a.model or data.get("model") or MODEL,
                client=client, runs=resolved["model"],

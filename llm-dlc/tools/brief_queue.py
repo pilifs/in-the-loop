@@ -136,7 +136,9 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
                                 back (the watcher's or a person's)
   rounds [PARENT] [--json]      every brief with a round on record: its phase, what is out with each position, since
                                 when it waits, and what may be done next. `rounds abandon PARENT --reason TEXT` closes
-                                a brief whose round is out (the watcher's or a person's)
+                                a brief whose round is out (the watcher's or a person's). `rounds project PARENT` and
+                                `rounds project --batch ID` read what a brief's run, or a batch, submitted before
+                                rounds existed as a family would hold it, and write nothing
   families [--json]             whom the queue works for (families.py): the active family and why its turn began, and
                                 each other family with its place, how its entries stand and why it waits.
                                 `families next KEY` asks for the next turn that is given, `families set KEY
@@ -3935,8 +3937,9 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     fam.add_argument("settings", nargs="*", metavar="KEY=VALUE")
     fam.add_argument("--json", action="store_true")
     rnd = sub.add_parser("rounds", help="the rounds briefs delegated: denominator, positions, what each waits for")
-    rnd.add_argument("action", nargs="?", help="a brief's name, or `abandon`")
+    rnd.add_argument("action", nargs="?", help="a brief's name, `abandon`, or `project`")
     rnd.add_argument("parent", nargs="?")
+    rnd.add_argument("--batch", help="with `project`: a submitted batch's id")
     rnd.add_argument("--reason", default="")
     rnd.add_argument("--json", action="store_true")
     sub.add_parser("rules", help="what a written brief shows of the four case rules").add_argument("briefs", nargs="+", type=Path)
@@ -4337,6 +4340,11 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                     raise Problem("`rounds abandon PARENT --reason TEXT` closes a brief whose round is out, and gives it nothing")
                 person_or_watcher("abandoning a round")
                 print(json.dumps(round_handoff.abandon(sys.modules[__name__], home, args.parent, args.reason), indent=1))
+            elif args.action == "project":
+                if bool(args.parent) == bool(args.batch):
+                    raise Problem("`rounds project PARENT` or `rounds project --batch ID`: what a brief's run submitted, or a submitted batch")
+                seen = round_handoff.projection(sys.modules[__name__], home, read(home), batch=args.batch, parent=args.parent)
+                print(json.dumps(seen, indent=1) if args.json else round_handoff.projection_text(seen))
             else:
                 rows = [r for r in round_handoff.status(sys.modules[__name__], home, read(home)) if not args.action or r["parent"] == args.action]
                 print(json.dumps(rows, indent=1) if args.json else (rounds_text(rows) or "no brief has declared a round"))

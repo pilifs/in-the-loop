@@ -224,7 +224,7 @@ class AGenerateRunToItsLand(unittest.TestCase):
                "JJ_USER": "Made Up", "JJ_EMAIL": "made@up.invalid", "JJ_CONFIG": os.devnull, "ITL_NOTIFY": "off"}
         self.enterContext(mock.patch.dict(os.environ, env))
         for key in [k for k in os.environ if k.startswith(("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "STANDIN_STRAY"))] + \
-                ["LOOP_CONDUCTOR", "TMUX", "TMUX_PANE", "IN_THE_LOOP_MODE", "ITL_PROOF_SCOPE", "CLAUDECODE", "CLAUDE_CODE_SESSION_ID",
+                ["LOOP_CONDUCTOR", "TMUX", "TMUX_PANE", "IN_THE_LOOP_MODE", "ITL_PROOF_SCOPE", "ITL_PROOF_VIEW", "CLAUDECODE", "CLAUDE_CODE_SESSION_ID",
                  "CLAUDE_CODE_ENTRYPOINT", "CODEX_THREAD_ID", "CODEX_SESSION_ID"]:
             os.environ.pop(key, None)
         self.jj("git", "init", "--colocate", str(self.root), cwd=self.tmp)
@@ -284,6 +284,40 @@ class AGenerateRunToItsLand(unittest.TestCase):
         landed = subprocess.run(["git", "diff", "--name-only", before, self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id")],
                                 cwd=self.root, capture_output=True, text=True, check=True).stdout.split()
         self.assertEqual(sorted(landed), sorted(declared.values()), "the brief, its record, the routing and the lookup, and nothing else")
+
+    @cost("tool")
+    def test_under_a_declared_view_its_checkout_holds_only_the_view_and_its_own_files_still_land(self):
+        """A case a round delegated under a view other than the line's (llm-dlc/tools/worker_view.py): the run's
+        start makes its workspace hold only the view before the client is given a word, the record says so, and the
+        phase's own files land all the same, one of them a new file in a folder that is partly hidden."""
+        import worker_view
+        hidden = {"verification/projects/made/up/2/x-y/review.md": "a sibling's review\n",
+                  "llm-dlc/loops/rounds/campaign/1/declaration.json": "{}\n", "llm-dlc/loops/campaign-brief.md": "the evaluator's brief\n"}
+        for path, text in hidden.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+        self.jj("describe", "-m", "What the worker is not shown")
+        self.jj("new")
+        tree = worker_view.hidden(self.root, {"name": ENTRY, "project": CASE, "member": {"parent": "campaign", "round": "1", "slot": "a--blind"},
+                                              "view": {"name": "before", "mode": "blind", "sha256": "e" * 64}})
+        self.assertEqual(tree["hide"], ["llm-dlc/loops/campaign-brief.md", "llm-dlc/loops/rounds/campaign", "verification/projects/made/up/2"])
+        run = self.generated(ITL_PROOF_VIEW=json.dumps(tree))
+        state = single_run.Run(self.root, run).read()
+        self.assertEqual((state["view"]["enforced"], state["view"]["hidden"]), (True, 3), state["view"])
+        folder = Path(state["folder"])
+        for path in hidden:
+            self.assertFalse((folder / path).exists(), f"{path} is not in the worker's checkout")
+        self.assertTrue((folder / CASE / "comparison.json").is_file())
+        self.assertNotIn("campaign", (folder / "verification/.state/assembly-worker").read_text(), "its own marker lists nothing that is hidden")
+        before = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id")
+        status, out, err = self.tool("land", run)
+        self.assertEqual(status, 0, err + out)
+        landed = subprocess.run(["git", "diff", "--name-only", before, self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id")],
+                                cwd=self.root, capture_output=True, text=True, check=True).stdout.split()
+        self.assertEqual(sorted(landed), sorted(records.siblings("generate", BRIEF).values()),
+                         "its own files landed, the record under llm-dlc/loops/ among them, and nothing was removed from the line")
+        for path in hidden:
+            self.assertTrue((self.root / path).is_file(), f"the line keeps {path}")
 
     @cost("tool")
     def test_a_file_it_was_not_told_of_is_refused_at_its_land_and_sent_to_proposals(self):

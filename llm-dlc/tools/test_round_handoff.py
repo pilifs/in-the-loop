@@ -19,12 +19,15 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import hashlib
+
 import brief_queue
 import families
 import proof_line
 import round_handoff
 import rounds
 import single_run
+import worker_view
 from test_queue_agents import TWO, Agents
 from test_queue_kinds import KINDS
 
@@ -52,6 +55,10 @@ class Campaign(Agents):
         self.prompts, self.case_steps, self.peak = {}, [], {"running": 0, "parents": 0}
         self.reported_already, self.refuse_step, self.job_out, self.job_back = {}, {}, {}, {}
         self.spend = {}                           # run -> cents its turns reported
+        # Views (worker_view.py): what each case run was given to hide, the made-up log of its session, and the line as
+        # it stood at a commit a view names as its snapshot.
+        self.views_given, self.case_logs, self.lost_logs, self.not_narrowed, self.submitted_inputs, self.snapshots = {}, {}, set(), {}, {}, {}
+        listing = lambda files, prefix: {p: hashlib.sha256(raw).hexdigest()[:40] for p, raw in files.items() if p.startswith(prefix + "/")}
         world = self
         agents_tool = brief_queue.run_tool         # the agents' stand-in: a new run's record, and a landing
 
@@ -111,6 +118,8 @@ class Campaign(Agents):
                   mock.patch.object(brief_queue, "submit_member", self.submit_member),
                   mock.patch.object(brief_queue, "step", lambda root, data, e, s, name, finished:
                                     self.case_step(root, data, e, s, name, finished) if e.get("project") else real_step(root, data, e, s, name, finished)),
+                  mock.patch.object(worker_view, "blobs", lambda root, commit, prefix: listing(
+                      self.line_files if commit == "HEAD" else self.snapshots.get(commit, {}), prefix)),
                   mock.patch.object(proof_line, "HostBudget", lambda root: self.budget),
                   mock.patch.object(proof_line, "run_spent", lambda root, run: self.spent(run)),
                   mock.patch.dict(os.environ, {"VERIFY_REPO_STORE": ""})):
@@ -125,10 +134,11 @@ class Campaign(Agents):
     def land(self, why: str, paths=None) -> None:
         """A landing, or a commit of named files: the line holds them from here on."""
         self.line_n += 1
-        for base in ("llm-dlc/loops", "verification"):
-            for path in (self.root / base).rglob("*"):
+        tops = [self.root / p for p in paths] if paths is not None else [self.root / "llm-dlc/loops", self.root / "verification"]
+        for top in tops:
+            for path in ([top] if top.is_file() else top.rglob("*") if top.is_dir() else []):
                 rel = str(path.relative_to(self.root))
-                if path.is_file() and "/.state/" not in rel and (paths is None or any(rel == p or rel.startswith(p.rstrip("/") + "/") for p in paths)):
+                if path.is_file() and "/.state/" not in rel and rel.startswith(("llm-dlc/loops/", "verification/")):
                     self.line_files[rel] = path.read_bytes()
 
     def commit(self, root, paths, title, body):
@@ -193,6 +203,7 @@ class Campaign(Agents):
             return {"refused": {"why": f"the declaration pins {pins['parent'][:12]}..{pins['fix'][:12]}, and the pull request resolves to "
                                        f"{PARENT_PIN[:12]}..{FIX_PIN[:12]}"}}
         case, name = self.case_folder(number, key), f"pr-up-{number}" + (f"-{key}" if key else "")
+        self.submitted_inputs[member["slot"]] = worker_view.inputs(declaration["views"][member["view"]])   # as the real submission is given
         with brief_queue.locked(root) as data:
             if not any(e["name"] == name for e in brief_queue.dead_letter.everywhere(data)):
                 data["entries"].append(self.case_entry(case, name, True, member["url"], key, declaration["views"][member["view"]]))
@@ -215,10 +226,19 @@ class Campaign(Agents):
         if due.endswith("-start"):
             stage = due.split("-")[0]
             run = e["name"] if stage == "domain" else f"{e['name']}-{stage}"
-            began = self.tick()
-            single_run.Run(root, run).update(name=run, session=f"{len(self.case_steps):08x}-0000-4000-8000-00000000cafe", client="codex",
-                                             model="gpt-made-up-case", legs=[{"started": began, "first": "the prompt"}],
-                                             loop={"pid": os.getpid(), "started": began}, scope=os.environ.get("ITL_PROOF_SCOPE"))
+            began, session = self.tick(), f"{len(self.case_steps):08x}-0000-4000-8000-00000000cafe"
+            narrowed = {}
+            if given := os.environ.get("ITL_PROOF_VIEW"):   # single_run.py makes the checkout hold only the view here
+                self.views_given[run] = given
+                tree = json.loads(given)
+                why = self.not_narrowed.get(run) or tree.get("unresolved")
+                narrowed = {"view": {"enforced": False, "why": why} if why else {"enforced": True, "hidden": len(tree["hide"])}}
+            single_run.Run(root, run).update(name=run, session=session, client="claude", model="made-up-case-model",
+                                             legs=[{"started": began, "first": "the prompt"}], loop={"pid": os.getpid(), "started": began},
+                                             scope=os.environ.get("ITL_PROOF_SCOPE"), **narrowed)
+            if run not in self.lost_logs:
+                self.transcript(session).parent.mkdir(parents=True, exist_ok=True)
+                self.transcript(session).write_text("".join(json.dumps(row) + "\n" for row in self.case_logs.get(run, [{"type": "user"}])))
             e["runs"][stage], e["state"] = run, stage
             self.note_running()
             return {"started": run}
@@ -562,9 +582,13 @@ class WhoAPieceOfWorkIsFor(Campaign):
     def test_two_arms_of_one_pull_request_are_two_assessments_with_their_own_entries_folders_and_workspaces(self):
         parent = self.product("campaign-brief.md")
         self.poll()
+        hint = "verification/projects/made/up/hints.md"   # an asset is a file of the landed line, named with its digest
+        (self.root / hint).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / hint).write_text("try the epoch observer first\n")
+        self.land("the project's hint", [hint])
         views = {"before": {"mode": "blind", "snapshot": "c" * 40, "assets": []},
                  "assisted": {"mode": "assisted-assets", "snapshot": "c" * 40, "assets": [
-                     {"path": "verification/projects/made/up/3/x/hints.md", "sha256": "d" * 64, "role": "hint"}]}}
+                     {"path": hint, "sha256": hashlib.sha256(b"try the epoch observer first\n").hexdigest(), "role": "hint"}]}}
         arms = [{"assessment": "r4-baseline", "arm": "baseline", "view": "before"}, {"assessment": "r4-assisted", "arm": "assisted", "view": "assisted"}]
         self.delegate(parent, "4", [position("groups", 41, members=arms, revisions={"parent": PARENT_PIN, "fix": FIX_PIN})], views=views)
         out = self.hand_off(parent)
@@ -979,6 +1003,65 @@ class ARoundThatDoesNotComeBackWhole(Campaign):
         self.assertEqual((self.named("pr-up-12-brief")["state"], (self.root / entry["rounds"]["1"]["results"]).read_bytes()), ("done", sealed),
                          "its later review is ordinary evidence, and the seal is as it was")
         self.assertEqual(sum(1 for c, run, _ in self.started if c == "start" and run == parent), 2, "the brief was returned to once")
+
+
+class HistoryReadAsAFamily(Campaign):
+    """Increment 5: a batch and a brief's own submissions from before rounds, projected and never rewritten."""
+
+    def test_a_submitted_batch_is_projected_with_its_holds_first_attempts_and_cost_and_nothing_is_written(self):
+        batch = "b" * 64
+        names = [self.standalone(n) for n in (81, 82, 83)]
+        with brief_queue.locked(self.root) as data:
+            for place, entry in enumerate(data["entries"], 1):
+                entry["submission"] = {"batch": batch, "position": place}
+        self.refuse_step[names[1], "brief"] = "the brief names no pull request of its list"
+        self.policy(generate=2)
+        self.poll()
+        for run in self.running():
+            self.charge(run, 2.5)
+        self.drain()
+        (self.root / "llm-dlc/loops/dead-letter-holds.json").write_text(json.dumps({"batches": {batch: {
+            "by": "a made-up study", "reason": "its first attempts are not restarted", "until": "the study has frozen its ledger"}}}))
+        before = ((self.root / brief_queue.QUEUE).read_bytes(), (self.root / brief_queue.LOG).read_bytes(), dict(self.line_files), len(self.commits))
+        code, seen, err = self.queue("rounds", "project", "--batch", batch, "--json")
+        self.assertEqual(code, 0, err)
+        self.assertEqual((seen["schema"], seen["readOnly"], seen["denominator"]), (round_handoff.PROJECTION, True, {
+            "positions": 3, "byOutcome": {"reported": 2, "blocked": 1}}))
+        rows = {row["position"]: row for row in seen["positions"]}
+        self.assertEqual([(rows[n]["entry"], rows[n]["attempt"], rows[n]["outcome"]["state"]) for n in (1, 2, 3)],
+                         [(names[0], "first", "reported"), (names[1], "first", "blocked"), (names[2], "first", "reported")])
+        self.assertIn("names no pull request", rows[2]["outcome"]["why"], "the blocker, exactly as the line recorded it")
+        self.assertEqual(rows[2]["batchHold"]["reason"], "its first attempts are not restarted", "the hold is shown, and stays")
+        self.assertEqual(rows[1]["outcome"]["evidence"]["review"], self.case_folder(81, None) + "/review.json")
+        totals = seen["costs"]["totals"]
+        self.assertEqual((totals["actualUsd"], totals["executions"], totals["referenced"]), (5.0, 7, 0), "historical cost, each execution once")
+        self.assertEqual(len(seen["missing"]), 3)
+        self.assertIn("ordinary, exposed attempts", seen["missing"][0])
+        after = ((self.root / brief_queue.QUEUE).read_bytes(), (self.root / brief_queue.LOG).read_bytes(), dict(self.line_files), len(self.commits))
+        self.assertEqual(before, after, "the queue, its log and the line are as they were: a projection writes nothing")
+        code, text, _ = self.queue("rounds", "project", "--batch", batch)
+        self.assertIn("3 position(s): 1 blocked, 2 reported", text)
+        self.assertIn(f"2. {names[1]} [first attempt, blocked, held]", text)
+        self.assertEqual(self.queue("rounds", "project", "--batch", "c" * 64)[0], 1)
+
+    def test_what_a_briefs_own_run_submitted_is_shown_as_references_when_its_reviews_were_landed_already(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        self.charge(parent, 7.0)
+        ran, referred = self.standalone(84), self.standalone(85)
+        with brief_queue.locked(self.root) as data:
+            for entry in data["entries"]:
+                if entry.get("project"):
+                    entry["generatorRun"] = {"run": parent, "workspace": "a stand-in"}
+            settled = next(e for e in data["entries"] if e["name"] == referred)   # as settle_reported leaves an entry
+            settled.update(state="done", disposition="reported", reported={"review": self.case_folder(85, None) + "/review.json", "commit": "c" * 40})
+        code, seen, err = self.queue("rounds", "project", parent, "--json")
+        self.assertEqual(code, 0, err)
+        by = {row["entry"]: row for row in seen["positions"]}
+        self.assertEqual((seen["family"], by[referred]["outcome"]["state"], by[referred]["runs"], by[ran]["outcome"]["state"], by[ran]["submittedBy"]),
+                         (parent, "observed", [], "pending", parent))
+        self.assertEqual((seen["costs"]["totals"]["referenced"], seen["costs"]["totals"]["executions"], seen["ownRuns"]["actualUsd"]), (1, 0, 7.0),
+                         "a reference costs nothing new, and the brief's own run is where its work was counted")
 
 
 if __name__ == "__main__":

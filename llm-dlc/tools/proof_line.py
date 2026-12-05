@@ -483,6 +483,14 @@ def marker(entry, root, kind):
         scope["writes"] = list(entry["work"]["writes"])
     if entry.get("view"):
         scope["view"] = {k: entry["view"].get(k) for k in ("name", "mode", "sha256")}
+        if entry["view"].get("mode") not in (None, "ordinary"):
+            # What its checkout hides (worker_view.py). It goes to the run's start beside the scope and never into
+            # it: the scope is written into the worker's own checkout, and must not list what the worker is not shown.
+            import worker_view
+            try:
+                scope["viewTree"] = worker_view.hidden(root, entry)
+            except (worker_view.Problem, OSError) as exc:
+                scope["viewTree"] = {"unresolved": str(exc), "view": scope["view"]}
     if pair.get("setup", {}).get("created"):
         scope["setup"] = str(Path(pair["setup"]["request"]).parent)
     return scope
@@ -1102,13 +1110,21 @@ class HostBudget:
         import contextlib
         @contextlib.contextmanager
         def scoped_env():
-            previous = os.environ.get("ITL_PROOF_SCOPE")
-            os.environ["ITL_PROOF_SCOPE"] = json.dumps(scope)
+            tree = scope.get("viewTree")
+            given = {"ITL_PROOF_SCOPE": json.dumps({k: v for k, v in scope.items() if k != "viewTree"}),
+                     "ITL_PROOF_VIEW": json.dumps(tree) if tree else None}
+            previous = {key: os.environ.get(key) for key in given}
+            for key, value in given.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
             try:
                 yield
             finally:
-                if previous is None:
-                    del os.environ["ITL_PROOF_SCOPE"]
-                else:
-                    os.environ["ITL_PROOF_SCOPE"] = previous
+                for key, value in previous.items():
+                    if value is None:
+                        os.environ.pop(key, None)
+                    else:
+                        os.environ[key] = value
         return scoped_env()

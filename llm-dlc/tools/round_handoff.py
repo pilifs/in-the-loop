@@ -285,7 +285,9 @@ def release(q, root: Path, report: dict | None = None) -> list[dict]:
                 child = next((e for _, e in carriers(q, current, name, round_).get(member["slot"]) or []), None)
                 if child is None:
                     try:
-                        made = q.submit_member(root, declaration, member)
+                        # Its view is resolved before anything is generated for it: a view that cannot be given as
+                        # declared refuses the member, with the reason, and the member stays in the denominator.
+                        made = view_refusal(q, root, declaration["views"][member["view"]]) or q.submit_member(root, declaration, member)
                     except (q.Problem, q.project_pr.Problem, rounds.Problem) as exc:
                         made = {"refused": {"why": f"it could not be submitted: {exc}"}}
                     refused = made.get("refused")
@@ -316,6 +318,21 @@ def release(q, root: Path, report: dict | None = None) -> list[dict]:
     if report is not None and done:
         report.setdefault("released", []).extend(done)
     return done
+
+
+def view_refusal(q, root: Path, view: dict) -> dict | None:
+    """Why a member under VIEW gets no entry, as {"refused": ...}, or None: a fork with no fallback, or an asset that
+    the landed line does not hold with the digest the view names."""
+    import worker_view
+    if view["mode"] == "fork" and view.get("fallback") != "fresh":
+        return {"refused": {"blocker": "fork", "why": (
+            f"its view {view['name']} forks the session {view['forkOf']}, and starting a case's session as a fork of a named "
+            f"session is not built (ARCHITECTURE.md, What is not built yet). The view names no fallback (`fallback: fresh`), so "
+            f"nothing is generated for it")}}
+    missing = worker_view.unavailable_assets(view, lambda path: q.landed_bytes(root, path))
+    if missing:
+        return {"refused": {"blocker": "view", "why": f"its view cannot be given as declared: {'; '.join(missing)}"}}
+    return None
 
 
 def _note(q, root: Path, name: str, *, held: str | None) -> None:
@@ -353,6 +370,10 @@ def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: st
                                for a, m in ((p["position"], mm) for mm in p["members"])]}
     view = declaration["views"][member["view"]]
     child["view"] = {**view, "session": member["session"], "requested": member["mode"]}
+    if view["mode"] == "fork":   # reached only with `fallback: fresh` (view_refusal): the fork itself is not built
+        child["view"].update(session="fresh", effective="fresh", fallbackTaken=(
+            f"fresh: starting a case's session as a fork is not built, so the worker began without the context of the session "
+            f"{view['forkOf']}; it was given the view's assets and nothing else of the project"))
     child.pop("generatorRun", None)   # the line produces a delegated review: no run is waited for
 
 
@@ -421,7 +442,11 @@ def effective(q, root: Path, chain: list[dict]) -> dict:
                            "legs": len(record.get("legs") or []), **({"forkOf": record["fork"]} if record.get("fork") else {})}
     entry = chain[-1]
     view = entry.get("view") or {}
-    return {"runs": runs, "toolRevision": entry.get("toolRevision"), "generation": entry.get("generation"),
+    checkout = {}
+    if view.get("mode") not in (None, "ordinary"):
+        open_ = [run for row in runs.values() if not ((q.single_run.Run(root, (run := row["run"])).read().get("view") or {}).get("enforced"))]
+        checkout = {"checkout": "only its view" if not open_ else f"not narrowed in {len(open_)} of {len(runs)} phase(s)"}
+    return {"runs": runs, "toolRevision": entry.get("toolRevision"), "generation": entry.get("generation"), **checkout,
             "mode": view.get("effective") or view.get("mode") or "ordinary", "requestedMode": view.get("requested") or view.get("mode") or "ordinary",
             **({"viewSha256": view["sha256"]} if view.get("sha256") else {}),
             **({"fallback": view["fallbackTaken"]} if view.get("fallbackTaken") else {}),
@@ -729,6 +754,108 @@ def abandon(q, root: Path, name: str, reason: str) -> dict:
     q.log(root, "done", name, disposition="abandoned")
     q.commit(root, [q.LOG], f"Abandon round {round_} of {name}", reason)
     return {"abandoned": round_, "parent": name, "withdrawn": left, "leftAtWork": at_work}
+
+
+# -- history, read as a family
+
+PROJECTION = "round-projection/v1"
+
+
+def projection(q, root: Path, data: dict, *, batch: str | None = None, parent: str | None = None) -> dict:
+    """A batch that was submitted before rounds existed, or the cases a brief's own run submitted, as a family would
+    hold them: each position with its entry, its outcome and review, its hold, what ran for it and what that cost.
+    Read from the queue, its runs' records and the landed line, and written nowhere: no entry, record or review of
+    the batch is changed, a held entry stays held, and a first attempt stays the first attempt it was. What a round
+    would have recorded and history did not (a declared view, a membership record, a seal) is listed as missing."""
+    found = [(key, e) for key in ("entries", "deadLetter") for e in data.get(key) or []]
+    by_name = {e["name"]: (key, e) for key, e in found}
+    owner = None
+    if batch:
+        heads = sorted(((key, e) for key, e in found if (e.get("submission") or {}).get("batch") == batch),
+                       key=lambda row: row[1]["submission"].get("position") or 0)
+        if not heads:
+            raise q.Problem(f"no entry of the batch {batch} is in the queue or its dead-letter list")
+    else:
+        owner = (by_name.get(parent or "") or (None, None))[1]
+        if owner is None:
+            raise q.Problem(f"no queue entry {parent}")
+        runs = set((owner.get("runs") or {}).values())
+        heads = [(key, e) for key, e in found if (e.get("generatorRun") or {}).get("run") in runs and not e.get("generatedBy")]
+    try:
+        held_batches = json.loads((root / "llm-dlc/loops/dead-letter-holds.json").read_bytes()).get("batches") or {}
+    except (OSError, ValueError):
+        held_batches = {}
+    facts = Facts(q, root)
+    rows, executions, references = [], [], 0
+    for n, (key, head) in enumerate(heads, 1):
+        chain = [(key, head)]
+        child = by_name.get(head.get("queued") or "")
+        if child and child[1].get("generatedBy") == head["name"]:
+            chain.append(child)
+        where, last = next(((k, e) for k, e in chain if e.get("state") != "done"), chain[-1])
+        if head.get("reported") and not head.get("runs"):
+            # Settled from a review that was landed already (settle_reported): a reference to it, and no execution.
+            outcome = {"state": "observed", "evidence": {k: head["reported"].get(k) for k in ("review", "commit")},
+                       "note": "its review was on the line when the entry was settled (published by the run that submitted it, "
+                               "or earlier): a reference to that review, and the line ran nothing for it"}
+            references += 1
+        else:
+            outcome = rounds.outcome_of({"operation": "delegate"}, last, where, facts)
+        ran = executions_of([e for _, e in chain])
+        executions.extend(ran)
+        its_batch = (head.get("submission") or {}).get("batch")
+        mark = (last.get("deadLetter") or {}) if where == "deadLetter" else {}
+        rows.append({
+            "position": (head.get("submission") or {}).get("position") or n, "entry": head["name"], "case": head.get("project"),
+            "pullRequests": head.get("pullRequests") or [], "attempt": "reassessment" if "/assessments/" in (head.get("project") or "") else "first",
+            "outcome": outcome, "runs": [run for _, _, run in ran], "toolRevision": head.get("toolRevision"),
+            **({"submittedBy": head["generatorRun"]["run"]} if head.get("generatorRun") else {}),
+            **({"batch": its_batch} if its_batch else {}),
+            **({"held": mark["hold"]} if mark.get("hold") else {}),
+            **({"batchHold": held_batches[its_batch]} if its_batch in held_batches else {})})
+    counts = {}
+    for row in rows:
+        counts[row["outcome"]["state"]] = counts.get(row["outcome"]["state"], 0) + 1
+    return {"schema": PROJECTION, "readOnly": True, "of": {"batch": batch} if batch else {"parent": parent},
+            "family": families.key_of(owner) if owner else None,
+            "familyThen": "bau: every case was a standalone submission then, and is shown here under what it was submitted for",
+            "denominator": {"positions": len(rows), "byOutcome": counts},
+            "positions": rows, "costs": costs_of(q, root, data, executions, referenced=references),
+            # What the submitting brief's own runs cost: where the work of a review its run published itself is counted.
+            **({"ownRuns": costs_of(q, root, data, executions_of([owner]))["totals"]} if owner else {}),
+            **({"batchHold": held_batches[batch]} if batch in held_batches else {}),
+            "missing": ["no view was declared: each worker ran from the line as it stood, with every earlier review and hint of its project in "
+                        "reach, and what it read was not recorded. By today's names these are ordinary, exposed attempts, never a blind arm",
+                        "no membership record: the position, the arm and what was in force at admission are read from the queue's entries",
+                        "no round and no seal: the brief read each review itself, and nothing fixed the set of first attempts but its own ledger"],
+            "note": "a projection: read from the queue, its runs' records and the landed line. Nothing is written, no entry is "
+                    "reopened or rerun, and a hold stays as it is. A later fix of one of these is a reassessment with an assessment "
+                    "key of its own, after the study that owns them has sealed its ledger"}
+
+
+def projection_text(seen: dict) -> str:
+    of = seen["of"]
+    counts = ", ".join(f"{n} {state}" for state, n in sorted(seen["denominator"]["byOutcome"].items())) or "no position"
+    totals = seen["costs"]["totals"]
+    lines = [f"Projection of {'the batch ' + of['batch'][:12] if of.get('batch') else 'what ' + of['parent'] + ' submitted'} (read-only): "
+             f"{seen['denominator']['positions']} position(s): {counts}",
+             f"  cost on record: ${totals['actualUsd']:.2f} reported by {totals['turns']} turn(s) of {totals['executions']} execution(s); "
+             f"${totals['estimatedUsd']:.2f} estimated; {totals['unpricedExecutions']} execution(s) with no cost on record; "
+             f"{totals['referenced']} reference(s) to a review that was landed already"]
+    if seen.get("ownRuns"):
+        own = seen["ownRuns"]
+        lines.append(f"  the brief's own runs: ${own['actualUsd']:.2f} reported by {own['turns']} turn(s) of {own['executions']} run(s); "
+                     f"${own['estimatedUsd']:.2f} estimated; {own['unpricedExecutions']} with no cost on record")
+    if seen.get("batchHold"):
+        lines.append(f"  the batch is held: {seen['batchHold'].get('reason')} (until {seen['batchHold'].get('until')})")
+    for row in seen["positions"]:
+        o = row["outcome"]
+        what = (o.get("evidence") or {}).get("review") or o.get("why") or ""
+        lines.append(f"  {row['position']}. {row['entry']} [{row['attempt']} attempt, {o['state']}"
+                     + (", held" if row.get("held") or (row.get("batchHold") and o["state"] == "blocked") else "") + f"] {what}"[:220])
+    lines += [f"  missing: {text}" for text in seen["missing"]]
+    lines.append(f"  {seen['note']}")
+    return "\n".join(lines)
 
 
 # -- what a reader is shown
