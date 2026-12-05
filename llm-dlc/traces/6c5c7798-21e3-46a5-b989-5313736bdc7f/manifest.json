@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T16:17:16.086Z",
-  "duration_seconds": 1723789,
+  "ended": "2026-12-05T16:44:09.519Z",
+  "duration_seconds": 1725403,
   "stats": {
-    "turns": 3061,
-    "api_calls": 12881,
-    "tool_calls": 11251,
+    "turns": 3064,
+    "api_calls": 12935,
+    "tool_calls": 11305,
     "tool_errors": 113,
     "compactions": 29,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32186,
-      "output_tokens": 5080615,
-      "cache_read_input_tokens": 4219059246,
-      "cache_creation_input_tokens": 17087621
+      "input_tokens": 32302,
+      "output_tokens": 5111395,
+      "cache_read_input_tokens": 4235798012,
+      "cache_creation_input_tokens": 17137547
     }
   },
   "tools": {
-    "Bash": 10775,
+    "Bash": 10829,
     "SendMessage": 229,
     "Edit": 78,
     "ToolSearch": 39,
@@ -506,24 +506,24 @@
     {
       "index": 29,
       "started": "2026-12-05T13:27:32.083Z",
-      "ended": "2026-12-05T16:17:16.086Z",
-      "turns": 24,
-      "api_calls": 161,
+      "ended": "2026-12-05T16:44:09.519Z",
+      "turns": 27,
+      "api_calls": 215,
       "usage": {
-        "input_tokens": 382,
-        "output_tokens": 76043,
-        "cache_read_input_tokens": 34991229,
-        "cache_creation_input_tokens": 256793
+        "input_tokens": 498,
+        "output_tokens": 106823,
+        "cache_read_input_tokens": 51729995,
+        "cache_creation_input_tokens": 306719
       },
-      "peak_context_tokens": 285901
+      "peak_context_tokens": 335827
     }
   ],
   "log": {
-    "sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a",
-    "bytes": 196002546,
-    "lines": 115243,
-    "gzip_bytes": 30521370,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a.jsonl.gz"
+    "sha256": "fe42adfc2ee3b23fb75393b479d1b117e1ed648be51b3fba54d79ad2dfd49ae9",
+    "bytes": 196694444,
+    "lines": 115681,
+    "gzip_bytes": 30612167,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/fe42adfc2ee3b23fb75393b479d1b117e1ed648be51b3fba54d79ad2dfd49ae9.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -32224,20 +32224,20 @@
       "log_sha256": "e62b35d3e4b54a8829b6efbd877810b7231322476288af58859b25d60b900ff3"
     },
     {
-      "change_id": "kzlozyuumwswumurxntplwvsnolqynro",
+      "change_id": "xktutulsqkwrrqoxlvunookmmsrzxnwl",
       "commit_id": null,
       "immutable": false,
-      "summary": "Record the admitted project phase",
-      "body": "pr-jackson-core-1825-c5af6af50249-brief-setup owns the setup phase of its pinned comparison.",
-      "log_sha256": "e62b35d3e4b54a8829b6efbd877810b7231322476288af58859b25d60b900ff3"
+      "summary": "Stage the proof storage briefs, split in two by the user, for the queue",
+      "body": "At the user's word (2026-12-05), their brief in-the-loop-proof-storage-lifecycle-brief.md (one storage router for setup, readiness and jobs; a durable map in Git; inputs recoverable by key; reversible, measured cleanup) is staged unchanged, with the two briefs it was split into: in-the-loop-proof-storage-current-drive-brief.md builds everything on the machine's one disk under a configured data root laid out as the drive will be, so that moving the root later is a configuration change; in-the-loop-proof-storage-two-drives-brief.md runs once the proposed 4 TB drive is attached, lists the root steps that are the user's, moves the data root onto the drive, and runs the tests that need two disks before recommending production settings. Both are product briefs with no setup, to be queued back to back right before the Kafka campaign; each adds the VF-121 principle that every new writer records its change and takes its turn.",
+      "log_sha256": "cbd99af6e3aee61e74a120f496cc9302be3bcc545c10b2cd32e76543aa750053"
     },
     {
-      "change_id": "kwspnvmnzyxzqvwkwvxvupvyolrrulrt",
+      "change_id": "noqqxvvrwqyvumnwrnrpxvpnylqwukto",
       "commit_id": null,
       "immutable": false,
-      "summary": "Record the admitted project phase",
-      "body": "pr-kafka-24425-8bb0dfe85a66-generate owns the generate phase of its pinned comparison.",
-      "log_sha256": "039b3aca4f2a3159b663be6e24fb27bf6fa63a387907cde0bd691e3c4928033a"
+      "summary": "Set up jackson-core #1825: request and pin job (verification pending)",
+      "body": "The setup phase of the #1825 pool-link brief writes its one request: case pr-1825 on the landed-tests template with the runtime closure, Maven 3.10.0 on JDK 21.0.13+9, and the jackson-base 3.3.1-SNAPSHOT parent rebuilt from jackson-bom branch 3.3 (3.3.1 is unreleased, so a fetched snapshot would not be the fix-time parent). expand wrote landed-tests (tests-run), rebuilt-inputs and caller-runtime, the plan's task names. Judgment calls J1-J6 recorded. Pin job 20261205-143930-pr-jackson-core-1825-pin-3781aa57 submitted (batch pr-jackson-core-1825-c5af6af50249-pin).",
+      "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
     },
     {
       "change_id": "mnkwzrlzzzzmpsykworvppxrnvyowymv",
@@ -32248,12 +32248,36 @@
       "log_sha256": "cbd99af6e3aee61e74a120f496cc9302be3bcc545c10b2cd32e76543aa750053"
     },
     {
-      "change_id": "xktutulsqkwrrqoxlvunookmmsrzxnwl",
+      "change_id": "kzlozyuumwswumurxntplwvsnolqynro",
       "commit_id": null,
       "immutable": false,
-      "summary": "Stage the proof storage briefs, split in two by the user, for the queue",
-      "body": "At the user's word (2026-12-05), their brief in-the-loop-proof-storage-lifecycle-brief.md (one storage router for setup, readiness and jobs; a durable map in Git; inputs recoverable by key; reversible, measured cleanup) is staged unchanged, with the two briefs it was split into: in-the-loop-proof-storage-current-drive-brief.md builds everything on the machine's one disk under a configured data root laid out as the drive will be, so that moving the root later is a configuration change; in-the-loop-proof-storage-two-drives-brief.md runs once the proposed 4 TB drive is attached, lists the root steps that are the user's, moves the data root onto the drive, and runs the tests that need two disks before recommending production settings. Both are product briefs with no setup, to be queued back to back right before the Kafka campaign; each adds the VF-121 principle that every new writer records its change and takes its turn.",
-      "log_sha256": "cbd99af6e3aee61e74a120f496cc9302be3bcc545c10b2cd32e76543aa750053"
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-c5af6af50249-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "e62b35d3e4b54a8829b6efbd877810b7231322476288af58859b25d60b900ff3"
+    },
+    {
+      "change_id": "myptooyyzzwqolmxrxnymvonxrtolkuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register Kafka share-session callback ownership histories",
+      "body": "Freeze seven public disconnect histories for Kafka #24425. The brief distinguishes the original owner from its replacement, follows partition accounting through callback return and retry, and registers predictions for a stranded session and repeated empty-group notifications.\n\nChecked all six landed blobs against the pull request, confirmed callback offsets in both retained server class files, and validated the routing, plan, links and claim rows. The four selected repository test files passed all 111 tests. The next setup handoff must bind the current input lock.",
+      "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
+    },
+    {
+      "change_id": "kwspnvmnzyxzqvwkwvxvupvyolrrulrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-kafka-24425-8bb0dfe85a66-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "039b3aca4f2a3159b663be6e24fb27bf6fa63a387907cde0bd691e3c4928033a"
+    },
+    {
+      "change_id": "qlxqqmtvqzwptmsxvnvpynlzmwnzmpur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1825: input lock and rebuild task (verification pending)",
+      "body": "The pin job 20261205-143930-pr-jackson-core-1825-pin-3781aa57 passed. Its result is recorded on another line (commit 6b07ebbbf458), and setup.py lock read it from there. The input lock (verification/setups/pr-jackson-core-1825-c5af6af50249/input-lock.json) is pinned with 7 entries and no problems: both jackson-core revisions, the JDK 21.0.13+9, Maven 3.10.0, both mirrors, and jackson-bom 7643214f68f5708e847c9ec8132b1dfb5cb50e6c, which the pin job chose by the one rule for the jackson-base 3.3.1-SNAPSHOT rebuild. The parent revision is unsigned. The fix's signature key is not among the batch's keys and was not checked.\n\nsetup.py tasks wrote the readiness operation for the task rebuilt-inputs (13771c05f14b) and its job 20261205-143930-pr-jackson-core-1825-pr-1825-rebuilt-inpu-d9bebbf4 in batch pr-jackson-core-1825-c5af6af50249. landed-tests and caller-runtime wait for that receipt; once it is ready, setup.py tasks runs again to write them.",
+      "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
     },
     {
       "change_id": "lzyoktyznsllmtlmqtvrrroprzspwnxq",
@@ -32328,22 +32352,6 @@
       "log_sha256": "8e3d91413fc85731af783e55fa6d408038ccbedfcb19d351a654f9546c4bf434"
     },
     {
-      "change_id": "noqqxvvrwqyvumnwrnrpxvpnylqwukto",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up jackson-core #1825: request and pin job (verification pending)",
-      "body": "The setup phase of the #1825 pool-link brief writes its one request: case pr-1825 on the landed-tests template with the runtime closure, Maven 3.10.0 on JDK 21.0.13+9, and the jackson-base 3.3.1-SNAPSHOT parent rebuilt from jackson-bom branch 3.3 (3.3.1 is unreleased, so a fetched snapshot would not be the fix-time parent). expand wrote landed-tests (tests-run), rebuilt-inputs and caller-runtime, the plan's task names. Judgment calls J1-J6 recorded. Pin job 20261205-143930-pr-jackson-core-1825-pin-3781aa57 submitted (batch pr-jackson-core-1825-c5af6af50249-pin).",
-      "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
-    },
-    {
-      "change_id": "qlxqqmtvqzwptmsxvnvpynlzmwnzmpur",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Set up jackson-core #1825: input lock and rebuild task (verification pending)",
-      "body": "The pin job 20261205-143930-pr-jackson-core-1825-pin-3781aa57 passed. Its result is recorded on another line (commit 6b07ebbbf458), and setup.py lock read it from there. The input lock (verification/setups/pr-jackson-core-1825-c5af6af50249/input-lock.json) is pinned with 7 entries and no problems: both jackson-core revisions, the JDK 21.0.13+9, Maven 3.10.0, both mirrors, and jackson-bom 7643214f68f5708e847c9ec8132b1dfb5cb50e6c, which the pin job chose by the one rule for the jackson-base 3.3.1-SNAPSHOT rebuild. The parent revision is unsigned. The fix's signature key is not among the batch's keys and was not checked.\n\nsetup.py tasks wrote the readiness operation for the task rebuilt-inputs (13771c05f14b) and its job 20261205-143930-pr-jackson-core-1825-pr-1825-rebuilt-inpu-d9bebbf4 in batch pr-jackson-core-1825-c5af6af50249. landed-tests and caller-runtime wait for that receipt; once it is ready, setup.py tasks runs again to write them.",
-      "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
-    },
-    {
       "change_id": "vntwpkprmxmmqovwottzlntuyultrnnk",
       "commit_id": null,
       "immutable": false,
@@ -32358,6 +32366,150 @@
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1825-c5af6af50249-brief-setup finished its pinned setup phase.",
       "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
+    },
+    {
+      "change_id": "vwsnrqmpxzmxtqpzpsyzwytquytsszmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-jackson-core-1825-c5af6af50249-brief aside",
+      "body": "pr-jackson-core-1825-c5af6af50249-brief is blocked at notes: single_run.py notes pr-jackson-core-1825-c5af6af50249-brief-setup: single_run.py: llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md has no `## Setup record` section, or an empty one: continue the setup run, whose texts ask for it (`python3 jobs/setup.py record REQUEST --into llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md` writes it). It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
+    },
+    {
+      "change_id": "pntyxkxtmzrpnrztuzowtnwrsopvspqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-kafka-24425-8bb0dfe85a66-generate into the line",
+      "body": "The single-agent run pr-kafka-24425-8bb0dfe85a66-generate (session aae1e113-0e8d-4a77-9dc6-7a50f551d38b) worked in the workspace proof-line-184837f2ef06b194d9 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
+    },
+    {
+      "change_id": "lwookmokwqtuszrkznulkwuyztqpzpyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-kafka-24425-8bb0dfe85a66 aside",
+      "body": "pr-kafka-24425-8bb0dfe85a66 is blocked at generate-land: single_run.py land pr-kafka-24425-8bb0dfe85a66-generate: single_run.py: the merge is made but its commit reported: the check after commit pntyxkxtmzrp found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "221cf4441689cf79a187cbfb62b719aaece7a6021760d454810f53820df1e30a"
+    },
+    {
+      "change_id": "qysmztmmyvwqzvtzzsokvsopupktvlxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take an absolute home path out of the queue's set-aside commit message",
+      "body": "The queue's commit setting pr-jackson-core-1825-c5af6af50249-brief aside quoted single_run.py's blocker, which names the setup notes file by its absolute path under the user's home directory; the trace manifest copies commit messages, so check reported it as an unredacted home path and username. The commit (vwsnrqmp, not pushed) is reworded with the path relative to the checkout; its LLM-Trace line is unchanged.",
+      "log_sha256": "fe3ed8900c96b6496310a491d274acaee13d42114edd5ff18b852f141477d368"
+    },
+    {
+      "change_id": "uuuxkokkyzmzkmwwtsxvprxpzrtqruvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release pr-kafka-24425-8bb0dfe85a66 from its hold in the dead-letter list",
+      "body": "`brief_queue.py release pr-kafka-24425-8bb0dfe85a66`: it returns to the brief queue at its place, at the line's e76531a9184b.",
+      "log_sha256": "2f8080ebfab6e2e1fd8ac5039e12bcedfe1b4fc28a038536d7774890353a1ccb"
+    },
+    {
+      "change_id": "tvtsllvpsqpyvlyzvynklvlvrznsnxkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-kafka-24425-8bb0dfe85a66-generate finished its pinned generate phase.",
+      "log_sha256": "d693bedfa7757c8a52460e1a42b9f9e407fc3f0da6db87152e083ddb5462c8a0"
+    },
+    {
+      "change_id": "kqsxpmpvvwlltwmlsppulpymnnypuolp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return pr-jackson-core-1825-c5af6af50249-brief from the dead-letter list",
+      "body": "The landed line at 210243b3fffe no longer holds what blocked pr-jackson-core-1825-c5af6af50249-brief at notes (single_run.py notes pr-jackson-core-1825-c5af6af50249-brief-setup: single_run.py: llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md has no `## Setup record` section, or an empty one: continue the setup run, whose texts ask for it (`python3 jobs/setup.py record REQUEST --into llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md` writes it)): it is back in the brief queue at its place, with its records, and nothing of it that landed is run again.",
+      "log_sha256": "d693bedfa7757c8a52460e1a42b9f9e407fc3f0da6db87152e083ddb5462c8a0"
+    },
+    {
+      "change_id": "vtunmsysyllpkztmlxwnsnxprlqxrltt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue's state and the Jackson setup's resolution jobs after a commit race",
+      "body": "At 16:28:34 the Jackson setup agent's commit in its own workspace and the queue's next crossed, and the unpushed line since develop 8e1bcf77 came out in two copies (identical trees, differing only in trace trailers). The copy that carries both sessions' trailers, and that the running agent's workspace sits on, is kept; the duplicates are abandoned. This commit holds what the queue and the watcher's wait had not been able to commit: the queue setting pr-jackson-core-1825-c5af6af50249-brief aside again while its setup run writes its record, the two resolution jobs that setup admitted with their readiness records, and the case's assembly record.",
+      "log_sha256": "6c27c515b70ad46aab94250ccbf1d0f69512eb9924e21504c1355025f75f3951"
+    },
+    {
+      "change_id": "ylxtooxzxkyzxywqkpvlwnzololqvkky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take an absolute home path out of the queue's return-from-dead-letter commit message",
+      "body": "The queue's commit returning pr-jackson-core-1825-c5af6af50249-brief from the dead-letter list quoted the earlier blocker, which names the setup notes file by its absolute path under the user's home directory; the trace manifests copy commit messages, so check reported it in two sessions. The commit (kqsxpmpv, not pushed) is reworded with the path relative to the checkout; its LLM-Trace lines are unchanged.",
+      "log_sha256": "8be8a25c3326c4060103645bb7d3a96c1148037651fe786df20280598d778875"
+    },
+    {
+      "change_id": "ntrtssslxsmkzurlswrwvwyrupuzsqov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return pr-jackson-core-1825-c5af6af50249-brief from the dead-letter list",
+      "body": "The landed line at 210243b3fffe no longer holds what blocked pr-jackson-core-1825-c5af6af50249-brief at notes (single_run.py notes pr-jackson-core-1825-c5af6af50249-brief-setup: single_run.py: llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md has no `## Setup record` section, or an empty one: continue the setup run, whose texts ask for it (`python3 jobs/setup.py record REQUEST --into llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md` writes it)): it is back in the brief queue at its place, with its records, and nothing of it that landed is run again.",
+      "log_sha256": "3ddcfdfd6c9b1c3119c8a6269b7686fb2c9c399b8f8280d4512657aa9e898fa1"
+    },
+    {
+      "change_id": "zlyyzuxosnklrtussmumqzwntkmqpros",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-jackson-core-1825-c5af6af50249-brief aside",
+      "body": "pr-jackson-core-1825-c5af6af50249-brief is blocked at notes: single_run.py notes pr-jackson-core-1825-c5af6af50249-brief-setup: single_run.py: llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md has no `## Setup record` section, or an empty one: continue the setup run, whose texts ask for it (`python3 jobs/setup.py record REQUEST --into llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md` writes it). It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "3ddcfdfd6c9b1c3119c8a6269b7686fb2c9c399b8f8280d4512657aa9e898fa1"
+    },
+    {
+      "change_id": "ztsryuzoutvtklunytpusrwwuxxowmkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief pr-kafka-24425-8bb0dfe85a66-brief",
+      "body": "The brief ~/code/in-the-loop/verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callback-ownership-1/pr-kafka-24425-8bb0dfe85a66-brief.md is copied unchanged to verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callback-ownership-1/pr-kafka-24425-8bb0dfe85a66-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-kafka-24425-8bb0dfe85a66, with its own settings {\"generate\": \"none\"}. It was written by the generation run pr-kafka-24425-8bb0dfe85a66-generate from the pull requests of ~/code/in-the-loop/verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callback-ownership-1/pr-kafka-24425-8bb0dfe85a66-urls.md.",
+      "log_sha256": "3ddcfdfd6c9b1c3119c8a6269b7686fb2c9c399b8f8280d4512657aa9e898fa1"
+    },
+    {
+      "change_id": "sxtmnnquvrzvvuolxqqrwlmzmmzowrqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Freeze the generated project brief",
+      "body": "The domain handoff uses these exact authored questions.",
+      "log_sha256": "3ddcfdfd6c9b1c3119c8a6269b7686fb2c9c399b8f8280d4512657aa9e898fa1"
+    },
+    {
+      "change_id": "yqywzywxmrxwnokutzvzqrmsxlspwmrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-kafka-24425-8bb0dfe85a66-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "3ddcfdfd6c9b1c3119c8a6269b7686fb2c9c399b8f8280d4512657aa9e898fa1"
+    },
+    {
+      "change_id": "qwnytxklqvuyokwokvkuwqtkxvwvnztz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261205-162836-resolve-90334fd130f2-pr-1825-build-the-j: passed: 1 passed step(s) in 1m53s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261205-162836-resolve-df090069cb9c-pr-1825-the-plan-s: passed: 1 passed step(s) in 1m53s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1825-c5af6af50249-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "fc9eb7523d756018b8c766c308148b38b3a266433e1b8b8455ef0e4ac15cdabf"
+    },
+    {
+      "change_id": "xyqoxtzwvznyrwssplnroxovrswkuxlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-jackson-core-1825-c5af6af50249-brief in the dead-letter list",
+      "body": "pr-jackson-core-1825-c5af6af50249-brief stays in the brief queue's dead-letter list whatever the line does: Kept in the dead-letter list until its setup run, continued after its four jobs come back, writes its setup record; until then each return and set-aside quotes a blocker naming an absolute path. `brief_queue.py release pr-jackson-core-1825-c5af6af50249-brief` ends the hold.",
+      "log_sha256": "d43e44dc397546d0c4e2d703363bec9f14cc3e5fc44a58e4178409afbaf50740"
+    },
+    {
+      "change_id": "ulwmovpnosnnuykqlszyskzkxvkuxyos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261205-143930-pr-jackson-core-1825-pr-1825-caller-runti-6a222a66: passed: 2 passed step(s) in 1m20s, peak 846.0 MiB (estimated 30m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10: passed: 3 passed step(s) in 1m59s, peak 1.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the pr-jackson-core-1825-c5af6af50249-brief-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "0a6d0c5471fc0121da5cfbe329067d4fe0e18cff6b83343b562208ef197f0b24"
+    },
+    {
+      "change_id": "lzwpzqtrorvnnulmpqorqmlskwpwkvnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-concurrency-proof-library on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-concurrency-proof-library`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "fe42adfc2ee3b23fb75393b479d1b117e1ed648be51b3fba54d79ad2dfd49ae9"
     }
   ],
   "logs": {
@@ -32545,7 +32697,8 @@
       "bytes": 190155603,
       "lines": 112312,
       "gzip_bytes": 29516433,
-      "url": null
+      "url": null,
+      "resealed": "3df855814f4d00d0a0251b804df8ebc5b5e339562c7dc4b604bc49b1ca92c3c8"
     },
     "041a0b2531ba33e292765c373009b64480b89d63403362264ffb5159492e41b7": {
       "bytes": 95064693,
@@ -32671,7 +32824,7 @@
       "bytes": 171168339,
       "lines": 101305,
       "gzip_bytes": 26433401,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/05183f5a7743ec2e1a82d812258f3aba247b322c3d76cd35d363ddf8a7384f26.jsonl.gz"
     },
     "051ee11748d91b5d3c54960de9759a4061093fc708b9aa97887be830b0dc52dc": {
       "bytes": 14243635,
@@ -32809,7 +32962,7 @@
       "bytes": 155100627,
       "lines": 91438,
       "gzip_bytes": 23931689,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0658a65e6102dac2ae72c02ade1e6f77ccb1f45905cdc312d2cee830683f90c2.jsonl.gz"
     },
     "065ea774a1076e690213cb3b2022ca646af3189fda5e86fcdbd6fdc30f5fb976": {
       "bytes": 150518611,
@@ -32906,7 +33059,7 @@
       "bytes": 162513670,
       "lines": 96125,
       "gzip_bytes": 25098693,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/087231186f38c3928451dc0dc0f88c551e94feeba58f75bb640e4240be96cd38.jsonl.gz"
     },
     "087ecc0016560dde2447eeaf2412f2e0a1c899e32acc0f1ae408b304714e4a06": {
       "bytes": 157767005,
@@ -33018,6 +33171,12 @@
       "gzip_bytes": 24477356,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0a580d86f4900d3382fbcedf41b8111eb11f89c0c060b33f0b31360ebc76095c.jsonl.gz"
     },
+    "0a6d0c5471fc0121da5cfbe329067d4fe0e18cff6b83343b562208ef197f0b24": {
+      "bytes": 196599609,
+      "lines": 115616,
+      "gzip_bytes": 30600401,
+      "url": null
+    },
     "0a802009b8e84135aef28063c07ff361d64c3f86ca80c4f0efc4db70bd087529": {
       "bytes": 27928695,
       "lines": 12211,
@@ -33028,7 +33187,7 @@
       "bytes": 156521986,
       "lines": 92483,
       "gzip_bytes": 24116178,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0a80bd551b972f76ac9ebc4ec6b665b888fe7e21b85274e07ad7ad6f596a1d59.jsonl.gz"
     },
     "0aae5bdb8cff71f45639045db56724c1bd775c00269201187386363efa0bf65d": {
       "bytes": 24697374,
@@ -33064,13 +33223,13 @@
       "bytes": 154977577,
       "lines": 91410,
       "gzip_bytes": 23907768,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0b22fe8178bc7d427e90b73be1fbe15d67ddd782d7eb666cc33442bf877d16e3.jsonl.gz"
     },
     "0b2cd067d71da18b950c9370d865f225fd5809efae2045f9f775499737653506": {
       "bytes": 170718901,
       "lines": 101013,
       "gzip_bytes": 26374095,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/0b2cd067d71da18b950c9370d865f225fd5809efae2045f9f775499737653506.jsonl.gz"
     },
     "0b42e3085c1a7ea20d383a81fccaf8f971ca5150ff708be94d8ccf0fa9411670": {
       "bytes": 77017065,
@@ -33731,7 +33890,7 @@
       "bytes": 162604006,
       "lines": 96200,
       "gzip_bytes": 25108452,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/16cc459570f7513d9d96da5c304ce5b50078aa2214a49b21b765116964a4505d.jsonl.gz"
     },
     "16d9364a18b41f710b8e72d44f039f82001cc31e8f40bc759ff17361b16ae046": {
       "bytes": 14925226,
@@ -34331,7 +34490,7 @@
       "bytes": 160332842,
       "lines": 95336,
       "gzip_bytes": 24607864,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/24a8d0026ceef00310c5f98308737e139f660be3b1dc2f9476618e8a194477e1.jsonl.gz"
     },
     "24c3036d3434cf5bf0f2fb71c9d1e688d8da53068d110a545e178ae7277e73af": {
       "bytes": 81532517,
@@ -34617,6 +34776,12 @@
       "gzip_bytes": 16072186,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2be3c600f9de68d4b9e5feb46f4e6eef527b5d22e698011985d91c49ade415b3.jsonl.gz"
     },
+    "2be5d26d74a5b3daeb037b12e1d123983b8ccd87796edc9c1f0333af30ffda6b": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2be5d26d74a5b3daeb037b12e1d123983b8ccd87796edc9c1f0333af30ffda6b.jsonl.gz"
+    },
     "2bf791009dd20ce6a3bf664bdfb7c686f882ae6c854fd87af25ed9f520bc1bd2": {
       "bytes": 89532646,
       "lines": 49858,
@@ -34762,6 +34927,12 @@
       "lines": 100925,
       "gzip_bytes": 26362651,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2f6dd3de593d9b7c62388e5f37bdc544d007b27094d20380bf54afb1af197b82.jsonl.gz"
+    },
+    "2f8080ebfab6e2e1fd8ac5039e12bcedfe1b4fc28a038536d7774890353a1ccb": {
+      "bytes": 196161354,
+      "lines": 115350,
+      "gzip_bytes": 30540831,
+      "url": null
     },
     "2f89c8a1d40791187798b276a06ab888745d11cc506b8b75606c430e3795799a": {
       "bytes": 168202651,
@@ -35488,6 +35659,12 @@
       "gzip_bytes": 21868055,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3dbf1ce8475144ce70d1ca054f791a87655931242614e153820f67db1b5f5167.jsonl.gz"
     },
+    "3ddcfdfd6c9b1c3119c8a6269b7686fb2c9c399b8f8280d4512657aa9e898fa1": {
+      "bytes": 196512736,
+      "lines": 115568,
+      "gzip_bytes": 30589087,
+      "url": null
+    },
     "3de01b80fef8f8423cbc70ed6924f8d91f650154283177e2669d998a93d26ae2": {
       "bytes": 110514091,
       "lines": 64391,
@@ -35499,6 +35676,12 @@
       "lines": 22647,
       "gzip_bytes": 7951494,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3df61c1047a81218b474d176416a82cd1d538661997498280b0dcbe15bc843d0.jsonl.gz"
+    },
+    "3df855814f4d00d0a0251b804df8ebc5b5e339562c7dc4b604bc49b1ca92c3c8": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3df855814f4d00d0a0251b804df8ebc5b5e339562c7dc4b604bc49b1ca92c3c8.jsonl.gz"
     },
     "3dffaa5bb86aa33288e56d0d448ccc40522046d68cea45fb577060b783effa32": {
       "bytes": 97554236,
@@ -35559,7 +35742,7 @@
       "bytes": 160430022,
       "lines": 95418,
       "gzip_bytes": 24619717,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3eeec9124f48d8ca0555b411b4952583542ea7f50e783012818bb2d37407703a.jsonl.gz"
     },
     "3f0dc3e4c10762b6ab93c22b90cff9054ac880ff1a7e8f7768f2aa57a7e7d29d": {
       "bytes": 58328163,
@@ -36166,7 +36349,7 @@
       "bytes": 155123546,
       "lines": 91463,
       "gzip_bytes": 23934562,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4b28973259a56065d104e8c394a6de16536ee4a7b7d870b0a69bc2844b77d2ca.jsonl.gz"
     },
     "4b4f41f18935c7de37d85e028bc2f30502a3039b26adacf1532f507ac9888a0b": {
       "bytes": 75877143,
@@ -36719,7 +36902,7 @@
       "bytes": 175406471,
       "lines": 103593,
       "gzip_bytes": 27186438,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5634971ef19a799025a08d9134c60735ec6719679ede2d3953799d9161567bdd.jsonl.gz"
     },
     "563562d4aabbfb82ac5321f5cd10ec16d0b46341361031d378bfd9f37f7c5a61": {
       "bytes": 123373724,
@@ -37359,7 +37542,7 @@
       "bytes": 179106071,
       "lines": 106377,
       "gzip_bytes": 27646752,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/62b0184bb7b09b4640e9cd42ad71c33d8261800859a15b0bbfbfdbc0cc2e71b6.jsonl.gz"
     },
     "62c1d673955b37993834ec43e5b83bb12f782a3127485100e0e9541710ced32f": {
       "bytes": 188925718,
@@ -37661,7 +37844,7 @@
       "bytes": 175149264,
       "lines": 103436,
       "gzip_bytes": 27146083,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/694470f747ce08c11c9a64be4db90e88c63f45b4f8b12d2a34bc6c9ec8233c0f.jsonl.gz"
     },
     "699ae3b3fb32259df6ca9cd2495d1b2e97d285985f475c04369969180184e3f8": {
       "bytes": 51114197,
@@ -37797,6 +37980,12 @@
       "lines": 23868,
       "gzip_bytes": 8150330,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/6c10c67a423514fce244156b5e2050156423c530e0f2f25a26ba2f6fa0a8e927.jsonl.gz"
+    },
+    "6c27c515b70ad46aab94250ccbf1d0f69512eb9924e21504c1355025f75f3951": {
+      "bytes": 196380706,
+      "lines": 115487,
+      "gzip_bytes": 30569394,
+      "url": null
     },
     "6c5b16fa258a1ced520515d0b55c02dff23ce6c50a22842a627ac03d980bfef4": {
       "bytes": 61521290,
@@ -38333,6 +38522,12 @@
       "lines": 35428,
       "gzip_bytes": 10694577,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/794fde99a5c491f5e1c86b7e1a25cf9d1930bd1fc9d2381f5f9c604c269abe0a.jsonl.gz"
+    },
+    "797eb8e3383a303c2de2aa5690e27051f30342daff8e0571363e0dbce1d88c59": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/797eb8e3383a303c2de2aa5690e27051f30342daff8e0571363e0dbce1d88c59.jsonl.gz"
     },
     "797ffbc2ad35dbb4b619689273829e015c459891e9052d62264582efa9ec64dc": {
       "bytes": 190467169,
@@ -39098,7 +39293,8 @@
       "bytes": 188715626,
       "lines": 111216,
       "gzip_bytes": 29349888,
-      "url": null
+      "url": null,
+      "resealed": "a5af4cf3d93f8e533d96ee4e9f6e7dab15a1970a765329130d235d76aeb009b6"
     },
     "88e85650a1cbde7a2970324d19aa6da3050d9daa9b16b3052e37d62e6627cee7": {
       "bytes": 159498457,
@@ -39303,6 +39499,12 @@
       "lines": 49065,
       "gzip_bytes": 13651676,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8be6df300c99b1bc3f5eab107d5c0ebfca0ab372f2be78651488f61851471b6c.jsonl.gz"
+    },
+    "8be8a25c3326c4060103645bb7d3a96c1148037651fe786df20280598d778875": {
+      "bytes": 196445859,
+      "lines": 115535,
+      "gzip_bytes": 30577053,
+      "url": null
     },
     "8c05293e14c75a48384ede5aae601ac57b41b5fb47d2745d03c473db07faa262": {
       "bytes": 150669663,
@@ -39557,7 +39759,7 @@
       "bytes": 180709435,
       "lines": 106687,
       "gzip_bytes": 28048836,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8fc0b088b0b04568b9b91f2ba736af3e8094081d874233e0a61c11fabf5efc09.jsonl.gz"
     },
     "900d46f4d429d36d9bc4f8d1b69594ae000a58735a01fe6a68463a87cabc4d02": {
       "bytes": 81085154,
@@ -39611,7 +39813,7 @@
       "bytes": 181717341,
       "lines": 107411,
       "gzip_bytes": 28180528,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/90ef50b61852f87110a08a5a1765399f4d5829a4d550fa8c15dde121c5c1ff96.jsonl.gz"
     },
     "90fbb2660abda45a8fef86cd8cd4507f99411979926640b9545b05865806e886": {
       "bytes": 120345060,
@@ -40147,7 +40349,8 @@
       "bytes": 190517043,
       "lines": 112614,
       "gzip_bytes": 29545919,
-      "url": null
+      "url": null,
+      "resealed": "2be5d26d74a5b3daeb037b12e1d123983b8ccd87796edc9c1f0333af30ffda6b"
     },
     "9d3d80d57d1e147c5224ab3bc34dc88ea8866247254be71ea918109b46022a88": {
       "bytes": 146104871,
@@ -40513,6 +40716,12 @@
       "gzip_bytes": 29771441,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a57a6a65445ac917096afe1d025efe91aa7123ab7a260c0c22fb3d9035e988dd.jsonl.gz"
     },
+    "a5af4cf3d93f8e533d96ee4e9f6e7dab15a1970a765329130d235d76aeb009b6": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a5af4cf3d93f8e533d96ee4e9f6e7dab15a1970a765329130d235d76aeb009b6.jsonl.gz"
+    },
     "a5ce097fb6094c05785306d1425abfb2d28cf2cf072f1cec4932bcb6dbfa9953": {
       "bytes": 126529345,
       "lines": 74974,
@@ -40589,7 +40798,7 @@
       "bytes": 181459605,
       "lines": 107242,
       "gzip_bytes": 28151036,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a745fa5e055c0e45a71f712fc62271e3827f54d4b686e757c689f774fd9abb5a.jsonl.gz"
     },
     "a750e8d1ba027083be0f21112fd81980d610e458fefea766a01e80d072a128da": {
       "bytes": 87928436,
@@ -41208,7 +41417,8 @@
       "bytes": 191716537,
       "lines": 113384,
       "gzip_bytes": 29711468,
-      "url": null
+      "url": null,
+      "resealed": "ffc8dcc0854928e21f00abf80319f0bb1f6ba950cfd8486a1e8f2a17d1862419"
     },
     "b4430c0be2adc9b729e3da8e749712534656d15c7531c437a53ceac73f85ccb3": {
       "bytes": 140977091,
@@ -41567,6 +41777,12 @@
       "gzip_bytes": 15990479,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/bb731ef02f7b4be01af3e58fc6f720e8f5ab87880355432de0b32bff35d6ad32.jsonl.gz"
     },
+    "bb9afbc55a617ae33f1133dd10802ff9a95af05b30600eadc68250c8f1d019b4": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/bb9afbc55a617ae33f1133dd10802ff9a95af05b30600eadc68250c8f1d019b4.jsonl.gz"
+    },
     "bba6121b5a4c25a5cd235d0fe733722ea68ed11f63ae5a0a0383961752e4a543": {
       "bytes": 142538158,
       "lines": 84356,
@@ -41740,7 +41956,7 @@
       "bytes": 165258042,
       "lines": 98049,
       "gzip_bytes": 25467680,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/beee734aadcdf5f2e21b42445828c6ae5ac2181cc680595d2e70b1c925255860.jsonl.gz"
     },
     "befeee700ee1d39f911856e8a4cb30a212b3148c9dae43cecb6d7cce415afd33": {
       "bytes": 142080414,
@@ -42089,7 +42305,7 @@
       "bytes": 178989587,
       "lines": 106298,
       "gzip_bytes": 27632489,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c52ec8283749f73162bbe57d5b64120e0fd2d1f151decbb0a7cdae4a6c620c37.jsonl.gz"
     },
     "c537e753831b92c55850aaa300ed5264845e3a3fe1d2a509ca027d533b0e4bc0": {
       "bytes": 141897243,
@@ -42366,7 +42582,7 @@
       "bytes": 179062753,
       "lines": 106350,
       "gzip_bytes": 27641166,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ca70019914bd7e061f2c4713a100117e226a641ae1f10e2eb86d1c0efc1c5221.jsonl.gz"
     },
     "ca7e398bf0ac71e8ff4925bc235c6b6f6b7df8cb970172f5499c9516a1e7a218": {
       "bytes": 76898622,
@@ -42799,6 +43015,12 @@
       "gzip_bytes": 13928384,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d3f10f93b4dd815cbf739f7eccaf7f8f568f69cfa8e3334eb055eefcc5fbb8c3.jsonl.gz"
     },
+    "d43e44dc397546d0c4e2d703363bec9f14cc3e5fc44a58e4178409afbaf50740": {
+      "bytes": 196566210,
+      "lines": 115598,
+      "gzip_bytes": 30596380,
+      "url": null
+    },
     "d43f02cbc916ba6ac8241809462a7059991144176bb823e073ceeff669328310": {
       "bytes": 100460008,
       "lines": 56503,
@@ -42897,6 +43119,12 @@
       "gzip_bytes": 27226030,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d68ac49576d8471a733f49a575dbffbf2e588a96b5b68298d0d1c86a599666ac.jsonl.gz"
     },
+    "d693bedfa7757c8a52460e1a42b9f9e407fc3f0da6db87152e083ddb5462c8a0": {
+      "bytes": 196232342,
+      "lines": 115387,
+      "gzip_bytes": 30553499,
+      "url": null
+    },
     "d6d4fe4932fe24356b632eaa8604346c38754f84223a49048bf09c23c92e2874": {
       "bytes": 45645944,
       "lines": 21264,
@@ -42913,7 +43141,7 @@
       "bytes": 182613422,
       "lines": 107824,
       "gzip_bytes": 28327534,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/d6e8430992699a691ff2a5475faa772153b173fef0cf6984a201263d1e40b2cc.jsonl.gz"
     },
     "d6ead7fc36e624ce10816dc65fe5a3181c38894529eb25080afecb94f404c7fb": {
       "bytes": 127113297,
@@ -43101,7 +43329,8 @@
       "bytes": 185685556,
       "lines": 109763,
       "gzip_bytes": 28779114,
-      "url": null
+      "url": null,
+      "resealed": "797eb8e3383a303c2de2aa5690e27051f30342daff8e0571363e0dbce1d88c59"
     },
     "da9e484b019a06e7d73c7ecb872f7959b646e95e4f16649905f49faa9c44a454": {
       "bytes": 85612529,
@@ -43551,7 +43780,7 @@
       "bytes": 165008364,
       "lines": 97901,
       "gzip_bytes": 25428824,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e30b8c196d901a15feb94e3afbdefe280b41b90198dd304e5f1b2f5f9f5701c1.jsonl.gz"
     },
     "e3389033167904be7877fbff506b45f9c42bcf2a971d7d6e73cb55577e024ff5": {
       "bytes": 168829816,
@@ -43807,7 +44036,7 @@
       "bytes": 158999309,
       "lines": 94423,
       "gzip_bytes": 24425660,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e6d15c6a9d1c46caccbb0f3098d3ce1ab597598510e59a1f4afef509cc705846.jsonl.gz"
     },
     "e70b6bad7b13050825596d31aa93e28005d9e7f20e55849fc062fa1518594610": {
       "bytes": 123543203,
@@ -43837,7 +44066,7 @@
       "bytes": 183117276,
       "lines": 108123,
       "gzip_bytes": 28406378,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e7b9bef9ce4d49b2a17be93906299b1066b1b30ede9e815c54d535ef7b129806.jsonl.gz"
     },
     "e7f1fb4d1bb999fb6df0eac2b9e6d38d71a553c9866567e2c567acdf0b56a89c": {
       "bytes": 180684597,
@@ -44400,7 +44629,8 @@
       "bytes": 184614166,
       "lines": 109057,
       "gzip_bytes": 28623336,
-      "url": null
+      "url": null,
+      "resealed": "bb9afbc55a617ae33f1133dd10802ff9a95af05b30600eadc68250c8f1d019b4"
     },
     "f25f3db5a3c6c955c6e66352de87d606786aa24811173076862fa464e0b3e2d6": {
       "bytes": 124211883,
@@ -44499,7 +44729,7 @@
       "bytes": 182660128,
       "lines": 107860,
       "gzip_bytes": 28333337,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f3f03374f11f06de32b5286d11c9fa0848b94178bdf0a51cc8022386836a8384.jsonl.gz"
     },
     "f3f98c368201ffd23b8999386d534b0827a941e92ea302bdcb161bcca818cdb5": {
       "bytes": 91633047,
@@ -44933,7 +45163,7 @@
       "bytes": 182642970,
       "lines": 107848,
       "gzip_bytes": 28331610,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/fb6e04a16e339e163c4658098e84c2cab3282ab805b8efd45e853f4714de7cd4.jsonl.gz"
     },
     "fb7ca9240f484f3337800918eda3b3f97336824f750acb75baaf3896dceaec89": {
       "bytes": 120929175,
@@ -45007,6 +45237,12 @@
       "lines": 111729,
       "gzip_bytes": 29433014,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/fc9332d209cf501f8545cb8ed142d49df550bd2a5f47b419ec14e5ae0a45362f.jsonl.gz"
+    },
+    "fc9eb7523d756018b8c766c308148b38b3a266433e1b8b8455ef0e4ac15cdabf": {
+      "bytes": 196545670,
+      "lines": 115588,
+      "gzip_bytes": 30593744,
+      "url": null
     },
     "fca4765b8990f30abc7be8089c4605cfb477bce4460571501f07dd99fe9cb735": {
       "bytes": 144198139,
@@ -45098,6 +45334,18 @@
       "gzip_bytes": 12010586,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/fe3ea1c966d17f93dac313d98213c6336bba2bf52e767aad6b08c35fd33e7770.jsonl.gz"
     },
+    "fe3ed8900c96b6496310a491d274acaee13d42114edd5ff18b852f141477d368": {
+      "bytes": 196100417,
+      "lines": 115314,
+      "gzip_bytes": 30532965,
+      "url": null
+    },
+    "fe42adfc2ee3b23fb75393b479d1b117e1ed648be51b3fba54d79ad2dfd49ae9": {
+      "bytes": 196694444,
+      "lines": 115681,
+      "gzip_bytes": 30612167,
+      "url": null
+    },
     "fe5b3a5b83cb116041d2a5918c412bf997049f0b3c907fe1218ba7464ff7ba55": {
       "bytes": 74870456,
       "lines": 39908,
@@ -45156,7 +45404,7 @@
       "bytes": 162432288,
       "lines": 96079,
       "gzip_bytes": 25085566,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ff7175029a849c2c0d0a66c5d59b5bd1970bdb458a49a51d7a2dd181bfdf9cf8.jsonl.gz"
     },
     "ff8c349b1a7cd7783917560332df5ed502db827588231a735dfbcdc07b8ca76a": {
       "bytes": 14851953,
@@ -45169,6 +45417,12 @@
       "lines": 6319,
       "gzip_bytes": 2452582,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ffa4616029208c8b940c02e4e5bc659c80328724dd3144d6fad0b88f4cca8452.jsonl.gz"
+    },
+    "ffc8dcc0854928e21f00abf80319f0bb1f6ba950cfd8486a1e8f2a17d1862419": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ffc8dcc0854928e21f00abf80319f0bb1f6ba950cfd8486a1e8f2a17d1862419.jsonl.gz"
     },
     "fffe08ea204d5e266f7dc525a5348c4f96755b37743b8b1fa9c96c7abe593ca5": {
       "bytes": 190025916,
