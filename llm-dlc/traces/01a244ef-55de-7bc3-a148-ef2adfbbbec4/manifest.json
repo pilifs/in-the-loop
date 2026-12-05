@@ -12,19 +12,19 @@
     "codex-auto-review"
   ],
   "started": "2026-12-05T06:41:05.526Z",
-  "ended": "2026-12-05T08:36:42.788Z",
-  "duration_seconds": 6937,
+  "ended": "2026-12-05T08:39:58.298Z",
+  "duration_seconds": 7133,
   "stats": {
-    "turns": 6,
-    "api_calls": 14,
+    "turns": 7,
+    "api_calls": 15,
     "tool_calls": 0,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 150476,
+    "peak_context_tokens": 155619,
     "usage": {
-      "input_tokens": 367397,
-      "output_tokens": 1472,
-      "cache_read_input_tokens": 1034368,
+      "input_tokens": 372744,
+      "output_tokens": 1616,
+      "cache_read_input_tokens": 1184640,
       "cache_creation_input_tokens": 0
     }
   },
@@ -34,24 +34,24 @@
     {
       "index": 0,
       "started": "2026-12-05T06:41:05.526Z",
-      "ended": "2026-12-05T08:36:42.788Z",
-      "turns": 6,
-      "api_calls": 14,
+      "ended": "2026-12-05T08:39:58.298Z",
+      "turns": 7,
+      "api_calls": 15,
       "usage": {
-        "input_tokens": 367397,
-        "output_tokens": 1472,
-        "cache_read_input_tokens": 1034368,
+        "input_tokens": 372744,
+        "output_tokens": 1616,
+        "cache_read_input_tokens": 1184640,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 150476
+      "peak_context_tokens": 155619
     }
   ],
   "log": {
-    "sha256": "bf539491eaa997122995d3f274b22e544c7443c702ffdf4622d11d13341441ed",
-    "bytes": 992285,
-    "lines": 170,
-    "gzip_bytes": 219755,
-    "path": "llm-dlc/traces/01a244ef-55de-7bc3-a148-ef2adfbbbec4/logs/bf539491eaa997122995d3f274b22e544c7443c702ffdf4622d11d13341441ed.jsonl.gz"
+    "sha256": "52f5861ae3f691bbe5467a6d650874f564956332b404b82a43ab460e5aade869",
+    "bytes": 1049601,
+    "lines": 182,
+    "gzip_bytes": 227476,
+    "path": "llm-dlc/traces/01a244ef-55de-7bc3-a148-ef2adfbbbec4/logs/52f5861ae3f691bbe5467a6d650874f564956332b404b82a43ab460e5aade869.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -350,6 +350,14 @@
       "summary": "Integrate the complete stream audit and pack its original outputs",
       "body": "Merge the final collector revision 0712f155daf1, which includes all 100 jobs of this run, with the qualified feature branch. Reopen each captured output against the producing collector, then rehome 1251 byte-identical loose files into checked per-job archives. All first attempts remain recoverable. The ordinary receipt folders hold the validated two-release replays, and both report the expected result.\n\nThe integrated reviews still establish both bounded Codec callers on both releases, retain all five UTF-8 residuals and separate the two finite XXH32 results from cold factory startup. The independent audit passed with nine reproduced decisions or censuses and fourteen rejected evidence changes. The merge was conflict-free, the trace records were regenerated, and all 105 local handoff links resolved.",
       "log_sha256": "bf539491eaa997122995d3f274b22e544c7443c702ffdf4622d11d13341441ed"
+    },
+    {
+      "change_id": "rwkzrsvqvkmrvyrukwtwpvrzqtwmsqup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace formal-stream collector 0712f155daf1 (local feature integration) left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/formal-verification-opportunities/audit.py, verification/experiments/formal-verification-opportunities/codec_transition.py, verification/experiments/formal-verification-opportunities/collect.py, verification/experiments/formal-verification-opportunities/controls.py, verification/experiments/formal-verification-opportunities/measure.py, verification/experiments/formal-verification-opportunities/methods.py, verification/experiments/formal-verification-opportunities/model_bridge.py, verification/experiments/formal-verification-opportunities/results_page.py, verification/experiments/formal-verification-opportunities/review.py, verification/experiments/formal-verification-opportunities/selector_mapping.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "52f5861ae3f691bbe5467a6d650874f564956332b404b82a43ab460e5aade869"
     }
   ],
   "logs": {
@@ -369,6 +377,12 @@
       "bytes": 897250,
       "lines": 147,
       "gzip_bytes": 202086,
+      "url": null
+    },
+    "52f5861ae3f691bbe5467a6d650874f564956332b404b82a43ab460e5aade869": {
+      "bytes": 1049601,
+      "lines": 182,
+      "gzip_bytes": 227476,
       "url": null
     },
     "539e7913d44cdfccacea4fc42f69ec8018b1b8e6dafd7728f3b1f95050fdf7c7": {
