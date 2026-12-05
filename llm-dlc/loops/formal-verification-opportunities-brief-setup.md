@@ -31,7 +31,8 @@ caller's historical class bytes were not found, so its class is compiled from th
 new (J4); lz4-java is checked on the official vector, not its randomized upstream test (J5); the checker is built
 from this repository's own git directory (J7). The first pin was blocked because the commons-codec mirror is a
 partial clone without the 1.14 tree; the source now names this machine's full mirror, `commons-codec-full.git`,
-which holds both release trees whole (J9).
+which holds both release trees whole (J9). The second pin passed: the input lock is pinned, 22 entries, with nothing
+cloned from outside. The four task jobs are in batch `formal-verification-opportunities`.
 
 ## Setup record
 
