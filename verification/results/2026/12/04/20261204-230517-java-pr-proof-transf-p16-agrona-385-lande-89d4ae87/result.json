@@ -1,0 +1,731 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87",
+  "title": "p16-agrona-385: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m48s, peak 2.1 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87.json",
+    "sha256": "fa7d2f5d68d43726089b2de105a7a0068003991594563bb86f4a4bbfdbaf8f4c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87",
+      "title": "p16-agrona-385: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-proof-transfer-20 (request verification/setups/java-pr-proof-transfer-20/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-proof-transfer-20"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "p16-agrona-385",
+      "batch": {
+        "id": "java-pr-proof-transfer-20",
+        "row": "p16-agrona-385-landed-tests",
+        "work": "89d4ae87e31207e2da1eaf401fce70646dbb462ede55c9c96a922c361871bdf7"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/java-pr-proof-transfer-20-brief.md",
+        "at": "2026-12-04T23:05:17+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json fix verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json parent verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json transplant verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-ecb9dcea"
+    }
+  },
+  "sourceCommit": "b011938af0fb4598a0713f0d5138a57cfc483077",
+  "startedAt": "2026-12-05T00:13:19+00:00",
+  "finishedAt": "2026-12-05T00:15:22+00:00",
+  "wallSeconds": 123.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 527899,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "adda2a7776f7a6c7a1312d0f79ff745e6910f66b",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2243260416,
+    "wallSeconds": 108.6,
+    "cpuSeconds": 282.5,
+    "memoryOfEstimate": 0.35,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json fix verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 36.331,
+      "cpuSeconds": 94.848,
+      "cpuThrottledSeconds": 12.997,
+      "peakMemoryBytes": 2243260416,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 55,
+        "bytes": 6377,
+        "sha256": "7fc30fde223616840dd973fce2e05a5ac04cdf4afd24395a5740e0453741a147",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.",
+        "Daemon will be stopped at the end of the build ",
+        "Specifying 'org.gradle.java.installations.auto-detect' as a project property on the command line has been deprecated. This is scheduled to be removed in Gradle 10. Instead, specify it as a Gradle property: '-Dorg.gradle.java.installations.auto-detect=false'. Consult the upgrading guide for further i",
+        "> Task :buildSrc:compileJava",
+        "> Task :buildSrc:compileGroovy NO-SOURCE",
+        "> Task :buildSrc:processResources NO-SOURCE",
+        "> Task :buildSrc:classes",
+        "> Task :buildSrc:jar",
+        "Specifying 'org.gradle.java.installations.auto-download' as a project property on the command line has been deprecated. This is scheduled to be removed in Gradle 10. Instead, specify it as a Gradle property: '-Dorg.gradle.java.installations.auto-download=false'. Consult the upgrading guide for furth",
+        "",
+        "> Configure project :agrona",
+        "Specifying 'org.gradle.java.installations.paths' as a project property on the command line has been deprecated. This is scheduled to be removed in Gradle 10. Instead, specify it as a Gradle property: '-Dorg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem'. Consult ",
+        "",
+        "> Task :agrona:compileJava",
+        "> Task :agrona:byteBuddy",
+        "> Task :agrona:bundleNativeLibrary NO-SOURCE",
+        "> Task :agrona:processResources NO-SOURCE",
+        "> Task :agrona:classes",
+        "> Task :agrona:generatePrimitiveSpecialisations",
+        "> Task :agrona:compileGeneratedJava",
+        "> Task :agrona:processGeneratedResources NO-SOURCE",
+        "> Task :agrona:generatedClasses",
+        "> Task :agrona:jar",
+        "> Task :agrona:compileTestJava",
+        "> Task :agrona:processTestResources",
+        "> Task :agrona:testClasses",
+        "",
+        "> Task :agrona:test",
+        "OpenJDK 64-Bit Server VM warning: CreateCoredumpOnCrash specified, but core dumps have been disabled. To enable core dumping, try \"ulimit -c unlimited\" before starting Java again",
+        "",
+        "> Task :agrona:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/work/verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/.build-p16-agrona-385-fix-ob",
+        "",
+        "BUILD SUCCESSFUL in 32s",
+        "11 actionable tasks: 11 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p16-agrona-385\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its i",
+        "binding control on agrona-2.7.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/agrona/AbstractMutableDirectBuffer.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.agrona.BufferExpansionTest"
+          ],
+          "executed": 8,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json parent verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 37.552,
+      "cpuSeconds": 98.128,
+      "cpuThrottledSeconds": 13.424,
+      "peakMemoryBytes": 2194317312,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 55,
+        "bytes": 6441,
+        "sha256": "12a512da7ceeca9b4df6314c87cb6e038b98f6b086cf60f4ec04c263154f7d60",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.",
+        "Daemon will be stopped at the end of the build ",
+        "Specifying 'org.gradle.java.installations.auto-detect' as a project property on the command line has been deprecated. This is scheduled to be removed in Gradle 10. Instead, specify it as a Gradle property: '-Dorg.gradle.java.installations.auto-detect=false'. Consult the upgrading guide for further i",
+        "> Task :buildSrc:compileJava",
+        "> Task :buildSrc:compileGroovy NO-SOURCE",
+        "> Task :buildSrc:processResources NO-SOURCE",
+        "> Task :buildSrc:classes",
+        "> Task :buildSrc:jar",
+        "Specifying 'org.gradle.java.installations.auto-download' as a project property on the command line has been deprecated. This is scheduled to be removed in Gradle 10. Instead, specify it as a Gradle property: '-Dorg.gradle.java.installations.auto-download=false'. Consult the upgrading guide for furth",
+        "",
+        "> Configure project :agrona",
+        "Specifying 'org.gradle.java.installations.paths' as a project property on the command line has been deprecated. This is scheduled to be removed in Gradle 10. Instead, specify it as a Gradle property: '-Dorg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem'. Consult ",
+        "",
+        "> Task :agrona:compileJava",
+        "> Task :agrona:byteBuddy",
+        "> Task :agrona:bundleNativeLibrary NO-SOURCE",
+        "> Task :agrona:processResources NO-SOURCE",
+        "> Task :agrona:classes",
+        "> Task :agrona:generatePrimitiveSpecialisations",
+        "> Task :agrona:compileGeneratedJava",
+        "> Task :agrona:processGeneratedResources NO-SOURCE",
+        "> Task :agrona:generatedClasses",
+        "> Task :agrona:jar",
+        "> Task :agrona:compileTestJava",
+        "> Task :agrona:processTestResources",
+        "> Task :agrona:testClasses",
+        "",
+        "> Task :agrona:test",
+        "OpenJDK 64-Bit Server VM warning: CreateCoredumpOnCrash specified, but core dumps have been disabled. To enable core dumping, try \"ulimit -c unlimited\" before starting Java again",
+        "",
+        "> Task :agrona:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/work/verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/.build-p16-agrona-385-parent",
+        "",
+        "BUILD SUCCESSFUL in 33s",
+        "11 actionable tasks: 11 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p16-agrona-385\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its i",
+        "binding control on agrona-2.7.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/agrona/AbstractMutableDirectBuffer.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json transplant verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 34.675,
+      "cpuSeconds": 89.533,
+      "cpuThrottledSeconds": 11.697,
+      "peakMemoryBytes": 2205536256,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 70,
+        "bytes": 7574,
+        "sha256": "5218086c0119f237abb38d9bda133902e882090da380e923efadbca036506797",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :agrona:byteBuddy",
+        "> Task :agrona:bundleNativeLibrary NO-SOURCE",
+        "> Task :agrona:processResources NO-SOURCE",
+        "> Task :agrona:classes",
+        "> Task :agrona:generatePrimitiveSpecialisations",
+        "> Task :agrona:compileGeneratedJava",
+        "> Task :agrona:compileTestJava",
+        "> Task :agrona:processTestResources",
+        "> Task :agrona:testClasses",
+        "",
+        "> Task :agrona:test FAILED",
+        "OpenJDK 64-Bit Server VM warning: CreateCoredumpOnCrash specified, but core dumps have been disabled. To enable core dumping, try \"ulimit -c unlimited\" before starting Java again",
+        "",
+        "BufferExpansionTest > shouldNotExpandWhenSourceIsShorterThanLength(MutableDirectBuffer) > [1] ExpandableArrayBuffer{, capacity=128, byteArray=byte[128]} FAILED",
+        "    org.opentest4j.AssertionFailedError: expected: <128> but was: <648>",
+        "        at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:569)",
+        "        at app//org.agrona.BufferExpansionTest.shouldNotExpandWhenSourceIsShorterThanLength(BufferExpansionTest.java:67)",
+        "",
+        "BufferExpansionTest > shouldNotExpandWhenSourceIsShorterThanLength(MutableDirectBuffer) > [2] ExpandableDirectByteBuffer{address=124682372176352, capacity=128, byteBuffer=java.nio.DirectByteBuffer[pos=0 lim=128 cap=128]} FAILED",
+        "    org.opentest4j.AssertionFailedError: expected: <128> but was: <648>",
+        "        at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:569)",
+        "        at app//org.agrona.BufferExpansionTest.shouldNotExpandWhenSourceIsShorterThanLength(BufferExpansionTest.java:67)",
+        "",
+        "8 tests completed, 2 failed",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/work/verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/.build-p16-agrona-385-transp",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':agrona:test'.",
+        "> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/work/verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/.build-p16-agrona-385-trans",
+        "",
+        "* Try:",
+        "> Run with --scan to get full insights from a Build Scan (powered by Develocity).",
+        "",
+        "BUILD FAILED in 31s",
+        "9 actionable tasks: 9 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"p16-agrona-385\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its i"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 881,
+      "sha256": "e8118cba406bb8858ddd4d23463ff6e8e89d1bf93295b5a19f6cf9282bf51cb0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 39898,
+      "sha256": "18937dfb8df0501caa8c98ebb50fffbfd6463911b04c72a271e69c89e68489f8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 927,
+      "sha256": "781d0633fd57ca465ddc10ac42bd4e2bd17ab0699698eac238d8318aab5e1cf1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 39901,
+      "sha256": "22daa4760ecce426583129265753f283d614a2e12a26ee213011ea8f50fe0bd4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1113,
+      "sha256": "749fbc077b6e4fdb4860badfce783a7acadc21e71f5e0f6f5ee6e64cca054118",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T00:16:04+00:00",
+    "applied": [
+      "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "41a6bcad0c97cf753374fdab583c45054555367a794237c2f5d084f28fcd2914",
+    "disk": {
+      "resultBytes": 151552,
+      "retainedBytes": 5111808
+    }
+  },
+  "attempt": {
+    "id": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87.001.a8733c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/readiness/fd31e2051785c322",
+      "env": "PT20_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/readiness/fd31e2051785c322/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/readiness/fd31e2051785c322/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/readiness/fd31e2051785c322/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "db8f0b1698e3731c74bc1e11bb07f0dc3414ec756647d23b4a0b937fcbafe0c1",
+      "receiptAt": "2026-12-05T00:13:08+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/agrona.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261205-000218-resolve-fd31e2051785-p16-agrona-385-buil",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 14.0,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87.001.a8733c"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87.001.a8733c"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87.001.a8733c"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87.001.a8733c"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87.001.a8733c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 4082.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 123.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 108.6,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 282.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 108.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-05T00:00:54+00:00",
+      "announcedAt": "2026-12-05T00:02:01+00:00",
+      "seenAt": "2026-12-05T00:04:25+00:00",
+      "admittedAt": "2026-12-05T00:13:19+00:00",
+      "startedAt": "2026-12-05T00:13:19+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 67.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 144.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 534.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 745.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261205-000218-resolve-fd31e2051785-p16-agrona-385-buil for readiness fd31e2051785 has not finished",
+          "at": "2026-12-05T00:04:26+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T001522Z-554697576b4e4f79",
+      "outputs": "20261205T001522Z-594942b7669abc80",
+      "diff": "20261205T001522Z-62963355c823c131"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 689211731968,
+    "peakBytes": 3812978688,
+    "endBytes": 2854498304,
+    "retainedBytes": 5079040,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

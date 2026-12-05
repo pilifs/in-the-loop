@@ -1,0 +1,70 @@
+transplanted agrona/src/test/java/org/agrona/BufferExpansionTest.java
+case=p16-agrona-385 step=transplant revision=d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: agrona; landed test classes at this pin: org.agrona.BufferExpansionTest
+profile setting native-library-left-out: applied
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/work/verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/.build-p16-agrona-385-transplant-10b23fcq/gradle-dist-9.8.0/gradle-9.8.0/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/readiness/fd31e2051785c322/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/work/verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/.build-p16-agrona-385-transplant-10b23fcq/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/work/verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/.build-p16-agrona-385-transplant-10b23fcq/mavenlocal-empty -x :agrona-native-lib:bootstrapZig -x :agrona-native-lib:compileNative --continue :agrona:test --tests org.agrona.BufferExpansionTest
+
+Welcome to Gradle 9.8.0!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Specifying 'org.gradle.java.installations.auto-detect' as a project property on the command line has been deprecated. This is scheduled to be removed in Gradle 10. Instead, specify it as a Gradle property: '-Dorg.gradle.java.installations.auto-detect=false'. Consult the upgrading guide for further information: https://docs.gradle.org/9.8.0/userguide/upgrading_version_9.html#toolchain-project-properties
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:processResources NO-SOURCE
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+Specifying 'org.gradle.java.installations.auto-download' as a project property on the command line has been deprecated. This is scheduled to be removed in Gradle 10. Instead, specify it as a Gradle property: '-Dorg.gradle.java.installations.auto-download=false'. Consult the upgrading guide for further information: https://docs.gradle.org/9.8.0/userguide/upgrading_version_9.html#toolchain-project-properties
+
+> Configure project :agrona
+Specifying 'org.gradle.java.installations.paths' as a project property on the command line has been deprecated. This is scheduled to be removed in Gradle 10. Instead, specify it as a Gradle property: '-Dorg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem'. Consult the upgrading guide for further information: https://docs.gradle.org/9.8.0/userguide/upgrading_version_9.html#toolchain-project-properties
+
+> Task :agrona:compileJava
+> Task :agrona:byteBuddy
+> Task :agrona:bundleNativeLibrary NO-SOURCE
+> Task :agrona:processResources NO-SOURCE
+> Task :agrona:classes
+> Task :agrona:generatePrimitiveSpecialisations
+> Task :agrona:compileGeneratedJava
+> Task :agrona:compileTestJava
+> Task :agrona:processTestResources
+> Task :agrona:testClasses
+
+> Task :agrona:test FAILED
+OpenJDK 64-Bit Server VM warning: CreateCoredumpOnCrash specified, but core dumps have been disabled. To enable core dumping, try "ulimit -c unlimited" before starting Java again
+
+BufferExpansionTest > shouldNotExpandWhenSourceIsShorterThanLength(MutableDirectBuffer) > [1] ExpandableArrayBuffer{, capacity=128, byteArray=byte[128]} FAILED
+    org.opentest4j.AssertionFailedError: expected: <128> but was: <648>
+        at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:569)
+        at app//org.agrona.BufferExpansionTest.shouldNotExpandWhenSourceIsShorterThanLength(BufferExpansionTest.java:67)
+
+BufferExpansionTest > shouldNotExpandWhenSourceIsShorterThanLength(MutableDirectBuffer) > [2] ExpandableDirectByteBuffer{address=124682372176352, capacity=128, byteBuffer=java.nio.DirectByteBuffer[pos=0 lim=128 cap=128]} FAILED
+    org.opentest4j.AssertionFailedError: expected: <128> but was: <648>
+        at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:569)
+        at app//org.agrona.BufferExpansionTest.shouldNotExpandWhenSourceIsShorterThanLength(BufferExpansionTest.java:67)
+
+8 tests completed, 2 failed
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/work/verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/.build-p16-agrona-385-transplant-10b23fcq/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':agrona:test'.
+> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87/001-a8733c/work/verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/.build-p16-agrona-385-transplant-10b23fcq/tree/agrona/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 31s
+9 actionable tasks: 9 executed
+build-exit=1
+{"buildExit": 1, "case": "p16-agrona-385", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "native-library-left-out"}]}, "errors": 0, "failing": ["org.agrona.BufferExpansionTest.[1] ExpandableArrayBuffer{, capacity=128, byteArray=byte[128]}", "org.agrona.BufferExpansionTest.[2] ExpandableDirectByteBuffer{address=124682372176352, capacity=128, byteBuffer=java.nio.DirectByteBuffer[pos=0 lim=128 cap=128]}"], "failures": 2, "landedClasses": ["org.agrona.BufferExpansionTest"], "reports": 1, "revision": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0", "skipped": 0, "step": "transplant", "tests": 8, "verdict": "fails"}

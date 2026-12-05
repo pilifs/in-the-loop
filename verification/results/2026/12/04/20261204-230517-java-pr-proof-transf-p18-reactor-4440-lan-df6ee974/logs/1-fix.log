@@ -1,0 +1,224 @@
+case=p18-reactor-4440 step=fix revision=4879646289bab14c87c9704fa518b1f1cd55152a tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-1.8.0_512=1.8.0_512, jdk-11.0.33-10=11.0.33+10, jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: reactor-core; landed test classes at this pin: reactor.core.publisher.FluxRefCountGraceTest reactor.core.publisher.FluxRefCountTest
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/gradle-dist-9.9.1/gradle-9.9.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/readiness/58d72512b4ef6068/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/preload.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem,/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem,/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/mavenlocal-empty --continue :reactor-core:test --tests reactor.core.publisher.FluxRefCountGraceTest --tests reactor.core.publisher.FluxRefCountTest :reactor-core:jar :reactor-core:itlRuntimeClasspath
+
+Welcome to Gradle 9.9.1!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+
+> Configure project :
+JDK Javadoc link for this build is https://docs.oracle.com/en/java/javase/21/docs/api/
+3.8.10-SNAPSHOT is a snapshot, will use 3.8.10.BUILD-202612050011 for bnd
+[Spotless] Local run detected, ratchet from origin/main
+
+> Configure project :benchmarks
+compileJava: compiling with Java 25, targeting 8
+compileTestJava: compiling with Java 25, targeting 8
+test: running with Java 8
+
+> Configure project :docs
+compileJava: compiling with Java 25, targeting 8
+compileTestJava: compiling with Java 25, targeting 8
+test: running with Java 21
+
+> Configure project :reactor-core
+Will download and perform baseline comparison with 3.8.9
+Available number of processors is 4
+compileBlockHoundTestJava: compiling with Java 25, targeting 8
+compileJava: compiling with Java 25, targeting 8
+compileJava11Java: compiling with Java 25, targeting 11
+compileJava11TestJava: compiling with Java 25, targeting 11
+compileJava21Java: compiling with Java 25, targeting 21
+compileJava21TestJava: compiling with Java 25, targeting 21
+compileJcstressJava: compiling with Java 25, targeting 8
+compileTckTestJava: compiling with Java 25, targeting 8
+compileTestJava: compiling with Java 25, targeting 8
+compileWithContextPropagation102TestJava: compiling with Java 25, targeting 8
+compileWithMicrometerTestJava: compiling with Java 25, targeting 8
+blockHoundTest: running with Java 8
+java11Test: running with Java 11
+java21Test: running with Java 21
+loops: running with Java 8
+tckTest: running with Java 8
+test: running with Java 8
+withContextPropagation102Test: running with Java 8
+withMicrometerTest: running with Java 8
+
+> Configure project :reactor-core-micrometer
+compileJava: compiling with Java 25, targeting 8
+compileTestJava: compiling with Java 25, targeting 8
+test: running with Java 8
+
+> Configure project :reactor-test
+Will download and perform baseline comparison with 3.8.9
+compileJava: compiling with Java 25, targeting 8
+compileTestJava: compiling with Java 25, targeting 8
+test: running with Java 8
+
+> Configure project :reactor-tools
+will run mock gradle build from /home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-tools/build/mock-gradle
+compileBuildPluginTestJava: compiling with Java 25, targeting 8
+compileJarFileTestJava: compiling with Java 25, targeting 8
+compileJava: compiling with Java 25, targeting 8
+compileJavaAgentTestJava: compiling with Java 25, targeting 8
+compileTestJava: compiling with Java 25, targeting 8
+buildPluginTest: running with Java 17
+jarFileTest: running with Java 8
+javaAgentTest: running with Java 8
+shadedJarTest: running with Java 8
+test: running with Java 8
+
+> Task :reactor-test:processResources NO-SOURCE
+
+> Task :reactor-core:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/main/java/reactor/core/publisher/Flux.java:73: warning: [deprecation] Metrics in reactor.util has been deprecated
+import reactor.util.Metrics;
+                   ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/main/java/reactor/core/publisher/Mono.java:64: warning: [deprecation] Metrics in reactor.util has been deprecated
+import reactor.util.Metrics;
+                   ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/main/java/reactor/core/publisher/MonoMetrics.java:23: warning: [deprecation] Metrics in reactor.util has been deprecated
+import reactor.util.Metrics;
+                   ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/main/java/reactor/core/publisher/FluxMetrics.java:38: warning: [deprecation] Metrics in reactor.util has been deprecated
+import reactor.util.Metrics.MicrometerConfiguration;
+                   ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/main/java/reactor/core/publisher/FluxMetrics.java:38: warning: [deprecation] Metrics in reactor.util has been deprecated
+import reactor.util.Metrics.MicrometerConfiguration;
+                   ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/main/java/reactor/core/publisher/FluxMetrics.java:38: warning: [deprecation] MicrometerConfiguration in Metrics has been deprecated
+import reactor.util.Metrics.MicrometerConfiguration;
+                           ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/main/java/reactor/core/publisher/MonoMetricsFuseable.java:27: warning: [deprecation] Metrics in reactor.util has been deprecated
+import reactor.util.Metrics;
+                   ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/main/java/reactor/core/publisher/FluxMetricsFuseable.java:29: warning: [deprecation] Metrics in reactor.util has been deprecated
+import reactor.util.Metrics;
+                   ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/main/java/reactor/core/publisher/FluxMetricsFuseable.java:31: warning: [deprecation] FluxMetrics in reactor.core.publisher has been deprecated
+import static reactor.core.publisher.FluxMetrics.*;
+                                    ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/main/java/reactor/core/scheduler/Schedulers.java:47: warning: [deprecation] Metrics in reactor.util has been deprecated
+import reactor.util.Metrics;
+                   ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/main/java/reactor/core/scheduler/SchedulerMetricDecorator.java:35: warning: [deprecation] Metrics in reactor.util has been deprecated
+import reactor.util.Metrics;
+                   ^
+warning: unknown enum constant ElementType.MODULE
+warning: unknown enum constant ElementType.MODULE
+13 warnings
+
+> Task :reactor-core:processResources
+> Task :reactor-core:classes
+
+> Task :reactor-test:compileJava
+warning: unknown enum constant ElementType.MODULE
+warning: unknown enum constant ElementType.MODULE
+2 warnings
+
+> Task :reactor-test:classes
+> Task :reactor-core:compileJava11Java
+> Task :reactor-core:compileJava21Java
+> Task :reactor-core:processJava11Resources NO-SOURCE
+> Task :reactor-core:java11Classes
+> Task :reactor-core:processJava21Resources NO-SOURCE
+> Task :reactor-core:java21Classes
+
+> Task :reactor-core:jar
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/build/tmp/jar/bnd17378404506486517630.bnd:0: warning: Unused Export-Package instructions: [io.micrometer.*] 
+
+> Task :reactor-test:jar
+
+> Task :reactor-core:compileTestJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/test/java/reactor/test/TestBestPracticesArchTest.java:48: warning: [deprecation] DISPLAY_NAME_PLACEHOLDER in ParameterizedTest has been deprecated
+						.contains(ParameterizedTest.DISPLAY_NAME_PLACEHOLDER);
+						                           ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:858: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>) in Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).first()
+		^
+  where ELEMENT,ACTUAL,ELEMENT_ASSERT are type-variables:
+    ELEMENT extends Object declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+    ACTUAL extends List<? extends ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+    ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT,ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:860: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>) in Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(1)
+		^
+  where ELEMENT,ACTUAL,ELEMENT_ASSERT are type-variables:
+    ELEMENT extends Object declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+    ACTUAL extends List<? extends ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+    ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT,ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:862: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>) in Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(2)
+		^
+  where ELEMENT,ACTUAL,ELEMENT_ASSERT are type-variables:
+    ELEMENT extends Object declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+    ACTUAL extends List<? extends ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+    ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT,ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:864: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>) in Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(3)
+		^
+  where ELEMENT,ACTUAL,ELEMENT_ASSERT are type-variables:
+    ELEMENT extends Object declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+    ACTUAL extends List<? extends ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+    ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT,ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:866: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>) in Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(4)
+		^
+  where ELEMENT,ACTUAL,ELEMENT_ASSERT are type-variables:
+    ELEMENT extends Object declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+    ACTUAL extends List<? extends ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+    ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT,ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)
+/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/test/java/reactor/core/ScannableTest.java:513: warning: [deprecation] tagsDeduplicated() in Scannable has been deprecated
+		assertThat(Scannable.from(f).tagsDeduplicated())
+		                            ^
+7 warnings
+
+> Task :reactor-core:processTestResources
+> Task :reactor-core:testClasses
+
+> Task :reactor-core:test
+Test class reactor.core.publisher.FluxRefCountTest
+Test class reactor.core.publisher.FluxRefCountGraceTest
+Test class reactor.core.publisher.FluxRefCountTest
+Test class reactor.core.publisher.FluxRefCountGraceTest
+Test class reactor.core.publisher.FluxRefCountTest
+Test class reactor.core.publisher.FluxRefCountGraceTest
+Test class reactor.core.publisher.FluxRefCountTest
+Test class reactor.core.publisher.FluxRefCountGraceTest
+Test class reactor.core.publisher.FluxRefCountTest
+Test class reactor.core.publisher.FluxRefCountGraceTest
+
+Gradle Test Run :reactor-core:test Results: SUCCESS (44 tests, 44 successes, 0 failures, 0 skipped)
+
+> Task :reactor-core:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 16s
+15 actionable tasks: 15 executed
+build-exit=0
+{"buildExit": 0, "case": "p18-reactor-4440", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.12.19.jar", "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-1.8.0_512": {"feature": 8, "implementor": "Eclipse Adoptium", "version": "1.8.0_512"}, "jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [], "runtime": {"reactor-core": {"entries": 2, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["reactor.core.publisher.FluxRefCountGraceTest", "reactor.core.publisher.FluxRefCountTest"], "reports": 2, "revision": "4879646289bab14c87c9704fa518b1f1cd55152a", "skipped": 0, "step": "fix", "tests": 44}
+binding control on reactor-core-3.8.10-SNAPSHOT.jar: packed again it is bound at the level of its entries; with reactor/core/publisher/FluxRefCount$RefCountInner.class changed it is not bound
+1 jar(s) kept; changed classes found: 6

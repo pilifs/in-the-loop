@@ -1,0 +1,760 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974",
+  "title": "p18-reactor-4440: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m46s, peak 3.2 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/04/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974.json",
+    "sha256": "3e3cbc7598f84589adf31588eeb756fd329b7a1d97b7863d77c0db4c845e8930",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974",
+      "title": "p18-reactor-4440: landed-tests on the prepared inputs",
+      "description": "A task of the setup java-pr-proof-transfer-20 (request verification/setups/java-pr-proof-transfer-20/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "java-pr-proof-transfer-20"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "p18-reactor-4440",
+      "batch": {
+        "id": "java-pr-proof-transfer-20",
+        "row": "p18-reactor-4440-landed-tests",
+        "work": "df6ee974c48789ca33d2ad2e446be14548b34b1831a6cb9e33dbd53b67c17d22"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/java-pr-proof-transfer-20-brief.md",
+        "at": "2026-12-04T23:05:17+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p18-reactor-4440.json fix verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p18-reactor-4440.json parent verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p18-reactor-4440.json transplant verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/tests-fix.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/artifacts-fix.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/tests-parent.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/artifacts-parent.json",
+        "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-ee39ab1d"
+    }
+  },
+  "sourceCommit": "b011938af0fb4598a0713f0d5138a57cfc483077",
+  "startedAt": "2026-12-05T00:10:22+00:00",
+  "finishedAt": "2026-12-05T00:14:26+00:00",
+  "wallSeconds": 244.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 527899,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "0968010c562dd75447b3ebdccc17840f751d69689bb7951f993b6105f5e2f5ce",
+      "commit": "adda2a7776f7a6c7a1312d0f79ff745e6910f66b",
+      "formatLevel": 4
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3446849536,
+    "wallSeconds": 226.5,
+    "cpuSeconds": 606.6,
+    "memoryOfEstimate": 0.54,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p18-reactor-4440.json fix verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 78.515,
+      "cpuSeconds": 211.981,
+      "cpuThrottledSeconds": 26.685,
+      "peakMemoryBytes": 3201441792,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 224,
+        "bytes": 21946,
+        "sha256": "78dcdefac3576c55deb0aff72587183c6bd239fd215e69ee7f07bb650b72f811",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    ACTUAL extends List<? extends ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)",
+        "    ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT,ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fix-omr8d0ff/tree/reactor-core/src/test/java/reactor/co",
+        "\t\tassertThat(Scannable.from(f).tagsDeduplicated())",
+        "\t\t                            ^",
+        "7 warnings",
+        "",
+        "> Task :reactor-core:processTestResources",
+        "> Task :reactor-core:testClasses",
+        "",
+        "> Task :reactor-core:test",
+        "Test class reactor.core.publisher.FluxRefCountTest",
+        "Test class reactor.core.publisher.FluxRefCountGraceTest",
+        "Test class reactor.core.publisher.FluxRefCountTest",
+        "Test class reactor.core.publisher.FluxRefCountGraceTest",
+        "Test class reactor.core.publisher.FluxRefCountTest",
+        "Test class reactor.core.publisher.FluxRefCountGraceTest",
+        "Test class reactor.core.publisher.FluxRefCountTest",
+        "Test class reactor.core.publisher.FluxRefCountGraceTest",
+        "Test class reactor.core.publisher.FluxRefCountTest",
+        "Test class reactor.core.publisher.FluxRefCountGraceTest",
+        "",
+        "Gradle Test Run :reactor-core:test Results: SUCCESS (44 tests, 44 successes, 0 failures, 0 skipped)",
+        "",
+        "> Task :reactor-core:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-fi",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 16s",
+        "15 actionable tasks: 15 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p18-reactor-4440\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by it",
+        "binding control on reactor-core-3.8.10-SNAPSHOT.jar: packed again it is bound at the level of its entries; with reactor/core/publisher/FluxRefCount$RefCountInner.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 2,
+          "suites": [
+            "reactor.core.publisher.FluxRefCountGraceTest",
+            "reactor.core.publisher.FluxRefCountTest"
+          ],
+          "executed": 44,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p18-reactor-4440.json parent verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 75.32,
+      "cpuSeconds": 201.713,
+      "cpuThrottledSeconds": 23.944,
+      "peakMemoryBytes": 3021017088,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 223,
+        "bytes": 22019,
+        "sha256": "640098433df165fa287f207303f3400f4476b0e9d551050cbf9b380c744a02c4",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    ELEMENT extends Object declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)",
+        "    ACTUAL extends List<? extends ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)",
+        "    ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT,ELEMENT> declared in method <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(List<? extends ELEMENT>,Class<ELEMENT_ASSERT>)",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-parent-vr2ozp2s/tree/reactor-core/src/test/java/reactor",
+        "\t\tassertThat(Scannable.from(f).tagsDeduplicated())",
+        "\t\t                            ^",
+        "7 warnings",
+        "",
+        "> Task :reactor-core:processTestResources",
+        "> Task :reactor-core:testClasses",
+        "",
+        "> Task :reactor-core:test",
+        "Test class reactor.core.publisher.FluxRefCountGraceTest",
+        "Test class reactor.core.publisher.FluxRefCountTest",
+        "Test class reactor.core.publisher.FluxRefCountGraceTest",
+        "Test class reactor.core.publisher.FluxRefCountTest",
+        "Test class reactor.core.publisher.FluxRefCountGraceTest",
+        "Test class reactor.core.publisher.FluxRefCountTest",
+        "Test class reactor.core.publisher.FluxRefCountGraceTest",
+        "Test class reactor.core.publisher.FluxRefCountTest",
+        "Test class reactor.core.publisher.FluxRefCountGraceTest",
+        "",
+        "Gradle Test Run :reactor-core:test Results: SUCCESS (36 tests, 36 successes, 0 failures, 0 skipped)",
+        "",
+        "> Task :reactor-core:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-pa",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 13s",
+        "15 actionable tasks: 15 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"p18-reactor-4440\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by it",
+        "binding control on reactor-core-3.8.10-SNAPSHOT.jar: packed again it is bound at the level of its entries; with reactor/core/publisher/FluxRefCount$RefCountInner.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p18-reactor-4440.json transplant verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 72.67,
+      "cpuSeconds": 192.883,
+      "cpuThrottledSeconds": 23.35,
+      "peakMemoryBytes": 3446849536,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 257,
+        "bytes": 24125,
+        "sha256": "e55264e0619f52d1b62ecb4401ac39c767a88dfd4728b8f968783ca1dc327a9c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    java.lang.AssertionError: [source must be disconnected exactly once when the second subscriber disposes] ",
+        "    Expecting AtomicInteger(0) to have value:",
+        "      1",
+        "    but did not.",
+        "        at reactor.core.publisher.FluxRefCountTest.cancelDuringOnSubscribeThenNewSubscriberConnectsAndDisconnects(FluxRefCountTest.java:559)",
+        "Test class reactor.core.publisher.FluxRefCountGraceTest",
+        "",
+        "FluxRefCountGraceTest > cancelDuringOnSubscribeSkipsSourceConnect() FAILED",
+        "    java.lang.AssertionError: [source must not be subscribed to when the only subscriber cancelled during onSubscribe] ",
+        "    Expecting AtomicInteger(1) to have value:",
+        "      0",
+        "    but did not.",
+        "        at reactor.core.publisher.FluxRefCountGraceTest.cancelDuringOnSubscribeSkipsSourceConnect(FluxRefCountGraceTest.java:543)",
+        "Test class reactor.core.publisher.FluxRefCountTest",
+        "Test class reactor.core.publisher.FluxRefCountGraceTest",
+        "",
+        "Gradle Test Run :reactor-core:test Results: FAILURE (44 tests, 40 successes, 4 failures, 0 skipped)",
+        "",
+        "44 tests completed, 4 failed",
+        "",
+        "> Task :reactor-core:test FAILED",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-tr",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':reactor-core:test'.",
+        "> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/work/verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/.build-p18-reactor-4440-t",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 1m 10s",
+        "14 actionable tasks: 14 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"p18-reactor-4440\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by it"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1279,
+      "sha256": "a1c29c6556ee1d43e9589322f5cc12dd3e5aedde29abb7ff4d68a9fdb06c96e3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 128587,
+      "sha256": "fa0f39dfa7258a03b028f71956f6a9837eee29168257efc7b5fbfb810e9b7f76",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1326,
+      "sha256": "39eecf9fcc45021d0025bcc25abf31652df191a945614d260a4f5d52ee9f1fa5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 128590,
+      "sha256": "1c8b1ba541f9a53377b39c967d5f018ebe899609f3df14467263e3603d825b92",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1625,
+      "sha256": "09ad1ea89fbf5bd992779f03ef7efd0309e1222d49bc9344b1543205eda09d7d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-05T00:16:04+00:00",
+    "applied": [
+      "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/tests-fix.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/artifacts-fix.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/tests-parent.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/artifacts-parent.json",
+      "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "1fe7fb7bd1b07873bdfb64886459847084558002018aa09a766e4b1d279bd893",
+    "disk": {
+      "resultBytes": 380928,
+      "retainedBytes": 15597568
+    }
+  },
+  "attempt": {
+    "id": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974.001.2c7275",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/readiness/58d72512b4ef6068",
+      "env": "PT20_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/readiness/58d72512b4ef6068/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/readiness/58d72512b4ef6068/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974/001-2c7275/readiness/58d72512b4ef6068/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "8840df83a34c27507f9ff5f4ad13ed8160508fd22a91e78f94a4ac7072b35a13",
+      "receiptAt": "2026-12-05T00:09:58+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/reactor-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261205-000218-resolve-58d72512b4ef-p18-reactor-4440-bu",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 17.2,
+  "declared": [
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974.001.2c7275"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974.001.2c7275"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974.001.2c7275"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974.001.2c7275"
+    },
+    {
+      "path": "verification/setups/java-pr-proof-transfer-20/out/p18-reactor-4440/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974.001.2c7275"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3905.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 244.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 226.5,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 606.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 226.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-05T00:00:54+00:00",
+      "announcedAt": "2026-12-05T00:02:01+00:00",
+      "seenAt": "2026-12-05T00:04:25+00:00",
+      "admittedAt": "2026-12-05T00:10:22+00:00",
+      "startedAt": "2026-12-05T00:10:22+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 67.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 144.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 357.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 568.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261205-000218-resolve-58d72512b4ef-p18-reactor-4440-bu for readiness 58d72512b4ef has not finished",
+          "at": "2026-12-05T00:04:26+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261205T001426Z-645011169d332454",
+      "outputs": "20261205T001426Z-671857b8188482e6",
+      "diff": "20261205T001426Z-69577821affe7438"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 694025129984,
+    "peakBytes": 3634208768,
+    "endBytes": 2865192960,
+    "retainedBytes": 15564800,
+    "samples": 15,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
