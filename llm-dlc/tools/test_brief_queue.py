@@ -566,7 +566,7 @@ class TheHandoverToTheLandedCode(HeldQueue):
         calls, commits = [], []
 
         def admit(root, data, api, budget, **given):
-            calls.append({k: v for k, v in given.items() if v})
+            calls.append({k: v for k, v in given.items() if v and k != "only"})   # `only`: the active family's scope (families.py)
             if len(calls) == 1:
                 self.own.write_text("# the code the run landed\n")
                 data["entries"][0]["done"].append("generate-land")
@@ -1664,7 +1664,7 @@ class TheHandover(unittest.TestCase):
         # Claude Code stands in for Codex here, at an effort it has: the run's settings are what is tested.
         self.data("defaults", "client=claude", "model=claude-fable-5-2", "effort=high", "memory=none", "workspace=ws",
                   "session=new", "generateClient=claude", "generateEffort=high")
-        added = self.data("add", self.analysis / "prs.md", "generate=claude-fable-5-2")
+        added = self.data("add", self.analysis / "prs.md", "generate=claude-fable-5-2", "family=tooling")
         self.assertEqual((added["name"], added["copy"], added["brief"], added["pullRequests"]),
                          ("prs", "llm-dlc/loops/prs.md", "llm-dlc/loops/prs-brief.md", ["made/up#1", "other/thing#22"]))
         self.data("add", self.analysis / "waiting.md")
@@ -1743,6 +1743,7 @@ class TheHandover(unittest.TestCase):
         rows = self.data("status", "--json")["queue"]
         self.assertEqual([(r["name"], r["state"]) for r in rows], [("prs", "done"), ("prs-brief", "setup"), ("waiting", "queued")])
         self.assertEqual((rows[1]["source"], rows[1]["generatedBy"]), ("~/code/scripts/analysis/prs-brief.md", "prs"))
+        self.assertEqual([r["family"] for r in rows], ["tooling", "tooling", "waiting"], "the brief a list's generation wrote is for whom its list was")
         setup = json.loads((self.run_dir("prs-brief-setup") / "watch.json").read_text())
         self.assertEqual(setup["setup"]["brief"], "llm-dlc/loops/prs-brief.md")
         actions = [json.loads(line)["action"] for line in (self.root / brief_queue.LOG).read_text().splitlines()]

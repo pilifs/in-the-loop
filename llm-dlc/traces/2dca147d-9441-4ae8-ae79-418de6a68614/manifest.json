@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "2dca147d-9441-4ae8-ae79-418de6a68614",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement ~/code/scripts/analysis/in-the-loop-promotion-design-proposal.md. This capability is critical to remove a major process bottleneck that will enable us to accelerate future product",
   "client": {
@@ -12,32 +12,32 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-04T22:57:18.838Z",
-  "duration_seconds": 211908,
+  "ended": "2026-12-05T13:11:54.534Z",
+  "duration_seconds": 263183,
   "stats": {
-    "turns": 130,
-    "api_calls": 2964,
-    "tool_calls": 3194,
-    "tool_errors": 42,
-    "compactions": 22,
+    "turns": 158,
+    "api_calls": 3512,
+    "tool_calls": 3768,
+    "tool_errors": 46,
+    "compactions": 26,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 257057,
-      "output_tokens": 4169104,
-      "cache_read_input_tokens": 906379149,
-      "cache_creation_input_tokens": 11243398
+      "input_tokens": 258175,
+      "output_tokens": 5016009,
+      "cache_read_input_tokens": 1049603209,
+      "cache_creation_input_tokens": 13348231
     }
   },
   "tools": {
-    "Bash": 2683,
-    "Read": 232,
-    "Edit": 119,
-    "Write": 100,
-    "Agent": 43,
-    "ToolSearch": 8,
-    "SendMessage": 4,
-    "TaskStop": 3,
-    "ListAgents": 2
+    "Bash": 3175,
+    "Read": 276,
+    "Edit": 121,
+    "Write": 116,
+    "Agent": 48,
+    "SendMessage": 14,
+    "ToolSearch": 11,
+    "TaskStop": 4,
+    "ListAgents": 3
   },
   "files_touched": [
     ".claude/skills/orchestrate-run/queue.md",
@@ -50,9 +50,11 @@
     "jobs/archives.py",
     "jobs/case_task.py",
     "jobs/classpath.py",
+    "jobs/family_gate.py",
     "jobs/rebuild.py",
     "jobs/template.py",
     "jobs/test_classpath.py",
+    "jobs/test_family_gate.py",
     "jobs/test_rebuild.py",
     "jobs/test_template.py",
     "jobs/test_view.py",
@@ -66,6 +68,7 @@
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/dead_letter.py",
     "llm-dlc/tools/detections.py",
+    "llm-dlc/tools/families.py",
     "llm-dlc/tools/promotion.py",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/queue_lock.py",
@@ -75,6 +78,8 @@
     "llm-dlc/tools/release.py",
     "llm-dlc/tools/review_candidates.py",
     "llm-dlc/tools/review_findings.py",
+    "llm-dlc/tools/round_handoff.py",
+    "llm-dlc/tools/rounds.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_detections.py",
     "llm-dlc/tools/test_performance.py",
@@ -85,14 +90,23 @@
     "llm-dlc/tools/test_review.py",
     "llm-dlc/tools/test_review_candidates.py",
     "llm-dlc/tools/test_review_findings.py",
+    "llm-dlc/tools/test_round_handoff.py",
     "llm-dlc/tools/test_single_run.py",
     "llm-dlc/tools/test_wave_operations.py",
+    "llm-dlc/tools/test_worker_view.py",
     "llm-dlc/tools/test_workspaces.py",
     "llm-dlc/tools/transfers.py",
     "verification/experiments/proof-workflow-operations/replay.py",
     "verification/experiments/redact-by-default/replay.py",
     "verification/experiments/review-defect-register/replay.py",
     "verification/findings.md",
+    "~/.cache/in-the-loop/parent-child-assembly/commits/c5.sh",
+    "~/.cache/in-the-loop/parent-child-assembly/tmp/docs5.py",
+    "~/.cache/in-the-loop/parent-child-assembly/tmp/fix5.py",
+    "~/.cache/in-the-loop/parent-child-assembly/tmp/fix5b.py",
+    "~/.cache/in-the-loop/parent-child-assembly/tmp/fix5c.py",
+    "~/.cache/in-the-loop/parent-child-assembly/tmp/mutants5.py",
+    "~/.cache/in-the-loop/parent-child-assembly/tmp/tests5.py",
     "~/.cache/in-the-loop/promotion-design/patch_c4_decisions2.py",
     "~/.cache/in-the-loop/promotion-design/patch_c4_results.py",
     "~/.cache/in-the-loop/promotion-design/patch_c4_review_a.py",
@@ -154,6 +168,7 @@
     "~/.cache/in-the-loop/workflow-integrity/replay-steps.sh",
     "~/.cache/in-the-loop/workflow-integrity/replay-uploader.sh",
     "~/.cache/in-the-loop/workflow-integrity/results-page.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/parent-child-assembly-run.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/promotion-design-run.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/proof-workflow-operations-run.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/redact-by-default-run.md",
@@ -471,24 +486,80 @@
     {
       "index": 22,
       "started": "2026-12-04T22:56:11.958Z",
-      "ended": "2026-12-04T22:57:18.838Z",
-      "turns": 4,
-      "api_calls": 3,
+      "ended": "2026-12-05T09:39:49.300Z",
+      "turns": 5,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 6,
-        "output_tokens": 3957,
-        "cache_read_input_tokens": 134710,
-        "cache_creation_input_tokens": 48407
+        "input_tokens": 136,
+        "output_tokens": 218654,
+        "cache_read_input_tokens": 24491803,
+        "cache_creation_input_tokens": 598894
       },
-      "peak_context_tokens": 63645
+      "peak_context_tokens": 562326
+    },
+    {
+      "index": 23,
+      "started": "2026-12-05T09:42:23.954Z",
+      "ended": "2026-12-05T10:40:16.527Z",
+      "turns": 4,
+      "api_calls": 131,
+      "usage": {
+        "input_tokens": 266,
+        "output_tokens": 204713,
+        "cache_read_input_tokens": 35445209,
+        "cache_creation_input_tokens": 445359
+      },
+      "peak_context_tokens": 460597
+    },
+    {
+      "index": 24,
+      "started": "2026-12-05T10:42:12.042Z",
+      "ended": "2026-12-05T11:46:16.010Z",
+      "turns": 8,
+      "api_calls": 146,
+      "usage": {
+        "input_tokens": 298,
+        "output_tokens": 208239,
+        "cache_read_input_tokens": 40202814,
+        "cache_creation_input_tokens": 486888
+      },
+      "peak_context_tokens": 502126
+    },
+    {
+      "index": 25,
+      "started": "2026-12-05T11:48:17.366Z",
+      "ended": "2026-12-05T12:37:56.053Z",
+      "turns": 9,
+      "api_calls": 112,
+      "usage": {
+        "input_tokens": 232,
+        "output_tokens": 118192,
+        "cache_read_input_tokens": 24988830,
+        "cache_creation_input_tokens": 331710
+      },
+      "peak_context_tokens": 346948
+    },
+    {
+      "index": 26,
+      "started": "2026-12-05T12:39:38.381Z",
+      "ended": "2026-12-05T13:11:54.534Z",
+      "turns": 6,
+      "api_calls": 94,
+      "usage": {
+        "input_tokens": 192,
+        "output_tokens": 101064,
+        "cache_read_input_tokens": 18230114,
+        "cache_creation_input_tokens": 290389
+      },
+      "peak_context_tokens": 305627
     }
   ],
   "log": {
-    "sha256": "219c5c2f25ccc60abae102c09078808963b7ad5a52bceb6afe61eaf9bdcb67f8",
-    "bytes": 87339498,
-    "lines": 32253,
-    "gzip_bytes": 15232615,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/219c5c2f25ccc60abae102c09078808963b7ad5a52bceb6afe61eaf9bdcb67f8.jsonl.gz"
+    "sha256": "388c863438cfba56fe7d0d3f6551f21c4b59d8e37792aae01551724826a58a5b",
+    "bytes": 105441071,
+    "lines": 38174,
+    "gzip_bytes": 18441597,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/388c863438cfba56fe7d0d3f6551f21c4b59d8e37792aae01551724826a58a5b.jsonl.gz"
   },
   "subagents": [
     {
@@ -516,6 +587,33 @@
         "lines": 133,
         "gzip_bytes": 103673,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/c347408de34e78ec8a425c61179e0455cd041e462cdccea46fc00f3591aa3cf4.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-a0322157005a072a3",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 84,
+        "tool_calls": 99,
+        "tool_errors": 3,
+        "compactions": 0,
+        "peak_context_tokens": 453293,
+        "usage": {
+          "input_tokens": 174,
+          "output_tokens": 159776,
+          "cache_read_input_tokens": 22374743,
+          "cache_creation_input_tokens": 1529010
+        }
+      },
+      "log": {
+        "sha256": "e97807b4cb84e85c502c19f9eb5845357d4ecaa03cf1e354887e364e5910360d",
+        "bytes": 2263778,
+        "lines": 424,
+        "gzip_bytes": 500765,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/e97807b4cb84e85c502c19f9eb5845357d4ecaa03cf1e354887e364e5910360d.jsonl.gz"
       }
     },
     {
@@ -681,6 +779,33 @@
       }
     },
     {
+      "agent": "agent-a1f7782a1e7670d0c",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 54,
+        "tool_calls": 70,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 315544,
+        "usage": {
+          "input_tokens": 108,
+          "output_tokens": 31842,
+          "cache_read_input_tokens": 9899405,
+          "cache_creation_input_tokens": 315542
+        }
+      },
+      "log": {
+        "sha256": "77591e6643b5a9e58f7779a410c1f7360e7efd65cf0c85f711a850ccdf351960",
+        "bytes": 1758256,
+        "lines": 321,
+        "gzip_bytes": 423071,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/77591e6643b5a9e58f7779a410c1f7360e7efd65cf0c85f711a850ccdf351960.jsonl.gz"
+      }
+    },
+    {
       "agent": "agent-a20cf443489b220c7",
       "models": [
         "claude-fable-5-2"
@@ -705,6 +830,33 @@
         "lines": 311,
         "gzip_bytes": 134670,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/4fb7af03eaa9505c412091c586b158a9607dc5d0b744bdf35527c0b2845dcc85.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-a2709a2d2d50e6c16",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 74,
+        "tool_calls": 82,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 204306,
+        "usage": {
+          "input_tokens": 148,
+          "output_tokens": 25314,
+          "cache_read_input_tokens": 9065613,
+          "cache_creation_input_tokens": 204304
+        }
+      },
+      "log": {
+        "sha256": "e60f6661fd7ffb90214410e979146d720c586ab0e9d1bcf51137a73f94ffe6a9",
+        "bytes": 1248416,
+        "lines": 414,
+        "gzip_bytes": 245401,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/e60f6661fd7ffb90214410e979146d720c586ab0e9d1bcf51137a73f94ffe6a9.jsonl.gz"
       }
     },
     {
@@ -1113,6 +1265,33 @@
       }
     },
     {
+      "agent": "agent-a83a0255cec51257e",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 67,
+        "tool_calls": 83,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 275657,
+        "usage": {
+          "input_tokens": 134,
+          "output_tokens": 34711,
+          "cache_read_input_tokens": 12140676,
+          "cache_creation_input_tokens": 275655
+        }
+      },
+      "log": {
+        "sha256": "07b631e2e7d6b691c6cafc77b18706aee84ebbe4b08d5be3e33045e70a6868c9",
+        "bytes": 1647776,
+        "lines": 412,
+        "gzip_bytes": 375680,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/07b631e2e7d6b691c6cafc77b18706aee84ebbe4b08d5be3e33045e70a6868c9.jsonl.gz"
+      }
+    },
+    {
       "agent": "agent-a8667a509662b933a",
       "models": [
         "claude-fable-5-2"
@@ -1218,6 +1397,33 @@
         "lines": 217,
         "gzip_bytes": 154036,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/53d3127c7ce393583846ee1ebee4cc243fcb189e7ddabf4004c8772af1d1dc7f.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-abc790a906224fa6d",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 153,
+        "tool_calls": 170,
+        "tool_errors": 5,
+        "compactions": 1,
+        "peak_context_tokens": 566679,
+        "usage": {
+          "input_tokens": 312,
+          "output_tokens": 245503,
+          "cache_read_input_tokens": 52689610,
+          "cache_creation_input_tokens": 1544173
+        }
+      },
+      "log": {
+        "sha256": "63186ed69df057fd876a4789405fafe0cc56861ffc699d27474fcd32b4ef2815",
+        "bytes": 3492486,
+        "lines": 797,
+        "gzip_bytes": 745767,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/63186ed69df057fd876a4789405fafe0cc56861ffc699d27474fcd32b4ef2815.jsonl.gz"
       }
     },
     {
@@ -2237,6 +2443,46 @@
       "summary": "Ask for the proof-transfer-20 setup and pin its first round (verification pending)",
       "body": "The setup request for llm-dlc/loops/java-pr-proof-transfer-20-brief.md covers position 2 (Spring #37003, which had no setup of its own) and the guided cases 13-20. Each case uses the landed-tests template at tests-run, with its runtime closure. Positions 1 and 3-12 reuse their complete Proof Workflow setups (J1). Five merges the mirrors here lack (Commons Lang #1875 and #1519, Agrona #385, Reactor #4440, H2 #4572) are fetched by id in this first pin round, so that their parents can be read before the second round (J4). Agrona is named at its moved home, aeron-io, which is outside the machine's source list (J3).\n\nPin job: 20261204-230517-java-pr-proof-transf-pin-d22bd169 (batch java-pr-proof-transfer-20-pin). Checked with setup.py check and expand; nothing was built inline.",
       "log_sha256": "219c5c2f25ccc60abae102c09078808963b7ad5a52bceb6afe61eaf9bdcb67f8"
+    },
+    {
+      "change_id": "pqrussztxxtnskrssuvxnvooyunlroql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a brief delegate rounds of proofs; one family at a time",
+      "body": "A product brief could not have proofs run for it: the queue took the first unfinished entry, so the cases a brief submitted waited behind the brief itself, and Kafka's 30-PR brief asked the watcher to requeue it by hand after each of five rounds. The queue now works for one family of entries at a time and a brief delegates in rounds (brief in-the-loop-parent-child-assembly-operations, increments 1 to 3, with the dry run of increment 5).\n\nFamilies (llm-dlc/tools/families.py): a brief is its own family, a standalone pull request belongs to bau, a delegated case inherits its parent's. One family is active; its turn ends when it is drained after its round's last landing (for bau: the entries queued when the turn began, or bauQuantum of them), and the next turn goes to the ready family first in the queue's order, with a pass limit as the one use of age. A family that waits for a person, the budget or a stalled prerequisite gives its turn up. A word for a parked family's run is refused as stale. A brief's exclusive span keeps other briefs out between two of its rounds. The runner reads a gate the queue writes (jobs/family_gate.py): a queued job labelled with a parked family is left waiting with the reason, a job with no family is never held.\n\nRounds (rounds.py, round_handoff.py): brief_queue.py delegate stages a declaration for the parent's own run; the await-round word (single_run.py answer or handoff) and the landed declaration release it; each membership gets its entry and an immutable record; the round's one results receipt is written when every member has a landed report or a recorded disposition, and the brief is then started again once, in its own session or in a fresh one with the change recorded. Observed reviews run nothing and are counted once; a question reported already, mismatched pins and a changed sealed plan are refused with what differs. Positions may wait for others (after) and declare writes: one writer at a time is admitted for an overlapping scope, and the landing admits a declared file only from a base the line has not changed (assembly_records, the declared rule). A budget stop under policy seal returns the round with what it has.\n\nVerified with stand-in clients and a stand-in line, no model and no job: llm-dlc/tools/test_round_handoff.py (27 tests: two rounds end to end, the four restart points, a lost session, identity and refusals, two arms, observe across two families, family order, quantum, early park, the span, write scopes, blocked and budget-stopped rounds), jobs/test_family_gate.py (4, one through a real runner in a throwaway repository), two new tests in test_phase_outputs.py (stale base held whole; two siblings' test-cost observations in one projection). python3 lib/tools/test_costs.py run --changed passed: 87 test files. rounds.py forecast on the Kafka plan gives rounds of 6, 6, 6, 12 and 12 memberships, 30 comparisons, 42 first attempts, six evaluator phases and five handoffs; nothing of Kafka was started.\n\nNot in this commit: what a delegated worker may see (increment 4; worker_view.py is a stand-in that binds the hint and earlier-report inputs only), the conversion of Kafka's queued brief, and the results page.",
+      "log_sha256": "c18b579dae6faa1308daad764204bd85e48ec8deabc089214cc95b302f0a1516"
+    },
+    {
+      "change_id": "onwuntksuyponytozuxrtuswynkmlqqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound what a delegated worker sees; Kafka's brief delegates",
+      "body": "Until now both arms of a transfer comparison ran from the same line, which held every earlier review and hint of the project and the campaign's own brief, and Kafka's queued brief asked its agent to build the isolation itself and the watcher to requeue it five times (brief in-the-loop-parent-child-assembly-operations, increments 4 and 5).\n\nViews (llm-dlc/tools/worker_view.py). A member's declared view is resolved before anything is generated. Enforced: its comparison names exactly the view's hints and no earlier report; its jj workspace is made sparse by single_run.py start, so the project's other cases and shared files (unless at the view's snapshot or listed as assets), the other arm of its pull request, the parent's round records and brief, and its siblings' phase files are not on its disk, while its commit keeps every hidden file; a view whose asset is not on the line with the named digest, or a fork with no fallback, refuses the member. An evaluator's sealed note is a digest on the line until its round is sealed, when the queue publishes the text. Detected, not closed: the repository's history, other checkouts, the web and other sessions' logs; a round's receipt lists a hidden path or another session named in a command, a read or a fetch, lines of a hidden document in the member's log, a log that could not be read and a checkout that was not narrowed, and a position with an exposed arm is not a pair. Not built, and said so in ARCHITECTURE.md: a sandbox around a worker's session, and a member started as a fork.\n\nKafka's queued brief (llm-dlc/loops/apache-kafka-30-pr-project-affinity-brief.md) now declares rounds and reads receipts: its hand requeues, its hand-made second arm and its isolation-building work are gone. The user's analysis copy is unchanged. brief_queue.py rounds project reads an older batch or brief as a family would hold it and writes nothing; on this machine's records the held batch ad6115c7 shows 12 positions (9 reported, 3 withdrawn) and 274.25 dollars over 30 executions, unchanged.\n\nVerified without a model, a job or spend: llm-dlc/tools/test_worker_view.py (10 tests: a real jj workspace narrowed to a blind and an assisted view with planted lines out of reach and the worker's own files still committed; the sealed store; each detected route; refusals; Kafka's plan as committed, 6, 6, 6, 12 and 12 with 30 comparisons and 42 memberships, and the same plan worked by stand-ins through five rounds and six evaluator phases with the receipts, the family total and the runs' records agreeing on cost), a real single_run.py generate to its landing under a view (test_phase_outputs.py), and two projection tests. python3 lib/tools/test_costs.py run --changed passed. The results page, llm-dlc/loops/in-the-loop-parent-child-assembly-operations-brief-results.md, separates what was simulated from what was observed, and VF-NEW-parent-child-rounds lists what waits for the watcher and the user.",
+      "log_sha256": "aced5450780e4dbe600d6d64636e0edf9b4df17c99b52c131a0c117306fc9b28"
+    },
+    {
+      "change_id": "rxquxvwvolpryywovklxrxkwwwwsnluw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix what two reviews found in rounds, families and views",
+      "body": "Two reviewers with no part in the work read the first two commits of in-the-loop-parent-child-assembly-operations, each in a private copy with probes and mutants of their own, and reported 29 defects. This commit fixes them, each with a test that fails without the fix. The table of what was wrong and what holds now is in the results page (llm-dlc/loops/in-the-loop-parent-child-assembly-operations-brief-results.md, The review).\n\nThe queue (families.py, round_handoff.py, rounds.py, brief_queue.py). 'families next KEY' is honoured for a family that cannot go on by itself, and that family keeps the turn for the word it waits for, where the request used to be dropped. A case held by a parked family's writer, a return that fails, and a round that can be neither released nor settled give their family's turn up with a reason instead of holding the queue. A return the budget kept back is due again as soon as the limit allows. A brief that waits for its round is out of the lane whichever agent it began as. A round is recorded as settled only once its receipt is on the line, and a release commits every record of its round, so a call cut off at a commit leaves nothing uncommitted. A repeat of a sealed attempt is refused as a first attempt under a new key. A budget stop reaches only the members whose own next start the budget refuses, in the family that was dispatched. A declaration's fields are type-checked. The evaluator's starts are counted one a leg.\n\nViews (worker_view.py, single_run.py, sync.py, landing.py). A worker's checkout now also hides what any run recorded outside its case since the view's snapshot that is not the worker's own (a sibling's job, result, attempt, notification and session summary, the evaluator's decisions, a later example, the review candidates, the findings, the queue's log) and an asset only another view lists. What a session writes outside its sparse checkout is taken into its commit (worker_view.adopt, called by sync.py commit and at each start), where jj left it out with nothing said. The list of what a worker is not shown is taken out of its environment and kept on each leg's record, and a round's receipt judges each run against its own legs' lists. Detection subtracts lines a file the worker was shown also holds, counts only what an agent wrote, matches whole path names, reads subagents' logs, a search's output and the sealed notes' folder, and says what it left out. One matching line is listed for the evaluator and not held against a pair. A landing takes a case's declared write scope from the queue's entry, never from the marker in the worker's checkout, and asks a moved file as a removal. A sealed note's digest is salted, its store is verified, an unreadable index is refused, and a note inside the checkout is refused. A blind or assisted view must name its snapshot.\n\nVerified with python3 lib/tools/test_costs.py run --changed (log in the session's scratch): test_round_handoff.py 53 tests, test_worker_view.py 26 (five in real jj workspaces), test_phase_outputs.py 10 (five run single_run.py to a landing), jobs/test_family_gate.py 5, and the queue's, the dispatcher's, the landing's and sync.py's own suites. Nothing ran live: no model session, no job and no spend. The specification, the architecture page, the operating notes, the delegation guide, Kafka's queued brief, the results page and the finding VF-NEW-parent-child-rounds say what changed; what is still not built (a sandbox, fork members, the generated indexes left in every checkout, short lines, Codex subagent threads) is under What is not built yet.",
+      "log_sha256": "13661156ee64e42432f65956ad38d5df17385a26a0fe58fc487b21e61c4695e7"
+    },
+    {
+      "change_id": "zqmzkwkxtwzuvvrusqssyquxuotvoukk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix what the second review found; leave trace folders in a view",
+      "body": "The two reviewers of the first two commits read the third one, each in a fresh private copy, re-ran their probes and surviving mutants, and looked for what its fixes had broken. They confirmed the 29 first findings fixed and reported 16 more, two of which would have stopped any live round under a view.\n\nViews. With real session logs on the machine no view was ever enforced: the logs adopt-logs stores sit in the trace folders, jj leaves an ignored file where it is, so the hidden folders were still on the disk and the checkout was made whole again. And every sync.py commit in a narrowed checkout failed its check, since the check reads each session's manifest. Other sessions' trace folders (llm-dlc/traces/SESSION) are therefore left in a worker's checkout and watched: each one that is later than the view and not the worker's own is on the leg's watch list, and naming it in a command, a read or a fetch is an exposure. A Codex run's own thread is its own session. Another case's later entry files and the data twin of the review candidates are hidden.\n\nDetection. Each run is judged against what none of its legs had as its own to read (worker_view.unseen): what a leg was started without or left with and watched, and what the line did not hold yet when the leg began, so a sibling's record that landed while a leg ran is found by its path. A line counts as shown only if a file of the commits the legs began on holds it. Lines of data, table rows and quotations are listed as 'quoted lines' for the evaluator and not held against a pair. A subagent's own subagents are read. The landing refuses a marker that names another case than the run was started for.\n\nQueue and rounds. A handoff that failed once no longer leaves a problem that keeps the brief's return waiting for a person; a product brief a generation wrote has not begun, takes its list's family and can start as a further agent (both were regressions of the third commit). A word for a run of the active family is taken in the call that would have parked it, and a stale-word refusal saves the selection it follows. A turn kept for an operator's word is not ended by a changed limit. Each brief's round is released and sealed by itself. A reassessment names an attempt of its own pull request; a member refused at release attempted nothing; the refusal of a repeated first attempt names the form the declaration accepts.\n\nVerified: test_round_handoff (60), test_worker_view (29), test_phase_outputs (10) and test_brief_queue pass; each new test was seen to fail with its fix taken out; test_costs.py run --changed passed. Nothing ran live. The results page (The second round) lists every finding and what was left; the finding VF-NEW-parent-child-rounds and the five owning pages are updated.",
+      "log_sha256": "274442f3a554ae7fbd5522f46a0bd5a48f418505c52b282aac5e59441fe3759d"
+    },
+    {
+      "change_id": "uyyxlvuorsrsspxnzrvkvnzxytnzlzqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix what the third review pass found in rounds and views",
+      "body": "The two independent reviewers read the fourth commit of this line (families, rounds, the await-round handoff and views, for the brief in-the-loop-parent-child-assembly-operations). All 16 findings of their second round were confirmed fixed, with no regression. They reported 12 further things, most older than that commit. Nine are fixed here and three are left, with reasons, in the results page (The third pass).\n\nRounds. Nothing of a round starts before each of its memberships has its queue entry and its record: a release that failed for its second member used to leave the first one's case in the queue, where the same call started it, against the brief's rule that a partial submission releases zero children (rounds.unreleased, held by proof_line.held_for_scope; families.stand calls such a case unreleased, and a round that stays so for ten minutes gives its family's turn up with the reason). An outage is no longer a refusal: when GitHub cannot be asked about a member's pull request (no connection, a rate limit, a server's error: project_pr.Unreachable), no membership record is written, the members behind it wait, and the next call asks again; before, one outage refused the member for good. What keeps a round from its release or its seal is now one round-problem line in the queue's log when it is new, and brief_queue.py rounds shows it.\n\nViews and detection. A command that names the watched trace folders as a whole (a wildcard or a variable in a session's place, or the folder itself) is reported as an exposure; a wildcard read of every stored log used to go unreported. A narrowed checkout is given a .rgignore for those folders, which the repository's .gitignore keeps out of every commit, so that an ordinary search no longer prints a sibling's session summary and costs the pair. Hidden lines are given to git on standard input, a very long one by its beginning: as arguments, a few thousand of them made the seal fail at every poll. A file that landed in a folder a leg already had counts as hidden from that leg. Where git cannot say what a leg's line held, the receipt says so. A sealed note that was published marks with any one line, whatever its file is called.\n\nLanding. The queue's look at whether a refused landing would still be refused had its own copy of the phase rules, without the comparison of the worker's marker and the run's record. Both now call landing.phase_scope and landing.phase_files.\n\nVerified: each fix was taken out in turn (27 mutants) and its test seen to fail; the two mutants the second round left untested now have tests (the commit command's order of steps, and rename detection in the queue's look, which is the landing's own code now); python3 lib/tools/test_costs.py run --changed passed (75 of 75 test files). Nothing ran live: no session, job or spend was started, and that ripgrep honours the ignore file is its documented behaviour, not something seen here with either client. Left as it was: a pull request an earlier round only observed is repeated as a reassessment of the observed slot; the marker comparison would refuse an earlier phase's landing after the next phase started, which the queue's order does not reach; a hidden path under 24 characters is not matched by name.",
+      "log_sha256": "388c863438cfba56fe7d0d3f6551f21c4b59d8e37792aae01551724826a58a5b"
     }
   ],
   "logs": {
@@ -2270,6 +2516,12 @@
       "gzip_bytes": 395293,
       "url": null
     },
+    "07b631e2e7d6b691c6cafc77b18706aee84ebbe4b08d5be3e33045e70a6868c9": {
+      "bytes": 1647776,
+      "lines": 412,
+      "gzip_bytes": 375680,
+      "url": null
+    },
     "0beb4cc894e8a3a94a9465138565e2775061a27d12ee8bc1713e04d045bed525": {
       "bytes": 61061258,
       "lines": 22639,
@@ -2292,6 +2544,12 @@
       "bytes": 43809371,
       "lines": 15774,
       "gzip_bytes": 7773688,
+      "url": null
+    },
+    "13661156ee64e42432f65956ad38d5df17385a26a0fe58fc487b21e61c4695e7": {
+      "bytes": 99079554,
+      "lines": 35897,
+      "gzip_bytes": 17338978,
       "url": null
     },
     "1951ff1e6e3cd0beb8e06f2d791d443ceec73b9613ce886777b19c0d387ac542": {
@@ -2352,6 +2610,12 @@
       "bytes": 52675342,
       "lines": 19093,
       "gzip_bytes": 9208292,
+      "url": null
+    },
+    "274442f3a554ae7fbd5522f46a0bd5a48f418505c52b282aac5e59441fe3759d": {
+      "bytes": 102362053,
+      "lines": 37104,
+      "gzip_bytes": 17897310,
       "url": null
     },
     "29d747bcdf683aae0c818f9ed7796ef01b46c6a9cbe64e6096eb92257eae6dc4": {
@@ -2418,6 +2682,12 @@
       "bytes": 2193409,
       "lines": 498,
       "gzip_bytes": 440791,
+      "url": null
+    },
+    "388c863438cfba56fe7d0d3f6551f21c4b59d8e37792aae01551724826a58a5b": {
+      "bytes": 105441071,
+      "lines": 38174,
+      "gzip_bytes": 18441597,
       "url": null
     },
     "38ec1595cabbe9f0b3bdaba1a164e38a5d6be94e26bf3bfa02787082bffccc87": {
@@ -2510,6 +2780,12 @@
       "gzip_bytes": 10261945,
       "url": null
     },
+    "63186ed69df057fd876a4789405fafe0cc56861ffc699d27474fcd32b4ef2815": {
+      "bytes": 3492486,
+      "lines": 797,
+      "gzip_bytes": 745767,
+      "url": null
+    },
     "68f32536fcb98ca830575f1b67a4b041efd523aec32f4364293c461a519560c0": {
       "bytes": 1404739,
       "lines": 278,
@@ -2538,6 +2814,12 @@
       "bytes": 1224080,
       "lines": 334,
       "gzip_bytes": 206127,
+      "url": null
+    },
+    "77591e6643b5a9e58f7779a410c1f7360e7efd65cf0c85f711a850ccdf351960": {
+      "bytes": 1758256,
+      "lines": 321,
+      "gzip_bytes": 423071,
       "url": null
     },
     "7a8b5e36f0832efb1956264cfea5158c69713835da09a9ae81f57cf179270a12": {
@@ -2714,6 +2996,12 @@
       "gzip_bytes": 404387,
       "url": null
     },
+    "aced5450780e4dbe600d6d64636e0edf9b4df17c99b52c131a0c117306fc9b28": {
+      "bytes": 94759199,
+      "lines": 34381,
+      "gzip_bytes": 16615035,
+      "url": null
+    },
     "b0d8dc7503ba612b342102117e0af08c2815c8f662cc5fb50d8632073bcd1230": {
       "bytes": 25158457,
       "lines": 9251,
@@ -2760,6 +3048,12 @@
       "bytes": 53679143,
       "lines": 19327,
       "gzip_bytes": 9453411,
+      "url": null
+    },
+    "c18b579dae6faa1308daad764204bd85e48ec8deabc089214cc95b302f0a1516": {
+      "bytes": 93803246,
+      "lines": 33942,
+      "gzip_bytes": 16492089,
       "url": null
     },
     "c1ff818bbc1e4b98cb0b8704991fae9b7429130d77dc62dd7445f58fca8ce033": {
@@ -2846,10 +3140,22 @@
       "gzip_bytes": 124618,
       "url": null
     },
+    "e60f6661fd7ffb90214410e979146d720c586ab0e9d1bcf51137a73f94ffe6a9": {
+      "bytes": 1248416,
+      "lines": 414,
+      "gzip_bytes": 245401,
+      "url": null
+    },
     "e7a76c00ba012a196d681b409c7c544e3dad8de992cf68cfc2552afcee5f13d4": {
       "bytes": 40823730,
       "lines": 14382,
       "gzip_bytes": 7313190,
+      "url": null
+    },
+    "e97807b4cb84e85c502c19f9eb5845357d4ecaa03cf1e354887e364e5910360d": {
+      "bytes": 2263778,
+      "lines": 424,
+      "gzip_bytes": 500765,
       "url": null
     },
     "ee772c47b1c0bee1dd3d4e2218fc046bf28f5b25b3c9e602ab3d0b83746b4804": {

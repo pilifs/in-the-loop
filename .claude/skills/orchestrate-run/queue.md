@@ -79,6 +79,13 @@ watcher's place reads `brief_queue.py status` and carries on.
 
   Until the queue is further productized, you manage its order (the user, 2026-11-25): `move` a generated brief
   if another order serves the user better, and tell them.
+- **A product brief may delegate a round of proofs and wait for it.** Its run stages the round
+  (`brief_queue.py delegate FILE`) and ends its turn; when its assessment shows a staged round (`stagedRound`),
+  the word is `await-round` (`single_run.py answer NAME await-round`), then `next --finished` as at any handover.
+  The queue releases the round, works one family at a time, and starts the brief again by itself when the round
+  is back: don't requeue it, and don't land or continue a run of a parked family. `brief_queue.py rounds` and
+  `brief_queue.py families` say where things stand
+  ([operating notes](../../../llm-dlc/operating-notes.md#a-briefs-rounds-and-the-one-family-queue-what-the-watcher-says-and-does)).
 - **The handover is `brief_queue.py next`.** Run it when a brief's run has finished, with `--finished`, and when
   the queue has nothing running. It does every step that is due and records each:
   - land the run;

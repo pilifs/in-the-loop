@@ -1151,6 +1151,18 @@ would have. A hook after a collect has an outcome of its own: the results are co
 with, and a hook that failed is kept (`.state/last-collect.json`) and named by `status` and `view` until a later
 collect runs it again.
 
+### The family gate
+
+The brief queue works for one family of entries at a time ([families and rounds](../llm-dlc/specification.md#families-and-rounds)), and a runner must not start a parked family's queued job behind its back: the job's result would be collected for work nobody may land yet, and its CPUs and memory would be taken from the family that is active. So the queue writes a gate, and the runner reads it (`jobs/family_gate.py`).
+
+- **The gate** is one small file, `verification-families.json` beside the drain mark in the shared store (`.state/families.json` in a checkout with no store): `itl-family-gate/v1` with the `active` family, the `parked` ones, the turn's `epoch`, who wrote it and when. The queue rewrites it whenever the selection is looked at.
+- **A job names its family by a label**, `proof-family`. A worker's scope carries its family, and `assembly_records.attach` puts the label on every job the worker submits; a resolution job takes it from the job that asked. A job with another family's label is refused at attachment.
+- **Admission.** A queued job whose label names a parked family is left waiting (`deferred`), with the reason: `its family KEY is parked: the active family is OTHER (turn N)`. It starts when its family is active. A job that is running is never touched: a parked family's running jobs go on, and their results are collected as any other.
+- **A job with no family is never held.** What a person, the advisor or the watcher submits carries no label and starts under the ordinary limits whatever the gate says. A family the gate does not name is not parked.
+- **A gate that cannot be read** holds exactly the jobs that name a family, with `the family gate cannot be read`, and no other job. No gate at all holds nothing.
+
+The lifecycle `view` gives a queued job of a parked family the same reason in `why`, with or without a runner at work, and has the gate itself as `families`. The gate decides only whether a job may start now. It adds no CPU, memory or disk and changes no limit.
+
 ## Attempts
 
 ### Concurrent Proof Workflow jobs
@@ -1188,6 +1200,8 @@ Project workspaces attach their case, generation and producer to submitted jobs.
 `collect --reindex` rebuilds result indexes and journaled batch maps. `brief_queue.py assembly --reserve-example URL --revision SHA` reserves one number when a case needs an example. `remove NAME --generation GENERATION --run RUN` withdraws a stopped project phase. A later delivery can still be read for the generation that earned it. The model admission budget uses `phaseCents` per start and `maxSpendCents` across starts. Reported cycle costs replace reservations when a phase finishes. Unpriced phases retain their reservation. This is an admission budget with one cycle per start.
 
 What a model phase's workspace may put on the line is one table, `PHASE_FILES` and `PHASE_RULES` in `jobs/assembly_records.py`. The landing reads it as its allow-list (`phase_outputs`), and the phase's prompt is rendered from it (`siblings` for the files a template names, `outputs_text` for the list every phase is told at its start), so a file the prompt asks for is a file the landing admits. Add an output there, never in a template's own words or a list beside the landing. [Phases](../llm-dlc/project-proof.md#worker-handoff)
+
+A case that a round delegated with `writes` (a `shared-change`, [families and rounds](../llm-dlc/specification.md#families-and-rounds)) may land the files inside what it declared: the worker's scope carries `writes`, and the `declared` row admits a path inside them that `declarable` allows (shared source under `lib/`, `jobs/`, `examples/tools/` or `llm-dlc/tools/`, or what an upstream project's cases share under `verification/projects/OWNER/REPO/` outside a pull request's folder; never `lib/tests/costs.json`, the queue's records, the traces or a person's decisions). The dispatcher admits one writer at a time for an overlapping scope, so the line should not have changed such a file since the phase began. The landing checks that: when the file on the line is not the file the phase began from, the base is stale and the whole landing is refused before anything is applied, with both digests, and the change is declared again from the line as it stands or kept as a proposal. A case with nothing declared lands no shared file, as before.
 
 A worker can leave a shared-source edit under its comparison's `proposals/ID/`. Its `proposal.json` contains `schema: proof-line-patch/v1`, the comparison directory as `case`, the full Git commit as `base`, and a `files` array of repository-relative `path`, `baseSha256` and `sha256`. A missing side uses JSON null. Store each new file under `blobs/SHA256`. The ID is the SHA-256 of the manifest encoded by `jobs/immutable.py`. The integration writer takes an explicitly selected proposal with `brief_queue.py assembly --integrate URL ID --revision SHA`. It checks every base and blob before writing. An overlap retains its three digests under `verification/assembly/integration/`. An interrupted apply resumes against the same proposal. Other cases keep their own reports.
 

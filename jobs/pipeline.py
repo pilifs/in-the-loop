@@ -102,6 +102,8 @@ scheduling = records.load("jobs_scheduling", Path(__file__).resolve().parent / "
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
 batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
 assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
+# Which families of the brief queue are parked: a queued job that names one waits (the queue admits one family at a time).
+family_gate = records.load("jobs_family_gate", Path(__file__).resolve().parent / "family_gate.py")
 # What is free where the runner writes, and what a job's folders hold while it runs (the free-disk floor, VF-099).
 disk = records.load("jobs_disk", Path(__file__).resolve().parent / "disk.py")
 # When a job was written, announced, first seen by a runner and admitted, each by the clock of the command that did it.
@@ -1187,6 +1189,15 @@ def drain_file(state_dir) -> Path:
     return store / DRAIN_SHARED if store is not None else Path(state_dir) / DRAIN_LOCAL
 
 
+def family_gate_file(state_dir) -> Path:
+    """Where the brief queue writes which families are parked (jobs/family_gate.py): beside the drain mark."""
+    return family_gate.file(repo_store(), state_dir)
+
+
+def family_gate_now(state_dir) -> dict | None:
+    return family_gate.read(family_gate_file(state_dir))
+
+
 def drain_mark(state_dir) -> dict | None:
     """The mark as `drain` wrote it (since when, by whom, why), or None when admission is not stopped. A mark that
     is there and cannot be read stops admission all the same: someone asked for a stop, and starting jobs because
@@ -1549,6 +1560,7 @@ class Runner:
         # each job, and how many admissions were reported or deferred, for `status`.
         self.disk_held, self.disk_told, self.disk_counts = None, {}, {"reported": 0, "deferred": 0}
         self.drain_seen = (None, None)    # the drain mark as last read, and what its file was then (draining)
+        self.gate_seen = (None, None)     # the family gate, likewise (family_gate)
         self.wrapper = self.state / "step-wrapper.sh"
         self.wrapper.write_text(WRAPPER)
 
@@ -1749,6 +1761,18 @@ class Runner:
         if stamp != self.drain_seen[0]:
             self.drain_seen = (stamp, drain_mark(self.state) if stamp else None)
         return self.drain_seen[1]
+
+    def family_gate(self):
+        """The family gate (jobs/family_gate.py), or None: read when its file changed, as the drain mark is."""
+        path = family_gate_file(self.state)
+        try:
+            st = path.stat()
+            stamp = (st.st_mtime_ns, st.st_size, st.st_ino)
+        except OSError:
+            stamp = None
+        if stamp != self.gate_seen[0]:
+            self.gate_seen = (stamp, family_gate_now(self.state) if stamp else None)
+        return self.gate_seen[1]
 
     # The machine's memory comes first: a job goes before an agent, a watcher or a terminal.
 
@@ -3299,6 +3323,15 @@ def cmd_run(args):
                 decisions[job_id] = {"state": "deferred", "why": drain_why(drain)}
                 stuck.append(job_id)
                 continue
+            if parked := family_gate.held(runner.family_gate(), job):
+                # Its family is parked (the brief queue admits one family at a time): it would start behind the
+                # watcher's back. It holds nobody up; a job that names no family is never asked.
+                if (job_id, parked) not in told:
+                    print(f"{job_id}: deferred: {parked}", flush=True)
+                    told.add((job_id, parked))
+                decisions[job_id] = {"state": "deferred", "why": parked}
+                stuck.append(job_id)
+                continue
             if landed and steady and wants_landed:
                 # A job waits for the landed code, so nothing new is admitted on the old: what runs ends, then the
                 # handover. With no such job the runner goes on admitting and hands over when it is next idle.
@@ -3481,6 +3514,7 @@ def lifecycle_view(config, revs, full=()):
     mine = runner_record(state, pid)
     reads = format_read(pid, mine, runner_away, runner_record(away_state, runner_away["pid"]) if away_state is not None else None)
     drain = drain_mark(state)
+    gate = family_gate_now(state)
     priorities = load_priorities(rev) if available["queue"] == "available" else {}
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
     known = scheduling.Known(specs, Statuses(state), set(claims) | away)
@@ -3604,6 +3638,8 @@ def lifecycle_view(config, revs, full=()):
             elif verdict == "queued" and drain:
                 # No runner here says so (one at work defers it, above), and it will not start all the same: the reason is the drain's.
                 why = drain_why(drain)
+            elif verdict == "queued" and (parked := family_gate.held(gate, job)):
+                why = parked   # likewise: no runner would start it while its family is parked
             elif verdict == "queued" and runner_away:
                 why = f"the runner of {runner_away['root']} (pid {runner_away['pid']}) is at work and has not claimed it: it starts it when it next reads the queue and has room"
             row.update(state=verdict, why=why, needs=needs,
@@ -3720,6 +3756,9 @@ def lifecycle_view(config, revs, full=()):
                    "stale": bool(mine) and bool(mine.get("code", {}).get("digest")) and mine["code"]["digest"] != code_digest()},
         # Admission stopped for the whole repository (`drain`; `admit` resumes it), or null: running jobs finish, none starts.
         "drain": drain,
+        # Which families of the brief queue are parked, as the queue wrote it (jobs/family_gate.py), or null: a queued
+        # job that names a parked family does not start; a job that names none is never held by it.
+        "families": gate,
         # The free-disk floor as this checkout's settings give it, what is free now, and what the runner at work did
         # about it since it started (null counts when none is at work here).
         "disk": disk_view(config, disk_said),

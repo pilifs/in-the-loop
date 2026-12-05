@@ -19,6 +19,12 @@ class Problem(ValueError):
     """A public fact that could not be established."""
 
 
+class Unreachable(Problem):
+    """GitHub did not answer, or answered that it will not for now (no connection, a server's error, a rate limit):
+    nothing is known about the pull request, and asking again later may well answer. A caller that would otherwise
+    record a refusal for good asks again instead (round_handoff.release)."""
+
+
 def atomic_text(path, content):
     temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     temporary.write_text(content)
@@ -49,8 +55,12 @@ def github(path):
         with urlopen(request, timeout=20) as response:
             return json.load(response)
     except HTTPError as exc:
-        raise Problem(f"GitHub metadata {path.split('?')[0]} returned HTTP {exc.code}") from None
-    except (URLError, OSError, ValueError) as exc:
+        # 403 is how the API says an address has used up its hour's requests; 429 and a server's error pass too.
+        kind = Unreachable if exc.code in (403, 429) or exc.code >= 500 else Problem
+        raise kind(f"GitHub metadata {path.split('?')[0]} returned HTTP {exc.code}") from None
+    except (URLError, OSError) as exc:
+        raise Unreachable(f"GitHub metadata {path.split('?')[0]} could not be read ({type(exc).__name__})") from None
+    except ValueError as exc:
         raise Problem(f"GitHub metadata {path.split('?')[0]} could not be read ({type(exc).__name__})") from None
 
 

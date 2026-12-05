@@ -5435,6 +5435,24 @@ def nudge_queue(committed: str = "@-") -> None:
         log(traceback.format_exc())
 
 
+def adopt_outside_view() -> None:
+    """In the workspace of a case that a round's view narrowed (worker_view.py), jj does not look outside the view's
+    patterns: what this session wrote there (a new folder, its own session's trace folder) would be in no commit, and
+    nothing would say so. Before the commit is closed the patterns are widened by exactly those paths. A path the
+    line holds and the view hides is not taken, and is named. Any other workspace has no marker, and nothing is asked."""
+    marker = REPO / "verification/.state/assembly-worker"
+    try:
+        if not marker.is_file() or "view" not in json.loads(marker.read_text() or "{}"):
+            return
+        import worker_view
+        done = worker_view.adopt(REPO)
+    except Exception as e:   # the commit goes on: what could not be widened is found again at the run's next start
+        print(f"warn: this workspace holds only a view, and what was written outside it could not be taken into the commit: {e}", file=sys.stderr)
+        return
+    for path in done.get("hidden") or []:
+        print(f"NOT in the commit: {path} is not part of this run's view, and what was written there is left out", file=sys.stderr)
+
+
 def cmd_commit(args: list[str]) -> int:
     """Finish @ with a message whose trailers match the manifest in its tree, then start a new change. With
     `--only PATH ...` before the message, the commit takes those files and folders alone and is made beside the
@@ -5483,6 +5501,7 @@ def cmd_commit(args: list[str]) -> int:
                 print("jj describe failed", file=sys.stderr)
                 return 1
             redact = cmd_sync([], render=False)  # the manifest alone: the rest is rendered when it is published
+            adopt_outside_view()
             at = jj_commits("@")[0]
             note_commit_made(at["change_id"], running_session())
             if jj("new").returncode:

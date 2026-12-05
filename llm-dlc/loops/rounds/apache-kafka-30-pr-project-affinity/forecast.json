@@ -1,0 +1,211 @@
+{
+ "schema": "round-forecast/v1",
+ "parent": "apache-kafka-30-pr-project-affinity",
+ "phaseZero": "records the starting product commit, the Kafka assets discoverable there and the frozen settings, and writes the 30-row ledger",
+ "rounds": [
+  {
+   "round": "1",
+   "positions": [
+    {
+     "position": "producer",
+     "url": "https://github.com/apache/kafka/pull/21065"
+    },
+    {
+     "position": "consumer-groups",
+     "url": "https://github.com/apache/kafka/pull/21662"
+    },
+    {
+     "position": "kraft",
+     "url": "https://github.com/apache/kafka/pull/19800"
+    },
+    {
+     "position": "broker-logs",
+     "url": "https://github.com/apache/kafka/pull/21352"
+    },
+    {
+     "position": "streams-restore",
+     "url": "https://github.com/apache/kafka/pull/22115"
+    },
+    {
+     "position": "connect",
+     "url": "https://github.com/apache/kafka/pull/18142"
+    }
+   ],
+   "evaluator": "extracts and qualifies what round 1 produced, records each component with a discovery hint, scores the round"
+  },
+  {
+   "round": "2",
+   "after": "1",
+   "positions": [
+    {
+     "position": "producer",
+     "url": "https://github.com/apache/kafka/pull/22654"
+    },
+    {
+     "position": "consumer-groups",
+     "url": "https://github.com/apache/kafka/pull/21663"
+    },
+    {
+     "position": "kraft",
+     "url": "https://github.com/apache/kafka/pull/19854"
+    },
+    {
+     "position": "broker-logs",
+     "url": "https://github.com/apache/kafka/pull/20913"
+    },
+    {
+     "position": "streams-restore",
+     "url": "https://github.com/apache/kafka/pull/23037"
+    },
+    {
+     "position": "connect",
+     "url": "https://github.com/apache/kafka/pull/20384"
+    }
+   ],
+   "evaluator": "does the same for round 2"
+  },
+  {
+   "round": "3",
+   "after": "2",
+   "positions": [
+    {
+     "position": "producer",
+     "url": "https://github.com/apache/kafka/pull/23008"
+    },
+    {
+     "position": "consumer-groups",
+     "url": "https://github.com/apache/kafka/pull/22045"
+    },
+    {
+     "position": "kraft",
+     "url": "https://github.com/apache/kafka/pull/20354"
+    },
+    {
+     "position": "broker-logs",
+     "url": "https://github.com/apache/kafka/pull/22661"
+    },
+    {
+     "position": "streams-restore",
+     "url": "https://github.com/apache/kafka/pull/23086"
+    },
+    {
+     "position": "connect",
+     "url": "https://github.com/apache/kafka/pull/22984"
+    }
+   ],
+   "evaluator": "freezes the transfer snapshot (the product commit and the accepted components with their digests) and declares both arms of each round-4 pull request, as two views"
+  },
+  {
+   "round": "4",
+   "after": "3",
+   "positions": [
+    {
+     "position": "producer",
+     "url": "https://github.com/apache/kafka/pull/23663",
+     "arms": [
+      "baseline",
+      "assisted"
+     ]
+    },
+    {
+     "position": "consumer-groups",
+     "url": "https://github.com/apache/kafka/pull/24108",
+     "arms": [
+      "baseline",
+      "assisted"
+     ]
+    },
+    {
+     "position": "kraft",
+     "url": "https://github.com/apache/kafka/pull/22620",
+     "arms": [
+      "baseline",
+      "assisted"
+     ]
+    },
+    {
+     "position": "broker-logs",
+     "url": "https://github.com/apache/kafka/pull/22873",
+     "arms": [
+      "baseline",
+      "assisted"
+     ]
+    },
+    {
+     "position": "streams-restore",
+     "url": "https://github.com/apache/kafka/pull/23285",
+     "arms": [
+      "baseline",
+      "assisted"
+     ]
+    },
+    {
+     "position": "connect",
+     "url": "https://github.com/apache/kafka/pull/23268",
+     "arms": [
+      "baseline",
+      "assisted"
+     ]
+    }
+   ],
+   "evaluator": "reads round 4's sealed first attempts, accepts that round's assets, freezes the new snapshot",
+   "seal": "twelve first attempts, sealed by the round's receipt before any repair or feedback"
+  },
+  {
+   "round": "5",
+   "after": "4",
+   "positions": [
+    {
+     "position": "producer",
+     "url": "https://github.com/apache/kafka/pull/24192",
+     "arms": [
+      "baseline",
+      "assisted"
+     ]
+    },
+    {
+     "position": "consumer-groups",
+     "url": "https://github.com/apache/kafka/pull/24315",
+     "arms": [
+      "baseline",
+      "assisted"
+     ]
+    },
+    {
+     "position": "kraft",
+     "url": "https://github.com/apache/kafka/pull/24378",
+     "arms": [
+      "baseline",
+      "assisted"
+     ]
+    },
+    {
+     "position": "broker-logs",
+     "url": "https://github.com/apache/kafka/pull/24028",
+     "arms": [
+      "baseline",
+      "assisted"
+     ]
+    },
+    {
+     "position": "streams-restore",
+     "url": "https://github.com/apache/kafka/pull/23298",
+     "arms": [
+      "baseline",
+      "assisted"
+     ]
+    },
+    {
+     "position": "connect",
+     "url": "https://github.com/apache/kafka/pull/23783",
+     "arms": [
+      "baseline",
+      "assisted"
+     ]
+    }
+   ],
+   "evaluator": "grades both transfer rounds, publishes the ledger and the score, and writes the Kafka project guide",
+   "seal": "twelve first attempts, sealed by the round's receipt"
+  }
+ ]
+}
