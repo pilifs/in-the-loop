@@ -194,7 +194,7 @@
       "key": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
       "operation": "verification/readiness/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json",
       "job": {
-        "id": "20261205-100000-formal-verification-codec-stream-codec-s-9f811d30",
+        "id": "20261205-061531-codec-stream-codec-stream-on-the-prepare",
         "state": "blocked",
         "status": null
       },
@@ -285,6 +285,14 @@
       "rely": "may",
       "at": "2026-12-05T06:05:11+00:00",
       "n": 10
+    },
+    {
+      "by": "the setup agent (Claude Opus 5.5)",
+      "what": "Resubmitted the codec-stream task job (20261205-100000-...-9f811d30, admitted at c7663358) at 2cd84aab, the commit that holds J10's step change, as job 20261205-061531-codec-stream-codec-stream-on-the-prepare, and resolved readiness aa0973f61cbb again from it. The work is unchanged (same work identity 9f811d30...); only the revision it runs at moved.",
+      "why": "A resolution job runs on the tree of the job that asks for it. The first re-resolution after J10 (20261205-060609) therefore ran the old step script at c7663358 and failed the same check in the old wording: J10's change had not been tried. 'resolve --rev' only changes the view, so the asking job itself had to move to the fixed commit.",
+      "case": "codec-stream",
+      "at": "2026-12-05T06:15:43+00:00",
+      "n": 11
     }
   ],
   "rely": {

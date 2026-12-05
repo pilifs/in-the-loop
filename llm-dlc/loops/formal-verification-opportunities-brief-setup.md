@@ -24,7 +24,7 @@ and contacted neither, so nothing has been fetched from them. Adding them to the
 
 ## What was decided
 
-The judgment calls are J1 to J10 in the record below. In short: only the Commons IO repair is built, and a JAR that
+The judgment calls are J1 to J11 in the record below. In short: only the Commons IO repair is built, and a JAR that
 is not the catalog's digest fails the task (J1); the smoke uses the example's own driver and oracle (J2); the 1.15
 signing key is only in the beyond-JBMC setup's keyring, which the task reads against its digest (J3); the C03/C04
 caller's historical class bytes were not found, so its class is compiled from the recorded source and its digest is
@@ -35,8 +35,10 @@ which holds both release trees whole (J9). The second pin passed: the input lock
 cloned from outside. The four task jobs are in batch `formal-verification-opportunities`. `utf8-grid`,
 `xxh32-stream` and `matched-checker` came back ready. `codec-stream` was withheld on one check of eleven: the
 `MurmurHash3.java` of the signed 1.14 sources JAR differs from the file at `af7b9475` by CRLF line endings alone,
-everything the claims bind having passed; the check now accepts a line-ending-only difference and says so, and
-the task is being resolved again (J10).
+everything the claims bind having passed; the check now accepts a line-ending-only difference and says so (J10).
+The first resolution after that change ran the old script, because a resolution runs on the tree of the task job
+that asks for it, admitted before the change; the task job was resubmitted at the commit holding the change and the
+task is being resolved again from it (J11).
 
 ## Setup record
 
@@ -73,6 +75,7 @@ Written by `jobs/setup.py record` from `verification/setups/formal-verification-
 - J8. xxh32-spec: Pin the XXH32 specification's xxHash commit as a case without a task; the xxh32-stream task reads that mirror and keeps doc/xxhash_spec.md with its digest By setup agent (Claude Opus 5.5): A case has one source, and the specification is an input of xxh32-stream; the brief's task table has no task of its own for it
 - J9. codec-stream: Pin commons-codec from this machine's full mirror ~/.cache/in-the-loop/git-mirrors/commons-codec-full.git instead of commons-codec.git By setup agent (Claude Opus 5.5): The first pin job (20261205-100000-formal-verification-pin-870daf90) was blocked: commons-codec.git is a shallow blob:none partial clone lacking 47 objects of the 1.14 tree (af7b947), so no offline step could check it out. The full mirror on this machine has both af7b947 and c89d2af with no missing objects in either tree; a local mirror needs no permission and nothing is fetched from outside
 - J10. codec-stream: The codec-stream check that the released sources JAR's MurmurHash3.java is the pinned commit's file passes when the two are byte-identical or differ only by CRLF line endings, and records which, with both raw digests and the LF-normalized digests; any other difference still fails. The task is resolved again on that check. By setup agent (Claude Opus 5.5): The first resolution (20261205-054839-resolve-aa0973f61cbb-codec-stream-both-s) withheld codec-stream at the consumer stage on one check of eleven: the signed 1.14 sources JAR's MurmurHash3.java has sha256 65841f99... (46,269 bytes, 1,238 CRLF), the file at af7b9475 has c657aa55... (45,031 bytes, no CR). With CRLF read as LF they are identical (checked from the job's own kept sources JAR and the local commons-codec-full mirror; nothing fetched or built). 1.14 was released from a checkout with CRLF endings; 1.15 matched byte for byte. Everything the claims bind passed on 1.14: the JAR digest a128e4f9..., the JAR and sources signatures (GOODSIG 86FDC7E2A11262CB), 26 MurmurHash3Test tests run, the caller compiled, start/add/end/hash32x86 resolved by javap.
+- J11. codec-stream: Resubmitted the codec-stream task job (20261205-100000-...-9f811d30, admitted at c7663358) at 2cd84aab, the commit that holds J10's step change, as job 20261205-061531-codec-stream-codec-stream-on-the-prepare, and resolved readiness aa0973f61cbb again from it. The work is unchanged (same work identity 9f811d30...); only the revision it runs at moved. By the setup agent (Claude Opus 5.5): A resolution job runs on the tree of the job that asks for it. The first re-resolution after J10 (20261205-060609) therefore ran the old step script at c7663358 and failed the same check in the old wording: J10's change had not been tried. 'resolve --rev' only changes the view, so the asking job itself had to move to the fixed commit.
 
 ### What a domain agent may and may not rely on
 
