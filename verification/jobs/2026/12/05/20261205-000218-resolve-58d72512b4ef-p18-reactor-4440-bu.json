@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-000218-resolve-58d72512b4ef-p18-reactor-4440-bu",
+  "title": "Resolve readiness 58d72512b4ef: p18-reactor-4440: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974"
+    ],
+    "paths": [
+      "verification/readiness/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "p18-reactor-4440",
+  "submitted": {
+    "at": "2026-12-05T00:02:18+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the java-pr-proof-transfer-20-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "b011938af0fb4598a0713f0d5138a57cfc483077"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json --receipt verification/readiness/receipts/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
