@@ -1,0 +1,448 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "apache/kafka",
+   "cases": [
+    {
+     "case": "apache/kafka#24425",
+     "repository": "apache/kafka",
+     "number": 24425,
+     "url": "https://github.com/apache/kafka/pull/24425",
+     "before": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+     "after": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+     "pinsFrom": "given",
+     "mirror": "kafka.git",
+     "changed": {
+      "production": [
+       "core/src/main/java/kafka/server/share/SharePartitionManager.java",
+       "server/src/main/java/org/apache/kafka/server/share/ShareGroupListener.java",
+       "server/src/main/java/org/apache/kafka/server/share/session/ShareSessionCache.java"
+      ],
+      "tests": [
+       "clients/clients-integration-tests/src/test/java/org/apache/kafka/clients/consumer/ShareConsumerTest.java",
+       "core/src/test/java/kafka/server/share/SharePartitionManagerTest.java",
+       "server/src/test/java/org/apache/kafka/server/share/session/ShareSessionCacheTest.java"
+      ],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "441",
+     "folder": "examples/441-kafka-final-sessions",
+     "title": "Kafka Streams admits the session close boundary and publishes one final count",
+     "symbol": "TopologyTestDriver.pipeInput",
+     "url": "https://github.com/apache/kafka/pull/6654",
+     "revisions": {
+      "parent": "a4f7675db1a928e73c7a69eb906dd1e9ecd4a22a",
+      "fix": "eab855541a4b776b150a849cecda9c758598cdca"
+     },
+     "tags": [
+      "messaging",
+      "off-by-one",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "apache/kafka#24425",
+     "number": 24425,
+     "folder": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d",
+     "title": "Keep a replacement share session when the old connection disconnects",
+     "before": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+     "after": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+     "stoppedAt": null,
+     "review": null,
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-intake-2026-11-30/request.json",
+      "case": "kafka-24425",
+      "record": "verification/setups/java-pr-intake-2026-11-30/setup-record.json"
+     },
+     "entry": "Observe ownership, member count, partition accounting and callback notifications on the real cache through completed public operations.",
+     "asset": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/public",
+     "runs": [],
+     "assessments": [
+      "callback-ownership-1",
+      "protocol-1"
+     ],
+     "inInput": true
+    },
+    {
+     "pullRequest": "apache/kafka#24438",
+     "number": 24438,
+     "folder": "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+     "title": "Keep the build-scan key out of JUnit's Gradle setup",
+     "before": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+     "after": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-intake-2026-11-30/request.json",
+      "case": "kafka-24438",
+      "record": "verification/setups/java-pr-intake-2026-11-30/setup-record.json"
+     },
+     "entry": "Read the two workflow YAML documents at each revision. In `build.yml`, locate job `test`, then its step using `./.github/actions/setup-gradle`, by name and action reference. For a Java 25 matrix entry with both test-mode flags false, observe whether the step's `with` map binds `develocity-access-key`, the symbolic source if present, and the resolved Java version. Use symbolic configuration names only. In the completion workflow, trace the artifact name through the selector, download and publish condition.",
+     "asset": "verification/projects/apache/kafka/24438/b96f096fb2a355c57f1cb978b357f2e1f917d48e-9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f/public",
+     "runs": [
+      "20261201-180000-java-pr-intake-2026-kafka-24438-00dbb9af"
+     ],
+     "assessments": [
+      "routing-1"
+     ],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/kafka#24440",
+     "number": 24440,
+     "folder": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+     "title": "Preserve epochs, assignments and protocol preference during classic-group conversion",
+     "before": "8cdab7aace97151927a14ad99899979bf418cb02",
+     "after": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-intake-2026-11-30/request.json",
+      "case": "kafka-24440",
+      "record": "verification/setups/java-pr-intake-2026-11-30/setup-record.json"
+     },
+     "entry": "Construct a stable classic consumer group G at generation 10 with member M and the selected protocol `range`. Give M a join protocol collection in preference order [range, roundrobin]. Both entries carry the same serialized subscription to T. Use `ConsumerProtocol.serializeAssignment` for its last assignment [T/0, T/2] with empty user data. The metadata image gives T a fixed UUID and two partitions, numbered 0 and 1. Use a fresh log context, snapshot registry and mutable empty topic-hash cache. Use the corresponding public entry on each revision, parent `ConsumerGroup.fromClassicGroup(log,registry,G,hashes,image)`, landed `new ClassicGroupConverter(log,registry).withClassicGroup(G).withTopicHashCache(hashes).withMetadataImage(image).build()`. Read the resulting group by member ID and topic UUID. Use scalar membership and epoch lookups at partition numbers 0, 1, 2 in that order.",
+     "asset": "verification/projects/apache/kafka/24440/8cdab7aace97151927a14ad99899979bf418cb02-b96f096fb2a355c57f1cb978b357f2e1f917d48e/public",
+     "runs": [
+      "20261201-180000-java-pr-intake-2026-kafka-24440-cad6bb89",
+      "20261201-180000-java-pr-intake-2026-kafka-24440-db81b3e7"
+     ],
+     "assessments": [
+      "routing-1"
+     ],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/kafka#24444",
+     "number": 24444,
+     "folder": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4",
+     "title": "Scope the preferred-election regression to the partition whose ISR is ready",
+     "before": "a6615d4a795f1e5c4525bce20c871e9e86a17c88",
+     "after": "fdad93e630bf00062b36bbee5c6f94d87eac15e4",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-intake-2026-11-30/request.json",
+      "case": "kafka-24444",
+      "record": "verification/setups/java-pr-intake-2026-11-30/setup-record.json"
+     },
+     "entry": "Call public `LeaderElectionCommand.main(String...)` in process with `--bootstrap-server localhost:9092 --election-type preferred` and one selector. Record `Exit.exit(int)` with an in-process exit procedure, restoring it afterward. Intercept `Admin.create(Properties)` as the sibling timeout test does. Return a recording Admin whose completed election result includes the requested partitions only. Use T = `preferred-topic-0` and U = `other-0`. T succeeds. U gives `PreferredLeaderNotAvailableException` if requested. Seed a LinkedHashMap with T then U and filter it by the actual `Admin.electLeaders` argument, treating null as all. Capture the actual selector with its election type, command output and final status. The parent's test uses `--all-topic-partitions` and the landed test uses `--topic preferred-topic --partition 0`.",
+     "asset": "verification/projects/apache/kafka/24444/a6615d4a795f1e5c4525bce20c871e9e86a17c88-fdad93e630bf00062b36bbee5c6f94d87eac15e4/public",
+     "runs": [
+      "20261201-180000-java-pr-intake-2026-kafka-24444-fdb40e95"
+     ],
+     "assessments": [
+      "routing-1"
+     ],
+     "inInput": false
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "java-pr-intake-2026-11-30",
+     "request": "verification/setups/java-pr-intake-2026-11-30/request.json",
+     "record": "verification/setups/java-pr-intake-2026-11-30/setup-record.json",
+     "title": "Setup for the Java PR intake brief of 30 November 2026: 10 merged pull requests (Kafka, Lucene, Guava), both pins of each, built with their test classes run at the fix and at the parent (nine cases)",
+     "cases": [
+      {
+       "case": "kafka-24444",
+       "pullRequest": "apache/kafka#24444",
+       "inInput": false,
+       "revisions": {
+        "fix": "fdad93e630bf00062b36bbee5c6f94d87eac15e4",
+        "parent": "a6615d4a795f1e5c4525bce20c871e9e86a17c88"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/5d279b19f783d1296038e709b3d7497752cd7d381b8b2a4231eb595098fc2489.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/e21c1cd5cbe771132472fd9d423c4cc4a7027866f8aa5b56d55884e515df94bf.json"
+        },
+        {
+         "task": "retained-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/4e5d337b839e603e8fa644dc1452292a4c9e032cd785b98ac009003cda620385.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        3,
+        11,
+        13
+       ]
+      },
+      {
+       "case": "kafka-24425",
+       "pullRequest": "apache/kafka#24425",
+       "inInput": true,
+       "revisions": {
+        "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+        "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380.json"
+        },
+        {
+         "task": "retained-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        3,
+        10,
+        13,
+        14,
+        24
+       ]
+      },
+      {
+       "case": "kafka-24438",
+       "pullRequest": "apache/kafka#24438",
+       "inInput": false,
+       "revisions": {
+        "fix": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+        "parent": "b96f096fb2a355c57f1cb978b357f2e1f917d48e"
+       },
+       "ready": [
+        {
+         "task": "workflow-documents",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/8bb7049457df3917c6fd31cbfed3813dc80015ccf14a763176f543208aa14bf0.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        4,
+        13,
+        26
+       ]
+      },
+      {
+       "case": "kafka-24440",
+       "pullRequest": "apache/kafka#24440",
+       "inInput": false,
+       "revisions": {
+        "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "parent": "8cdab7aace97151927a14ad99899979bf418cb02"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/c55f0ef138dfeadcaf6c8eeee59c5475c99bc2591598901d2a682b8d087aaa7e.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/c0d0a1193c97d827ab5992b02068fdef61d8fd331ae06acc78e071644866e397.json"
+        },
+        {
+         "task": "retained-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/c1dae5bd39b2952dfc4e48931fe8c350f46836bb380e6e88011fb14a3bdc338d.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        3,
+        13,
+        15
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 2,
+       "what": "Fetch the 13 revisions not in this machine's mirrors from each project's own GitHub repository in the pin job, and set the batch up in two stages (pins, then tasks)",
+       "cases": []
+      },
+      {
+       "n": 3,
+       "what": "One task a buildable case, landed-tests at tests-run: the jars and the test classes at the fix and at the parent; in the job that consumes it, the fix's changed tests laid over the parent where the landing changed a test beside production code (kafka-24425, kafka-24440, guava-8882)",
+       "cases": [
+        "kafka-24444",
+        "kafka-24425",
+        "kafka-24440"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "No task for kafka-24438: its two pinned trees are its inputs",
+       "cases": [
+        "kafka-24438"
+       ]
+      },
+      {
+       "n": 10,
+       "what": "kafka-24425 runs the landed ShareSessionCacheTest (server) and SharePartitionManagerTest (core) and leaves out the landed ShareConsumerTest (clients/clients-integration-tests)",
+       "cases": [
+        "kafka-24425"
+       ]
+      },
+      {
+       "n": 11,
+       "what": "kafka-24444's parent step records the failures of the parent's own LeaderElectionCommandTest instead of failing on them (CASE_PARENT_FAILURES=allowed); the fix step still fails on any failure",
+       "cases": [
+        "kafka-24444"
+       ]
+      },
+      {
+       "n": 12,
+       "what": "JDKs: Kafka's two lines (3.9 with Gradle 8.10.2, trunk with Gradle 9.9.3) on Temurin 17.0.21+9; Lucene on 25.0.5+8 with 17, 21 and 25 as Gradle's toolchains; Guava's Maven on 25.0.5+8 with Surefire on 25 (17 for guava-8921)",
+       "cases": []
+      },
+      {
+       "n": 13,
+       "what": "Stop setup at tests-run for the nine buildable cases: each case's jars build and its named test classes run offline at both pins from the prepared bundle, and no further task is asked for",
+       "cases": [
+        "kafka-24444",
+        "kafka-24425",
+        "kafka-24438",
+        "kafka-24440"
+       ]
+      },
+      {
+       "n": 14,
+       "what": "Accept kafka-24425's transplant result (does-not-build) and do not adapt the landed ShareSessionCacheTest or SharePartitionManagerTest to the parent's API",
+       "cases": [
+        "kafka-24425"
+       ]
+      },
+      {
+       "n": 15,
+       "what": "Accept kafka-24440's transplant result (does-not-build) as expected: the landed ClassicGroupConverterTest names ClassicGroupConverter, which the parent lacks",
+       "cases": [
+        "kafka-24440"
+       ]
+      },
+      {
+       "n": 17,
+       "what": "Bind the Kafka and Guava testlib public callers to additional same-revision runtime exports. Read the action contract from the two original workflow YAML blobs with a fixed YAML reader.",
+       "cases": []
+      },
+      {
+       "n": 19,
+       "what": "For the three Kafka Java callers, bind the runtime by retaining the exact archives from the original successful offline export.",
+       "cases": []
+      },
+      {
+       "n": 24,
+       "what": "No new build for the concurrency escalation of q1, q4, q5 and q6: the caller-runtime (763046d809b5) and retained-runtime (95f045433dab) receipts hold the original Kafka classes and their runtime classpath at both pins, and the monitor-history explorer (examples/tools/targets/monitor_histories.py) a\u2026",
+       "cases": [
+        "kafka-24425"
+       ]
+      },
+      {
+       "n": 26,
+       "what": "kafka-24438's source-only disposition and its configuration checks use the existing workflow-documents task (the two pinned workflow blobs and snakeyaml 2.5, receipt 8bb7049457df); no upstream build is asked",
+       "cases": [
+        "kafka-24438"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "vf097-replays",
+     "request": "verification/setups/vf097-replays/request.json",
+     "record": "verification/setups/vf097-replays/setup-record.json",
+     "title": "VF-097's original cases, replayed through the task template with no hand settings",
+     "cases": [
+      {
+       "case": "kafka-24440",
+       "pullRequest": "apache/kafka#24440",
+       "inInput": false,
+       "revisions": {
+        "fix": "b96f096fb2a355c57f1cb978b357f2e1f917d48e",
+        "parent": "8cdab7aace97151927a14ad99899979bf418cb02"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/6ecf0433036ad5213304513b4e23f5f9ba06a23e464d5f662deeb8a8193752cd.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    }
+   ],
+   "profile": "jobs/profiles/apache/kafka.json",
+   "results": [
+    {
+     "page": "llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief-results.md",
+     "pullRequests": [
+      24425
+     ],
+     "inInput": [
+      24425
+     ]
+    },
+    {
+     "page": "llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief-results.md",
+     "pullRequests": [
+      24425,
+      24438,
+      24440,
+      24444
+     ],
+     "inInput": [
+      24425
+     ]
+    },
+    {
+     "page": "llm-dlc/loops/java-pr-intake-2026-11-30-brief-results.md",
+     "pullRequests": [
+      24425,
+      24438,
+      24440,
+      24444
+     ],
+     "inInput": [
+      24425
+     ]
+    }
+   ],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}

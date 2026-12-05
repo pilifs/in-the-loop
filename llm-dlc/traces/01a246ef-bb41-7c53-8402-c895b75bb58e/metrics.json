@@ -1,0 +1,54 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a246ef-bb41-7c53-8402-c895b75bb58e",
+  "source": {"log_sha256":"5c8a23389172f214dc76796eca8d2dc48b33a7c58068e2c81bad573a92b302da","log_lines":530,"redaction_policy":10},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":8,"peak_context_tokens":170041,"api_calls":58,"tool_calls":209,"input_tokens":138990,"output_tokens":22314,"thinking_tokens":5031,"cache_read_tokens":7305472,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.926668,"uncached_usd":60.448256,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":678883,"agent_ms":677741,"model_ms":647388,"tool_ms":54091,"busy_ms":677741,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.2-astra","api_calls":58,"tool_calls":209,"input_tokens":138990,"output_tokens":22314,"thinking_tokens":5031,"cache_read_tokens":7305472,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.926668,"uncached_usd":60.448256,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"ultra","api_calls":58,"tool_calls":209,"input_tokens":138990,"output_tokens":22314,"thinking_tokens":5031,"cache_read_tokens":7305472,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.926668,"uncached_usd":60.448256,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":151,"errors":8,"no_result":0,"total_ms":41377,"median_ms":1,"max_ms":38743,"result_chars":436495},
+    {"name":"exec","calls":50,"errors":0,"no_result":1,"total_ms":35021,"median_ms":292,"max_ms":5010,"result_chars":438154},
+    {"name":"apply_patch","calls":3,"errors":0,"no_result":0,"total_ms":116,"median_ms":39,"max_ms":40,"result_chars":399},
+    {"name":"spawn_agent","calls":3,"errors":0,"no_result":0,"total_ms":178,"median_ms":57,"max_ms":68,"result_chars":95},
+    {"name":"followup_task","calls":2,"errors":0,"no_result":0,"total_ms":76,"median_ms":47,"max_ms":47,"result_chars":0}
+  ],
+  "by_bash_family": [
+    {"family":"rg","calls":38,"errors":2,"no_result":0,"total_ms":188,"median_ms":2,"max_ms":70,"result_chars":85252},
+    {"family":"sed","calls":27,"errors":0,"no_result":0,"total_ms":17,"median_ms":0,"max_ms":4,"result_chars":174098},
+    {"family":"jq","calls":25,"errors":1,"no_result":0,"total_ms":36,"median_ms":1,"max_ms":5,"result_chars":24636},
+    {"family":"python3","calls":19,"errors":3,"no_result":0,"total_ms":40105,"median_ms":32,"max_ms":38743,"result_chars":8851},
+    {"family":"cat","calls":16,"errors":0,"no_result":0,"total_ms":14,"median_ms":1,"max_ms":4,"result_chars":100845},
+    {"family":"git","calls":11,"errors":1,"no_result":0,"total_ms":14,"median_ms":1,"max_ms":4,"result_chars":36264},
+    {"family":"ls","calls":5,"errors":1,"no_result":0,"total_ms":13,"median_ms":2,"max_ms":7,"result_chars":4107},
+    {"family":"jj","calls":4,"errors":0,"no_result":0,"total_ms":602,"median_ms":203,"max_ms":246,"result_chars":1636},
+    {"family":"sha256sum","calls":3,"errors":0,"no_result":0,"total_ms":3,"median_ms":0,"max_ms":3,"result_chars":647},
+    {"family":"curl","calls":1,"errors":0,"no_result":0,"total_ms":383,"median_ms":383,"max_ms":383,"result_chars":0},
+    {"family":"printenv","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":68},
+    {"family":"wc","calls":1,"errors":0,"no_result":0,"total_ms":2,"median_ms":2,"max_ms":2,"result_chars":91}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-05","api_calls":58,"tool_calls":209,"input_tokens":138990,"output_tokens":22314,"thinking_tokens":5031,"cache_read_tokens":7305472,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.926668,"uncached_usd":60.448256,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-05T16:00:47.623Z","ended":"2026-12-05T16:12:05.364Z","prompts":1,"peak_context_tokens":170041,"api_calls":58,"tool_calls":209,"input_tokens":138990,"output_tokens":22314,"thinking_tokens":5031,"cache_read_tokens":7305472,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.926668,"uncached_usd":60.448256,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"myptooyyzzwqolmxrxnymvonxrtolkuu","summary":"Register Kafka share-session callback ownership histories","log_sha256":"5c8a23389172f214dc76796eca8d2dc48b33a7c58068e2c81bad573a92b302da","log_lines":530,"log_bytes":1606520,"log_gzip_bytes":326337,"ts":"2026-12-05T16:12:05.364Z","api_calls":58,"tool_calls":209,"input_tokens":138990,"output_tokens":22314,"thinking_tokens":5031,"cache_read_tokens":7305472,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.926668,"uncached_usd":60.448256,"unpriced_calls":0,"prompts":1,"agent_ms":677741,"tool_errors":8}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-05T16:00:47.623Z","end":"2026-12-05T16:12:05.364Z","line":13,"window":0,"commit":0,"chars":12607,"text":"You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callba…","api_calls":58,"tool_calls":209,"input_tokens":138990,"output_tokens":22314,"thinking_tokens":5031,"cache_read_tokens":7305472,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.926668,"uncached_usd":60.448256,"unpriced_calls":0,"tool_errors":8,"models":["gpt-6.2-astra"],"agent_ms":677741,"model_ms":647388,"tool_ms":54091,"busy_ms":677741,"peak_context_tokens":170041,"efforts":["ultra"],"by_model":[{"model":"gpt-6.2-astra","api_calls":58,"usd":4.926668}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":58,"tools":209,"bytes":90742,"sha256":"9475d3d6214e43deede21479373ea571ffa72fcf063684aff431820a241da178"},
+  "cache_events": []
+}

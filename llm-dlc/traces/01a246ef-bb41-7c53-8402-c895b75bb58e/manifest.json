@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a246ef-bb41-7c53-8402-c895b75bb58e",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callbac",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-05T16:00:46.481Z",
+  "ended": "2026-12-05T16:12:05.364Z",
+  "duration_seconds": 679,
+  "stats": {
+    "turns": 1,
+    "api_calls": 58,
+    "tool_calls": 209,
+    "tool_errors": 8,
+    "compactions": 0,
+    "peak_context_tokens": 170041,
+    "usage": {
+      "input_tokens": 138990,
+      "output_tokens": 22314,
+      "cache_read_input_tokens": 7305472,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 151,
+    "exec": 50,
+    "apply_patch": 3,
+    "spawn_agent": 3,
+    "followup_task": 2
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-kafka-24425-8bb0dfe85a66-brief-generation.md",
+    "llm-dlc/loops/pr-kafka-24425-8bb0dfe85a66-brief.md",
+    "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callback-ownership-1/plan.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-05T16:00:46.481Z",
+      "ended": "2026-12-05T16:12:05.364Z",
+      "turns": 1,
+      "api_calls": 58,
+      "usage": {
+        "input_tokens": 138990,
+        "output_tokens": 22314,
+        "cache_read_input_tokens": 7305472,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 170041
+    }
+  ],
+  "log": {
+    "sha256": "5c8a23389172f214dc76796eca8d2dc48b33a7c58068e2c81bad573a92b302da",
+    "bytes": 1606520,
+    "lines": 530,
+    "gzip_bytes": 326337,
+    "path": "llm-dlc/traces/01a246ef-bb41-7c53-8402-c895b75bb58e/logs/5c8a23389172f214dc76796eca8d2dc48b33a7c58068e2c81bad573a92b302da.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "myptooyyzzwqolmxrxnymvonxrtolkuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register Kafka share-session callback ownership histories",
+      "body": "Freeze seven public disconnect histories for Kafka #24425. The brief distinguishes the original owner from its replacement, follows partition accounting through callback return and retry, and registers predictions for a stranded session and repeated empty-group notifications.\n\nChecked all six landed blobs against the pull request, confirmed callback offsets in both retained server class files, and validated the routing, plan, links and claim rows. The four selected repository test files passed all 111 tests. The next setup handoff must bind the current input lock.",
+      "log_sha256": "5c8a23389172f214dc76796eca8d2dc48b33a7c58068e2c81bad573a92b302da"
+    }
+  ],
+  "logs": {
+    "5c8a23389172f214dc76796eca8d2dc48b33a7c58068e2c81bad573a92b302da": {
+      "bytes": 1606520,
+      "lines": 530,
+      "gzip_bytes": 326337,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-184837f2ef06b194d9"
+}
