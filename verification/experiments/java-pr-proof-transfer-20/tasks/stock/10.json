@@ -1,0 +1,44 @@
+{
+  "schema": "java-transfer-task/v1",
+  "arm": "stock",
+  "position": 10,
+  "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+  "merge": "158b64c235ecec44791923e4155d7e74e1217c30",
+  "statementSha256": "44000133d1b1e5b6d7b5f98881c5fee182a3b8702f276a03f15c9c94b171ea38",
+  "statement": "Can a real Prometheus scraper see the successful and failed timer counts for one timer name in either first-observation order?",
+  "class": "P10",
+  "source": "first/stock/callers/P10.java",
+  "sourceSha256": "52fee1c0fa3deffe811e8667e3cbb0a7b29dc66daffd3d3ac9e3c4884862851d",
+  "receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
+  "modules": [
+    "resilience4j-micrometer"
+  ],
+  "options": [
+    "-ea",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "needs": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56",
+  "release": 21,
+  "checker": {
+    "property": "P10.property:(Z)V",
+    "falseControl": "P10.falseControl:(Z)V"
+  },
+  "replayArgs": [
+    [
+      "property",
+      "false"
+    ],
+    [
+      "property",
+      "true"
+    ],
+    [
+      "falseControl",
+      "false"
+    ],
+    [
+      "falseControl",
+      "true"
+    ]
+  ]
+}

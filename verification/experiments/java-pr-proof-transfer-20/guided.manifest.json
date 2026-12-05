@@ -1,0 +1,364 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "java-pr-proof-transfer-20-guided",
+  "created": "2026-12-05T02:00:00Z",
+  "title": "Proof transfer study guided measurements",
+  "template": {},
+  "rows": [
+    {
+      "row": "guided-13",
+      "override": {
+        "title": "Java proof transfer guided-13 on the pinned original pair",
+        "description": "Measure the guided caller and its registered controls at position 13. Bind each side to its original inventory. Retain the first failed operation and both side results.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "verification",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance",
+            "jvmcontract:prove"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3",
+          "jbmc",
+          "jvmcontract"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "job": "20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6"
+          }
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "12m"
+        },
+        "steps": [
+          {
+            "name": "Recover original artifacts and measure both sides",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/guided/13.json a3da1d3ef7c042bfdf94baca7b8ba86ccdfb6283f7cd52d66649c2e92ff5f78d"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/guided/13"
+        ]
+      }
+    },
+    {
+      "row": "guided-14",
+      "override": {
+        "title": "Java proof transfer guided-14 on the pinned original pair",
+        "description": "Measure the guided caller and its registered controls at position 14. Bind each side to its original inventory. Retain the first failed operation and both side results.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "job": "20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5"
+          }
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m"
+        },
+        "steps": [
+          {
+            "name": "Recover original artifacts and measure both sides",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/guided/14.json 305ba879c4c865c7fcd08e0a746b1614aa21c7e9e8939b7b1ce19e4970d008d3"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/guided/14"
+        ]
+      }
+    },
+    {
+      "row": "guided-15",
+      "override": {
+        "title": "Java proof transfer guided-15 on the pinned original pair",
+        "description": "Measure the guided caller and its registered controls at position 15. Bind each side to its original inventory. Retain the first failed operation and both side results.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "job": "20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92"
+          }
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m"
+        },
+        "steps": [
+          {
+            "name": "Recover original artifacts and measure both sides",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/guided/15.json 856fe4f7ea918ee35d949829720df83af709d5b798941a0ef05a28590b557dc9"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/guided/15"
+        ]
+      }
+    },
+    {
+      "row": "guided-16",
+      "override": {
+        "title": "Java proof transfer guided-16 on the pinned original pair",
+        "description": "Measure the guided caller and its registered controls at position 16. Bind each side to its original inventory. Retain the first failed operation and both side results.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "job": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87"
+          }
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m"
+        },
+        "steps": [
+          {
+            "name": "Recover original artifacts and measure both sides",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/guided/16.json 1e5748f84ca44b8f6e95c491b44a5e834b1280a3be5d8f3480af6fb8afeeb604"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/guided/16"
+        ]
+      }
+    },
+    {
+      "row": "guided-17",
+      "override": {
+        "title": "Java proof transfer guided-17 on the pinned original pair",
+        "description": "Measure the guided caller and its registered controls at position 17. Bind each side to its original inventory. Retain the first failed operation and both side results.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "job": "20261204-230517-java-pr-proof-transf-p17-maven-12237-xml-fbed9028"
+          }
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m"
+        },
+        "steps": [
+          {
+            "name": "Recover original artifacts and measure both sides",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/guided/17.json 1869fa5582d16b4fc04506be7adb9d2a353ec1327af0da1daae9ddee3752667e"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/guided/17"
+        ]
+      }
+    },
+    {
+      "row": "guided-18",
+      "override": {
+        "title": "Java proof transfer guided-18 on the pinned original pair",
+        "description": "Measure the guided caller and its registered controls at position 18. Bind each side to its original inventory. Retain the first failed operation and both side results.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "job": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974"
+          }
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m"
+        },
+        "steps": [
+          {
+            "name": "Recover original artifacts and measure both sides",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/guided/18.json 1c75db90ad7ed0f29969101332d5f3edca1d0998a1b7751b40fe2856820fbc66"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/guided/18"
+        ]
+      }
+    },
+    {
+      "row": "guided-19",
+      "override": {
+        "title": "Java proof transfer guided-19 on the pinned original pair",
+        "description": "Measure the guided caller and its registered controls at position 19. Bind each side to its original inventory. Retain the first failed operation and both side results.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "job": "20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e"
+          }
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m"
+        },
+        "steps": [
+          {
+            "name": "Recover original artifacts and measure both sides",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/guided/19.json edb5aea426a5a29e886f6988f2f5d2258f6321bcef29b83fdac323b14a6144d0"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/guided/19"
+        ]
+      }
+    },
+    {
+      "row": "guided-20",
+      "override": {
+        "title": "Java proof transfer guided-20 on the pinned original pair",
+        "description": "Measure the guided caller and its registered controls at position 20. Bind each side to its original inventory. Retain the first failed operation and both side results.",
+        "case": "java-pr-proof-transfer-20",
+        "purpose": "test",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "job": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f"
+          }
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m"
+        },
+        "steps": [
+          {
+            "name": "Recover original artifacts and measure both sides",
+            "phase": "other",
+            "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/guided/20.json 0f4aa3bf387a9ebf22330a6b41326b22c7135fdb15d8d6cb2e6f5e11e2f016b2"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/java-pr-proof-transfer-20/measurements/guided/20"
+        ]
+      }
+    }
+  ]
+}

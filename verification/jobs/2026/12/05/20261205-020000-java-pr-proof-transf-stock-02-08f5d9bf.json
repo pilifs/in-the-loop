@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-020000-java-pr-proof-transf-stock-02-08f5d9bf",
+  "title": "Java proof transfer stock-02 on the pinned original pair",
+  "description": "Measure the stock caller and its registered controls at position 2. Bind each side to its original inventory. Retain the first failed operation and both side results.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "java-pr-proof-transfer-20",
+  "batch": {
+    "id": "java-pr-proof-transfer-20-stock",
+    "row": "stock-02",
+    "work": "08f5d9bf9aef90f44a518a241873c2a6f940b1ea70c98d4cd556e1ad297d49de"
+  },
+  "submitted": {
+    "at": "2026-12-05T02:00:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261204-230517-java-pr-proof-transf-p02-spring-37003-lan-af12c5ee"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Recover original artifacts and measure both sides",
+      "phase": "other",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/stock/02.json 9436cd40d30d91267b5af969fd4634c996cce51d1e73e53787417bb2db3814d4"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/java-pr-proof-transfer-20/measurements/stock/02"
+  ]
+}

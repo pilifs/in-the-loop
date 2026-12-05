@@ -1,0 +1,74 @@
+[
+  {
+    "position": 13,
+    "requirement": "For abcdefghijklmnop and width 10 every nonpositive signed int offset produces abcdefg...",
+    "domain": "all signed int offsets <= 0 on both original releases",
+    "basis": "API and source example plus literal expected prefix of length seven and ellipsis",
+    "control": "short unchanged string abc and offset zero",
+    "falsifier": "reachable post-call false assertion and JVM replay of a violating offset",
+    "expected": "parent differs at the low boundary; merge truncates consistently"
+  },
+  {
+    "position": 14,
+    "requirement": "The same two-element TreeList iterator remains usable after a rejected indexed edit",
+    "domain": "fresh [first,second], retain iterator, attempt add(3) or remove(2), inspect exception, list, next",
+    "basis": "upstream TreeList test and independent pre-edit list",
+    "control": "valid edit invalidates the previously held iterator",
+    "falsifier": "evaluator-only early modCount increment; exception and size alone miss it",
+    "expected": "parent can invalidate iterator on rejection; merge returns first"
+  },
+  {
+    "position": 15,
+    "requirement": "The two-input int concat returns ordered independent storage and preserves both sources",
+    "domain": "all bit-valued arrays of lengths 0..3 including same-object inputs; allocation succeeds",
+    "basis": "published overload documentation, independent element lookup and source snapshots",
+    "control": "original legacy addAll([1],2) retains [1,2] on both",
+    "falsifier": "shifted second offset and returning left for empty suffix",
+    "expected": "parent overload absent; merge meets all finite observations"
+  },
+  {
+    "position": 16,
+    "requirement": "An ordinary expanding Java buffer copy writes only its declared range",
+    "domain": "new bounds-checked ExpandableArrayBuffer capacity 4, three valid bytes at destination offset 3",
+    "basis": "public Java readback on non-native buffer",
+    "control": "existing prefix survives and input bytes stay unchanged",
+    "falsifier": "independent compare of every destination byte and capacity growth",
+    "expected": "both original revisions support the successful expanding copy; rejection-state claim remains open"
+  },
+  {
+    "position": 17,
+    "requirement": "Trusted provider discovery on a cold XmlService deployment follows the registered loader visibility",
+    "domain": "fresh JVM for API-only/context-only/neither; same root configuration, actual original providers",
+    "basis": "service descriptor in original provider jar and independent XML root",
+    "control": "context-only resolves on both, neither reports missing provider",
+    "falsifier": "changing topology invalidates prior deployment identity even for identical parsed output",
+    "expected": "API-only parent fails and merge parses; context-only both parse; neither fails on both"
+  },
+  {
+    "position": 18,
+    "requirement": "Ordinary complete subscription and disposal cycles balance upstream connections",
+    "domain": "two sequential completed subscription/disposal cycles under refCount(1)",
+    "basis": "public Flux subscription handle and counters at upstream boundary",
+    "control": "each ordinary disposal closes exactly one active connection",
+    "falsifier": "separate synthetic oracle accepts both allowed balanced terminal outcomes and rejects an imbalance",
+    "expected": "ordinary cycles agree; early-cancel and unrestricted schedules remain outside this measurement"
+  },
+  {
+    "position": 19,
+    "requirement": "Two committed versions reopen with the final value and an unchanged sentinel",
+    "domain": "single private MVStore file; fresh write process and new read-only JVM",
+    "basis": "public map reads independent of writer JVM",
+    "control": "second unchanged key survives both commits",
+    "falsifier": "separate synthetic write/force overlap timeline can fail despite correct clean readback",
+    "expected": "both deployed artifacts cleanly persist and reopen; real extent order and power-loss behavior remain open"
+  },
+  {
+    "position": 20,
+    "requirement": "The earliest complete int sub-array match in the selected half-open interval is returned and both inputs are preserved",
+    "domain": "binary haystacks length 0..4, needles 0..3, every legal interval and alias within these bounds",
+    "basis": "method Javadoc plus independent copyOfRange/Arrays.equals oracle",
+    "control": "legacy public entry on both original revisions",
+    "falsifier": "omit final candidate; use scalar-search bytecode certificate against array-target descriptor",
+    "expected": "new overload absent on parent; merge matches finite enumeration, including an empty needle returning fromIndex"
+  }
+]

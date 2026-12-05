@@ -1,0 +1,881 @@
+[
+  {
+    "position": 1,
+    "url": "https://github.com/spring-projects/spring-framework/pull/37234",
+    "merge": "85c8bb674cd7dbef46f172da8b7fc048f45f53be",
+    "source": null,
+    "plan": "verification/projects/spring-projects/spring-framework/37234/2d478f7d9b7afa47e625a19a4f27a3b63b6f434f-85c8bb674cd7dbef46f172da8b7fc048f45f53be/plan.json",
+    "planSha256": "381498414224b49b81d0a5477de6576c09ded5bf98fdc8931631a3d08b23a5a8",
+    "summary": "Compare clearing and restoring a Spring JDK client read timeout at execute() and while reading the response body.",
+    "claims": [
+      {
+        "id": "q1",
+        "role": "Intent",
+        "control": "q3",
+        "domain": "Set Duration.ofMillis(50), then integer 0. Create the request and execute it with a held reply.",
+        "statement": "The parent cancels the pending exchange and throws HttpTimeoutException from execute(). The fix accepts the delayed reply and returns status 200 and bytes 41 42 through EOF.",
+        "basis": "The integer setter documents zero as infinite. The transport offers one successful reply after the finite delay."
+      },
+      {
+        "id": "q2",
+        "role": "Variation",
+        "control": "q3",
+        "domain": "Reverse only Q1's setters. Set integer 0, then Duration.ofMillis(50). Keep the same GET, held future, release delay and reply.",
+        "statement": "The final 50 ms deadline cancels the pending send and execute() throws HttpTimeoutException on both revisions.",
+        "basis": "The setter replaces the previous read timeout and the reply is held for 500 ms."
+      },
+      {
+        "id": "q3",
+        "role": "Control",
+        "control": "q3",
+        "domain": "Execute two held GETs using fresh factories in order. Leave the first factory at its default and configure only Duration.ofMillis(50) on the second.",
+        "statement": "On both pins observe first a successful delayed 200 and AB through EOF, then cancellation with HttpTimeoutException at execute().",
+        "basis": "The fixture has no transport deadline. An omitted read timeout and a finite positive timeout exercise distinct unchanged paths."
+      },
+      {
+        "id": "q4",
+        "role": "Challenge",
+        "control": "q3",
+        "domain": "Set Duration.ZERO and return an already successful future. Read status, wait 500 ms, sample the fixture stream's closed flag, read its body and close the response.",
+        "statement": "Both return 200. On the parent the sampled stream is closed and readAllBytes throws IOException. On the fix it is open, reads 41 42 through EOF and is first closed during caller cleanup.",
+        "basis": "The response-body contract still applies after the headers arrive. The client supplies both bytes and its read-after-close behavior is known independently. The timer callback can close before or after the parent status read."
+      },
+      {
+        "id": "q5",
+        "role": "Remaining defect",
+        "control": "q3",
+        "domain": "On two fresh factories use M = Duration.ofMillis(Long.MAX_VALUE), then M.plusMillis(1), with ready replies read immediately.",
+        "statement": "At M both pins return 200 and AB through EOF. One millisecond higher both setters and request creation succeed and one GET is submitted before execute() throws ArithmeticException.",
+        "basis": "Both positive durations are representable and the Spring setter declares no upper bound. The adjacent pair straddles the JDK long-millisecond conversion limit. The claim tests the interpretation that an already available response fits both deadlines."
+      }
+    ],
+    "scope": null
+  },
+  {
+    "position": 2,
+    "url": "https://github.com/spring-projects/spring-framework/pull/37003",
+    "merge": "0de56c41df6c1ac3c179457004e1c6dc6165963d",
+    "source": null,
+    "plan": "verification/projects/spring-projects/spring-framework/37003/29602e95b6e5ee6b948e65141c036ed1d2613dda-0de56c41df6c1ac3c179457004e1c6dc6165963d/plan.json",
+    "planSha256": "c6dbe93414535797cdcb37a0c09d9e9298b77b5ecee2948038c5de75896a6aa7",
+    "summary": "Remove stray TODO in exception handler tests",
+    "claims": [],
+    "scope": "pinned-source"
+  },
+  {
+    "position": 3,
+    "url": "https://github.com/fasterxml/jackson-core/pull/1698",
+    "merge": "211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+    "source": "a4cbf83a88ed15bfb11e12868774f6a77c2b1a21",
+    "plan": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/plan.json",
+    "planSha256": "773557d18e82ce0f6347c57362773b58d627bb67a146a9de6e1553ea11048105",
+    "summary": "Check short-token spelling, error-report configuration use and blocking and nonblocking parser compatibility at both Jackson Core pins.",
+    "claims": [
+      {
+        "id": "q1",
+        "role": "Intent",
+        "control": "q3",
+        "domain": "Read [oak] via DataInput as above.",
+        "statement": "Both return START_ARRAY, then throw JsonParseException. The quoted token changes from ooak to oak.",
+        "basis": "The input spells three distinct letters in that order. The landed short-token regression asks for the original spelling."
+      },
+      {
+        "id": "q2",
+        "role": "Variation",
+        "control": "q3",
+        "domain": "Reverse only the token spelling to [kao]. Keep its length, brackets, limit, overload and calls fixed.",
+        "statement": "Same token and exception in order. Quoted text changes from kkao to kao.",
+        "basis": "Reversing the same three source letters changes which one comes first."
+      },
+      {
+        "id": "q3",
+        "role": "Control",
+        "control": "q3",
+        "domain": "Read [true] through DataInput, then read it afresh using the two feeds in EW-1 below.",
+        "statement": "Both pins, DataInput: START_ARRAY, VALUE_TRUE, END_ARRAY, null. Async: START_ARRAY, NOT_AVAILABLE, VALUE_TRUE, END_ARRAY, null.",
+        "basis": "The array contains one JSON literal. The first async feed ends partway through that literal."
+      },
+      {
+        "id": "q4",
+        "role": "Challenge",
+        "control": "q3",
+        "domain": "Keep Q1\u2019s document and configuration. Read it first via createParser(new StringReader(doc)), then via createParser(new ByteArrayInputStream(utf8)).",
+        "statement": "Each call sequence gives START_ARRAY, then JsonParseException quoting oak, on both pins. The fix agrees with Q1 on the three input types.",
+        "basis": "For these ASCII bytes UTF-8 decoding gives exactly the three Java characters the Reader sees."
+      },
+      {
+        "id": "q5",
+        "role": "Challenge",
+        "control": "q3",
+        "domain": "Repeat Q1 with a caller-owned ErrorReportConfiguration subclass constructed with super(256, 500). Its getter increments a counter then returns super.getMaxErrorTokenLength(). Take the counter delta around the second nextToken() only.",
+        "statement": "Preserve Q1\u2019s spelling on each pin. Getter reads in that call change from 0 to 1.",
+        "basis": "The caller supplies the same policy values and can independently observe a read of its own configuration. The count is a prediction about these revisions."
+      },
+      {
+        "id": "q6",
+        "role": "Remaining defect",
+        "control": "q3",
+        "domain": "Read the valid root literal true through DataInput, ending immediately after e. Compare a fresh DataInput over the same bytes plus one ASCII space.",
+        "statement": "Predict EOFException from the first nextToken() on the four-byte input on both pins. With the space, both return VALUE_TRUE, then null.",
+        "basis": "RFC 8259 permits zero trailing whitespace. An ordinary end of input should deliver the completed value."
+      },
+      {
+        "id": "q7",
+        "role": "Remaining defect",
+        "control": "q3",
+        "domain": "Use EW-1\u2019s nonblocking byte-array parser with UTF-8 [tru\u00e9] (U+00E9). Feed the whole array once and call endOfInput(). Compare a fresh StringReader over the same text.",
+        "statement": "On both pins each returns START_ARRAY, then throws JsonParseException. Predict the Reader quotes tru\u00e9. The async token contains t,r,u,U+FFC3,U+FFA9, in that order.",
+        "basis": "Decoding the same UTF-8 text yields one U+00E9. The public exception exposes the resulting Java characters independently of how a terminal renders them."
+      },
+      {
+        "id": "q5-readings",
+        "role": "Supplemental readback",
+        "control": "q3",
+        "domain": "Repeat Q5 in a fresh JVM and record the two caller-owned counter values around the second nextToken() on [oak].",
+        "statement": "The parent counter stays at 0. The landed counter goes from 0 to 1 during that call.",
+        "basis": "A new counter starts at zero. Reading its integer field never calls the configuration getter. Q5 independently checks the interval delta and uninstrumented Q1 checks the spelling."
+      },
+      {
+        "id": "three-letter-spelling",
+        "role": "Formal obligation",
+        "control": "q3",
+        "domain": "All 15,600 ordered triples of distinct lowercase ASCII letters. For each, pass [abc] with those three letters to a fresh DataInput parser at limit 256. The strict attempt uses unwind 32 and array bound 96.",
+        "statement": "The caller sees START_ARRAY and then JsonParseException quoting exactly the three original letters. Apply the same predicate independently to both revisions.",
+        "basis": "The three-character source word determines the entire quoted spelling in order. Q3 checks the parser on a valid literal. Direct JVM controls instantiate oak, kao and xyz."
+      }
+    ],
+    "scope": null
+  },
+  {
+    "position": 4,
+    "url": "https://github.com/fasterxml/jackson-core/pull/1693",
+    "merge": "67f2d5fea86c02ef951f1513e29c1c579419de46",
+    "source": "031f73755c53d074a2439c8b91686aaee53ee9b3",
+    "plan": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/plan.json",
+    "planSha256": "5f1e9681305ade3e2b99d9680579dfa846abb94895172fb9418f47cde0c0550b",
+    "summary": "Check input ownership, exception identity, cleanup order and recycler return when Jackson parser construction fails.",
+    "claims": [
+      {
+        "id": "q1",
+        "role": "Intent",
+        "control": "q3",
+        "domain": "Call the File overload, then the Path overload on the same regular file. Probe each captured stream immediately after its call fails.",
+        "statement": "On the parent, File reads 91, then Path reads 91. On the landing, File throws IOException on read, then Path throws IOException on read. Each construction calls the decorator once and throws its exact E with no suppressed exceptions.",
+        "basis": "The first byte is ASCII [ (91). Jackson opens and owns each handle. The decorator sees the original before any parser reads it."
+      },
+      {
+        "id": "q2",
+        "role": "Variation",
+        "control": "q3",
+        "domain": "Reverse only the overload order in Q1, calling Path first and File second. Keep the file, bytes, configuration, callback policy and timing of both probes fixed.",
+        "statement": "On the parent, Path reads 91, then File reads 91. On the landing, Path throws IOException on read, then File throws IOException on read. Each attempt still observes one callback and its original E with an empty suppressed list.",
+        "basis": "Each invocation opens its own stream at byte zero. Its ownership is determined by the argument to that invocation."
+      },
+      {
+        "id": "q3",
+        "role": "Control",
+        "control": "q3",
+        "domain": "Pass a caller-owned, close-counting stream over the same bytes to createParser(ctx, stream). The same decorator saves it and throws E before reading.",
+        "statement": "On both pins, one callback sees the supplied object, the caller catches E[] and then reads 91. The close count at the catch boundary is zero.",
+        "basis": "The InputStream overload borrows its argument. No parser reaches end of input or receives a close call. The separate counter detects an erroneous close even on an in-memory stream."
+      },
+      {
+        "id": "q4",
+        "role": "Control",
+        "control": "q4",
+        "domain": "Pass the UTF-8 byte array for [\"x\"] to createParser(ctx, bytes) with no decorator and a fresh bounded pool of capacity one. Drain nextToken(), read getString() on the string, close the parser, then inspect the pool.",
+        "statement": "Both parsers yield START_ARRAY, VALUE_STRING carrying x, END_ARRAY, null, in order. Parser close succeeds. The initially empty pool contains one recycler afterward.",
+        "basis": "The JSON array contains exactly one string. EW-1 supplies the independent ordered-token check. The caller owns the pool and can count returned recyclers."
+      },
+      {
+        "id": "q5",
+        "role": "Challenge",
+        "control": "q4",
+        "domain": "Use the byte-array decorator to return a stream. Its first read throws E. Its close records the call and throws C. The recording pool throws R when the recycler is returned.",
+        "statement": "Both give the sequence decorate, read, close, release, catch E. Each event occurs once. The suppressed objects on E are exactly [C, R] in that order.",
+        "basis": "The stream was created for these bytes. The stream and pool report their own calls. Java appends each distinct secondary exception to the primary in the order supplied."
+      },
+      {
+        "id": "q6",
+        "role": "Challenge",
+        "control": "q3",
+        "domain": "Call the inherited byte-array overload on a minimal BinaryTSFactory backend. Its byte-array decorator supplies a close-counting stream. The backend records entry with that stream and immediately throws E. Stream close and pool release succeed.",
+        "statement": "The parent records decorate, backend, release, catch E[]. The landing records decorate, backend, close, release, catch E[]. Close counts are zero and one respectively.",
+        "basis": "Only the decorator created a stream. The abstract binary base owns this handoff even when a format rejects its input before the first read."
+      },
+      {
+        "id": "q7",
+        "role": "Remaining defect",
+        "control": "q4",
+        "domain": "Return an in-memory stream for the byte array as in Q5. This time both its first read and its close throw the very same E. Use a pool whose release succeeds. Inspect the throwable leaving createParser and E.getSuppressed().",
+        "statement": "On both pins, after one read and one close attempt the public call throws IllegalArgumentException distinct from E. E has no suppressed exceptions. This masks the original read failure.",
+        "basis": "The caller supplied the one exception object. Java rejects adding a throwable to its own suppressed list. Both close handlers attempt that operation."
+      },
+      {
+        "id": "q8",
+        "role": "Remaining defect",
+        "control": "q4",
+        "domain": "Repeat Q7 independently with a fresh JsonRecyclerPools.newBoundedPool(1). Read pooledCount() before the call and after catching the exception. Use fresh stream and exception objects.",
+        "statement": "The pool goes from zero to one on the parent and stays at zero on the landing. Both calls attempt one stream close and throw IllegalArgumentException. The landing loses the recycler return that the parent performed.",
+        "basis": "One invocation acquires a recycler from this private pool. Its size after failure observes the return independently of exception text. In the parent the outer context handler still runs when the inner stream handler throws."
+      },
+      {
+        "id": "q9",
+        "role": "Remaining defect",
+        "control": "q3",
+        "domain": "On File, save the raw stream. Return a FilterInputStream over it whose first bulk read throws E without consuming a byte and whose close records one call then throws C before closing the delegate. Probe the raw stream at catch. Close the raw handle in a finally block after the probe.",
+        "statement": "Both record decorate, read, close wrapper, catch E[C]. The subsequent raw.read() returns 91. A wrapper close was attempted once while the actual file handle remained readable.",
+        "basis": "Jackson opened the raw stream. Wrapper and delegate are different objects, and the caller can test each independently. Ownership of the raw handle matters even when a decorator fails during cleanup."
+      },
+      {
+        "id": "q10",
+        "role": "Remaining defect",
+        "control": "q4",
+        "domain": "Return the counting in-memory stream for the byte array. Make only its first read throw a fresh AssertionError A. Its close would succeed. Use a fresh empty bounded pool of capacity one.",
+        "statement": "Both record decorate, read, catch the same A. At catch the close count is zero and the pool is empty. Neither resource was released during this ordinary Java assertion failure.",
+        "basis": "The factory accepted a decorator-created stream and acquired one recycler. Resource ownership survives a failed read. The pinned cleanup guards catch RuntimeException, and AssertionError extends Error."
+      },
+      {
+        "id": "owned-input-first-byte",
+        "role": "Formal obligation",
+        "control": "q3",
+        "domain": "One fresh local regular file of five bytes, with first byte 0 through 255 and remaining bytes 22 78 22 5d (hex). One stock JsonFactory call through File (0) or Path (1), with a decorator that captures and throws before reading. The 512 input pairs assume successful file preparation and caller cleanup, unwind 32 and array bound 96.",
+        "statement": "For each revision, does each invocation call the decorator once, propagate its original exception with empty suppression, and leave the actual handle throwing IOException on the first read at catch?",
+        "basis": "The factory opens the stream before any byte is inspected. File ownership is independent of its contents. Q3 checks the borrowed stream, and the JVM reads back byte values 0, 91 and 255 through each owned overload."
+      }
+    ],
+    "scope": null
+  },
+  {
+    "position": 5,
+    "url": "https://github.com/apache/commons-collections/pull/731",
+    "merge": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+    "source": "43cbb2e6f3d2752fbc03d30ca94aba94b04e71c1",
+    "plan": "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/plan.json",
+    "planSha256": "797e8e10457206a84d4f6f7db2abeeca9ebc5c5316f3af668d79f3f9785b0dac",
+    "summary": "Check ordered bulk insertion with a null value transformer, value-hook dispatch, nested decorators, and the two regressions in the attached test JAR.",
+    "claims": [
+      {
+        "id": "q1",
+        "role": "Intent",
+        "control": "q3",
+        "domain": "Bulk insert [a,a,b] with both transformers null.",
+        "statement": "NPE, [seed] \u2192 true, [seed,a,a,b].",
+        "basis": "The factory defines null as identity. Appending those three strings to the seeded list gives four entries."
+      },
+      {
+        "id": "q2",
+        "role": "Variation",
+        "control": "q3",
+        "domain": "Reverse only the order of the three input values to [b,a,a]. Keep the seed, key, null transformers, list implementation, call and readbacks fixed.",
+        "statement": "NPE, [seed] \u2192 true, [seed,b,a,a].",
+        "basis": "The existing prefix stays first. Each subsequent list position comes from the corresponding input position."
+      },
+      {
+        "id": "q3",
+        "role": "Control",
+        "control": "q3",
+        "domain": "On the ordinary null-transformer wrapper use the three scalar puts for [a,a,b].",
+        "statement": "Both revisions return [true,true,true] and leave [seed,a,a,b].",
+        "basis": "Each insertion increases the backing list size by one, even when the key and value repeat."
+      },
+      {
+        "id": "q4",
+        "role": "Challenge",
+        "control": "q3",
+        "domain": "Subclass TransformedMultiValuedMap<String,String> using its protected constructor. Override transformValue(v) to return \"hook/\"+v. Bulk insert [a,b] on two fresh instances. Keep the key transformer null. First pass a null value transformer to super, then a transformer returning \"field/\"+v. Run the scalar comparison for each.",
+        "statement": "Parent bulk gives NPE and [seed] with null, then true and [seed,field/a,field/b] with the configured field. Landed bulk gives true and [seed,hook/a,hook/b] in both cases. Both scalar puts return true and store [seed,hook/a,hook/b] in each comparison on both pins.",
+        "basis": "The override ignores the field. Scalar dispatch and the two distinct prefixes independently identify which conversion actually ran."
+      },
+      {
+        "id": "q5",
+        "role": "Remaining defect",
+        "control": "q3",
+        "domain": "Use transformingMap(base, null, v -> \"inner/\"+v) for the inner decorator and transformingMap(inner, null, null) for the outer decorator. Insert [a,b] through the outer decorator. Compare bulk and scalar on fresh copies of the same stack.",
+        "statement": "Parent bulk gives NPE and [seed]. Landed bulk is predicted to return true and store [seed,a,b]. The two scalar puts both return true and store [seed,inner/a,inner/b] on both pins.",
+        "basis": "The inner decorator promises conversion of additions. Scalar insertion through both wrappers supplies a public oracle. The landed bulk path adds to the inner map\u2019s get view, which can bypass its insertion method."
+      },
+      {
+        "id": "q6",
+        "role": "Intent",
+        "control": "q7",
+        "domain": "In the attached test JAR, look up testPutAllIterableWithNullTransformers and then testPutAllIterableAppliesTransformValueOverride on TransformedMultiValuedMapTest.",
+        "statement": "Parent [absent,absent] \u2192 landing [test,test].",
+        "basis": "The two zero-argument Jupiter regressions were added in the landing. The unchanged POM binds test-jar. A consumer inspects the class that was actually packaged."
+      },
+      {
+        "id": "q7",
+        "role": "Control",
+        "control": "q7",
+        "domain": "In each attached JAR independently look up testKeyTransformedMap on that same class.",
+        "statement": "test on both revisions.",
+        "basis": "Both source blobs declare this pre-existing zero-argument Jupiter test. It checks the consumer\u2019s ability to read the correct class and annotation."
+      }
+    ],
+    "scope": null
+  },
+  {
+    "position": 6,
+    "url": "https://github.com/apache/commons-collections/pull/742",
+    "merge": "237cc935eb769417d2f09bb8e05a77776400f6a0",
+    "source": "ba85edcb9834b9fe0e07d4b3e1abdbd8f2653b31",
+    "plan": "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/plan.json",
+    "planSha256": "cf0472c0ab9fa9e0ae8a38030c9f11871af508842e1c563d2fda0255551143db",
+    "summary": "Identify the Commons Lang provider on the producer's Maven test classpath and check its runtime visibility and the packaged Collections main JAR at both pins.",
+    "claims": [
+      {
+        "id": "CC742.1",
+        "role": "Intent",
+        "domain": "Root module, includeScope=test. Look up org.apache.commons.lang3.tuple.Pair.",
+        "statement": "The only provider and defining JAR for Pair change from org.apache.commons:commons-lang3:3.20.0 to org.apache.commons:commons-lang3:3.21.0.",
+        "basis": "CountingPredicateTest invokes this class. Maven mediates to the project's direct declaration. Match the actual class code source to the resolved artifact by SHA-256.",
+        "control": "CC742.3"
+      },
+      {
+        "id": "CC742.2",
+        "role": "Variation",
+        "domain": "Repeat CC742.1, changing only the includeScope argument from test to runtime. Keep the same lookup and loader construction.",
+        "statement": "Both revisions yield an empty Pair resource enumeration and ClassNotFoundException.",
+        "basis": "Maven excludes the direct test-scoped edge from runtime. Searching the full resolved path also detects a copy supplied through another dependency.",
+        "control": "CC742.3"
+      },
+      {
+        "id": "CC742.3",
+        "role": "Control",
+        "domain": "Use the same root runtime query. Look up org.apache.commons.codec.binary.Hex.",
+        "statement": "Both revisions expose exactly one Hex provider and load the class from commons-codec:commons-codec:1.22.1.",
+        "basis": "The unchanged direct Codec dependency has default compile scope. Optional dependencies are visible to the declaring project. A positive load distinguishes the intended runtime classpath from an empty one.",
+        "control": "CC742.3"
+      },
+      {
+        "id": "CC742.4",
+        "role": "Challenge",
+        "domain": "Use the original commons-collections4-4.6.1-SNAPSHOT.jar from this side alone in an otherwise empty directory and a fresh loader with the platform parent. Call org.apache.commons.collections4.CollectionUtils.size(Collections.singletonList(\"x\")), then look up Pair.",
+        "statement": "On each revision the Collections class loads from the recorded main JAR, size returns 1, the Pair resource enumeration is empty and loading Pair throws ClassNotFoundException.",
+        "basis": "The documented result for a collection is its size. A one-element JDK list has size one. A package-level readback can expose a bundled class that a Maven scope query omits.",
+        "control": "CC742.3"
+      }
+    ],
+    "scope": null
+  },
+  {
+    "position": 7,
+    "url": "https://github.com/jhy/jsoup/pull/2595",
+    "merge": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+    "source": null,
+    "plan": "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/plan.json",
+    "planSha256": "56e8388646b100e47e3bd15faa4c6b980e753ea00622b5d40d7788f53deaedc6",
+    "summary": "Check HTML attribute identity and first-wins ordering, control-character readback, Unicode selector behavior, XML name settings, namespace selection and the japicmp comparison used by the build.",
+    "claims": [
+      {
+        "id": "J1",
+        "role": "Intent",
+        "control": "J3",
+        "domain": "In default HTML, parse <p DATA-\u00c4=one data-\u00e4=two></p>. Read the stored pairs from the first body child.",
+        "statement": "Parent: [data-\u00e4=one]. Landing: [data-\u00c4=one, data-\u00e4=two].",
+        "basis": "Only A\u2013Z fold in HTML names. U+00C4 and U+00E4 are distinct. The parent lowercases both and discards the later duplicate."
+      },
+      {
+        "id": "J2",
+        "role": "Variation",
+        "control": "J3",
+        "domain": "Reverse only the order of the two complete attributes in J1. Each value travels with its key. Repeat the same parse and read.",
+        "statement": "Parent: [data-\u00e4=two]. Landing: [data-\u00e4=two, data-\u00c4=one].",
+        "basis": "The first value wins a duplicate on the parent. Both distinct attributes retain their input positions on the landing."
+      },
+      {
+        "id": "J3",
+        "role": "Control",
+        "control": "J3",
+        "domain": "Read the pairs from <p DATA-A=one data-a=two></p> using the J1 calls.",
+        "statement": "Both revisions: [data-a=one].",
+        "basis": "ASCII A and a identify the same name. HTML duplicate handling keeps the first value."
+      },
+      {
+        "id": "J4",
+        "role": "Challenge",
+        "control": "J3",
+        "domain": "Keep the J1 input fixed. Clone the parsed p, call clone.removeAttr(\"DATA-\u00e4\"), then read the stored pairs from the clone and the original, in that order.",
+        "statement": "Parent: clone=[], original=[data-\u00e4=one]. Landing: clone=[data-\u00c4=one], original=[data-\u00c4=one, data-\u00e4=two].",
+        "basis": "Deletion by name must address the same key that parsing stored. A cloned attribute collection owns its entries independently."
+      },
+      {
+        "id": "J5",
+        "role": "Intent",
+        "control": "J3",
+        "domain": "Parse <p DATA-X\\u0001=one data-x=two></p>. Read its pairs, then parse p.outerHtml() and read the new p in the same way.",
+        "statement": "Parent: DOM=[data-x=one], reparse=[data-x=one]. Landing: DOM=[data-x\\u0001=one, data-x=two], reparse=[data-x_=one, data-x=two].",
+        "basis": "U+0001 belongs to the accepted input name. The parent trims it. jsoup repairs this character to _ when writing an HTML attribute, and this fixture leaves the repaired spelling available."
+      },
+      {
+        "id": "J6",
+        "role": "Challenge",
+        "control": "J7",
+        "domain": "On the two-sibling fixture, read tagName() of each child by index. Independently select X-\u00c4, [DATA-\u00c4], and [DATA-\u00c4=\u00e9cole]:containsOwn(\u00e4pfel) and read the IDs for each query.",
+        "statement": "Parent: tags=[x-\u00e4, x-\u00e4], ids=[u,l]/[u,l]/[u,l]. Landing: tags=[x-\u00c4, x-\u00e4], ids=[u]/[u]/[u].",
+        "basis": "The two source elements differ in one non-ASCII letter in their tag and key names. Their values and own text compare equal under the selector\u2019s Unicode rules. A tag filter alone cannot establish key lookup."
+      },
+      {
+        "id": "J7",
+        "role": "Control",
+        "control": "J7",
+        "domain": "On the same siblings, read the IDs selected by [title=\u00e9cole], then by :containsOwn(\u00e4pfel).",
+        "statement": "Both revisions: ids=[u,l]/[u,l].",
+        "basis": "The key title is identical, the two values differ only in case, and each child has matching own text. Their enclosing div has no own text."
+      },
+      {
+        "id": "J8",
+        "role": "Intent",
+        "control": "J3",
+        "domain": "Parse <R><X-\u00c4/><x-\u00e4/></R> with Jsoup.parse(xml, \"\", Parser.xmlParser().settings(s)). Use a fresh parser first with s=ParseSettings.preserveCase, then with s=ParseSettings.htmlDefault. Read the root\u2019s two child tagName() values by index.",
+        "statement": "Parent: preserve=[X-\u00c4,x-\u00e4], fold=[x-\u00e4,x-\u00e4]. Landing: preserve=[X-\u00c4,x-\u00e4], fold=[x-\u00c4,x-\u00e4].",
+        "basis": "Default XML spelling is exact. Opting into lowercasing permits the ASCII X to fold. The landing\u2019s documented settings preserve the two non-ASCII letters."
+      },
+      {
+        "id": "J9",
+        "role": "Challenge",
+        "control": "J7",
+        "domain": "Parse <math><annotation-xml encoding=' text/html'><xmp>One</xmp></annotation-xml></math> with Jsoup.parse. Read doc.expectFirst(\"xmp\").tag().namespace(). Repeat with only the leading U+0020 removed.",
+        "statement": "Parent: padded=HTML, bare=HTML. Landing: padded=MathML, bare=HTML.",
+        "basis": "HTML integration requires an ASCII case-insensitive match of the entire encoding value. The leading space changes that value. The unpadded token supplies a positive control."
+      },
+      {
+        "id": "J10",
+        "role": "Remaining defect",
+        "control": "J7",
+        "domain": "Create detached e = new Element(new Tag(\"x \"), \"\") with no ID or classes. Read q = e.cssSelector(), then e.select(q) and e.select(q + \":not(p)\"). Compare returned objects by identity.",
+        "statement": "Parent: q=[U+0078,U+005C,U+0020], matches=[e]/[e]. Landing: q=[U+0078,U+005C,U+0020], matches=[]/[e]. The landing is predicted to violate cssSelector() retrieval.",
+        "basis": "cssSelector() promises retrieval. Both parsers strip the final escaped space before tokenizing the bare query. Only the parent also trims the tag\u2019s normal name. The neutral suffix keeps that space inside the query."
+      },
+      {
+        "id": "J11",
+        "role": "Remaining defect",
+        "control": "J7",
+        "domain": "Parse <p id=t data-v='\u0130'></p> with U+0130. Read p.attr(\"data-v\") and the IDs from doc.select(\"p[data-v=\u0130]\").",
+        "statement": "Both revisions: value=U+0130, ids=[]. Both revisions are predicted to violate exact-value equality.",
+        "basis": "An exact string matches itself under the advertised equality selector. Both evaluators lowercase the query operand to U+0069 U+0307, then call equalsIgnoreCase against the single stored character."
+      },
+      {
+        "id": "B1",
+        "role": "Intent",
+        "control": "B2",
+        "domain": "Run the root Maven package execution with japicmp enabled. Read the actual cmp execution\u2019s resolved old JAR coordinate and its class exclusions for org.jsoup.internal.Normalizer. Identify the candidate JAR by digest.",
+        "statement": "Parent: old=org.jsoup:jsoup:1.23.1, internalExcluded=false. Landing: old=org.jsoup:jsoup:1.23.2, internalExcluded=true.",
+        "basis": "The two pinned POMs name different old versions. Only the landing adds the org.jsoup.internal.* exclusion to japicmp. Inspect the comparison inputs the plugin used."
+      },
+      {
+        "id": "B2",
+        "role": "Control",
+        "control": "B2",
+        "domain": "Read org/jsoup/Jsoup.class and org/jsoup/internal/Normalizer.class in the exact candidate JAR supplied to cmp on each side. Check the four-byte class-file magic in each entry.",
+        "statement": "Both revisions: Jsoup=CAFEBABE, Normalizer=CAFEBABE.",
+        "basis": "The two root-module classes are present in both source trees. The changed exclusion belongs to the compatibility checker. Both classes must still ship in the same candidate used for B1."
+      }
+    ],
+    "scope": null
+  },
+  {
+    "position": 8,
+    "url": "https://github.com/jhy/jsoup/pull/2615",
+    "merge": "1eb02ea3948ea7bc2aaac4019f615736f266828f",
+    "source": "4916c00ebad042650f4e700654817b5bf204aee5",
+    "plan": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/plan.json",
+    "planSha256": "98eb6d4253973638a98adaa3c82e14f64532aa5dbe57a4582899e0a0d444c1d3",
+    "summary": "Check the template fragment's form tree, document completion and diagnostics at EOF, and ownership of disjoint controls in documents and fragments.",
+    "claims": [
+      {
+        "id": "q1",
+        "role": "Intent",
+        "domain": "Set the empty template\u2019s html to <form id=a><form id=b>. Read its element tree.",
+        "statement": "The parent returns form#a. The landed revision returns form#a(form#b).",
+        "basis": "The WPT template fragment nests both start tags. The first form stays open when the second arrives.",
+        "control": "q3"
+      },
+      {
+        "id": "q2",
+        "role": "Variation",
+        "domain": "Reverse only the two start tags to <form id=b><form id=a>. Use the same fresh template and tree read.",
+        "statement": "The parent returns form#b. The landed revision returns form#b(form#a).",
+        "basis": "The first token still opens the parent. The IDs distinguish a genuine reversal from a fixed choice of outer form.",
+        "control": "q3"
+      },
+      {
+        "id": "q3",
+        "role": "Control",
+        "domain": "Set an empty ordinary div receiver\u2019s html to the first row\u2019s <form id=a><form id=b>.",
+        "statement": "Both pins return form#a.",
+        "basis": "In an ordinary HTML fragment the first open form suppresses the second start tag.",
+        "control": "q3"
+      },
+      {
+        "id": "q4",
+        "role": "Intent",
+        "domain": "Set the template\u2019s html to <form><div>E</form>F. Read compact template.html() preserving the positions of E and F.",
+        "statement": "The parent returns <form><div>EF</div></form>. The landed revision returns <form><div>E</div></form>F.",
+        "basis": "Closing the in-scope form in template contents finishes its open div. The next text belongs after the form. The parent removes only the form from its stack.",
+        "control": "q3"
+      },
+      {
+        "id": "q5",
+        "role": "Challenge",
+        "domain": "Parse <template><table><form></table></template><form id=live><input id=c name=outside></form> as a document. Read the tree and input name, then each form\u2019s elements().",
+        "statement": "The parent returns html(head(template(table)),body(form#live(input#c))) name=outside templateControls=absent live=[c]. The landed revision returns html(head(template(table(form))),body(form#live(input#c))) name=outside templateControls=[] live=[c].",
+        "basis": "WPT places a form under the template\u2019s table. Giving the following input an explicit enclosing form gives a positive ownership check. Exactly the live form must return that input.",
+        "control": "q10"
+      },
+      {
+        "id": "q6",
+        "role": "Intent",
+        "domain": "Parse <template><template> to EOF with error tracking. Read the document tree, then the error count.",
+        "statement": "The parent returns html(head(template(template))) errors=1. The landed revision returns html(head(template(template)),body) errors=2.",
+        "basis": "WPT puts an empty body after the head and records an EOF error for each still-open template. The parent stops after popping the inner one.",
+        "control": "q9"
+      },
+      {
+        "id": "q7",
+        "role": "Intent",
+        "domain": "Parse <template><table> to EOF with the same observer.",
+        "statement": "The parent returns html(head(template(table))) errors=0. The landed revision returns html(head(template(table)),body) errors=1.",
+        "basis": "EOF in table mode must reach the pending template. One template needs recovery before the parser can finish the document.",
+        "control": "q9"
+      },
+      {
+        "id": "q8",
+        "role": "Challenge",
+        "domain": "Parse 16 repetitions of <template><div> followed immediately by EOF. Walk the single-child chain from head, then inspect the direct children of html and count errors.",
+        "statement": "The parent returns pairs=16 html=[head] errors=1. The landed revision returns pairs=16 html=[head,body] errors=16.",
+        "basis": "The input has 16 distinct unclosed templates. Each needs its own diagnostic. The parent stops after its first pop with 15 template modes left.",
+        "control": "q9"
+      },
+      {
+        "id": "q9",
+        "role": "Control",
+        "domain": "Parse <template><table></table></template> with the same EOF observer.",
+        "statement": "Both pins return html(head(template(table)),body) errors=0.",
+        "basis": "The two explicit end tags close the table and template in reverse nesting order. EOF has no template to recover.",
+        "control": "q9"
+      },
+      {
+        "id": "q10",
+        "role": "Control",
+        "domain": "Parse <table><form id=o></table><input id=c> as a document. Read the body children and the IDs from o.elements().",
+        "statement": "Both pins return table(form#o),input#c o=[c].",
+        "basis": "In a document the parser can associate a later input with the table form even though the form has no children. The unchanged jsoup disjoint-form test checks this association and its order.",
+        "control": "q10"
+      },
+      {
+        "id": "q11",
+        "role": "Remaining defect",
+        "domain": "In row 10\u2019s input string, insert <template><form id=i><input id=b></form></template> immediately before <input id=c>, then parse the whole document once. Read both forms\u2019 control IDs.",
+        "statement": "Both pins return table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b].",
+        "basis": "The ownership rule gives o only [c] and i only [b]. The stored outer-form pointer survives the template and jsoup still links b to it during insertion. b is outside the subtree of o.",
+        "control": "q10"
+      },
+      {
+        "id": "q12",
+        "role": "Remaining defect",
+        "domain": "Pass row 10\u2019s identical table/form/input string to html(String) on an empty ordinary div. Read its children and o.elements().",
+        "statement": "Both pins return table(form#o),input#c o=[c].",
+        "basis": "The HTML fragment algorithm excludes parser-assigned ownership for a non-descendant. The conforming list is empty. Both pins appear to retain the table form\u2019s pointer and link c even in this fragment.",
+        "control": "q10"
+      },
+      {
+        "id": "eof-depth",
+        "role": "Formal obligation",
+        "statement": "At each depth from 1 through 16 the landed parser preserves every template/div pair, ends the head with an empty body after it, and reports one error per pair. The registered depth-16 parent tree refutes that property on the parent.",
+        "domain": "A fresh Parser.htmlParser().setTrackErrors(100) parses depth repetitions of <template><div> to EOF with an empty base URI. The predicate inspects the exact chain and empty innermost div, the ordered head and empty body, and the error count. The strict target takes one integer depth from 1 through 16, with unwind 32 and array bound 96. Direct JVM checks use depths 1, 8 and 16.",
+        "basis": "Each start-tag pair adds a sole template and div. With no end tags each template requires one recovery diagnostic before the document is finished. The explicitly closed template/table in q9 supplies the zero-error control.",
+        "control": "q9"
+      }
+    ],
+    "scope": null
+  },
+  {
+    "position": 9,
+    "url": "https://github.com/resilience4j/resilience4j/pull/2507",
+    "merge": "cec580d01b3fc33dcb501043463f18ca881b9779",
+    "source": "2945d02b83124430321607e3d02ae8a6913d671d",
+    "plan": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/plan.json",
+    "planSha256": "0841bd6c5328be56eb04d7698b640fe92f6001ddbfc0301ee2f8e38165b82b9e",
+    "summary": "Check whether a derived thread-pool bulkhead config isolates its base and sibling, preserves its ordered strategy instances, and duplicates a registration when its builder is reused.",
+    "claims": [
+      {
+        "id": "q1",
+        "role": "Intent",
+        "domain": "Starting from the retained base, call d = from(base).queueCapacity(50).contextPropagator(B,C). Snapshot the base before d.build(). Build once and read base and child.",
+        "statement": "Parent should give pre=50[A] base=50[ABC] child=50[ABC] same=true. Landed should give pre=10[A] base=10[A] child=50[ABC] same=false.",
+        "basis": "One child requests 50 and two extra registrations. The base was configured for 10 with A alone. The reporter observed the analogous scalar write-through, and the regression requires a distinct result.",
+        "control": "q3"
+      },
+      {
+        "id": "q2",
+        "role": "Variation",
+        "domain": "Repeat row 1 on a fresh fixture. Reverse only the two arguments of the instance overload to contextPropagator(C,B).",
+        "statement": "Parent should give pre=50[A] base=50[ACB] child=50[ACB] same=true. Landed should give pre=10[A] base=10[A] child=50[ACB] same=false.",
+        "basis": "A predates the overrides. The two supplied instances have reversed positions in the input array. Reading list elements by index distinguishes the histories.",
+        "control": "q3"
+      },
+      {
+        "id": "q3",
+        "role": "Control",
+        "domain": "Keep the same base. Construct the child independently with custom(), the same explicit settings, queue 50 and one contextPropagator(A,B,C) call. Snapshot the base before and after building the child.",
+        "statement": "Both revisions should give pre=10[A] base=10[A] child=50[ABC] same=false.",
+        "basis": "The caller creates two builders from scratch and explicitly assigns every field. This establishes the observer\u2019s queue, reference and sequence readings independently of the copy constructor.",
+        "control": "q3"
+      },
+      {
+        "id": "q4",
+        "role": "Challenge",
+        "domain": "Complete row 1. Retain its child as first. From the same base build sibling = from(base).contextPropagator(D).build(). Read base, first and sibling again, in that order.",
+        "statement": "Parent should give base=50[ABCD] first=50[ABCD] sibling=50[ABCD] allSame=true. Landed should give base=10[A] first=50[ABC] sibling=10[AD] allDistinct=true.",
+        "basis": "The two consumers supplied disjoint overrides to a common template. Only the first requested 50, B and C. Only the sibling requested D. Re-reading the first child detects a shared mutable list even if the config objects are distinct.",
+        "control": "q3"
+      },
+      {
+        "id": "q5",
+        "role": "Challenge",
+        "domain": "On a fresh base call from(base).coreThreadPoolSize(5).build(). Catch the build exception, read base max/core and queue/list, then try from(base).build() with no overrides. Read its settings if it succeeds.",
+        "statement": "Parent should give first=IAE baseMaxCore=4/5 base=10[A] retry=IAE. Landed should give first=IAE baseMaxCore=4/2 base=10[A] retry=4/2,10[A],distinct.",
+        "basis": "Core 5 exceeds max 4, so the first build must fail on both sides. The later caller requested the original valid template. Its success tests whether a rejected override escaped.",
+        "control": "q6"
+      },
+      {
+        "id": "q6",
+        "role": "Control",
+        "domain": "Keep a valid base. Configure a second custom() builder from scratch with the base settings except core 5 and max 4. Record whether its setters finish, which exception build() throws and the retained base state.",
+        "statement": "Both revisions should give setters=ok build=IAE baseMaxCore=4/2 base=10[A].",
+        "basis": "The independent builder has an invalid core/max pair. The unchanged upstream validation test checks this relation. The separately built base still has a valid pair.",
+        "control": "q6"
+      },
+      {
+        "id": "q7",
+        "role": "Remaining defect",
+        "domain": "On a fresh base set d = from(base).contextPropagator(B). Build once, retain first and snapshot its list. Without another setter call, build second on the same d. Re-read base, first and second.",
+        "statement": "Parent should give once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true. Landed should give once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true.",
+        "basis": "The caller registered B once. A single registration predicts one slot if the builder may be reused. Both pinned build methods append pending instances on every call and return their stored config.",
+        "control": "q3"
+      },
+      {
+        "id": "queue-isolation",
+        "role": "Formal obligation",
+        "control": "q3",
+        "statement": "Does a single derivation isolate the retained base and preserve the requested child settings for every nonnegative int queue capacity? The parent is expected to violate the predicate and the landed revision to satisfy it.",
+        "domain": "A fresh 4/2/10 base with A and handler H as in q1. Replace 50 with any Java int from 0 through 2147483647. Read the base after the setters, build once, and inspect the base and child. Strict unwind 32, array bound 96. Direct JVM witnesses use 0, 10, 50 and 2147483647.",
+        "basis": "Only the derived builder requests the new queue capacity and the additional B and C registrations. The independent custom() history q3 produces exactly those settings with two distinct configs. A capacity of 10 still requires distinct objects and independent lists."
+      }
+    ],
+    "scope": null
+  },
+  {
+    "position": 10,
+    "url": "https://github.com/resilience4j/resilience4j/pull/2510",
+    "merge": "158b64c235ecec44791923e4155d7e74e1217c30",
+    "source": null,
+    "plan": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/plan.json",
+    "planSha256": "3482640c1c8b3b70cf2676ab28cc7d7982ca871abe2267806bb5c6fb72693020",
+    "summary": "Read both Prometheus Timer outcomes in each registration order, the counts seen by an event subscriber, the effect of a colliding custom tag, and the scope of the exporter dependency added for tests.",
+    "claims": [
+      {
+        "id": "q1",
+        "role": "Intent",
+        "domain": "S, F",
+        "statement": "On the parent, S gives success = 1 with failure absent. After F, the same single line remains and F triggers one key-mismatch callback. On the fix, S gives success = 1 with failure=\"\". After F, success stays at 1 and failed = 1 with failure=\"IllegalStateException\". No callbacks on the fix or after the first parent call.",
+        "basis": "The suppliers produce one outcome each. Micrometer checks each new meter against the label keys of the first collector for that name. The issue reports that the first outcome alone was visible.",
+        "control": "q3"
+      },
+      {
+        "id": "q2",
+        "role": "Variation",
+        "domain": "Reverse only the order to F, S on a fresh identical fixture.",
+        "statement": "On both, F initially gives only failed = 1, failure=\"IllegalStateException\", with no callback. Parent then keeps only that line and S triggers the mismatch. Fix keeps it and adds success = 1, failure=\"\", with no callback.",
+        "basis": "F now establishes the collector\u2019s keys before S registers. The number and identity of the application outcomes are unchanged.",
+        "control": "q3"
+      },
+      {
+        "id": "q3",
+        "role": "Control",
+        "domain": "F, F, using the same exception twice.",
+        "statement": "Both give only the failed series with failure=\"IllegalStateException\". Its count is 1 and then 2. Both calls rethrow the original exception and produce no registration failure.",
+        "basis": "The exception class supplies the default classification. Two calls with identical dimensions must accumulate on one timer.",
+        "control": "q3"
+      },
+      {
+        "id": "q4",
+        "role": "Challenge",
+        "domain": "Repeat row 1 with a read-only subscriber on timer.getEventPublisher(). Append each event type and timer name. Inside each terminal callback also save a scrape.",
+        "statement": "On both, the trace after S is START,SUCCESS and after F is START,SUCCESS,START,FAILURE, all for backendA. Each terminal callback already sees the labelled row 1 count samples for that step. The parent can deliver FAILURE while exporting only success.",
+        "basis": "A subscriber observes completion through a second public API. Each supplier starts once and terminates once. The implementation records elapsed time before notifying terminal subscribers.",
+        "control": "q3"
+      },
+      {
+        "id": "q5",
+        "role": "Remaining defect",
+        "domain": "Repeat S, F with Timer.of(\"backendA\", registry, TimerConfig.ofDefaults(), Map.of(\"failure\", \"caller\")).",
+        "statement": "On both, the first scrape has success = 1 with failure=\"caller\". The second retains it and adds failed = 1, also with failure=\"caller\". Both application outcomes survive and there are no registration failures. The exported values hide the automatic success marker and the failure classification.",
+        "basis": "The tag-bearing factory accepts this map. The default resolver specifies the exception\u2019s simple name. Micrometer gives an appended tag precedence on a duplicate key.",
+        "control": "q3"
+      },
+      {
+        "id": "q6",
+        "role": "Intent",
+        "domain": "Inspect the exporter class in the module\u2019s unmodified testRuntimeClasspath, runtimeClasspath and main JAR, in that order.",
+        "statement": "On the parent, all three lookups are empty. On the fix, there is one provider, io.micrometer:micrometer-registry-prometheus:1.16.0, on the test path only. The runtime path and main JAR still have zero copies.",
+        "basis": "The build adds one testImplementation dependency. The resolved provider and package contents test its actual reach, including transitives.",
+        "control": "q7"
+      },
+      {
+        "id": "q7",
+        "role": "Control",
+        "domain": "In the same two paths locate Micrometer\u2019s MeterRegistry.class. In the main JAR locate Resilience4j\u2019s public Timer.class.",
+        "statement": "On both pins each path has one MeterRegistry provider from io.micrometer:micrometer-core:1.16.0. Each original main JAR has the product\u2019s io/github/resilience4j/micrometer/Timer.class entry.",
+        "basis": "The module declares core as api on both pins and supplies its own Timer. These positive reads would fail on empty paths or the wrong package.",
+        "control": "q7"
+      }
+    ],
+    "scope": null
+  },
+  {
+    "position": 11,
+    "url": "https://github.com/apache/commons-imaging/pull/551",
+    "merge": "ff516035f24a8b791fd612c11e8f7ac613d3e665",
+    "source": "180a34d170fdead034e067a6ba83fc68978329e2",
+    "plan": "verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/plan.json",
+    "planSha256": "77316dd1fb05ee4592a8abd85de656bc94b26c380cdd98b1b7826d4a39c0f003",
+    "summary": "Check the charge and cause that a generic-array caller receives, the old fixed allowance at a small list boundary, the documented limit setting and the two test-JAR member lookups.",
+    "claims": [
+      {
+        "id": "q1",
+        "role": "Intent",
+        "control": "q3",
+        "domain": "Call array(3, factory, 2_000_000_000) with the recording factory. The width is accounting data. The actual array has three slots.",
+        "statement": "Both reject before the factory. Parent E(32,1705032704,none) \u2192 landing E(32,6000000000,ArithmeticException).",
+        "basis": "The exact product is 6,000,000,000. Subtracting 2\u00b3\u00b2 gives 1,705,032,704, still above 32. Both paths therefore reject this fixture, for distinguishable reasons."
+      },
+      {
+        "id": "q2",
+        "role": "Variation",
+        "control": "q3",
+        "domain": "Repeat 551.1 changing only the declared width from 2,000,000,000 to 8. Keep count, limit, factory behavior and observations fixed.",
+        "statement": "Both call the factory once with 3 and return its identical three-slot array.",
+        "basis": "Three slots at eight declared bytes cost 24, within the 32-byte limit."
+      },
+      {
+        "id": "q3",
+        "role": "Control",
+        "control": "q3",
+        "domain": "Call the unchanged intArray(8), then intArray(9). Record the first array and the second outcome.",
+        "statement": "Both return eight zeroes, then raise E(32,9,none).",
+        "basis": "Eight Java ints cost 32 bytes and nine cost 36. The limit is inclusive. Java zero-initializes a new int array, and the existing two-argument guard records the element count on ordinary over-limit rejection."
+      },
+      {
+        "id": "q4",
+        "role": "Challenge",
+        "control": "q3",
+        "domain": "Regroup 551.1\u2019s same 6,000,000,000 declared bytes as four slots of 1,500,000,000. Call array with a four-slot recording factory, catch the outcome, then call public check(4, 1_500_000_000).",
+        "statement": "Parent gives 551.1\u2019s parent exception, then 551.1\u2019s landed exception. Landing gives the latter twice. Both factory histories are empty.",
+        "basis": "Regrouping preserves the exact charge. check(int,int) supplies a second public boundary, and integer arithmetic fixes the expected value even if the two APIs agree on the wrong one."
+      },
+      {
+        "id": "q5",
+        "role": "Remaining defect",
+        "control": "q6",
+        "domain": "Call Allocator.<String>arrayList(3). If it returns, read its initial size, append \"x\", then read index 0 and the final size.",
+        "statement": "Parent E(32,36,none) \u2192 landing returns an empty list, add returns true, get(0) is \"x\" and size is 1.",
+        "basis": "The parent\u2019s estimate is 24 + 3 \u00d7 4 = 36. The landing charges 12. This predicts loss of the old fixed allowance if the limit is meant to cover it. Neither number measures actual JVM object size."
+      },
+      {
+        "id": "q6",
+        "role": "Control",
+        "control": "q6",
+        "domain": "Repeat 551.5\u2019s list history with capacity 2.",
+        "statement": "Both return an initially empty, mutable list, with the same true append, \"x\" at index 0 and final size 1.",
+        "basis": "The parent\u2019s estimate is exactly 32 and the landing\u2019s is 8. Initial capacity contributes no elements to ArrayList.size()."
+      },
+      {
+        "id": "q7",
+        "role": "Remaining defect",
+        "control": "q3",
+        "domain": "Call array(3, factory, 12). Read the exception\u2019s request and limit in the same units as 551.1.",
+        "statement": "Both reject without a callback. Parent E(32,36,none) \u2192 landing E(32,3,none). The landed diagnostic reports a request numerically below the limit it exceeded.",
+        "basis": "Three slots cost 36 bytes. 551.1\u2019s exact-overflow diagnostic uses bytes. A caller comparing these getters as byte counts receives inconsistent units in this ordinary rejection."
+      },
+      {
+        "id": "q8",
+        "role": "Remaining defect",
+        "control": "q3",
+        "domain": "In a fresh initialization set only the property named by the check Javadoc, org.apache.commons.imaging.common.mylzw.AllocationChecker, to 32. Leave the canonical allocator property unset. Call byteArray(33).",
+        "statement": "Both return a byte array of length 33. The documented override predicts a rejection.",
+        "basis": "Both revisions read the canonical class-name property once. With only the documented key set, 33 is inside the compiled default. This also explains why the choice of property matters to 551.1\u2013551.7."
+      },
+      {
+        "id": "q9",
+        "role": "Intent",
+        "control": "q10",
+        "domain": "Open each pin\u2019s attached tests JAR and look up org/apache/commons/imaging/common/AllocatorTest.class by exact member name.",
+        "statement": "Absent on the parent \u2192 present as a file on the landing.",
+        "basis": "The complete change adds the test class, and the root POM binds test-jar. A lookup inside the packaged classifier observes what its consumer receives."
+      },
+      {
+        "id": "q10",
+        "role": "Control",
+        "control": "q10",
+        "domain": "In the same identified archives look up org/apache/commons/imaging/common/RationalNumberTest.class.",
+        "statement": "Present as a file on both pins.",
+        "basis": "This independent test class already exists in the same package and is unchanged across the complete difference."
+      }
+    ],
+    "scope": null
+  },
+  {
+    "position": 12,
+    "url": "https://github.com/apache/commons-imaging/pull/558",
+    "merge": "cb880244831a5a1dc11144b5002993050aad01f2",
+    "source": "114c7ce9e96712e02c5057863d813c5566f5671b",
+    "plan": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/plan.json",
+    "planSha256": "afb2d2a9599d3717835dca8cc6d110a57e06eee87857be972983bdf83abb207c",
+    "summary": "Identify the Lang provider selected by a downstream Maven consumer of the original Imaging package, with and without consumer version management. Exercise that provider through Imaging\u2019s filename check.",
+    "claims": [
+      {
+        "id": "558.1",
+        "role": "Intent",
+        "control": "558.3",
+        "domain": "Resolve the runtime of a minimal consumer of the original Imaging artifact with the manage-lang profile off. Look up org.apache.commons.lang3.StringUtils.",
+        "statement": "The consumer selects and loads commons-lang3 3.20.0 on the parent and 3.21.0 on the merge, with one provider on each side.",
+        "basis": "Maven propagates the direct default-compile Lang dependency. Match the actual defining code source against the resolved component digest."
+      },
+      {
+        "id": "558.2",
+        "role": "Variation",
+        "control": "558.3",
+        "domain": "Change only the activation of the consumer profile manage-lang to on. It sets commons-lang3 to 3.20.0 in dependencyManagement. Repeat the same graph, ordered StringUtils resource and defining-class checks.",
+        "statement": "Both consumer builds select and load commons-lang3 3.20.0 with exactly one provider.",
+        "basis": "Consumer dependency management governs the version selected for a transitive dependency without adding a dependency edge."
+      },
+      {
+        "id": "558.3",
+        "role": "Control",
+        "control": "558.3",
+        "domain": "Resolve the same baseline consumer runtime and look up org.apache.commons.io.IOUtils.",
+        "statement": "Both revisions deliver and load exactly one commons-io:commons-io:2.22.0 provider.",
+        "basis": "Both pinned POMs independently declare this unchanged compile dependency. The resolved coordinate and the class origin must agree."
+      },
+      {
+        "id": "558.4",
+        "role": "Challenge",
+        "control": "558.3",
+        "domain": "Use the baseline consumer loader to invoke the public static Imaging.hasImageFileExtension(String) on sample.PnG. Bind Imaging and StringUtils to the recorded JARs.",
+        "statement": "Both original main JARs return true using their selected Lang providers.",
+        "basis": "PNG is registered with extension png. The String overload calls StringUtils.toRootLowerCase on the way to checking the extension. This tests actual linkage and the documented answer for a supported filename."
+      },
+      {
+        "id": "558.5",
+        "role": "Remaining defect",
+        "control": "558.3",
+        "domain": "Repeat the String overload on sample.notpng in each identified baseline runtime.",
+        "statement": "Both pins are predicted to return true. The documented extension criterion calls for false.",
+        "basis": "The final extension is notpng. The registered PNG extension is png. Both original sources lowercase the full name through Lang and test its undotted suffix. The positive observation on sample.PnG checks that a valid PNG name works on the same deployment."
+      }
+    ],
+    "scope": null
+  }
+]

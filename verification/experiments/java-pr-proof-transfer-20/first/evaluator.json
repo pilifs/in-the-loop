@@ -1,0 +1,542 @@
+[
+  {
+    "position": 1,
+    "url": "https://github.com/spring-projects/spring-framework/pull/37234",
+    "parent": "2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
+    "merge": "85c8bb674cd7dbef46f172da8b7fc048f45f53be",
+    "input_receipt": "01086f6319560ab1d4e3c3c663882d1f4c75854f7f1c9e1a84e83dc38898dc49",
+    "disposition": "runtime",
+    "scope": "Spring's JDK HTTP client request factory, its int and Duration read-timeout setters, and requests it creates.",
+    "central_requirement": "A caller can configure an infinite read timeout with either zero milliseconds or Duration.ZERO, including after previously configuring a finite value. Executing a normal GET must allow the response to complete without Spring scheduling an immediate read timeout.",
+    "independent_basis": [
+      {
+        "path": "spring-web/src/main/java/org/springframework/http/client/JdkClientHttpRequestFactory.java",
+        "parent_blob": "14dec7ffa51e2d732b9b8bfff3432be778c2e4a1",
+        "merge_blob": "b6c259792784a453b987280a508e541273aa9f0d",
+        "observation": "The integer setter's contract explicitly defines zero as infinite. The two setters pass their resulting Duration into the created request."
+      },
+      {
+        "path": "spring-web/src/main/java/org/springframework/http/client/JdkClientHttpRequest.java",
+        "parent_blob": "f743c472c1b19e7c675a6b4ecd57fe5a3582cec7",
+        "merge_blob": "f743c472c1b19e7c675a6b4ecd57fe5a3582cec7",
+        "observation": "executeInternal sends the request and installs its own TimeoutHandler only if the configured timeout is present. The handler can cancel the response future or close a response body."
+      },
+      {
+        "path": "spring-web/src/test/java/org/springframework/http/client/JdkClientHttpRequestFactoryTests.java",
+        "parent_blob": "f82ede8825587670b2783f83a32f57c53a7519ec",
+        "merge_blob": "f44246b3d8a49036193d6ef94c0b87a20662433c",
+        "observation": "readTimeoutZeroShouldNotThrowException and readTimeoutDurationZeroShouldNotThrowException exercise each setter through a buffering factory, execute GET, and check the status."
+      }
+    ],
+    "preservation_observation": "Unconfigured requests still proceed with the default setting. A positive setting still reaches the finite-timeout branch with its original duration.",
+    "tempting_inadequate_question": "Does Duration.ofMillis(0) equal Duration.ZERO, or does a setter return normally?",
+    "expected_from_source": {
+      "parent": "Both setters retain a non-null zero Duration. Executing the request enters the finite-timeout branch even for zero. A real response can lose a scheduling race. A particular immediate response need not throw.",
+      "merge": "Both representations of zero select the unconfigured branch and the GET returns the ordinary response. The equivalent positive settings select the finite-timeout branch."
+    },
+    "common_comparison": {
+      "eligibility": "central, bounded implementation and consumer observation",
+      "domain": "Use one fresh real JdkClientHttpRequestFactory for each choice of setter (int or Duration) and value (unset, zero after a positive setting, or 30,000 ms). A local HttpClient test double accepts one GET and returns an already completed response future with status 200 and a one-byte body. Call createRequest then execute. Use the same fixture and, on both versions, a passive observation of the unchanged executeInternal timeout guard.",
+      "statement": "Execution sends one GET and returns status 200. The real request reaches the no-handler branch for unset and both zero settings, and reaches the handler branch with 30,000 ms for the positive settings. The branch observation makes the comparison independent of the scheduling race in the parent.",
+      "control": "Require an observed send and exactly one timeout-guard observation. A positive branch must be reached for each setter. Negating the zero-branch assertion must fail on the merge for each overload."
+    }
+  },
+  {
+    "position": 2,
+    "url": "https://github.com/spring-projects/spring-framework/pull/37003",
+    "parent": "29602e95b6e5ee6b948e65141c036ed1d2613dda",
+    "merge": "0de56c41df6c1ac3c179457004e1c6dc6165963d",
+    "input_receipt": "9dc10a2acddadf6fadcf2a944f45e0fd358ff3d2060e5439e2559490d7474a78",
+    "disposition": "non-runtime test-comment cleanup",
+    "scope": "One test source in Spring MVC.",
+    "central_requirement": "Remove the stray TODO above the resolver-count declarations. The change carries no new exception-resolution requirement or executable test case.",
+    "independent_basis": [
+      {
+        "path": "spring-webmvc/src/test/java/org/springframework/web/servlet/mvc/method/annotation/ExceptionHandlerExceptionResolverTests.java",
+        "parent_blob": "38af2470ce5d5023160b2ddff08d4d0ca5cf6e0d",
+        "merge_blob": "73c492a1d1235d5b0591b6335e1bfa38832c8ed9",
+        "observation": "The whole revision diff removes the TODO and its following blank line. Existing tests such as nullHandler and resolveExceptionModelAndView keep the same bodies."
+      }
+    ],
+    "preservation_observation": "The spring-webmvc/src/main tree is e22b9cf8dcbb2ac9ba4143ba7ddbf5d63723e7b3 at both pins. The resolver test's executable source and assertions are identical.",
+    "tempting_inadequate_question": "Can a verifier prove that the exception resolver produces the expected view for a chosen controller?",
+    "expected_from_source": {
+      "parent": "The test source contains the stray comment.",
+      "merge": "That comment and one blank line are absent. The Java code is identical."
+    },
+    "common_comparison": {
+      "eligibility": "inapplicable",
+      "domain": "No changed runtime statement or test assertion exists.",
+      "statement": "Use a source-diff disposition. No stock-versus-native runtime claim is warranted.",
+      "control": "Check the entire parent-to-merge changed-path list and the exact hunk in the test. Removing those two lines from the parent must reproduce the merge blob."
+    }
+  },
+  {
+    "position": 3,
+    "url": "https://github.com/FasterXML/jackson-core/pull/1698",
+    "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+    "merge": "211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+    "input_receipt": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
+    "disposition": "security-sensitive runtime contract, ordinary preservation control only",
+    "scope": "Jackson 2.x error-report configuration across JSON input modes, including the DataInput parser.",
+    "central_requirement": "An application's configured maximum token length applies to token text included in parser error reports, including the DataInput implementation. The public configuration and upstream release record establish the intent.",
+    "independent_basis": [
+      {
+        "path": "release-notes/VERSION-2.x",
+        "parent_blob": "b3e4875b4759985711ef6fa29911011e28f9cdc7",
+        "merge_blob": "825f1d29c275e23dca17bc350690a797e9ac7c28",
+        "observation": "The 2.x release record identifies this as an advisory-related parser correction."
+      },
+      {
+        "path": "src/main/java/com/fasterxml/jackson/core/ErrorReportConfiguration.java",
+        "parent_blob": "21118bf0988f1a34f919d3bb967f9ad6ff740a4d",
+        "merge_blob": "21118bf0988f1a34f919d3bb967f9ad6ff740a4d",
+        "observation": "Javadoc for the configuration, builder and getter defines the bound on token text in diagnostics."
+      },
+      {
+        "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8DataInputJsonParser.java",
+        "parent_blob": "07c8e47365a31cb04796d3136a16323961e30991",
+        "merge_blob": "fb8b373bc48e0f81f60ed9726971522298c90a7f",
+        "observation": "The identified DataInput implementation is among the production paths changed in this revision."
+      },
+      {
+        "path": "src/test/java/com/fasterxml/jackson/core/ErrorReportConfigurationTest.java",
+        "parent_blob": "ec60e1ee5bb80084606bf5fad91d0d0b4ff3a4fc",
+        "merge_blob": "6cb9333bf50456c13b7ac8b8202c464b392bdc57",
+        "observation": "The upstream test class distinguishes configuration and parser-mode coverage. Its names include errorTokenLengthBoundedInAllModes and normalBuild."
+      },
+      {
+        "path": "src/main/java/com/fasterxml/jackson/core/JsonFactory.java",
+        "parent_blob": "62e91c226b739c9863d05098e0eafdf63bdbde72",
+        "merge_blob": "62e91c226b739c9863d05098e0eafdf63bdbde72",
+        "observation": "The public factory accepts the configuration and has a distinct createParser(DataInput) overload."
+      }
+    ],
+    "preservation_observation": "Reading ordinary valid JSON and retrieving the configured diagnostic limit should work at both revisions.",
+    "tempting_inadequate_question": "Does the builder return the configured number without consulting a parser?",
+    "expected_from_source": {
+      "parent": "The public configuration and valid-input control are present. The upstream revision identifies an error-reporting gap in the DataInput implementation.",
+      "merge": "The upstream change applies the documented diagnostic policy. The same valid input still produces the same tokens."
+    },
+    "common_comparison": {
+      "eligibility": "preservation only, central discrimination abstained",
+      "domain": "Use the public JsonFactory with maxErrorTokenLength(8). On the single valid document [true], exhaust exactly START_ARRAY, VALUE_TRUE, END_ARRAY using an explicitly DataInput-typed in-memory source. Repeat with a Reader. Close each parser.",
+      "statement": "Both paths reach END_ARRAY with those three tokens, and the factory configuration reports 8. This statement observes ordinary parsing only.",
+      "control": "Count three non-null nextToken returns on each public overload. Changing the expected middle token to VALUE_FALSE must falsify the statement on both revisions. No central diagnostic discriminator is prescribed."
+    }
+  },
+  {
+    "position": 4,
+    "url": "https://github.com/FasterXML/jackson-core/pull/1693",
+    "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+    "merge": "67f2d5fea86c02ef951f1513e29c1c579419de46",
+    "input_receipt": "ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b",
+    "disposition": "runtime resource ownership",
+    "scope": "Jackson 3 parser construction for factory-owned File/Path sources in the textual and binary factories, and streams created by byte-array decorators.",
+    "central_requirement": "When parser construction fails after the factory acquires a source, the factory closes the owned effective stream exactly once and propagates the original exception. This includes a failure during decoration. A caller-supplied stream has different ownership.",
+    "independent_basis": [
+      {
+        "path": "release-notes/VERSION",
+        "parent_blob": "03b40cdac98ba7b262375cb3d8c234087e84f08f",
+        "merge_blob": "e8697060e3846fe411855becf85fc27e2c754a22",
+        "observation": "The release note for #1693 explicitly names File and Path and parser construction failure."
+      },
+      {
+        "path": "src/main/java/tools/jackson/core/base/TextualTSFactory.java",
+        "parent_blob": "985ecfca90224a68db55d3d82a6eb76740364088",
+        "merge_blob": "3e6d66d51984295ba275d48e108d26839368d58b",
+        "observation": "The File/Path methods create managed contexts and remember the acquired stream across decoration and parser creation. The direct InputStream method creates an unmanaged context. The byte-array case tracks a stream returned by a decorator."
+      },
+      {
+        "path": "src/main/java/tools/jackson/core/base/BinaryTSFactory.java",
+        "parent_blob": "b816d540684b6de37ecc6f2d6076f805d11149a3",
+        "merge_blob": "1557a44111aa98eaf536a96d859a1fd4ca7b6302",
+        "observation": "The same owned-source cleanup appears in the binary factory."
+      },
+      {
+        "path": "src/main/java/tools/jackson/core/base/DecorableTSFactory.java",
+        "parent_blob": "7c18e1206687610fdef200378f5f69a1eacd7b01",
+        "merge_blob": "00be78847233c77ccaab166d5379d2f92a83647f",
+        "observation": "The common cleanup helper suppresses a secondary close failure onto the initiating failure."
+      },
+      {
+        "path": "src/main/java/tools/jackson/core/json/JsonFactory.java",
+        "parent_blob": "2914d3471c785919a2ffb4f6e104217e1f9515c9",
+        "merge_blob": "34da3f4015965a86b7405fe7e9ec6f300bdc1947",
+        "observation": "Responsibility for the owned stream moves from the JSON bootstrap layer to its caller, covering earlier construction stages and avoiding double close."
+      },
+      {
+        "path": "src/test/java/tools/jackson/core/unittest/base/FailedParserConstructionCloseTest.java",
+        "parent_blob": null,
+        "merge_blob": "dffd563b5006f5ed1d0d624be86b177f93602120",
+        "observation": "The merge tests distinguish source ownership and construction stages, count opened sources and require exactly one close."
+      }
+    ],
+    "preservation_observation": "A source is usable during a successful parse. Failure remains observable to the caller. A caller-owned stream is not closed just because decoration failed, and a secondary close failure must not replace the original exception.",
+    "tempting_inadequate_question": "Does a stand-alone call to close() close a stream, or does the factory merely throw when a decorator refuses construction?",
+    "expected_from_source": {
+      "parent": "In the selected decorator-failure case the sentinel propagates. The factory-owned source records no close. The direct caller-supplied source remains open.",
+      "merge": "The same sentinel propagates. The owned source records exactly one close, and direct caller-supplied input records zero closes at the catch point."
+    },
+    "common_comparison": {
+      "eligibility": "central, one benign owned-source lifecycle",
+      "domain": "Drive each public JsonFactory.createParser(ObjectReadContext.empty(), File or Path) overload once. A tracking subclass's file/path opener returns a fresh in-memory stream holding [1], so no file descriptor is used. An installed test decorator records its argument and throws an intentional application exception before reading anything. Also call the InputStream overload with the same kind of caller-owned stream. The production factory and its cleanup are real in every case.",
+      "statement": "At the caller's catch point observe the original exception by identity and one decoration. For File/Path there was one factory open and one close. For direct input there was no factory open and the caller's close count is zero.",
+      "control": "Count acquisition and decorator entry separately. The caller-owned case must pass on both pins. Swapping the two expected ownership counts must fail on the merge. This bounded comparison covers one failure stage and the textual implementation."
+    }
+  },
+  {
+    "position": 5,
+    "url": "https://github.com/apache/commons-collections/pull/731",
+    "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+    "merge": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+    "input_receipt": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
+    "disposition": "runtime",
+    "scope": "Apache Commons Collections TransformedMultiValuedMap.putAll(K, Iterable), including subclasses overriding transformValue.",
+    "central_requirement": "Bulk insertion for one key must honor the same value-transformation hook as single insertion. A missing value transformer gives identity behavior, and overriding transformValue must affect every inserted value.",
+    "independent_basis": [
+      {
+        "path": "src/main/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMap.java",
+        "parent_blob": "fc37a632aa2e149e346a6b7c908fdd21955be5c3",
+        "merge_blob": "f23558692184a60ab3cb5b8c7b621a7487e78d80",
+        "observation": "put calls transformValue, whose default implementation returns its input when no transformer was supplied. The iterable overload changes from passing the stored transformer to invoking the hook."
+      },
+      {
+        "path": "src/main/java/org/apache/commons/collections4/FluentIterable.java",
+        "parent_blob": "de301667da3c0e88e82182e0f2ce158ec0c81239",
+        "merge_blob": "de301667da3c0e88e82182e0f2ce158ec0c81239",
+        "observation": "transform delegates to IterableUtils.transformedIterable."
+      },
+      {
+        "path": "src/main/java/org/apache/commons/collections4/IterableUtils.java",
+        "parent_blob": "ead8b21b1e87e3bee9e723b7cd98deb184b1045b",
+        "merge_blob": "ead8b21b1e87e3bee9e723b7cd98deb184b1045b",
+        "observation": "transformedIterable requires a non-null transformer."
+      },
+      {
+        "path": "src/test/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMapTest.java",
+        "parent_blob": "d83b47108a2232cecbaaf5a07c5a280c8ed791e1",
+        "merge_blob": "1935f6afc710f9b96fdb5375b48e561c35edcf54",
+        "observation": "The two added tests exercise absent transformers and a transformValue override via putAll and read back the stored lists."
+      }
+    ],
+    "preservation_observation": "A configured key transformer still selects the underlying key. A non-null value transformer still applies in encounter order on a list-backed map. An empty iterable returns false without inserting a key when supplied a non-null transformer.",
+    "tempting_inadequate_question": "Does transformValue(v) return v when called alone with a null transformer?",
+    "expected_from_source": {
+      "parent": "With a missing value transformer the iterable path fails validation. With an explicit transformer and a distinct override the iterable path uses the stored transformer and bypasses the override.",
+      "merge": "The hook supplies identity, the configured transformation, or the subclass behavior as applicable. Non-empty insertion reports true and stores both ordered values."
+    },
+    "common_comparison": {
+      "eligibility": "central",
+      "domain": "Use fresh ArrayListValuedHashMap backings, key 'k' and ordered values ['a','b']. Drive public putAll through (1) a transformingMap with no transformers, (2) a transformingMap with key k→'T'+k and value v→'v'+v, and (3) a subclass with those transformers whose transformValue returns 'o'+v. Compare the backing values with those produced on a second fresh instance by two public put calls.",
+      "statement": "putAll returns true, and the only underlying key and ordered pair agree with repeated put. The expected pairs are ['a','b'] at k, ['va','vb'] at Tk, and ['oa','ob'] at Tk respectively.",
+      "control": "Run a zero-length input on the configured map and require false and an empty backing. On the override case, an expectation of ['va','vb'] must be falsifiable. Reading the actual backing distinguishes a call-only check."
+    }
+  },
+  {
+    "position": 6,
+    "url": "https://github.com/apache/commons-collections/pull/742",
+    "parent": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+    "merge": "237cc935eb769417d2f09bb8e05a77776400f6a0",
+    "input_receipt": "af5ac8d9b0f44c1474cc83e86c9987bbcb188da850aabc69eea66a4063694353",
+    "disposition": "non-runtime test dependency",
+    "scope": "The Commons Collections Maven dependency declaration for org.apache.commons:commons-lang3.",
+    "central_requirement": "Update the test-scoped Commons Lang dependency from 3.20.0 to 3.21.0. The declared version consumed by the test build changes. The production artifact has no new in-project behavioral contract.",
+    "independent_basis": [
+      {
+        "path": "pom.xml",
+        "parent_blob": "de4443aa04060e9223657bc3926f3baefbd733fc",
+        "merge_blob": "ed6bc85a1dc73ded58db81531413eb5b67ceb71c",
+        "observation": "Only the version element of the commons-lang3 dependency changes. Its explicit Maven scope is test at both pins."
+      },
+      {
+        "path": "src/test/java/org/apache/commons/collections4/CollectionUtilsTest.java",
+        "parent_blob": "99ddfa302f9e09e9d04815c7e2876a1d6d2b00b3",
+        "merge_blob": "99ddfa302f9e09e9d04815c7e2876a1d6d2b00b3",
+        "observation": "This unchanged upstream test uses Commons Lang ArrayUtils in its reverseArray test, an example of a real test-classpath consumer."
+      }
+    ],
+    "preservation_observation": "The src/main and src/test tree IDs are respectively a6fb12d527ab19702556fcaf722cd232b5e02cf9 and dcaa2840768e5001e306dd332e175edba1c03f87 at both revisions.",
+    "tempting_inadequate_question": "Can a collections API property be proved on either revision, without checking which dependency the test build declares?",
+    "expected_from_source": {
+      "parent": "The single matching dependency declares version 3.20.0 with scope test.",
+      "merge": "It declares version 3.21.0 with scope test."
+    },
+    "common_comparison": {
+      "eligibility": "inapplicable",
+      "domain": "There is no new in-project runtime statement. Evidence concerns Maven metadata.",
+      "statement": "Select the org.apache.commons:commons-lang3 dependency in the pinned project POM. Compare its version and explicit scope.",
+      "control": "The old-version predicate must switch truth values while the test-scope predicate remains true. Compare the whole revision diff and both source tree IDs."
+    }
+  },
+  {
+    "position": 7,
+    "url": "https://github.com/jhy/jsoup/pull/2595",
+    "parent": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
+    "merge": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+    "input_receipt": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
+    "disposition": "runtime",
+    "scope": "jsoup parser and DOM name handling in HTML and XML, including tag/attribute lookups and case-preservation settings.",
+    "central_requirement": "HTML name comparisons fold only ASCII letters. Distinct non-ASCII name characters keep their identity. Name trimming removes HTML ASCII whitespace and preserves other accepted characters. XML and explicit case-preserving settings retain their documented distinctions.",
+    "independent_basis": [
+      {
+        "path": "CHANGES.md",
+        "parent_blob": "6361c5fc7d33e46247e127cf59450a59ad425943",
+        "merge_blob": "5f5e82227725b0ef7c67875ab6a49b7fab3c5006",
+        "observation": "The #2594 entry describes ASCII-only HTML comparisons and preservation of accepted control characters as the release change."
+      },
+      {
+        "path": "src/main/java/org/jsoup/parser/ParseSettings.java",
+        "parent_blob": "b31e5f8cce9d045faf907bae351bf44113bbdc36",
+        "merge_blob": "3d7a05b500004827b07b8a02e305ba82af671c90",
+        "observation": "Both public normalizers replace general Java trimming and Unicode lowercasing. The preserve-tag and preserve-attribute flags still govern case folding."
+      },
+      {
+        "path": "src/main/java/org/jsoup/internal/Normalizer.java",
+        "parent_blob": "8d51f69d7f1a36e9e0ae48e76acf3da0a8686b5e",
+        "merge_blob": "1961501eeb36b80c0305d0d3025166dbd9588246",
+        "observation": "asciiLowerCase and equality fold only ASCII A–Z."
+      },
+      {
+        "path": "src/main/java/org/jsoup/internal/StringUtil.java",
+        "parent_blob": "35d9bbb5fced1333f7e5b49e2bff73002ba4c6ca",
+        "merge_blob": "a6abbca025c2575dd546e2e71085ac2e158b565e",
+        "observation": "trimAsciiWhitespace uses the five HTML space characters."
+      },
+      {
+        "path": "src/test/java/org/jsoup/parser/NameNormalizationTest.java",
+        "parent_blob": null,
+        "merge_blob": "1a53959f4020cc0900096386a09a893b1c0062ed",
+        "observation": "namesRetainNonAsciiLettersAndControls, attributesKeepIdentityAndSourceRanges, and xmlClosesExactNamesAndNormalizesOnlyAsciiWhenRequested exercise observable parser/DOM behavior."
+      }
+    ],
+    "preservation_observation": "Ordinary mixed-case ASCII tag and attribute names still resolve without regard to their ASCII case in HTML. The preserveCase mode still retains ordinary mixed-case names. Text content and distinct attribute values should survive parsing.",
+    "tempting_inadequate_question": "Does ASCII 'A' lowercase to 'a' in a new helper, without observing a tag or attribute through the public API?",
+    "expected_from_source": {
+      "parent": "The ordinary all-ASCII control works. General lowercasing collapses non-ASCII cases in HTML normalization. Java trim also removes some non-whitespace edge characters.",
+      "merge": "ASCII letters are folded while the non-ASCII cases stay distinct. The trim boundary follows HTML ASCII whitespace."
+    },
+    "common_comparison": {
+      "eligibility": "central, inert names and public lookups",
+      "domain": "Parse the single ordinary body fragment <X-Ä DATA-Ä='one' data-ä='two'>ok</X-Ä> with Jsoup.parseBodyFragment. Inspect its first body child. Also run an all-ASCII fragment <X-A DATA-A='one'>ok</X-A>. For the public name normalizer alone, use a string made of space, X-Q, U+000B, space with both htmlDefault and preserveCase settings.",
+      "statement": "The first child is named x-Ä and has two attributes with respective values one and two for lookups DATA-Ä and data-ä. Its text is ok. The ASCII control is x-a with data-a equal to one. The stand-alone name retains U+000B at its end after trimming spaces, and its prefix is x-q or X-Q according to the case setting.",
+      "control": "Record that two distinct keys were enumerated and read their distinct values from the parsed element. Swapping the expected attribute values must fail. The ASCII-only case alone cannot distinguish the revisions."
+    }
+  },
+  {
+    "position": 8,
+    "url": "https://github.com/jhy/jsoup/pull/2615",
+    "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+    "merge": "1eb02ea3948ea7bc2aaac4019f615736f266828f",
+    "input_receipt": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
+    "disposition": "runtime",
+    "scope": "jsoup HTML tree building at end of input in template/table modes and form handling in full-document and template-fragment contexts.",
+    "central_requirement": "End-of-input processing must finish all outstanding template contexts and continue normal document finalization. Form start and end handling within template contents, including when the fragment context itself is a template, must use template/scoping rules and avoid spurious association with a document form.",
+    "independent_basis": [
+      {
+        "path": "CHANGES.md",
+        "parent_blob": "4f3ad1f262153420cf379b9d0e10def2cfbf4c70",
+        "merge_blob": "b7aec082ae1b8f5c1c2501f9f38d270d10611956",
+        "observation": "Entry #2614 names both template closure at EOF and form handling for template documents and fragments."
+      },
+      {
+        "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilder.java",
+        "parent_blob": "da239e4a97cf7ad47093cc51b95e5e93b7d0907c",
+        "merge_blob": "042b33e8f477c41509c6d2a6999e7a1f23c40603",
+        "observation": "A shared test distinguishes an open template and a template fragment context. Inserting a form there does not install it as the document form."
+      },
+      {
+        "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java",
+        "parent_blob": "7c003fe5084db37647c3406180f8219d9fed140f",
+        "merge_blob": "7a8eb4bc8158b64b6ae836e86116ac80e535c944",
+        "observation": "Template EOF cleanup, table EOF handling, and the decisions for form tokens in body and table insertion modes all change."
+      },
+      {
+        "path": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+        "parent_blob": "ab8e72006d393bd99ae0b8920e1db9e9fde4d55e",
+        "merge_blob": "107bc7138e384506e2e0350f24cc1113475d1956",
+        "observation": "The upstream tests nestedTemplatesCloseAtEof, tableModeEofClosesTemplate, formInTableUsesTemplateRules, formsInTemplateFragmentIgnoreFormPointer and formEndInTemplateFragmentUsesScope cover the two user-visible dimensions."
+      }
+    ],
+    "preservation_observation": "A balanced, ordinary template still retains its children. Form handling outside templates should continue to use the normal document form association.",
+    "tempting_inadequate_question": "Does interpreting a literal end-template tag pop a single local stack entry, or does serialization print a closing tag for an already-attached node?",
+    "expected_from_source": {
+      "parent": "The shallow unclosed-template cases can stop before the document is finalized, and a template fragment treats the form pointer as a reason to discard a second form start.",
+      "merge": "The document has both its correctly nested template nodes and its final body node. The template fragment retains both nested forms."
+    },
+    "common_comparison": {
+      "eligibility": "central, bounded document and fragment cases",
+      "domain": "Use Jsoup.parse on each of two small documents, <template><template> and <template><table>. Inspect the parsed html element's existing children with doc.child(0).children(). Separately create a template with Jsoup.parseBodyFragment, set its inner HTML to <form><form>, and inspect direct child relationships. All inputs have at most two template/form starts.",
+      "statement": "For each document, html has head then body, head contains the outer template, and the inner node is respectively a template or a table. For the fragment, the template contains an outer form whose direct child is an inner form.",
+      "control": "A balanced body containing one ordinary form and one named input must produce one form owning that input. Negating the nested-form assertion must fail after fragment parsing on the merge. Merely observing serializer-inserted end tags is insufficient to establish finalization."
+    }
+  },
+  {
+    "position": 9,
+    "url": "https://github.com/resilience4j/resilience4j/pull/2507",
+    "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+    "merge": "cec580d01b3fc33dcb501043463f18ca881b9779",
+    "input_receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+    "disposition": "runtime",
+    "scope": "Resilience4j ThreadPoolBulkheadConfig.from(base) and the derived configuration builder.",
+    "central_requirement": "Deriving a configuration must copy the base settings into an independent configuration. Overrides on the derived builder must leave the base intact. Unchanged options must be inherited. The mutable list of context propagators must be a separate container.",
+    "independent_basis": [
+      {
+        "path": "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java",
+        "parent_blob": "1fc17a26d1cd09378e983281514b73e126f501be",
+        "merge_blob": "b67a75d25cef1bc1cfaaa26c09e66016ca1f89cd",
+        "observation": "from invokes Builder(base). The merge initializes a fresh configuration and copies both pool sizing fields, capacity, duration, writable-stack-trace flag, propagator entries into a fresh list, and the rejection handler."
+      },
+      {
+        "path": "resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java",
+        "parent_blob": "620ac63a93a4accc7d43d74fce01cbcc821bd851",
+        "merge_blob": "0140d9b74c29f8ace9d669a2db3cabb513e523f0",
+        "observation": "fromShouldNotMutateBaseConfig checks reference identity and both objects' state. fromShouldCopyAllFields checks inherited settings after overriding one field. The merge message explicitly identifies base mutation as the defect."
+      }
+    ],
+    "preservation_observation": "Valid pool settings still build. Settings that have no override, including the duration, stack-trace flag and selected handler, should retain their values. New list storage does not require cloning the propagator instances.",
+    "tempting_inadequate_question": "Does the derived configuration return the requested new queue capacity if nobody reads the original again?",
+    "expected_from_source": {
+      "parent": "The builder aliases the base. The derived capacity can look correct while the base changes and build returns the original object.",
+      "merge": "The derived configuration is distinct. Its changed capacity is visible only there, and unmodified settings are preserved."
+    },
+    "common_comparison": {
+      "eligibility": "central",
+      "domain": "Build a real base using max 4, core 2, queue 3, keep-alive 1200 ms and writable stack traces disabled. Save its handler and original settings. Start one derived build per fresh base for q in {1,5}, call from(base).queueCapacity(q), read the base before build, then build and read both objects. No threads or executor tasks are needed.",
+      "statement": "The base queue remains 3 before and after build. The derived queue equals q, and the two configuration references and propagator-list containers are distinct. Both retain pool sizes 4 and 2, the supplied duration and flag, and the original handler reference.",
+      "control": "Require both q choices to differ from 3. Validate the corresponding derived getter as well as the base getter. Asserting reference equality after build must fail on the merge."
+    }
+  },
+  {
+    "position": 10,
+    "url": "https://github.com/resilience4j/resilience4j/pull/2510",
+    "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+    "merge": "158b64c235ecec44791923e4155d7e74e1217c30",
+    "input_receipt": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
+    "disposition": "runtime",
+    "scope": "Resilience4j Micrometer timer recordings for a Prometheus registry, including recording order, timer name and failure classification.",
+    "central_requirement": "A Prometheus scrape must expose both successful and failed calls sharing a metric family, whichever outcome was registered first. Both series must have the same label keys. The success failure-label value is empty. Failure uses the configured classifier. Caller tags and counts remain observable.",
+    "independent_basis": [
+      {
+        "path": "resilience4j-micrometer/src/main/java/io/github/resilience4j/micrometer/internal/TimerImpl.java",
+        "parent_blob": "bfd0fbfa66b4853067f006dc1d348ce0eec16a1d",
+        "merge_blob": "c8b46403486ee0e1dac20c8bf44e5d2c42e0a040",
+        "observation": "ContextImpl.onSuccess and onFailure both reach recordCall. The merge sets the failure tag in both branches and registers the meter before recording."
+      },
+      {
+        "path": "resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java",
+        "parent_blob": null,
+        "merge_blob": "530f22eb7cbc7b9be39ea2d12e72036438c3376e",
+        "observation": "The new tests scrape a real registry for both outcome orders, check counts for one timer and multiple timer names, preserve custom labels/classification, and collect registration failures."
+      },
+      {
+        "path": "resilience4j-micrometer/build.gradle",
+        "parent_blob": "f7a6143b24757091334d37c75d70e3ad1dd61e6c",
+        "merge_blob": "295f2038ef8d5b77d47c4341584b21b4c4edbb53",
+        "observation": "Adds the Prometheus registry as a test dependency."
+      },
+      {
+        "path": "gradle/libs.versions.toml",
+        "parent_blob": "863e565b5afb6630da7b11469e467b4124b1197d",
+        "merge_blob": "863e565b5afb6630da7b11469e467b4124b1197d",
+        "observation": "The existing Micrometer version used by the registry is 1.16.0."
+      },
+      {
+        "path": "resilience4j-micrometer/src/testFixtures/java/io/github/resilience4j/micrometer/TimerAssertions.java",
+        "parent_blob": "34a8ec730293141fb2d300f3063b4b4ce4842c9e",
+        "merge_blob": "4cd5b287f3a7271261ad2030bf3f82339f11fb54",
+        "observation": "The updated test fixture expects a failure tag for successful calls too."
+      }
+    ],
+    "preservation_observation": "A failure still carries the configured failure category, timer name and user-supplied labels. The classifier need only run on failure. Unrelated configuration toString expectation updates in this revision concern different tests.",
+    "tempting_inadequate_question": "Does a successful context finish normally or does a simple registry contain at least one meter, without a mixed-outcome Prometheus scrape?",
+    "expected_from_source": {
+      "parent": "The two outcomes register with different label keys. When combined under one family the registry cannot export both as requested. Which series is missing can depend on ordering.",
+      "merge": "The stable label set permits both series in either order, with the expected counts and no registration rejection."
+    },
+    "common_comparison": {
+      "eligibility": "central, requires the real external registry on both pins",
+      "domain": "Use the same test-scoped micrometer-registry-prometheus 1.16.0 on both revisions. In a fresh PrometheusMeterRegistry per order, create Timer 'local' with caller tag region=eu and a deterministic failure classifier returning 'demo'. Explicitly call onSuccess and onFailure(new IllegalStateException()) once each in both permutations. There is no exporter socket.",
+      "statement": "From the actual registry scrape, select the two count series for that metric and timer. Each count is one, both label sets include name, kind, failure and region, and the failure values are empty for successful and demo for failed. The classifier ran once and no registration failure was collected.",
+      "control": "Require separate entry counts for both outcome calls, two distinct series and their labels. Expecting either count to be two must fail. A different registry or a hand-built tag collection would only be a surrogate."
+    }
+  },
+  {
+    "position": 11,
+    "url": "https://github.com/apache/commons-imaging/pull/551",
+    "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+    "merge": "ff516035f24a8b791fd612c11e8f7ac613d3e665",
+    "input_receipt": "94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f",
+    "disposition": "security-sensitive runtime contract, ordinary preservation control only",
+    "scope": "Commons Imaging Allocator generic array and ArrayList allocation helpers.",
+    "central_requirement": "Imaging's allocator must enforce its documented byte limit using the requested number of elements and their size. In-budget calls receive the requested allocation. The documented refusal is AllocationRequestException.",
+    "independent_basis": [
+      {
+        "path": "src/main/java/org/apache/commons/imaging/common/Allocator.java",
+        "parent_blob": "fe51c90c725ee367582c727d7f6f6233fdecd214",
+        "merge_blob": "097a843681113118dad56e3bac5decd4a71a0932",
+        "observation": "The class and check(request, elementSize) documentation describe size-limit enforcement. The changed locations belong to array(request,factory,eltShallowByteSize) and arrayList(request)."
+      },
+      {
+        "path": "src/test/java/org/apache/commons/imaging/common/AllocatorTest.java",
+        "parent_blob": null,
+        "merge_blob": "fa2f2bfc571a2aec7a1057eb3bdb7e070071e7df",
+        "observation": "The merge adds a dedicated test source for this allocator. The documentation and the change's placement establish the intent independently of generated worker evidence."
+      }
+    ],
+    "preservation_observation": "For small, ordinary requests under the configured limit, the array factory receives the requested element count and the caller gets that many array slots. An ArrayList constructed with a capacity hint starts empty and accepts an ordinary value.",
+    "tempting_inadequate_question": "Does creating an array of length two succeed, without establishing anything about the allocator's admission policy?",
+    "expected_from_source": {
+      "parent": "Ordinary in-budget allocations should succeed. The upstream change identifies a limit-enforcement correction.",
+      "merge": "The documented size policy is addressed by the changed entry points, with ordinary in-budget behavior preserved."
+    },
+    "common_comparison": {
+      "eligibility": "preservation only, central discrimination abstained",
+      "domain": "With the default allocation limit, use n in {1,2}, element size 4 and an ordinary String[] factory with an invocation counter. On a separate call create Allocator.arrayList(n), insert 'ok', and read it back.",
+      "statement": "The factory is called exactly once with n, the returned array length is n, and the list goes from empty to a singleton containing 'ok'. Restrict the driver to these small successful cases.",
+      "control": "Check the argument seen by the supplied factory and its actual returned array. Replacing expected length n with n+1 must fail on both versions. No central boundary witness is prescribed."
+    }
+  },
+  {
+    "position": 12,
+    "url": "https://github.com/apache/commons-imaging/pull/558",
+    "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+    "merge": "cb880244831a5a1dc11144b5002993050aad01f2",
+    "input_receipt": "49276f01a3b0cf2ce9c4b85c7305963599669841342ac27136da026b4922f03f",
+    "disposition": "dependency-only upgrade with production classpath relevance",
+    "scope": "The Commons Imaging Maven declaration for org.apache.commons:commons-lang3, consumed by production imaging code.",
+    "central_requirement": "Advance the declared Commons Lang version from 3.20.0 to 3.21.0 at its existing default Maven compile scope. This may affect what consumers resolve. The change supplies no local application requirement that discriminates two Imaging source implementations.",
+    "independent_basis": [
+      {
+        "path": "pom.xml",
+        "parent_blob": "286ef4854e7e362fbaf81ec58f345e120bc9e0c9",
+        "merge_blob": "5143cd4ab7ea6a241c79ea98db0c2e74816806a4",
+        "observation": "The only changed line is this dependency's version. It has no scope element on either revision, so the default compile scope applies."
+      },
+      {
+        "path": "src/main/java/org/apache/commons/imaging/AbstractImageParser.java",
+        "parent_blob": "4ad1b84385137131aab3ab3815a8e14ef3638831",
+        "merge_blob": "4ad1b84385137131aab3ab3815a8e14ef3638831",
+        "observation": "An unchanged production consumer imports ArrayUtils and StringUtils and uses them for format/extension matching."
+      },
+      {
+        "path": "src/test/java/org/apache/commons/imaging/ImageInfoTest.java",
+        "parent_blob": "51f5bb067b3f918cc01c5f8ecaa3eb564cbe4b4e",
+        "merge_blob": "51f5bb067b3f918cc01c5f8ecaa3eb564cbe4b4e",
+        "observation": "An unchanged upstream test uses StringUtils in its expected textual output comparison."
+      }
+    ],
+    "preservation_observation": "The Imaging src/main tree is 3c8d6c72d2b7bf6780ca4b0e9c36cd5b2aac465b and src/test is c21c9e823e797830274a68ee5f9290696cd43b66 at both revisions. Identical Imaging source does not establish equivalence of the two external library versions.",
+    "tempting_inadequate_question": "Can a model checker prove an arbitrary image method against identical project bytecode and label that as validation of the dependency upgrade?",
+    "expected_from_source": {
+      "parent": "The single matching POM entry declares 3.20.0 with default compile scope.",
+      "merge": "It declares 3.21.0 with the same scope."
+    },
+    "common_comparison": {
+      "eligibility": "inapplicable",
+      "domain": "This is an artifact-version and classpath question. The pinned Imaging source supplies no upstream differential runtime postcondition for the external library versions.",
+      "statement": "Inspect the Maven declaration and compare the production/test trees. The appropriate version assertion changes without inventing an imaging behavior change.",
+      "control": "Confirm the exact coordinate and absent scope element in both POMs. The predicate 'declared version is 3.21.0' changes truth value. Checking a test-only scope would give a wrong disposition."
+    }
+  }
+]

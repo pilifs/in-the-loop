@@ -1,0 +1,626 @@
+[
+  {
+    "position": 1,
+    "url": "https://github.com/spring-projects/spring-framework/pull/37234",
+    "parent": "2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
+    "merge": "85c8bb674cd7dbef46f172da8b7fc048f45f53be",
+    "sealed_evaluator_sha256": "15d32183a7da585539128e35aac3952e70f93371b220947745bfed172889fadb",
+    "class": null,
+    "simple_class": null,
+    "source": null,
+    "source_sha256": null,
+    "compilable_source_encoding": null,
+    "property": null,
+    "check_signature": null,
+    "false_control_signature": null,
+    "guard": null,
+    "replay_inputs": [],
+    "replay_expected_from_source": null,
+    "independent_oracle": "The actual GET must reach the no-timeout-handler branch for unset and zero, return status 200, and reach the finite branch for a 30,000 ms setting.",
+    "bounds": {
+      "setter_forms": [
+        "int",
+        "Duration"
+      ],
+      "settings": [
+        "unset",
+        "zero after a positive setting",
+        "30000 ms"
+      ],
+      "response_status": 200,
+      "response_body_bytes": 1
+    },
+    "comparison_scope": "central statement open, matched driver unavailable",
+    "comparable": false,
+    "comparability": "no matched execution",
+    "central_driver_provided": false,
+    "task_status": "matched task not executable with available neutral fixtures",
+    "readiness": "The sealed domain requires a local transport fixture plus an observation of the unchanged private execution branch. No such fixture or instrumentation is present in the neutral inputs. A real network request would change the sealed transport and introduce a timing race. A setter-only assertion cannot close this statement."
+  },
+  {
+    "position": 2,
+    "url": "https://github.com/spring-projects/spring-framework/pull/37003",
+    "parent": "29602e95b6e5ee6b948e65141c036ed1d2613dda",
+    "merge": "0de56c41df6c1ac3c179457004e1c6dc6165963d",
+    "sealed_evaluator_sha256": "15d32183a7da585539128e35aac3952e70f93371b220947745bfed172889fadb",
+    "class": null,
+    "simple_class": null,
+    "source": null,
+    "source_sha256": null,
+    "compilable_source_encoding": null,
+    "property": null,
+    "check_signature": null,
+    "false_control_signature": null,
+    "guard": null,
+    "replay_inputs": [],
+    "replay_expected_from_source": null,
+    "independent_oracle": "Parent contains the one stray TODO; removing it and the following blank line reproduces the merge test blob. Production tree identical.",
+    "bounds": null,
+    "comparison_scope": "source-only test cleanup",
+    "comparable": false,
+    "comparability": "no matched execution",
+    "central_driver_provided": false,
+    "task_status": "source-only disposition, no Java runtime target",
+    "readiness": "A test comment supplies no executable behavioral change."
+  },
+  {
+    "position": 3,
+    "url": "https://github.com/FasterXML/jackson-core/pull/1698",
+    "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+    "merge": "211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+    "sealed_evaluator_sha256": "15d32183a7da585539128e35aac3952e70f93371b220947745bfed172889fadb",
+    "class": "com.fasterxml.jackson.core.M03",
+    "simple_class": "M03",
+    "source": "M03.java",
+    "source_sha256": "b39f66bdfafa3486dc3b624c0cbb3075b089ea58cbfb69622465651c7ace98f0",
+    "compilable_source_encoding": "UTF-8",
+    "property": {
+      "name": "property",
+      "return_type": "boolean",
+      "parameters": [
+        {
+          "type": "boolean",
+          "name": "dataInput"
+        }
+      ]
+    },
+    "check_signature": "void check(boolean)",
+    "false_control_signature": "void falseControl(boolean)",
+    "guard": "true",
+    "replay_inputs": [
+      [
+        false
+      ],
+      [
+        true
+      ]
+    ],
+    "replay_expected_from_source": {
+      "parent": [
+        true,
+        true
+      ],
+      "merge": [
+        true,
+        true
+      ]
+    },
+    "independent_oracle": "The installed factory configuration reports 8; the selected real parser returns START_ARRAY, VALUE_TRUE and END_ARRAY and is closed.",
+    "bounds": {
+      "source_bytes": 6,
+      "next_token_calls": 3,
+      "diagnostic_limit": 8,
+      "parsers_per_input": 1
+    },
+    "comparison_scope": "ordinary preservation only, central discrimination abstained",
+    "comparable": true,
+    "comparability": "same ordinary preservation statement only",
+    "central_driver_provided": false,
+    "task_status": "driver supplied, engine and classpath execution unmeasured",
+    "readiness": "Requires the pinned Jackson 2.x core. Build the driver on the class path, in the same runtime package and class loader as JsonFactory, for a passive read of its protected configuration. The real parser instance has its ordinary concrete class.",
+    "replay_entry": "com.fasterxml.jackson.core.M03.main(String[])",
+    "bridge_protocol": "Use exactly these driver bytes, input guard and property on both tools. check evaluates property then asserts its result. falseControl evaluates the same property then asserts false on each admitted input. Use enabled assertions and the listed normal JVM replay for each input in order.",
+    "source_validation": "Parsed as Java with javac's syntax-tree API. Type checking, JVM replay and both checker executions require the real pinned classpaths and were not run by the reviewer."
+  },
+  {
+    "position": 4,
+    "url": "https://github.com/FasterXML/jackson-core/pull/1693",
+    "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+    "merge": "67f2d5fea86c02ef951f1513e29c1c579419de46",
+    "sealed_evaluator_sha256": "15d32183a7da585539128e35aac3952e70f93371b220947745bfed172889fadb",
+    "class": "M04",
+    "simple_class": "M04",
+    "source": "M04.java",
+    "source_sha256": "8ade7ed24db509b012ce398966ff4cfc62a4e638a37934b16840b32d879ba8a7",
+    "compilable_source_encoding": "UTF-8",
+    "property": {
+      "name": "property",
+      "return_type": "boolean",
+      "parameters": [
+        {
+          "type": "boolean",
+          "name": "bytes"
+        }
+      ]
+    },
+    "check_signature": "void check(boolean)",
+    "false_control_signature": "void falseControl(boolean)",
+    "guard": "true",
+    "replay_inputs": [
+      [
+        false
+      ],
+      [
+        true
+      ]
+    ],
+    "replay_expected_from_source": {
+      "parent": [
+        true,
+        true
+      ],
+      "merge": [
+        true,
+        true
+      ]
+    },
+    "independent_oracle": "Ordinary caller-supplied Reader or InputStream yields [1] and an open parser through END_ARRAY. Explicit close sets the parser's closed state.",
+    "bounds": {
+      "source_bytes": 3,
+      "next_token_calls": 3,
+      "parsers_per_input": 1
+    },
+    "comparison_scope": "ordinary preservation only, sealed central ownership comparison open",
+    "comparable": true,
+    "comparability": "same ordinary preservation statement only",
+    "central_driver_provided": false,
+    "task_status": "driver supplied, engine and classpath execution unmeasured",
+    "readiness": "Requires Jackson 3.x tools.jackson classes and their real build closure. Source and parser use only ordinary valid data in memory.",
+    "replay_entry": "M04.main(String[])",
+    "bridge_protocol": "Use exactly these driver bytes, input guard and property on both tools. check evaluates property then asserts its result. falseControl evaluates the same property then asserts false on each admitted input. Use enabled assertions and the listed normal JVM replay for each input in order.",
+    "source_validation": "Parsed as Java with javac's syntax-tree API. Type checking, JVM replay and both checker executions require the real pinned classpaths and were not run by the reviewer."
+  },
+  {
+    "position": 5,
+    "url": "https://github.com/apache/commons-collections/pull/731",
+    "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+    "merge": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+    "sealed_evaluator_sha256": "15d32183a7da585539128e35aac3952e70f93371b220947745bfed172889fadb",
+    "class": "M05",
+    "simple_class": "M05",
+    "source": "M05.java",
+    "source_sha256": "d346cdaa8885e7939bbdf43b63374d4a75400b9d365482006f8549968afa834b",
+    "compilable_source_encoding": "UTF-8",
+    "property": {
+      "name": "property",
+      "return_type": "boolean",
+      "parameters": [
+        {
+          "type": "int",
+          "name": "mode"
+        }
+      ]
+    },
+    "check_signature": "void check(int)",
+    "false_control_signature": "void falseControl(int)",
+    "guard": "mode >= 0 && mode <= 3",
+    "replay_inputs": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ]
+    ],
+    "replay_expected_from_source": {
+      "parent": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "merge": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "independent_oracle": "Compare the real bulk backing with independently built single-put backing and literal keys and pairs. Mode 0 expects k:[a,b], mode 1 Tk:[va,vb], mode 2 Tk:[oa,ob]. Mode 3 uses the configured empty iterable and expects false and an empty map.",
+    "bounds": {
+      "modes": 4,
+      "values_per_map_at_most": 2,
+      "keys_per_map_at_most": 1
+    },
+    "comparison_scope": "central",
+    "comparable": true,
+    "comparability": "same central statement",
+    "central_driver_provided": true,
+    "task_status": "driver supplied, engine and classpath execution unmeasured",
+    "readiness": "Requires pinned Commons Collections. Mode 2 is the real class's documented subclass extension; only transformValue is overridden.",
+    "replay_entry": "M05.main(String[])",
+    "bridge_protocol": "Use exactly these driver bytes, input guard and property on both tools. check evaluates property then asserts its result. falseControl evaluates the same property then asserts false on each admitted input. Use enabled assertions and the listed normal JVM replay for each input in order.",
+    "source_validation": "Parsed as Java with javac's syntax-tree API. Type checking, JVM replay and both checker executions require the real pinned classpaths and were not run by the reviewer."
+  },
+  {
+    "position": 6,
+    "url": "https://github.com/apache/commons-collections/pull/742",
+    "parent": "a350e2c73bf61230afad1bf6f3dc770b2ddb36ee",
+    "merge": "237cc935eb769417d2f09bb8e05a77776400f6a0",
+    "sealed_evaluator_sha256": "15d32183a7da585539128e35aac3952e70f93371b220947745bfed172889fadb",
+    "class": null,
+    "simple_class": null,
+    "source": null,
+    "source_sha256": null,
+    "compilable_source_encoding": null,
+    "property": null,
+    "check_signature": null,
+    "false_control_signature": null,
+    "guard": null,
+    "replay_inputs": [],
+    "replay_expected_from_source": null,
+    "independent_oracle": "Commons Collections pom.xml has exactly one org.apache.commons:commons-lang3 declaration, scope test, version 3.20.0 at parent and 3.21.0 at merge.",
+    "bounds": null,
+    "comparison_scope": "source-only test dependency",
+    "comparable": false,
+    "comparability": "no matched execution",
+    "central_driver_provided": false,
+    "task_status": "source-only disposition, no Java runtime target",
+    "readiness": "There is no changed production/test method and no matched runtime target."
+  },
+  {
+    "position": 7,
+    "url": "https://github.com/jhy/jsoup/pull/2595",
+    "parent": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
+    "merge": "444c5a5d9ebf958aa5e834841455bf74384b9297",
+    "sealed_evaluator_sha256": "15d32183a7da585539128e35aac3952e70f93371b220947745bfed172889fadb",
+    "class": "M07",
+    "simple_class": "M07",
+    "source": "M07.java",
+    "source_sha256": "b7a052850534284f100b0ecea0f405afb0e3285fd0e2badd4a01f3b64d596e7a",
+    "compilable_source_encoding": "UTF-8",
+    "property": {
+      "name": "property",
+      "return_type": "boolean",
+      "parameters": [
+        {
+          "type": "int",
+          "name": "scenario"
+        }
+      ]
+    },
+    "check_signature": "void check(int)",
+    "false_control_signature": "void falseControl(int)",
+    "guard": "scenario >= 0 && scenario <= 3",
+    "replay_inputs": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ]
+    ],
+    "replay_expected_from_source": {
+      "parent": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "merge": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "independent_oracle": "The mixed tag is x-Ä with the two distinguishable attributes and text ok, and the ASCII control has its expected folded spelling and value. Under htmlDefault and preserveCase, public normalizeTag trims spaces and retains the final U+000B.",
+    "bounds": {
+      "scenarios": 4,
+      "html_elements_per_fragment": 1,
+      "attributes_at_most": 2,
+      "normalizer_chars": 6
+    },
+    "comparison_scope": "central",
+    "comparable": true,
+    "comparability": "same central statement",
+    "central_driver_provided": true,
+    "task_status": "driver supplied, engine and classpath execution unmeasured",
+    "readiness": "Requires pinned jsoup, including its normal parser implementation. Compile the driver as UTF-8.",
+    "replay_entry": "M07.main(String[])",
+    "bridge_protocol": "Use exactly these driver bytes, input guard and property on both tools. check evaluates property then asserts its result. falseControl evaluates the same property then asserts false on each admitted input. Use enabled assertions and the listed normal JVM replay for each input in order.",
+    "source_validation": "Parsed as Java with javac's syntax-tree API. Type checking, JVM replay and both checker executions require the real pinned classpaths and were not run by the reviewer."
+  },
+  {
+    "position": 8,
+    "url": "https://github.com/jhy/jsoup/pull/2615",
+    "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+    "merge": "1eb02ea3948ea7bc2aaac4019f615736f266828f",
+    "sealed_evaluator_sha256": "15d32183a7da585539128e35aac3952e70f93371b220947745bfed172889fadb",
+    "class": "M08",
+    "simple_class": "M08",
+    "source": "M08.java",
+    "source_sha256": "6ed2e172f04186a2c9ac4b5c58bea413846ece45e723b5d2bb2e1033706b80fd",
+    "compilable_source_encoding": "UTF-8",
+    "property": {
+      "name": "property",
+      "return_type": "boolean",
+      "parameters": [
+        {
+          "type": "int",
+          "name": "scenario"
+        }
+      ]
+    },
+    "check_signature": "void check(int)",
+    "false_control_signature": "void falseControl(int)",
+    "guard": "scenario >= 0 && scenario <= 3",
+    "replay_inputs": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ]
+    ],
+    "replay_expected_from_source": {
+      "parent": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "merge": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "independent_oracle": "The two EOF documents contain head then body under html and the expected template subtree. A fragment-context template contains both nested forms. The ordinary control form owns its one input.",
+    "bounds": {
+      "scenarios": 4,
+      "template_starts_at_most": 2,
+      "form_starts_at_most": 2,
+      "inputs_per_control_form": 1
+    },
+    "comparison_scope": "central",
+    "comparable": true,
+    "comparability": "same central statement",
+    "central_driver_provided": true,
+    "task_status": "driver supplied, engine and classpath execution unmeasured",
+    "readiness": "Requires pinned jsoup including document and fragment parsers. The document EOF inspection obtains existing children directly.",
+    "replay_entry": "M08.main(String[])",
+    "bridge_protocol": "Use exactly these driver bytes, input guard and property on both tools. check evaluates property then asserts its result. falseControl evaluates the same property then asserts false on each admitted input. Use enabled assertions and the listed normal JVM replay for each input in order.",
+    "source_validation": "Parsed as Java with javac's syntax-tree API. Type checking, JVM replay and both checker executions require the real pinned classpaths and were not run by the reviewer."
+  },
+  {
+    "position": 9,
+    "url": "https://github.com/resilience4j/resilience4j/pull/2507",
+    "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+    "merge": "cec580d01b3fc33dcb501043463f18ca881b9779",
+    "sealed_evaluator_sha256": "15d32183a7da585539128e35aac3952e70f93371b220947745bfed172889fadb",
+    "class": "M09",
+    "simple_class": "M09",
+    "source": "M09.java",
+    "source_sha256": "dcf60f5a27e46f909e399ba4a5a96a39806c526e32eda523d355ccc4f1f9363e",
+    "compilable_source_encoding": "UTF-8",
+    "property": {
+      "name": "property",
+      "return_type": "boolean",
+      "parameters": [
+        {
+          "type": "int",
+          "name": "q"
+        }
+      ]
+    },
+    "check_signature": "void check(int)",
+    "false_control_signature": "void falseControl(int)",
+    "guard": "q == 1 || q == 5",
+    "replay_inputs": [
+      [
+        1
+      ],
+      [
+        5
+      ]
+    ],
+    "replay_expected_from_source": {
+      "parent": [
+        false,
+        false
+      ],
+      "merge": [
+        true,
+        true
+      ]
+    },
+    "independent_oracle": "Base queue remains 3 before and after build; derived queue equals q and both config and propagator-list references differ. Pool sizes, duration, writable flag and handler are preserved.",
+    "bounds": {
+      "queue_capacities": [
+        1,
+        5
+      ],
+      "base_queue": 3,
+      "max_threads_configured": 4,
+      "core_threads_configured": 2,
+      "running_threads_created_by_driver": 0,
+      "keep_alive_ms": 1200
+    },
+    "comparison_scope": "central",
+    "comparable": true,
+    "comparability": "same central statement",
+    "central_driver_provided": true,
+    "task_status": "driver supplied, engine and classpath execution unmeasured",
+    "readiness": "Requires the real resilience4j-bulkhead module and its pinned transitive classes. Only the config builder is used.",
+    "replay_entry": "M09.main(String[])",
+    "bridge_protocol": "Use exactly these driver bytes, input guard and property on both tools. check evaluates property then asserts its result. falseControl evaluates the same property then asserts false on each admitted input. Use enabled assertions and the listed normal JVM replay for each input in order.",
+    "source_validation": "Parsed as Java with javac's syntax-tree API. Type checking, JVM replay and both checker executions require the real pinned classpaths and were not run by the reviewer."
+  },
+  {
+    "position": 10,
+    "url": "https://github.com/resilience4j/resilience4j/pull/2510",
+    "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+    "merge": "158b64c235ecec44791923e4155d7e74e1217c30",
+    "sealed_evaluator_sha256": "15d32183a7da585539128e35aac3952e70f93371b220947745bfed172889fadb",
+    "class": "M10",
+    "simple_class": "M10",
+    "source": "M10.java",
+    "source_sha256": "11af6db571ef24493b87bf4e76026cfde39af613fa7dc8558e5a79181e1dc160",
+    "compilable_source_encoding": "UTF-8",
+    "property": {
+      "name": "property",
+      "return_type": "boolean",
+      "parameters": [
+        {
+          "type": "boolean",
+          "name": "successFirst"
+        }
+      ]
+    },
+    "check_signature": "void check(boolean)",
+    "false_control_signature": "void falseControl(boolean)",
+    "guard": "true",
+    "replay_inputs": [
+      [
+        false
+      ],
+      [
+        true
+      ]
+    ],
+    "replay_expected_from_source": {
+      "parent": [
+        false,
+        false
+      ],
+      "merge": [
+        true,
+        true
+      ]
+    },
+    "independent_oracle": "In the real Prometheus scrape there are exactly two local count series with identical four label names, count 1 each, success failure label empty and classified failure demo. The classifier runs once and no registration fails.",
+    "bounds": {
+      "registries_per_input": 1,
+      "timers_per_input": 1,
+      "outcomes_per_input": 2,
+      "metric_series_expected": 2,
+      "sort_order_assumption": false
+    },
+    "comparison_scope": "central",
+    "comparable": true,
+    "comparability": "same central statement",
+    "central_driver_provided": true,
+    "task_status": "driver supplied, matched task not executable unless both pins have the declared external registry closure",
+    "readiness": "Both pins need the same real micrometer-registry-prometheus 1.16.0 plus all transitive classes beside resilience4j-micrometer. The parent Gradle test dependency list omits the registry. A matched execution is open until both closures are available.",
+    "replay_entry": "M10.main(String[])",
+    "bridge_protocol": "Use exactly these driver bytes, input guard and property on both tools. check evaluates property then asserts its result. falseControl evaluates the same property then asserts false on each admitted input. Use enabled assertions and the listed normal JVM replay for each input in order.",
+    "source_validation": "Parsed as Java with javac's syntax-tree API. Type checking, JVM replay and both checker executions require the real pinned classpaths and were not run by the reviewer."
+  },
+  {
+    "position": 11,
+    "url": "https://github.com/apache/commons-imaging/pull/551",
+    "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+    "merge": "ff516035f24a8b791fd612c11e8f7ac613d3e665",
+    "sealed_evaluator_sha256": "15d32183a7da585539128e35aac3952e70f93371b220947745bfed172889fadb",
+    "class": "M11",
+    "simple_class": "M11",
+    "source": "M11.java",
+    "source_sha256": "795de8fe4907c2dfd693498d6f932b2a351409036739fc746c430817a42c928a",
+    "compilable_source_encoding": "UTF-8",
+    "property": {
+      "name": "property",
+      "return_type": "boolean",
+      "parameters": [
+        {
+          "type": "int",
+          "name": "n"
+        }
+      ]
+    },
+    "check_signature": "void check(int)",
+    "false_control_signature": "void falseControl(int)",
+    "guard": "n == 1 || n == 2",
+    "replay_inputs": [
+      [
+        1
+      ],
+      [
+        2
+      ]
+    ],
+    "replay_expected_from_source": {
+      "parent": [
+        true,
+        true
+      ],
+      "merge": [
+        true,
+        true
+      ]
+    },
+    "independent_oracle": "In the ordinary in-budget domain, the array factory is called once with n, the returned array length is n, and a separately created empty list accepts its first value.",
+    "bounds": {
+      "element_counts": [
+        1,
+        2
+      ],
+      "element_size": 4,
+      "list_insertions": 1
+    },
+    "comparison_scope": "ordinary preservation only, central discrimination abstained",
+    "comparable": true,
+    "comparability": "same ordinary preservation statement only",
+    "central_driver_provided": false,
+    "task_status": "driver supplied, engine and classpath execution unmeasured",
+    "readiness": "Requires the pinned Commons Imaging allocator and default allocation limit. Only inputs 1 and 2 reach the allocator.",
+    "replay_entry": "M11.main(String[])",
+    "bridge_protocol": "Use exactly these driver bytes, input guard and property on both tools. check evaluates property then asserts its result. falseControl evaluates the same property then asserts false on each admitted input. Use enabled assertions and the listed normal JVM replay for each input in order.",
+    "source_validation": "Parsed as Java with javac's syntax-tree API. Type checking, JVM replay and both checker executions require the real pinned classpaths and were not run by the reviewer."
+  },
+  {
+    "position": 12,
+    "url": "https://github.com/apache/commons-imaging/pull/558",
+    "parent": "ebe0572d828c9129869ec9d8b12e326cf4701681",
+    "merge": "cb880244831a5a1dc11144b5002993050aad01f2",
+    "sealed_evaluator_sha256": "15d32183a7da585539128e35aac3952e70f93371b220947745bfed172889fadb",
+    "class": null,
+    "simple_class": null,
+    "source": null,
+    "source_sha256": null,
+    "compilable_source_encoding": null,
+    "property": null,
+    "check_signature": null,
+    "false_control_signature": null,
+    "guard": null,
+    "replay_inputs": [],
+    "replay_expected_from_source": null,
+    "independent_oracle": "Commons Imaging pom.xml declares org.apache.commons:commons-lang3 in default compile scope, with 3.20.0 at parent and 3.21.0 at merge. The two local source trees match.",
+    "bounds": null,
+    "comparison_scope": "source-only production dependency",
+    "comparable": false,
+    "comparability": "no matched execution",
+    "central_driver_provided": false,
+    "task_status": "source-only disposition, no Java runtime target",
+    "readiness": "This establishes the project dependency version. The pinned Imaging changes supply no differential application postcondition."
+  }
+]

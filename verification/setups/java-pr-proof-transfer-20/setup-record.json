@@ -84,6 +84,19 @@
       "level": "tests-run"
     },
     {
+      "case": "p17-maven-12237",
+      "source": "maven",
+      "pullRequest": "https://github.com/apache/maven/pull/12237",
+      "revisions": {
+        "parent": "3f908024ad180d128df3e3c81db12dc535819776",
+        "fix": "123b43ad1a52783a6a8f825ee62ced6ed31486f5"
+      },
+      "task": "xml-provider-closure",
+      "level": "builds",
+      "missing": "The prepared API has no XML provider in its runtime scope. The three cold loader deployments need the original implementation jar and its own runtime dependencies.",
+      "askedBy": "Java PR proof transfer study"
+    },
+    {
       "case": "p18-reactor-4440",
       "source": "reactor-core",
       "pullRequest": "https://github.com/reactor/reactor-core/pull/4440",
@@ -106,6 +119,19 @@
       "level": "tests-run"
     },
     {
+      "case": "p19-h2-4572",
+      "source": "h2database",
+      "pullRequest": "https://github.com/h2database/h2database/pull/4572",
+      "revisions": {
+        "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+        "fix": "9c0bd44d741215871a8600bb7dad21aa7304e687"
+      },
+      "task": "mvstore-build",
+      "level": "builds",
+      "missing": "The complete H2 CI bridge withheld both deployable jars. An ordinary clean commit and reopen needs the original artifacts on both pins.",
+      "askedBy": "Java PR proof transfer study"
+    },
+    {
       "case": "p20-guava-8850",
       "source": "guava",
       "pullRequest": "https://github.com/google/guava/pull/8850",
@@ -126,8 +152,8 @@
       "operation": "verification/readiness/9dc10a2acddadf6fadcf2a944f45e0fd358ff3d2060e5439e2559490d7474a78.json",
       "job": {
         "id": "20261204-230517-java-pr-proof-transf-p02-spring-37003-lan-af12c5ee",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/9dc10a2acddadf6fadcf2a944f45e0fd358ff3d2060e5439e2559490d7474a78.json",
       "starts": {
@@ -246,8 +272,8 @@
       "operation": "verification/readiness/4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d.json",
       "job": {
         "id": "20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d.json",
       "starts": {
@@ -375,8 +401,8 @@
       "operation": "verification/readiness/c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b.json",
       "job": {
         "id": "20261204-230517-java-pr-proof-transf-p14-collections-716-ad9e6ac5",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/c3401ad1617f432c7d10e1a3da9dfd9447d64d0c2f77d7c631633e757ebfd48b.json",
       "starts": {
@@ -504,8 +530,8 @@
       "operation": "verification/readiness/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55.json",
       "job": {
         "id": "20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/d075f0f87669cc23545b9e3b2b2d036b50749fc0560863657a97644dcbed6b55.json",
       "starts": {
@@ -629,8 +655,8 @@
       "operation": "verification/readiness/fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd.json",
       "job": {
         "id": "20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd.json",
       "starts": {
@@ -776,8 +802,8 @@
       "operation": "verification/readiness/f19dceb11fab6ef9e664fc2147db2d537c7ac4554affe8bb444e573efd61a1ad.json",
       "job": {
         "id": "20261204-230517-java-pr-proof-transf-p17-maven-12237-land-e71a0a34",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/f19dceb11fab6ef9e664fc2147db2d537c7ac4554affe8bb444e573efd61a1ad.json",
       "starts": {
@@ -893,6 +919,86 @@
       }
     },
     {
+      "case": "p17-maven-12237",
+      "task": "xml-provider-closure",
+      "level": "builds",
+      "key": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832",
+      "operation": "verification/readiness/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832.json",
+      "job": {
+        "id": "20261204-230517-java-pr-proof-transf-p17-maven-12237-xml-fbed9028",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 608,
+        "bytes": 88148529,
+        "seconds": 0.778,
+        "reused": 608,
+        "reusedBytes": 88148529,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1001,
+          "outside": 393
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:maven@123b43ad1a52783a6a8f825ee62ced6ed31486f5",
+        "revision:maven@3f908024ad180d128df3e3c81db12dc535819776",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "3c68c2a94566eac254e5716c7529f9412eadad64f6f8b8c9a21f4b05ec300839",
+      "template": {
+        "profile": [],
+        "fromJob": false,
+        "fix": {
+          "binding": {
+            "bound": true,
+            "archives": 3,
+            "levels": {
+              "archive": 3,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "maven-api-xml-4.1.0-SNAPSHOT.jar",
+            "entry": "org/apache/maven/api/xml/XmlService$Holder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "binding": {
+            "bound": true,
+            "archives": 3,
+            "levels": {
+              "archive": 3,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "maven-api-xml-4.1.0-SNAPSHOT.jar",
+            "entry": "org/apache/maven/api/xml/XmlService$Holder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
       "case": "p18-reactor-4440",
       "task": "landed-tests",
       "level": "tests-run",
@@ -900,8 +1006,8 @@
       "operation": "verification/readiness/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json",
       "job": {
         "id": "20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json",
       "starts": {
@@ -1067,6 +1173,86 @@
       }
     },
     {
+      "case": "p19-h2-4572",
+      "task": "mvstore-build",
+      "level": "builds",
+      "key": "fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99",
+      "operation": "verification/readiness/fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99.json",
+      "job": {
+        "id": "20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 564,
+        "bytes": 46970100,
+        "seconds": 2.078,
+        "reused": 561,
+        "reusedBytes": 46938133,
+        "outside": {
+          "files": 3,
+          "bytes": 31967
+        },
+        "doorAsked": {
+          "questions": 985,
+          "outside": 424
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:h2database@98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+        "revision:h2database@9c0bd44d741215871a8600bb7dad21aa7304e687",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "133487a38c5d519133bd555743c1b07897dc483d1a942bfc2fe012709ad249f8",
+      "template": {
+        "profile": [],
+        "fromJob": false,
+        "fix": {
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "h2-2.5.259-SNAPSHOT.jar",
+            "entry": "org/h2/mvstore/FileStore$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "h2-2.5.259-SNAPSHOT.jar",
+            "entry": "org/h2/mvstore/FileStore$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
       "case": "p20-guava-8850",
       "task": "landed-tests",
       "level": "tests-run",
@@ -1074,8 +1260,8 @@
       "operation": "verification/readiness/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba.json",
       "job": {
         "id": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f",
-        "state": "recorded-elsewhere",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba.json",
       "starts": {
@@ -1217,7 +1403,7 @@
       "operation": "verification/readiness/7bfbcbcde3bcddb87246524e6ffdd408b1643fc55f925d299f389874f74f0ba6.json",
       "job": {
         "id": "20261204-230517-java-pr-proof-transf-p19-h2-4572-landed-t-59fbd87e",
-        "state": "blocked",
+        "state": "unschedulable",
         "status": null
       },
       "stage": "consumer",
@@ -1374,6 +1560,9 @@
       "p17-maven-12237 landed-tests: the job's build of the fix is bound to the build its resolution proved: 2 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "p17-maven-12237 landed-tests: at the parent, the runtime closure was kept: api/maven-api-xml: 1 entries, with the sibling jar(s) maven-api-annotations-4.1.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write f19dceb11fab --module MODULE`), not by hand.",
       "p17-maven-12237 landed-tests: the job's build of the parent is bound to the build its resolution proved: 2 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "p17-maven-12237 xml-provider-closure: ready at `builds` by receipt `8db15451ef84`: the task ran through with no network on the base and the bundle the receipt names.",
+      "p17-maven-12237 xml-provider-closure: the job's build of the fix is bound to the build its resolution proved: 3 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "p17-maven-12237 xml-provider-closure: the job's build of the parent is bound to the build its resolution proved: 3 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "p18-reactor-4440 landed-tests: ready at `tests-run` by receipt `58d72512b4ef`: the task ran through with no network on the base and the bundle the receipt names, and 80 test(s) executed.",
       "p18-reactor-4440 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 1.8.0_512, 11.0.33+10, 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.",
       "p18-reactor-4440 landed-tests: at the fix, the runtime closure was kept: reactor-core: 2 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 58d72512b4ef --module MODULE`), not by hand.",
@@ -1381,6 +1570,9 @@
       "p18-reactor-4440 landed-tests: at the parent, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 1.8.0_512, 11.0.33+10, 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.",
       "p18-reactor-4440 landed-tests: at the parent, the runtime closure was kept: reactor-core: 2 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 58d72512b4ef --module MODULE`), not by hand.",
       "p18-reactor-4440 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.12.19.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "p19-h2-4572 mvstore-build: ready at `builds` by receipt `fc7d856978f3`: the task ran through with no network on the base and the bundle the receipt names.",
+      "p19-h2-4572 mvstore-build: the job's build of the fix is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "p19-h2-4572 mvstore-build: the job's build of the parent is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
       "p20-guava-8850 landed-tests: ready at `tests-run` by receipt `cfe8f2b5fe3c`: the task ran through with no network on the base and the bundle the receipt names, and 814 test(s) executed.",
       "p20-guava-8850 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 11.0.33+10, 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS, 27.0.1.1+4. None was offered as another version.",
       "p20-guava-8850 landed-tests: at the fix, the runtime closure was kept: guava: 5 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write cfe8f2b5fe3c --module MODULE`), not by hand.",

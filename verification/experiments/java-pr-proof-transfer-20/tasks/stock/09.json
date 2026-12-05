@@ -1,0 +1,44 @@
+{
+  "schema": "java-transfer-task/v1",
+  "arm": "stock",
+  "position": 9,
+  "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+  "merge": "cec580d01b3fc33dcb501043463f18ca881b9779",
+  "statementSha256": "5bf1124abffc22c2304e61593abbf85f1f4e6e973df8bbf12922de3659db5d1f",
+  "statement": "Can an application derive a thread-pool bulkhead configuration with a different queue size without changing the queue size on its retained base object?",
+  "class": "P09",
+  "source": "first/stock/callers/P09.java",
+  "sourceSha256": "700f121d9b67098322a48aa72aeb3579b83649a61adde7f09ae503338694f8a1",
+  "receipt": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+  "modules": [
+    "resilience4j-bulkhead"
+  ],
+  "options": [
+    "-ea",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "needs": "20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45",
+  "release": 21,
+  "checker": {
+    "property": "P09.property:(Z)V",
+    "falseControl": "P09.falseControl:(Z)V"
+  },
+  "replayArgs": [
+    [
+      "property",
+      "false"
+    ],
+    [
+      "property",
+      "true"
+    ],
+    [
+      "falseControl",
+      "false"
+    ],
+    [
+      "falseControl",
+      "true"
+    ]
+  ]
+}

@@ -1,0 +1,69 @@
+[
+  {
+    "position": 2,
+    "scope": "source-level disposition",
+    "changed_paths": [
+      "spring-webmvc/src/test/java/org/springframework/web/servlet/mvc/method/annotation/ExceptionHandlerExceptionResolverTests.java"
+    ],
+    "production_tree_path": "spring-webmvc/src/main",
+    "production_trees": {
+      "parent": "e22b9cf8dcbb2ac9ba4143ba7ddbf5d63723e7b3",
+      "merge": "e22b9cf8dcbb2ac9ba4143ba7ddbf5d63723e7b3"
+    },
+    "test_blobs": {
+      "parent": "38af2470ce5d5023160b2ddff08d4d0ca5cf6e0d",
+      "merge": "73c492a1d1235d5b0591b6335e1bfa38832c8ed9"
+    },
+    "one_comment_and_blank_line_deletion_recreates_merge_test_bytes": true,
+    "witness": "Deleting one tab-indented //TODO line plus the next blank line reproduces the merge test blob byte-for-byte. No executable test token differs."
+  },
+  {
+    "position": 6,
+    "scope": "source-level disposition",
+    "changed_paths": [
+      "pom.xml"
+    ],
+    "production_tree_path": "src/main",
+    "production_trees": {
+      "parent": "a6fb12d527ab19702556fcaf722cd232b5e02cf9",
+      "merge": "a6fb12d527ab19702556fcaf722cd232b5e02cf9"
+    },
+    "dependency": "org.apache.commons:commons-lang3",
+    "POM": {
+      "parent": {
+        "version": "3.20.0",
+        "explicit_scope": "test"
+      },
+      "merge": {
+        "version": "3.21.0",
+        "explicit_scope": "test"
+      }
+    },
+    "version_literal_only": true
+  },
+  {
+    "position": 12,
+    "scope": "POM declaration only",
+    "changed_paths": [
+      "pom.xml"
+    ],
+    "production_tree_path": "src/main",
+    "production_trees": {
+      "parent": "3c8d6c72d2b7bf6780ca4b0e9c36cd5b2aac465b",
+      "merge": "3c8d6c72d2b7bf6780ca4b0e9c36cd5b2aac465b"
+    },
+    "dependency": "org.apache.commons:commons-lang3",
+    "POM": {
+      "parent": {
+        "version": "3.20.0",
+        "explicit_scope": null
+      },
+      "merge": {
+        "version": "3.21.0",
+        "explicit_scope": null
+      }
+    },
+    "version_literal_only": true,
+    "witness": "Maven's default dependency scope is compile. A loaded consumer version still needs the unoverridden resolver deployment and original Java execution."
+  }
+]

@@ -1,0 +1,105 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-collections/pull/716",
+  "revisions": {
+    "parent": "dc4d1c92c2c68d1e7b74d20e73991f751eec64f1",
+    "fix": "fe8eb4989392cb436438978b151aa800b70195b9"
+  },
+  "trees": {
+    "parent": "56fb3b5a54ef29ba44c852a13e5e9c9247559e45",
+    "fix": "e0e6b7d9cd6bdfc32d76ac90c384c07bf1a2f8f1"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-723e8c871630",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/collections4/list/TreeList.java",
+          "blob": "d2e75eba426bef764a032854aea3f49b6bad4c6a",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-collections4",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "c724e9e2954c548635f880dca05a2a3168439bce"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/collections4/list/TreeList.java",
+          "blob": "68931b2cac915224f226884a6be32dd82f260a9e",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-collections4",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "c724e9e2954c548635f880dca05a2a3168439bce"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-76beb519ebb5",
+      "subject": "published-test-tooling",
+      "consumer": "downstream consumers of the attached test JAR",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "the commons-collections4:tests test JAR, its member inventory and a consumer",
+      "rationale": [
+        "The declaring POM binds the test-jar goal to package test classes and resources."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/apache/commons/collections4/list/TreeListTest.java",
+          "blob": "bff75d2bc7aaca398f4ff219a40c49d1f6388be3",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-collections4",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "c724e9e2954c548635f880dca05a2a3168439bce",
+            "testArchive": "tests"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/apache/commons/collections4/list/TreeListTest.java",
+          "blob": "2f2adf05c831efa32117c114cc9861146c941ff8",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-collections4",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "c724e9e2954c548635f880dca05a2a3168439bce",
+            "testArchive": "tests"
+          }
+        }
+      ],
+      "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

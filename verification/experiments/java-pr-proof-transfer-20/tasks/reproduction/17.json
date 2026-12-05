@@ -1,0 +1,22 @@
+{
+  "schema": "java-transfer-task/v1",
+  "arm": "reproduction",
+  "position": 17,
+  "parent": "3f908024ad180d128df3e3c81db12dc535819776",
+  "merge": "123b43ad1a52783a6a8f825ee62ced6ed31486f5",
+  "statementSha256": "9a16cb388fb2850af338f9b2fdb600d654b4c421dfdefb5991ca2d602259bef2",
+  "statement": "One fresh JVM per side and mode. Only harness classes are visible to the application loader. API_CP is a path-separated list of original API and annotation classes. IMPL_CP is a path-separated list of the trusted pinned provider, original service descriptor and dependencies. The api mode requires an API loader with both classpaths plus a sibling empty context loader; context uses API_CP in the API parent and IMPL_CP in the context child; neither omits IMPL_CP from both loaders. Descriptor visibility is checked before the first API call.",
+  "class": "R17",
+  "source": "reproduction/R17.java",
+  "sourceSha256": "57429a8fbb4d5325a29b5be8cf5bf202641e7ec6c550e3f14e796a428c870157",
+  "receipt": "8db15451ef84f01d053232c2ee0f9a9c18a101b2b24c6f1cb811896ce3bdd832",
+  "modules": [
+    "api/maven-api-xml",
+    "impl/maven-xml"
+  ],
+  "options": [
+    "-ea",
+    "-Xmx256m"
+  ],
+  "needs": "20261204-230517-java-pr-proof-transf-p17-maven-12237-xml-fbed9028"
+}

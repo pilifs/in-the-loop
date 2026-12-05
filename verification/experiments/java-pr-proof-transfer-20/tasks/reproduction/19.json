@@ -1,0 +1,21 @@
+{
+  "schema": "java-transfer-task/v1",
+  "arm": "reproduction",
+  "position": 19,
+  "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+  "merge": "9c0bd44d741215871a8600bb7dad21aa7304e687",
+  "statementSha256": "1e3b5fa9c234665a10d14c4f93eee0ec5066fcbd5ed902efb10a3d0a7d99c56b",
+  "statement": "Use one disposable file per revision under the job's scratch space. The writer creates two ordinary versions with auto-commit disabled and closes normally. The separate reader checks the writer's stored VM nonce differs from its own and reads the same file read-only. The ordering mode operates on in-memory event lists.",
+  "class": "R19",
+  "source": "reproduction/R19.java",
+  "sourceSha256": "0d9dacbf75db774deb5005804a4a579247dce89096d137c6c5dcae71b8328e59",
+  "receipt": "fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99",
+  "modules": [
+    "."
+  ],
+  "options": [
+    "-ea",
+    "-Xmx256m"
+  ],
+  "needs": "20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e"
+}

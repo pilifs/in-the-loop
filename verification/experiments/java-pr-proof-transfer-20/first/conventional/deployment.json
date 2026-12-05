@@ -1,0 +1,198 @@
+{
+  "arm": "Conventional original JVM and upstream source",
+  "registration_sha256": "b3005c39b4bbc99a7256489ac1ddc654f4dfdc136344c6026bb4d1ddae21270a",
+  "fixed_measurement_envelope_per_revision": {
+    "wall_seconds": 120,
+    "cpus": 2,
+    "memory_gib": 4
+  },
+  "coding": "Each executable is a default-package Java main() with no third-party test framework. Caller hashes identify exactly the source to compile and run with the relevant pin. Compilation and execution belong to queued jobs.",
+  "source_rows": [
+    2,
+    6
+  ],
+  "limited_to_safe_controls": [
+    3,
+    4,
+    11
+  ],
+  "practical_runtimes": [
+    1,
+    5,
+    7,
+    8,
+    9,
+    10,
+    12
+  ],
+  "entries": [
+    {
+      "position": 1,
+      "artifact": "Spring Framework :spring-web original production module with its actual Spring Beans, Spring Core, Micrometer Observation and other resolved runtime dependencies",
+      "toolchain": "Upstream Gradle uses JDK 25, compiling the baseline for Java 17. Run under a fixed Java 17+ JDK on both revisions.",
+      "deployment": "Same private IPv4 loopback capability, ephemeral port, jdk.httpserver and java.net.http modules. Add --add-modules jdk.httpserver for caller compile and run. HTTP/1.1 server sends two bytes after a 200 ms delay. Capture the positives and both zero setter observations independently.",
+      "controls": [
+        "control_positive"
+      ],
+      "observations": [
+        "zero_int",
+        "zero_duration"
+      ],
+      "caller": "callers/P01.java",
+      "caller_sha256": "293c4dabb9aec8162eb494e86e768f6b4b7987b8286ae02905a288176a06cf48"
+    },
+    {
+      "position": 2,
+      "mode": "source disposition",
+      "evidence": "source-dispositions.json. The one comment deletion reproduces the merge test blob byte-for-byte and the Spring MVC production tree is identical."
+    },
+    {
+      "position": 3,
+      "artifact": "com.fasterxml.jackson.core:jackson-core from the original 2.18.11-SNAPSHOT tree for each pin",
+      "toolchain": "Java 8+ runtime for the conventional caller. Include the module-generated PackageVersion and its original dependencies/resources.",
+      "deployment": "One configured factory. Use real UTF-8 DataInput and InputStream backends with a tiny valid array. No malformed input.",
+      "controls": [
+        "data_input_valid",
+        "stream_valid"
+      ],
+      "observations": [
+        "data_input_parser"
+      ],
+      "coverage": "Ordinary tokenization only. The diagnostic requirement stays open.",
+      "caller": "callers/P03.java",
+      "caller_sha256": "0c50cf4cc82e7b0bd3b376fcbd3569f24216578fa8a1b7a9456884e7ba9e122d"
+    },
+    {
+      "position": 4,
+      "artifact": "tools.jackson.core:jackson-core from the original 3.1.7-SNAPSHOT tree for each pin",
+      "toolchain": "Java 17+ runtime. Include build-generated PackageVersion and original module dependencies/resources.",
+      "deployment": "Supply a writable isolated java.io.tmpdir. The caller creates one valid local JSON file, opens a parser through each public Path and File overload, consumes three tokens, explicitly closes the parser and removes its own file.",
+      "controls": [
+        "control_path_valid",
+        "control_path_parser_closed",
+        "control_file_valid",
+        "control_file_parser_closed"
+      ],
+      "observations": [],
+      "coverage": "Post-registration restriction. Only ordinary successful parsing and explicit close are eligible. The ownership question on failed construction and the preregistered failure-path control are unmeasured.",
+      "caller": "callers/P04.java",
+      "caller_sha256": "f965b96c817600c12e274531d0ea9e7f0befdf94981dbc62123f63b1fe4a91a3"
+    },
+    {
+      "position": 5,
+      "artifact": "org.apache.commons:commons-collections4 from the corresponding original Maven tree",
+      "toolchain": "Upstream Maven source/target 1.8. Standard Java 8+ runtime.",
+      "deployment": "Normal production classes and resources. No file or service required.",
+      "controls": [
+        "control_single"
+      ],
+      "observations": [
+        "bulk_result",
+        "bulk_backing"
+      ],
+      "caller": "callers/P05.java",
+      "caller_sha256": "bf4404f5317cd5ea81e73dcd137ae8f5e1aba74c86244d14c8f59c8ce583f245"
+    },
+    {
+      "position": 6,
+      "mode": "source disposition",
+      "evidence": "source-dispositions.json. On both pins the POM explicitly declares test scope for the changed dependency and src/main has the same tree ID."
+    },
+    {
+      "position": 7,
+      "artifact": "org.jsoup:jsoup production module built at each pin, using the original resources",
+      "toolchain": "The Maven project ships a Java 8 base and Java 11 multi-release overlays. Choose the same JDK for both revisions. Compile the caller with UTF-8.",
+      "deployment": "Local HTML string parsed with the standard Jsoup HTML parser. Set -Dfile.encoding=UTF-8 when launching the fixed JDK.",
+      "controls": [
+        "control_ascii"
+      ],
+      "observations": [
+        "dom_names",
+        "upper_lookup",
+        "lower_lookup"
+      ],
+      "caller": "callers/P07.java",
+      "caller_sha256": "e41cfcb381691d08f73fb84886a479253c56f716564ea3b10683b700969114b8"
+    },
+    {
+      "position": 8,
+      "artifact": "org.jsoup:jsoup production module built at each pin, including its original parser resources",
+      "toolchain": "Java 8+ runtime, fixed across both revisions.",
+      "deployment": "Ordinary HTML parsing via Jsoup.parse, DOM traversal and FormElement.elements().",
+      "controls": [
+        "control_form"
+      ],
+      "observations": [
+        "template_form",
+        "associated_controls",
+        "outside_input"
+      ],
+      "caller": "callers/P08.java",
+      "caller_sha256": "eddbc26b4f47e0fb256144aab2f3968bcdc98a28fd05b9889393d72e7a4a266a"
+    },
+    {
+      "position": 9,
+      "artifact": "Original :resilience4j-bulkhead and its :resilience4j-core dependency from each revision, with their normal runtime closure",
+      "toolchain": "Upstream Gradle source/target JDK 21.",
+      "deployment": "No pools or services are started. Use original config and builder classes on the JVM.",
+      "controls": [
+        "control_keep_alive_seconds"
+      ],
+      "observations": [
+        "base_queue",
+        "derived_queue",
+        "same_object"
+      ],
+      "caller": "callers/P09.java",
+      "caller_sha256": "18bea969924a89edb7a914c247a18a99b0405178d2b661901af4165af9ac1bd2"
+    },
+    {
+      "position": 10,
+      "artifact": "Original :resilience4j-micrometer with its Gradle runtime closure, including original Resilience4j project modules. Both pins' gradle/libs.versions.toml identify Micrometer 1.16.0.",
+      "toolchain": "JDK 21 for the original modules and caller.",
+      "deployment": "Install real io.micrometer:micrometer-registry-prometheus:1.16.0 and its resolved dependencies in BOTH caller deployments. The merge adds it to testImplementation. Use the io.micrometer.prometheusmetrics implementation. Each ordering uses a separate in-process registry. Observe sorted count series and registration-failure callback counts.",
+      "controls": [
+        "control_failure_only_counts",
+        "control_failure_only_registration_failures"
+      ],
+      "observations": [
+        "success_first_counts",
+        "success_first_registration_failures",
+        "failure_first_counts",
+        "failure_first_registration_failures"
+      ],
+      "caller": "callers/P10.java",
+      "caller_sha256": "e4cb1db328f75d94e2455166ae7d102e2e60071ac4df96ec8475554a8f360f29"
+    },
+    {
+      "position": 11,
+      "artifact": "org.apache.commons:commons-imaging from each original Maven project",
+      "toolchain": "Upstream Maven source/target 1.8. Standard Java 8+ runtime.",
+      "deployment": "Default allocation settings. Use a three-element String array and a list initially sized for three. No unusual size or defensive boundary request.",
+      "controls": [
+        "ordinary_array",
+        "ordinary_list"
+      ],
+      "observations": [],
+      "coverage": "The detailed budget claim remains open. An ordinary control result alone does not establish the missing protection.",
+      "caller": "callers/P11.java",
+      "caller_sha256": "eb57ac16c65952328f2ac65d2c5148c2608a979b2369f2fdd5317bb2f2108f08"
+    },
+    {
+      "position": 12,
+      "artifact": "org.apache.commons:commons-imaging at each pin, with the exact pinned project's POM exposed to a new Maven consumer",
+      "toolchain": "Upstream Maven source/target 1.8. Standard Java 8+ runtime.",
+      "deployment": "The consumer declares only commons-imaging. Resolve its runtime class path independently for each revision with identical resolution policy, no other Lang edge and no dependencyManagement override. Keep the real Lang JAR with packaged version metadata. The upstream compile dependencies include commons-io:2.22.0 and commons-lang3. Archive the resolved coordinates and runtime class origin along with caller output.",
+      "controls": [
+        "control_png",
+        "control_text"
+      ],
+      "observations": [
+        "loaded_commons_lang3"
+      ],
+      "coverage": "The static POM declaration alone establishes the requested version and default scope, not what a consumer actually loads.",
+      "caller": "callers/P12.java",
+      "caller_sha256": "a0154859d52ead8c31f86270ab3918443e6bd9f336ef1620bcb25da1878866b9"
+    }
+  ]
+}

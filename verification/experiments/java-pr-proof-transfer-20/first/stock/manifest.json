@@ -1,0 +1,336 @@
+[
+  {
+    "position": 1,
+    "kind": "loopback HTTP",
+    "main_class": "P01",
+    "source": "callers/P01.java",
+    "sha256": "a5f2f2cf3eab997db9d975cfcbc014fc556984a8611ad2aa943c07b3eb57e4c5",
+    "javac_release": 17,
+    "jvm_options": [
+      "-ea",
+      "-Dfile.encoding=UTF-8",
+      "--add-modules",
+      "jdk.httpserver"
+    ],
+    "jvm_args": [],
+    "deployment": "spring-web and upstream runtime dependencies. Build with the original Spring Gradle JDK 25 toolchain, run the caller against release 17 or higher. A local httpserver socket is necessary.",
+    "unchanged_control": "positive_timeout_control=200/ok",
+    "jbmc_property": null,
+    "jbmc_false_control": null,
+    "jvm_replay_args": [],
+    "scope": "main observes both zero overloads. Collect the status/body or exact exception type for each."
+  },
+  {
+    "position": 2,
+    "kind": "source disposition",
+    "main_class": "P02",
+    "source": "callers/P02.java",
+    "sha256": "3576ad0ae9b69efd52de8382ac9d446de239b62c92b31cb15c921221696aa14a",
+    "javac_release": 8,
+    "jvm_options": [
+      "-ea",
+      "-Dfile.encoding=UTF-8"
+    ],
+    "jvm_args": [
+      "{upstream_root}"
+    ],
+    "deployment": "JDK alone and the pinned Spring source tree. Also compare complete changed paths and spring-webmvc/src/main tree IDs between revisions.",
+    "unchanged_control": "remaining_test_sha256 equal",
+    "jbmc_property": null,
+    "jbmc_false_control": null,
+    "jvm_replay_args": [],
+    "scope": "The isolated TODO count goes from one to zero."
+  },
+  {
+    "position": 3,
+    "kind": "ordinary parser control only",
+    "main_class": "P03",
+    "source": "callers/P03.java",
+    "sha256": "e7935acba5e2edabe454f7781e3d4b329d79e80e637499bb32a13b6082afdc0a",
+    "javac_release": 8,
+    "jvm_options": [
+      "-ea",
+      "-Dfile.encoding=UTF-8"
+    ],
+    "jvm_args": [],
+    "deployment": "The original com.fasterxml.jackson.core:jackson-core 2.18.11-SNAPSHOT artifact with its runtime closure. Java 8 compatible.",
+    "unchanged_control": "reader_control_token=VALUE_FALSE",
+    "jbmc_property": "P03.property:()V",
+    "jbmc_false_control": "P03.falseControl:()V",
+    "jvm_replay_args": [
+      [
+        "property"
+      ],
+      [
+        "falseControl"
+      ]
+    ],
+    "scope": "valid_data_input_token=VALUE_TRUE on both sides. The diagnostic-limit question stays open."
+  },
+  {
+    "position": 4,
+    "kind": "ordinary parser control only",
+    "main_class": "P04",
+    "source": "callers/P04.java",
+    "sha256": "625963067f76b730b7ebf23adfbb9f9e02599b6cfdf1e1b83db23ad1afa6ac05",
+    "javac_release": 17,
+    "jvm_options": [
+      "-ea",
+      "-Dfile.encoding=UTF-8"
+    ],
+    "jvm_args": [],
+    "deployment": "Original tools.jackson.core:jackson-core 3.1.7-SNAPSHOT runtime, JDK 17+, scratch space for a tiny regular file.",
+    "unchanged_control": "file_control_token=VALUE_NUMBER_INT, file_control_value=7, file_control_parser_explicitly_closed=true",
+    "jbmc_property": null,
+    "jbmc_false_control": null,
+    "jvm_replay_args": [],
+    "scope": "Execution narrowed after first-pass registration. Both ordinary File and Path reads produce value 7. Both parsers report closed after explicit close. The construction-failure ownership question remains source-based and open."
+  },
+  {
+    "position": 5,
+    "kind": "decorated collection",
+    "main_class": "P05",
+    "source": "callers/P05.java",
+    "sha256": "7abbc7322d69c96e7e2952179d740b061065f550a57e4a33cb87e4d4e278308d",
+    "javac_release": 8,
+    "jvm_options": [
+      "-ea",
+      "-Dfile.encoding=UTF-8"
+    ],
+    "jvm_args": [],
+    "deployment": "Original Commons Collections 4 compiled artifact, Java 8+ runtime.",
+    "unchanged_control": "single_put_control=true",
+    "jbmc_property": "P05.property:(Z)V",
+    "jbmc_false_control": "P05.falseControl:(Z)V",
+    "jvm_replay_args": [
+      [
+        "property",
+        "false"
+      ],
+      [
+        "property",
+        "true"
+      ],
+      [
+        "falseControl",
+        "false"
+      ],
+      [
+        "falseControl",
+        "true"
+      ]
+    ],
+    "scope": "Exercise two value orders. Read NPE/return, size, absent original key and ordered readback. The model directly observes the target call."
+  },
+  {
+    "position": 6,
+    "kind": "POM disposition",
+    "main_class": "P06",
+    "source": "callers/P06.java",
+    "sha256": "066fb60e2e24069e6c8517b1d389b719400314a00ec533d36258165c25ce6936",
+    "javac_release": 8,
+    "jvm_options": [
+      "-ea",
+      "-Dfile.encoding=UTF-8"
+    ],
+    "jvm_args": [
+      "{upstream_root}"
+    ],
+    "deployment": "JDK alone and root Commons Collections POM. Also compare complete changed paths and src/main tree object IDs.",
+    "unchanged_control": "unchanged neighboring commons-io version and test scope",
+    "jbmc_property": null,
+    "jbmc_false_control": null,
+    "jvm_replay_args": [],
+    "scope": "Lang declaration changes from 3.20.0 to 3.21.0 with explicit test scope on both."
+  },
+  {
+    "position": 7,
+    "kind": "HTML parsing and public normalization",
+    "main_class": "P07",
+    "source": "callers/P07.java",
+    "sha256": "1e77c8fa3e3bf7e19dcbd304ee18e2654c9bb1995d4e83f6333f796802c02e3f",
+    "javac_release": 8,
+    "jvm_options": [
+      "-ea",
+      "-Dfile.encoding=UTF-8"
+    ],
+    "jvm_args": [],
+    "deployment": "Original jsoup dependency including its distribution resources, Java 8 compatible.",
+    "unchanged_control": "both ASCII controls equal x-z",
+    "jbmc_property": "P07.property:(Z)V",
+    "jbmc_false_control": "P07.falseControl:(Z)V",
+    "jvm_replay_args": [
+      [
+        "property",
+        "false"
+      ],
+      [
+        "property",
+        "true"
+      ],
+      [
+        "falseControl",
+        "false"
+      ],
+      [
+        "falseControl",
+        "true"
+      ]
+    ],
+    "scope": "Full JVM caller observes the DOM. Stock property covers public normalizeTag only. The finite replay names use uppercase accented E."
+  },
+  {
+    "position": 8,
+    "kind": "template-fragment DOM",
+    "main_class": "P08",
+    "source": "callers/P08.java",
+    "sha256": "7082646c25414bde78476111626ff9a55430e610a6709324941bafaa3395e0c9",
+    "javac_release": 8,
+    "jvm_options": [
+      "-ea",
+      "-Dfile.encoding=UTF-8"
+    ],
+    "jvm_args": [],
+    "deployment": "Original jsoup dependency including its distribution resources, Java 8 compatible.",
+    "unchanged_control": "ordinary_div_control_count=1; has_inner=false; nested=false",
+    "jbmc_property": "P08.property:()V",
+    "jbmc_false_control": "P08.falseControl:()V",
+    "jvm_replay_args": [
+      [
+        "property"
+      ],
+      [
+        "falseControl"
+      ]
+    ],
+    "scope": "Template counts are predicted to change from one to two, with the inner form under the outer on merge. Stock target uses the original DOM and fragment parser."
+  },
+  {
+    "position": 9,
+    "kind": "configuration copy",
+    "main_class": "P09",
+    "source": "callers/P09.java",
+    "sha256": "700f121d9b67098322a48aa72aeb3579b83649a61adde7f09ae503338694f8a1",
+    "javac_release": 21,
+    "jvm_options": [
+      "-ea",
+      "-Dfile.encoding=UTF-8"
+    ],
+    "jvm_args": [],
+    "deployment": "Original resilience4j-bulkhead and resilience4j-core with runtime dependencies. Source/build/target Java 21.",
+    "unchanged_control": "independent_queue_control=8 and both untouched core sizes 1",
+    "jbmc_property": "P09.property:(Z)V",
+    "jbmc_false_control": "P09.falseControl:(Z)V",
+    "jvm_replay_args": [
+      [
+        "property",
+        "false"
+      ],
+      [
+        "property",
+        "true"
+      ],
+      [
+        "falseControl",
+        "false"
+      ],
+      [
+        "falseControl",
+        "true"
+      ]
+    ],
+    "scope": "Replay capacities 2 and 5, observing retained base queue and derived object identity."
+  },
+  {
+    "position": 10,
+    "kind": "Prometheus scrape",
+    "main_class": "P10",
+    "source": "callers/P10.java",
+    "sha256": "52fee1c0fa3deffe811e8667e3cbb0a7b29dc66daffd3d3ac9e3c4884862851d",
+    "javac_release": 21,
+    "jvm_options": [
+      "-ea",
+      "-Dfile.encoding=UTF-8"
+    ],
+    "jvm_args": [],
+    "deployment": "Original resilience4j-micrometer Gradle runtime closure (bulkhead, circuitbreaker, ratelimiter, retry, timelimiter and core), Micrometer 1.16.0 and micrometer-registry-prometheus 1.16.0 including its Prometheus client dependencies. JDK 21.",
+    "unchanged_control": "only_failure_control_failed_count=1.0 and failure_class_label=true",
+    "jbmc_property": "P10.property:(Z)V",
+    "jbmc_false_control": "P10.falseControl:(Z)V",
+    "jvm_replay_args": [
+      [
+        "property",
+        "false"
+      ],
+      [
+        "property",
+        "true"
+      ],
+      [
+        "falseControl",
+        "false"
+      ],
+      [
+        "falseControl",
+        "true"
+      ]
+    ],
+    "scope": "Stock and JVM both use the real in-process registry. A count of -1 denotes an absent scraped series. Test both recording orders."
+  },
+  {
+    "position": 11,
+    "kind": "ordinary allocation control only",
+    "main_class": "P11",
+    "source": "callers/P11.java",
+    "sha256": "449ab20703aae02519e028966133ad2b499a1468624f163a11bc6efee855303a",
+    "javac_release": 8,
+    "jvm_options": [
+      "-ea",
+      "-Dfile.encoding=UTF-8"
+    ],
+    "jvm_args": [],
+    "deployment": "Original Commons Imaging and deployed runtime dependencies, Java 8 compatible. Use ordinary default allocation limits.",
+    "unchanged_control": "byte_array_control=2; fresh_list_size=0 and list_first=ok",
+    "jbmc_property": "P11.property:(Z)V",
+    "jbmc_false_control": "P11.falseControl:(Z)V",
+    "jvm_replay_args": [
+      [
+        "property",
+        "false"
+      ],
+      [
+        "property",
+        "true"
+      ],
+      [
+        "falseControl",
+        "false"
+      ],
+      [
+        "falseControl",
+        "true"
+      ]
+    ],
+    "scope": "Only tiny normal requests 2 or 3, fixed element size 4. The intended boundary guard is open."
+  },
+  {
+    "position": 12,
+    "kind": "dependency deployment",
+    "main_class": "P12",
+    "source": "callers/P12.java",
+    "sha256": "c26a2a0b8ec419592438a6a3e29b7c2d09f0fd0fa7d1963dcbdfbf4d330acfbd",
+    "javac_release": 8,
+    "jvm_options": [
+      "-ea",
+      "-Dfile.encoding=UTF-8",
+      "-Djava.awt.headless=true"
+    ],
+    "jvm_args": [],
+    "deployment": "Original Commons Imaging, Commons IO, revision-matched Commons Lang JAR and normal runtime dependencies, Java 8+ with java.desktop.",
+    "unchanged_control": "unsupported_extension_control=false; recognized_png=true",
+    "jbmc_property": null,
+    "jbmc_false_control": null,
+    "jvm_replay_args": [],
+    "scope": "Read packaged implementation version, falling back to Maven metadata anchored in the same loaded JAR. Unavailable metadata reports unknown."
+  }
+]

@@ -12,31 +12,32 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-05T01:53:45.149Z",
-  "duration_seconds": 934974,
+  "ended": "2026-12-05T02:17:05.808Z",
+  "duration_seconds": 936375,
   "stats": {
     "turns": 74,
-    "api_calls": 11721,
-    "tool_calls": 28309,
-    "tool_errors": 583,
+    "api_calls": 11819,
+    "tool_calls": 28508,
+    "tool_errors": 593,
     "compactions": 51,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 16698568,
-      "output_tokens": 6868922,
-      "cache_read_input_tokens": 3224607488,
+      "input_tokens": 16759149,
+      "output_tokens": 6912554,
+      "cache_read_input_tokens": 3248726912,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 15229,
-    "exec": 11209,
-    "apply_patch": 1537,
+    "Bash": 15327,
+    "exec": 11296,
+    "apply_patch": 1546,
     "wait": 156,
     "sleep": 125,
-    "send_message": 37,
+    "send_message": 38,
     "send_message_to_user_async": 8,
-    "spawn_agent": 5,
+    "spawn_agent": 7,
+    "followup_task": 2,
     "request_user_input_async": 2,
     "list_agents": 1
   },
@@ -490,7 +491,12 @@
     "verification/experiments/java-pr-intake-2026-11-30/recover.py",
     "verification/experiments/java-pr-project-depth/audit.py",
     "verification/experiments/java-pr-project-depth/source_runtime.py",
+    "verification/experiments/java-pr-proof-transfer-20/execute.py",
+    "verification/experiments/java-pr-proof-transfer-20/guided/P13.java",
+    "verification/experiments/java-pr-proof-transfer-20/guided/P18.java",
+    "verification/experiments/java-pr-proof-transfer-20/guided/P20.java",
     "verification/experiments/java-pr-proof-transfer-20/protocol.md",
+    "verification/experiments/java-pr-proof-transfer-20/register.py",
     "verification/experiments/pr-intake-routing/cold_target.py",
     "verification/experiments/pr-intake-routing/evaluate.py",
     "verification/experiments/pr-intake-routing/inspect_bytecode.py",
@@ -1658,24 +1664,24 @@
     {
       "index": 51,
       "started": "2026-12-03T21:11:25.401Z",
-      "ended": "2026-12-05T01:53:45.149Z",
+      "ended": "2026-12-05T02:17:05.808Z",
       "turns": 2,
-      "api_calls": 60,
+      "api_calls": 158,
       "usage": {
-        "input_tokens": 228922,
-        "output_tokens": 30762,
-        "cache_read_input_tokens": 7934208,
+        "input_tokens": 289503,
+        "output_tokens": 74394,
+        "cache_read_input_tokens": 32053632,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 192568
+      "peak_context_tokens": 287563
     }
   ],
   "log": {
-    "sha256": "4cad92c0400b867a3bc8e7ba38df7b8dedcb62ee9778b1cda84585cd99d9dd3e",
-    "bytes": 195256668,
-    "lines": 91920,
-    "gzip_bytes": 35860806,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/4cad92c0400b867a3bc8e7ba38df7b8dedcb62ee9778b1cda84585cd99d9dd3e.jsonl.gz"
+    "sha256": "4705664a488e921636b67639f39d16bf419d1f3b8d9a36aaef03ae96ff227a71",
+    "bytes": 196423470,
+    "lines": 92663,
+    "gzip_bytes": 36042676,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/4705664a488e921636b67639f39d16bf419d1f3b8d9a36aaef03ae96ff227a71.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -7193,6 +7199,118 @@
       "summary": "Prepare Maven providers and H2 store artifacts (verification pending)",
       "body": "Add two build-only tasks to the existing input lock. The Maven XML caller needs its original provider and runtime dependencies. A clean MVStore reopen needs both H2 jars after the original CI bridge failed. Jobs 20261204-230517-java-pr-proof-transf-p17-maven-12237-xml-fbed9028 and 20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e retain the nine earlier task IDs. Verified the H2 source layout and both pinned specifications. All 19 affected test suites passed.",
       "log_sha256": "4cad92c0400b867a3bc8e7ba38df7b8dedcb62ee9778b1cda84585cd99d9dd3e"
+    },
+    {
+      "change_id": "ontkvmtsuywstloylyuosxmozkxpxmxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "1808756f65b36b159fcb3a692e7e73da9044fe6ea9a994eebf314df9e6771006"
+    },
+    {
+      "change_id": "xoqvmwmowvzstozmrupvluwnxxqzzrpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "1808756f65b36b159fcb3a692e7e73da9044fe6ea9a994eebf314df9e6771006"
+    },
+    {
+      "change_id": "vvrnwqxywokuvrryrkpvsxxsqwwonpyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-lang-1875-882d05ce2222",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/commons-lang/1875/9e964a88ebb3249ec5a144d7cf2020eeea99f402-8fb5908762d48add7c2666dab9daffd1a63a6f97/pr-commons-lang-1875-882d05ce2222-urls.md is copied unchanged to verification/projects/apache/commons-lang/1875/9e964a88ebb3249ec5a144d7cf2020eeea99f402-8fb5908762d48add7c2666dab9daffd1a63a6f97/pr-commons-lang-1875-882d05ce2222-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-lang-1875-882d05ce2222-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "1808756f65b36b159fcb3a692e7e73da9044fe6ea9a994eebf314df9e6771006"
+    },
+    {
+      "change_id": "xotrrzspsxluwyqlxnvvmzysyxtspwvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261205-015424-resolve-8db15451ef84-build-the-trusted-m: passed: 1 passed step(s) in 1m01s, peak 968.6 MiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261205-015424-resolve-fc7d856978f3-build-the-original: passed: 1 passed step(s) in 1m20s, peak 1.3 GiB (estimated 20m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-proof-transfer-20 run, which keeps the queue while the run is under way.",
+      "log_sha256": "4f1ea0feff0979b058badf95fb8b3990796fb3394f8c1b7ed962c5ad0b6fd29d"
+    },
+    {
+      "change_id": "qsuwukqpqkrxymsusqzutkzpootwvnzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-collect-716-6e57c96962a2",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/commons-collections/716/dc4d1c92c2c68d1e7b74d20e73991f751eec64f1-fe8eb4989392cb436438978b151aa800b70195b9/pr-commons-collect-716-6e57c96962a2-urls.md is copied unchanged to verification/projects/apache/commons-collections/716/dc4d1c92c2c68d1e7b74d20e73991f751eec64f1-fe8eb4989392cb436438978b151aa800b70195b9/pr-commons-collect-716-6e57c96962a2-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-collect-716-6e57c96962a2-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "4f1ea0feff0979b058badf95fb8b3990796fb3394f8c1b7ed962c5ad0b6fd29d"
+    },
+    {
+      "change_id": "zqkooxzvvxtyxtoqltsopkkrmvxyknwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261204-230517-java-pr-proof-transf-p17-maven-12237-xml-fbed9028: passed: 2 passed step(s) in 43.2s, peak 719.2 MiB (estimated 20m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e: passed: 2 passed step(s) in 53.4s, peak 1.0 GiB (estimated 20m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the java-pr-proof-transfer-20 run, which keeps the queue while the run is under way.",
+      "log_sha256": "92a1665dcd9a3f5c2bccf81cd28d3c44b5167319cce410ea37cf37304cf86207"
+    },
+    {
+      "change_id": "kvysvvyzwtmwqmqnsroklkktnlkskuzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-lang-1519-2ac4018a1d28",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/commons-lang/1519/unresolved/pr-commons-lang-1519-2ac4018a1d28-urls.md is copied unchanged to verification/projects/apache/commons-lang/1519/unresolved/pr-commons-lang-1519-2ac4018a1d28-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-lang-1519-2ac4018a1d28-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "92a1665dcd9a3f5c2bccf81cd28d3c44b5167319cce410ea37cf37304cf86207"
+    },
+    {
+      "change_id": "otyxrkoowukqupxlonunnznqkwstvyps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-agrona-385-6f3bd1219ecd",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/pr-agrona-385-6f3bd1219ecd-urls.md is copied unchanged to verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/pr-agrona-385-6f3bd1219ecd-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-agrona-385-6f3bd1219ecd-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "6b71a7f333eae3ffdaa22a2b5624940646edc2eb4607f61550562b0d29248552"
+    },
+    {
+      "change_id": "zkvwsnonlkpwxzwmmrsnnwzronyukrvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-maven-12237-1de27165c54d",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/maven/12237/3f908024ad180d128df3e3c81db12dc535819776-123b43ad1a52783a6a8f825ee62ced6ed31486f5/pr-maven-12237-1de27165c54d-urls.md is copied unchanged to verification/projects/apache/maven/12237/3f908024ad180d128df3e3c81db12dc535819776-123b43ad1a52783a6a8f825ee62ced6ed31486f5/pr-maven-12237-1de27165c54d-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-maven-12237-1de27165c54d-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "34f62dd803e64c87cfea41d37978c3ac31e3b490f1639eab25beffdaa252b93f"
+    },
+    {
+      "change_id": "ovsprnrknmlzvpmmzpoqxtpquqvsxqrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-reactor-core-4440-80bfe18d752b",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/reactor/reactor-core/4440/unresolved/pr-reactor-core-4440-80bfe18d752b-urls.md is copied unchanged to verification/projects/reactor/reactor-core/4440/unresolved/pr-reactor-core-4440-80bfe18d752b-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-reactor-core-4440-80bfe18d752b-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "ce4f5579a50c95cd8ac70a5e45334c771cb9a14929d749967a132a2b2b870a46"
+    },
+    {
+      "change_id": "mzqyovmolmytvromksslrvrtqoqxoyyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-h2database-4572-eb873dab814f",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/h2database/h2database/4572/98ceee4b768979d54e8fc9dfa195ec48b1ebb641-9c0bd44d741215871a8600bb7dad21aa7304e687/pr-h2database-4572-eb873dab814f-urls.md is copied unchanged to verification/projects/h2database/h2database/4572/98ceee4b768979d54e8fc9dfa195ec48b1ebb641-9c0bd44d741215871a8600bb7dad21aa7304e687/pr-h2database-4572-eb873dab814f-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-h2database-4572-eb873dab814f-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "a5af6f82a3691644e24eed08d6c3b5db36aab618a29d5976d31da9164009dee3"
+    },
+    {
+      "change_id": "owonvvrkssmzupzwopkwlopnulwsypow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-guava-8850-099bed1ffa8e",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/google/guava/8850/1b402e477ebdc9b032cd1761882480a93d75224b-d0eedd30a2c4f3ac140aefff77444cd2a4beae1c/pr-guava-8850-099bed1ffa8e-urls.md is copied unchanged to verification/projects/google/guava/8850/1b402e477ebdc9b032cd1761882480a93d75224b-d0eedd30a2c4f3ac140aefff77444cd2a4beae1c/pr-guava-8850-099bed1ffa8e-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-guava-8850-099bed1ffa8e-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "5eba009aaaa3b66f95eaf440757afcfd96a3d29890d3ef9d8202e2098715a7ac"
+    },
+    {
+      "change_id": "zorztovqpsxxymxxqnllppoyorqoltwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "3311380b640ec0649bde4c772302724536d3c5b16c4a19be8fde9c73c807f2cc"
+    },
+    {
+      "change_id": "nlzlzzvxtqrlrwrostvkvsxyzszwkyxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register blind comparisons and transfer checks (verification pending)",
+      "body": "Seal the independent source key, all 36 question-choice grades, the two fresh arm registrations and the frozen ordinary URL reports. Six directed URLs have qualified upstream pairs. Retain the two aggregate-patch refusals beside the separately pinned first-parent experiments. Collected both supplemental Maven and H2 builds.\n\nRegistered 45 jobs in the java-pr-proof-transfer-20-conventional, -stock, -guided, -matched, -reproduction and -assurance batches. Their maps retain every job ID, including 20261205-020000-java-pr-proof-transf-stock-01-47e813e1. Checked all source and registration digests. The 12 matched and independent reproduction callers compiled. Of 30 original arm and guided callers, 25 compiled, four had a missing exact classpath and one independent frozen caller failed compilation. Preserve those outcomes. All data and Python sources parsed and the independent review linked its 42 upstream blobs.",
+      "log_sha256": "4705664a488e921636b67639f39d16bf419d1f3b8d9a36aaef03ae96ff227a71"
     }
   ],
   "logs": {
@@ -7332,6 +7450,12 @@
       "bytes": 183979754,
       "lines": 87209,
       "gzip_bytes": 33771016,
+      "url": null
+    },
+    "1808756f65b36b159fcb3a692e7e73da9044fe6ea9a994eebf314df9e6771006": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "18396ef8559e719c4e0294fc242334c444cfb2aa3b8a6f4f7974007c88fb12f8": {
@@ -7556,6 +7680,12 @@
       "gzip_bytes": 19639203,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/31d103b96850b759a127fd19e649be3dbeac4197482e03a4f4b5a0e2b89810c4.jsonl.gz"
     },
+    "3311380b640ec0649bde4c772302724536d3c5b16c4a19be8fde9c73c807f2cc": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "3336d0314194b56aca61b545218f3818d19859f6abec38f862f556944ced69ed": {
       "bytes": 22470243,
       "lines": 11917,
@@ -7573,6 +7703,12 @@
       "lines": 16723,
       "gzip_bytes": 5457938,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/344ff7eceea840a27f215a1c2fc7c1f9d697ce24adabfd64430bfd28f43b0eef.jsonl.gz"
+    },
+    "34f62dd803e64c87cfea41d37978c3ac31e3b490f1639eab25beffdaa252b93f": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "3698b5106b31bbd78b788abc1e0b24ed0ce2a6821eef5506a7238eb398e33e78": {
       "bytes": 98310931,
@@ -7688,6 +7824,12 @@
       "gzip_bytes": 9274020,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/4705423316b90ccad9099f374d648481560c07077f85a8751a72e125121c6d73.jsonl.gz"
     },
+    "4705664a488e921636b67639f39d16bf419d1f3b8d9a36aaef03ae96ff227a71": {
+      "bytes": 196423470,
+      "lines": 92663,
+      "gzip_bytes": 36042676,
+      "url": null
+    },
     "475c3bb43944d63ba91958b6253083c55020d80053ca3a3dcba3c7371a249f29": {
       "bytes": 82035865,
       "lines": 41267,
@@ -7771,6 +7913,12 @@
       "lines": 11308,
       "gzip_bytes": 3607444,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/4ea4da407305466d00a99d2aa47dcb4810f9f494b3fb388967bb15022d610094.jsonl.gz"
+    },
+    "4f1ea0feff0979b058badf95fb8b3990796fb3394f8c1b7ed962c5ad0b6fd29d": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "4f727a53b3938e15cac4acf4d4695e628923c048e73e9a0c061a4cae845b382b": {
       "bytes": 142085777,
@@ -7867,6 +8015,12 @@
       "lines": 73206,
       "gzip_bytes": 27617415,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/5c70733427da0c77d6ba6b96990b4fd996dfe304bf42028e3a7e89e867f09145.jsonl.gz"
+    },
+    "5eba009aaaa3b66f95eaf440757afcfd96a3d29890d3ef9d8202e2098715a7ac": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "5f00a3b1142c36cf04f04e28498cd4333436a9826ba31d12a97345afcf5c87de": {
       "bytes": 146869654,
@@ -7969,6 +8123,12 @@
       "lines": 14194,
       "gzip_bytes": 4429665,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/6a30f77b02d19b3a8cff59ae96a281990dda9148ffc2f58418aeb65209aa0f8f.jsonl.gz"
+    },
+    "6b71a7f333eae3ffdaa22a2b5624940646edc2eb4607f61550562b0d29248552": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "6c3fba5bff350a0a6947b5b002c25612d7a7336166ffd299457b87f2a0179017": {
       "bytes": 147724698,
@@ -8312,6 +8472,12 @@
       "gzip_bytes": 5625864,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/9278a44e60ada940b28c2ac23607237bf4e34c925dc6c6b9a81364e73bff91ed.jsonl.gz"
     },
+    "92a1665dcd9a3f5c2bccf81cd28d3c44b5167319cce410ea37cf37304cf86207": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "93defd51f65229b730c32ecb567d3013692c656f0f1af7234e2394bdbdecceaf": {
       "bytes": 30770470,
       "lines": 16914,
@@ -8466,6 +8632,12 @@
       "bytes": 183222111,
       "lines": 86859,
       "gzip_bytes": 33647032,
+      "url": null
+    },
+    "a5af6f82a3691644e24eed08d6c3b5db36aab618a29d5976d31da9164009dee3": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "a626aa186a674cd0a340b7eb70a14566c2c2381245339bbd0afd3bee7406674c": {
@@ -8773,6 +8945,12 @@
       "lines": 71287,
       "gzip_bytes": 26813108,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/cda6207f5d870f9ad6075b8d59be532c56128fcdb9d83d3756bc0fbcb6e1cccf.jsonl.gz"
+    },
+    "ce4f5579a50c95cd8ac70a5e45334c771cb9a14929d749967a132a2b2b870a46": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "cf6665e0e0eb6e962d6db4a6702bf7f0e9e4d0d55c1ae17577bd286da4a59bc2": {
       "bytes": 129731468,

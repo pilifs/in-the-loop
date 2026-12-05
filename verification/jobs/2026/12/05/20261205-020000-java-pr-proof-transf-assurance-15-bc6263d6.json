@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-020000-java-pr-proof-transf-assurance-15-bc6263d6",
+  "title": "Check original bytecode and evaluator variants at transfer position 15",
+  "description": "Check the independently registered method rule at the two receipt-bound revisions. Compile each benign evaluator variant separately. Compare the weak and strong observers and require the original bytecode rule to reject the altered instruction shape.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "bytecode-inspection",
+      "original-jvm",
+      "source:provenance"
+    ]
+  },
+  "case": "java-pr-proof-transfer-20",
+  "batch": {
+    "id": "java-pr-proof-transfer-20-assurance",
+    "row": "assurance-15",
+    "work": "bc6263d64c967f25ddd2978b8fccee4912c5c5ea6244f1d5dfaa76bf297111d7"
+  },
+  "submitted": {
+    "at": "2026-12-05T02:00:00Z"
+  },
+  "needs": [
+    {
+      "job": "20261204-230517-java-pr-proof-transf-p15-lang-1519-landed-ebd78f92"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "javap",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "8m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the original, altered rule and discriminating observer",
+      "phase": "other",
+      "run": "python3 verification/experiments/java-pr-proof-transfer-20/assurance_job.py 15"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/java-pr-proof-transfer-20/measurements/assurance/15"
+  ]
+}

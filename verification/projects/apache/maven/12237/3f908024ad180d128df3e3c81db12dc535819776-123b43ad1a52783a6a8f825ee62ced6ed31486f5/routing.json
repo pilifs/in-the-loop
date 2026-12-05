@@ -1,0 +1,90 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/maven/pull/12237",
+  "revisions": {
+    "parent": "3f908024ad180d128df3e3c81db12dc535819776",
+    "fix": "123b43ad1a52783a6a8f825ee62ced6ed31486f5"
+  },
+  "trees": {
+    "parent": "7d297e012c8f09e8141c35352f23b48574e655a7",
+    "fix": "80a7951fce297c7db428bd82b14e5d80b16f103c"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-4359636e9b42",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "api/maven-api-xml/src/main/java/org/apache/maven/api/xml/XmlService.java",
+          "blob": "e6735e255f54f4326e0e1f43e0bc01bf54852445",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "maven-api-xml",
+            "type": "jar",
+            "path": "api/maven-api-xml/pom.xml",
+            "blob": "4842b6541f076569faec4ff3ceb51de847767fef"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "api/maven-api-xml/src/main/java/org/apache/maven/api/xml/XmlService.java",
+          "blob": "ea4b1593d468a339bb964d0eb26251e096ef4a2f",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "maven-api-xml",
+            "type": "jar",
+            "path": "api/maven-api-xml/pom.xml",
+            "blob": "4842b6541f076569faec4ff3ceb51de847767fef"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-f1bfd3db95c2",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "impl/maven-xml/src/test/java/org/apache/maven/internal/xml/XmlServiceLoadingTest.java",
+          "blob": "f5110742639428ecbc9b2d94ecc0b7f1436e4653",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "maven-xml",
+            "type": "jar",
+            "path": "impl/maven-xml/pom.xml",
+            "blob": "fce318be3d4e9c4fe2e36b93b75370a6d2ecc295"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

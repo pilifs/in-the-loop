@@ -1,0 +1,62 @@
+{
+  "arm": "Conventional Java/source review with stock JBMC",
+  "inputs_sha256": "2b1d6eadc4d182fa79c349e7fbf1bde92db37b9c1dc37af925607df7e8718345",
+  "first_sha256": "a2064561b6df1b19a903331755ba773b908f265c9f69fda758d9636bb8d03640",
+  "manifest_sha256": "6452c1913995e696579f1fc651a147d304468d3ee4ff532ab4f06074fc545392",
+  "active_session_utc": {
+    "first_clock_read": "2026-12-05 01:46:08 UTC",
+    "first_pass_sealed": "2026-12-05 01:49:44 UTC",
+    "authored_work_finished": "2026-12-05 01:56:05 UTC",
+    "allowance_minutes": 60
+  },
+  "generated_tokens": {
+    "ceiling": 20000,
+    "actual": null,
+    "meter": "No per-agent generated-token counter was exposed. Elapsed time is measured independently."
+  },
+  "review_input": "Neutral input file, original pinned upstream Git commit descriptions, paths, diffs, docs, source, tests and build declarations. No measurements were taken before the first pass was sealed.",
+  "tools_used": [
+    "git --git-dir log/diff/show/grep via supplied mirrors",
+    "rg and other local text inspection",
+    "dpkg-query, md5sum and sha256sum for installed stock package identity",
+    "jbmc --help for CLI method syntax",
+    "local JSON, file hash and Java signature inventory checks"
+  ],
+  "solver": {
+    "debian_package": "cbmc",
+    "version": "6.11.0",
+    "path": "/usr/bin/jbmc",
+    "sha256": "200f4cbb273d94268cdf933ee1f7c5ea96c8abc95af83836c2ffc082a722ec35",
+    "models": "/usr/lib/core-models.jar",
+    "models_sha256": "a31ef93bfe898d373bb7eca6aef3b9ee2ebf05b0fe8efb305f86528396ea49df",
+    "package_md5_matches": {
+      "/usr/bin/jbmc": "d7d1f99fcfd815b189ece8158a3a8425",
+      "/usr/lib/core-models.jar": "8fbe9336e54ea7026e7ebb372415dbca"
+    }
+  },
+  "measurement_envelope_per_revision": {
+    "wall_seconds": 120,
+    "cpus": 2,
+    "memory_gib": 4,
+    "max_unwind": 32,
+    "unwinding_assertions": true
+  },
+  "measurement_owner": "The coordinator queues all builds, test executions, JVM observations and model checks. This arm performed source review, caller authoring and static inventory checks only.",
+  "stock_arguments_template": [
+    "/usr/bin/jbmc",
+    "{registered_method_with_JVM_descriptor}",
+    "--classpath",
+    "{caller_classes}:{original_runtime_classpath}:/usr/lib/core-models.jar",
+    "--unwind",
+    "32",
+    "--unwinding-assertions",
+    "--trace",
+    "--json-ui"
+  ],
+  "evidence": "Use separate property and post-call false-control runs on the pinned artifact. Record property identities, outcome, resources, class provenance and replay of any counterexample through the matching caller. A passing target without a reached failing post-call false control is inconclusive. Missing bytecode, unwinding failures, resource limits and unrelated failing properties do not establish the target claim.",
+  "narrowed_executions": {
+    "3": "Only ordinary valid tokens. Defensive question open.",
+    "4": "Coordinator narrowed this row after registration. Ordinary successful Path and File parsing and explicit close are the only executable observations. The original ownership failure-path question stays source-based and open.",
+    "11": "Only tiny valid array/list requests. Defensive question open."
+  }
+}
