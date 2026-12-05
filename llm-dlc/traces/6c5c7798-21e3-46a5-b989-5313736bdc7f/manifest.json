@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T00:04:19.935Z",
-  "duration_seconds": 1665413,
+  "ended": "2026-12-05T01:31:28.513Z",
+  "duration_seconds": 1670642,
   "stats": {
-    "turns": 2924,
-    "api_calls": 12275,
-    "tool_calls": 10709,
+    "turns": 2927,
+    "api_calls": 12281,
+    "tool_calls": 10713,
     "tool_errors": 112,
-    "compactions": 27,
+    "compactions": 28,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 30668,
-      "output_tokens": 4841224,
-      "cache_read_input_tokens": 4055026933,
-      "cache_creation_input_tokens": 16392831
+      "input_tokens": 30682,
+      "output_tokens": 4842835,
+      "cache_read_input_tokens": 4055700227,
+      "cache_creation_input_tokens": 16495297
     }
   },
   "tools": {
-    "Bash": 10250,
+    "Bash": 10254,
     "SendMessage": 215,
     "Edit": 77,
     "ToolSearch": 38,
@@ -487,14 +487,28 @@
         "cache_creation_input_tokens": 424207
       },
       "peak_context_tokens": 453211
+    },
+    {
+      "index": 28,
+      "started": "2026-12-05T00:58:16.625Z",
+      "ended": "2026-12-05T01:31:28.513Z",
+      "turns": 3,
+      "api_calls": 6,
+      "usage": {
+        "input_tokens": 14,
+        "output_tokens": 1611,
+        "cache_read_input_tokens": 673294,
+        "cache_creation_input_tokens": 102466
+      },
+      "peak_context_tokens": 131067
     }
   ],
   "log": {
-    "sha256": "9f0fdeced2ad134687de33b6c7c856693de34d11db80e6f67ea266d8655f9bb5",
-    "bytes": 186067154,
-    "lines": 110067,
-    "gzip_bytes": 28823778,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9f0fdeced2ad134687de33b6c7c856693de34d11db80e6f67ea266d8655f9bb5.jsonl.gz"
+    "sha256": "dc31a2a3fa9cfa4e246d5bc638daa4b70839cf49e539af8ba3cc2cb4a85dbc56",
+    "bytes": 187525643,
+    "lines": 110319,
+    "gzip_bytes": 29221843,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/dc31a2a3fa9cfa4e246d5bc638daa4b70839cf49e539af8ba3cc2cb4a85dbc56.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -30617,6 +30631,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261205-000218-resolve-fd31e2051785-p16-agrona-385-buil: passed: 1 passed step(s) in 2m32s, peak 2.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "9f0fdeced2ad134687de33b6c7c856693de34d11db80e6f67ea266d8655f9bb5"
+    },
+    {
+      "change_id": "usxzztptsokvomootxpkvkxqvklxmuvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261204-230517-java-pr-proof-transf-p16-agrona-385-lande-89d4ae87: passed: 3 passed step(s) in 1m48s, peak 2.1 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261204-230517-java-pr-proof-transf-p18-reactor-4440-lan-df6ee974: passed: 3 passed step(s) in 3m46s, peak 3.2 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "dc31a2a3fa9cfa4e246d5bc638daa4b70839cf49e539af8ba3cc2cb4a85dbc56"
+    },
+    {
+      "change_id": "wkktpsrrmwvkqrtzokvwlwrunrkwstsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261205-000218-resolve-7bfbcbcde3bc-p19-h2-4572-build-t: failed: 1 failed step(s) in 1h25m, peak 3.3 GiB (estimated 1h30m, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the java-pr-proof-transfer-20-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "dc31a2a3fa9cfa4e246d5bc638daa4b70839cf49e539af8ba3cc2cb4a85dbc56"
     }
   ],
   "logs": {
@@ -40373,6 +40403,12 @@
       "lines": 40306,
       "gzip_bytes": 11777929,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/dc2069c8115bea8216fabf68f433a21408b9a9590a229224a3fbc0afb103688c.jsonl.gz"
+    },
+    "dc31a2a3fa9cfa4e246d5bc638daa4b70839cf49e539af8ba3cc2cb4a85dbc56": {
+      "bytes": 187525643,
+      "lines": 110319,
+      "gzip_bytes": 29221843,
+      "url": null
     },
     "dc48a0e6bab529f650d81e123212eb39765c99bdb96d7f75238e7a4c20201bd6": {
       "bytes": 135344640,
