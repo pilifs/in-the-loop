@@ -1,0 +1,172 @@
+--- /dev/null
++++ b/verification/experiments/formal-verification-opportunities/attempts/declared-replay/replay/history-1-7-1/attempt.json
+@@ -0,0 +1,58 @@
++{
++  "schema": "stream-arm/v1",
++  "task": "history-1-7-1",
++  "arm": "replay",
++  "trial": "declared-replay",
++  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
++  "environment": {
++    "cold": true,
++    "osPageCache": "unknown",
++    "cpus": 1,
++    "memoryLimitBytes": 4294967296
++  },
++  "subject": "xxh32-stream",
++  "side": "1.7.1",
++  "binding": {
++    "checkedEntry": "streams.Partitions#history(I)I",
++    "entry": {
++      "entry": "streams.Partitions#history(I)I",
++      "classSha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++      "loadedFrom": "adapter-v1-7-1.jar",
++      "subject": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
++      "subjectClassSha256": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7"
++    },
++    "classpath": [
++      {
++        "path": "driver.jar",
++        "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
++        "role": "driver"
++      },
++      {
++        "path": "adapter-v1-7-1.jar",
++        "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
++        "role": "adapter"
++      },
++      {
++        "path": "lib/org.lz4/lz4-java-1.7.1.jar",
++        "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
++        "role": "original"
++      }
++    ],
++    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "claimSha256": "164e34784e6601cf430693c8957a4b958fe0f30ff6fddf069c79c3eb2ee34b33",
++    "guard": "code >= 0 && code < 262144",
++    "assertion": "result == 1",
++    "bounds": {
++      "unwind": 160,
++      "maxArrayLength": 128
++    },
++    "subject": "xxh32-stream",
++    "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
++    "task": "history-1-7-1",
++    "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
++  },
++  "firstFailedOperation": "replay at streams.Partitions#history(I)I",
++  "error": "ValueError: unsupported: ingest (example-targets-workflow): the task has 2 oracle controls, and a replay is read by exactly one",
++  "elapsedSeconds": 41.7923
++}
+--- /dev/null
++++ b/examples/649-lz4-streaming-xxh32/receipts/replay-1-7-1/executions/20261205T075155Z-d5e1bfbd/attempt.json
+@@ -0,0 +1,108 @@
++{
++  "schema": "target-execution/v1",
++  "id": "20261205T075155Z-d5e1bfbd",
++  "task": "replay-1-7-1",
++  "claimKey": "3e916a34d2129fbc",
++  "revisions": [
++    "v1-7-1"
++  ],
++  "startedAt": "2026-12-05T07:51:55.876059+00:00",
++  "retryOf": null,
++  "retryBinding": null,
++  "budget": {
++    "checkerSeconds": 600
++  },
++  "strategy": {
++    "engine": null,
++    "gaps": null
++  },
++  "host": {
++    "machine": "x86_64",
++    "kernel": "7.0.0-43-generic",
++    "node": "claude-vm"
++  },
++  "job": "20261205-072638-formal-stream-number-replay-history-1-7-1-ff3b6820",
++  "sourceCommit": "22e940df93d6c9fe1434bdef76390dc120ab1653",
++  "cache": "fresh verifier work directory",
++  "stages": [
++    {
++      "stage": "planned",
++      "elapsedSeconds": 0.0
++    },
++    {
++      "stage": "artifacts-ready",
++      "elapsedSeconds": 13.379
++    },
++    {
++      "stage": "controls-returned",
++      "elapsedSeconds": 14.1325
++    }
++  ],
++  "status": "refused",
++  "lastCompletedStage": "controls-returned",
++  "bindings": {
++    "v1-7-1": {
++      "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
++      "target": {
++        "class": "net.jpountz.xxhash.XXHashFactory",
++        "method": "safeInstance",
++        "descriptor": "()Lnet/jpountz/xxhash/XXHashFactory;",
++        "loadedFrom": "lib/org.lz4/lz4-java-1.7.1.jar",
++        "classSha256": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7",
++        "adapterCalls": [
++          "net.jpountz.xxhash.StreamingXXHash32#getValue()I",
++          "net.jpountz.xxhash.StreamingXXHash32#reset()V",
++          "net.jpountz.xxhash.StreamingXXHash32#update([BII)V",
++          "net.jpountz.xxhash.XXHashFactory#newStreamingHash32(I)Lnet/jpountz/xxhash/StreamingXXHash32;",
++          "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;"
++        ],
++        "adapterCallsTarget": true
++      },
++      "jdk": {
++        "feature": "21",
++        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "release": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        }
++      },
++      "classpath": [
++        {
++          "path": "driver.jar",
++          "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
++          "role": "driver",
++          "coordinates": null,
++          "origin": "built from driver"
++        },
++        {
++          "path": "adapter-v1-7-1.jar",
++          "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
++          "role": "adapter",
++          "coordinates": null,
++          "origin": "built from adapter"
++        },
++        {
++          "path": "lib/org.lz4/lz4-java-1.7.1.jar",
++          "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
++          "role": "original",
++          "coordinates": "org.lz4:lz4-java:1.7.1",
++          "origin": "https://repo.maven.apache.org/maven2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar"
++        }
++      ]
++    }
++  },
++  "bindingId": "cf7e47e7470b5747ad901b73b9bc6cd57ed38c1df4a0a7edb638a515307942be",
++  "refusal": {
++    "interface": "ingest",
++    "owner": "example-targets-workflow",
++    "reason": "the task has 2 oracle controls, and a replay is read by exactly one",
++    "stage": "oracle",
++    "diagnostic": null
++  },
++  "injected": false,
++  "endedAt": "2026-12-05T07:52:10.132889+00:00"
++}
