@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T12:35:52.482Z",
-  "duration_seconds": 1710506,
+  "ended": "2026-12-05T12:38:00.761Z",
+  "duration_seconds": 1710634,
   "stats": {
     "turns": 3032,
-    "api_calls": 12682,
-    "tool_calls": 11058,
+    "api_calls": 12688,
+    "tool_calls": 11067,
     "tool_errors": 112,
     "compactions": 28,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 31708,
-      "output_tokens": 4986261,
-      "cache_read_input_tokens": 4167014331,
-      "cache_creation_input_tokens": 16794144
+      "input_tokens": 31720,
+      "output_tokens": 4990310,
+      "cache_read_input_tokens": 4169611936,
+      "cache_creation_input_tokens": 16802408
     }
   },
   "tools": {
-    "Bash": 10593,
-    "SendMessage": 219,
+    "Bash": 10601,
+    "SendMessage": 220,
     "Edit": 77,
     "ToolSearch": 39,
     "Read": 33,
@@ -492,24 +492,24 @@
     {
       "index": 28,
       "started": "2026-12-05T00:58:16.625Z",
-      "ended": "2026-12-05T12:35:52.482Z",
+      "ended": "2026-12-05T12:38:00.761Z",
       "turns": 108,
-      "api_calls": 407,
+      "api_calls": 413,
       "usage": {
-        "input_tokens": 1040,
-        "output_tokens": 145037,
-        "cache_read_input_tokens": 111987398,
-        "cache_creation_input_tokens": 401313
+        "input_tokens": 1052,
+        "output_tokens": 149086,
+        "cache_read_input_tokens": 114585003,
+        "cache_creation_input_tokens": 409577
       },
-      "peak_context_tokens": 430076
+      "peak_context_tokens": 438340
     }
   ],
   "log": {
-    "sha256": "b42c82d5605dd12d88a214fb90cd8c86238386a81fe076f7e8fc47d9792cd3bc",
-    "bytes": 191716537,
-    "lines": 113384,
-    "gzip_bytes": 29711468,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b42c82d5605dd12d88a214fb90cd8c86238386a81fe076f7e8fc47d9792cd3bc.jsonl.gz"
+    "sha256": "f79bbcbf352fbf24c1c9fe9dfedc3b90df8fd16b6ba858faff3a822355c0da2c",
+    "bytes": 191841789,
+    "lines": 113448,
+    "gzip_bytes": 29729410,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f79bbcbf352fbf24c1c9fe9dfedc3b90df8fd16b6ba858faff3a822355c0da2c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -31808,6 +31808,14 @@
       "summary": "Queue a brief to be planned from a handoff: proof-follow-ups",
       "body": "The handoff ~/code/scripts/analysis/proof-follow-ups-planning-handoff-2026-12-05.md is copied unchanged to llm-dlc/loops/proof-follow-ups-planning-handoff-2026-12-05.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A planner (gpt-6.2-astra, generation of kind product-planning) writes its brief into llm-dlc/loops/proof-follow-ups-brief.md, and that brief is then queued right after the handoff, as product work, with a setup phase and a domain run as any other.",
       "log_sha256": "b42c82d5605dd12d88a214fb90cd8c86238386a81fe076f7e8fc47d9792cd3bc"
+    },
+    {
+      "change_id": "tsuwqunloxxxkxzvuuzmrutkknpzupvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move proof-follow-ups on the brief queue",
+      "body": "proof-follow-ups (queued) is moved after in-the-loop-concurrency-proof-library on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "f79bbcbf352fbf24c1c9fe9dfedc3b90df8fd16b6ba858faff3a822355c0da2c"
     }
   ],
   "logs": {
@@ -43270,6 +43278,12 @@
       "lines": 16612,
       "gzip_bytes": 6406433,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f79187d4fa9148f4cb09661f4808d74ab0626e1e0636ca436e9e81e05b719164.jsonl.gz"
+    },
+    "f79bbcbf352fbf24c1c9fe9dfedc3b90df8fd16b6ba858faff3a822355c0da2c": {
+      "bytes": 191841789,
+      "lines": 113448,
+      "gzip_bytes": 29729410,
+      "url": null
     },
     "f7ca901f1f32578cb0ef67be4aae74fde0564c16d8750336c54cd1018a1d8b51": {
       "bytes": 147587347,
