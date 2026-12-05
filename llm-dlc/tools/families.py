@@ -1,0 +1,474 @@
+"""Families of queue entries: whom a piece of work is for, and which family the brief queue works for now.
+
+Until 2026-12-05 the queue took the first unfinished entry, and its dispatcher the Proof Workflow entries at the
+head up to the first brief (proof_line.prefix). A product brief that delegated a round of proofs could therefore
+never have them run while it was the open entry before them, and Kafka's brief asked the watcher to requeue it by
+hand five times. The queue now selects a **family** first, and eligible work within it:
+
+  - every entry belongs to one family. A brief is its own family, named for it, unless one is named for it
+    (`add BRIEF family=KEY`, `set NAME family=KEY`); a standalone pull request belongs to the business-as-usual
+    family (`bau`); a case a brief delegated (rounds.py) inherits its parent's family, and an explicit assignment
+    that says otherwise is refused. Who assigned a family, and how, is on the entry (`family`). An entry from before
+    families has no such record and is read by the same defaults: nothing of the history is rewritten;
+  - one family is active at a time (`families.active` in the queue's file, with the turn's `epoch`), and only its
+    entries start, are continued and land. The others are parked: their running jobs go on and their results are
+    collected, their queued jobs wait (jobs/family_gate.py, which the runner reads), and nothing of theirs is
+    resumed or landed until they are active again;
+  - a turn is a family's chance to finish what it is in the middle of: for a brief with rounds, one evaluation and
+    the round it delegates, to the round's last landing; for `bau`, the entries that were eligible when the turn
+    began (or the first `bauQuantum` of them). When the turn is over and the family is drained (no session at work,
+    no landing due), the next turn goes to the waiting family that is ready and stands first in the queue's order,
+    before the same family gets another; `move`, `--after` and `--before` are therefore the operator's control. A
+    family passed over `familyPassLimit` times while ready goes first whatever its place: that is the one use of age;
+  - a family that cannot go on (every entry of it waits for a person, the budget or a prerequisite that is stalled)
+    gives its turn up early, and is not asked again until something of it has changed or a turn has ended;
+  - a brief may declare an exclusive span with a round (`exclusive: {"through": ROUND}`, rounds.py): from that
+    round's release until the named round of the same brief is sealed, no other family with a brief of its own is
+    given a turn, so that no product change of another family lands between the two. Business as usual still takes
+    its turns. The span ends with the seal, with the brief, or with `rounds abandon`;
+  - the family gate adds no CPU, memory, disk, start or spend authority: the stages' limits, the cap on cases in
+    flight, the host's reservations and the spend and start limits hold as before, within the family that is active.
+
+`select` is the one writer of the selection. It is called by `brief_queue.py next` with the queue as it works on it,
+and changes nothing unless a turn has ended. Standard library only.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+
+BAU = "bau"
+NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,47}")
+HISTORY = 40     # how many past turns the queue's file keeps (its log has every one)
+# How an entry stands, for its family (stand): what counts as at work, as something that can go on by itself, and
+# as waiting for something outside the queue.
+AT_WORK = ("running", "landing")
+# `generator`: an entry a run submitted, which waits for that run's landing. The run is at work on this machine on the
+# entry's behalf, so the entry's family keeps its claim to its turn, as the queue has always waited at such an entry.
+MOVES = ("startable", "queue-step", "jobs", "generator")
+OUTSIDE = ("person", "budget", "prerequisite")
+
+
+class Problem(ValueError):
+    pass
+
+
+def checked_key(key) -> str:
+    if not isinstance(key, str) or not NAME.fullmatch(key):
+        raise Problem(f"a family's name is 1 to 48 lowercase letters, digits and hyphens, beginning with a letter or a digit: {key!r}")
+    return key
+
+
+def key_of(entry: dict) -> str:
+    """The family an entry belongs to: the one on record, else the default of its kind (see the header)."""
+    record = entry.get("family")
+    if isinstance(record, dict) and record.get("key"):
+        return record["key"]
+    return BAU if entry.get("project") else entry["name"]
+
+
+def assignment(entry: dict) -> dict:
+    """The family with who assigned it and how: the record, or the default that stands in for one."""
+    record = entry.get("family")
+    if isinstance(record, dict) and record.get("key"):
+        return dict(record)
+    if entry.get("project"):
+        return {"key": BAU, "method": "default: a standalone pull request belongs to business as usual"}
+    return {"key": entry["name"], "method": "default: a brief is its own family"}
+
+
+def assign(entry: dict, key: str, *, method: str, by: str, at: str, parent: str | None = None) -> dict:
+    """Record ENTRY's family. A case a brief delegated keeps its parent's: another one is refused, and so is a
+    change of family for an entry that has begun (its sessions, jobs and landings were admitted under the old one)."""
+    checked_key(key)
+    current = entry.get("family") if isinstance(entry.get("family"), dict) else None
+    member = entry.get("member") or {}
+    if member.get("family") and key != member["family"]:
+        raise Problem(f"{entry['name']} is a delegated case of {member.get('parent')} (round {member.get('round')}) and belongs to its "
+                      f"family {member['family']}: it cannot be assigned to {key}")
+    if current and current.get("key") == key:
+        return current
+    if current and current.get("method") == "inherited" and current.get("parent"):
+        raise Problem(f"{entry['name']} inherited the family {current['key']} from {current['parent']}: it cannot be assigned to {key}")
+    if entry.get("runs") or entry.get("done"):
+        raise Problem(f"{entry['name']} has begun in the family {key_of(entry)}: its family is not changed now")
+    entry["family"] = {"key": key, "method": method, "by": by, "at": at, **({"parent": parent} if parent else {})}
+    return entry["family"]
+
+
+def live(data: dict) -> list[dict]:
+    return [e for e in data.get("entries") or [] if e.get("state") not in ("done", "removed")]
+
+
+def order(data: dict) -> list[str]:
+    """The families with an unfinished entry, in the queue's order: each stands where its first such entry does."""
+    return list(dict.fromkeys(key_of(e) for e in live(data)))
+
+
+def of(data: dict, key: str) -> list[dict]:
+    return [e for e in live(data) if key_of(e) == key]
+
+
+def spans(data: dict) -> list[dict]:
+    """The exclusive spans that are open: a round released with `exclusive.through`, whose named later round of the
+    same brief is neither sealed nor abandoned, of a brief that has not ended."""
+    out = []
+    for entry in live(data):
+        known = entry.get("rounds") or {}
+        for round_, state in known.items():
+            through = (state.get("exclusive") or {}).get("through")
+            if not through or state.get("state") == "abandoned" or (known.get(through) or {}).get("state") in ("sealed", "abandoned"):
+                continue
+            out.append({"family": key_of(entry), "parent": entry["name"], "from": round_, "through": through, "since": state.get("releasedAt")})
+    return out
+
+
+def excluded(data: dict, key: str) -> dict | None:
+    """The open span that keeps the family KEY from a turn, or None: another family's span, when KEY has a brief of
+    its own (a family of cases alone lands no product change, and is never kept out)."""
+    if not any(not e.get("project") for e in of(data, key)):
+        return None
+    return next((span for span in spans(data) if span["family"] != key), None)
+
+
+def span_text(span: dict) -> str:
+    return (f"the exclusive span of {span['parent']}: no other family with a brief of its own is given a turn between its rounds "
+            f"{span['from']} and {span['through']} (it ends when round {span['through']} is sealed, when {span['parent']} ends, or "
+            f"with `brief_queue.py rounds abandon {span['parent']} --reason TEXT`)")
+
+
+def record(data: dict) -> dict:
+    rec = data.get("families")
+    if not isinstance(rec, dict):
+        rec = data["families"] = {}
+    rec.setdefault("epoch", 0)
+    return rec
+
+
+def active(data: dict) -> str | None:
+    return (data.get("families") or {}).get("active")
+
+
+def policy(data: dict) -> dict:
+    """The selection's controls, kept with the assembly policy (proof_line.DEFAULTS): `bauQuantum` (how many entries
+    not yet begun a turn of `bau` takes; 0: all that are there when it begins), `familyPassLimit` (how often a ready
+    family is passed over before it goes first), `familyYield` (`blocked`: a family gives its turn up early only when
+    nothing of it can go on without a person, the budget or a stalled prerequisite; `jobs`: also when all it waits
+    for is its own jobs)."""
+    stored = data.get("assembly") or {}
+    return {"bauQuantum": int(stored.get("bauQuantum", 0) or 0), "familyPassLimit": int(stored.get("familyPassLimit", 3) or 3),
+            "familyYield": str(stored.get("familyYield", "blocked"))}
+
+
+def settings(data: dict, key: str) -> dict:
+    """A family's own settings (`brief_queue.py families set KEY NAME=VALUE`). `projectShare`: how many cases of one
+    upstream project may be ahead in the family's generation at once. It keeps fairness between projects in `bau`
+    (the assembly policy's value), and is off (0) for any other family unless set: a family whose cases share one
+    project would have two of them ahead at a time."""
+    own = dict(((data.get("families") or {}).get("settings") or {}).get(key) or {})
+    if "projectShare" not in own:
+        own["projectShare"] = int((data.get("assembly") or {}).get("projectShare", 2)) if key == BAU else 0
+    return own
+
+
+# -- how an entry stands, and its family
+
+def stand(root, data: dict, entry: dict, api) -> str:
+    """Where one entry stands, for its family's sake: `running` (a session of it is at work), `landing` (a run of it
+    has stopped and its landing or its continuation is due), `startable`, `queue-step` (a step of the queue's own is
+    due), `jobs` (it waits on its own jobs), `awaiting` (a brief whose round is out), or what it waits for outside
+    the queue: `person`, `budget`, `prerequisite`; or `generator` (the run that submitted it has not landed)."""
+    waits = entry.get("awaiting")
+    if waits:
+        if not waits.get("settled"):
+            return "awaiting"
+        return (waits.get("blocked") or {}).get("kind") or "startable"   # its round has settled: its return is due
+    due = next((n for n in api.steps_of(api.effective(data, entry)) if n not in entry.get("done", [])), None)
+    if due is None:
+        return "queue-step"
+    if due.endswith("-land"):
+        run = (entry.get("runs") or {}).get(due.split("-")[0])
+        if run and api.run_state(root, run) == "running":
+            return "running"
+        if entry.get("parked"):
+            return "prerequisite"
+        if entry.get("attention"):
+            return "person"
+        if entry.get("waiting"):
+            return "jobs"
+        return "landing"
+    if due.endswith("-start"):
+        if api.generator_wait(root, entry):
+            return "generator"
+        if entry.get("problem") and not entry.get("project"):
+            return "person"   # a brief's start that failed names what a person fixes; a case's is the dispatcher's to retry
+        return "startable"
+    return "queue-step"
+
+
+def standing(root, data: dict, key: str, api, among: list[dict] | None = None) -> dict:
+    """A family's entries by how they stand. `drained`: no session of it is at work and no landing is due, which is
+    when the queue may turn to another family. `moves`: something of it can go on without anyone outside the queue."""
+    by = {}
+    for entry in (of(data, key) if among is None else among):
+        by.setdefault(stand(root, data, entry, api), []).append(entry["name"])
+    return {"family": key, "by": by, "drained": not any(k in by for k in AT_WORK), "moves": any(k in by for k in MOVES + AT_WORK),
+            "waitsFor": sorted(k for k in by if k in OUTSIDE)}
+
+
+def signature(root, data: dict, key: str, api) -> str:
+    """What a parked family's readiness depends on, in one digest: its entries as they stand, the landings the line
+    has had, the queue's hold and the limits. A family that gave its turn up is asked again when this has changed."""
+    rows = [[e["name"], e.get("state"), list(e.get("done") or []), e.get("problem"), bool(e.get("waiting")), bool(e.get("attention")),
+             e.get("parked"), bool((e.get("awaiting") or {}).get("settled")), stand(root, data, e, api)] for e in of(data, key)]
+    limits = {k: (data.get("assembly") or {}).get(k) for k in ("maxSpendCents", "maxStarts", "mode")}
+    held = sorted(e["name"] for e in data.get("deadLetter") or [] if key_of(e) == key)
+    value = [rows, (data.get("landings") or {}).get("n"), bool(data.get("hold")), limits, held]
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def resume_due(data: dict, key: str) -> list[str]:
+    """The briefs of a family whose round has settled and that have not been given the results yet."""
+    return [e["name"] for e in of(data, key) if (e.get("awaiting") or {}).get("settled") and not (e["awaiting"].get("blocked"))]
+
+
+def cohort(data: dict, key: str) -> list[str]:
+    """What a turn of KEY may work on. For `bau`: every entry of it that has begun, and of those that have not, the
+    ones that are there now, or the first `bauQuantum` of them. For any other family: all of it, whenever it is
+    queued, since a round's cases are released in the middle of its turn."""
+    entries = of(data, key)
+    if key != BAU:
+        return [e["name"] for e in entries]
+    quantum = policy(data)["bauQuantum"]
+    begun = [e["name"] for e in entries if has_begun(e)]
+    fresh = [e["name"] for e in entries if not has_begun(e)]
+    return begun + (fresh[:quantum] if quantum else fresh)
+
+
+def has_begun(entry: dict) -> bool:
+    """Whether work on ENTRY's case has begun: a run or a step of its own, or it is the brief a generation wrote
+    (its case began with the generation)."""
+    return bool(entry.get("runs") or entry.get("done") or entry.get("generatedBy"))
+
+
+def in_cohort(entry: dict, names) -> bool:
+    """Whether ENTRY is of a turn's cohort: it was named when the turn began, or it is the brief that an entry named
+    then has generated since (one case, in two entries)."""
+    return entry["name"] in names or entry.get("generatedBy") in names
+
+
+def scope(data: dict) -> list[dict]:
+    """The entries the queue may have at work now, in its order: the active family's, within its turn's cohort for
+    `bau`, without a brief that waits for its round (it holds no session and no slot). With no selection on record
+    (a queue from before families, a test's) it is every unfinished entry, as it always was."""
+    rec = data.get("families") or {}
+    key = rec.get("active")
+    if not key:
+        return live(data)
+    turn = rec.get("turn") or {}
+    bound = set(turn.get("cohort") or []) if key == BAU and turn.get("family") == key else None
+    return [e for e in of(data, key) if (bound is None or in_cohort(e, bound)) and not waiting_parent(e)]
+
+
+def waiting_parent(entry: dict) -> bool:
+    """A brief whose round is out and has not settled: the logical brief is open, and nothing of it is runnable."""
+    waits = entry.get("awaiting")
+    return bool(waits) and not waits.get("settled")
+
+
+def in_scope(data: dict):
+    """The same as a test of one entry, for the dispatcher (proof_line.prefix)."""
+    names = {e["name"] for e in scope(data)}
+    return lambda entry: entry["name"] in names
+
+
+def turn_over(root, data: dict, api) -> str | None:
+    """Why the active family's turn is over, or None while it goes on. Only ever with the family drained."""
+    rec = record(data)
+    key, turn = rec.get("active"), rec.get("turn") or {}
+    if not key:
+        return "no family is active"
+    mine = of(data, key)
+    if not mine:
+        return f"{key} has no unfinished entry left"
+    state = standing(root, data, key, api)
+    if not state["drained"]:
+        return None
+    if key == BAU:
+        if not any(in_cohort(e, set(turn.get("cohort") or [])) for e in mine):
+            return f"the {len(turn.get('cohort') or [])} entr{'y' if len(turn.get('cohort') or []) == 1 else 'ies'} this turn of {BAU} began with are finished"
+        return None
+    landed = ((data.get("landings") or {}).get("n") or 0) - (turn.get("landingsAt") or 0)
+    if landed > 0 and resume_due(data, key):
+        return f"the round of {', '.join(resume_due(data, key))} has drained: every case of it has landed or has its disposition"
+    return None
+
+
+def blocked(root, data: dict, api, last: dict | None = None) -> str | None:
+    """Why the active family cannot go on now, or None. LAST is what the dispatcher just did for it (`started`,
+    `steps`, `next`): a family for which it started and landed nothing, and of which nothing is at work or can go on
+    by itself, waits for something outside the queue."""
+    rec = record(data)
+    key = rec.get("active")
+    if not key or data.get("hold"):
+        return None   # a held queue starts nothing for any family: no family is better off for a switch
+    mine = scope(data) + [e for e in of(data, key) if waiting_parent(e)]
+    state = standing(root, data, key, api, mine)
+    if not state["drained"] or (last and (last.get("started") or last.get("steps"))):
+        return None
+    moves = set(state["by"]) & set(MOVES)
+    spent = str((last or {}).get("next") or "")
+    if "budget" in spent and "exhausted" in spent and moves <= {"startable"}:
+        return f"budget: {spent}"
+    if policy(data)["familyYield"] == "jobs":
+        moves.discard("jobs")
+    if moves:
+        return None
+    if "jobs" in state["by"]:
+        return f"jobs: {len(state['by']['jobs'])} of its entries wait on their own jobs, and nothing else of it can start (familyYield=jobs)"
+    if not state["waitsFor"]:
+        return None   # only a round that is out, with nothing in the queue for it: the round's cases say why, when they are here
+    return ", ".join(f"{kind}: {', '.join(state['by'][kind][:4])}{', ...' if len(state['by'][kind]) > 4 else ''}" for kind in state["waitsFor"])
+
+
+def ready(root, data: dict, key: str, api) -> bool:
+    """Whether a waiting family has something to do now: something of it can go on, and it has not given its turn up
+    since it last changed."""
+    rec = record(data)
+    gave_up = (rec.get("blocked") or {}).get(key)
+    if gave_up and gave_up.get("signature") == signature(root, data, key, api):
+        return False
+    state = standing(root, data, key, api)
+    return state["moves"]
+
+
+def select(root, data: dict, api, *, now: str, by: str = "the queue", last: dict | None = None) -> dict | None:
+    """Keep the selection, or make the next one. Returns the change ({"from", "to", "epoch", "why"}) when a turn
+    began, else None. Nothing changes while the active family is in the middle of its turn and can go on."""
+    rec = record(data)
+    families_ = order(data)
+    key = rec.get("active")
+    if not families_:
+        if key:   # the queue has come to its end: nothing was chosen, and the log gets no line for it
+            return {**_begin(data, None, now, by, f"{key} has no unfinished entry left, and no other family has one"), "plain": True}
+        return None
+    why = turn_over(root, data, api)
+    gave_up = None
+    if why is None:
+        gave_up = blocked(root, data, api, last)
+        if gave_up is None:
+            return None
+        why = f"{key} cannot go on ({gave_up})"
+    elif key:
+        rec["blocked"] = {}   # a turn has ended: every family that had given its turn up is asked again
+    if gave_up:
+        rec.setdefault("blocked", {})[key] = {"signature": signature(root, data, key, api), "why": gave_up, "at": now}
+    shut = {f for f in families_ if excluded(data, f)}
+    waiting = [f for f in families_ if f != key and f not in shut and ready(root, data, f, api)]
+    asked = rec.get("requested")
+    limit = policy(data)["familyPassLimit"]
+    passed = rec.setdefault("passed", {})
+    chosen, how = None, None
+    if asked and asked in families_ and asked not in shut and (asked == key or asked in waiting or (rec.get("blocked") or {}).get(asked)):
+        chosen, how = asked, "it was asked for (`families next`)"
+    elif waiting:
+        starved = [f for f in waiting if passed.get(f, 0) >= limit]
+        if starved:
+            chosen = max(starved, key=lambda f: (passed.get(f, 0), -families_.index(f)))
+            how = f"it was ready and passed over {passed.get(chosen, 0)} times (familyPassLimit {limit})"
+        else:
+            chosen, how = waiting[0], "it is ready and stands first in the queue's order"
+    elif key in families_ and not gave_up:
+        chosen, how = key, "no other family is ready"
+    elif key in families_:
+        return None   # it gave its turn up and nobody takes it: it stays where it is, and says why (`families`)
+    else:
+        chosen, how = next((f for f in families_ if f not in shut), families_[0]), "it stands first in the queue's order, and no family is ready"
+    if chosen == asked:
+        rec.pop("requested", None)
+    if chosen != key:
+        for f in waiting:
+            if f != chosen:
+                passed[f] = passed.get(f, 0) + 1
+    passed.pop(chosen, None)
+    (rec.get("blocked") or {}).pop(chosen, None)
+    for gone in [f for f in passed if f not in families_]:
+        passed.pop(gone)
+    # A turn that only follows the queue's order (the family before has nothing left, or there was none, and this one
+    # stands first) is what the queue always did, and so is a family that goes on because nobody else is ready: both
+    # are on the entries' own `start` lines, with the turn's number, and get no line of their own.
+    plain = chosen == key or ((key is None or key not in families_) and chosen == families_[0])
+    if shut and chosen != key:
+        why += "; kept out by " + ", ".join(f"{f}: {span_text(excluded(data, f)).split(':')[0]}" for f in sorted(shut))
+        plain = False
+    return {**_begin(data, chosen, now, by, f"{why}; {chosen}: {how}"), **({"plain": True} if plain else {})}
+
+
+def _begin(data: dict, key: str | None, now: str, by: str, why: str) -> dict:
+    rec = record(data)
+    before = rec.get("active")
+    rec["epoch"] = int(rec.get("epoch") or 0) + 1
+    rec["active"], rec["since"] = key, now
+    rec["turn"] = ({"family": key, "epoch": rec["epoch"], "since": now, "cohort": cohort(data, key),
+                    "landingsAt": (data.get("landings") or {}).get("n") or 0, "why": why, "by": by} if key else None)
+    rec["history"] = ([*(rec.get("history") or []), {"epoch": rec["epoch"], "family": key, "from": before, "at": now, "why": why}])[-HISTORY:]
+    return {"from": before, "to": key, "epoch": rec["epoch"], "why": why}
+
+
+def ask_next(data: dict, key: str) -> None:
+    """An operator's word: KEY gets the next turn that is given, whatever its place. It interrupts nothing."""
+    if key not in order(data):
+        raise Problem(f"no family {key} with an unfinished entry: {', '.join(order(data)) or 'the queue has none'}")
+    if span := excluded(data, key):
+        raise Problem(f"{key} is kept from a turn by {span_text(span)}")
+    record(data)["requested"] = key
+
+
+def parked(data: dict) -> list[str]:
+    """Every family the queue knows that is not the active one: those with an unfinished entry, and those of the
+    dead-letter list (a case set aside may still have a job queued)."""
+    known = order(data) + [key_of(e) for e in data.get("deadLetter") or []]
+    return sorted(set(known) - {active(data)})
+
+
+def refusal(data: dict, entry: dict, what: str) -> str | None:
+    """Why something that resumes or lands ENTRY's work is refused now, or None: its family is parked."""
+    key, now_ = key_of(entry), active(data)
+    if not now_ or key == now_:
+        return None
+    return (f"{what} is refused: {entry['name']} belongs to the family {key}, which is parked (the active family is {now_}, "
+            f"turn {record(data)['epoch']}). Its results are kept, and it is continued and landed when {key} is active again "
+            f"(`brief_queue.py families`; `brief_queue.py families next {key}` asks for the next turn)")
+
+
+def view(root, data: dict, api) -> dict:
+    """The selection for a reader: the active family and since when, why its turn began, and each family with its
+    place, how its entries stand, what it waits for, and why it is parked."""
+    rec = data.get("families") or {}
+    rows = []
+    for place, key in enumerate(order(data), 1):
+        state = standing(root, data, key, api)
+        entries = of(data, key)
+        row = {"family": key, "place": place, "active": key == rec.get("active"), "entries": len(entries),
+               "stands": {k: len(v) for k, v in state["by"].items()}, "drained": state["drained"],
+               "assigned": sorted({assignment(e)["method"] for e in entries})}
+        if key != rec.get("active"):
+            gave_up = (rec.get("blocked") or {}).get(key)
+            row["parked"] = (f"it is kept out by {span_text(span)}" if (span := excluded(data, key)) else
+                             f"it gave its turn up: {gave_up['why']}" if gave_up else
+                             "it waits for a turn: the active family's turn has not ended")
+            if (rec.get("passed") or {}).get(key):
+                row["passedOver"] = rec["passed"][key]
+        if state["waitsFor"]:
+            row["waitsFor"] = {kind: state["by"][kind] for kind in state["waitsFor"]}
+        own = ((rec.get("settings") or {}).get(key))
+        if own:
+            row["settings"] = own
+        rows.append(row)
+    return {"active": rec.get("active"), "epoch": rec.get("epoch", 0), "since": rec.get("since"), "turn": rec.get("turn"),
+            **({"requested": rec["requested"]} if rec.get("requested") else {}),
+            "spans": spans(data),
+            "policy": {**policy(data), "note": "one family is active at a time; at most one product brief runs; the stages' "
+                                               "and the machine's limits hold within the active family"},
+            "families": rows, "history": (rec.get("history") or [])[-8:]}

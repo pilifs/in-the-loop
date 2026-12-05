@@ -36,7 +36,10 @@ def identity(job):
     if (not CASE.fullmatch(case) or PurePosixPath(case).as_posix() != case or ".." in PurePosixPath(case).parts
             or not re.fullmatch(r"[0-9a-f]{64}", generation) or not safe(producer)):
         raise ValueError("invalid proof case, generation or producer")
-    return {"case": case, "generation": generation, "producer": producer}
+    family = labels.get("proof-family")
+    if family is not None and not (isinstance(family, list) and len(family) == 1 and safe(family[0])):
+        raise ValueError("assembly job needs one proof-family, or none")
+    return {"case": case, "generation": generation, "producer": producer, **({"family": family[0]} if family else {})}
 
 
 def attach(job, scope):
@@ -52,6 +55,14 @@ def attach(job, scope):
         labels["proof-setup"] = [scope["setup"]]
     elif "proof-setup" in labels:
         raise ValueError("this worker does not own a setup request")
+    # The family the worker's entry belongs to (llm-dlc/tools/families.py): the runner leaves a queued job of a parked
+    # family waiting (family_gate.py). A scope from before 2026-12-05 names none, and its jobs are never held.
+    if scope.get("family"):
+        if not safe(scope["family"]):
+            raise ValueError("invalid family in the worker's scope")
+        if labels.get("proof-family", [scope["family"]]) != [scope["family"]]:
+            raise ValueError("the submitted job belongs to a different family")
+        labels["proof-family"] = [scope["family"]]
 
 
 def worker(root):
@@ -327,8 +338,8 @@ def entry_files(entry):
 class _Phase:
     """What the rules below read of one phase: its scope, its comparison and the line it started from."""
 
-    def __init__(self, root, scope, origin=None):
-        self.root, self.scope, self.origin = root, scope, origin
+    def __init__(self, root, scope, origin=None, current=None):
+        self.root, self.scope, self.origin, self.current = root, scope, origin, current
         self.project, self.producer, self.setup = scope["case"], scope["producer"], scope.get("setup")
         self.pair = json.loads((root / self.project / "comparison.json").read_bytes())
         self.entry = self.pair["entry"]
@@ -354,6 +365,49 @@ def _published(phase, path):
     before, after = phase.origin(path), phase.root / path
     if before is not None and (not after.is_file() or before != after.read_bytes()):
         raise ValueError(f"{phase.producer} changed an already published record {path}")
+    return True
+
+
+# What an entry may declare it writes beyond its own case (a round's `writes`, llm-dlc/tools/rounds.py): shared
+# source, where a proposal's patch may reach too (integrate_proposal), and what an upstream project's cases share
+# under verification/projects/OWNER/REPO/ outside any one pull request's folder (its hints, an index of assets).
+SHARED_SOURCE = ("lib/", "jobs/", "examples/tools/", "llm-dlc/tools/")
+PROJECT_SHARED = re.compile(r"verification/projects/[^/]+/[^/]+/(?![0-9]+(/|$))[^/]+(/.*)?")
+
+
+def declarable(path):
+    """Why PATH (a file, or a folder for everything under it) cannot be declared as a write, or None when it can."""
+    parts = PurePosixPath(path).parts
+    if "\\" in path or path.startswith("/") or ".." in parts or any(part.startswith(".") for part in parts):
+        return "a declared write is a repository path with no `..` and no hidden part"
+    if path == "lib/tests/costs.json" or path.rstrip("/") in ("lib", "lib/tests"):
+        return ("lib/tests/costs.json is rendered by the integration writer from the merged measurements: a case commits its "
+                "observations under verification/test-costs/observations/, which need no declaration")
+    if (path + "/").startswith(SHARED_SOURCE) or PROJECT_SHARED.fullmatch(path):
+        return None
+    return ("a declared write is shared source (" + ", ".join(SHARED_SOURCE) + ") or what an upstream project's cases share "
+            "(verification/projects/OWNER/REPO/NAME, outside a pull request's own folder): the queue's records, the traces, "
+            "the decisions a person takes and another case's files are nobody's to declare")
+
+
+def _declared(phase, path):
+    """A path inside what the entry declared it writes (its worker's scope has `writes`, from the round that
+    delegated it). One writer at a time is admitted for an overlapping scope (proof_line.held_for_scope), so the
+    line should not have changed the file since this phase began. When it has, the base is stale and the whole
+    landing is held: nothing of it is applied, and the file is for reclassification or a proposal."""
+    scopes = phase.scope.get("writes") or []
+    if not any(path == scope or path.startswith(scope.rstrip("/") + "/") for scope in scopes):
+        return False
+    if why := declarable(path):
+        raise ValueError(f"{phase.producer} declared a write to {path}, which cannot be declared: {why}")
+    if phase.current is not None:
+        base, line = phase.origin(path), phase.current(path)
+        if base != line:
+            name = lambda raw: "no file" if raw is None else immutable.digest(raw)[:12]
+            raise ValueError(
+                f"{phase.producer}'s declared write to {path} has a stale base: this phase began from {name(base)} and the line now "
+                f"holds {name(line)}. The landing is held whole and nothing of it is applied. Declare the write again from the "
+                f"line as it stands, or keep the change as a patch with its base under {phase.project}/proposals/")
     return True
 
 
@@ -412,13 +466,18 @@ PHASE_RULES = (
      _own_readiness),
     ("examples", "the example folders reserved for this comparison (`brief_queue.py assembly --reserve-example`)",
      lambda phase, path: path.startswith("examples/") and path.split("/")[1].split("-")[0] in phase.numbers),
+    ("declared", "what the round that delegated this comparison declared it writes beyond its own case: {writes}. One writer "
+                 "at a time is admitted for an overlapping scope, and the landing is held whole when the line changed one of "
+                 "these files since the phase began", _declared),
 )
 
 
-def phase_outputs(root, scope, origin, changed):
+def phase_outputs(root, scope, origin, changed, current=None):
     """Validate a model phase's proposed writes before the integration writer moves the development line: each
-    changed path is settled by one of PHASE_RULES, or the landing is refused."""
-    phase = _Phase(root, scope, origin)
+    changed path is settled by one of PHASE_RULES, or the landing is refused. ORIGIN gives a path's bytes where the
+    phase began, CURRENT its bytes on the line now (for a declared write's base, `_declared`); every path is judged
+    before anything lands, so a refusal applies nothing."""
+    phase = _Phase(root, scope, origin, current)
     for path in changed:
         if not any(rule(phase, path) for _, _, rule in PHASE_RULES):
             raise ValueError(f"{phase.producer} cannot land {path} directly; keep the source patch and base in {phase.project}/proposals/")
@@ -439,9 +498,10 @@ def outputs_text(root, scope, stage):
     if own:
         lines.append(f"- this phase's own files: {'; '.join(own)};")
     for name, told, _ in PHASE_RULES:
-        if told is None or (name == "setup-folder" and not phase.setup):
+        if told is None or (name == "setup-folder" and not phase.setup) or (name == "declared" and not scope.get("writes")):
             continue
-        lines.append("- " + told.format(project=phase.project, setup=phase.setup, files=listed) + ";")
+        lines.append("- " + told.format(project=phase.project, setup=phase.setup, files=listed,
+                                        writes=", ".join(f"`{w}`" for w in scope.get("writes") or [])) + ";")
     lines[-1] = lines[-1][:-1] + "."
     lines.append(f"A change to anything else (shared code under `lib/`, `jobs/` or `llm-dlc/tools/`, a shared page, another "
                  f"comparison's files) is kept as a patch with its base under `{phase.project}/proposals/` "

@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "2dca147d-9441-4ae8-ae79-418de6a68614",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement ~/code/scripts/analysis/in-the-loop-promotion-design-proposal.md. This capability is critical to remove a major process bottleneck that will enable us to accelerate future product",
   "client": {
@@ -12,28 +12,28 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-04T22:57:18.838Z",
-  "duration_seconds": 211908,
+  "ended": "2026-12-05T10:07:24.000Z",
+  "duration_seconds": 252113,
   "stats": {
-    "turns": 130,
-    "api_calls": 2964,
-    "tool_calls": 3194,
-    "tool_errors": 42,
-    "compactions": 22,
+    "turns": 132,
+    "api_calls": 3110,
+    "tool_calls": 3355,
+    "tool_errors": 43,
+    "compactions": 23,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 257057,
-      "output_tokens": 4169104,
-      "cache_read_input_tokens": 906379149,
-      "cache_creation_input_tokens": 11243398
+      "input_tokens": 257349,
+      "output_tokens": 4496662,
+      "cache_read_input_tokens": 945923315,
+      "cache_creation_input_tokens": 12111206
     }
   },
   "tools": {
-    "Bash": 2683,
-    "Read": 232,
+    "Bash": 2812,
+    "Read": 255,
     "Edit": 119,
-    "Write": 100,
-    "Agent": 43,
+    "Write": 106,
+    "Agent": 46,
     "ToolSearch": 8,
     "SendMessage": 4,
     "TaskStop": 3,
@@ -50,9 +50,11 @@
     "jobs/archives.py",
     "jobs/case_task.py",
     "jobs/classpath.py",
+    "jobs/family_gate.py",
     "jobs/rebuild.py",
     "jobs/template.py",
     "jobs/test_classpath.py",
+    "jobs/test_family_gate.py",
     "jobs/test_rebuild.py",
     "jobs/test_template.py",
     "jobs/test_view.py",
@@ -66,6 +68,7 @@
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/dead_letter.py",
     "llm-dlc/tools/detections.py",
+    "llm-dlc/tools/families.py",
     "llm-dlc/tools/promotion.py",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/queue_lock.py",
@@ -75,6 +78,8 @@
     "llm-dlc/tools/release.py",
     "llm-dlc/tools/review_candidates.py",
     "llm-dlc/tools/review_findings.py",
+    "llm-dlc/tools/round_handoff.py",
+    "llm-dlc/tools/rounds.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_detections.py",
     "llm-dlc/tools/test_performance.py",
@@ -85,6 +90,7 @@
     "llm-dlc/tools/test_review.py",
     "llm-dlc/tools/test_review_candidates.py",
     "llm-dlc/tools/test_review_findings.py",
+    "llm-dlc/tools/test_round_handoff.py",
     "llm-dlc/tools/test_single_run.py",
     "llm-dlc/tools/test_wave_operations.py",
     "llm-dlc/tools/test_workspaces.py",
@@ -471,24 +477,38 @@
     {
       "index": 22,
       "started": "2026-12-04T22:56:11.958Z",
-      "ended": "2026-12-04T22:57:18.838Z",
-      "turns": 4,
-      "api_calls": 3,
+      "ended": "2026-12-05T09:39:49.300Z",
+      "turns": 5,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 6,
-        "output_tokens": 3957,
-        "cache_read_input_tokens": 134710,
-        "cache_creation_input_tokens": 48407
+        "input_tokens": 136,
+        "output_tokens": 218654,
+        "cache_read_input_tokens": 24491803,
+        "cache_creation_input_tokens": 598894
       },
-      "peak_context_tokens": 63645
+      "peak_context_tokens": 562326
+    },
+    {
+      "index": 23,
+      "started": "2026-12-05T09:42:23.954Z",
+      "ended": "2026-12-05T10:07:24.000Z",
+      "turns": 1,
+      "api_calls": 81,
+      "usage": {
+        "input_tokens": 162,
+        "output_tokens": 112861,
+        "cache_read_input_tokens": 15187073,
+        "cache_creation_input_tokens": 317321
+      },
+      "peak_context_tokens": 332559
     }
   ],
   "log": {
-    "sha256": "219c5c2f25ccc60abae102c09078808963b7ad5a52bceb6afe61eaf9bdcb67f8",
-    "bytes": 87339498,
-    "lines": 32253,
-    "gzip_bytes": 15232615,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/219c5c2f25ccc60abae102c09078808963b7ad5a52bceb6afe61eaf9bdcb67f8.jsonl.gz"
+    "sha256": "c18b579dae6faa1308daad764204bd85e48ec8deabc089214cc95b302f0a1516",
+    "bytes": 93803246,
+    "lines": 33942,
+    "gzip_bytes": 16492089,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/c18b579dae6faa1308daad764204bd85e48ec8deabc089214cc95b302f0a1516.jsonl.gz"
   },
   "subagents": [
     {
@@ -681,6 +701,33 @@
       }
     },
     {
+      "agent": "agent-a1f7782a1e7670d0c",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 54,
+        "tool_calls": 70,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 315544,
+        "usage": {
+          "input_tokens": 108,
+          "output_tokens": 31842,
+          "cache_read_input_tokens": 9899405,
+          "cache_creation_input_tokens": 315542
+        }
+      },
+      "log": {
+        "sha256": "77591e6643b5a9e58f7779a410c1f7360e7efd65cf0c85f711a850ccdf351960",
+        "bytes": 1758256,
+        "lines": 321,
+        "gzip_bytes": 423071,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/77591e6643b5a9e58f7779a410c1f7360e7efd65cf0c85f711a850ccdf351960.jsonl.gz"
+      }
+    },
+    {
       "agent": "agent-a20cf443489b220c7",
       "models": [
         "claude-fable-5-2"
@@ -705,6 +752,33 @@
         "lines": 311,
         "gzip_bytes": 134670,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/4fb7af03eaa9505c412091c586b158a9607dc5d0b744bdf35527c0b2845dcc85.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-a2709a2d2d50e6c16",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 74,
+        "tool_calls": 82,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 204306,
+        "usage": {
+          "input_tokens": 148,
+          "output_tokens": 25314,
+          "cache_read_input_tokens": 9065613,
+          "cache_creation_input_tokens": 204304
+        }
+      },
+      "log": {
+        "sha256": "e60f6661fd7ffb90214410e979146d720c586ab0e9d1bcf51137a73f94ffe6a9",
+        "bytes": 1248416,
+        "lines": 414,
+        "gzip_bytes": 245401,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/e60f6661fd7ffb90214410e979146d720c586ab0e9d1bcf51137a73f94ffe6a9.jsonl.gz"
       }
     },
     {
@@ -1110,6 +1184,33 @@
         "lines": 296,
         "gzip_bytes": 349660,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/cac9b3975e7dc140ad58ff07a733e6efa401787347025e2c242465b671ecc0a6.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-a83a0255cec51257e",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 67,
+        "tool_calls": 83,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 275657,
+        "usage": {
+          "input_tokens": 134,
+          "output_tokens": 34711,
+          "cache_read_input_tokens": 12140676,
+          "cache_creation_input_tokens": 275655
+        }
+      },
+      "log": {
+        "sha256": "07b631e2e7d6b691c6cafc77b18706aee84ebbe4b08d5be3e33045e70a6868c9",
+        "bytes": 1647776,
+        "lines": 412,
+        "gzip_bytes": 375680,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/07b631e2e7d6b691c6cafc77b18706aee84ebbe4b08d5be3e33045e70a6868c9.jsonl.gz"
       }
     },
     {
@@ -2237,6 +2338,14 @@
       "summary": "Ask for the proof-transfer-20 setup and pin its first round (verification pending)",
       "body": "The setup request for llm-dlc/loops/java-pr-proof-transfer-20-brief.md covers position 2 (Spring #37003, which had no setup of its own) and the guided cases 13-20. Each case uses the landed-tests template at tests-run, with its runtime closure. Positions 1 and 3-12 reuse their complete Proof Workflow setups (J1). Five merges the mirrors here lack (Commons Lang #1875 and #1519, Agrona #385, Reactor #4440, H2 #4572) are fetched by id in this first pin round, so that their parents can be read before the second round (J4). Agrona is named at its moved home, aeron-io, which is outside the machine's source list (J3).\n\nPin job: 20261204-230517-java-pr-proof-transf-pin-d22bd169 (batch java-pr-proof-transfer-20-pin). Checked with setup.py check and expand; nothing was built inline.",
       "log_sha256": "219c5c2f25ccc60abae102c09078808963b7ad5a52bceb6afe61eaf9bdcb67f8"
+    },
+    {
+      "change_id": "pqrussztxxtnskrssuvxnvooyunlroql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a brief delegate rounds of proofs; one family at a time",
+      "body": "A product brief could not have proofs run for it: the queue took the first unfinished entry, so the cases a brief submitted waited behind the brief itself, and Kafka's 30-PR brief asked the watcher to requeue it by hand after each of five rounds. The queue now works for one family of entries at a time and a brief delegates in rounds (brief in-the-loop-parent-child-assembly-operations, increments 1 to 3, with the dry run of increment 5).\n\nFamilies (llm-dlc/tools/families.py): a brief is its own family, a standalone pull request belongs to bau, a delegated case inherits its parent's. One family is active; its turn ends when it is drained after its round's last landing (for bau: the entries queued when the turn began, or bauQuantum of them), and the next turn goes to the ready family first in the queue's order, with a pass limit as the one use of age. A family that waits for a person, the budget or a stalled prerequisite gives its turn up. A word for a parked family's run is refused as stale. A brief's exclusive span keeps other briefs out between two of its rounds. The runner reads a gate the queue writes (jobs/family_gate.py): a queued job labelled with a parked family is left waiting with the reason, a job with no family is never held.\n\nRounds (rounds.py, round_handoff.py): brief_queue.py delegate stages a declaration for the parent's own run; the await-round word (single_run.py answer or handoff) and the landed declaration release it; each membership gets its entry and an immutable record; the round's one results receipt is written when every member has a landed report or a recorded disposition, and the brief is then started again once, in its own session or in a fresh one with the change recorded. Observed reviews run nothing and are counted once; a question reported already, mismatched pins and a changed sealed plan are refused with what differs. Positions may wait for others (after) and declare writes: one writer at a time is admitted for an overlapping scope, and the landing admits a declared file only from a base the line has not changed (assembly_records, the declared rule). A budget stop under policy seal returns the round with what it has.\n\nVerified with stand-in clients and a stand-in line, no model and no job: llm-dlc/tools/test_round_handoff.py (27 tests: two rounds end to end, the four restart points, a lost session, identity and refusals, two arms, observe across two families, family order, quantum, early park, the span, write scopes, blocked and budget-stopped rounds), jobs/test_family_gate.py (4, one through a real runner in a throwaway repository), two new tests in test_phase_outputs.py (stale base held whole; two siblings' test-cost observations in one projection). python3 lib/tools/test_costs.py run --changed passed: 87 test files. rounds.py forecast on the Kafka plan gives rounds of 6, 6, 6, 12 and 12 memberships, 30 comparisons, 42 first attempts, six evaluator phases and five handoffs; nothing of Kafka was started.\n\nNot in this commit: what a delegated worker may see (increment 4; worker_view.py is a stand-in that binds the hint and earlier-report inputs only), the conversion of Kafka's queued brief, and the results page.",
+      "log_sha256": "c18b579dae6faa1308daad764204bd85e48ec8deabc089214cc95b302f0a1516"
     }
   ],
   "logs": {
@@ -2268,6 +2377,12 @@
       "bytes": 1669061,
       "lines": 360,
       "gzip_bytes": 395293,
+      "url": null
+    },
+    "07b631e2e7d6b691c6cafc77b18706aee84ebbe4b08d5be3e33045e70a6868c9": {
+      "bytes": 1647776,
+      "lines": 412,
+      "gzip_bytes": 375680,
       "url": null
     },
     "0beb4cc894e8a3a94a9465138565e2775061a27d12ee8bc1713e04d045bed525": {
@@ -2540,6 +2655,12 @@
       "gzip_bytes": 206127,
       "url": null
     },
+    "77591e6643b5a9e58f7779a410c1f7360e7efd65cf0c85f711a850ccdf351960": {
+      "bytes": 1758256,
+      "lines": 321,
+      "gzip_bytes": 423071,
+      "url": null
+    },
     "7a8b5e36f0832efb1956264cfea5158c69713835da09a9ae81f57cf179270a12": {
       "bytes": 29463618,
       "lines": 10898,
@@ -2762,6 +2883,12 @@
       "gzip_bytes": 9453411,
       "url": null
     },
+    "c18b579dae6faa1308daad764204bd85e48ec8deabc089214cc95b302f0a1516": {
+      "bytes": 93803246,
+      "lines": 33942,
+      "gzip_bytes": 16492089,
+      "url": null
+    },
     "c1ff818bbc1e4b98cb0b8704991fae9b7429130d77dc62dd7445f58fca8ce033": {
       "bytes": 62516324,
       "lines": 23448,
@@ -2844,6 +2971,12 @@
       "bytes": 793192,
       "lines": 215,
       "gzip_bytes": 124618,
+      "url": null
+    },
+    "e60f6661fd7ffb90214410e979146d720c586ab0e9d1bcf51137a73f94ffe6a9": {
+      "bytes": 1248416,
+      "lines": 414,
+      "gzip_bytes": 245401,
       "url": null
     },
     "e7a76c00ba012a196d681b409c7c544e3dad8de992cf68cfc2552afcee5f13d4": {

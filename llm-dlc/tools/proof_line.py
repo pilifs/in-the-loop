@@ -13,6 +13,9 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import immutable
 
+import families
+import rounds
+
 STAGES = ("generate", "setup", "domain")
 # The spend cap (`maxSpendCents`) is held against what the phases' turns reported (session_costs.py, through the
 # budget's `spent`), not against a flat charge. A phase that has reported nothing yet, or is still running, is charged
@@ -38,10 +41,18 @@ DEFAULTS = {"mode": "pipeline", "generate": 1, "setup": 1, "domain": 1, "session
             # left to the next time it has none), the candidate's submitted `batch`, the last `limitHours` hours
             # (`period`), or everything the ledger ever counted (`lifetime`, which is all there was until then, so
             # every later wave needed a person to raise both). Either limit may be `unlimited`.
-            "inFlight": 0, "autoLand": 1, "limitScope": "wave", "limitHours": 24}
+            "inFlight": 0, "autoLand": 1, "limitScope": "wave", "limitHours": 24,
+            # Since 2026-12-05 (in-the-loop-parent-child-assembly-operations): the queue works for one family of
+            # entries at a time (families.py). `bauQuantum`: how many entries not yet begun one turn of the standalone
+            # pull requests takes (0: all that are queued when the turn begins). `familyPassLimit`: how often a family
+            # that is ready is passed over for one before it in the queue's order, before it goes first. `familyYield`:
+            # `blocked`, a family gives its turn up early only when nothing of it can go on without a person, the
+            # budget or a stalled prerequisite; `jobs`, also when all it waits for is its own jobs.
+            "bauQuantum": 0, "familyPassLimit": 3, "familyYield": "blocked"}
 UNLIMITED = "unlimited"
 LIMITS = ("maxSpendCents", "maxStarts")
-WORDS = {"mode": ("pipeline", "drain", "serial"), "limitScope": ("wave", "batch", "period", "lifetime")}
+WORDS = {"mode": ("pipeline", "drain", "serial"), "limitScope": ("wave", "batch", "period", "lifetime"),
+         "familyYield": ("blocked", "jobs")}
 
 
 def configured(settings):
@@ -58,7 +69,7 @@ def configured(settings):
     for key, words in WORDS.items():
         if values[key] not in words:
             raise ValueError(f"{key} must be {', '.join(words[:-1])} or {words[-1]}")
-    if any(type(v) is int and v < 0 for v in values.values()) or min(values[k] for k in (*STAGES, "sessions", "high", "projectShare", "sessionCPUs", "sessionGiB", "limitHours")) < 1:
+    if any(type(v) is int and v < 0 for v in values.values()) or min(values[k] for k in (*STAGES, "sessions", "high", "projectShare", "sessionCPUs", "sessionGiB", "limitHours", "familyPassLimit")) < 1:
         raise ValueError("invalid stage or machine capacity")
     if values["low"] >= values["high"]:
         raise ValueError("the low-water mark must be below the high-water mark")
@@ -153,13 +164,17 @@ def in_flight_cap(policy):
     return policy.get("inFlight") or 2 * policy.get("sessions", DEFAULTS["sessions"])
 
 
-def cases_in_flight(data):
+def cases_in_flight(data, member=None):
     """The cases that are open: something of the case has begun (a run, a step, a generation that is done) and
     something of it is not done. A case set aside in the dead-letter list is not in the queue's entries and is not
-    counted: it waits for a person, and the cap is there for what the dispatcher keeps opening."""
+    counted: it waits for a person, and the cap is there for what the dispatcher keeps opening. With MEMBER (the test
+    of the entries this dispatch works on: the active family's), only those cases: a parked family's open cases wait
+    with it, and must not keep the active family from opening its own."""
     began, unfinished = set(), set()
     for e in data["entries"]:
         if e.get("state") == "removed" or not e.get("project"):
+            continue
+        if member and e.get("state") != "done" and not member(e):
             continue
         if e["state"] == "done" or e.get("runs") or e.get("done"):
             began.add(e["project"])
@@ -172,15 +187,49 @@ def group(directory):
     return "/".join(directory.split("/")[2:4])
 
 
-def prefix(entries):
+def prefix(entries, member=None):
+    """The Proof Workflow entries the dispatcher works on: those at the head of the queue, up to the first brief.
+    With MEMBER (families.in_scope: the active family's entries, without a brief whose round is out), every other
+    entry is passed over, so a brief that waits for the round it delegated does not stand before its own cases."""
     out = []
     for entry in entries:
         if entry["state"] in ("done", "removed"):
+            continue
+        if member and not member(entry):
             continue
         if not entry.get("project"):
             break
         out.append(entry)
     return out
+
+
+def held_for_scope(data, entry):
+    """Why an entry that has not begun waits for another's write, or for a position it comes after: (why, record) or
+    (None, None). An entry may declare what it writes beyond its own case (`work.writes`: a shared helper, an asset
+    index); one writer at a time is admitted for an overlapping scope, whatever the two entries' types. Reading a
+    frozen asset is declared nowhere and overlaps nothing. An entry that waits holds nobody up: the dispatcher goes
+    on to every compatible entry behind it."""
+    work = entry.get("work") or {}
+    began = lambda e: bool(e.get("runs") or e.get("done") or e.get("generatedBy"))   # a generated brief carries a case that began
+    if began(entry):
+        return None, None   # it has begun: it holds its scope until it is done
+    mine = work.get("writes") or []
+    for other in data["entries"]:
+        if other is entry or other.get("state") in ("done", "removed") or not began(other):
+            continue
+        clash = rounds.overlap(mine, (other.get("work") or {}).get("writes") or [])
+        if clash:
+            return (f"waits for {other['name']} to land its write to {clash[0][1]}: this entry writes {clash[0][0]}, and one "
+                    f"writer at a time is admitted for an overlapping scope"), {"by": other["name"], "scope": clash[0][1], "mine": clash[0][0]}
+    member = entry.get("member") or {}
+    for slot in work.get("after") or []:
+        # The position's case is carried by its generation entry and then by the brief that entry generated: it has
+        # settled when neither is unfinished here (a case set aside in the dead-letter list holds nobody up).
+        before = next((o for o in data["entries"] if (o.get("member") or {}).get("slot") == slot and o.get("state") not in ("done", "removed")
+                       and (o["member"].get("parent"), o["member"].get("round")) == (member.get("parent"), member.get("round"))), None)
+        if before is not None:
+            return f"comes after {slot} of its round ({before['name']}), which has not settled", {"after": slot, "by": before["name"]}
+    return None, None
 
 
 def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
@@ -426,7 +475,14 @@ def snapshot(root, rows, run_state, steps, settings, now, awaited=None, phase=No
 def marker(entry, root, kind):
     pair = json.loads((root / entry["project"] / "comparison.json").read_bytes())
     scope = {"case": entry["project"], "generation": entry["generation"], "producer": entry["runs"].get(kind) or
-             (entry["name"] if kind == "domain" else entry["name"] + "-" + kind)}
+             (entry["name"] if kind == "domain" else entry["name"] + "-" + kind),
+             # The family its jobs are labelled with (jobs/family_gate.py), and what it declared it writes beyond its
+             # own case, which its landing admits (assembly_records.PHASE_RULES, `declared`).
+             "family": families.key_of(entry)}
+    if (entry.get("work") or {}).get("writes"):
+        scope["writes"] = list(entry["work"]["writes"])
+    if entry.get("view"):
+        scope["view"] = {k: entry["view"].get(k) for k in ("name", "mode", "sha256")}
     if pair.get("setup", {}).get("created"):
         scope["setup"] = str(Path(pair["setup"]["request"]).parent)
     return scope
@@ -448,7 +504,7 @@ def resume_record(root, entry, key, run, action):
     return root / entry["project"] / "assembly" / entry["generation"] / (digest([run, "domain", action, key]) + ".json")
 
 
-def charge_admission(ledger, policy, run, continuation, stage=None, *, batch=None, at=None, epoch=None):
+def charge_admission(ledger, policy, run, continuation, stage=None, *, batch=None, at=None, epoch=None, family=None, turn=None):
     """Count one admission of a run (its start, or one continuation of a parked run) once, and reserve for it. The
     run's charge is then its reservation until its turns report (settle_spend): a run that is continued is one run
     with one record of turns, so what it cost is never counted a second time. Each admission is also a row of the
@@ -474,7 +530,9 @@ def charge_admission(ledger, policy, run, continuation, stage=None, *, batch=Non
             epoch = time.time()
         ledger.setdefault("admissionLog", []).append(
             {"run": run, "stage": stage, "wave": wave["n"], "batch": batch, "at": at, "epoch": round(epoch, 3),
-             **({"continuation": continuation} if continuation else {}), **({"leg": True} if leg else {})})
+             **({"continuation": continuation} if continuation else {}), **({"leg": True} if leg else {}),
+             # The family that was active and its turn: recorded with the admission, in the one save that records it.
+             **({"family": family, "turn": turn} if family else {})})
         phase = phases_of(ledger).setdefault(run, {"stage": stage, "reservedCents": 0, "admissions": 0})
         phase.update(reservedCents=phase.get("reservedCents", 0) + (0 if leg and phase.get("reservedCents") else reservation(policy, stage)),
                      admissions=phase.get("admissions", 0) + 1, open=True)
@@ -519,10 +577,11 @@ def phase_of(root, entry, stage, run, end, jobs):
     return "ended", None
 
 
-def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None, tools=None):
+def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None, tools=None, only=None):
     """Called by one handover at a time (brief_queue.py holds the handover's lock, not the queue's: after each step
     `api.sync` saves the queue and takes in what other commands changed). The controller itself refuses a second
-    live run of a given name."""
+    live run of a given name. ONLY (families.in_scope): given the queue, the test of the entries this dispatch works
+    on, which is the active family's; without it, the entries at the head of the queue, as before families."""
     report = {"workflow": "Proof Workflow", "startedRuns": [], "steps": [], "done": [], "blocked": {}}
     policy = {**DEFAULTS, **data["assembly"]}  # a policy stored before a control existed takes that control's default
     report["spend"] = settle_spend(data.setdefault("assemblyLedger", {}), budget, policy)
@@ -552,10 +611,12 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
             sync(data)  # saved, with what another command changed meanwhile: nothing of the queue is held across this
         policy = {**DEFAULTS, **data["assembly"]}
         ledger = data.setdefault("assemblyLedger", {})
-        close_wave(data, ledger, policy, clock)
+        member = only(data) if only else None
+        close_wave(data, ledger, policy, clock, member)
         if recheck:
             recheck(root, data, report)  # after a landing: an entry of the dead-letter list the line unblocked is back
-        entries = prefix(data["entries"])
+            member = only(data) if only else None
+        entries = prefix(data["entries"], member)
         if not entries:
             break
         for entry in entries:
@@ -637,6 +698,13 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
             e = next(e for e in entries if e["name"] == row["name"])
             if e.get("resumeReady") and row["stage"] == "domain" and row["run"] == e["parked"]["run"]:
                 row.update(why=None, active=False, unblocks=True)
+            if row["due"].endswith("-start") and not row["why"] and e.get("work"):
+                # What it declared it writes, and the positions it comes after: it waits, and holds nobody up.
+                row["why"], held = held_for_scope(data, e)
+                if held:
+                    e["scopeHeld"] = held
+                else:
+                    e.pop("scopeHeld", None)
             if row["waiting"] or row["attention"]:
                 # No agent is at work for it: it gives its session reservation back, once, and keeps its case open.
                 key = "waiting" if row["waiting"] else "attention"
@@ -722,6 +790,12 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
             if due == "brief" and entry.get("queued"):
                 child = next(e for e in data["entries"] if e["name"] == entry["queued"])
                 child.update(generation=entry["generation"], toolRevision=entry["toolRevision"], profile=entry.get("profile", []))
+                # The generated brief's entry carries the same case on: it keeps the family, the membership of a
+                # round, the declared write scope and the view of the entry that generated it.
+                from copy import deepcopy
+                for key in ("family", "member", "work", "view"):
+                    if entry.get(key) is not None:
+                        child[key] = deepcopy(entry[key])
                 if entry.get("supersededBy"):
                     child["supersededBy"] = entry["supersededBy"]
                 child["briefSha256"] = hashlib.sha256((root / child["copy"]).read_bytes()).hexdigest()
@@ -739,7 +813,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 report["codeLanded"] = True
                 break
             continue
-        flying = cases_in_flight(data)
+        flying = cases_in_flight(data, member)
         per_batch = policy.get("limitScope") == "batch"
         for row in work:
             if (row["name"], row["due"]) in skipped:
@@ -749,7 +823,11 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 import dead_letter
                 row["batch"] = dead_letter.batch_of(root, data, next(e for e in entries if e["name"] == row["name"]))
         usage = lambda row=None: scope_usage(ledger, policy, (row or {}).get("batch"), epoch and epoch())
-        row, why = choose(work, policy, ledger, bool(data.get("hold")), usage, len(flying))
+        # Fairness between upstream projects is a family's own setting: the policy's `projectShare` for the standalone
+        # pull requests, and off for a family unless it sets one (families.settings).
+        turn = families.record(data) if only else {}
+        share = families.settings(data, turn.get("active") or families.BAU)["projectShare"] if only else policy["projectShare"]
+        row, why = choose(work, {**policy, "projectShare": share or 1 << 30}, ledger, bool(data.get("hold")), usage, len(flying))
         if row is None:
             report["next"] = why
             break
@@ -836,18 +914,19 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         batch = None
         if per_batch:
             batch = row.get("batch")
-        charge_admission(ledger, policy, run, continuation, kind, batch=batch, at=clock(), epoch=epoch and epoch())
+        charge_admission(ledger, policy, run, continuation, kind, batch=batch, at=clock(), epoch=epoch and epoch(),
+                         family=families.key_of(entry), turn=(data.get("families") or {}).get("epoch"))
         report["startedRuns"].append({"case": entry["project"], "stage": kind, "run": run, "generation": entry["generation"],
                                       **({"continued": continuation} if row.get("resume") else {})})
     ledger = data.setdefault("assemblyLedger", {})
-    close_wave(data, ledger, policy, clock)
+    close_wave(data, ledger, policy, clock, only(data) if only else None)
     report["spend"] = settle_spend(ledger, budget, policy)
     if sync:
         sync(data)
     return report
 
 
-def close_wave(data, ledger, policy, clock):
+def close_wave(data, ledger, policy, clock, member=None):
     """End the open wave when nothing of it is open: the dispatcher has no Proof Workflow entry left to work on, or
     no phase is open and no case is in flight (its last entries left by a command: `remove`, `hold NAME`, `move`, a
     review settled without a run). Its totals are kept for reports, and the next admission begins a new wave."""
@@ -860,9 +939,12 @@ def close_wave(data, ledger, policy, clock):
     # entry that was there before it is the wave's own, not yet reached: in serial mode every case but one is.
     live = {run for e in data["entries"] if e.get("state") not in ("done", "removed") for run in (e.get("runs") or {}).values()}
     last = max((str(row.get("at") or "") for row in ledger.get("admissionLog") or [] if row.get("wave") == wave.get("n")), default="")
-    later = all(str(e.get("added") or "") > last for e in prefix(data["entries"])) if last else False
+    later = all(str(e.get("added") or "") > last for e in prefix(data["entries"], member)) if last else False
     idle = later and not any(p.get("open") for run, p in phases_of(ledger).items() if run in live) and not cases_in_flight(data)
-    if not prefix(data["entries"]) or idle:
+    # A parked family's open cases are the wave's too: the wave does not end, and its limits do not start again, while
+    # a case that was admitted in it waits for its family's next turn.
+    parked_open = bool(member) and bool(cases_in_flight(data))
+    if (not prefix(data["entries"], member) and not parked_open) or idle:
         starts, cents = scope_usage(ledger, {**policy, "limitScope": "wave"})
         wave.update(open=False, ended=clock(), starts=starts, chargedCents=cents)
         ledger.setdefault("waves", []).append(dict(wave))

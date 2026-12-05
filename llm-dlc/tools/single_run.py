@@ -34,9 +34,14 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
         or the session compacted with no commit), `results` and `verification` (the queue, kept as the watcher
         of a brief's run keeps it), a summary (every 30 minutes, or `interval`), or `ended`. Exit 3 with nothing
         after the timeout: wait again.
-    single_run.py answer NAME continue|stop --reason TEXT [--confidence medium]
+    single_run.py answer NAME continue|stop|await-round --reason TEXT [--confidence medium]
         answer the question that is open. The answer is recorded as a decision
-        (llm-dlc/decisions/single-NAME.jsonl).
+        (llm-dlc/decisions/single-NAME.jsonl). `await-round` is for a run whose brief declared a round of proofs for
+        the line (`brief_queue.py delegate`): the run ends as with `stop`, its brief stays open, and when the run has
+        landed the queue releases the round and later starts the brief again with the round's results.
+    single_run.py handoff NAME await-round|stop --reason TEXT
+        the same word for a run that has ended with no question open: whether its brief waits for the round it
+        declared, or closes.
     single_run.py message NAME [TEXT | --file FILE]
         the continue message: print it, with every one before it, or set it. Setting it is for a person at
         their own terminal, as sync.py's approvals are: from a Claude Code session, the watcher's included, it
@@ -881,8 +886,16 @@ def assessment(run: Run, event: dict) -> dict:
         hint += (f" {len(behind)} brief(s) wait behind this run ({', '.join(behind[:6])}{', ...' if len(behind) > 6 else ''}). "
                  "Weigh what another cycle here would find against starting them: findings past the stopping point go "
                  "into the results page or a finding for a later brief, not into another cycle.")
+    staged = staged_round(run.root, run.name)
+    if staged:
+        hint += (f" The run staged round {staged['round']} for the line ({staged['members']} membership(s); it expects to decide: "
+                 f"{staged['decision']}). If the cycle committed its work and the declaration and says the round now waits, "
+                 f"the answer is `await-round`: the run ends, `brief_queue.py next --finished` lands it and releases the "
+                 f"round, and the brief is started again with the results. `stop` there needs a word on the round "
+                 f"(`brief_queue.py delegate --withdraw`), and `continue` gives the agent another cycle first.")
     return {"cycle": event.get("cycle"), "turn": {k: result.get(k) for k in ("subtype", "num_turns", "duration_ms")},
             "cost": costs.get(key), "commits": committed, "uncommitted": left[:20],
+            **({"stagedRound": staged} if staged else {}),
             **({"clientError": client_error} if client_error else {}),
             "stoppingPoint": stops, **({"waitingBehind": behind} if behind is not None else {}),
             **watched_plan(folder, data),
@@ -1048,6 +1061,8 @@ def next_thing(run: Run, interval: float) -> dict | None:
                          f"--reason TEXT [--confidence medium]"}
         if event.get("type") == "run":
             out["cycle"] = assessment(run, event)
+            if out["cycle"].get("stagedRound"):   # the run declared a round: a third answer ends the run and keeps its brief open
+                out["answer"] = out["answer"].replace("continue|stop", "continue|stop|await-round")
         return out
     loop = data.get("loop") or {}
     if not loop.get("started"):
@@ -1091,10 +1106,61 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
 
 # -- what the watcher does
 
+HANDOFFS = ("await-round", "stop")
+
+
+def record_handoff(run: Run, verdict: str, reason: str) -> dict:
+    """The watcher's structured word on how the run's leg ends, beside `continue` and `stop`: `await-round`. The
+    physical run ends as with `stop`, and the brief stays open: when it has landed, the queue releases the round the
+    run declared (`brief_queue.py delegate`), and starts the brief again with the round's results. Recorded with the
+    leg it speaks for, so that a later leg needs a word of its own."""
+    data = run.read()
+    if not data:
+        raise Problem(f"no run {run.name} here ({run.dir})")
+    said = {"verdict": verdict, "leg": len(data.get("legs") or []), "reason": reason, "at": conductor.now()}
+    run.update(handoff=said)
+    return said
+
+
+def cmd_handoff(run: Run, verdict: str, reason: str) -> int:
+    """`handoff NAME await-round|stop`: for a run that has ended with no question open (its cycles ran out, its
+    watcher answered `stop` before the round was thought of). It changes nothing of a run under way."""
+    if run.running():
+        raise Problem(f"the run {run.name} is under way: answer its question (`single_run.py answer {run.name} {verdict}`), "
+                      f"or stop it first")
+    print(json.dumps({"handoff": record_handoff(run, verdict, reason),
+                      "next": "`brief_queue.py next --finished` lands the run" + (", releases its round and keeps the brief open for the results"
+                                                                                 if verdict == "await-round" else " and closes its brief")}, indent=1))
+    return 0
+
+
+def staged_round(root: Path, name: str) -> dict | None:
+    """The round a run's brief has staged for the line, when it has: what `await-round` would release."""
+    try:
+        import brief_queue  # asked for when it is needed: it imports this file
+        for e in brief_queue.read(brief_queue.watcher_root(root))["entries"]:
+            if name in (e.get("runs") or {}).values() and e.get("staged"):
+                return {k: e["staged"].get(k) for k in ("round", "planSha256", "positions", "members", "decision", "declaration")}
+    except Exception:
+        return None
+    return None
+
+
 def cmd_answer(run: Run, verdict: str, reason: str, confidence: str) -> int:
     event = conductor.pending(run.dir)
     if event is None or not event.get("needsVerdict"):
         raise Problem(f"no question of the run {run.name} is open (one that was is past its deadline: the loop went on without an answer)")
+    if verdict == "await-round":
+        # A third outcome of a cycle: the loop is told `stop`, and the run's record says why, for the queue.
+        if event.get("type") != "run":
+            raise Problem(f"`await-round` answers a cycle's end, and the open question is a {event.get('type')}")
+        if not staged_round(run.root, run.name):
+            raise Problem(f"the run {run.name} has staged no round (`brief_queue.py delegate FILE`, from inside the run): "
+                          f"there is nothing to wait for, and the answer is `continue` or `stop`")
+        record_handoff(run, "await-round", reason)
+        return conductor.cmd_decide(run.dir, event["n"], "stop", f"await-round: {reason}", confidence)
+    if verdict == "stop" and event.get("type") == "run":
+        record_handoff(run, "stop", reason)
     if verdict not in conductor.answers(event):
         raise Problem(f"the open question ({event.get('type')}) takes {' or '.join(conductor.answers(event))}, not {verdict}")
     return conductor.cmd_decide(run.dir, event["n"], verdict, reason, confidence)
@@ -1668,9 +1734,12 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     w.add_argument("--interval", type=float)
     w.add_argument("--timeout", type=float, default=3300, help="seconds (default 3300, under an hour)")
     a = named("answer", "answer the open question")
-    a.add_argument("verdict", choices=("continue", "stop"))
+    a.add_argument("verdict", choices=("continue", "stop", "await-round"))
     a.add_argument("--reason", required=True)
     a.add_argument("--confidence", choices=("high", "medium"), default="high")
+    h = named("handoff", "for a run that has ended: whether its brief waits for the round it declared, or closes")
+    h.add_argument("verdict", choices=HANDOFFS)
+    h.add_argument("--reason", required=True)
     m = named("message", "print the continue message, or, for a person at their own terminal, set it")
     m.add_argument("text", nargs="?")
     m.add_argument("--file")
@@ -1721,6 +1790,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             return cmd_wait(run, args.interval, args.timeout)
         if args.command == "answer":
             return cmd_answer(run, args.verdict, args.reason, args.confidence)
+        if args.command == "handoff":
+            return cmd_handoff(run, args.verdict, args.reason)
         if args.command == "message":
             return cmd_message(run, text_of(args.text, args.file, "the message"))
         if args.command == "status":

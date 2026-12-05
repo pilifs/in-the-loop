@@ -306,11 +306,12 @@ def integrate(run, workspace, message, at_work):
                                   capture_output=True, text=True, check=True).stdout.strip()
             changed = subprocess.run(["git", "diff", "--name-only", base, incoming], cwd=root, capture_output=True,
                                      text=True, check=True).stdout.splitlines()
-            def original(path):
-                raw = subprocess.run(["git", "show", base + ":" + path], cwd=root, capture_output=True)
+            def original(path, at=None):
+                raw = subprocess.run(["git", "show", (at or base) + ":" + path], cwd=root, capture_output=True)
                 return None if raw.returncode else raw.stdout
+            ours = commit_id(root, "@-")
             try:
-                phase_outputs(folder, scope, original, changed)
+                phase_outputs(folder, scope, original, changed, lambda path: original(path, ours))
             except ValueError as exc:
                 raise Problem(str(exc)) from None
     else:

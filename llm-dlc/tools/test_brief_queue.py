@@ -566,7 +566,7 @@ class TheHandoverToTheLandedCode(HeldQueue):
         calls, commits = [], []
 
         def admit(root, data, api, budget, **given):
-            calls.append({k: v for k, v in given.items() if v})
+            calls.append({k: v for k, v in given.items() if v and k != "only"})   # `only`: the active family's scope (families.py)
             if len(calls) == 1:
                 self.own.write_text("# the code the run landed\n")
                 data["entries"][0]["done"].append("generate-land")

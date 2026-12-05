@@ -58,6 +58,63 @@ class OneDeclaration(unittest.TestCase):
     def lands(self, *paths: str) -> None:
         records.phase_outputs(self.root, SCOPE, lambda path: None, list(paths))
 
+    def test_a_declared_write_lands_from_a_fresh_base_and_a_stale_one_holds_the_whole_landing(self):
+        """A case a round delegated with `writes` lands a file inside them when the line has not changed it since the
+        phase began. When it has, the landing is refused before anything is applied, with both digests; and what
+        nobody may declare stays refused whatever the scope says."""
+        helper, other = "lib/python/made_up_adapter.py", "lib/python/another.py"
+        scope = {**SCOPE, "writes": ["lib/python/made_up_adapter.py", "verification/projects/made/up/assets"]}
+        began = {helper: b"def adapt(): return 1\n"}
+        lands = lambda paths, line, scope_=scope: records.phase_outputs(self.root, scope_, began.get, paths, line.get)
+        lands([helper, CASE + "/plan.json", "verification/projects/made/up/assets/index.json"], dict(began))
+        with self.assertRaisesRegex(ValueError, "cannot land lib/python/another.py directly; keep the source patch"):
+            lands([helper, other], dict(began))   # the control: beside the declared file, an undeclared one is a proposal's
+        with self.assertRaisesRegex(ValueError, "cannot land lib/python/made_up_adapter.py directly"):
+            lands([helper], dict(began), SCOPE)   # and with nothing declared the same file is one too
+        moved = {helper: b"def adapt(): return 2\n"}
+        with self.assertRaises(ValueError) as held:
+            lands([CASE + "/plan.json", helper], moved)
+        said = str(held.exception)
+        for part in ("has a stale base", records.immutable.digest(began[helper])[:12], records.immutable.digest(moved[helper])[:12],
+                     "held whole and nothing of it is applied", CASE + "/proposals/"):
+            self.assertIn(part, said)
+        with self.assertRaisesRegex(ValueError, "this phase began from no file"):
+            records.phase_outputs(self.root, scope, lambda path: None, [helper], moved.get)   # someone else made the file meanwhile
+        # What nobody may declare: the queue's records, the traces, a person's decisions, another case, the rendered inventory.
+        for path in ("llm-dlc/allowlist.json", "llm-dlc/traces/x.jsonl", "llm-dlc/loops/rounds/campaign/1/declaration.json",
+                     "verification/projects/made/up/2/x/review.json", "lib/tests/costs.json", "CLAUDE.md", "lib/../CLAUDE.md", ".claude/settings.json"):
+            self.assertIsNotNone(records.declarable(path), path)
+            if not path.startswith("llm-dlc/traces/"):   # the tools' own traces land by their own rule, declared or not
+                with self.assertRaises(ValueError, msg=path):
+                    lands([path], {}, {**SCOPE, "writes": [path]})
+        for path in ("lib/python", "jobs/readiness.py", "examples/tools/find.py", "llm-dlc/tools/project_pr.py",
+                     "verification/projects/apache/kafka/hints.md", "verification/projects/apache/kafka/assets"):
+            self.assertIsNone(records.declarable(path), path)
+        told = records.outputs_text(self.root, scope, "domain")
+        self.assertIn("declared it writes beyond its own case: `lib/python/made_up_adapter.py`, `verification/projects/made/up/assets`", told)
+        self.assertNotIn("declared it writes", records.outputs_text(self.root, SCOPE, "domain"))
+
+    def test_two_siblings_measured_test_costs_both_land_and_one_projection_reads_them_together(self):
+        """Each of two cases of a round measures the same test and commits its own observation: both landings are
+        admitted (an observation is added, never changed), and the inventory's projection reads the two together."""
+        import cost_observations
+        one, two = dict(SCOPE, producer="pr-a-domain"), dict(SCOPE, producer="pr-b-domain")
+        test = dict(tree="a" * 40, profile="debug", language="python", file="lib/python/test_made_up.py", name="T.test_x", scope="run alone",
+                    outcome="passed")
+        first = cost_observations.observation(self.root, attempt="pr-a.001", seconds=2.0, producer=one["producer"], **test)
+        records.phase_outputs(self.root, one, lambda path: None, [first.relative_to(self.root).as_posix()], lambda path: None)
+        landed = {first.relative_to(self.root).as_posix(): first.read_bytes()}
+        second = cost_observations.observation(self.root, attempt="pr-b.001", seconds=4.0, producer=two["producer"], **test)
+        records.phase_outputs(self.root, two, landed.get, [second.relative_to(self.root).as_posix()], landed.get)
+        self.assertNotEqual(first, second)
+        frozen = {"evidence": {"python": {}, "rust": {}}}
+        tests = {"python": [{"file": test["file"], "name": test["name"]}], "rust": []}
+        samples = cost_observations.project(self.root, frozen, tests, lambda sample: sorted(value for value, _ in sample["single"]))
+        self.assertEqual(samples["python", test["file"], test["name"]], [2.0, 4.0], "neither sibling's measurement replaced the other's")
+        first.write_bytes(first.read_bytes().replace(b"2.0", b"9.0"))
+        with self.assertRaisesRegex(ValueError, "changed an already published record"):   # the control: a sibling cannot rewrite one
+            records.phase_outputs(self.root, two, landed.get, [first.relative_to(self.root).as_posix()], landed.get)
+
     def test_a_file_a_prompt_names_is_a_file_the_landing_admits_and_the_reverse(self):
         """Every file a phase's template is given a name for lands, the phase is told every one of them when it
         starts, and a file added to the declaration reaches both at once."""
@@ -97,7 +154,7 @@ class OneDeclaration(unittest.TestCase):
                 self.assertIn("{" + key + "}", text, f"the generate texts name {key}")
 
     def test_the_rest_of_what_a_phase_may_land_is_told_from_the_same_rows(self):
-        scope = {**SCOPE, "setup": "verification/setups/made-up-setup"}
+        scope = {**SCOPE, "setup": "verification/setups/made-up-setup", "writes": ["lib/python/made_up_adapter.py"]}
         told = records.outputs_text(self.root, scope, "domain")
         for words in (f"`{CASE}/`", "`verification/setups/made-up-setup/`", "sync.py allow propose", "verification/jobs/",
                       "verification/batches/", "verification/readiness/", "--reserve-example", f"`{CASE}/proposals/`"):

@@ -20,6 +20,43 @@ Once the plan selects a caller, `original-deployment.json` combines those invent
 
 Setup artifact manifests can include a `members` map of ZIP names to SHA-256s of their uncompressed bytes. On a whole-JAR mismatch the worker compares the executed archive with that inventory. The review names added, removed and changed members, or reports identical contents. Earlier receipts with only selected class hashes retain their limited coverage. The full archive digests still identify both builds.
 
+## A brief that delegates rounds
+
+A product brief that needs proofs of pull requests does not run them itself and does not ask to be requeued. Its run is the campaign's evaluator: it commits its work, declares one finite round, and ends its turn. The watcher lands the run, the line produces each review, and the same brief is started again, once, with the round's results. One round is declared at a time, since what a round shows decides the next.
+
+Write the round as a JSON file and stage it from your run's own workspace:
+
+```json
+{
+  "parent": "kafka-affinity",
+  "round": "2",
+  "decision": "whether the two reusable assets from round 1 transfer to six further consumer-group changes",
+  "requires": ["1"],
+  "positions": [
+    {"position": "kip-848-rebalance", "url": "https://github.com/apache/kafka/pull/14000"},
+    {"position": "offset-commit", "url": "apache/kafka#14100",
+     "revisions": {"parent": "<40 hex>", "fix": "<40 hex>"}},
+    {"position": "shared-adapter", "url": "apache/kafka#14200", "workType": "shared-change",
+     "writes": ["lib/python/kafka_adapter.py"], "after": ["kip-848-rebalance"]}
+  ]
+}
+```
+
+```sh
+python3 llm-dlc/tools/rounds.py check round-2.json          # optional: validate, print the plan digest, write nothing
+python3 llm-dlc/tools/brief_queue.py delegate round-2.json  # stage it: written to llm-dlc/loops/rounds/PARENT/ROUND/declaration.json
+```
+
+Then commit (the declaration is part of your phase), say in your last message which round waits, and end your turn. Nothing of a staged round runs until your phase has landed and the watcher has given the word `await-round`. Staging the same file again changes nothing, and until the release a corrected file replaces the draft. You may not release, requeue or pin sessions yourself, and the queue refuses a `delegate` from a run that is not the parent's.
+
+- **A position** is one pull request under a name of your choosing. `revisions` pins both commits when the comparison must be exactly that pair; a pair the pull request does not resolve to is refused. `after` orders positions within the round. A position with one membership needs no `members`.
+- **Two arms of one pull request** are two `members` with assessment keys and arms of their own (`{"assessment": "r4-baseline", "arm": "baseline", ...}`): each gets its own entry, folder, workspace and review, and the receipt says whether the two are a pair.
+- **A review that exists already** is taken with `{"operation": "observe", "review": ".../review.json", "commit": "<40 hex>"}`: nothing runs and nothing is spent. A delegated member whose question is reported already is refused and names the report, so decide which you mean. A repeat of one of your own sealed first attempts is `{"attempt": "reassessment", "assessment": NEW-KEY, "of": {"round": ID, "slot": SLOT}, "reason": TEXT}`.
+- **A shared change** (`"workType": "shared-change"`) names what it writes beyond its own case folder in `writes`: shared source under `lib/`, `jobs/`, `examples/tools/` or `llm-dlc/tools/`, or what an upstream project's cases share under `verification/projects/OWNER/REPO/`. One writer at a time is admitted for an overlapping scope, and its landing is held whole if the line changed one of those files since it began. A case that declares nothing lands only its own files, and leaves a shared edit as a proposal as before.
+- **`policy`** `{"budget": "seal"}` returns the round with what it has when the spend limit stops it; the default parks the round until the limit changes. **`exclusive`** `{"through": "5"}` keeps other briefs from a turn until your round 5 is sealed.
+
+What comes back is `results/SEAL.md` and its receipt beside the declaration: every declared position with its outcome and review, each blocker exactly as the line recorded it, any exposure, and the round's cost. A blocked, refused or budget-stopped member is in the denominator, never dropped. `reported` means the review is landed for that exact question; read it for what it proved and what it left open. A campaign's whole plan can be checked without starting anything: `python3 llm-dlc/tools/rounds.py forecast FILE` reads a list of rounds and prints their sizes, the unique comparisons, the first-attempt memberships, the evaluator phases and the handoffs. [Records and rules](specification.md#families-and-rounds)
+
 ## Worker handoff
 
 For a changed direct Maven runtime dependency, intake asks which class a downstream JVM actually loads and from which archive. For changed service merging, check the published bundle's descriptor, enumerate and instantiate the provider, and check its defining archive. Register an unchanged public call or a second provider on both revisions. Test-scoped dependencies keep their build consumer. The proposed observation in `routing.json` guides the caller author and needs its own measured result.

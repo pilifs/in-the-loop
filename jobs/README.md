@@ -1151,6 +1151,18 @@ would have. A hook after a collect has an outcome of its own: the results are co
 with, and a hook that failed is kept (`.state/last-collect.json`) and named by `status` and `view` until a later
 collect runs it again.
 
+### The family gate
+
+The brief queue works for one family of entries at a time ([families and rounds](../llm-dlc/specification.md#families-and-rounds)), and a runner must not start a parked family's queued job behind its back: the job's result would be collected for work nobody may land yet, and its CPUs and memory would be taken from the family that is active. So the queue writes a gate, and the runner reads it (`jobs/family_gate.py`).
+
+- **The gate** is one small file, `verification-families.json` beside the drain mark in the shared store (`.state/families.json` in a checkout with no store): `itl-family-gate/v1` with the `active` family, the `parked` ones, the turn's `epoch`, who wrote it and when. The queue rewrites it whenever the selection is looked at.
+- **A job names its family by a label**, `proof-family`. A worker's scope carries its family, and `assembly_records.attach` puts the label on every job the worker submits; a resolution job takes it from the job that asked. A job with another family's label is refused at attachment.
+- **Admission.** A queued job whose label names a parked family is left waiting (`deferred`), with the reason: `its family KEY is parked: the active family is OTHER (turn N)`. It starts when its family is active. A job that is running is never touched: a parked family's running jobs go on, and their results are collected as any other.
+- **A job with no family is never held.** What a person, the advisor or the watcher submits carries no label and starts under the ordinary limits whatever the gate says. A family the gate does not name is not parked.
+- **A gate that cannot be read** holds exactly the jobs that name a family, with `the family gate cannot be read`, and no other job. No gate at all holds nothing.
+
+The lifecycle `view` gives a queued job of a parked family the same reason in `why`, with or without a runner at work, and has the gate itself as `families`. The gate decides only whether a job may start now. It adds no CPU, memory or disk and changes no limit.
+
 ## Attempts
 
 ### Concurrent Proof Workflow jobs
