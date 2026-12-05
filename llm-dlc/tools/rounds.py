@@ -89,6 +89,13 @@ def url_of(value) -> str:
     raise Problem(f"a position names a public pull request, as https://github.com/OWNER/REPO/pull/N or OWNER/REPO#N: {value!r}")
 
 
+def _round_id(value) -> str:
+    """A round's id as text: a string, or a whole number (round 0 is a round); anything else is no id."""
+    if isinstance(value, bool) or not isinstance(value, (str, int)):
+        return ""
+    return str(value)
+
+
 def slot_of(position: str, assessment: str | None) -> str:
     return f"{position}--{assessment or 'original'}"
 
@@ -122,6 +129,11 @@ def normalized_view(name: str, view) -> dict:
     unknown = set(view) - {"mode", "snapshot", "assets", "forkOf", "admissible", "fallback", "note", "name", "sha256"}   # the last two are derived
     if unknown:
         raise Problem(f"the view {name} has no field {', '.join(sorted(unknown))}")
+    if mode != "fork" and any(view.get(k) is not None for k in ("forkOf", "admissible", "fallback")):
+        raise Problem(f"the view {name} is `{mode}`: `forkOf`, `admissible` and `fallback` belong to a `fork` view, and a session "
+                      f"that inherits context is declared as one")
+    if view.get("assets") is not None and not isinstance(view["assets"], list):
+        raise Problem(f"the view {name}: `assets` is a list")
     out = {"name": name, "mode": mode}
     if view.get("snapshot") is not None:
         if not SHA.fullmatch(str(view["snapshot"])):
@@ -138,6 +150,9 @@ def normalized_view(name: str, view) -> dict:
     if mode == "ordinary" and (assets or "snapshot" in out):
         raise Problem(f"the view {name} is `ordinary`, the line as it stands: it pins no assets (use `assisted-assets`)")
     if mode in ("blind", "assisted-assets"):
+        if "snapshot" not in out:
+            raise Problem(f"the view {name} is `{mode}`: it names the commit its worker's view of this repository's records is "
+                          f"frozen at (`snapshot`). What was recorded since is other work's, and is hidden unless the view lists it")
         out["assets"] = sorted(assets, key=lambda a: a["path"])
     if mode == "fork":
         if not isinstance(view.get("forkOf"), str) or not view["forkOf"]:
@@ -166,7 +181,7 @@ def normalized(document) -> dict:
                                "views", "positions", "planSha256", "exclusive"}
     if unknown:
         raise Problem(f"a round's declaration has no field {', '.join(sorted(unknown))}")
-    parent, round_ = document.get("parent"), str(document.get("round") if document.get("round") is not None else "")
+    parent, round_ = document.get("parent"), _round_id(document.get("round"))
     if not isinstance(parent, str) or not KEY.fullmatch(parent):
         raise Problem("`parent` names the queue entry of the brief that declares the round")
     if not ROUND.fullmatch(round_):
@@ -189,11 +204,13 @@ def normalized(document) -> dict:
             continue
         views[name] = normalized_view(name, view)
     requires = []
+    if not isinstance(document.get("requires") or [], list):
+        raise Problem("`requires` is a list of earlier rounds of the same parent")
     for row in document.get("requires") or []:
-        row = {"round": row} if isinstance(row, (str, int)) else row
-        if not isinstance(row, dict) or not ROUND.fullmatch(str(row.get("round") or "")) or row.get("state", "sealed") != "sealed":
+        row = {"round": row} if isinstance(row, (str, int)) and not isinstance(row, bool) else row
+        if not isinstance(row, dict) or not ROUND.fullmatch(_round_id(row.get("round"))) or row.get("state", "sealed") != "sealed":
             raise Problem("`requires` lists earlier rounds of the same parent that must be sealed first, as {\"round\": ID}")
-        requires.append({"round": str(row["round"]), "state": "sealed"})
+        requires.append({"round": _round_id(row["round"]), "state": "sealed"})
     if any(r["round"] == round_ for r in requires):
         raise Problem("a round cannot require itself")
     policy = document.get("policy") or {}
@@ -217,6 +234,8 @@ def normalized(document) -> dict:
         if any(p["position"] == key for p in positions):
             raise Problem(f"the position {key} is declared twice")
         url = url_of(row.get("url") or row.get("case"))
+        if row.get("url") and row.get("case") and url_of(row["case"]) != url:
+            raise Problem(f"position {key} names two pull requests (`url`: {row['url']}, `case`: {row['case']}): one of the two fields is enough")
         if row.get("producer", "assembly-line") != "assembly-line":
             raise Problem(f"position {key}: a round's reviews are produced by the line (`producer: assembly-line`). A review "
                           f"that exists already is an `observe` member")
@@ -226,6 +245,8 @@ def normalized(document) -> dict:
         work = row.get("workType", "proof-case")
         if work not in WORK_TYPES:
             raise Problem(f"position {key}: `workType` is one of {', '.join(WORK_TYPES)}, not {work!r}")
+        if not isinstance(row.get("writes") or [], list):
+            raise Problem(f"position {key}: `writes` is a list of repository paths, such as [\"lib/python/kafka_adapter.py\"]")
         writes = sorted({_path_scope(w, f"position {key}, `writes`") for w in row.get("writes") or []})
         if work == "shared-change" and not writes:
             raise Problem(f"position {key} is a shared change: it names the shared resource it writes (`writes`), so that one "
@@ -263,8 +284,15 @@ def normalized(document) -> dict:
             attempt = m.get("attempt", "first")
             if attempt not in ("first", "reassessment"):
                 raise Problem(f"position {key}: `attempt` is `first` or `reassessment`")
+            if m.get("slot") not in (None, slot_of(key, assessment)):
+                raise Problem(f"position {key}: a member's slot is derived from its position and assessment ({slot_of(key, assessment)}), "
+                              f"and is not declared otherwise ({m['slot']!r})")
+            if m.get("arm") is not None and (not isinstance(m["arm"], str) or not m["arm"].strip()):
+                raise Problem(f"position {key}: `arm` is the arm's name")
             member = {"slot": slot_of(key, assessment), "assessment": assessment, "arm": str(m.get("arm") or (assessment or "single")),
                       "operation": operation, "attempt": attempt, "mode": mode, "session": session, "view": view}
+            if any(other["arm"] == member["arm"] for other in out):
+                raise Problem(f"position {key}: two members are the arm {member['arm']}: each arm of a position has a name of its own")
             if attempt == "reassessment":
                 of = m.get("of")
                 if (not isinstance(of, dict) or not ROUND.fullmatch(str(of.get("round") or "")) or not isinstance(of.get("slot"), str)
@@ -318,16 +346,23 @@ def normalized(document) -> dict:
     for p in positions:
         visit(p["position"])
     exclusive = document.get("exclusive")
-    if exclusive is not None and (not isinstance(exclusive, dict) or not ROUND.fullmatch(str(exclusive.get("through") or ""))):
+    if exclusive is not None and (not isinstance(exclusive, dict) or set(exclusive) != {"through"} or not ROUND.fullmatch(_round_id(exclusive.get("through")))):
         raise Problem("`exclusive` names the later round through which no other product family lands in between: {\"through\": ROUND}")
+    phase, amends, accepts = document.get("phase"), document.get("amends"), document.get("accepts")
+    if phase is not None and (isinstance(phase, bool) or not isinstance(phase, int) or phase < 0):
+        raise Problem(f"`phase` is the number of the parent's phase that declares the round, a whole number: {phase!r}")
+    if amends is not None and not ROUND.fullmatch(_round_id(amends)):
+        raise Problem(f"`amends` names the round of this parent that this one amends, by its id: {amends!r}")
+    if accepts is not None and (not isinstance(accepts, str) or not accepts.strip()):
+        raise Problem(f"`accepts` says who may accept the round's results, in words (the default is `parent`): {accepts!r}")
     out = {"schema": DECLARATION, "parent": parent, **({"family": family} if family else {}), "round": round_,
-           **({"phase": int(document["phase"])} if document.get("phase") is not None else {}),
-           **({"amends": str(document["amends"])} if document.get("amends") else {}),
-           "requires": requires, "decision": decision.strip(), "accepts": str(document.get("accepts") or "parent"),
+           **({"phase": phase} if phase is not None else {}),
+           **({"amends": _round_id(amends)} if amends is not None else {}),
+           "requires": requires, "decision": decision.strip(), "accepts": (accepts or "parent").strip(),
            "policy": {"budget": policy.get("budget", "park")},
            "views": {name: view for name, view in sorted(views.items()) if name == LINE_VIEW or any(
                m["view"] == name for p in positions for m in p["members"])},
-           **({"exclusive": {"through": str(exclusive["through"])}} if exclusive else {}),
+           **({"exclusive": {"through": _round_id(exclusive["through"])}} if exclusive else {}),
            "positions": positions}
     if out.get("amends") == round_:
         raise Problem("a round cannot amend itself: an amendment is a round of its own")
@@ -458,6 +493,8 @@ def membership_record(declaration: dict, member: dict, entry: dict | None, *, fa
             "planSha256": declaration["planSha256"], "position": member["position"], "slot": member["slot"], "url": member["url"],
             "pinned": member.get("revisions"), "assessment": member["assessment"], "arm": member["arm"],
             "attempt": member["attempt"], **({k: member[k] for k in ("of", "reason", "changedInputs", "repairInformed") if k in member}),
+            # A rerun that knows of a repair is an assisted one, whatever its view is called, and is never read as a blind arm.
+            **({"label": "assisted"} if member.get("repairInformed") else {}),
             "operation": member["operation"], "workType": member["workType"], "writes": member["writes"], "after": member["after"],
             "requested": {"mode": member["mode"], "session": member["session"], "view": member["view"], "viewSha256": view["sha256"]},
             "view": view, "entry": entry.get("name") if entry else None, "case": entry.get("project") if entry else None,
@@ -508,6 +545,12 @@ def settled(outcomes: list[dict]) -> bool:
     return all(o["state"] in TERMINAL for o in outcomes)
 
 
+def held_against(found: list | None) -> list:
+    """The exposures that count against a member: all but a single matching line, which may be a coincidence and is
+    listed for the evaluator to judge."""
+    return [x for x in found or [] if x.get("kind") != "single line"]
+
+
 def pairs(declaration: dict, outcomes: dict[str, dict], exposures: dict[str, list]) -> list[dict]:
     """Each position with more than one arm: whether its arms are a pair (each reported, none exposed, under one
     tool revision), and when not, why. An unpaired or exposed position stays in the denominator."""
@@ -520,8 +563,9 @@ def pairs(declaration: dict, outcomes: dict[str, dict], exposures: dict[str, lis
             o = outcomes[m["slot"]]
             if o["state"] != "reported":
                 why.append(f"{m['arm']} is {o['state']}" + (f" ({o['why']})" if o.get("why") else ""))
-            if exposures.get(m["slot"]):
-                why.append(f"{m['arm']} is exposed ({'; '.join(sorted({x['route'] for x in exposures[m['slot']]}))})")
+            held = held_against(exposures.get(m["slot"]))
+            if held:
+                why.append(f"{m['arm']} is exposed ({'; '.join(sorted({x['route'] for x in held}))})")
         tools = {m["arm"]: (outcomes[m["slot"]].get("effective") or {}).get("toolRevision") for m in p["members"]}
         if len({t for t in tools.values() if t}) > 1:
             why.append("the arms ran under different tool revisions (" + ", ".join(f"{arm}: {str(t)[:12]}" for arm, t in tools.items()) + "): "
@@ -582,7 +626,7 @@ def summary_text(receipt: dict, receipt_path: str) -> str:
         o = r["outcome"]
         where = (f"`{o['evidence']['review']}` (read at `{str(o['evidence'].get('commit'))[:12]}`)" if o.get("evidence")
                  else (o.get("why") or "")).replace("|", "\\|")
-        exposed = " · **exposed**" if r.get("exposures") else ""
+        exposed = " · **exposed**" if held_against(r.get("exposures")) else ""
         lines.append(f"| {r['position']} | {r['arm']} | {r['url']} | {o['state']}{exposed} | {where} |")
     if receipt["pairs"]:
         lines += ["", "**Pairs.** " + "; ".join(

@@ -850,7 +850,9 @@ def lane(data: dict) -> list[dict]:
         return []
     head = mine[0]
     live = live[live.index(head):]
-    out = [head] + [e for e in live[1:] if e.get("agent")]
+    # A further agent whose brief waits for the round it delegated holds no session: it is not in the lane, and is
+    # back in it, for its return, when the round has settled.
+    out = [head] + [e for e in live[1:] if e.get("agent") and not families.waiting_parent(e)]
     if head.get("project") or head.get(SETTINGS_BY) != "kind":
         return out
     kind = effective(data, head)["kind"]
@@ -858,7 +860,7 @@ def lane(data: dict) -> list[dict]:
     for e in live[1:]:
         if len(out) >= count:
             break
-        if e in out:
+        if e in out or families.waiting_parent(e):
             continue
         s = effective(data, e) if not e.get("project") and e.get(SETTINGS_BY) == "kind" else None
         if s is None or s["kind"] != kind or s["generate"] != "none" or s["client"] not in FORKING_CLIENTS:
@@ -1696,8 +1698,12 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 if former:
                     prior = max(former, key=lambda r:r["submittedAt"])
                     record["previousReport"] = str(project_pr.folder(prior) / "review.md")
-                if inputs is not None and not inputs.get("previousReport"):
-                    record.pop("previousReport", None)   # its view names no earlier report: none is put before the worker
+                if inputs is not None:
+                    # Under a view the earlier report is the one the view lists, by its own path, or none: never the
+                    # latest other assessment's, which may be a sibling's and hidden from this worker.
+                    record.pop("previousReport", None)
+                    if isinstance(inputs.get("previousReport"), str):
+                        record["previousReport"] = inputs["previousReport"]
             else:
                 record = project_pr.comparison(url, get or project_pr.github)
         except project_pr.Problem as exc:
@@ -1731,8 +1737,10 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
             if not path.is_file():
                 previous = project_pr.history(root, url)
                 record.update(submittedAt=datetime.now(timezone.utc).isoformat(timespec="microseconds"), entry=name)
-                if previous and not assessment and (inputs is None or inputs.get("previousReport")):
+                if previous and not assessment and inputs is None:
                     record["previousReport"] = str(project_pr.folder(previous[0]) / "review.md")
+                elif not assessment and isinstance((inputs or {}).get("previousReport"), str):
+                    record["previousReport"] = inputs["previousReport"]
                 # The project's hints: discovered for an ordinary submission (every hint file of the repository on the
                 # line), and exactly the declared ones for a case under a view, whatever the line holds beside them.
                 declared = None if inputs is None else inputs.get("projectHints")
@@ -1981,6 +1989,18 @@ def landed_bytes(root: Path, path: str, commit: str | None = None) -> bytes | No
     """A file as a commit of the line holds it (the landed line's last commit when none is named), or None."""
     r = run_common.jj(root, "file", "show", "-r", commit or "@-", "--", Landed.named(path), snapshot=False)
     return r.stdout.encode() if r.returncode == 0 else None
+
+
+def landed_is_file(root: Path, path: str) -> bool:
+    """Whether the landed line holds one file at PATH (a folder is not an asset: `jj file show` would give its files
+    one after the other, and a digest of that binds nothing)."""
+    r = run_common.jj(root, "file", "list", "-r", "@-", "--", Landed.named(path), snapshot=False)
+    return r.returncode == 0 and r.stdout.split("\n")[:-1] == [path]
+
+
+def unpublished_sealed(root: Path, parent: str, round_: str) -> list[str]:
+    import worker_view
+    return worker_view.unpublished(root, parent, round_)
 
 
 def landed_holds(root: Path, commit: str) -> bool:
@@ -2913,9 +2933,11 @@ def land_refusal(root: Path, entry: dict, run_name: str | None) -> str | None:
             scope = assembly_records.worker(Path(folder))
             if not scope:
                 return "the project workspace lacks its producer identity"
+            scope = landing.with_declared_writes(root, scope)
             base = subprocess.run(["git", "merge-base", incoming, landing.commit_id(root, "@-")], cwd=root, capture_output=True,
                                   text=True, check=True).stdout.strip()
-            files = subprocess.run(["git", "diff", "--name-only", base, incoming], cwd=root, capture_output=True, text=True,
+            # --no-renames: a file moved into the case's folder is a deletion where it was, and is asked as one.
+            files = subprocess.run(["git", "diff", "--no-renames", "--name-only", base, incoming], cwd=root, capture_output=True, text=True,
                                    check=True).stdout.splitlines()
             def original(path, at=None):
                 raw = subprocess.run(["git", "show", (at or base) + ":" + path], cwd=root, capture_output=True)
@@ -3018,6 +3040,14 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
             # then the entries of the lane in the queue's order, each once.
             entry = (next((e for e in working if finished and e["name"] == speaks_for and e["name"] not in visited), None)
                      or next((e for e in working if e["name"] not in visited), None))
+            if acknowledge or parked or resume_run:
+                # A word for a run of a parked family is stale: nothing of it is continued or landed until its
+                # family is active again, and what its jobs returned is kept until then. Said before anything else:
+                # a word that is dropped with "nothing to start" would look taken.
+                spoken = (acknowledge or parked or resume_run)[0]
+                owner = next((e for e in dead_letter.everywhere(data) if spoken in (e.get("runs") or {}).values()), None)
+                if owner is not None and (stale := families.refusal(data, owner, f"`next` for the run {spoken}")):
+                    raise Problem(stale)
             if entry is None and working:
                 break  # every entry of the lane has been taken as far as it goes
             if entry is None and families.live(data):
@@ -3032,13 +3062,6 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                                   f"nothing to start: the queue's {len(data[dead_letter.LIST])} other entr"
                                   f"{'y is' if len(data[dead_letter.LIST]) == 1 else 'ies are'} in the dead-letter list (`brief_queue.py list`)")
                 break
-            if acknowledge or parked or resume_run:
-                # A word for a run of a parked family is stale: nothing of it is continued or landed until its
-                # family is active again, and what its jobs returned is kept until then.
-                spoken = (acknowledge or parked or resume_run)[0]
-                owner = next((e for e in dead_letter.everywhere(data) if spoken in (e.get("runs") or {}).values()), None)
-                if owner is not None and (stale := families.refusal(data, owner, f"`next` for the run {spoken}")):
-                    raise Problem(stale)
             if entry.get("project") and data.get("assembly"):
                 if finished and not acknowledge:
                     raise Problem("finish the exact project run with --finish RUN GENERATION")

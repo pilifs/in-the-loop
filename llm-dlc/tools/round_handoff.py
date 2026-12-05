@@ -105,8 +105,24 @@ def delegate(q, root: Path, source: Path) -> dict:
                             f"(`brief_queue.py set {name} family={declaration['family']}`, before it has begun), or leave "
                             f"`family` out")
         known = rounds.rounds_of(entry)
+        unsealed = [need["round"] for need in declaration["requires"] if (known.get(need["round"]) or {}).get("state") != "sealed"]
+        if unsealed:
+            # A parent declares its next round when the last one is back, so what it requires is sealed by then. A
+            # round that names one that is not (a mistyped id, an abandoned round) would wait for it for ever.
+            raise q.Problem(f"round {round_} requires round {', '.join(unsealed)} of {name}, which "
+                            f"{'is' if len(unsealed) == 1 else 'are'} not sealed ({', '.join(sorted(r for r, st in known.items() if st.get('state') == 'sealed')) or 'none is'}): "
+                            f"`requires` names rounds of this brief whose results receipt is written")
         for member in rounds.memberships(declaration):
             if member["attempt"] != "reassessment":
+                # A pull request an earlier round of this brief attempted is not attempted "first" again under another
+                # key: after the seal a repeat is a reassessment, linked to the attempt it repeats and to its reason.
+                earlier = next(((r, slot) for r, st in known.items() if r != round_ and st.get("state") != "abandoned"
+                                for slot, url_ in (st.get("urls") or {}).items() if url_ == member["url"]), None)
+                if earlier and member["operation"] == "delegate":
+                    raise q.Problem(f"{member['slot']} is declared as a first attempt of {member['url']}, which round {earlier[0]} of {name} "
+                                    f"attempted already ({earlier[1]}): a repeat is a `reassessment` with a key of its own that "
+                                    f"names it (`\"reassessment\": {{\"of\": {{\"round\": \"{earlier[0]}\", \"slot\": \"{earlier[1]}\"}}, "
+                                    f"\"reason\": TEXT}}`)")
                 continue
             first = known.get(member["of"]["round"]) or {}
             if first.get("state") != "sealed" or member["of"]["slot"] not in (first.get("slots") or []):
@@ -219,6 +235,7 @@ def await_round(q, root: Path, data: dict, entry: dict, run: str, said: dict) ->
         "planSha256": declaration["planSha256"], "state": "released", "phase": phase, "releasedAt": q.now(), "line": landed.commit,
         "declaration": staged["declaration"], "family": family, "epoch": (data.get("families") or {}).get("epoch"),
         "slots": [m["slot"] for m in members], "assessments": {m["slot"]: m["assessment"] for m in members},
+        "urls": {m["slot"]: m["url"] for m in members},
         "decision": declaration["decision"], "policy": declaration["policy"],
         **({"amends": declaration["amends"]} if declaration.get("amends") else {}),
         **({"exclusive": declaration["exclusive"]} if declaration.get("exclusive") else {})}
@@ -274,10 +291,13 @@ def release(q, root: Path, report: dict | None = None) -> list[dict]:
         if unsealed:
             _note(q, root, name, held=f"round {round_} is released when round {', '.join(unsealed)} of {name} is sealed")
             continue
-        todo = [m for m in rounds.memberships(declaration) if not (root / member_path(name, round_, m["slot"])).is_file()]
-        if not todo:
+        if state.get("membersOnLine"):
             continue
-        family, written = state["family"], []
+        members = rounds.memberships(declaration)
+        todo = [m for m in members if not (root / member_path(name, round_, m["slot"])).is_file()]
+        # A record that a release cut off before its commit left in the checkout is committed with the rest: the
+        # commit takes every record of the round that the line does not hold yet, whoever wrote it.
+        family, written = state["family"], [str(member_path(name, round_, m["slot"])) for m in members if m not in todo]
         for member in todo:
             child, refused = None, None
             if member["operation"] == "delegate":
@@ -314,6 +334,8 @@ def release(q, root: Path, report: dict | None = None) -> list[dict]:
                  f"Each membership of round {round_} of the brief {name} (plan {declaration['planSha256'][:12]}) has its record "
                  f"under {rounds.folder(name, round_)}/members/, with the queue entry that works it, the view it was "
                  f"declared with and what was in force when it was admitted.")
+        with q.locked(root) as fresh:
+            rounds.rounds_of(named(q, fresh, name))[round_]["membersOnLine"] = True
         _note(q, root, name, held=None)
     if report is not None and done:
         report.setdefault("released", []).extend(done)
@@ -329,7 +351,8 @@ def view_refusal(q, root: Path, view: dict) -> dict | None:
             f"its view {view['name']} forks the session {view['forkOf']}, and starting a case's session as a fork of a named "
             f"session is not built (ARCHITECTURE.md, What is not built yet). The view names no fallback (`fallback: fresh`), so "
             f"nothing is generated for it")}}
-    missing = worker_view.unavailable_assets(view, lambda path: q.landed_bytes(root, path))
+    missing = worker_view.unavailable_assets(view, lambda path: q.landed_bytes(root, path),
+                                             (lambda path: q.landed_is_file(root, path)) if hasattr(q, "landed_is_file") else None)
     if missing:
         return {"refused": {"blocker": "view", "why": f"its view cannot be given as declared: {'; '.join(missing)}"}}
     return None
@@ -346,7 +369,10 @@ def _note(q, root: Path, name: str, *, held: str | None) -> None:
 
 
 def _settings(q, data: dict, child: dict) -> dict:
-    s = q.effective(data, child)
+    """What each phase of a case is started with: its kind's settings, with the dispatcher's own in place of them
+    where it overrides (proof_line.admit: every phase of a case starts a session of its own, whatever the kind's
+    session policy says for a brief)."""
+    s = {**q.effective(data, child), "session": "new", "generateSession": "new"}
     return {phase: {k: s.get(k) for k in keys} for phase, keys in q.PHASE_KEYS.items()}
 
 
@@ -370,6 +396,11 @@ def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: st
                                for a, m in ((p["position"], mm) for mm in p["members"])]}
     view = declaration["views"][member["view"]]
     child["view"] = {**view, "session": member["session"], "requested": member["mode"]}
+    # What the other views of its round list and its own does not: hidden from it wherever it is (worker_view.hidden).
+    mine = {a["path"] for a in view.get("assets") or []}
+    withheld = sorted({a["path"] for other in declaration["views"].values() for a in other.get("assets") or []} - mine)
+    if withheld and view["mode"] != "ordinary":
+        child["view"]["withheld"] = withheld
     if view["mode"] == "fork":   # reached only with `fallback: fresh` (view_refusal): the fork itself is not built
         child["view"].update(session="fresh", effective="fresh", fallbackTaken=(
             f"fresh: starting a case's session as a fork is not built, so the worker began without the context of the session "
@@ -490,7 +521,8 @@ def costs_of(q, root: Path, data: dict, executions: list[tuple[str, str, str]], 
         totals["executions"] += 1
         totals["turns"] += row["turns"]
         totals["unknownTurns"] += row["unknownTurns"]
-        totals["starts"] += held.get("admissions") or (1 if said else 0)
+        # A case's starts are its admissions in the ledger; a brief's run has no row there, and each of its legs was a start.
+        totals["starts"] += held.get("admissions") or len(q.single_run.Run(root, run).read().get("legs") or []) or (1 if said else 0)
         rows.append(row)
     for key in ("actualUsd", "estimatedUsd", "reservedUsd"):
         totals[key] = round(totals[key], 6)
@@ -559,23 +591,47 @@ def settle(q, root: Path, report: dict | None = None) -> list[dict]:
         if not (root / summary).is_file():
             immutable.publish(root / summary, rounds.summary_text(receipt, str(target)).encode())
         published = q.publish_sealed(root, name, round_) if hasattr(q, "publish_sealed") else []
+        # The receipt is on the line before the queue says the round is settled: a call cut off at the commit is
+        # finished by the next one (the receipt on file is found, the log's line is not written twice), and no brief
+        # is returned to with a summary the line does not hold.
+        if not _logged(q, root, "settled", name, receipt["sealSha256"]):
+            q.log(root, "settled", name, round=round_, sealSha256=receipt["sealSha256"], results=str(target),
+                  byOutcome=receipt["denominator"]["byOutcome"], blockers=len(receipt["blockers"]), exposures=len(receipt["exposures"]))
+        q.commit(root, [str(target), str(summary), *published, q.LOG], f"Seal round {round_} of {name}",
+                 f"Every membership of round {round_} of the brief {name} has a landed report or a recorded disposition "
+                 f"({', '.join(f'{n} {s}' for s, n in sorted(receipt['denominator']['byOutcome'].items()))}). The results receipt "
+                 f"{target} is the round's one record of them, and {summary} is what the brief's next phase is given.")
         with q.locked(root) as fresh:
             mine = named(q, fresh, name)
             mine["awaiting"]["settled"] = {"sealSha256": receipt["sealSha256"], "results": str(target), "summary": str(summary),
                                            "at": q.now(), "byOutcome": receipt["denominator"]["byOutcome"]}
             rounds.rounds_of(mine)[round_].update(state="sealed", sealSha256=receipt["sealSha256"], results=str(target),
                                                   summary=str(summary), sealedAt=receipt["sealedAt"])
-        q.log(root, "settled", name, round=round_, sealSha256=receipt["sealSha256"], results=str(target),
-              byOutcome=receipt["denominator"]["byOutcome"], blockers=len(receipt["blockers"]), exposures=len(receipt["exposures"]))
-        q.commit(root, [str(target), str(summary), *published, q.LOG], f"Seal round {round_} of {name}",
-                 f"Every membership of round {round_} of the brief {name} has a landed report or a recorded disposition "
-                 f"({', '.join(f'{n} {s}' for s, n in sorted(receipt['denominator']['byOutcome'].items()))}). The results receipt "
-                 f"{target} is the round's one record of them, and {summary} is what the brief's next phase is given.")
+        kept_back = q.unpublished_sealed(root, name, round_) if hasattr(q, "unpublished_sealed") else []
         sealed.append({"parent": name, "round": round_, "sealSha256": receipt["sealSha256"], "results": str(target),
-                       "byOutcome": receipt["denominator"]["byOutcome"]})
+                       "byOutcome": receipt["denominator"]["byOutcome"],
+                       # A note that was sealed until this round and whose text this machine does not have stays a digest.
+                       **({"sealedNotesNotPublished": kept_back} if kept_back else {})})
     if report is not None and sealed:
         report.setdefault("settledRounds", []).extend(sealed)
     return sealed
+
+
+def _logged(q, root: Path, action: str, name: str, seal: str) -> bool:
+    """Whether the queue's log has this round's line already (a call that was cut off after it wrote it)."""
+    try:
+        text = (root / q.LOG).read_text()
+    except OSError:
+        return False
+    for line in reversed(text.splitlines()):
+        if seal in line:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if (row.get("action"), row.get("name"), row.get("sealSha256")) == (action, name, seal):
+                return True
+    return False
 
 
 def _counted(outcomes: dict) -> dict:
@@ -593,16 +649,31 @@ def budget_stop(q, root: Path, data: dict, why: str) -> list[str]:
     budget stop authorizes no spend: a member with a session at work or a landing due finishes under what was
     admitted for it, and is asked again when its next start is due."""
     stopped = []
+    policy = {**q.proof_line.DEFAULTS, **(data.get("assembly") or {})}
+    ledger = data.get("assemblyLedger") or {}
+    cap, most, unlimited = policy["maxSpendCents"], policy["maxStarts"], q.proof_line.UNLIMITED
+
+    def refused(child: dict, stage: str) -> bool:
+        """Whether the budget refuses this member's own next start. Limits by batch are each batch's: a member of
+        another batch, which only waits for a slot, is not stopped for a batch that is spent."""
+        if policy.get("limitScope") != "batch":
+            return True   # one budget for all that is dispatched: the dispatcher's word is for every start
+        started, spent = q.proof_line.scope_usage(ledger, policy, q.dead_letter.batch_of(root, data, child))
+        return (most != unlimited and started >= most) or (cap != unlimited and spent + q.proof_line.reservation(policy, stage) > cap)
+
+    active = families.active(data)
     for parent in parents(q, data, settled=False):
         round_ = parent["awaiting"]["round"]
         if (rounds.rounds_of(parent)[round_].get("policy") or {}).get("budget") != "seal":
             continue
+        if active and families.key_of(parent) != active:
+            continue   # the dispatcher spoke for the active family: a parked family's round is asked in its own turn
         for chain in carriers(q, data, parent["name"], round_).values():
             key, child = next(((k, e) for k, e in chain if e.get("state") != "done"), (None, None))
             if child is None or key != "entries" or child.get("state") == "removed" or child.get("budgetStop"):
                 continue
             due = next((n for n in q.steps_of(q.effective(data, child)) if n not in child.get("done", [])), None)
-            if not due or not due.endswith("-start"):
+            if not due or not due.endswith("-start") or not refused(child, due.split("-")[0]):
                 continue
             child["budgetStop"] = {"why": why, "at": q.now(), "before": due}
             if not any(e.get("runs") or e.get("done") for _, e in chain):
@@ -643,6 +714,19 @@ def session_there(q, root: Path, record: dict) -> str | None:
     return None if q.run_common.transcript(folder, session).exists() else f"the transcript of session {session} is gone from {folder}"
 
 
+def over_budget(q, data: dict) -> dict | None:
+    """Why an evaluator's phase cannot be started under the spend limit as it is now ({"reserve", "spent", "cap"}), or
+    None: its reservation must fit, as a case's phase must. Asked each time the return is due, and when the queue
+    decides whether the brief's family has something to do (families.stand): a limit raised since is seen at once."""
+    policy = {**q.proof_line.DEFAULTS, **(data.get("assembly") or {})}
+    cap = policy["maxSpendCents"]
+    if not data.get("assembly") or cap == q.proof_line.UNLIMITED:
+        return None
+    _, spent = q.proof_line.scope_usage(data.get("assemblyLedger") or {}, policy)
+    reserve = q.proof_line.reservation(policy, "domain")
+    return {"reserve": reserve, "spent": spent, "cap": cap} if spent + reserve > cap else None
+
+
 def resume(q, root: Path, data: dict, entry: dict, s: dict) -> dict:
     """Start the brief's next phase, once for its round's seal. Returns the stop to report (a run started, or why not)."""
     name, waits = entry["name"], entry["awaiting"]
@@ -666,16 +750,11 @@ def resume(q, root: Path, data: dict, entry: dict, s: dict) -> dict:
     if intent and intent.get("run") and len(q.single_run.Run(root, intent["run"]).read().get("legs") or []) > intent["priorLegs"]:
         began = {"run": intent["run"], "fresh": intent.get("fresh"), "recovered": True}   # started by a `next` that was cut off
     if began is None:
-        policy = {**q.proof_line.DEFAULTS, **(data.get("assembly") or {})}
-        cap = policy["maxSpendCents"]
-        if data.get("assembly") and cap != q.proof_line.UNLIMITED:
-            _, spent = q.proof_line.scope_usage(data.get("assemblyLedger") or {}, policy)
-            reserve = q.proof_line.reservation(policy, "domain")
-            if spent + reserve > cap:
-                waits["blocked"] = {"kind": "budget", "at": q.now(),
-                                    "why": f"the evaluator's phase reserves {reserve} cents, and {spent} of {cap} are charged: its "
-                                           f"summary is kept ({settled['summary']}), and it is started when the limit allows"}
-                return {"awaitingBudget": name, "round": round_, "next": waits["blocked"]["why"]}
+        if over := over_budget(q, data):
+            waits["blocked"] = {"kind": "budget", "at": q.now(),
+                                "why": f"the evaluator's phase reserves {over['reserve']} cents, and {over['spent']} of {over['cap']} are "
+                                       f"charged: its summary is kept ({settled['summary']}), and it is started when the limit allows"}
+            return {"awaitingBudget": name, "round": round_, "next": waits["blocked"]["why"]}
         waits.pop("blocked", None)
         _, cont = q.prompt_files(root, entry, s)
         gone = session_there(q, root, record)

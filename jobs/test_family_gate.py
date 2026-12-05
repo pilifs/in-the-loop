@@ -84,6 +84,28 @@ class TheGatesOwnRules(unittest.TestCase):
             assembly_records.identity({"labels": {**job["labels"], family_gate.LABEL: ["../x"]}})
 
 
+class ARunnerAtWork(unittest.TestCase):
+    def test_a_runner_that_goes_on_sees_each_change_of_the_gate(self):
+        """A runner that watches reads the gate at every admission, from the file when it changed: a family parked
+        after the runner began is held, and one that became active is not held any more."""
+        import pipeline
+        from types import SimpleNamespace
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"VERIFY_REPO_STORE": ""}), \
+                mock.patch.object(pipeline, "repo_store", lambda root=None: None):
+            runner = SimpleNamespace(state=Path(tmp), gate_seen=(None, None))
+            gate = lambda: pipeline.Runner.family_gate(runner)
+            job = {"id": "j", "labels": {family_gate.LABEL: ["kafka-affinity"]}}
+            self.assertIsNone(gate())
+            path = pipeline.family_gate_file(runner.state)
+            family_gate.write(path, active="bau", parked=["kafka-affinity"], epoch=3)
+            self.assertIn("is parked", family_gate.held(gate(), job))
+            family_gate.write(path, active="kafka-affinity", parked=["bau"], epoch=4)
+            self.assertIsNone(family_gate.held(gate(), job), "the same runner, a moment later")
+            path.unlink()
+            self.assertIsNone(gate())
+
+
 @cost("tool", "three trivial jobs through a runner in a throwaway repository, ~4 s")
 class WhatARunnerDoesAboutIt(unittest.TestCase):
     def test_a_parked_familys_job_is_left_waiting_with_the_reason_and_starts_when_the_family_is_active(self):

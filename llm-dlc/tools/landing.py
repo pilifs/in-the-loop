@@ -285,6 +285,23 @@ def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_wo
     return out
 
 
+def with_declared_writes(root, scope):
+    """SCOPE with what its case declared it writes beyond its own folder, as the queue has it (the round's
+    declaration, bound to the case's entries when the round was released). The marker in the worker's checkout is not
+    asked for this: the session can write that file, and a scope it widened there would admit whatever it named."""
+    import brief_queue   # here, not at the top: brief_queue imports this module
+    try:
+        data = brief_queue.read(brief_queue.watcher_root(root))
+    except (OSError, ValueError, Problem):
+        data = {}
+    writes = sorted({w for e in brief_queue.dead_letter.everywhere(data) if e.get("project") == scope.get("case") and e.get("state") != "removed"
+                     for w in (e.get("work") or {}).get("writes") or []})
+    out = {k: v for k, v in scope.items() if k != "writes"}
+    if writes:
+        out["writes"] = writes
+    return out
+
+
 def integrate(run, workspace, message, at_work):
     root = run.root
     with timing.stage("checks", "incoming-conflicts"):
@@ -301,10 +318,12 @@ def integrate(run, workspace, message, at_work):
             scope = worker(folder)
             if not scope:
                 raise Problem("the project workspace lacks its producer identity")
+            scope = with_declared_writes(root, scope)
             timing.identify(**{k: scope.get(k) for k in ("case", "generation", "producer")})
             base = subprocess.run(["git", "merge-base", incoming, commit_id(root, "@-")], cwd=root,
                                   capture_output=True, text=True, check=True).stdout.strip()
-            changed = subprocess.run(["git", "diff", "--name-only", base, incoming], cwd=root, capture_output=True,
+            # --no-renames: a file moved into the case's folder is a deletion where it was, and is asked as one.
+            changed = subprocess.run(["git", "diff", "--no-renames", "--name-only", base, incoming], cwd=root, capture_output=True,
                                      text=True, check=True).stdout.splitlines()
             def original(path, at=None):
                 raw = subprocess.run(["git", "show", (at or base) + ":" + path], cwd=root, capture_output=True)

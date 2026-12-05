@@ -180,13 +180,17 @@ session = value("--session-id") or value("--resume")
 projects = Path(os.environ["CLAUDE_CONFIG_DIR"]) / "projects" / re.sub(r"[^A-Za-z0-9]", "-", os.getcwd())
 work = prompt != "/compact" and not prompt.startswith(("The feature loop is ending", "This conversation goes on"))
 with open(os.environ["STANDIN_LOG"], "a") as f:
-    f.write(json.dumps({"prompt": prompt, "cwd": os.getcwd(), "work": work}) + "\n")
+    f.write(json.dumps({"prompt": prompt, "cwd": os.getcwd(), "work": work, "view": os.environ.get("ITL_PROOF_VIEW")}) + "\n")
 if work:
     own = re.search(r"this phase's own files: (.*)", prompt)
     named = re.findall(r"`([^`]+)`", own.group(1)) if own else []
     for path in named + [p for p in os.environ.get("STANDIN_STRAY", "").split(",") if p]:
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         Path(path).write_text("made up, for %s\n" % path)
+    for move in [m for m in os.environ.get("STANDIN_MOVE", "").split(",") if m]:
+        source, target = move.split(">")
+        Path(target).parent.mkdir(parents=True, exist_ok=True)
+        os.rename(source, target)
     subprocess.run(["jj", "--quiet", "describe", "-m", "Made-up brief"], check=True)
     subprocess.run(["jj", "--quiet", "new"], check=True)
 projects.mkdir(parents=True, exist_ok=True)
@@ -223,7 +227,7 @@ class AGenerateRunToItsLand(unittest.TestCase):
                "XDG_STATE_HOME": str(self.tmp / "state"), "XDG_CACHE_HOME": str(self.tmp / "cache"), "XDG_RUNTIME_DIR": str(self.tmp),
                "JJ_USER": "Made Up", "JJ_EMAIL": "made@up.invalid", "JJ_CONFIG": os.devnull, "ITL_NOTIFY": "off"}
         self.enterContext(mock.patch.dict(os.environ, env))
-        for key in [k for k in os.environ if k.startswith(("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "STANDIN_STRAY"))] + \
+        for key in [k for k in os.environ if k.startswith(("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "STANDIN_STRAY", "STANDIN_MOVE"))] + \
                 ["LOOP_CONDUCTOR", "TMUX", "TMUX_PANE", "IN_THE_LOOP_MODE", "ITL_PROOF_SCOPE", "ITL_PROOF_VIEW", "CLAUDECODE", "CLAUDE_CODE_SESSION_ID",
                  "CLAUDE_CODE_ENTRYPOINT", "CODEX_THREAD_ID", "CODEX_SESSION_ID"]:
             os.environ.pop(key, None)
@@ -304,6 +308,10 @@ class AGenerateRunToItsLand(unittest.TestCase):
         run = self.generated(ITL_PROOF_VIEW=json.dumps(tree))
         state = single_run.Run(self.root, run).read()
         self.assertEqual((state["view"]["enforced"], state["view"]["hidden"]), (True, 3), state["view"])
+        self.assertEqual([(leg["leg"], leg["enforced"], leg["hide"]) for leg in state["views"]], [(1, True, tree["hide"])],
+                         "each leg's record holds what it was started without: the round's receipt judges the run's log against it")
+        rows = [json.loads(line) for line in self.log.read_text().splitlines()]
+        self.assertEqual({row["view"] for row in rows}, {None}, "the list of what it is not shown is not in the session's own environment")
         folder = Path(state["folder"])
         for path in hidden:
             self.assertFalse((folder / path).exists(), f"{path} is not in the worker's checkout")
@@ -327,6 +335,31 @@ class AGenerateRunToItsLand(unittest.TestCase):
         self.assertIn(f"{run} cannot land lib/shared.py directly; keep the source patch and base in {CASE}/proposals/", err + out)
         self.assertFalse((self.root / "lib/shared.py").exists(), "nothing of the phase reached the line")
         self.assertFalse((self.root / BRIEF).exists())
+
+    @cost("tool")
+    def test_what_a_case_writes_beyond_its_folder_is_the_queues_to_say_and_never_its_own_checkouts(self):
+        run = self.generated(STANDIN_STRAY="lib/shared.py")
+        marker = Path(single_run.Run(self.root, run).read()["folder"]) / "verification/.state/assembly-worker"
+        marker.write_text(json.dumps({**json.loads(marker.read_text()), "writes": ["lib", "llm-dlc/tools"]}))   # as a session could
+        status, out, err = self.tool("land", run)
+        self.assertEqual(status, 1, out)
+        self.assertIn("cannot land lib/shared.py directly", err + out, "a scope the worker widened in its own checkout admits nothing")
+        # Declared by the round and bound to the case's entry in the queue, the same file lands.
+        queue = self.root / "llm-dlc/loop-summaries/queue.json"
+        queue.parent.mkdir(parents=True, exist_ok=True)
+        queue.write_text(json.dumps({"entries": [{"name": ENTRY, "project": CASE, "state": "generate", "done": [], "runs": {},
+                                                  "work": {"type": "shared-change", "writes": ["lib/shared.py"]}}]}))
+        status, out, err = self.tool("land", run)
+        self.assertEqual(status, 0, err + out)
+        self.assertTrue((self.root / "lib/shared.py").is_file())
+
+    @cost("tool")
+    def test_a_file_moved_into_the_case_is_a_file_removed_where_it_was_and_is_asked_as_one(self):
+        run = self.generated(STANDIN_MOVE=f"CLAUDE.md>{CASE}/notes-of-the-case.md")
+        status, out, err = self.tool("land", run)
+        self.assertEqual(status, 1, out)
+        self.assertIn("cannot land CLAUDE.md directly", err + out, "a rename is not read as one new file in the case's own folder")
+        self.assertTrue((self.root / "CLAUDE.md").is_file())
 
 
 if __name__ == "__main__":

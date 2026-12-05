@@ -347,12 +347,15 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
             if marker.is_file() and marker.stat().st_size and json.loads(marker.read_bytes())["case"] != claim["case"]:
                 raise Problem("this workspace belongs to a different project comparison")
             marker.write_text(scope)
-            if os.environ.get("ITL_PROOF_VIEW"):
+            # Taken out of the environment here: the loop this command starts, and the session the loop starts,
+            # inherit what is left, and the list of what a worker is not shown is not for the worker to read.
+            given_view = os.environ.pop("ITL_PROOF_VIEW", None)
+            if given_view:
                 # Before anything is generated: the checkout is made to hold only the view the round declared for
                 # this case (worker_view.py). When that cannot be done the run starts all the same, in a whole
                 # checkout, and its record says so: the round's receipt then reports the member as exposed.
                 import worker_view
-                tree = json.loads(os.environ["ITL_PROOF_VIEW"])
+                tree = json.loads(given_view)
                 narrowed = ({"enforced": False, "why": tree["unresolved"], "view": tree.get("view")} if tree.get("unresolved")
                             else worker_view.materialize(run.root, folder, tree))
             if new:
@@ -473,7 +476,12 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
     legs = list(data.get("legs") or []) + [{"started": conductor.now(), "first": "the prompt" if prompt else "the continue message",
                                             "base": base, **({"compactFirst": True} if compact_first else {})}]
     if narrowed is not None:
-        run.update(view=narrowed)
+        # One record a leg, and the run's own says what held for all of them: a leg that started in a whole checkout
+        # is not made good by a later one that was narrowed.
+        views = [*(data.get("views") or ([data["view"]] if data.get("view") else [])), {**narrowed, "leg": len(legs)}]
+        run.update(views=views, view={**{k: v for k, v in narrowed.items() if k != "hide"}, "enforced": all(v.get("enforced") for v in views),
+                                      **({"why": next(v["why"] for v in views if not v.get("enforced") and v.get("why"))}
+                                         if any(not v.get("enforced") and v.get("why") for v in views) else {})})
     run.update(name=run.name, session=session, fork=a.fork if new else data.get("fork"), continued=bool(a.session) or data.get("continued", False),
                folder=str(folder), workspace=workspace, brief=brief, model=a.model or data.get("model") or MODEL,
                client=client, runs=resolved["model"],

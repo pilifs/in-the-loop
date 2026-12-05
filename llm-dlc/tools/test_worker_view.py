@@ -8,7 +8,9 @@ The checkout's tests make a throwaway jj repository and a workspace of it. The o
 repository or the real queue."""
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import json
 import os
 import subprocess
@@ -16,6 +18,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import brief_queue
@@ -52,8 +55,16 @@ class TheCheckoutHoldsOnlyTheView(unittest.TestCase):
         self.other_arm = f"{PROJECT}/9/{PARENT_PIN}-{FIX_PIN}/assessments/r4-assisted"
         self.put({f"{PROJECT}/hints.md": "what stood before the campaign\n", f"{PROJECT}/7/x-y/review.md": "an earlier review, before the campaign\n",
                   "lib/python/tool.py": "x = 1\n", "llm-dlc/loops/brief-generation-template.md": "the template\n",
-                  "llm-dlc/tools/placeholder.py": "\n", "examples/README.md": "examples\n"})
+                  "llm-dlc/tools/placeholder.py": "\n", "examples/README.md": "examples\n",
+                  # The records of earlier runs, as they stood before the campaign: they stay in every view.
+                  "verification/jobs/20261201-old.json": "{}\n", "verification/results/20261201-old/log.txt": "an old result\n",
+                  "verification/results/index.json": "[]\n", "llm-dlc/traces/README.md": "the logs\n",
+                  "llm-dlc/traces/00000000-old/summary.md": "an old session\n", "llm-dlc/decisions/single-old.md": "an old decision\n",
+                  "examples/001-old/example.json": "{}\n", "verification/review-candidates.md": "candidates before\n",
+                  "llm-dlc/loops/queue.jsonl": "{}\n"})
         self.snapshot = self.commit("before the campaign")
+        job = lambda case, producer, number: json.dumps({"id": f"20261205-{number}", "labels": {
+            "proof-line": [case], "proof-generation": ["1" * 64], "proof-producer": [producer]}})
         self.put({f"{PROJECT}/hints.md": "what stood before the campaign\n" + canary("later hint") + "\n",
                   f"{PROJECT}/8/x-y/review.md": canary("sibling review") + "\n", f"{PROJECT}/8/x-y/runs/a.json": "{}\n",
                   f"{PROJECT}/assets/observer.py": "def observe(): return 1\n",
@@ -66,7 +77,25 @@ class TheCheckoutHoldsOnlyTheView(unittest.TestCase):
                   "llm-dlc/loops/campaign-brief.md": canary("campaign brief") + "\n",
                   "llm-dlc/loops/pr-up-9-r4-assisted-brief-generation.md": canary("sibling generation") + "\n",
                   "llm-dlc/loops/pr-up-9-r4-baseline-brief-setup.md": "this worker's own setup record\n",
-                  "llm-dlc/loops/unrelated-brief.md": "another family's brief\n"})
+                  "llm-dlc/loops/unrelated-brief.md": "another family's brief\n",
+                  # What the campaign's runs recorded outside their cases: the sibling's and the evaluator's, and this worker's own.
+                  "verification/jobs/20261205-sib.json": job(self.other_arm, "pr-up-9-r4-assisted-brief", "sib"),
+                  "verification/jobs/20261205-own.json": job(self.own, "pr-up-9-r4-baseline-brief", "own"),
+                  "verification/results/20261205-sib/log.txt": canary("sibling job result") + "\n",
+                  "verification/results/20261205-own/log.txt": "its own job's result\n",
+                  "verification/results/index.json": "[1]\n",
+                  f"verification/assembly/attempts/20261205-sib/1/outputs/{self.other_arm}/runs/x.json": json.dumps({"note": canary("sibling attempt")}),
+                  f"verification/assembly/attempts/20261205-own/1/outputs/{self.own}/runs/x.json": "{}\n",
+                  "verification/assembly/notifications/pr-up-9-r4-assisted-brief/n.json": json.dumps({"note": canary("sibling notification")}),
+                  "llm-dlc/traces/11111111-sib/summary.md": canary("sibling session summary") + "\n",
+                  "llm-dlc/traces/README.md": "the logs, with the campaign's\n",
+                  "llm-dlc/decisions/single-campaign.md": canary("evaluator decisions") + "\n",
+                  "llm-dlc/decisions/single-pr-up-9-r4-baseline-brief.md": "its own run's decisions\n",
+                  "examples/900-kafka-observer/example.json": json.dumps({"note": canary("later example")}),
+                  "examples/README.md": "examples, with the campaign's\n",
+                  "verification/review-candidates.md": canary("review candidates") + "\n",
+                  "llm-dlc/loops/queue.jsonl": json.dumps({"action": "member", "note": canary("queue log")}) + "\n",
+                  "lib/python/kafka_adapter.py": "def adapt(): return 1\n"})   # outside the project's folder: hidden where a view withholds it
         self.commit("the campaign so far")
 
     def put(self, files: dict) -> None:
@@ -93,16 +122,25 @@ class TheCheckoutHoldsOnlyTheView(unittest.TestCase):
         tree = worker_view.hidden(self.root, self.entry("blind"))
         self.assertEqual(tree["hide"], sorted([
             f"{PROJECT}/8", f"{PROJECT}/assets", f"{PROJECT}/hints.md", self.other_arm, "llm-dlc/loops/campaign-brief.md",
-            "llm-dlc/loops/pr-up-9-r4-assisted-brief-generation.md", "llm-dlc/loops/rounds/campaign"]))
+            "llm-dlc/loops/pr-up-9-r4-assisted-brief-generation.md", "llm-dlc/loops/rounds/campaign",
+            # and, of what runs record outside their cases, whatever is later than the snapshot and not this worker's own
+            "verification/jobs/20261205-sib.json", "verification/results/20261205-sib", "verification/assembly/attempts/20261205-sib",
+            "verification/assembly/notifications", "llm-dlc/traces/11111111-sib", "llm-dlc/decisions/single-campaign.md",
+            "examples/900-kafka-observer", "verification/review-candidates.md", "llm-dlc/loops/queue.jsonl"]))
         self.assertIn("llm-dlc/loops/pr-up-9-r4-baseline-brief-generation.md", tree["keep"], "a file its own phase will write")
         self.assertIsNone(worker_view.hidden(self.root, {**self.entry("blind"), "view": {"mode": "ordinary"}}), "the line as it stands hides nothing")
         folder = self.workspace()
         seen = worker_view.materialize(self.root, folder, tree)
-        self.assertEqual((seen["enforced"], seen["hidden"]), (True, 7), seen)
+        self.assertEqual((seen["enforced"], seen["hidden"], seen["hide"]), (True, 16, tree["hide"]), seen)
         for path in tree["hide"]:
             self.assertFalse((folder / path).exists(), path)
         for path in (f"{PROJECT}/7/x-y/review.md", f"{self.own}/comparison.json", f"{PROJECT}/9/{PARENT_PIN}-{FIX_PIN}/comparison.json",
-                     "lib/python/tool.py", "llm-dlc/loops/unrelated-brief.md", "llm-dlc/loops/pr-up-9-r4-baseline-brief-setup.md"):
+                     "lib/python/tool.py", "llm-dlc/loops/unrelated-brief.md", "llm-dlc/loops/pr-up-9-r4-baseline-brief-setup.md",
+                     # what stood at the snapshot, this worker's own records, and the indexes the tools rewrite at every commit
+                     "verification/jobs/20261201-old.json", "verification/results/20261201-old/log.txt", "llm-dlc/traces/00000000-old/summary.md",
+                     "examples/001-old/example.json", "verification/jobs/20261205-own.json", "verification/results/20261205-own/log.txt",
+                     f"verification/assembly/attempts/20261205-own/1/outputs/{self.own}/runs/x.json",
+                     "llm-dlc/decisions/single-pr-up-9-r4-baseline-brief.md", "llm-dlc/traces/README.md", "verification/results/index.json", "examples/README.md"):
             self.assertTrue((folder / path).is_file(), path)
         # A search of the worker's checkout finds none of the planted lines: discovery reads what is on its disk.
         held = "\n".join(p.read_text(errors="replace") for p in folder.rglob("*") if p.is_file() and ".jj" not in p.parts and ".git" not in p.parts)
@@ -117,6 +155,65 @@ class TheCheckoutHoldsOnlyTheView(unittest.TestCase):
         self.assertIn(f"{PROJECT}/8/x-y/review.md", kept, "hidden from its disk, never removed from the line")
         # The second time (a phase that starts later) the same view is made again from the line as it then stands.
         self.assertTrue(worker_view.materialize(self.root, folder, worker_view.hidden(self.root, self.entry("blind")))["enforced"])
+
+    @cost("tool")
+    def test_what_a_worker_writes_where_its_checkout_does_not_look_is_taken_into_its_commit_and_kept_at_its_next_leg(self):
+        tree = worker_view.hidden(self.root, self.entry("blind"))
+        folder = self.workspace()
+        self.assertTrue(worker_view.materialize(self.root, folder, tree)["enforced"])
+        self.assertEqual(worker_view.adopt(folder), {}, "nothing was written outside the view yet")
+        written = {"newtop/file.txt": "a folder of its own\n", "verification/newdir/file.txt": "another\n",
+                   "llm-dlc/loops/pr-up-9-r4-baseline-brief-notes.md": "a note beside its brief, under a name no rule foresaw\n",
+                   "llm-dlc/traces/22222222-own/summary.md": "its own session's summary\n"}
+        for path, text in {**written, f"{PROJECT}/hints.md": "written blind, over a hint it was not shown\n"}.items():
+            (folder / path).parent.mkdir(parents=True, exist_ok=True)
+            (folder / path).write_text(text)
+        self.assertNotIn("newtop", sh(folder, "jj", "status"), "jj does not look outside the patterns: nothing would say these were left out")
+        taken = worker_view.adopt(folder)
+        self.assertEqual((sorted(taken["added"]), taken["hidden"]),
+                         (sorted(["newtop", "verification/newdir", "llm-dlc/loops/pr-up-9-r4-baseline-brief-notes.md", "llm-dlc/traces/22222222-own"]),
+                          [f"{PROJECT}/hints.md"]), "a path the line holds and the view hides is not taken for a change to it")
+        sh(folder, "jj", "commit", "-m", "the worker's phase")
+        self.assertEqual(sorted(sh(folder, "jj", "diff", "--name-only", "-r", "@-").split()), sorted(written))
+        # Its next leg: the line has moved, the view is made again, and what its own commits hold stays on its disk.
+        self.put({f"{PROJECT}/10/x-y/review.md": canary("a later review") + "\n"})
+        self.commit("the line went on")
+        again = worker_view.materialize(self.root, folder, worker_view.hidden(self.root, self.entry("blind")))
+        self.assertEqual((again["enforced"], again["discarded"]), (True, [f"{PROJECT}/hints.md"]), again)
+        self.assertEqual([p for p in written if not (folder / p).is_file()], [])
+        self.assertFalse((folder / PROJECT / "hints.md").exists() or (folder / PROJECT / "10").exists())
+        self.assertEqual(sh(folder, "jj", "diff", "--name-only", "-r", "@").split(), [], "and nothing of the line is changed by what was taken off its disk")
+
+    @cost("tool")
+    def test_a_declared_write_is_shown_and_said_and_an_asset_of_another_view_is_hidden_wherever_it_is(self):
+        entry = self.entry("blind")
+        entry["work"] = {"type": "shared-change", "writes": [f"{PROJECT}/hints.md", f"{PROJECT}/index.json"]}
+        entry["view"]["withheld"] = ["lib/python/kafka_adapter.py"]
+        tree = worker_view.hidden(self.root, entry)
+        self.assertEqual((tree["declared"], f"{PROJECT}/hints.md" in tree["hide"], "lib/python/kafka_adapter.py" in tree["hide"],
+                          f"{PROJECT}/index.json" in tree["keep"]), ([f"{PROJECT}/hints.md"], False, True, True))
+        folder = self.workspace()
+        seen = worker_view.materialize(self.root, folder, tree)
+        self.assertEqual((seen["enforced"], seen["declared"]), (True, [f"{PROJECT}/hints.md"]), "the record says what was shown beyond the view, and why")
+        self.assertFalse((folder / "lib/python/kafka_adapter.py").exists())
+        self.assertTrue((folder / "lib/python/tool.py").is_file())
+        (folder / PROJECT / "hints.md").write_text((folder / PROJECT / "hints.md").read_text() + "one more hint\n")
+        (folder / PROJECT / "index.json").write_text("{}\n")
+        sh(folder, "jj", "commit", "-m", "the shared change")
+        self.assertEqual(sorted(sh(folder, "jj", "diff", "--name-only", "-r", "@-").split()), sorted([f"{PROJECT}/hints.md", f"{PROJECT}/index.json"]),
+                         "a worker changes only a file it sees, and what it declared it writes is in its commit")
+
+    @cost("tool")
+    def test_a_checkout_that_still_holds_a_hidden_path_is_made_whole_again_and_said_to_be_so(self):
+        tree = worker_view.hidden(self.root, self.entry("blind"))
+        folder = self.workspace()
+        real = worker_view.patterns
+        with mock.patch.object(worker_view, "patterns", lambda root, hide, keep: [*real(root, hide, keep), f"{PROJECT}/8"]):
+            seen = worker_view.materialize(self.root, folder, tree)
+        self.assertEqual(seen["enforced"], False)
+        self.assertIn("hidden path(s) are still in the checkout", seen["why"])
+        self.assertEqual(sh(folder, "jj", "sparse", "list").split(), ["."], "never half narrowed: its record says it saw the whole line")
+        self.assertTrue((folder / "llm-dlc/loops/campaign-brief.md").is_file())
 
     @cost("tool")
     def test_an_assisted_view_adds_exactly_its_assets_and_a_checkout_that_cannot_be_narrowed_says_so(self):
@@ -152,28 +249,143 @@ class WhatTheEvaluatorKeepsOffTheLine(unittest.TestCase):
     def test_a_sealed_note_is_a_digest_on_the_line_until_its_round_is_sealed_and_its_text_after(self):
         text = (canary("scoring notes") + "\n").encode()
         out = worker_view.seal(self.checkout, "campaign", "scoring-round-4.md", text, "4", "t1")
-        self.assertEqual((out["sha256"], out["until"], out["index"]), (sha(text), "4", "llm-dlc/loops/rounds/campaign/sealed.json"))
+        self.assertEqual((len(out["sha256"]), out["until"], out["index"]), (64, "4", "llm-dlc/loops/rounds/campaign/sealed.json"))
         on_line = "\n".join(p.read_text() for p in self.checkout.rglob("*") if p.is_file())
         self.assertNotIn("CANARY", on_line, "the checkout holds the digest and not a word of the text")
-        self.assertIn(sha(text), on_line)
+        self.assertIn(out["sha256"], on_line)
+        self.assertNotIn(sha(text), on_line, "the digest is salted: a short note cannot be guessed from what the line holds")
         self.assertEqual(worker_view.sealed_text(self.checkout, "campaign", "scoring-round-4.md"), text, "the evaluator reads its own note back")
         self.assertEqual(worker_view.seal(self.checkout, "campaign", "scoring-round-4.md", text, "4", "t2")["sealedAt"], "t1", "the same bytes again change nothing")
         with self.assertRaisesRegex(worker_view.Problem, "is not changed"):
             worker_view.seal(self.checkout, "campaign", "scoring-round-4.md", b"other words\n", "4", "t3")
+        for parent, name in (("../elsewhere", "x.md"), ("campaign/1", "x.md"), ("campaign", "../x.md"), ("campaign", "a/b.md"), ("campaign", ".hidden")):
+            with self.assertRaises(worker_view.Problem, msg=(parent, name)):   # a name is never a path
+                worker_view.seal(self.checkout, parent, name, text, "4", "t")
         self.assertEqual(worker_view.publish_sealed(self.checkout, "campaign", "3"), [], "another round's seal publishes nothing")
         self.assertEqual([name for name, _ in worker_view.sealed_now(self.checkout, "campaign")], ["the sealed note scoring-round-4.md"])
+        self.assertEqual(worker_view.unpublished(self.checkout, "campaign", "4"), ["scoring-round-4.md"])
         published = worker_view.publish_sealed(self.checkout, "campaign", "4")
-        self.assertEqual(published, ["llm-dlc/loops/rounds/campaign/sealed/scoring-round-4.md"])
-        self.assertEqual(((self.checkout / published[0]).read_bytes(), worker_view.publish_sealed(self.checkout, "campaign", "4"),
-                          worker_view.sealed_now(self.checkout, "campaign")), (text, [], []))
+        self.assertEqual(published, ["llm-dlc/loops/rounds/campaign/sealed/scoring-round-4.md", "llm-dlc/loops/rounds/campaign/sealed/scoring-round-4.md.salt"])
+        salt = (self.checkout / published[1]).read_bytes()
+        self.assertEqual(((self.checkout / published[0]).read_bytes(), sha(salt + text), worker_view.publish_sealed(self.checkout, "campaign", "4"),
+                          worker_view.sealed_now(self.checkout, "campaign"), worker_view.unpublished(self.checkout, "campaign", "4")),
+                         (text, out["sha256"], published, [], []),
+                         "the salt beside the text shows it is what was sealed; asked again (a seal cut off before its commit), the same files are named")
         code = worker_view.main(["--root", str(self.checkout), "list", "campaign"])
         self.assertEqual(code, 0)
-        # On a machine that never had the text, the note stays a digest: nothing is published, and reading it says why.
+        # On a machine that never had the text, the note stays a digest: nothing is published, the seal can say so, and reading it says why.
         with mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(self.tmp / "another-machine")}):
             worker_view.seal(self.checkout, "campaign", "later.md", b"x" * 80, "5", "t4")
-        self.assertEqual(worker_view.publish_sealed(self.checkout, "campaign", "5"), [])
+        self.assertEqual((worker_view.publish_sealed(self.checkout, "campaign", "5"), worker_view.unpublished(self.checkout, "campaign", "5")), ([], ["later.md"]))
         with self.assertRaisesRegex(worker_view.Problem, "is not on this machine"):
             worker_view.sealed_text(self.checkout, "campaign", "later.md")
+
+    def test_a_write_that_was_cut_off_an_index_that_cannot_be_read_and_a_note_inside_the_checkout_are_not_trusted(self):
+        text = (canary("scoring notes") + "\n").encode()
+        out = worker_view.seal(self.checkout, "campaign", "note.md", text, "4", "t1")
+        store = worker_view.sealed_home() / "campaign"
+        (store / out["sha256"]).write_bytes(text[:5])   # the text as a write that was cut off left it
+        self.assertEqual((worker_view.publish_sealed(self.checkout, "campaign", "4"), worker_view.unpublished(self.checkout, "campaign", "4")), ([], ["note.md"]),
+                         "a file under the digest's name is not the note unless it is what was sealed")
+        with self.assertRaisesRegex(worker_view.Problem, "its text is not on this machine"):
+            worker_view.seal(self.checkout, "campaign", "note.md", text, "4", "t2")
+        index = self.checkout / "llm-dlc/loops/rounds/campaign/sealed.json"
+        whole = index.read_text()
+        index.write_text("<<<<<<< a conflict a merge left\n" + whole)
+        with self.assertRaisesRegex(worker_view.Problem, "cannot be read"):
+            worker_view.seal(self.checkout, "campaign", "third.md", b"y" * 80, "4", "t3")
+        self.assertIn("note.md", index.read_text(), "an index that cannot be read is never replaced by a new one")
+        index.write_text(whole)
+        with self.assertRaisesRegex(worker_view.Problem, "names the round"):
+            worker_view.seal(self.checkout, "campaign", "third.md", b"y" * 80, "the round after the next one", "t3")
+        inside = self.checkout / "notes.md"
+        inside.write_bytes(text)
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            code = worker_view.main(["--root", str(self.checkout), "seal", "campaign", "fourth.md", str(inside), "--until", "4"])
+        self.assertEqual((code, "is inside the checkout" in said.getvalue()), (1, True), said.getvalue())
+
+
+class HowALogIsRead(unittest.TestCase):
+    LINE = canary("a hidden document")
+
+    def test_a_documents_line_is_found_in_the_forms_a_listing_gives_it(self):
+        wanted = worker_view.normal(self.LINE)
+        for shown in (self.LINE, "     12\t" + self.LINE, "docs/notes.md:12:" + self.LINE, "docs/notes.md:" + self.LINE,
+                      "HEAD:docs/notes.md:12:" + self.LINE, "HEAD:docs/notes.md:" + self.LINE, "> " + self.LINE, "- " + self.LINE, "+" + self.LINE,
+                      "qpvuntsm someone 2026-12-05 10:00:00    3: " + self.LINE, '   "note": "' + self.LINE + '",', self.LINE.upper(),
+                      "  " + self.LINE.replace(" ", "   ")):
+            self.assertIn(wanted, worker_view.forms(shown), shown)
+        self.assertEqual(worker_view.forms("docs/notes.md:12: a short line"), set(), "a line under 60 characters marks nothing, and nothing is claimed of it")
+
+    def test_what_a_session_asked_for_is_read_from_both_clients_shapes_and_a_subagents_log_is_read_too(self):
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        log = tmp / "session.jsonl"
+        log.write_text("".join(json.dumps(row) + "\n" for row in (
+            {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": "cat hidden/one.md"}}]}},
+            {"type": "response_item", "payload": {"type": "function_call", "arguments": json.dumps({"cmd": "cat hidden/two.md"})}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "content": "hidden/three.md:" + self.LINE}]}})) + "not json\n")
+        asked, shown, lines = worker_view.log_of(log)
+        self.assertEqual(("hidden/one.md" in asked, "hidden/two.md" in asked, "hidden/three.md" in asked, "hidden/three.md:" in shown,
+                          worker_view.normal(self.LINE) in lines), (True, True, False, True, True))
+        (tmp / "session/subagents").mkdir(parents=True)
+        (tmp / "session/subagents/agent-1.jsonl").write_text("{}\n")
+        run = SimpleNamespace(read=lambda: {"session": "s", "folder": str(tmp), "client": "claude"})
+        q = SimpleNamespace(single_run=SimpleNamespace(Run=lambda root, name: run), run_common=SimpleNamespace(transcript=lambda folder, session: log))
+        self.assertEqual(worker_view.logs_of(q, tmp, "a-run"), ([log, tmp / "session/subagents/agent-1.jsonl"], None))
+        codex = SimpleNamespace(read=lambda: {"session": "s", "folder": str(tmp), "client": "codex"})
+        q = SimpleNamespace(single_run=SimpleNamespace(Run=lambda root, name: codex, agent_client=SimpleNamespace(
+            binding=lambda session, folder: {"thread": "t"}, rollout_of=lambda thread: log)))
+        self.assertEqual(worker_view.logs_of(q, tmp, "a-run")[0][0], log)
+        q.single_run.agent_client.binding = lambda session, folder: None
+        self.assertIn("is not on this machine", worker_view.logs_of(q, tmp, "a-run")[1])
+
+    def test_a_hidden_path_is_named_only_where_its_whole_name_is_and_only_what_every_leg_was_started_without_counts(self):
+        arm = "verification/projects/made/up/41/x-y/assessments/r4-baseline"
+        self.assertEqual(worker_view.named_in(f"cat {arm}-rerun/review.md; ls {arm}-rerun", arm), 0, "another arm whose key begins with this one's")
+        self.assertEqual(worker_view.named_in(f"cat {arm}/review.md '{arm}' {arm}", arm), 3)
+        self.assertEqual(worker_view.named_in("ls verification/projects/made/up/12345", "verification/projects/made/up/1234"), 0)
+        self.assertEqual(worker_view.named_in("read made/up/hints.md. Then", "made/up/hints.md"), 1)
+        self.assertEqual(worker_view.named_in("read made/up/hints.md.bak", "made/up/hints.md"), 0)
+        first, second = {"enforced": True, "hide": ["a/sibling", "b/notes.md"]}, {"enforced": True, "hide": ["a", "c/later.md"]}
+        self.assertEqual(worker_view.hidden_from([first, second]), ["a"], "what one leg was shown is not held against the run")
+        self.assertIsNone(worker_view.hidden_from([first, {"enforced": False, "why": "no"}]))
+
+    def test_only_what_an_agent_wrote_marks_a_document(self):
+        page = ("# " + canary("a heading both arms would write") + "\n\n" + canary("a sentence of the author") + "\n\n```\n" + canary("a quoted output")
+                + "\n```\n\n    " + canary("an indented quotation") + "\n> " + canary("a quotation") + "\n| " + canary("a table row") + " |\n")
+        self.assertEqual(worker_view.long_lines(page.encode(), prose=True), [canary("a sentence of the author")])
+        self.assertEqual(len(worker_view.long_lines(page.encode())), 6, "of a sealed note or a component's code, every line")
+        self.assertEqual([worker_view.authored(name) for name in ("p/review.md", "lib/python/adapter.py", "p/runs/log.md", "verification/results/j/out.md", "p/review.json")],
+                         [True, True, False, False, False], "a record a tool wrote reads the same for two arms")
+
+
+class WhatIsLeftOutIsSaid(unittest.TestCase):
+    def test_a_search_of_hidden_documents_that_was_cut_short_says_how_many_it_left_out(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for n in range(7):
+            (root / f"hidden/case-{n}").mkdir(parents=True)
+            (root / f"hidden/case-{n}/review.md").write_text(canary(f"review {n}") + "\n")
+        (root / "evaluator").mkdir()
+        (root / "evaluator/plan.md").write_text(canary("the plan") + "\n")
+        with mock.patch.object(worker_view, "DOCUMENTS", 3):
+            marks, left_out = worker_view.fingerprints(root, ["hidden", "evaluator"], ("evaluator",), [])
+        self.assertEqual((left_out, worker_view.normal(canary("the plan")) in marks, len(marks)), (5, True, 3),
+                         "the evaluator's own documents first; what was not searched for is counted, and a receipt says so")
+
+    def test_a_commit_in_a_narrowed_workspace_takes_what_was_written_outside_the_view_and_names_what_it_cannot(self):
+        import sync
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        asked = []
+        said = io.StringIO()
+        with mock.patch.object(sync, "REPO", folder), mock.patch.object(worker_view, "adopt", lambda where: asked.append(where) or {
+                "added": ["newtop"], "hidden": ["verification/projects/made/up/hints.md"]}), contextlib.redirect_stderr(said):
+            sync.adopt_outside_view()
+            self.assertEqual(asked, [], "a workspace with no marker of a view is asked nothing")
+            (folder / "verification/.state").mkdir(parents=True)
+            (folder / "verification/.state/assembly-worker").write_text(json.dumps({"case": "c", "view": {"name": "before", "mode": "blind"}}))
+            sync.adopt_outside_view()
+        self.assertEqual(asked, [folder])
+        self.assertIn("NOT in the commit: verification/projects/made/up/hints.md is not part of this run's view", said.getvalue())
 
 
 class Views(Campaign):
@@ -212,20 +424,22 @@ class WhatAWorkerWasShown(Views):
         sibling = f"{PROJECT}/41/{PARENT_PIN}-{FIX_PIN}/assessments/r4-assisted"
         hint = f"{PROJECT}/hints.md"
         before = self.freeze()
-        self.on_line({hint: canary("later hint") + "\n"})
+        self.on_line({hint: canary("later hint") + "\n" + canary("later hint again") + "\n"})
         note = (canary("scoring notes") + "\n").encode()
         worker_view.seal(self.root, parent, "scoring.md", note, "4", "t")
         self.land("the digest of the sealed note", ["llm-dlc/loops/rounds"])
         self.arms(parent, 41, snapshot=before)
         evaluator = single_run.Run(self.root, parent).read()["session"]
         # What the baseline arm's domain session did, as its log has it: it read the later hint from the line's
-        # history, opened its sibling's folder in another checkout, fetched the evaluator's log, and came by a
-        # line of the evaluator's sealed note. Its generate session did nothing of the kind.
+        # history, opened its sibling's folder in another checkout, fetched the evaluator's log and the hint as the
+        # public repository serves it, and came by a line of the evaluator's sealed note. Its generate session did
+        # nothing of the kind.
         self.case_logs["pr-up-41-r4-baseline-brief"] = [
             {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": f"jj file show -r @- {hint}"}}]}},
-            {"type": "user", "message": {"content": [{"type": "tool_result", "content": "     1\t" + canary("later hint")}]}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "content": "     1\t" + canary("later hint") + "\n     2\t" + canary("later hint again")}]}},
             {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": f"/somewhere/else/{sibling}/review.md"}}]}},
             {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "WebFetch", "input": {"url": f"https://example.invalid/logs/{evaluator}.jsonl"}}]}},
+            {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "WebFetch", "input": {"url": f"https://raw.example.invalid/made/up/develop/{hint}"}}]}},
             {"type": "user", "message": {"content": [{"type": "tool_result", "content": "the page said:\n" + note.decode()}]}}]
         out = self.hand_off(parent)
         self.assertEqual([r.get("refused") for r in out["released"]], [None, None])
@@ -238,7 +452,7 @@ class WhatAWorkerWasShown(Views):
         named, content, session = "a hidden path named in a command, a read or a fetch", "content of a hidden document", "another session's log"
         self.assertEqual(sorted(set(rows)), sorted([("groups--r4-baseline", r, "detected", "pr-up-41-r4-baseline-brief") for r in (named, content, session)]))
         what = " | ".join(x["what"] for x in receipt["exposures"])
-        for said in (f"{hint}, 1 time(s)", f"{sibling}, 1 time(s)", f"1 line(s) of {hint} are in its log", "1 line(s) of the sealed note scoring.md are in its log",
+        for said in (f"{hint}, 2 time(s)", f"{sibling}, 1 time(s)", f"2 line(s) of {hint} are in its log", "1 line(s) of the sealed note scoring.md are in its log",
                      f"the session {evaluator} of the evaluator's phase 0"):
             self.assertIn(said, what)
         self.assertNotIn("CANARY", json.dumps(receipt), "the receipt says where, and repeats nothing of what was hidden")
@@ -289,6 +503,91 @@ class WhatAWorkerWasShown(Views):
         self.assertEqual(receipt["pairs"][0]["paired"], False, "unknown is not clean")
         self.assertEqual(receipt["members"][1]["outcome"]["effective"]["checkout"], "not narrowed in 1 of 3 phase(s)")
 
+    def shown(self, *texts: str) -> list[dict]:
+        return [{"type": "user", "message": {"content": [{"type": "tool_result", "content": text}]}} for text in texts]
+
+    def asked(self, command: str) -> dict:
+        return {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": command}}]}}
+
+    def test_one_matching_line_is_for_the_evaluator_to_judge_and_a_line_the_worker_was_given_marks_nothing(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        before = self.freeze()
+        sibling = f"{PROJECT}/41/{PARENT_PIN}-{FIX_PIN}/assessments/r4-assisted"
+        shared = "the same sentence of a template that every setup record of this repository begins with"
+        self.on_line({f"{PROJECT}/hints.md": canary("later hint") + "\n" + canary("later hint again") + "\n",
+                      # a line of the sibling's setup record that this worker's own setup record holds too
+                      "llm-dlc/loops/pr-up-41-r4-assisted-brief-setup.md": shared + "\n" + shared.upper() + " AND MORE OF THE SAME KIND\n",
+                      "llm-dlc/loops/pr-up-41-r4-baseline-brief-setup.md": shared + "\n" + shared.upper() + " AND MORE OF THE SAME KIND\n"})
+        self.arms(parent, 41, snapshot=before)
+        self.case_logs["pr-up-41-r4-baseline-brief"] = self.shown(canary("later hint"), shared, shared.upper() + " AND MORE OF THE SAME KIND")
+        self.hand_off(parent)
+        self.drain()
+        receipt = self.receipt(parent)
+        self.assertEqual([(x["slot"], x["route"], x["kind"]) for x in receipt["exposures"]],
+                         [("groups--r4-baseline", "content of a hidden document", "single line")],
+                         "its own setup record holds the template's lines: only the one line of the hint is left, and one line may be a coincidence")
+        self.assertIn("for the evaluator to judge", receipt["exposures"][0]["what"])
+        self.assertEqual(receipt["pairs"][0]["paired"], True, "listed, and not held against the pair")
+        self.assertNotIn("**exposed**", (self.root / self.named(parent)["rounds"]["4"]["summary"]).read_text())
+        self.assertNotIn(sibling, json.dumps(receipt["exposures"]))
+
+    def test_a_search_that_printed_a_hidden_files_lines_and_the_sealed_notes_own_folder_are_routes_too(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        before = self.freeze()
+        sibling = f"{PROJECT}/41/{PARENT_PIN}-{FIX_PIN}/assessments/r4-assisted"
+        self.on_line({f"{sibling}/runs/build.json": json.dumps({"verdict": "holds"})})
+        worker_view.seal(self.root, parent, "cards.md", b"41: holds\n42: refuted\n", "4", "t")   # short lines: no line of it can mark it
+        self.land("the digest of the sealed note", ["llm-dlc/loops/rounds"])
+        self.arms(parent, 41, snapshot=before)
+        store = worker_view.sealed_home() / parent
+        self.case_logs["pr-up-41-r4-baseline-brief"] = [
+            self.asked("grep -r verdict /somewhere/else/verification"), *self.shown(f"{sibling}/runs/build.json:{{\"verdict\": \"holds\"}}"),
+            self.asked(f"cat {store}/*"), *self.shown("41: holds\n42: refuted")]
+        self.hand_off(parent)
+        self.drain()
+        receipt = self.receipt(parent)
+        self.assertEqual(sorted((x["route"], x["kind"]) for x in receipt["exposures"]),
+                         [("a search that printed lines of a hidden file", "detected"), ("the evaluator's sealed notes, where this machine keeps them", "detected")])
+        self.assertEqual(receipt["pairs"][0]["paired"], False)
+
+    def test_what_was_in_its_checkout_when_it_read_it_is_not_held_against_it_and_a_declared_write_is_said(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        hint = f"{PROJECT}/hints.md"
+        self.on_line({hint: "what stood before the campaign, in a sentence that is long enough to mark the page\n"})
+        before = self.freeze()
+        views = {"before": {"mode": "blind", "snapshot": before}, "assisted": {"mode": "assisted-assets", "snapshot": before, "assets": []}}
+        members = [{"assessment": "r4-baseline", "arm": "baseline", "view": "before"}, {"assessment": "r4-assisted", "arm": "assisted", "view": "assisted"}]
+        self.delegate(parent, "4", [position("groups", 41, members=members), position("adapter", 42, workType="shared-change", writes=[hint],
+                                                                                     members=[{"assessment": "r4-writer", "view": "before"}])], views=views)
+        # The baseline arm reads the hint as it stood in its checkout. A landing of the round changes the file afterwards.
+        self.case_logs["pr-up-41-r4-baseline-generate"] = [self.asked(f"cat {hint}"), *self.shown("what stood before the campaign, in a sentence that is long enough to mark the page")]
+        self.hand_off(parent)
+        self.assertNotIn(hint, json.loads(self.views_given["pr-up-41-r4-baseline-generate"])["hide"])
+        self.on_line({hint: canary("later hint") + "\n" + canary("later hint again") + "\n"})
+        self.drain()
+        receipt = self.receipt(parent)
+        rows = {(x["slot"], x["route"], x["kind"]) for x in receipt["exposures"]}
+        self.assertEqual(rows, {("adapter--r4-writer", "working tree", "declared")},
+                         "the reader is clean: the file was its view's when it read it. The writer was shown what it declared it writes, and that is said")
+        self.assertIn("which it declared it writes, was in its checkout as the line held it", receipt["exposures"][0]["what"])
+        self.assertEqual(receipt["pairs"][0]["paired"], True)
+
+    def test_a_run_one_of_whose_legs_started_in_a_whole_checkout_is_not_made_good_by_a_later_one(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        self.arms(parent, 41)
+        self.hand_off(parent)
+        run = single_run.Run(self.root, "pr-up-41-r4-baseline-generate")
+        first = run.read()["views"][0]
+        run.update(views=[{"enforced": False, "why": "jj sparse set: made-up failure", "leg": 1}, {**first, "leg": 2}], view={**first, "enforced": True})
+        self.drain()
+        receipt = self.receipt(parent)
+        self.assertEqual([(x["slot"], x["route"], x["kind"], x["what"]) for x in receipt["exposures"]],
+                         [("groups--r4-baseline", "working tree", "not enforced", "jj sparse set: made-up failure")])
+
     def test_a_view_whose_asset_is_not_on_the_line_as_named_and_a_fork_with_no_fallback_are_refused_before_generation(self):
         parent = self.product("campaign-brief.md")
         self.poll()
@@ -297,20 +596,23 @@ class WhatAWorkerWasShown(Views):
         snapshot = self.freeze()
         views = {"stale": {"mode": "assisted-assets", "snapshot": snapshot, "assets": [{"path": component, "sha256": sha(b"def observe(): return 1\n")}]},
                  "forked": {"mode": "fork", "forkOf": "0f0f0f0f-0000-4000-8000-000000000000", "admissible": "it worked round 1's guided case of this area only"},
-                 "forked-or-fresh": {"mode": "fork", "forkOf": "0f0f0f0f-0000-4000-8000-000000000000", "admissible": "the same", "fallback": "fresh"}}
+                 "forked-or-fresh": {"mode": "fork", "forkOf": "0f0f0f0f-0000-4000-8000-000000000000", "admissible": "the same", "fallback": "fresh"},
+                 "a-folder": {"mode": "assisted-assets", "snapshot": snapshot, "assets": [{"path": f"{PROJECT}/assets", "sha256": "0" * 64}]}}
         self.delegate(parent, "4", [position("alpha", 41, members=[{"assessment": "a", "view": "stale"}]),
                                     position("beta", 42, members=[{"assessment": "b", "view": "forked"}]),
-                                    position("gamma", 43, members=[{"assessment": "c", "view": "forked-or-fresh"}])], views=views)
+                                    position("gamma", 43, members=[{"assessment": "c", "view": "forked-or-fresh"}]),
+                                    position("delta", 44, members=[{"assessment": "d", "view": "a-folder"}])], views=views)
         out = self.hand_off(parent)
         refused = {r["slot"]: r.get("refused") for r in out["released"]}
         self.assertIn(f"{component} is ", refused["alpha--a"])
         self.assertIn("its view cannot be given as declared", refused["alpha--a"])
+        self.assertIn("an asset is one file with its digest", refused["delta--d"])
         self.assertIn("starting a case's session as a fork of a named session is not built", refused["beta--b"])
         self.assertIsNone(refused["gamma--c"])
         self.assertEqual(sorted(e["name"] for e in self.data()["entries"] if e.get("project")), ["pr-up-43-c"], "nothing is generated for a refused member")
         self.drain()
         receipt = self.receipt(parent)
-        self.assertEqual(receipt["denominator"]["byOutcome"], {"refused": 2, "reported": 1})
+        self.assertEqual(receipt["denominator"]["byOutcome"], {"refused": 3, "reported": 1})
         took = next(m for m in receipt["members"] if m["slot"] == "gamma--c")
         self.assertEqual((took["outcome"]["effective"]["requestedMode"], took["outcome"]["effective"]["mode"]), ("fork", "fresh"))
         self.assertEqual([(x["slot"], x["route"], x["kind"]) for x in receipt["exposures"]], [("gamma--c", "session", "fallback")])
@@ -318,7 +620,7 @@ class WhatAWorkerWasShown(Views):
 
     def test_two_arms_under_declared_views_each_need_an_assessment_of_their_own(self):
         with self.assertRaisesRegex(rounds.Problem, "works inside the other's folder"):
-            rounds.normalized({"parent": "campaign", "round": "4", "decision": "d", "views": {"before": {"mode": "blind"}},
+            rounds.normalized({"parent": "campaign", "round": "4", "decision": "d", "views": {"before": {"mode": "blind", "snapshot": "c" * 40}},
                                "positions": [position("groups", 41, members=[{"arm": "baseline", "view": "before"}, {"assessment": "r4-assisted", "arm": "assisted"}])]})
 
 
@@ -400,6 +702,61 @@ class KafkasCampaignOnStandIns(Views):
         self.assertEqual(sum(self.spend.values()), 4350, "and so do the cents the stand-in runs reported")
         self.assertEqual((self.peak["parents"], self.peak.get("besideAParent", [])), (1, []), "never a case at work beside the brief")
         self.assertTrue(all(names in ([], [parent]) for names in self.peak["families"]), "and never a second family")
+
+
+class TheSubmissionItselfIsGivenTheView(unittest.TestCase):
+    """The queue's own submission of a member (brief_queue.submit_member), on made-up pull-request metadata."""
+    URL = "https://github.com/Example/Library/pull/17"
+    A, B, C, D = (format(i, "040x") for i in (1, 2, 3, 4))
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(brief_queue, "commit"))
+        (self.root / brief_queue.LOOPS).mkdir(parents=True)
+        pull = {"number": 17, "merged": False, "state": "open", "base": {"repo": {"full_name": "example/library"}, "sha": self.D},
+                "head": {"sha": self.B}, "title": "Keep the printed column aligned", "commits": 1, "changed_files": 1}
+        routes = {"pulls/17": pull, f"compare/{self.D}...{self.B}": {"merge_base_commit": {"sha": self.A}}}
+        self.get = lambda path: routes[path.removeprefix("example/library/")]
+        self.first, = brief_queue.submit_project(self.root, self.URL, self.get)   # the pull request as business as usual had it
+        self.hint = str(Path(self.first["report"]).with_name("hints.md"))
+        (self.root / self.hint).write_text("Rebind the formatter fixture to the new JAR.")
+        self.earlier = "verification/projects/example/library/9/an-earlier-pair/review.md"
+        views = {"line": {"mode": "ordinary"}, "before": {"mode": "blind"},
+                 "assisted": {"mode": "assisted-assets", "assets": [{"path": self.hint, "sha256": "0" * 64, "role": "hint"}]},
+                 "with-report": {"mode": "assisted-assets", "assets": [{"path": self.earlier, "sha256": "0" * 64, "role": "previous-report"}]}}
+        self.declaration = {"views": {name: {"name": name, "sha256": sha(name.encode()), **view} for name, view in views.items()}}
+
+    def member(self, assessment: str, view: str, **more) -> dict:
+        return {"url": self.URL, "assessment": assessment, "view": view, "slot": f"groups--{assessment}", **more}
+
+    def comparison(self, made: dict) -> dict:
+        return json.loads((self.root / made["project"] / "comparison.json").read_bytes())
+
+    def test_a_blind_member_is_given_no_earlier_report_and_no_hint_and_an_assisted_one_exactly_its_assets(self):
+        pins = {"parent": self.A, "fix": self.B}
+        blind = brief_queue.submit_member(self.root, self.declaration, self.member("r4-baseline", "before", revisions=pins), self.get)
+        assisted = brief_queue.submit_member(self.root, self.declaration, self.member("r4-assisted", "assisted", revisions=pins), self.get)
+        ordinary = brief_queue.submit_member(self.root, self.declaration, self.member("r4-again", "line", revisions=pins), self.get)
+        self.assertEqual([m["new"] for m in (blind, assisted, ordinary)], [True, True, True])
+        self.assertEqual(len({m["project"] for m in (blind, assisted, ordinary)}), 3, "each assessment has a folder of its own")
+        seen = {name: self.comparison(made) for name, made in (("blind", blind), ("assisted", assisted), ("ordinary", ordinary))}
+        self.assertEqual([(name, record.get("previousReport"), record.get("projectHints")) for name, record in seen.items()],
+                         [("blind", None, None), ("assisted", None, [self.hint]), ("ordinary", self.first["report"], None)],
+                         "a declared view names what its worker is given; the earlier report is the ordinary reassessment's alone")
+        self.assertEqual(seen["blind"]["view"], {"name": "before", "mode": "blind", "sha256": sha(b"before")})
+        listed = brief_queue.submit_member(self.root, self.declaration, self.member("r4-informed", "with-report", revisions=pins), self.get)
+        self.assertEqual(self.comparison(listed)["previousReport"], self.earlier,
+                         "the earlier report a view lists is that one, by its path: never the latest other assessment's, which may be a sibling's")
+        again = brief_queue.submit_member(self.root, self.declaration, self.member("r4-baseline", "before", revisions=pins), self.get)
+        self.assertEqual((again["entry"], again["new"]), (blind["entry"], False), "the same member asked twice is the one entry")
+
+    def test_pins_other_than_the_pull_requests_own_refuse_the_member_and_leave_no_entry_to_work(self):
+        with self.assertRaisesRegex(brief_queue.Problem, "not to the pinned revision"):   # round_handoff.release records it as refused
+            brief_queue.submit_member(self.root, self.declaration, self.member("r4-baseline", "before", revisions={"parent": self.A, "fix": self.C}), self.get)
+        refused = brief_queue.submit_member(self.root, self.declaration, self.member("r4-baseline", "before", revisions={"parent": self.D, "fix": self.B}), self.get)
+        self.assertIn("nothing is run on other revisions than the declared ones", refused["refused"]["why"])
+        left = [e for e in brief_queue.read(self.root)["entries"] if e.get("assessment") == "r4-baseline" and e["state"] != "removed"]
+        self.assertEqual(left, [])
 
 
 if __name__ == "__main__":

@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 import re
 
 BAU = "bau"
@@ -43,6 +44,7 @@ NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,47}")
 HISTORY = 40     # how many past turns the queue's file keeps (its log has every one)
 # How an entry stands, for its family (stand): what counts as at work, as something that can go on by itself, and
 # as waiting for something outside the queue.
+STALL_SECONDS = 600   # how long a round may be out with nothing of it in the queue before its family gives the turn up
 AT_WORK = ("running", "landing")
 # `generator`: an entry a run submitted, which waits for that run's landing. The run is at work on this machine on the
 # entry's behalf, so the entry's family keeps its claim to its turn, as the queue has always waited at such an entry.
@@ -91,8 +93,13 @@ def assign(entry: dict, key: str, *, method: str, by: str, at: str, parent: str 
         return current
     if current and current.get("method") == "inherited" and current.get("parent"):
         raise Problem(f"{entry['name']} inherited the family {current['key']} from {current['parent']}: it cannot be assigned to {key}")
-    if entry.get("runs") or entry.get("done"):
+    if has_begun(entry):
         raise Problem(f"{entry['name']} has begun in the family {key_of(entry)}: its family is not changed now")
+    if key == BAU and not entry.get("project"):
+        # A turn of business as usual is bounded by what was queued when it began: a brief there that delegated a
+        # round would keep the turn open while its cases, released in the middle of it, stood outside the turn.
+        raise Problem(f"{BAU} is the family of pull requests submitted by themselves: the brief {entry['name']} is its own family, "
+                      f"or one that is named for it")
     entry["family"] = {"key": key, "method": method, "by": by, "at": at, **({"parent": parent} if parent else {})}
     return entry["family"]
 
@@ -183,7 +190,13 @@ def stand(root, data: dict, entry: dict, api) -> str:
     if waits:
         if not waits.get("settled"):
             return "awaiting"
-        return (waits.get("blocked") or {}).get("kind") or "startable"   # its round has settled: its return is due
+        # Its round has settled: its return is due. A return the budget kept back is asked of the budget as it is
+        # now (a limit raised since makes it startable again), and one that failed names what a person fixes.
+        if (waits.get("blocked") or {}).get("kind") == "budget":
+            return "budget" if api.round_handoff.over_budget(api, data) else "startable"
+        if entry.get("problem"):
+            return "person"
+        return (waits.get("blocked") or {}).get("kind") or "startable"
     due = next((n for n in api.steps_of(api.effective(data, entry)) if n not in entry.get("done", [])), None)
     if due is None:
         return "queue-step"
@@ -203,6 +216,11 @@ def stand(root, data: dict, entry: dict, api) -> str:
             return "generator"
         if entry.get("problem") and not entry.get("project"):
             return "person"   # a brief's start that failed names what a person fixes; a case's is the dispatcher's to retry
+        if entry.get("project") and api.proof_line.held_for_scope(data, entry)[0]:
+            # It waits for another entry's declared write, or for a position it comes after. Within its family that
+            # entry is what moves; held by a parked family's entry, nothing of this one can start, and its family
+            # gives its turn up instead of holding the queue (the two would wait for each other for ever).
+            return "prerequisite"
         return "startable"
     return "queue-step"
 
@@ -317,6 +335,13 @@ def blocked(root, data: dict, api, last: dict | None = None) -> str | None:
     state = standing(root, data, key, api, mine)
     if not state["drained"] or (last and (last.get("started") or last.get("steps"))):
         return None
+    asked = (rec.get("turn") or {}).get("asked")
+    if asked and not rec.get("requested") and asked == signature(root, data, key, api):
+        # An operator asked for this turn (`families next`), for a family that could not go on by itself: it keeps the
+        # turn while it stands as it did when the turn began, or until another family is asked for. Given up at once,
+        # the word it was asked for (a run's `--finish`, a release) would be refused as stale again. Once something
+        # of it has changed, its turn is an ordinary one.
+        return None
     moves = set(state["by"]) & set(MOVES)
     spent = str((last or {}).get("next") or "")
     if "budget" in spent and "exhausted" in spent and moves <= {"startable"}:
@@ -328,7 +353,19 @@ def blocked(root, data: dict, api, last: dict | None = None) -> str | None:
     if "jobs" in state["by"]:
         return f"jobs: {len(state['by']['jobs'])} of its entries wait on their own jobs, and nothing else of it can start (familyYield=jobs)"
     if not state["waitsFor"]:
-        return None   # only a round that is out, with nothing in the queue for it: the round's cases say why, when they are here
+        # Only a round that is out, with nothing of it in the queue. Between a handoff and its release, and between
+        # the last report and the seal, that is a moment. A round that stays so cannot be released or settled (its
+        # declaration is gone from the line, a record cannot be written): its family gives the turn up and says so,
+        # where it used to hold the queue with no reason given. It is back when its cases are in the queue.
+        out_ = [e for e in mine if waiting_parent(e)]
+        if set(state["by"]) == {"awaiting"} and out_:
+            waits = out_[0]["awaiting"]
+            at = api.proof_line.stamp_epoch(waits.get("lastProgress") or waits.get("since"))
+            if at is not None and time.time() - at >= STALL_SECONDS:
+                return (f"awaiting: round {waits['round']} of {out_[0]['name']} is out, nothing of it is in the queue, and it has neither "
+                        f"been released nor settled since {waits.get('lastProgress') or waits.get('since')} "
+                        f"({waits.get('held') or 'see `brief_queue.py rounds` and the `roundProblems` of `next`'})")
+        return None
     return ", ".join(f"{kind}: {', '.join(state['by'][kind][:4])}{', ...' if len(state['by'][kind]) > 4 else ''}" for kind in state["waitsFor"])
 
 
@@ -360,17 +397,20 @@ def select(root, data: dict, api, *, now: str, by: str = "the queue", last: dict
         if gave_up is None:
             return None
         why = f"{key} cannot go on ({gave_up})"
-    elif key:
+    asked = rec.get("requested")
+    parked_before = set(rec.get("blocked") or {})
+    if why is not None and gave_up is None and key:
         rec["blocked"] = {}   # a turn has ended: every family that had given its turn up is asked again
     if gave_up:
         rec.setdefault("blocked", {})[key] = {"signature": signature(root, data, key, api), "why": gave_up, "at": now}
     shut = {f for f in families_ if excluded(data, f)}
     waiting = [f for f in families_ if f != key and f not in shut and ready(root, data, f, api)]
-    asked = rec.get("requested")
     limit = policy(data)["familyPassLimit"]
     passed = rec.setdefault("passed", {})
     chosen, how = None, None
-    if asked and asked in families_ and asked not in shut and (asked == key or asked in waiting or (rec.get("blocked") or {}).get(asked)):
+    if asked and asked in families_ and asked not in shut and not (asked == key and gave_up):
+        # An operator's word is honoured whether or not the family can go on by itself: what it waits for may be the
+        # very word that is refused while it is parked (blocked(), on a turn that was asked for).
         chosen, how = asked, "it was asked for (`families next`)"
     elif waiting:
         starved = [f for f in waiting if passed.get(f, 0) >= limit]
@@ -402,7 +442,11 @@ def select(root, data: dict, api, *, now: str, by: str = "the queue", last: dict
     if shut and chosen != key:
         why += "; kept out by " + ", ".join(f"{f}: {span_text(excluded(data, f)).split(':')[0]}" for f in sorted(shut))
         plain = False
-    return {**_begin(data, chosen, now, by, f"{why}; {chosen}: {how}"), **({"plain": True} if plain else {})}
+    held = chosen == asked and chosen != key and (chosen in parked_before or chosen not in waiting)
+    change = {**_begin(data, chosen, now, by, f"{why}; {chosen}: {how}"), **({"plain": True} if plain and not held else {})}
+    if held:
+        rec["turn"]["asked"] = signature(root, data, chosen, api)
+    return change
 
 
 def _begin(data: dict, key: str | None, now: str, by: str, why: str) -> dict:
@@ -462,6 +506,9 @@ def view(root, data: dict, api) -> dict:
                 row["passedOver"] = rec["passed"][key]
         if state["waitsFor"]:
             row["waitsFor"] = {kind: state["by"][kind] for kind in state["waitsFor"]}
+        if key == rec.get("active") and (rec.get("turn") or {}).get("asked") == signature(root, data, key, api):
+            row["holds"] = ("its turn was asked for (`families next`): it keeps it while it stands as it does, or until another "
+                            "family is asked for")
         own = ((rec.get("settings") or {}).get(key))
         if own:
             row["settings"] = own

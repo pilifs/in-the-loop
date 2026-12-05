@@ -411,6 +411,28 @@ class PhasesThatWaitOnTheirJobs(unittest.TestCase):
         line.close_wave(data, ledger, policy, lambda: "t")
         self.assertTrue(ledger["wave"]["open"])
 
+    def test_a_wave_stays_open_while_a_parked_familys_case_waits_for_its_familys_turn(self):
+        """With one family at a time the dispatcher sees only the active family's entries. A case of another family
+        that began in this wave and waits for its family's turn is the wave's still: its limits do not start again."""
+        ledger = {"wave": {"n": 1, "since": "2026-12-04T10:00:00Z", "open": True},
+                  "admissionLog": [{"run": "a-generate", "wave": 1, "at": "2026-12-04T10:00:00Z"}],
+                  "phases": {"a-generate": {"open": False, "stage": "generate"}}}
+        parked = {"name": "a", "project": "p/a", "state": "generate", "done": ["generate-start", "generate-land"], "runs": {"generate": "a-generate"},
+                  "added": "2026-12-04T09:00:00Z", "family": {"key": "other"}}
+        policy = {**line.DEFAULTS, "limitScope": "wave"}
+        active = lambda entry: (entry.get("family") or {}).get("key") == "mine"
+        data = {"entries": [parked]}
+        line.close_wave(data, ledger, policy, lambda: "t1", active)
+        self.assertTrue(ledger["wave"]["open"], "nothing of the active family is queued, and the parked case is open")
+        # The family is back and its case finished: nothing of the wave is open, and it ends.
+        data = {"entries": [{**parked, "state": "done"}]}
+        line.close_wave(data, ledger, policy, lambda: "t2", active)
+        self.assertEqual((ledger["wave"]["open"], ledger["wave"]["ended"]), (False, "t2"))
+        # Without families (no test of membership) the same queue is read as before: an open case is the dispatcher's own.
+        ledger["wave"] = {"n": 2, "since": "2026-12-04T12:00:00Z", "open": True}
+        line.close_wave({"entries": [parked]}, ledger, policy, lambda: "t3")
+        self.assertTrue(ledger["wave"]["open"])
+
     def test_a_run_that_ends_with_a_job_of_its_own_that_never_ran_is_not_landed(self):
         """"None of its jobs outstanding" is also what a job looks like that was blocked before the first poll (its
         readiness withheld, a need failed): landing the phase would publish a stage whose own proof job did not run."""
