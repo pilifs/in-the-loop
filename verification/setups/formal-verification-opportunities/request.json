@@ -1,0 +1,287 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "formal-verification-opportunities",
+  "created": "2026-12-05T10:00:00+00:00",
+  "title": "Setup for the formal-verification-opportunities brief: example 341 with its Commons IO repair, Commons Codec 1.14 and 1.15 with the Lean bridge, lz4-java 1.7.1 and 1.8.0 with the XXH32 specification, and the matched checker",
+  "askedBy": "the setup agent of llm-dlc/loops/formal-verification-opportunities-brief.md (Claude Opus 5.5), following the /run-setup skill's steps",
+  "sources": [
+    {
+      "name": "commons-io",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+      "url": "https://github.com/apache/commons-io.git"
+    },
+    {
+      "name": "commons-codec",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec.git",
+      "url": "https://github.com/apache/commons-codec.git"
+    },
+    {
+      "name": "lz4-java",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/lz4-java.git",
+      "url": "https://github.com/lz4/lz4-java.git",
+      "tags": ["1.7.1", "1.8.0"]
+    },
+    {
+      "name": "xxHash",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/xxHash.git",
+      "url": "https://github.com/Cyan4973/xxHash.git"
+    },
+    {
+      "name": "in-the-loop",
+      "mirror": "~/code/in-the-loop/.git",
+      "url": "https://github.com/pilifs/in-the-loop.git"
+    }
+  ],
+  "keys": "~/.cache/in-the-loop/merged-pr-links-n01-n05/keys",
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "60m"
+  },
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "jdk-25.0.5-8",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    },
+    {
+      "id": "lean-4.36.0",
+      "kind": "tree",
+      "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0"
+    },
+    {
+      "id": "rust-stable",
+      "kind": "tree",
+      "path": "~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu"
+    },
+    {
+      "id": "z3-5.3.3",
+      "kind": "tree",
+      "path": "~/tools/z3/z3-5.3.3-x64-glibc-2.39"
+    },
+    {
+      "id": "bitwuzla-0.8.2",
+      "kind": "tree",
+      "path": "~/tools/bitwuzla/bitwuzla-0.8.2"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by its commit id, every Maven artifact through the door (this machine's S-batch mirror first, then Central), and each JDK and tool tree is read at its path against the lock's digest."
+    },
+    "view": {
+      "env": "FVO_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64"
+    }
+  },
+  "cases": [
+    {
+      "case": "utf8-grid",
+      "source": "commons-io",
+      "revisions": {
+        "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+        "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c"
+      },
+      "jdk": "jdk-21.0.13-9",
+      "tools": ["maven-3.10.0"],
+      "operation": {
+        "door": {
+          "tools": ["maven"]
+        }
+      },
+      "tasks": [
+        {
+          "name": "utf8-grid",
+          "level": "tests-run",
+          "timeout": 3600,
+          "title": "utf8-grid: example 341's Commons IO repair built by its catalog recipe and held to its digest, the three subjects driven over all 5,578 histories on JDK 21 in the recorded deployment order, the split é and the read after EOF",
+          "steps": [
+            {
+              "name": "io-jar",
+              "run": "python3 -I verification/setups/formal-verification-opportunities/step.py utf8-grid io-jar"
+            },
+            {
+              "name": "smoke",
+              "run": "python3 -I verification/setups/formal-verification-opportunities/step.py utf8-grid smoke"
+            }
+          ],
+          "tests": {
+            "reports": ["reports/**/TEST-*.xml"],
+            "min": 15
+          },
+          "outputs": ["io-jar.json", "smoke.json", "census/stream.jsonl", "census/separate.jsonl", "census/bom.jsonl"],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          }
+        }
+      ]
+    },
+    {
+      "case": "codec-stream",
+      "source": "commons-codec",
+      "revisions": {
+        "1.14": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "1.15": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
+      },
+      "jdk": "jdk-21.0.13-9",
+      "tools": ["maven-3.10.0", "lean-4.36.0"],
+      "operation": {
+        "door": {
+          "tools": ["maven"]
+        },
+        "reads": [
+          {
+            "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+            "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6"
+          },
+          {
+            "path": "~/.cache/in-the-loop/beyond-jbmc/keys/central/commons-codec",
+            "sha256": "ad5c34cf0ccf9e4d7ca6a6f3a7684159459b7f346000c82275255dfb126b625c"
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "name": "codec-stream",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "codec-stream: both signed Commons Codec JARs through the door, held to the checked digests and their signatures; each release's MurmurHash3Test run on its JAR; the C03/C04 caller compiled with its bindings resolved; the Lean 4.36.0 kernel receipt checked again",
+          "steps": [
+            {
+              "name": "side-1.14",
+              "run": "python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream side-1.14"
+            },
+            {
+              "name": "side-1.15",
+              "run": "python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream side-1.15"
+            },
+            {
+              "name": "lean",
+              "run": "python3 -I verification/setups/formal-verification-opportunities/step.py codec-stream lean"
+            }
+          ],
+          "tests": {
+            "reports": ["reports/**/TEST-*.xml"],
+            "min": 40
+          },
+          "outputs": ["side-1.14.json", "side-1.15.json", "lean.json"],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "40m"
+          }
+        }
+      ]
+    },
+    {
+      "case": "xxh32-stream",
+      "source": "lz4-java",
+      "revisions": {
+        "1.7.1": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+        "1.8.0": "78eae489e8163e4df56735a79dd8ef9c4f4ec056"
+      },
+      "jdk": "jdk-21.0.13-9",
+      "tools": ["maven-3.10.0"],
+      "operation": {
+        "door": {
+          "tools": ["maven"]
+        },
+        "reads": ["~/.cache/in-the-loop/git-mirrors/xxHash.git"]
+      },
+      "tasks": [
+        {
+          "name": "xxh32-stream",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 2400,
+          "title": "xxh32-stream: both published lz4-java JARs through the door, the streaming template and its sources at each tag, the pinned XXH32 specification, and the safe streaming API on the official empty-input vector with the origin of each class on its path, offline, per release",
+          "steps": [
+            {
+              "name": "spec",
+              "run": "python3 -I verification/setups/formal-verification-opportunities/step.py xxh32-stream spec"
+            },
+            {
+              "name": "side-1.7.1",
+              "run": "python3 -I verification/setups/formal-verification-opportunities/step.py xxh32-stream side-1.7.1"
+            },
+            {
+              "name": "side-1.8.0",
+              "run": "python3 -I verification/setups/formal-verification-opportunities/step.py xxh32-stream side-1.8.0"
+            }
+          ],
+          "tests": {
+            "reports": ["reports/**/TEST-*.xml"],
+            "min": 10
+          },
+          "outputs": ["spec.json", "spec/xxhash_spec.md", "side-1.7.1.json", "side-1.8.0.json"],
+          "resources": {
+            "cpus": 2,
+            "memory": "3G",
+            "duration": "20m"
+          }
+        }
+      ]
+    },
+    {
+      "case": "xxh32-spec",
+      "source": "xxHash",
+      "revisions": {
+        "spec": "e626a72bc2321cd320e953a0ccf1584cad60f363"
+      },
+      "tasks": []
+    },
+    {
+      "case": "matched-checker",
+      "source": "in-the-loop",
+      "revisions": {
+        "baseline": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f"
+      },
+      "jdk": "jdk-21.0.13-9",
+      "tools": ["jdk-25.0.5-8", "rust-stable", "z3-5.3.3", "bitwuzla-0.8.2"],
+      "operation": {
+        "reads": ["~/.cargo/registry"]
+      },
+      "tasks": [
+        {
+          "name": "matched-checker",
+          "level": "builds",
+          "timeout": 3600,
+          "title": "matched-checker: the baseline jvmcontract built offline at the pinned commit with the pinned Rust toolchain, with the identities of its bundled solver, model set, Z3, Bitwuzla, JBMC and both historical JDK images",
+          "steps": [
+            {
+              "name": "build",
+              "run": "python3 -I verification/setups/formal-verification-opportunities/step.py matched-checker build"
+            }
+          ],
+          "outputs": ["build.json", "checker/jvmcontract"],
+          "resources": {
+            "cpus": 4,
+            "memory": "8G",
+            "duration": "40m"
+          }
+        }
+      ]
+    }
+  ]
+}

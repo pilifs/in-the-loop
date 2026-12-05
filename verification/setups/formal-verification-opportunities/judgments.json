@@ -1,0 +1,58 @@
+[
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Build only the repair side (4f1e3e5) of Commons IO, by the exact recipe example 341's controls/libraries.json states (Maven, JDK 21, tests skipped), and hold the JAR to the catalog's digest a9c4200f...; the parent 16bcc65 is pinned and not built",
+    "why": "The brief says only the latter JAR belongs to the BOM subject, and the example's workflow refuses a library JAR whose digest is not the catalog's, so a JAR that differs is no input for the run: the step fails rather than hand it over",
+    "case": "utf8-grid",
+    "at": "2026-12-05T05:18:58+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "The smoke compiles each subject with JDK 21.0.13 in the order the replay receipt records (driver, original, then the Commons IO JAR for bom), drives all 5,578 histories with the example's own driver, and reads them with the example's own oracle; the split é and the read after EOF are checks of that census",
+    "why": "These are the brief's setup checks and use only files the example already holds; no new driver, assertion or claim is written, which stays the run's",
+    "case": "utf8-grid",
+    "at": "2026-12-05T05:18:59+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Fetch both Commons Codec JARs and sources through the Maven door and hold them to the digests the beyond-JBMC setup checked against Central's checksums; verify each JAR's .asc with gpgv against that setup's retained keyring (~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx, read against its digest)",
+    "why": "Alex Herbert's 1.15 signing key is held only in that keyring, not in any keys folder a setup retained, and no key may be looked up; the request's own keys folder (n01-n05) holds Gary Gregory's 1.14 key and checks the git pins",
+    "case": "codec-stream",
+    "at": "2026-12-05T05:18:59+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Run each release's own MurmurHash3Test (from its source pin, JUnit 4.12 for 1.14 and 4.13 for 1.15) against the released JAR, in a throwaway Maven project that also compiles the C03/C04 caller lib/benchmark/beyond-jbmc/extended/Incremental.java (sha256 f030f14c..., the digest the kernel receipt names) and checks with javap that start/add/end and hash32x86 resolve",
+    "why": "The brief asks for the released tests or vectors and that both bindings resolve on each side; the historical caller's class bytes are not recorded anywhere this setup found (only its source digest), so the setup compiles them and records the class digest as new, not historical",
+    "case": "codec-stream",
+    "at": "2026-12-05T05:18:59+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Take the official XXH32 vector of the empty input (0x02CC5D05, seed 0), through the safe streaming API, after a reset too, as the positive per-release check; do not run lz4-java's XXHash32Test",
+    "why": "The brief accepts an upstream test or an official vector; the upstream test needs the randomizedtesting harness of lz4-java's Ant build and compares implementations with each other, while the vector checks the released safe streaming class itself on its published JAR. The brief's finite family and independent oracle are the run's",
+    "case": "xxh32-stream",
+    "at": "2026-12-05T05:18:59+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Name https://github.com/lz4/lz4-java.git and https://github.com/Cyan4973/xxHash.git as sources, which no list on this machine allows, so the pin job clones them with a warning and proposes their folders",
+    "why": "They are the projects' own repositories and the brief pins commits in both; no mirror of either is on this machine; adding them to the list stays the user's",
+    "case": "xxh32-stream",
+    "at": "2026-12-05T05:18:59+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Build the baseline jvmcontract at 0682e7c7 (the brief's queued commit) from this repository's own git directory, offline with the pinned stable Rust toolchain and a copy of ~/.cargo/registry, and record the bundled CaDiCaL crate, the model set's digest, Z3 5.3.3, Bitwuzla 0.8.2, JBMC and both JDK images; level builds",
+    "why": "The brief asks for the checker, compiler, solvers, model set and JDK image to be pinned before any pair is measured; cargo needs no repository door, and the arms' commands themselves are the run's to choose",
+    "case": "matched-checker",
+    "at": "2026-12-05T05:18:59+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Pin the XXH32 specification's xxHash commit as a case without a task; the xxh32-stream task reads that mirror and keeps doc/xxhash_spec.md with its digest",
+    "why": "A case has one source, and the specification is an input of xxh32-stream; the brief's task table has no task of its own for it",
+    "case": "xxh32-spec",
+    "at": "2026-12-05T05:18:59+00:00"
+  }
+]
