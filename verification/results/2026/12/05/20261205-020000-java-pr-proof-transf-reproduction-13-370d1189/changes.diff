@@ -1,0 +1,112 @@
+--- /dev/null
++++ b/verification/experiments/java-pr-proof-transfer-20/measurements/reproduction/13/20261205-020000-java-pr-proof-transf-reproduction-13-370d1189/result.json
+@@ -0,0 +1,109 @@
++{
++  "schema": "transfer-execution/v1",
++  "job": "20261205-020000-java-pr-proof-transf-reproduction-13-370d1189",
++  "position": 13,
++  "arm": "reproduction",
++  "statementSha256": "b2566916d2873ec2a6bbe1f8459aae545483586d6aaf917ee3f5a9966b7318e6",
++  "sourceSha256": "1e3daceb22787fdab7084ad9eb0ca7f4702a9c6503cf1be1218caa13c62041cf",
++  "jdk": {
++    "id": "jdk-21.0.13-9-LTS",
++    "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  },
++  "sides": {
++    "fix": {
++      "revision": "8fb5908762d48add7c2666dab9daffd1a63a6f97",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "commons-lang3-3.22.1-SNAPSHOT.jar",
++          "sha256": "429eef8d332a6874270dc730aea1ba23a38f18769063b9269c3563f4554665b6",
++          "receipt": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d",
++          "kind": "own"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "R13 witness offset=-2147483648 value=abcdefg...\nR13 witness offset=-2147483647 value=abcdefg...\nR13 witness offset=-2147483632 value=abcdefg...\nR13 witness offset=-2147483631 value=abcdefg...\nR13 witness offset=-17 value=abcdefg...\nR13 witness offset=-1 value=abcdefg...\nR13 witness offset=0 value=abcdefg...\nR13 bounded side=merge offsets=7 short=edge\n",
++          "stderr": "",
++          "seconds": 0.071,
++          "cpuSeconds": 0.1,
++          "peakMB": 41.9,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Xmx256m",
++            "-Djava.io.tmpdir=/tmp/tmplv5q_lb6",
++            "-cp",
++            "/tmp/tmplv5q_lb6/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
++            "R13",
++            "merge"
++          ]
++        }
++      ]
++    },
++    "parent": {
++      "revision": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
++      "stage": "measured",
++      "orderedArchives": [
++        {
++          "file": "commons-lang3-3.22.1-SNAPSHOT.jar",
++          "sha256": "d01a7b28cb0f101378423c19fa14194859dff3f44f9dc0555d74dfc637dedabf",
++          "receipt": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d",
++          "kind": "own"
++        }
++      ],
++      "calls": [
++        {
++          "exit": 0,
++          "killed": false,
++          "stdout": "R13 witness offset=-2147483648 value=...jklmnop\nR13 witness offset=-2147483647 value=...jklmnop\nR13 witness offset=-2147483632 value=...jklmnop\nR13 witness offset=-2147483631 value=abcdefg...\nR13 witness offset=-17 value=abcdefg...\nR13 witness offset=-1 value=abcdefg...\nR13 witness offset=0 value=abcdefg...\nR13 bounded side=parent offsets=7 short=edge\n",
++          "stderr": "",
++          "seconds": 0.071,
++          "cpuSeconds": 0.09,
++          "peakMB": 41.4,
++          "argv": [
++            "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++            "-Xmx384m",
++            "-ea",
++            "-Xmx256m",
++            "-Djava.io.tmpdir=/tmp/tmplv5q_lb6",
++            "-cp",
++            "/tmp/tmplv5q_lb6/caller:/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/parent/commons-lang3-3.22.1-SNAPSHOT.jar",
++            "R13",
++            "parent"
++          ]
++        }
++      ]
++    }
++  },
++  "compile": {
++    "exit": 0,
++    "killed": false,
++    "stdout": "[0.002s][warning][perf,memops] Cannot use file /tmp/hsperfdata_filip/4 because it is locked by another process (errno = 11)\n",
++    "stderr": "",
++    "seconds": 0.626,
++    "cpuSeconds": 1.188,
++    "peakMB": 93.4,
++    "argv": [
++      "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac",
++      "-proc:none",
++      "-g",
++      "-parameters",
++      "--release",
++      "17",
++      "-cp",
++      "/home/filip/.cache/in-the-loop/readiness/work/4226b6b89833eb1f-e08aea8e/out-1/artifacts/fix/commons-lang3-3.22.1-SNAPSHOT.jar",
++      "-d",
++      "/tmp/tmplv5q_lb6/caller",
++      "/home/filip/code/in-the-loop/verification/.state/attempts/20261205-020000-java-pr-proof-transf-reproduction-13-370d1189/001-280165/work/verification/experiments/java-pr-proof-transfer-20/reproduction/R13.java"
++    ]
++  },
++  "callerClasses": {
++    "R13.class": "4607ff15d1d33ff5835e3bed4a7fb131119ad34375871f405ae88be87bfcc77c"
++  },
++  "registrationSha256": "6cc585b01479275f1b112de92383e2416f78a4d61fcc9c1cd96f078a0b61aa6f"
++}
