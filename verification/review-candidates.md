@@ -6,7 +6,7 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**83 candidates** from 54 reviews of 53 pull requests: 28 regression candidate(s) on a merged revision, 36 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
+**84 candidates** from 55 reviews of 54 pull requests: 28 regression candidate(s) on a merged revision, 37 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
@@ -261,6 +261,13 @@ Nobody has decided what these are.
   Predict both yield [] despite the appended 3.
   Parent `8a8e055575e6` returned `[],false`. Merge `e57be79979c9` returned `[],false`.
   [Review](projects/vavr-io/vavr/3387/8a8e055575e649bb53b7978a0ac565e3fccee20b-e57be79979c946de8bb66eace3b0d6e416ee36b8/review.md#remaining-defect--q5) · [Evidence](projects/vavr-io/vavr/3387/8a8e055575e649bb53b7978a0ac565e3fccee20b-e57be79979c946de8bb66eace3b0d6e416ee36b8/runs/20261201-074000-java-pr-fast-follow-vavr-3387-3b9122dc/observations.json)
+
+### Changed by a submitted revision that has not landed (1)
+
+- <a id="rc-f9513f7408"></a>**`RC-f9513f7408`** · [https://github.com/pilifs/in-the-loop/tree/0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f/examples/341-utf8-chunk-boundaries](https://github.com/pilifs/in-the-loop/tree/0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f/examples/341-utf8-chunk-boundaries) · `units-separate` (Remaining defect) · registered as a defect; the two revisions differ
+  The stream sibling keeps 00e9; separate yields fffdfffd at code 3, EOF true on both.
+  Parent `0682e7c7e6f8` gave `00e9`. Submitted revision `0682e7c7e6f8` gave `fffdfffd`.
+  [Review](projects/pilifs/in-the-loop/fixtures/341-utf8-reader-and-per-chunk-decoder/review.md#remaining-defect--units-separate) · [Evidence](experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json) · [Evidence](experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json)
 
 ### Neither revision behaved as predicted (1)
 

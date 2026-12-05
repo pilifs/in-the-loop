@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-05T08:41:47.906Z",
-  "duration_seconds": 959457,
+  "ended": "2026-12-05T08:42:35.210Z",
+  "duration_seconds": 959504,
   "stats": {
     "turns": 78,
-    "api_calls": 12660,
-    "tool_calls": 30245,
+    "api_calls": 12662,
+    "tool_calls": 30250,
     "tool_errors": 635,
     "compactions": 53,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 17515817,
-      "output_tokens": 7420938,
-      "cache_read_input_tokens": 3523326208,
+      "input_tokens": 17580435,
+      "output_tokens": 7423036,
+      "cache_read_input_tokens": 3524319360,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 16141,
-    "exec": 12102,
+    "Bash": 16144,
+    "exec": 12104,
     "apply_patch": 1638,
     "wait": 175,
     "sleep": 125,
@@ -1714,24 +1714,24 @@
     {
       "index": 53,
       "started": "2026-12-05T04:37:06.681Z",
-      "ended": "2026-12-05T08:41:47.906Z",
+      "ended": "2026-12-05T08:42:35.210Z",
       "turns": 2,
-      "api_calls": 360,
+      "api_calls": 362,
       "usage": {
-        "input_tokens": 423447,
-        "output_tokens": 252262,
-        "cache_read_input_tokens": 122300416,
+        "input_tokens": 488065,
+        "output_tokens": 254360,
+        "cache_read_input_tokens": 123293568,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 526564
+      "peak_context_tokens": 529622
     }
   ],
   "log": {
-    "sha256": "69a705653ea2acf08b76747b3e58157ad195dd1f6c08eb93dcbd08d9111649a3",
-    "bytes": 208473835,
-    "lines": 99012,
-    "gzip_bytes": 38102742,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/69a705653ea2acf08b76747b3e58157ad195dd1f6c08eb93dcbd08d9111649a3.jsonl.gz"
+    "sha256": "c53ff376f28d3633842dfbef1d00d0712e0a08ec3013882d0de1f984321e6f28",
+    "bytes": 208490374,
+    "lines": 99031,
+    "gzip_bytes": 38104756,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/c53ff376f28d3633842dfbef1d00d0712e0a08ec3013882d0de1f984321e6f28.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -7969,6 +7969,14 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace formal-stream collector 0712f155daf1 (local feature integration) left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/formal-verification-opportunities/audit.py, verification/experiments/formal-verification-opportunities/codec_transition.py, verification/experiments/formal-verification-opportunities/collect.py, verification/experiments/formal-verification-opportunities/controls.py, verification/experiments/formal-verification-opportunities/measure.py, verification/experiments/formal-verification-opportunities/methods.py, verification/experiments/formal-verification-opportunities/model_bridge.py, verification/experiments/formal-verification-opportunities/results_page.py, verification/experiments/formal-verification-opportunities/review.py, verification/experiments/formal-verification-opportunities/selector_mapping.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "69a705653ea2acf08b76747b3e58157ad195dd1f6c08eb93dcbd08d9111649a3"
+    },
+    {
+      "change_id": "xxzzvlyzsyxmxoswwkxtppkxkrruwzqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the review candidates up to the landed reviews",
+      "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (1 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
+      "log_sha256": "c53ff376f28d3633842dfbef1d00d0712e0a08ec3013882d0de1f984321e6f28"
     }
   ],
   "logs": {
@@ -9651,6 +9659,12 @@
       "lines": 57290,
       "gzip_bytes": 21217463,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/c517a698ace0231cedc6688a0b0be5b6d19befa11d9e8cae9e4d39bf4ad9f81c.jsonl.gz"
+    },
+    "c53ff376f28d3633842dfbef1d00d0712e0a08ec3013882d0de1f984321e6f28": {
+      "bytes": 208490374,
+      "lines": 99031,
+      "gzip_bytes": 38104756,
+      "url": null
     },
     "c55b804e591de53d21ea37eceedfd40825bb9e732f8f7718b266dcc536ebef9a": {
       "bytes": 194896583,
