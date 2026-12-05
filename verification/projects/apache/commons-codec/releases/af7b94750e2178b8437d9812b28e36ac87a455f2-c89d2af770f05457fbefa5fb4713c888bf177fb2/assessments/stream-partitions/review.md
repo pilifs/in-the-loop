@@ -8,9 +8,9 @@ Comparison `af7b94750e2178b8437d9812b28e36ac87a455f2` → `c89d2af770f05457fbefa
 
 | Original question | Evidence | First broader obligation or stop |
 |---|---|---|
-| `chunks-1-14` | open | the engine did not finish within the time limit |
-| `chunks-1-15` | open | the engine did not finish within the time limit |
-| `resetthree-1-14` | open | the engine did not finish within the time limit |
-| `resetthree-1-15` | open | the engine did not finish within the time limit |
+| `chunks-1-14` | transition certificate recorded; independent exact-class check open | the engine did not finish within the time limit |
+| `chunks-1-15` | transition certificate recorded; independent exact-class check open | the engine did not finish within the time limit |
+| `resetthree-1-14` | transition certificate recorded; independent exact-class check open | the engine did not finish within the time limit |
+| `resetthree-1-15` | transition certificate recorded; independent exact-class check open | the engine did not finish within the time limit |
 
 [Frozen claims, controls and falsifiers](plan.json) · [Every arm, receipt and cost](../../../../../../../experiments/formal-verification-opportunities/comparison.json)

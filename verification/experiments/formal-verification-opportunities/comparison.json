@@ -5,7 +5,7 @@
     "chunks-1-14": {
       "example": "648",
       "task": "chunks-1-14",
-      "qualified": "open",
+      "qualified": "transition certificate recorded; independent exact-class check open",
       "firstOpen": "the engine did not finish within the time limit",
       "methods": {
         "monolith": [
@@ -43,7 +43,7 @@
               }
             },
             "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-14-a63adad4/result.json",
-            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
             "status": "unverifiable",
             "first": "the engine did not finish within the time limit",
             "gaps": [],
@@ -80,6 +80,47 @@
             "failures": 0
           }
         ],
+        "transition": [
+          {
+            "job": "20261205-070248-formal-stream-method-transition-chunks-1-cbccc395",
+            "arm": "transition",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 91.0,
+              "queueSeconds": 1146.0,
+              "exportAndSetupSeconds": 41.2,
+              "stepSeconds": 49.284,
+              "stepCPUSeconds": 4.443,
+              "processTreePeakBytes": 169840640,
+              "targetPreparationSeconds": 39.345,
+              "measuredCommandSeconds": 0.946,
+              "commandCPUSeconds": 0.0792,
+              "solverCalls": 110,
+              "solverSeconds": 0.946,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+              "capSeconds": 600.0,
+              "withinWholeEnvelope": true
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-transition-chunks-1-cbccc395/result.json",
+            "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+            "status": "checked transitions and caller",
+            "counts": {
+              "restart": 4,
+              "zeroLength": 36,
+              "buffer": 44,
+              "crossing": 85,
+              "directBlock": 34,
+              "tail": 135,
+              "end": 180,
+              "oneShot": 45,
+              "public": 495
+            },
+            "obligations": 110,
+            "formulaSha256": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5"
+          }
+        ],
         "controls": [
           {
             "job": "20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801",
@@ -104,7 +145,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/result.json",
-            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -150,7 +191,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070639-formal-stream-setup-controls-chunks-1-14-900721ed/result.json",
-            "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+            "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -173,6 +214,35 @@
               }
             }
           }
+        ],
+        "replay": [
+          {
+            "job": "20261205-070248-formal-stream-method-replay-chunks-1-14-aaea6768",
+            "arm": "replay",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 79.0,
+              "queueSeconds": 1111.0,
+              "exportAndSetupSeconds": 36.2,
+              "stepSeconds": 41.833,
+              "stepCPUSeconds": 7.667,
+              "processTreePeakBytes": 169603072,
+              "targetPreparationSeconds": 16.7699,
+              "measuredCommandSeconds": null,
+              "commandCPUSeconds": null,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+              "capSeconds": 600.0,
+              "withinWholeEnvelope": true
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-replay-chunks-1-14-aaea6768/result.json",
+            "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+            "status": "tool-error",
+            "targetReceipt": "receipts/replay-1-14/20261205T072214Z-3ddaf1ce/result.json"
+          }
         ]
       },
       "sources": [
@@ -193,12 +263,28 @@
           "sha256": "487e5a1dd4ae412ca6cd9622226fbb2c62fcac4e631f9c313226c9b5dd2dfac3"
         },
         {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-transition-chunks-1-cbccc395/result.json",
+          "sha256": "c9485d4f6badefc738da9bc69b9fa0f34d6df79c6612c82e3766d7453cc24d48"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-transition-chunks-1-cbccc395/evidence.tar.gz",
+          "sha256": "09d99bb011568b0ee2852fbc733caddc20da839f6a0daabbefbc30c4a856923d"
+        },
+        {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/result.json",
           "sha256": "5035b9cbe6ac9caeebc09c3287f38da45c2ca2fa7106e423637545685a54453c"
         },
         {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/evidence.tar.gz",
           "sha256": "4318e00c3a601b452631f92a75b2e0e6c56f982a6a93ffe6ff20cc0077a27f60"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-replay-chunks-1-14-aaea6768/result.json",
+          "sha256": "49f7fb20636f0a177bfff704c209b4fc2da0a995ce936b61de88fa04fe947f09"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-replay-chunks-1-14-aaea6768/evidence.tar.gz",
+          "sha256": "a5ef7bd5710247b762b9b7f01272983a73984961575b13424434af4ea9816519"
         },
         {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070639-formal-stream-setup-controls-chunks-1-14-900721ed/result.json",
@@ -213,7 +299,7 @@
     "chunks-1-15": {
       "example": "648",
       "task": "chunks-1-15",
-      "qualified": "open",
+      "qualified": "transition certificate recorded; independent exact-class check open",
       "firstOpen": "the engine did not finish within the time limit",
       "methods": {
         "monolith": [
@@ -251,7 +337,7 @@
               }
             },
             "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-15-a58c8ab1/result.json",
-            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
             "status": "unverifiable",
             "first": "the engine did not finish within the time limit",
             "gaps": [],
@@ -288,6 +374,47 @@
             "failures": 0
           }
         ],
+        "transition": [
+          {
+            "job": "20261205-070248-formal-stream-method-transition-chunks-1-47893c69",
+            "arm": "transition",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 89.0,
+              "queueSeconds": 1143.0,
+              "exportAndSetupSeconds": 41.3,
+              "stepSeconds": 48.051,
+              "stepCPUSeconds": 4.398,
+              "processTreePeakBytes": 169607168,
+              "targetPreparationSeconds": 37.5099,
+              "measuredCommandSeconds": 0.898,
+              "commandCPUSeconds": 0.0694,
+              "solverCalls": 110,
+              "solverSeconds": 0.898,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+              "capSeconds": 600.0,
+              "withinWholeEnvelope": true
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-transition-chunks-1-47893c69/result.json",
+            "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+            "status": "checked transitions and caller",
+            "counts": {
+              "restart": 4,
+              "zeroLength": 36,
+              "buffer": 44,
+              "crossing": 85,
+              "directBlock": 34,
+              "tail": 135,
+              "end": 180,
+              "oneShot": 45,
+              "public": 495
+            },
+            "obligations": 110,
+            "formulaSha256": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5"
+          }
+        ],
         "controls": [
           {
             "job": "20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a",
@@ -312,7 +439,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/result.json",
-            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -335,6 +462,35 @@
               }
             }
           }
+        ],
+        "replay": [
+          {
+            "job": "20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e",
+            "arm": "replay",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 114.0,
+              "queueSeconds": 1140.0,
+              "exportAndSetupSeconds": 39.4,
+              "stepSeconds": 74.861,
+              "stepCPUSeconds": 7.642,
+              "processTreePeakBytes": 169861120,
+              "targetPreparationSeconds": 35.9939,
+              "measuredCommandSeconds": null,
+              "commandCPUSeconds": null,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+              "capSeconds": 600.0,
+              "withinWholeEnvelope": true
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e/result.json",
+            "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+            "status": "tool-error",
+            "targetReceipt": "receipts/replay-1-15/20261205T072306Z-8820df18/result.json"
+          }
         ]
       },
       "sources": [
@@ -355,19 +511,35 @@
           "sha256": "e2163a52c9dab3db1d0208d8b16688504c041013c6ee75e088a320227a57c5ba"
         },
         {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-transition-chunks-1-47893c69/result.json",
+          "sha256": "9272b8a6ef3be3ff5e64dd68f4e9dd21551d0639d518fc95fc6ba8523975ffdb"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-transition-chunks-1-47893c69/evidence.tar.gz",
+          "sha256": "b4c989c9a84cdb2d0195c87e493364f40aabc4c44cf6f927969bfd26c9d1545a"
+        },
+        {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/result.json",
           "sha256": "97916f1b2d3a836052000be2a65e458086fc99537688302be9fa78576a6c7c63"
         },
         {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/evidence.tar.gz",
           "sha256": "f2d29b7452dfd25a9ecc00644b966d83c93b415344189e761b52a10e7b4f0e1d"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e/result.json",
+          "sha256": "60e885cb7f55917df1ee5c0b05d9cc212dbddb12d476c1be24e9597016488a85"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e/evidence.tar.gz",
+          "sha256": "38168a23f7ba9edbf0c62b3243ecf9b39a4d455db05867f8ebc25d1489f7fb3b"
         }
       ]
     },
     "resetthree-1-14": {
       "example": "648",
       "task": "resetthree-1-14",
-      "qualified": "open",
+      "qualified": "transition certificate recorded; independent exact-class check open",
       "firstOpen": "the engine did not finish within the time limit",
       "methods": {
         "monolith": [
@@ -405,11 +577,52 @@
               }
             },
             "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-resetthree-0fd1baa5/result.json",
-            "collector": "b1a705f8ff17edc6b116eb04480be89e63384a27",
+            "collector": "43cae0d3612c5e74d13664dd397ba957f5773891",
             "status": "unverifiable",
             "first": "the engine did not finish within the time limit",
             "gaps": [],
             "checkerTarget": "Incremental#resetThree(byte[], int, int, int)"
+          }
+        ],
+        "transition": [
+          {
+            "job": "20261205-070248-formal-stream-method-transition-resetthre-95ce84dc",
+            "arm": "transition",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 89.0,
+              "queueSeconds": 1147.0,
+              "exportAndSetupSeconds": 40.9,
+              "stepSeconds": 47.676,
+              "stepCPUSeconds": 4.242,
+              "processTreePeakBytes": 169656320,
+              "targetPreparationSeconds": 39.7191,
+              "measuredCommandSeconds": 0.961,
+              "commandCPUSeconds": 0.0799,
+              "solverCalls": 110,
+              "solverSeconds": 0.961,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+              "capSeconds": 600.0,
+              "withinWholeEnvelope": true
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-transition-resetthre-95ce84dc/result.json",
+            "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+            "status": "checked transitions and caller",
+            "counts": {
+              "restart": 4,
+              "zeroLength": 36,
+              "buffer": 44,
+              "crossing": 85,
+              "directBlock": 34,
+              "tail": 135,
+              "end": 180,
+              "oneShot": 45,
+              "public": 165
+            },
+            "obligations": 110,
+            "formulaSha256": "0fef42a6e5820b36fe1b34449310be1850fcc9d60e2cdd162c044ad054b5fb1c"
           }
         ],
         "controls": [
@@ -436,7 +649,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/result.json",
-            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -482,7 +695,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070639-formal-stream-setup-controls-chunks-1-14-900721ed/result.json",
-            "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+            "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -547,6 +760,14 @@
           "sha256": "9af66e1d660311d6c2db07b41404af8bd6b87c471eb056fd991fb42329bde62e"
         },
         {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-transition-resetthre-95ce84dc/result.json",
+          "sha256": "bdf617eb0e4d6795cf0448dc87cf517a2b014ae765ed1dd8524af63c2686f5ea"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-transition-resetthre-95ce84dc/evidence.tar.gz",
+          "sha256": "cf223e641018bd823b0aafe8e0c17746c522337571834c01b68dfca328deffb8"
+        },
+        {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/result.json",
           "sha256": "5035b9cbe6ac9caeebc09c3287f38da45c2ca2fa7106e423637545685a54453c"
         },
@@ -575,7 +796,7 @@
     "resetthree-1-15": {
       "example": "648",
       "task": "resetthree-1-15",
-      "qualified": "open",
+      "qualified": "transition certificate recorded; independent exact-class check open",
       "firstOpen": "the engine did not finish within the time limit",
       "methods": {
         "monolith": [
@@ -613,11 +834,52 @@
               }
             },
             "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-resetthree-b09f99dd/result.json",
-            "collector": "b1a705f8ff17edc6b116eb04480be89e63384a27",
+            "collector": "43cae0d3612c5e74d13664dd397ba957f5773891",
             "status": "unverifiable",
             "first": "the engine did not finish within the time limit",
             "gaps": [],
             "checkerTarget": "Incremental#resetThree(byte[], int, int, int)"
+          }
+        ],
+        "transition": [
+          {
+            "job": "20261205-070248-formal-stream-method-transition-resetthre-bd2c5a4a",
+            "arm": "transition",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 88.0,
+              "queueSeconds": 1149.0,
+              "exportAndSetupSeconds": 40.7,
+              "stepSeconds": 47.375,
+              "stepCPUSeconds": 4.27,
+              "processTreePeakBytes": 169656320,
+              "targetPreparationSeconds": 39.2239,
+              "measuredCommandSeconds": 0.881,
+              "commandCPUSeconds": 0.0725,
+              "solverCalls": 110,
+              "solverSeconds": 0.881,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+              "capSeconds": 600.0,
+              "withinWholeEnvelope": true
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-transition-resetthre-bd2c5a4a/result.json",
+            "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+            "status": "checked transitions and caller",
+            "counts": {
+              "restart": 4,
+              "zeroLength": 36,
+              "buffer": 44,
+              "crossing": 85,
+              "directBlock": 34,
+              "tail": 135,
+              "end": 180,
+              "oneShot": 45,
+              "public": 165
+            },
+            "obligations": 110,
+            "formulaSha256": "0fef42a6e5820b36fe1b34449310be1850fcc9d60e2cdd162c044ad054b5fb1c"
           }
         ],
         "controls": [
@@ -644,7 +906,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/result.json",
-            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -707,6 +969,14 @@
         {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-resetthree-b09f99dd/evidence.tar.gz",
           "sha256": "d0ebd01aa99c509fcd0f83741d14beef3a19a9e38d62302ca71b7bb4b6ed97ec"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-transition-resetthre-bd2c5a4a/result.json",
+          "sha256": "20edca93fb49622e8b50518df7175d4263e63b7dd07528c4042acfa9fac3e646"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-transition-resetthre-bd2c5a4a/evidence.tar.gz",
+          "sha256": "df7e7012c03d867c3ed59c2e2db247820115c87d54289df9d1d38758688434ef"
         },
         {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/result.json",
@@ -839,7 +1109,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-ranges-history-1-7-1-10cbc4d4/result.json",
-            "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+            "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
             "status": "open",
             "selectors": 262144,
             "covered": 0,
@@ -1088,7 +1358,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-controls-history-1-7-dd271a68/result.json",
-            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -1119,6 +1389,35 @@
                 "observed": "normal return 1 then AssertionError"
               }
             }
+          }
+        ],
+        "replay": [
+          {
+            "job": "20261205-070248-formal-stream-method-replay-history-1-7-1-0611f9a3",
+            "arm": "replay",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 117.0,
+              "queueSeconds": 1140.0,
+              "exportAndSetupSeconds": 39.4,
+              "stepSeconds": 77.273,
+              "stepCPUSeconds": 8.048,
+              "processTreePeakBytes": 169758720,
+              "targetPreparationSeconds": 37.6335,
+              "measuredCommandSeconds": null,
+              "commandCPUSeconds": null,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+              "capSeconds": 600.0,
+              "withinWholeEnvelope": true
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-replay-history-1-7-1-0611f9a3/result.json",
+            "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+            "status": "tool-error",
+            "targetReceipt": "receipts/replay-1-7-1/20261205T072308Z-23637042/result.json"
           }
         ]
       },
@@ -1154,6 +1453,14 @@
         {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-history-1-7-dd271a68/evidence.tar.gz",
           "sha256": "ed192a09df7d86e3a6918752ff4bb4e88c01a8d914cd5040f8647bc374adbc1b"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-replay-history-1-7-1-0611f9a3/result.json",
+          "sha256": "4cdd8d0c9d85f6d43591b0c85ba8afcf49cafb86e520050eae4d56d7a25f5447"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-replay-history-1-7-1-0611f9a3/evidence.tar.gz",
+          "sha256": "12fe23fa6855d5770b9c0ccfc4d3512bf62cb76c32beeeadcba59f332152efe4"
         }
       ]
     },
@@ -1198,7 +1505,7 @@
               }
             },
             "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4/result.json",
-            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
             "status": "unverifiable",
             "first": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:166",
             "gaps": [
@@ -1270,7 +1577,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-ranges-history-1-8-0-8405141c/result.json",
-            "collector": "b1a705f8ff17edc6b116eb04480be89e63384a27",
+            "collector": "43cae0d3612c5e74d13664dd397ba957f5773891",
             "status": "open",
             "selectors": 262144,
             "covered": 0,
@@ -1519,7 +1826,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-controls-history-1-8-71a191ae/result.json",
-            "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+            "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -1550,6 +1857,35 @@
                 "observed": "normal return 1 then AssertionError"
               }
             }
+          }
+        ],
+        "replay": [
+          {
+            "job": "20261205-070248-formal-stream-method-replay-history-1-8-0-73db8c79",
+            "arm": "replay",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 117.0,
+              "queueSeconds": 1141.0,
+              "exportAndSetupSeconds": 40.1,
+              "stepSeconds": 76.301,
+              "stepCPUSeconds": 7.996,
+              "processTreePeakBytes": 169730048,
+              "targetPreparationSeconds": 39.2373,
+              "measuredCommandSeconds": null,
+              "commandCPUSeconds": null,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+              "capSeconds": 600.0,
+              "withinWholeEnvelope": true
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-replay-history-1-8-0-73db8c79/result.json",
+            "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+            "status": "tool-error",
+            "targetReceipt": "receipts/replay-1-8-0/20261205T072312Z-33b43991/result.json"
           }
         ]
       },
@@ -1585,6 +1921,14 @@
         {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-history-1-8-71a191ae/evidence.tar.gz",
           "sha256": "a2230ab97be03d23247992c165178910e8ff7c9758845233bf735322ca8c8e23"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-replay-history-1-8-0-73db8c79/result.json",
+          "sha256": "782c36a8cb19bdd7c883210288b3976d3000c72bcd7a11bbce51e495e84c66cc"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-replay-history-1-8-0-73db8c79/evidence.tar.gz",
+          "sha256": "3f2de1a0e22bbad111981fb22e41993344e09a866154f4a81298e1351291429f"
         }
       ]
     },
@@ -1618,7 +1962,7 @@
               "withinWholeEnvelope": false
             },
             "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-units-strea-5477ae17/result.json",
-            "collector": "b1a705f8ff17edc6b116eb04480be89e63384a27",
+            "collector": "43cae0d3612c5e74d13664dd397ba957f5773891",
             "status": "open",
             "first": "timed-out"
           }
@@ -1683,7 +2027,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json",
-            "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+            "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -1737,7 +2081,7 @@
       "example": "341",
       "task": "eof-stream",
       "qualified": "covered on the finite original JVM domain",
-      "firstOpen": "timed-out",
+      "firstOpen": "selector 18, the engine did not finish within the time limit",
       "methods": {
         "monolith": [
           {
@@ -1763,9 +2107,204 @@
               "withinWholeEnvelope": false
             },
             "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-eof-stream-f46b1b5c/result.json",
-            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
             "status": "open",
             "first": "timed-out"
+          }
+        ],
+        "ranges": [
+          {
+            "job": "20261205-070248-formal-stream-method-ranges-eof-stream-05ecf116",
+            "arm": "ranges",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 653.0,
+              "queueSeconds": 619.0,
+              "exportAndSetupSeconds": 56.4,
+              "stepSeconds": 595.085,
+              "stepCPUSeconds": 175.581,
+              "processTreePeakBytes": 880697344,
+              "targetPreparationSeconds": 12.4175,
+              "measuredCommandSeconds": null,
+              "commandCPUSeconds": null,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+              "capSeconds": 600.0,
+              "withinWholeEnvelope": false
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-ranges-eof-stream-05ecf116/result.json",
+            "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+            "status": "open",
+            "selectors": 5578,
+            "covered": 98,
+            "residual": [
+              {
+                "label": "41f09f9880",
+                "lo": 18,
+                "hi": 34,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9f09f9880",
+                "lo": 46,
+                "hi": 78,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880c3a9",
+                "lo": 94,
+                "hi": 126,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880f09f9880",
+                "lo": 126,
+                "hi": 254,
+                "reason": "timed-out"
+              },
+              {
+                "label": "4141c3a9",
+                "lo": 258,
+                "hi": 266,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "4141f09f9880",
+                "lo": 266,
+                "hi": 298,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41c3a9c3a9",
+                "lo": 306,
+                "hi": 322,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41c3a9f09f9880",
+                "lo": 322,
+                "hi": 386,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41f09f988041",
+                "lo": 386,
+                "hi": 418,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41f09f9880c3a9",
+                "lo": 418,
+                "hi": 482,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41f09f9880f09f9880",
+                "lo": 482,
+                "hi": 738,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a941c3a9",
+                "lo": 746,
+                "hi": 762,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a941f09f9880",
+                "lo": 762,
+                "hi": 826,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9c3a941",
+                "lo": 826,
+                "hi": 842,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9c3a9c3a9",
+                "lo": 842,
+                "hi": 874,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9c3a9f09f9880",
+                "lo": 874,
+                "hi": 1002,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9f09f988041",
+                "lo": 1002,
+                "hi": 1066,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9f09f9880c3a9",
+                "lo": 1066,
+                "hi": 1194,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9f09f9880f09f9880",
+                "lo": 1194,
+                "hi": 1706,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f988041c3a9",
+                "lo": 1738,
+                "hi": 1802,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f988041f09f9880",
+                "lo": 1802,
+                "hi": 2058,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880c3a941",
+                "lo": 2058,
+                "hi": 2122,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880c3a9c3a9",
+                "lo": 2122,
+                "hi": 2250,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880c3a9f09f9880",
+                "lo": 2250,
+                "hi": 2762,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880f09f988041",
+                "lo": 2762,
+                "hi": 3018,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880f09f9880c3a9",
+                "lo": 3018,
+                "hi": 3530,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880f09f9880f09f9880",
+                "lo": 3530,
+                "hi": 5578,
+                "reason": "the engine did not finish within the time limit"
+              }
+            ],
+            "first": "selector 18, the engine did not finish within the time limit"
           }
         ],
         "controls": [
@@ -1792,7 +2331,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json",
-            "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+            "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -1861,6 +2400,14 @@
           "sha256": "3127bf9541350605370cd6d123792e88a8fc0b99a84b59fbd13305282165172c"
         },
         {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-eof-stream-05ecf116/result.json",
+          "sha256": "7e4732bf884c796ced23c9204e1176fa73ad3ecefb3ee3080f2be8ae71c4df1f"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-eof-stream-05ecf116/evidence.tar.gz",
+          "sha256": "8f99efb4c26bbe0a3d62782d5412146dd7596c5b22c02232f2874332479b4e41"
+        },
+        {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json",
           "sha256": "dcc8a69ba3540262410904c0d25dc3415adf2bb3d5da05e318896776e6cb40a0"
         },
@@ -1882,7 +2429,7 @@
       "example": "341",
       "task": "units-bom",
       "qualified": "covered on the finite original JVM domain",
-      "firstOpen": "timed-out",
+      "firstOpen": "selector 14, the engine did not finish within the time limit",
       "methods": {
         "monolith": [
           {
@@ -1908,7 +2455,7 @@
               "withinWholeEnvelope": false
             },
             "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-units-bom-43712380/result.json",
-            "collector": "b1a705f8ff17edc6b116eb04480be89e63384a27",
+            "collector": "43cae0d3612c5e74d13664dd397ba957f5773891",
             "status": "open",
             "first": "timed-out"
           }
@@ -1949,6 +2496,225 @@
             }
           }
         ],
+        "ranges": [
+          {
+            "job": "20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc",
+            "arm": "ranges",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 666.0,
+              "queueSeconds": 639.0,
+              "exportAndSetupSeconds": 69.0,
+              "stepSeconds": 594.523,
+              "stepCPUSeconds": 178.618,
+              "processTreePeakBytes": 818290688,
+              "targetPreparationSeconds": 15.9785,
+              "measuredCommandSeconds": null,
+              "commandCPUSeconds": null,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+              "capSeconds": 600.0,
+              "withinWholeEnvelope": false
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc/result.json",
+            "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+            "status": "open",
+            "selectors": 5578,
+            "covered": 46,
+            "residual": [
+              {
+                "label": "41c3a9",
+                "lo": 14,
+                "hi": 18,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41f09f9880",
+                "lo": 18,
+                "hi": 34,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9c3a9",
+                "lo": 38,
+                "hi": 46,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9f09f9880",
+                "lo": 46,
+                "hi": 78,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880c3a9",
+                "lo": 94,
+                "hi": 126,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880f09f9880",
+                "lo": 126,
+                "hi": 254,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "4141c3a9",
+                "lo": 258,
+                "hi": 266,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "4141f09f9880",
+                "lo": 266,
+                "hi": 298,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41c3a941",
+                "lo": 298,
+                "hi": 306,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41c3a9c3a9",
+                "lo": 306,
+                "hi": 322,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41c3a9f09f9880",
+                "lo": 322,
+                "hi": 386,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41f09f988041",
+                "lo": 386,
+                "hi": 418,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41f09f9880c3a9",
+                "lo": 418,
+                "hi": 482,
+                "reason": "timed-out"
+              },
+              {
+                "label": "41f09f9880f09f9880",
+                "lo": 482,
+                "hi": 738,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a941c3a9",
+                "lo": 746,
+                "hi": 762,
+                "reason": "timed-out"
+              },
+              {
+                "label": "c3a941f09f9880",
+                "lo": 762,
+                "hi": 826,
+                "reason": "timed-out"
+              },
+              {
+                "label": "c3a9c3a941",
+                "lo": 826,
+                "hi": 842,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9c3a9c3a9",
+                "lo": 842,
+                "hi": 874,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9c3a9f09f9880",
+                "lo": 874,
+                "hi": 1002,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9f09f988041",
+                "lo": 1002,
+                "hi": 1066,
+                "reason": "timed-out"
+              },
+              {
+                "label": "c3a9f09f9880c3a9",
+                "lo": 1066,
+                "hi": 1194,
+                "reason": "timed-out"
+              },
+              {
+                "label": "c3a9f09f9880f09f9880",
+                "lo": 1194,
+                "hi": 1706,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f98804141",
+                "lo": 1706,
+                "hi": 1738,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f988041c3a9",
+                "lo": 1738,
+                "hi": 1802,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f988041f09f9880",
+                "lo": 1802,
+                "hi": 2058,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880c3a941",
+                "lo": 2058,
+                "hi": 2122,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880c3a9c3a9",
+                "lo": 2122,
+                "hi": 2250,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880c3a9f09f9880",
+                "lo": 2250,
+                "hi": 2762,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880f09f988041",
+                "lo": 2762,
+                "hi": 3018,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880f09f9880c3a9",
+                "lo": 3018,
+                "hi": 3530,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880f09f9880f09f9880",
+                "lo": 3530,
+                "hi": 5578,
+                "reason": "the engine did not finish within the time limit"
+              }
+            ],
+            "first": "selector 14, the engine did not finish within the time limit"
+          }
+        ],
         "controls": [
           {
             "job": "20261205-070248-formal-stream-method-controls-units-strea-45fff1a5",
@@ -1973,7 +2739,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json",
-            "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+            "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -2014,6 +2780,14 @@
           "sha256": "d102b5d02fcec3f881d052dd0e88c777ad2151685d6681316d41c925d4189ff9"
         },
         {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc/result.json",
+          "sha256": "6da679d6c05618ddfa231181c8f32b2e0ecae2fc54fb9e0a4c388e63313b9d88"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc/evidence.tar.gz",
+          "sha256": "11e56f2b0c09f8bf434faa9d59cd5ca1ae42069cbaf36649ffcbda8661f4c8c8"
+        },
+        {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json",
           "sha256": "dcc8a69ba3540262410904c0d25dc3415adf2bb3d5da05e318896776e6cb40a0"
         },
@@ -2027,7 +2801,7 @@
       "example": "341",
       "task": "eof-bom",
       "qualified": "covered on the finite original JVM domain",
-      "firstOpen": "timed-out",
+      "firstOpen": "selector 14, the engine did not finish within the time limit",
       "methods": {
         "monolith": [
           {
@@ -2053,9 +2827,228 @@
               "withinWholeEnvelope": false
             },
             "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-eof-bom-85692080/result.json",
-            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
             "status": "open",
             "first": "timed-out"
+          }
+        ],
+        "ranges": [
+          {
+            "job": "20261205-070248-formal-stream-method-ranges-eof-bom-d919857f",
+            "arm": "ranges",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 651.0,
+              "queueSeconds": 605.0,
+              "exportAndSetupSeconds": 55.1,
+              "stepSeconds": 594.641,
+              "stepCPUSeconds": 175.367,
+              "processTreePeakBytes": 805396480,
+              "targetPreparationSeconds": 13.3883,
+              "measuredCommandSeconds": null,
+              "commandCPUSeconds": null,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+              "capSeconds": 600.0,
+              "withinWholeEnvelope": false
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-ranges-eof-bom-d919857f/result.json",
+            "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+            "status": "open",
+            "selectors": 5578,
+            "covered": 46,
+            "residual": [
+              {
+                "label": "41c3a9",
+                "lo": 14,
+                "hi": 18,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41f09f9880",
+                "lo": 18,
+                "hi": 34,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9c3a9",
+                "lo": 38,
+                "hi": 46,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9f09f9880",
+                "lo": 46,
+                "hi": 78,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880c3a9",
+                "lo": 94,
+                "hi": 126,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880f09f9880",
+                "lo": 126,
+                "hi": 254,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "4141c3a9",
+                "lo": 258,
+                "hi": 266,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "4141f09f9880",
+                "lo": 266,
+                "hi": 298,
+                "reason": "timed-out"
+              },
+              {
+                "label": "41c3a941",
+                "lo": 298,
+                "hi": 306,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41c3a9c3a9",
+                "lo": 306,
+                "hi": 322,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41c3a9f09f9880",
+                "lo": 322,
+                "hi": 386,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41f09f988041",
+                "lo": 386,
+                "hi": 418,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41f09f9880c3a9",
+                "lo": 418,
+                "hi": 482,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "41f09f9880f09f9880",
+                "lo": 482,
+                "hi": 738,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a941c3a9",
+                "lo": 746,
+                "hi": 762,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a941f09f9880",
+                "lo": 762,
+                "hi": 826,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9c3a941",
+                "lo": 826,
+                "hi": 842,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9c3a9c3a9",
+                "lo": 842,
+                "hi": 874,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9c3a9f09f9880",
+                "lo": 874,
+                "hi": 1002,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9f09f988041",
+                "lo": 1002,
+                "hi": 1066,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9f09f9880c3a9",
+                "lo": 1066,
+                "hi": 1194,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "c3a9f09f9880f09f9880",
+                "lo": 1194,
+                "hi": 1706,
+                "reason": "timed-out"
+              },
+              {
+                "label": "f09f98804141",
+                "lo": 1706,
+                "hi": 1738,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f988041c3a9",
+                "lo": 1738,
+                "hi": 1802,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f988041f09f9880",
+                "lo": 1802,
+                "hi": 2058,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880c3a941",
+                "lo": 2058,
+                "hi": 2122,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880c3a9c3a9",
+                "lo": 2122,
+                "hi": 2250,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880c3a9f09f9880",
+                "lo": 2250,
+                "hi": 2762,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880f09f988041",
+                "lo": 2762,
+                "hi": 3018,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880f09f9880c3a9",
+                "lo": 3018,
+                "hi": 3530,
+                "reason": "the engine did not finish within the time limit"
+              },
+              {
+                "label": "f09f9880f09f9880f09f9880",
+                "lo": 3530,
+                "hi": 5578,
+                "reason": "the engine did not finish within the time limit"
+              }
+            ],
+            "first": "selector 14, the engine did not finish within the time limit"
           }
         ],
         "controls": [
@@ -2082,7 +3075,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json",
-            "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+            "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -2149,6 +3142,14 @@
         {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-eof-bom-85692080/evidence.tar.gz",
           "sha256": "e15d15795ce383f701c4643ed158fce739cdee8ef64716a70c308873a68527cd"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-eof-bom-d919857f/result.json",
+          "sha256": "8731b6bd06214b4f77610afc3c3a5f7442255fb35c88b64f63f0a17ec99ce53e"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-ranges-eof-bom-d919857f/evidence.tar.gz",
+          "sha256": "f468fa1b5dd3492b06d18e8577136a0c9fbf7dfac922299b1260c8c1b5d4c9e7"
         },
         {
           "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json",
@@ -2251,7 +3252,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e/result.json",
-            "collector": "b1a705f8ff17edc6b116eb04480be89e63384a27",
+            "collector": "43cae0d3612c5e74d13664dd397ba957f5773891",
             "status": "open",
             "first": "ranges at chunks.Inputs#eof(I)I — ValueError: compiled Inputs.at word/mask differs"
           }
@@ -2280,7 +3281,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json",
-            "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+            "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -2415,7 +3416,7 @@
               }
             },
             "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a/result.json",
-            "collector": "ec34e0e0a5e55563627b097afad1898cb4061008",
+            "collector": "6b2b6b0c7486bed8941ebb6cfb790f0731144e11",
             "status": "violation",
             "first": "✗ Property of chunks.Inputs#units(int) violated: `result == 1` where code >= 0 && code < 5578:\n  units(code=5577)\n    outcome: 0\n  (found by jvmcontract's own checker (CaDiCaL) in 0.9 s searching inputs in [-100000:100000], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
             "gaps": [],
@@ -2482,7 +3483,7 @@
               "withinWholeEnvelope": true
             },
             "receipt": "receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json",
-            "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+            "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
             "status": "controls observed",
             "observations": {
               "released": {
@@ -2558,7 +3559,7 @@
           "withinWholeEnvelope": false
         },
         "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-units-strea-5477ae17/result.json",
-        "collector": "b1a705f8ff17edc6b116eb04480be89e63384a27",
+        "collector": "43cae0d3612c5e74d13664dd397ba957f5773891",
         "binding": {
           "checkedEntry": "chunks.Inputs#units(I)I",
           "entry": {
@@ -2689,7 +3690,7 @@
           "withinWholeEnvelope": true
         },
         "receipt": "receipts/20261205-070248-formal-stream-method-controls-units-strea-45fff1a5/result.json",
-        "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+        "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
         "binding": {
           "checkedEntry": "chunks.Inputs#units(I)I",
           "entry": {
@@ -2929,7 +3930,7 @@
           "withinWholeEnvelope": true
         },
         "receipt": "receipts/20261205-070248-formal-stream-method-ranges-history-1-7-1-10cbc4d4/result.json",
-        "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+        "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
         "binding": {
           "checkedEntry": "streams.Partitions#history(I)I",
           "entry": {
@@ -3216,7 +4217,7 @@
           "withinWholeEnvelope": true
         },
         "receipt": "receipts/20261205-070248-formal-stream-method-controls-history-1-7-dd271a68/result.json",
-        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
         "binding": {
           "checkedEntry": "streams.Partitions#history(I)I",
           "entry": {
@@ -3287,6 +4288,73 @@
             "observed": "normal return 1 then AssertionError"
           }
         }
+      },
+      {
+        "job": "20261205-070248-formal-stream-method-replay-history-1-7-1-0611f9a3",
+        "arm": "replay",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 117.0,
+          "queueSeconds": 1140.0,
+          "exportAndSetupSeconds": 39.4,
+          "stepSeconds": 77.273,
+          "stepCPUSeconds": 8.048,
+          "processTreePeakBytes": 169758720,
+          "targetPreparationSeconds": 37.6335,
+          "measuredCommandSeconds": null,
+          "commandCPUSeconds": null,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+          "capSeconds": 600.0,
+          "withinWholeEnvelope": true
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-replay-history-1-7-1-0611f9a3/result.json",
+        "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+        "binding": {
+          "checkedEntry": "streams.Partitions#history(I)I",
+          "entry": {
+            "entry": "streams.Partitions#history(I)I",
+            "classSha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+            "loadedFrom": "adapter-v1-7-1.jar",
+            "subject": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+            "subjectClassSha256": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-7-1.jar",
+              "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/org.lz4/lz4-java-1.7.1.jar",
+              "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "164e34784e6601cf430693c8957a4b958fe0f30ff6fddf069c79c3eb2ee34b33",
+          "guard": "code >= 0 && code < 262144",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 128
+          },
+          "subject": "xxh32-stream",
+          "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+          "task": "history-1-7-1",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "tool-error",
+        "targetReceipt": "receipts/replay-1-7-1/20261205T072308Z-23637042/result.json"
       }
     ],
     "history-1-8-0": [
@@ -3324,7 +4392,7 @@
           }
         },
         "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4/result.json",
-        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
         "binding": {
           "checkedEntry": "streams.Partitions#history(I)I",
           "entry": {
@@ -3472,7 +4540,7 @@
           "withinWholeEnvelope": true
         },
         "receipt": "receipts/20261205-070248-formal-stream-method-ranges-history-1-8-0-8405141c/result.json",
-        "collector": "b1a705f8ff17edc6b116eb04480be89e63384a27",
+        "collector": "43cae0d3612c5e74d13664dd397ba957f5773891",
         "binding": {
           "checkedEntry": "streams.Partitions#history(I)I",
           "entry": {
@@ -3759,7 +4827,7 @@
           "withinWholeEnvelope": true
         },
         "receipt": "receipts/20261205-070248-formal-stream-method-controls-history-1-8-71a191ae/result.json",
-        "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+        "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
         "binding": {
           "checkedEntry": "streams.Partitions#history(I)I",
           "entry": {
@@ -3830,6 +4898,73 @@
             "observed": "normal return 1 then AssertionError"
           }
         }
+      },
+      {
+        "job": "20261205-070248-formal-stream-method-replay-history-1-8-0-73db8c79",
+        "arm": "replay",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 117.0,
+          "queueSeconds": 1141.0,
+          "exportAndSetupSeconds": 40.1,
+          "stepSeconds": 76.301,
+          "stepCPUSeconds": 7.996,
+          "processTreePeakBytes": 169730048,
+          "targetPreparationSeconds": 39.2373,
+          "measuredCommandSeconds": null,
+          "commandCPUSeconds": null,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+          "capSeconds": 600.0,
+          "withinWholeEnvelope": true
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-replay-history-1-8-0-73db8c79/result.json",
+        "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+        "binding": {
+          "checkedEntry": "streams.Partitions#history(I)I",
+          "entry": {
+            "entry": "streams.Partitions#history(I)I",
+            "classSha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+            "loadedFrom": "adapter-v1-8-0.jar",
+            "subject": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+            "subjectClassSha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-8-0.jar",
+              "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/org.lz4/lz4-java-1.8.0.jar",
+              "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "164e34784e6601cf430693c8957a4b958fe0f30ff6fddf069c79c3eb2ee34b33",
+          "guard": "code >= 0 && code < 262144",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 128
+          },
+          "subject": "xxh32-stream",
+          "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+          "task": "history-1-8-0",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "tool-error",
+        "targetReceipt": "receipts/replay-1-8-0/20261205T072312Z-33b43991/result.json"
       }
     ],
     "eof-stream": [
@@ -3856,7 +4991,7 @@
           "withinWholeEnvelope": false
         },
         "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-eof-stream-f46b1b5c/result.json",
-        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
         "binding": {
           "checkedEntry": "chunks.Inputs#eof(I)I",
           "entry": {
@@ -3894,6 +5029,234 @@
         },
         "status": "open",
         "first": "timed-out"
+      },
+      {
+        "job": "20261205-070248-formal-stream-method-ranges-eof-stream-05ecf116",
+        "arm": "ranges",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 653.0,
+          "queueSeconds": 619.0,
+          "exportAndSetupSeconds": 56.4,
+          "stepSeconds": 595.085,
+          "stepCPUSeconds": 175.581,
+          "processTreePeakBytes": 880697344,
+          "targetPreparationSeconds": 12.4175,
+          "measuredCommandSeconds": null,
+          "commandCPUSeconds": null,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+          "capSeconds": 600.0,
+          "withinWholeEnvelope": false
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-ranges-eof-stream-05ecf116/result.json",
+        "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+        "binding": {
+          "checkedEntry": "chunks.Inputs#eof(I)I",
+          "entry": {
+            "entry": "chunks.Inputs#eof(I)I",
+            "classSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f",
+            "loadedFrom": "stream.jar",
+            "subject": "chunks.Inputs#eof(I)I",
+            "subjectClassSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "02818b97eef048130069f81534c81d1c03ae4a5dae46645799d101c822831013",
+              "role": "driver"
+            },
+            {
+              "path": "stream.jar",
+              "sha256": "792939bf7432bf6af2a6cebd19b0bdeaf85fba0aff9adf869deef1e766b7272e",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "968a4b4d0fbbe332f782a8bd8f8870e8d450c9e9417d85590045df961475630c",
+          "guard": "code >= 0 && code < 5578",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 48
+          },
+          "subject": "stream",
+          "revision": "fixture:stream",
+          "task": "eof-stream",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "open",
+        "selectors": 5578,
+        "covered": 98,
+        "residual": [
+          {
+            "label": "41f09f9880",
+            "lo": 18,
+            "hi": 34,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9f09f9880",
+            "lo": 46,
+            "hi": 78,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880c3a9",
+            "lo": 94,
+            "hi": 126,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880f09f9880",
+            "lo": 126,
+            "hi": 254,
+            "reason": "timed-out"
+          },
+          {
+            "label": "4141c3a9",
+            "lo": 258,
+            "hi": 266,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "4141f09f9880",
+            "lo": 266,
+            "hi": 298,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41c3a9c3a9",
+            "lo": 306,
+            "hi": 322,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41c3a9f09f9880",
+            "lo": 322,
+            "hi": 386,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41f09f988041",
+            "lo": 386,
+            "hi": 418,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41f09f9880c3a9",
+            "lo": 418,
+            "hi": 482,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41f09f9880f09f9880",
+            "lo": 482,
+            "hi": 738,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a941c3a9",
+            "lo": 746,
+            "hi": 762,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a941f09f9880",
+            "lo": 762,
+            "hi": 826,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9c3a941",
+            "lo": 826,
+            "hi": 842,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9c3a9c3a9",
+            "lo": 842,
+            "hi": 874,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9c3a9f09f9880",
+            "lo": 874,
+            "hi": 1002,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9f09f988041",
+            "lo": 1002,
+            "hi": 1066,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9f09f9880c3a9",
+            "lo": 1066,
+            "hi": 1194,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9f09f9880f09f9880",
+            "lo": 1194,
+            "hi": 1706,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f988041c3a9",
+            "lo": 1738,
+            "hi": 1802,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f988041f09f9880",
+            "lo": 1802,
+            "hi": 2058,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880c3a941",
+            "lo": 2058,
+            "hi": 2122,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880c3a9c3a9",
+            "lo": 2122,
+            "hi": 2250,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880c3a9f09f9880",
+            "lo": 2250,
+            "hi": 2762,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880f09f988041",
+            "lo": 2762,
+            "hi": 3018,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880f09f9880c3a9",
+            "lo": 3018,
+            "hi": 3530,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880f09f9880f09f9880",
+            "lo": 3530,
+            "hi": 5578,
+            "reason": "the engine did not finish within the time limit"
+          }
+        ],
+        "first": "selector 18, the engine did not finish within the time limit"
       }
     ],
     "units-bom": [
@@ -3920,7 +5283,7 @@
           "withinWholeEnvelope": false
         },
         "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-units-bom-43712380/result.json",
-        "collector": "b1a705f8ff17edc6b116eb04480be89e63384a27",
+        "collector": "43cae0d3612c5e74d13664dd397ba957f5773891",
         "binding": {
           "checkedEntry": "chunks.Inputs#units(I)I",
           "entry": {
@@ -4037,6 +5400,263 @@
           "units": "00e9",
           "eof": true
         }
+      },
+      {
+        "job": "20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc",
+        "arm": "ranges",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 666.0,
+          "queueSeconds": 639.0,
+          "exportAndSetupSeconds": 69.0,
+          "stepSeconds": 594.523,
+          "stepCPUSeconds": 178.618,
+          "processTreePeakBytes": 818290688,
+          "targetPreparationSeconds": 15.9785,
+          "measuredCommandSeconds": null,
+          "commandCPUSeconds": null,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+          "capSeconds": 600.0,
+          "withinWholeEnvelope": false
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc/result.json",
+        "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+        "binding": {
+          "checkedEntry": "chunks.Inputs#units(I)I",
+          "entry": {
+            "entry": "chunks.Inputs#units(I)I",
+            "classSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f",
+            "loadedFrom": "bom.jar",
+            "subject": "chunks.Inputs#units(I)I",
+            "subjectClassSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "02818b97eef048130069f81534c81d1c03ae4a5dae46645799d101c822831013",
+              "role": "driver"
+            },
+            {
+              "path": "bom.jar",
+              "sha256": "98793115cba63445ae3450e6e62be93faf5bcbe65b1905aad56e19bd6abde11b",
+              "role": "original"
+            },
+            {
+              "path": "libraries/io-fix.jar",
+              "sha256": "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4",
+              "role": "dependency"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "46a06368d84ac3f45baff3b7bbc0d2c54f53984567628bb7b87ef5a19c8a16ee",
+          "guard": "code >= 0 && code < 5578",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 48
+          },
+          "subject": "bom",
+          "revision": "fixture:bom",
+          "task": "units-bom",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "open",
+        "selectors": 5578,
+        "covered": 46,
+        "residual": [
+          {
+            "label": "41c3a9",
+            "lo": 14,
+            "hi": 18,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41f09f9880",
+            "lo": 18,
+            "hi": 34,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9c3a9",
+            "lo": 38,
+            "hi": 46,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9f09f9880",
+            "lo": 46,
+            "hi": 78,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880c3a9",
+            "lo": 94,
+            "hi": 126,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880f09f9880",
+            "lo": 126,
+            "hi": 254,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "4141c3a9",
+            "lo": 258,
+            "hi": 266,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "4141f09f9880",
+            "lo": 266,
+            "hi": 298,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41c3a941",
+            "lo": 298,
+            "hi": 306,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41c3a9c3a9",
+            "lo": 306,
+            "hi": 322,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41c3a9f09f9880",
+            "lo": 322,
+            "hi": 386,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41f09f988041",
+            "lo": 386,
+            "hi": 418,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41f09f9880c3a9",
+            "lo": 418,
+            "hi": 482,
+            "reason": "timed-out"
+          },
+          {
+            "label": "41f09f9880f09f9880",
+            "lo": 482,
+            "hi": 738,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a941c3a9",
+            "lo": 746,
+            "hi": 762,
+            "reason": "timed-out"
+          },
+          {
+            "label": "c3a941f09f9880",
+            "lo": 762,
+            "hi": 826,
+            "reason": "timed-out"
+          },
+          {
+            "label": "c3a9c3a941",
+            "lo": 826,
+            "hi": 842,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9c3a9c3a9",
+            "lo": 842,
+            "hi": 874,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9c3a9f09f9880",
+            "lo": 874,
+            "hi": 1002,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9f09f988041",
+            "lo": 1002,
+            "hi": 1066,
+            "reason": "timed-out"
+          },
+          {
+            "label": "c3a9f09f9880c3a9",
+            "lo": 1066,
+            "hi": 1194,
+            "reason": "timed-out"
+          },
+          {
+            "label": "c3a9f09f9880f09f9880",
+            "lo": 1194,
+            "hi": 1706,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f98804141",
+            "lo": 1706,
+            "hi": 1738,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f988041c3a9",
+            "lo": 1738,
+            "hi": 1802,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f988041f09f9880",
+            "lo": 1802,
+            "hi": 2058,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880c3a941",
+            "lo": 2058,
+            "hi": 2122,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880c3a9c3a9",
+            "lo": 2122,
+            "hi": 2250,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880c3a9f09f9880",
+            "lo": 2250,
+            "hi": 2762,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880f09f988041",
+            "lo": 2762,
+            "hi": 3018,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880f09f9880c3a9",
+            "lo": 3018,
+            "hi": 3530,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880f09f9880f09f9880",
+            "lo": 3530,
+            "hi": 5578,
+            "reason": "the engine did not finish within the time limit"
+          }
+        ],
+        "first": "selector 14, the engine did not finish within the time limit"
       }
     ],
     "eof-bom": [
@@ -4063,7 +5683,7 @@
           "withinWholeEnvelope": false
         },
         "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-eof-bom-85692080/result.json",
-        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
         "binding": {
           "checkedEntry": "chunks.Inputs#eof(I)I",
           "entry": {
@@ -4106,6 +5726,263 @@
         },
         "status": "open",
         "first": "timed-out"
+      },
+      {
+        "job": "20261205-070248-formal-stream-method-ranges-eof-bom-d919857f",
+        "arm": "ranges",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 651.0,
+          "queueSeconds": 605.0,
+          "exportAndSetupSeconds": 55.1,
+          "stepSeconds": 594.641,
+          "stepCPUSeconds": 175.367,
+          "processTreePeakBytes": 805396480,
+          "targetPreparationSeconds": 13.3883,
+          "measuredCommandSeconds": null,
+          "commandCPUSeconds": null,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+          "capSeconds": 600.0,
+          "withinWholeEnvelope": false
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-ranges-eof-bom-d919857f/result.json",
+        "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+        "binding": {
+          "checkedEntry": "chunks.Inputs#eof(I)I",
+          "entry": {
+            "entry": "chunks.Inputs#eof(I)I",
+            "classSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f",
+            "loadedFrom": "bom.jar",
+            "subject": "chunks.Inputs#eof(I)I",
+            "subjectClassSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "02818b97eef048130069f81534c81d1c03ae4a5dae46645799d101c822831013",
+              "role": "driver"
+            },
+            {
+              "path": "bom.jar",
+              "sha256": "98793115cba63445ae3450e6e62be93faf5bcbe65b1905aad56e19bd6abde11b",
+              "role": "original"
+            },
+            {
+              "path": "libraries/io-fix.jar",
+              "sha256": "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4",
+              "role": "dependency"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "968a4b4d0fbbe332f782a8bd8f8870e8d450c9e9417d85590045df961475630c",
+          "guard": "code >= 0 && code < 5578",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 48
+          },
+          "subject": "bom",
+          "revision": "fixture:bom",
+          "task": "eof-bom",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "open",
+        "selectors": 5578,
+        "covered": 46,
+        "residual": [
+          {
+            "label": "41c3a9",
+            "lo": 14,
+            "hi": 18,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41f09f9880",
+            "lo": 18,
+            "hi": 34,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9c3a9",
+            "lo": 38,
+            "hi": 46,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9f09f9880",
+            "lo": 46,
+            "hi": 78,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880c3a9",
+            "lo": 94,
+            "hi": 126,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880f09f9880",
+            "lo": 126,
+            "hi": 254,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "4141c3a9",
+            "lo": 258,
+            "hi": 266,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "4141f09f9880",
+            "lo": 266,
+            "hi": 298,
+            "reason": "timed-out"
+          },
+          {
+            "label": "41c3a941",
+            "lo": 298,
+            "hi": 306,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41c3a9c3a9",
+            "lo": 306,
+            "hi": 322,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41c3a9f09f9880",
+            "lo": 322,
+            "hi": 386,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41f09f988041",
+            "lo": 386,
+            "hi": 418,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41f09f9880c3a9",
+            "lo": 418,
+            "hi": 482,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "41f09f9880f09f9880",
+            "lo": 482,
+            "hi": 738,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a941c3a9",
+            "lo": 746,
+            "hi": 762,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a941f09f9880",
+            "lo": 762,
+            "hi": 826,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9c3a941",
+            "lo": 826,
+            "hi": 842,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9c3a9c3a9",
+            "lo": 842,
+            "hi": 874,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9c3a9f09f9880",
+            "lo": 874,
+            "hi": 1002,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9f09f988041",
+            "lo": 1002,
+            "hi": 1066,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9f09f9880c3a9",
+            "lo": 1066,
+            "hi": 1194,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "c3a9f09f9880f09f9880",
+            "lo": 1194,
+            "hi": 1706,
+            "reason": "timed-out"
+          },
+          {
+            "label": "f09f98804141",
+            "lo": 1706,
+            "hi": 1738,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f988041c3a9",
+            "lo": 1738,
+            "hi": 1802,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f988041f09f9880",
+            "lo": 1802,
+            "hi": 2058,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880c3a941",
+            "lo": 2058,
+            "hi": 2122,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880c3a9c3a9",
+            "lo": 2122,
+            "hi": 2250,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880c3a9f09f9880",
+            "lo": 2250,
+            "hi": 2762,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880f09f988041",
+            "lo": 2762,
+            "hi": 3018,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880f09f9880c3a9",
+            "lo": 3018,
+            "hi": 3530,
+            "reason": "the engine did not finish within the time limit"
+          },
+          {
+            "label": "f09f9880f09f9880f09f9880",
+            "lo": 3530,
+            "hi": 5578,
+            "reason": "the engine did not finish within the time limit"
+          }
+        ],
+        "first": "selector 14, the engine did not finish within the time limit"
       }
     ],
     "eof-separate": [
@@ -4218,7 +6095,7 @@
           "withinWholeEnvelope": true
         },
         "receipt": "receipts/20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e/result.json",
-        "collector": "b1a705f8ff17edc6b116eb04480be89e63384a27",
+        "collector": "43cae0d3612c5e74d13664dd397ba957f5773891",
         "status": "open",
         "first": "ranges at chunks.Inputs#eof(I)I — ValueError: compiled Inputs.at word/mask differs"
       }
@@ -4258,7 +6135,7 @@
           }
         },
         "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a/result.json",
-        "collector": "ec34e0e0a5e55563627b097afad1898cb4061008",
+        "collector": "6b2b6b0c7486bed8941ebb6cfb790f0731144e11",
         "binding": {
           "checkedEntry": "chunks.Inputs#units(I)I",
           "entry": {
@@ -4404,7 +6281,7 @@
           }
         },
         "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-15-a58c8ab1/result.json",
-        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
         "binding": {
           "checkedEntry": "Incremental#chunks([BIIII)Z",
           "entry": {
@@ -4519,6 +6396,116 @@
         "failures": 0
       },
       {
+        "job": "20261205-070248-formal-stream-method-transition-chunks-1-47893c69",
+        "arm": "transition",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 89.0,
+          "queueSeconds": 1143.0,
+          "exportAndSetupSeconds": 41.3,
+          "stepSeconds": 48.051,
+          "stepCPUSeconds": 4.398,
+          "processTreePeakBytes": 169607168,
+          "targetPreparationSeconds": 37.5099,
+          "measuredCommandSeconds": 0.898,
+          "commandCPUSeconds": 0.0694,
+          "solverCalls": 110,
+          "solverSeconds": 0.898,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+          "capSeconds": 600.0,
+          "withinWholeEnvelope": true
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-transition-chunks-1-47893c69/result.json",
+        "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+        "binding": {
+          "checkedEntry": "Incremental#chunks([BIIII)Z",
+          "entry": {
+            "entry": "Incremental#chunks([BIIII)Z",
+            "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+            "loadedFrom": "adapter-v1-15.jar",
+            "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+            "subjectClassSha256": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-15.jar",
+              "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/commons-codec/commons-codec-1.15.jar",
+              "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
+          "guard": "a != null && a.length <= 8",
+          "assertion": "result == true",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "subject": "codec-stream",
+          "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "task": "chunks-1-15",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "checked transitions and caller",
+        "counts": {
+          "restart": 4,
+          "zeroLength": 36,
+          "buffer": 44,
+          "crossing": 85,
+          "directBlock": 34,
+          "tail": 135,
+          "end": 180,
+          "oneShot": 45,
+          "public": 495
+        },
+        "obligations": 110,
+        "classes": {
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86": "e25d3855703ee496ff7e2d1a26399bdccc2854a2ff6542085611ca5553ff37dc",
+          "org/apache/commons/codec/digest/MurmurHash3": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70",
+          "Incremental": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+          "java/lang/Integer": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
+          "java/lang/Object": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2"
+        },
+        "methodDigests": {
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.start(I)V": "5df48f59694a9cf5225865d5c8b216f0759b5e234849094a0104e08239e05f75",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add([BII)V": "16c7e5936dfe8d16d37bd247599926f96d5badd2af281d3219d2be8eaf654d61",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.end()I": "9b75d27a0ee735ab90a6ac33c814c67627cd30ee0a0bf3b6490c1c403b2a6102",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.finalise(II[BI)I": "fde83c69f03e9f8360de384ea8ab447f6c73cfa5f6862e8ec263e073c344e06d",
+          "org/apache/commons/codec/digest/MurmurHash3.access$200(I)I": "e6a951a7c5350af142bae4d63b6eca87cdec46318dbad50f830ebc7e1989132a",
+          "org/apache/commons/codec/digest/MurmurHash3.fmix32(I)I": "eb24b2a7bfdbc8b07838048c174f298392987c13d0a292531f7b6be3143a68a7",
+          "java/lang/Integer.rotateLeft(II)I": "e05c6db93724a7aee50237bb4c6faed5fb1945b7ab019f4b194d969cd38d5d8b",
+          "org/apache/commons/codec/digest/MurmurHash3.access$100([BI)I": "6a71a0e576b0b62e0a29fe9cb3cebae24444f865fd90ffd38f535443ff53d31e",
+          "org/apache/commons/codec/digest/MurmurHash3.getLittleEndianInt([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff",
+          "org/apache/commons/codec/digest/MurmurHash3.access$000(II)I": "2f98d619ebfd3a9b7ddcd81f0fcab370b5ff3138c7da5485d42e83abf291ffcd",
+          "org/apache/commons/codec/digest/MurmurHash3.mix32(II)I": "1b3664713da5e8842c1b514225604432ee7e9528e78722f0ddf092422c9b1c0e",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.orBytes(BBBB)I": "65f3bb1714cc12b817cf819eb3d08f1bf3161c3cd67ebfc3a3a2c9517d9523c6",
+          "org/apache/commons/codec/digest/MurmurHash3.hash32x86([BIII)I": "5ee7886c5fb4e9c69a0f0d6454ddb08973466a922b5c27421a7e1b37cd34718f",
+          "Incremental.chunks([BIIII)Z": "6a82095db29f5470b1333a35d1f9c7460eacaa17b70b985b28b7c62aefda1cf0",
+          "Incremental.valid([BII)Z": "dd96435ce862fa2fdde230608d7b4b11ba1a4e9cbcff2d629c7bfe7cbd19b7ec",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.<init>()V": "1d261f07ac2991c26c651cb08c79e24f0a49b00119ec5027423cfdf5fcabd636",
+          "java/lang/Object.<init>()V": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d"
+        },
+        "formulaSha256": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5",
+        "trusted": [
+          "JVM verified class files, exact allocated receiver, successful JDK class initialization",
+          "JVM byte array allocation, clone and System.arraycopy with checked bounds and disjoint receiver frame",
+          "32-bit bit-vector arithmetic, the pinned Z3 solver, and the retained Lean model laws"
+        ]
+      },
+      {
         "job": "20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a",
         "arm": "controls",
         "trial": "first",
@@ -4541,7 +6528,7 @@
           "withinWholeEnvelope": true
         },
         "receipt": "receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/result.json",
-        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
         "binding": {
           "checkedEntry": "Incremental#chunks([BIIII)Z",
           "entry": {
@@ -4603,6 +6590,73 @@
             "observed": "digest d804b2f2 reference 75343a21 chunks false reset false"
           }
         }
+      },
+      {
+        "job": "20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e",
+        "arm": "replay",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 114.0,
+          "queueSeconds": 1140.0,
+          "exportAndSetupSeconds": 39.4,
+          "stepSeconds": 74.861,
+          "stepCPUSeconds": 7.642,
+          "processTreePeakBytes": 169861120,
+          "targetPreparationSeconds": 35.9939,
+          "measuredCommandSeconds": null,
+          "commandCPUSeconds": null,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+          "capSeconds": 600.0,
+          "withinWholeEnvelope": true
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e/result.json",
+        "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+        "binding": {
+          "checkedEntry": "Incremental#chunks([BIIII)Z",
+          "entry": {
+            "entry": "Incremental#chunks([BIIII)Z",
+            "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+            "loadedFrom": "adapter-v1-15.jar",
+            "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+            "subjectClassSha256": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-15.jar",
+              "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/commons-codec/commons-codec-1.15.jar",
+              "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
+          "guard": "a != null && a.length <= 8",
+          "assertion": "result == true",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "subject": "codec-stream",
+          "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "task": "chunks-1-15",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "tool-error",
+        "targetReceipt": "receipts/replay-1-15/20261205T072306Z-8820df18/result.json"
       }
     ],
     "resetthree-1-15": [
@@ -4640,7 +6694,7 @@
           }
         },
         "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-resetthree-b09f99dd/result.json",
-        "collector": "b1a705f8ff17edc6b116eb04480be89e63384a27",
+        "collector": "43cae0d3612c5e74d13664dd397ba957f5773891",
         "binding": {
           "checkedEntry": "Incremental#resetThree([BIII)Z",
           "entry": {
@@ -4685,6 +6739,115 @@
         "first": "the engine did not finish within the time limit",
         "gaps": [],
         "checkerTarget": "Incremental#resetThree(byte[], int, int, int)"
+      },
+      {
+        "job": "20261205-070248-formal-stream-method-transition-resetthre-bd2c5a4a",
+        "arm": "transition",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 88.0,
+          "queueSeconds": 1149.0,
+          "exportAndSetupSeconds": 40.7,
+          "stepSeconds": 47.375,
+          "stepCPUSeconds": 4.27,
+          "processTreePeakBytes": 169656320,
+          "targetPreparationSeconds": 39.2239,
+          "measuredCommandSeconds": 0.881,
+          "commandCPUSeconds": 0.0725,
+          "solverCalls": 110,
+          "solverSeconds": 0.881,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+          "capSeconds": 600.0,
+          "withinWholeEnvelope": true
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-transition-resetthre-bd2c5a4a/result.json",
+        "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+        "binding": {
+          "checkedEntry": "Incremental#resetThree([BIII)Z",
+          "entry": {
+            "entry": "Incremental#resetThree([BIII)Z",
+            "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+            "loadedFrom": "adapter-v1-15.jar",
+            "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+            "subjectClassSha256": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-15.jar",
+              "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/commons-codec/commons-codec-1.15.jar",
+              "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "f678f42bbc4afbd48d6189aa6fb144e0d56e821693b2e27bb6a3bec4a693cfd5",
+          "guard": "a != null && a.length <= 8",
+          "assertion": "result == true",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "subject": "codec-stream",
+          "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "task": "resetthree-1-15",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "checked transitions and caller",
+        "counts": {
+          "restart": 4,
+          "zeroLength": 36,
+          "buffer": 44,
+          "crossing": 85,
+          "directBlock": 34,
+          "tail": 135,
+          "end": 180,
+          "oneShot": 45,
+          "public": 165
+        },
+        "obligations": 110,
+        "classes": {
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86": "e25d3855703ee496ff7e2d1a26399bdccc2854a2ff6542085611ca5553ff37dc",
+          "org/apache/commons/codec/digest/MurmurHash3": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70",
+          "Incremental": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+          "java/lang/Integer": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
+          "java/lang/Object": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2"
+        },
+        "methodDigests": {
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.start(I)V": "5df48f59694a9cf5225865d5c8b216f0759b5e234849094a0104e08239e05f75",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add([BII)V": "16c7e5936dfe8d16d37bd247599926f96d5badd2af281d3219d2be8eaf654d61",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.end()I": "9b75d27a0ee735ab90a6ac33c814c67627cd30ee0a0bf3b6490c1c403b2a6102",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.finalise(II[BI)I": "fde83c69f03e9f8360de384ea8ab447f6c73cfa5f6862e8ec263e073c344e06d",
+          "org/apache/commons/codec/digest/MurmurHash3.access$200(I)I": "e6a951a7c5350af142bae4d63b6eca87cdec46318dbad50f830ebc7e1989132a",
+          "org/apache/commons/codec/digest/MurmurHash3.fmix32(I)I": "eb24b2a7bfdbc8b07838048c174f298392987c13d0a292531f7b6be3143a68a7",
+          "java/lang/Integer.rotateLeft(II)I": "e05c6db93724a7aee50237bb4c6faed5fb1945b7ab019f4b194d969cd38d5d8b",
+          "org/apache/commons/codec/digest/MurmurHash3.access$100([BI)I": "6a71a0e576b0b62e0a29fe9cb3cebae24444f865fd90ffd38f535443ff53d31e",
+          "org/apache/commons/codec/digest/MurmurHash3.getLittleEndianInt([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff",
+          "org/apache/commons/codec/digest/MurmurHash3.access$000(II)I": "2f98d619ebfd3a9b7ddcd81f0fcab370b5ff3138c7da5485d42e83abf291ffcd",
+          "org/apache/commons/codec/digest/MurmurHash3.mix32(II)I": "1b3664713da5e8842c1b514225604432ee7e9528e78722f0ddf092422c9b1c0e",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.orBytes(BBBB)I": "65f3bb1714cc12b817cf819eb3d08f1bf3161c3cd67ebfc3a3a2c9517d9523c6",
+          "org/apache/commons/codec/digest/MurmurHash3.hash32x86([BIII)I": "5ee7886c5fb4e9c69a0f0d6454ddb08973466a922b5c27421a7e1b37cd34718f",
+          "Incremental.resetThree([BIII)Z": "2b101ce148c321c0fc3609fcdea12dea42300c03bfbea006afb2b7c260a66a8d",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.<init>()V": "1d261f07ac2991c26c651cb08c79e24f0a49b00119ec5027423cfdf5fcabd636",
+          "java/lang/Object.<init>()V": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d"
+        },
+        "formulaSha256": "0fef42a6e5820b36fe1b34449310be1850fcc9d60e2cdd162c044ad054b5fb1c",
+        "trusted": [
+          "JVM verified class files, exact allocated receiver, successful JDK class initialization",
+          "JVM byte array allocation, clone and System.arraycopy with checked bounds and disjoint receiver frame",
+          "32-bit bit-vector arithmetic, the pinned Z3 solver, and the retained Lean model laws"
+        ]
       }
     ],
     "chunks-1-14": [
@@ -4722,7 +6885,7 @@
           }
         },
         "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-14-a63adad4/result.json",
-        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
         "binding": {
           "checkedEntry": "Incremental#chunks([BIIII)Z",
           "entry": {
@@ -4837,6 +7000,116 @@
         "failures": 0
       },
       {
+        "job": "20261205-070248-formal-stream-method-transition-chunks-1-cbccc395",
+        "arm": "transition",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 91.0,
+          "queueSeconds": 1146.0,
+          "exportAndSetupSeconds": 41.2,
+          "stepSeconds": 49.284,
+          "stepCPUSeconds": 4.443,
+          "processTreePeakBytes": 169840640,
+          "targetPreparationSeconds": 39.345,
+          "measuredCommandSeconds": 0.946,
+          "commandCPUSeconds": 0.0792,
+          "solverCalls": 110,
+          "solverSeconds": 0.946,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+          "capSeconds": 600.0,
+          "withinWholeEnvelope": true
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-transition-chunks-1-cbccc395/result.json",
+        "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+        "binding": {
+          "checkedEntry": "Incremental#chunks([BIIII)Z",
+          "entry": {
+            "entry": "Incremental#chunks([BIIII)Z",
+            "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+            "loadedFrom": "adapter-v1-14.jar",
+            "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+            "subjectClassSha256": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-14.jar",
+              "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/commons-codec/commons-codec-1.14.jar",
+              "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
+          "guard": "a != null && a.length <= 8",
+          "assertion": "result == true",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "subject": "codec-stream",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "task": "chunks-1-14",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "checked transitions and caller",
+        "counts": {
+          "restart": 4,
+          "zeroLength": 36,
+          "buffer": 44,
+          "crossing": 85,
+          "directBlock": 34,
+          "tail": 135,
+          "end": 180,
+          "oneShot": 45,
+          "public": 495
+        },
+        "obligations": 110,
+        "classes": {
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86": "e25d3855703ee496ff7e2d1a26399bdccc2854a2ff6542085611ca5553ff37dc",
+          "org/apache/commons/codec/digest/MurmurHash3": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813",
+          "Incremental": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+          "java/lang/Integer": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
+          "java/lang/Object": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2"
+        },
+        "methodDigests": {
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.start(I)V": "5df48f59694a9cf5225865d5c8b216f0759b5e234849094a0104e08239e05f75",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add([BII)V": "16c7e5936dfe8d16d37bd247599926f96d5badd2af281d3219d2be8eaf654d61",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.end()I": "9b75d27a0ee735ab90a6ac33c814c67627cd30ee0a0bf3b6490c1c403b2a6102",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.finalise(II[BI)I": "fde83c69f03e9f8360de384ea8ab447f6c73cfa5f6862e8ec263e073c344e06d",
+          "org/apache/commons/codec/digest/MurmurHash3.access$200(I)I": "e6a951a7c5350af142bae4d63b6eca87cdec46318dbad50f830ebc7e1989132a",
+          "org/apache/commons/codec/digest/MurmurHash3.fmix32(I)I": "eb24b2a7bfdbc8b07838048c174f298392987c13d0a292531f7b6be3143a68a7",
+          "java/lang/Integer.rotateLeft(II)I": "e05c6db93724a7aee50237bb4c6faed5fb1945b7ab019f4b194d969cd38d5d8b",
+          "org/apache/commons/codec/digest/MurmurHash3.access$100([BI)I": "6a71a0e576b0b62e0a29fe9cb3cebae24444f865fd90ffd38f535443ff53d31e",
+          "org/apache/commons/codec/digest/MurmurHash3.getLittleEndianInt([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff",
+          "org/apache/commons/codec/digest/MurmurHash3.access$000(II)I": "2f98d619ebfd3a9b7ddcd81f0fcab370b5ff3138c7da5485d42e83abf291ffcd",
+          "org/apache/commons/codec/digest/MurmurHash3.mix32(II)I": "1b3664713da5e8842c1b514225604432ee7e9528e78722f0ddf092422c9b1c0e",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.orBytes(BBBB)I": "65f3bb1714cc12b817cf819eb3d08f1bf3161c3cd67ebfc3a3a2c9517d9523c6",
+          "org/apache/commons/codec/digest/MurmurHash3.hash32x86([BIII)I": "5ee7886c5fb4e9c69a0f0d6454ddb08973466a922b5c27421a7e1b37cd34718f",
+          "Incremental.chunks([BIIII)Z": "6a82095db29f5470b1333a35d1f9c7460eacaa17b70b985b28b7c62aefda1cf0",
+          "Incremental.valid([BII)Z": "dd96435ce862fa2fdde230608d7b4b11ba1a4e9cbcff2d629c7bfe7cbd19b7ec",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.<init>()V": "1d261f07ac2991c26c651cb08c79e24f0a49b00119ec5027423cfdf5fcabd636",
+          "java/lang/Object.<init>()V": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d"
+        },
+        "formulaSha256": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5",
+        "trusted": [
+          "JVM verified class files, exact allocated receiver, successful JDK class initialization",
+          "JVM byte array allocation, clone and System.arraycopy with checked bounds and disjoint receiver frame",
+          "32-bit bit-vector arithmetic, the pinned Z3 solver, and the retained Lean model laws"
+        ]
+      },
+      {
         "job": "20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801",
         "arm": "controls",
         "trial": "first",
@@ -4859,7 +7132,7 @@
           "withinWholeEnvelope": true
         },
         "receipt": "receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/result.json",
-        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "collector": "fd439d436a1f3e3a766adf0e23d1cd01a25e7fec",
         "binding": {
           "checkedEntry": "Incremental#chunks([BIIII)Z",
           "entry": {
@@ -4923,6 +7196,73 @@
         }
       },
       {
+        "job": "20261205-070248-formal-stream-method-replay-chunks-1-14-aaea6768",
+        "arm": "replay",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 79.0,
+          "queueSeconds": 1111.0,
+          "exportAndSetupSeconds": 36.2,
+          "stepSeconds": 41.833,
+          "stepCPUSeconds": 7.667,
+          "processTreePeakBytes": 169603072,
+          "targetPreparationSeconds": 16.7699,
+          "measuredCommandSeconds": null,
+          "commandCPUSeconds": null,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+          "capSeconds": 600.0,
+          "withinWholeEnvelope": true
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-replay-chunks-1-14-aaea6768/result.json",
+        "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+        "binding": {
+          "checkedEntry": "Incremental#chunks([BIIII)Z",
+          "entry": {
+            "entry": "Incremental#chunks([BIIII)Z",
+            "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+            "loadedFrom": "adapter-v1-14.jar",
+            "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+            "subjectClassSha256": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-14.jar",
+              "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/commons-codec/commons-codec-1.14.jar",
+              "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
+          "guard": "a != null && a.length <= 8",
+          "assertion": "result == true",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "subject": "codec-stream",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "task": "chunks-1-14",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "tool-error",
+        "targetReceipt": "receipts/replay-1-14/20261205T072214Z-3ddaf1ce/result.json"
+      },
+      {
         "job": "20261205-070639-formal-stream-setup-controls-chunks-1-14-900721ed",
         "arm": "controls",
         "trial": "setup-class",
@@ -4945,7 +7285,7 @@
           "withinWholeEnvelope": true
         },
         "receipt": "receipts/20261205-070639-formal-stream-setup-controls-chunks-1-14-900721ed/result.json",
-        "collector": "a110dd387f1fdf486427227023dd1605d18c9e86",
+        "collector": "fcf39f0bf8c0eb89df777f806de89ba9aa4d5165",
         "binding": {
           "checkedEntry": "Incremental#chunks([BIIII)Z",
           "entry": {
@@ -5044,7 +7384,7 @@
           }
         },
         "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-resetthree-0fd1baa5/result.json",
-        "collector": "b1a705f8ff17edc6b116eb04480be89e63384a27",
+        "collector": "43cae0d3612c5e74d13664dd397ba957f5773891",
         "binding": {
           "checkedEntry": "Incremental#resetThree([BIII)Z",
           "entry": {
@@ -5089,6 +7429,115 @@
         "first": "the engine did not finish within the time limit",
         "gaps": [],
         "checkerTarget": "Incremental#resetThree(byte[], int, int, int)"
+      },
+      {
+        "job": "20261205-070248-formal-stream-method-transition-resetthre-95ce84dc",
+        "arm": "transition",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 89.0,
+          "queueSeconds": 1147.0,
+          "exportAndSetupSeconds": 40.9,
+          "stepSeconds": 47.676,
+          "stepCPUSeconds": 4.242,
+          "processTreePeakBytes": 169656320,
+          "targetPreparationSeconds": 39.7191,
+          "measuredCommandSeconds": 0.961,
+          "commandCPUSeconds": 0.0799,
+          "solverCalls": 110,
+          "solverSeconds": 0.961,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "unknown": "Authoring time and OS cache temperature were not measured. Empty stage metrics mean unavailable.",
+          "capSeconds": 600.0,
+          "withinWholeEnvelope": true
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-transition-resetthre-95ce84dc/result.json",
+        "collector": "03c866695f0efabf298890f86e68d74e93e0e1ab",
+        "binding": {
+          "checkedEntry": "Incremental#resetThree([BIII)Z",
+          "entry": {
+            "entry": "Incremental#resetThree([BIII)Z",
+            "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+            "loadedFrom": "adapter-v1-14.jar",
+            "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+            "subjectClassSha256": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-14.jar",
+              "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/commons-codec/commons-codec-1.14.jar",
+              "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "f678f42bbc4afbd48d6189aa6fb144e0d56e821693b2e27bb6a3bec4a693cfd5",
+          "guard": "a != null && a.length <= 8",
+          "assertion": "result == true",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "subject": "codec-stream",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "task": "resetthree-1-14",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "checked transitions and caller",
+        "counts": {
+          "restart": 4,
+          "zeroLength": 36,
+          "buffer": 44,
+          "crossing": 85,
+          "directBlock": 34,
+          "tail": 135,
+          "end": 180,
+          "oneShot": 45,
+          "public": 165
+        },
+        "obligations": 110,
+        "classes": {
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86": "e25d3855703ee496ff7e2d1a26399bdccc2854a2ff6542085611ca5553ff37dc",
+          "org/apache/commons/codec/digest/MurmurHash3": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813",
+          "Incremental": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+          "java/lang/Integer": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
+          "java/lang/Object": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2"
+        },
+        "methodDigests": {
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.start(I)V": "5df48f59694a9cf5225865d5c8b216f0759b5e234849094a0104e08239e05f75",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add([BII)V": "16c7e5936dfe8d16d37bd247599926f96d5badd2af281d3219d2be8eaf654d61",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.end()I": "9b75d27a0ee735ab90a6ac33c814c67627cd30ee0a0bf3b6490c1c403b2a6102",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.finalise(II[BI)I": "fde83c69f03e9f8360de384ea8ab447f6c73cfa5f6862e8ec263e073c344e06d",
+          "org/apache/commons/codec/digest/MurmurHash3.access$200(I)I": "e6a951a7c5350af142bae4d63b6eca87cdec46318dbad50f830ebc7e1989132a",
+          "org/apache/commons/codec/digest/MurmurHash3.fmix32(I)I": "eb24b2a7bfdbc8b07838048c174f298392987c13d0a292531f7b6be3143a68a7",
+          "java/lang/Integer.rotateLeft(II)I": "e05c6db93724a7aee50237bb4c6faed5fb1945b7ab019f4b194d969cd38d5d8b",
+          "org/apache/commons/codec/digest/MurmurHash3.access$100([BI)I": "6a71a0e576b0b62e0a29fe9cb3cebae24444f865fd90ffd38f535443ff53d31e",
+          "org/apache/commons/codec/digest/MurmurHash3.getLittleEndianInt([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff",
+          "org/apache/commons/codec/digest/MurmurHash3.access$000(II)I": "2f98d619ebfd3a9b7ddcd81f0fcab370b5ff3138c7da5485d42e83abf291ffcd",
+          "org/apache/commons/codec/digest/MurmurHash3.mix32(II)I": "1b3664713da5e8842c1b514225604432ee7e9528e78722f0ddf092422c9b1c0e",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.orBytes(BBBB)I": "65f3bb1714cc12b817cf819eb3d08f1bf3161c3cd67ebfc3a3a2c9517d9523c6",
+          "org/apache/commons/codec/digest/MurmurHash3.hash32x86([BIII)I": "5ee7886c5fb4e9c69a0f0d6454ddb08973466a922b5c27421a7e1b37cd34718f",
+          "Incremental.resetThree([BIII)Z": "2b101ce148c321c0fc3609fcdea12dea42300c03bfbea006afb2b7c260a66a8d",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.<init>()V": "1d261f07ac2991c26c651cb08c79e24f0a49b00119ec5027423cfdf5fcabd636",
+          "java/lang/Object.<init>()V": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d"
+        },
+        "formulaSha256": "0fef42a6e5820b36fe1b34449310be1850fcc9d60e2cdd162c044ad054b5fb1c",
+        "trusted": [
+          "JVM verified class files, exact allocated receiver, successful JDK class initialization",
+          "JVM byte array allocation, clone and System.arraycopy with checked bounds and disjoint receiver frame",
+          "32-bit bit-vector arithmetic, the pinned Z3 solver, and the retained Lean model laws"
+        ]
       }
     ]
   },
@@ -5111,17 +7560,6 @@
     "20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1",
     "20261205-072131-formal-stream-map-re-ranges-eof-separate-75f2e6d7",
     "20261205-070248-formal-stream-method-ranges-units-stream-0b0c3880",
-    "20261205-070248-formal-stream-method-ranges-eof-stream-05ecf116",
-    "20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc",
-    "20261205-070248-formal-stream-method-ranges-eof-bom-d919857f",
-    "20261205-070248-formal-stream-method-transition-chunks-1-47893c69",
-    "20261205-070248-formal-stream-method-transition-resetthre-bd2c5a4a",
-    "20261205-070248-formal-stream-method-transition-chunks-1-cbccc395",
-    "20261205-070248-formal-stream-method-transition-resetthre-95ce84dc",
-    "20261205-070248-formal-stream-method-replay-chunks-1-14-aaea6768",
-    "20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e",
-    "20261205-070248-formal-stream-method-replay-history-1-7-1-0611f9a3",
-    "20261205-070248-formal-stream-method-replay-history-1-8-0-73db8c79",
     "20261205-072043-formal-stream-receiv-pilot-chunks-1-15-se-e7c63de2",
     "20261205-072043-formal-stream-receiv-pilot-chunks-1-15-co-8b4bf3af",
     "20261205-072043-formal-stream-receiv-pilot-chunks-1-14-se-3a7ddf28",
@@ -5137,6 +7575,10 @@
     "20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e",
     "20261205-070639-formal-stream-setup-monolith-resetthree-1ed16211",
     "20261205-070639-formal-stream-setup-transition-resetthre-301056ae",
+    "20261205-073258-formal-stream-struct-replay-chunks-1-14-0ec6a948",
+    "20261205-073258-formal-stream-struct-replay-chunks-1-15-14e706e5",
+    "20261205-073258-formal-stream-struct-replay-history-1-7-1-9e3032a9",
+    "20261205-073258-formal-stream-struct-replay-history-1-8-0-6efca521",
     "20261205-072638-formal-stream-number-replay-chunks-1-14-63fcf1a3",
     "20261205-072638-formal-stream-number-replay-chunks-1-15-ff1d96d7",
     "20261205-072638-formal-stream-number-replay-history-1-7-1-ff3b6820",

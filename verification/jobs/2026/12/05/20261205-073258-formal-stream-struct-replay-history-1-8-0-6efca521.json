@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-073258-formal-stream-struct-replay-history-1-8-0-6efca521",
+  "title": "Validate both the public target and its structured original JVM evidence for history-1-8-0",
+  "description": "Run the preregistered replay comparison at streams.Partitions#history(I)I with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-structured-observers",
+    "row": "replay-history-1-8-0",
+    "work": "6efca5219432a55c836ba42f76b8adae5ea743c93898d1b53ff3b8257da5d5b2"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:32:58+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Execute original numbered replay",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py history-1-8-0 replay --trial numbered-observer"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/numbered-observer/replay/history-1-8-0",
+    "examples/649-lz4-streaming-xxh32/receipts/replay-1-8-0"
+  ]
+}

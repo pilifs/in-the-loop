@@ -108,6 +108,17 @@ def prepared(row, reg, work, trial):
     if receipt["state"] != "ready" or receipt["key"] != row["readiness"] or not receipt["offline"]["network"]["enforced"]:
         raise ValueError("original offline readiness was withheld")
     folder = next((ROOT / "examples").glob(row["example"] + "-*"))
+    frozen = HERE/"original-targets"/(row["example"]+".json")
+    if frozen.is_file() and trial != "numbered-observer":
+        # Measured arms keep their original driver, classpath and oracle. The standard numbered
+        # replay has a separate registration for its structured JVM observations.
+        manifest = read(HERE/"numbered-observer.json")["targets"][row["example"]]
+        checked(frozen,manifest["matchedTargetSha256"])
+        if sha(folder/"target.json") != manifest["matchedTargetSha256"]:
+            copied = work/"registered-target"/folder.name
+            shutil.copytree(folder,copied,ignore=shutil.ignore_patterns("records","receipts","__pycache__"))
+            shutil.copyfile(frozen,copied/"target.json")
+            folder=copied
     example = read(folder / "example.json")
     target = sidecar.load(folder, example)
     plan = route.resolve(folder, example, target, row["task"])

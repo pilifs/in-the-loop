@@ -38,6 +38,17 @@ def cost(result,attempt):
                 withinWholeEnvelope=(elapsed(result,'elapsed') or result.get('wallSeconds',0))<=600)
 
 
+def verify_transition(row,registration,a,files):
+    """Every independently measured transition case and non-identical identity must be present."""
+    want=495 if row['id'].startswith('chunks') else 165
+    if (set(a['counts'])!={'restart','zeroLength','buffer','crossing','directBlock','tail','end','oneShot','public'} or
+            a['counts']['public']!=want or not all(a['counts'].values()) or
+            a['formulaSha256']!=stream_evidence.digest(files['transition.smt2']) or a['execution']['exit']!=0 or
+            files['z3.stdout'].decode().splitlines()!=['unsat']*a['distinctUniversalEqualities'] or
+            a['distinctUniversalEqualities']<1 or a['modelSha256']!=registration['sources']['lib/benchmark/beyond-jbmc/extended/StreamHash.lean']):
+        raise ValueError('partial transition certificate, lost class binding or incomplete solver result')
+
+
 def reopened(entry, row, registration):
     result,a,files=stream_evidence.read_attempt(ROOT,HERE,entry,row,registration)
     measured=cost(result,a)
@@ -85,13 +96,7 @@ def reopened(entry, row, registration):
         return {**out,'status':'controls observed','observations':{k:{j:v for j,v in d.items() if j!='execution'} for k,d in o.items()}}
     if arm=='transition':
         if o['status']!='established':return {**out,'status':'open','first':o.get('firstBlocker')}
-        want=495 if row['id'].startswith('chunks') else 165
-        if (set(a['counts'])!={'restart','zeroLength','buffer','crossing','directBlock','tail','end','oneShot','public'} or
-                a['counts']['public']!=want or not all(a['counts'].values()) or
-                a['formulaSha256']!=stream_evidence.digest(files['transition.smt2']) or a['execution']['exit']!=0 or
-                files['z3.stdout'].decode().splitlines()!=['unsat']*a['distinctUniversalEqualities'] or
-                a['distinctUniversalEqualities']<1 or a['modelSha256']!=registration['sources']['lib/benchmark/beyond-jbmc/extended/StreamHash.lean']):
-            raise ValueError('partial transition certificate, lost class binding or incomplete solver result')
+        verify_transition(row,registration,a,files)
         return {**out,'status':'checked transitions and caller','counts':a['counts'],'obligations':a['distinctUniversalEqualities'],
                 'classes':a['classes'],'methodDigests':a['methods'],'formulaSha256':a['formulaSha256'],'trusted':a['trusted']}
     if arm=='pilots':

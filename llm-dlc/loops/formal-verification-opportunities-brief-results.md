@@ -15,16 +15,16 @@ The stream reader and Commons IO repair returned the original UTF-16 units and r
 
 | Numbered target and release or fixture | Whole-domain JVM or bounded caller observations | Strict monolith | Additional method and first remaining obligation |
 |---|---|---|---|
-| 341 · `eof-bom` | 5,578 histories, 0 disagree | open — timed-out | covered on the finite original JVM domain |
+| 341 · `eof-bom` | 5,578 histories, 0 disagree | open — timed-out | covered on the finite original JVM domain. Native intervals established 46/5,578 selectors. First open [14,18) |
 | 341 · `eof-separate` | 5,578 histories, 0 disagree | java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset) at chunks.Decoder.decode:9 | covered on the finite original JVM domain |
-| 341 · `eof-stream` | 5,578 histories, 0 disagree | open — timed-out | covered on the finite original JVM domain |
-| 341 · `units-bom` | 5,578 histories, 0 disagree | open — timed-out | covered on the finite original JVM domain |
+| 341 · `eof-stream` | 5,578 histories, 0 disagree | open — timed-out | covered on the finite original JVM domain. Native intervals established 98/5,578 selectors. First open [18,34) |
+| 341 · `units-bom` | 5,578 histories, 0 disagree | open — timed-out | covered on the finite original JVM domain. Native intervals established 46/5,578 selectors. First open [14,18) |
 | 341 · `units-separate` | 5,578 histories, 5448 disagree | violation | refuted on original JVM at selector 3 |
 | 341 · `units-stream` | 5,578 histories, 0 disagree | open — timed-out | covered on the finite original JVM domain |
-| 648 · `chunks-1-14` | 990 histories | unverifiable — the engine did not finish within the time limit | open |
-| 648 · `chunks-1-15` | 990 histories | unverifiable — the engine did not finish within the time limit | open |
-| 648 · `resetthree-1-14` | 990 histories | unverifiable — the engine did not finish within the time limit | open |
-| 648 · `resetthree-1-15` | 990 histories | unverifiable — the engine did not finish within the time limit | open |
+| 648 · `chunks-1-14` | 990 histories | unverifiable — the engine did not finish within the time limit | transition certificate recorded; independent exact-class check open. checked transitions and caller, 495 public input shapes with symbolic bytes and seed |
+| 648 · `chunks-1-15` | 990 histories | unverifiable — the engine did not finish within the time limit | transition certificate recorded; independent exact-class check open. checked transitions and caller, 495 public input shapes with symbolic bytes and seed |
+| 648 · `resetthree-1-14` | 990 histories | unverifiable — the engine did not finish within the time limit | transition certificate recorded; independent exact-class check open. checked transitions and caller, 165 public input shapes with symbolic bytes and seed |
+| 648 · `resetthree-1-15` | 990 histories | unverifiable — the engine did not finish within the time limit | transition certificate recorded; independent exact-class check open. checked transitions and caller, 165 public input shapes with symbolic bytes and seed |
 | 649 · `history-1-7-1` | 262,144 histories | java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:164 | covered on the finite original JVM domain. Native intervals established 0/262,144 selectors. First open [0,1) |
 | 649 · `history-1-8-0` | 262,144 histories | java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:166 | covered on the finite original JVM domain. Native intervals established 0/262,144 selectors. First open [0,1) |
 
@@ -49,6 +49,6 @@ One CPU, 4 GiB and a 600-second envelope were registered per arm. The cost table
 
 **Product outcome open.** The phase records finite JVM coverage, checked transition evidence where available, and strict cold-entry results separately. The conditions for promoting an original-scope proof or a matched performance improvement have not all been established.
 
-47 registered job receipts await collection in this snapshot.
+40 registered job receipts await collection in this snapshot.
 
 The first cold XXH32 operation still requiring semantics is `XXHashFactory.classInstance:164 → ClassLoader.loadClass(String)` on both releases. Cold preservation additionally needs the randomized factory self-checks, their throws and the actual per-release selection. The per-claim table retains the first outstanding cut or transition for each attempt. [Product finding](../../verification/findings.md#vf-new-stream-safe-factory-loader-strict-cold-execution-stops-at-the-safe-xxh-factorys-class-lookup)

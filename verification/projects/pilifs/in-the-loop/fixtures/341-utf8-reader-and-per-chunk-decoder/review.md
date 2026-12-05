@@ -14,7 +14,7 @@ Comparison `0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f` → `0682e7c7e6f84df706284
 | Original question | Evidence | First broader obligation or stop |
 |---|---|---|
 | `units-stream` | covered on the finite original JVM domain | timed-out |
-| `eof-stream` | covered on the finite original JVM domain | timed-out |
+| `eof-stream` | covered on the finite original JVM domain | selector 18, the engine did not finish within the time limit |
 | `eof-separate` | covered on the finite original JVM domain | java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset) at chunks.Decoder.decode:9 |
 | `units-separate` | refuted on original JVM at selector 3 | The original universal units question is refuted at selector 3. The independent second EOF still holds on the complete finite JVM domain. |
 

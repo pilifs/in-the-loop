@@ -1,0 +1,121 @@
+"""An independent job opens the sealed collector packets, challenges them, and replays both implementations."""
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import tempfile
+import time
+import zipfile
+
+from measure import HERE,ROOT,REG,checked,launch,prepared,read,save,sha
+from methods import expected_cells
+from controls import run_controls
+from review import reopened,verify_transition
+from targets import interval_cover,runtime,stream_evidence,workflow
+
+
+def main():
+    os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
+    started=time.monotonic(); deadline=started+570
+    reg=read(REG)
+    jobs=read(HERE/'collected.json')['jobs']
+    claims={c['id']:c for c in reg['claims']}
+    dest=HERE/'audit-output'; dest.mkdir(parents=True,exist_ok=True)
+    evidence=[];refusals={};kernel_classes={}
+    def get(task,arm,trial):
+        j=next((x for x in jobs if (x.get('task'),x.get('arm'),x.get('trial'))==(task,arm,trial)),None)
+        if j is None:raise ValueError(f'missing collector {task}/{arm}/{trial}')
+        r,a,files=stream_evidence.read_attempt(ROOT,HERE,j,claims[task],reg)
+        if r['status']!='passed' or a.get('error'):raise ValueError(f"failed source {j['job']}")
+        return j,a,files
+    def refuse(name,fn):
+        try:fn()
+        except (ValueError,KeyError) as e:refusals[name]=str(e)
+        else:raise ValueError('accepted mutation: '+name)
+    with tempfile.TemporaryDirectory(prefix='reopen-stream-') as temp:
+        work=Path(temp)
+        # The last interval contains all masks of the three-astral-scalar word.
+        expected=expected_cells('341');guard=claims['units-stream']['guard']
+        short=copy.deepcopy(expected);short[-1]['hi']-=1
+        refuse('final mask missing',lambda:interval_cover.check_cover(guard,short,expected))
+        short[0]['hi']+=1
+        refuse('same total with an overlapping different mask',lambda:interval_cover.check_cover(guard,short,expected))
+        item,raw,files=get('history-1-7-1','ranges','first')
+        stream_evidence.ranges(raw,claims['history-1-7-1'],files,expected_cells('649'))
+        other,_,_=get('units-stream','jvm','first')
+        refuse('foreign public caller receipt',lambda:stream_evidence.read_attempt(ROOT,HERE,other,claims['units-bom'],reg))
+        wrong=copy.deepcopy(raw);wrong['leaves'][0]['binding']='different released receiver'
+        refuse('foreign range leaf',lambda:stream_evidence.ranges(wrong,claims['history-1-7-1'],files,expected_cells('649')))
+        gap=copy.deepcopy(raw);gap['leaves']=[]
+        # Removing a leaf from this already open cold arm must still leave the parent open.
+        missing=interval_cover.qualify(raw['binding']['guard'],raw['cells'],expected_cells('649'),workflow.canonical_digest(raw['binding']),[],lambda *_:('established',None))
+        if missing['status']!='open' or missing['provedSelectors']!=0:raise ValueError('accepted missing leaf')
+        refusals['missing native leaf']=missing['residual'][0]['reason']
+        for ver in ('1-15','1-14'):
+            task='chunks-'+ver
+            row=claims[task]
+            wd=work/ver;wd.mkdir()
+            data=prepared(row,reg,wd,'confirm-setup')
+            home,cp=data[1],data[3]
+            if not kernel_classes:
+                extract_dir=wd/'image'
+                jimage=launch([home/'bin/jimage','extract','--dir',extract_dir,'--include',
+                               'glob:**/java/lang/Integer.class,glob:**/java/lang/Object.class',home/'lib/modules'],
+                              wd,dest,'module-image',50,runtime._verifier_env({'home':str(home)}))
+                if jimage['exit']!=0:raise ValueError('cannot read boot classes from pinned module image')
+                kernel_classes={k:sha(extract_dir/'java.base'/(k+'.class')) for k in ['java/lang/Integer','java/lang/Object']}
+            for key in [task,'resetthree-'+ver]:
+                first,a,files=get(key,'transition','setup-class')
+                clean,b,otherfiles=get(key,'transition','confirm-setup')
+                for certificate,retained in [(a,files),(b,otherfiles)]:
+                    verify_transition(claims[key],reg,certificate,retained)
+                if (a['binding']!=b['binding'] or a['formulaSha256']!=b['formulaSha256'] or a['methods']!=b['methods']
+                        or any(b['classes'].get(k)!=v for k,v in kernel_classes.items())):
+                    raise ValueError('changed caller, callee, JDK or repeated transition proof')
+                for name,digest in b['classes'].items():
+                    if name.startswith('java/'):continue
+                    body=next((raw for jar in cp if (raw:=runtime_jar_class(jar,name)) is not None),None)
+                    if body is None or hashlib.sha256(body).hexdigest()!=digest:raise ValueError('current released class differs: '+name)
+                source=wd/(key+'.smt2');source.write_bytes(files['transition.smt2'])
+                solver=checked(Path.home()/'tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3','fcd0ca765d1c0b4eac776f442ec0f10294b9a6416be91fad4e52fa19012c8d01')
+                ran=launch([solver,'-smt2',source],wd,dest,'recheck-'+key,60,runtime._verifier_env({'home':str(home)}))
+                if ran['exit']!=0 or (dest/ran['stdout']).read_bytes()!=files['z3.stdout']:
+                    raise ValueError('countersolver replay differs: '+key)
+                miss=copy.deepcopy(a);del miss['counts']['crossing']
+                refuse(key+' absent crossing premise',lambda:verify_transition(claims[key],reg,miss,files))
+                evidence.append(dict(task=key,source=first['job'],independent=clean['job'],equalities=a['distinctUniversalEqualities'],
+                                     formula=a['formulaSha256'],publicShapes=a['counts']['public'],solverSeconds=ran['wallSeconds']))
+            ctrl_dir=dest/('controls-'+ver);ctrl_dir.mkdir(exist_ok=True)
+            ctrl=run_controls(row,data,wd,ctrl_dir,deadline)
+            if ctrl['observation']['released']['observed']==ctrl['observation']['stale-codec']['observed']:
+                raise ValueError('original and stale receiver were indistinguishable')
+            changed=copy.deepcopy(a['binding'])
+            for slot in changed['classpath']:
+                if slot['role']=='original':slot['sha256']=ctrl['observation']['stale-codec']['archiveSha256']
+            refuse(task+' identical caller, changed receiver',lambda:stream_evidence.check_binding(ROOT,HERE,reg,claims[key],first,changed))
+        k='history-1-8-0';j,x,files=get(k,'jvm','first')
+        changed=copy.deepcopy(x['binding']);changed['guard']='code >= 0 && code < 131072'
+        refuse('weakened original range',lambda:stream_evidence.check_binding(ROOT,HERE,reg,claims[k],j,changed))
+        new=get(k,'controls','confirm')[1]['observation']
+        changed=copy.deepcopy(x['binding'])
+        for slot in changed['classpath']:
+            if slot['role']=='original':slot['sha256']=new['failed-factory']['archiveSha256']
+        refuse('warm result after changed factory',lambda:stream_evidence.check_binding(ROOT,HERE,reg,claims[k],j,changed))
+        if 'AssertionError' not in new['failed-factory']['observed']:raise ValueError('cold factory failure was suppressed')
+        for k in ('history-1-7-1','history-1-8-0','units-stream','units-separate','units-bom'):
+            left,a,files=get(k,'jvm','first');right,b,otherfiles=get(k,'jvm','confirm')
+            first_result=reopened(left,claims[k],reg);repeat=reopened(right,claims[k],reg)
+            if any(first_result.get(f)!=repeat.get(f) for f in ('histories','incorrectUnits','incorrectEOF','failures','cutE')):
+                raise ValueError('JVM census differed: '+k)
+            evidence.append(dict(task=k,source=left['job'],independent=right['job'],histories=first_result['histories']))
+    save(dest/'audit.json',dict(schema='clean-stream-audit/v1',status='passed',registrationSha256=sha(REG),
+                               evidence=evidence,refusals=refusals,jdkModuleClasses=kernel_classes,seconds=round(time.monotonic()-started,4)))
+
+
+def runtime_jar_class(jar,name):
+    from targets import runtime_jar
+    return runtime_jar.read_class(jar,name)
+
+
+if __name__=='__main__':main()
