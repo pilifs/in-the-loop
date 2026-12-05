@@ -1,0 +1,244 @@
+"""Reopen the original comparisons and publish their per-method scope from collected receipts."""
+import argparse
+import collections
+import json
+import os
+from pathlib import Path
+import sys
+
+from measure import HERE, ROOT, REG, read, save, sha
+from methods import expected_cells
+from targets import route, sidecar, stream_evidence, workflow
+import checker_output
+sys.path.insert(0,str(ROOT/'llm-dlc/tools'))
+import review_findings
+
+
+def link(start,path,text):
+    return f"[{text}]({os.path.relpath(path,start)})"
+
+
+def elapsed(value,key):
+    item=value.get('timing',{}).get(key,{})
+    return item.get('seconds') if isinstance(item,dict) else None
+
+
+def cost(result,attempt):
+    step=(result.get('steps') or [{}])[0]
+    obs=attempt.get('observation',{})
+    exe=attempt.get('execution',{})
+    return dict(wholeElapsedSeconds=elapsed(result,'elapsed') or result.get('wallSeconds'),
+                queueSeconds=elapsed(result,'queueWait'),exportAndSetupSeconds=elapsed(result,'preparation'),
+                stepSeconds=step.get('wallSeconds'),stepCPUSeconds=step.get('cpuSeconds'),
+                processTreePeakBytes=step.get('peakMemoryBytes'),targetPreparationSeconds=attempt.get('targetPreparationSeconds'),
+                measuredCommandSeconds=exe.get('wallSeconds'),commandCPUSeconds=exe.get('cpuSeconds'),
+                solverCalls=attempt.get('distinctUniversalEqualities'),solverSeconds=exe.get('wallSeconds') if attempt.get('arm')=='transition' else None,
+                host=result.get('runner',{}).get('host'),OSPageCache='unknown')
+
+
+def reopened(entry, row, registration):
+    result,a,files=stream_evidence.read_attempt(ROOT,HERE,entry,row,registration)
+    measured=cost(result,a)
+    out={'job':entry['job'],'arm':entry['arm'],'trial':entry['trial'],'cost':measured,
+         'receipt':f"receipts/{entry['job']}/result.json",'collector':entry['collector']}
+    if a.get('error') or result['status']!='passed':
+        return {**out,'status':'open','first':a.get('firstFailedOperation','pipeline execution')+' — '+str(a.get('error') or result['summary'])}
+    out['binding']=a['binding'];o=a['observation'];arm=entry['arm']
+    if arm=='ranges':
+        summary=stream_evidence.ranges(a,row,files,expected_cells(row['example']))
+        tail=summary['residual']
+        return {**out,'status':summary['status'],'selectors':summary['admitted'],'covered':summary['provedSelectors'],
+                'residual':tail,'first':(f"selector {tail[0]['lo']}, {tail[0]['reason']}" if tail else None)}
+    if arm=='jvm':
+        lines=files['jvm.stdout'].decode().splitlines()
+        if row['example']=='341':
+            cells=expected_cells('341');i=bad=bad_eof=0
+            for cell in cells:
+                expected=bytes.fromhex(cell['label']).decode().encode('utf-16-be').hex()
+                for code in range(cell['lo'],cell['hi']):
+                    got=json.loads(lines[i])
+                    if got['id']!=code:raise ValueError('a JVM selector was lost or duplicated')
+                    bad+=expected!=got['units'];bad_eof+=got['eof'] is not True;i+=1
+            if len(lines)!=i or (bad,bad_eof)!=(o['incorrectUnits'],o['incorrectEOF']):raise ValueError('raw census disagrees')
+            cut=json.loads(lines[3])
+            if cut['eof'] is not True or cut['units']!=('fffdfffd' if row['side']=='separate' else '00e9'):
+                raise ValueError('cut-é or its independent EOF differs')
+            return {**out,'status':'observed','histories':i,'incorrectUnits':bad,'incorrectEOF':bad_eof,'cutE':cut}
+        n=262144 if row['example']=='649' else 990
+        if lines[-1]!=f'histories {n} failures 0' or o['histories']!=n or o['failures']!=0:
+            raise ValueError("released JVM caller did not complete the declared domain")
+        if row['example']=='649' and not lines[0].startswith('selection net.jpountz.xxhash.StreamingXXHash32JavaSafe '):
+            raise ValueError('wrong generated safe receiver')
+        return {**out,'status':'observed','histories':n,'failures':0}
+    if arm=='controls':
+        if row['example']=='341':
+            if (o['released']['secondEOF'],o['character-after-eof']['secondEOF'])!=(5578,0):
+                raise ValueError('missing independent EOF control')
+        else:
+            required=(['stale-codec','high-bit'] if row['example']=='648' else ['stale-xxh','crossing','failed-factory','post-call-false'])
+            if not all(k in o for k in required) or o['released']['archiveSha256'] not in [x['sha256'] for x in a['binding']['classpath']]:
+                raise ValueError('absent original sibling or mutation check')
+            if any(v.get('archiveSha256')==o['released']['archiveSha256'] for k,v in o.items() if k!='released'):
+                raise ValueError('mutant has the original archive identity')
+        return {**out,'status':'controls observed','observations':{k:{j:v for j,v in d.items() if j!='execution'} for k,d in o.items()}}
+    if arm=='transition':
+        if o['status']!='established':return {**out,'status':'open','first':o.get('firstBlocker')}
+        want=495 if row['id'].startswith('chunks') else 165
+        if (a['counts']['public']!=want or not all(a['counts'].values()) or
+                a['formulaSha256']!=stream_evidence.digest(files['transition.smt2']) or a['execution']['exit']!=0 or
+                files['z3.stdout'].decode().splitlines()!=['unsat']*a['distinctUniversalEqualities'] or
+                a['distinctUniversalEqualities']<1 or a['modelSha256']!=registration['sources']['lib/benchmark/beyond-jbmc/extended/StreamHash.lean']):
+            raise ValueError('partial transition certificate, lost class binding or incomplete solver result')
+        return {**out,'status':'checked transitions and caller','counts':a['counts'],'obligations':a['distinctUniversalEqualities'],
+                'classes':a['classes'],'methodDigests':a['methods'],'formulaSha256':a['formulaSha256'],'trusted':a['trusted']}
+    if arm=='kernel':
+        return {**out,'status':o['status'],'first':o.get('first'),'kernel':o}
+    if arm=='replay':
+        return {**out,'status':str(o.get('status') or o.get('execution')),'targetReceipt':o['path']}
+    if arm=='monolith':
+        decoded,ended=checker_output.wire.read(files.get('checker.stdout',b'').decode(errors='replace'),'prove',a['execution']['exit'],rows=1)
+        if not ended.ok:return {**out,'status':'open','first':o.get('firstBlocker') or ended.reason}
+        answer,=decoded.outcomes
+        stated=answer.get('stated') or {};search=answer.get('search') or {}
+        gaps=search.get('gaps') or stated.get('gaps') or []
+        if not gaps and isinstance(search.get('statement'),dict):gaps=search['statement'].get('gaps') or []
+        gap=next((g for g in gaps if isinstance(g,dict) and g.get('id')),None)
+        first=(f"{gap.get('call',gap['id'])} at {', '.join(gap.get('sites') or [])}" if gap else o.get('reason') or o.get('firstBlocker'))
+        stats=search.get('native') or {}
+        measured.update(solverCalls=stats.get('solver_calls'),solverSeconds=stats.get('solving_seconds'),checkerPhases=search.get('phases'))
+        return {**out,'status':str(answer.get('verdict','open')),'first':first,
+                'gaps':gaps,'checkerTarget':answer.get('target')}
+    raise ValueError('unrecognized arm')
+
+
+def validated(study):
+    d=read(REG); found=collections.defaultdict(list);blocked=[]
+    for item in study['jobs']:
+        row=next((r for r in d['claims'] if r['id']==item['task']),None)
+        if not row:
+            blocked.append({'job':item['job'],'first':'pipeline stopped before the measurement record','row':item['row']});continue
+        try:record=reopened(item,row,d)
+        except (KeyError,IndexError,OSError,ValueError,TypeError) as exc:
+            record={'job':item['job'],'arm':item['arm'],'trial':item['trial'],'status':'open',
+                    'first':f'qualification: {exc}','receipt':f"receipts/{item['job']}/result.json"}
+        found[row['id']].append(record)
+    return d,found,blocked
+
+
+def counts(d):
+    return {k:len(v) if isinstance(v,list) else v for k,v in d.items()}
+
+
+def summarize(reg,found):
+    claims={}
+    for row in reg['claims']:
+        key=row['id']; num=row['example']; side=row['side']; own=found.get(key,[])
+        control={'341':'units-stream','648':'chunks-'+side.replace('.','-'),'649':key}[num]
+        census={'341':'units-'+side,'648':control,'649':key}[num]
+        linked=list(own)
+        for name,arm in [(control,'controls'),(census,'jvm')]:
+            for r in found.get(name,[]):
+                if r['arm']==arm and r not in linked:linked.append(r)
+        sources=[]
+        for r in linked:
+            p=HERE/r['receipt']
+            sources.append({'path':str(p.relative_to(ROOT)),'sha256':sha(p)})
+            pack=p.parent/'evidence.tar.gz'
+            if pack.is_file():sources.append({'path':str(pack.relative_to(ROOT)),'sha256':sha(pack)})
+        trials={arm:[r for r in linked if r['arm']==arm] for arm in ('monolith','ranges','transition','jvm','controls','replay','kernel')}
+        good=[r for r in trials['transition'] if r['status']=='checked transitions and caller']
+        jvm=[r for r in trials['jvm'] if r['status']=='observed']
+        controls=[r for r in trials['controls'] if r['status']=='controls observed']
+        methods_in_cap=lambda r: 0 < (r.get('cost',{}).get('wholeElapsedSeconds') or float('inf')) <= 600
+        baseline=next((r for r in trials['monolith'] if r.get('gaps') or r.get('first')),None)
+        first=(baseline or {}).get('first') or 'Strict baseline receipt outstanding.'
+        active=next((r for r in trials['ranges'] if r.get('residual')),None)
+        if active:first=active['first']
+        if num=='649' and baseline and baseline.get('gaps'):first=baseline['first']
+        qualified='open'
+        if jvm and num in ('341','649'):
+            if num=='341' and key=='units-separate':qualified='refuted on original JVM at selector 3'
+            else:qualified='covered on the finite original JVM domain'
+        if num=='648':
+            goodtrials={r['trial'] for r in good}
+            exact=[r for r in good if r['trial'] in ('setup-class','confirm-setup') and methods_in_cap(r)]
+            agree=(len(exact)==2 and exact[0]['binding']==exact[1]['binding'] and
+                   exact[0]['formulaSha256']==exact[1]['formulaSha256'] and exact[0]['counts']==exact[1]['counts'])
+            exact_controls={r['trial'] for r in controls if r['trial'] in ('setup-class','confirm-setup')}
+            if agree and exact_controls=={'setup-class','confirm-setup'}:
+                qualified='bounded caller established by released bytecode transitions'
+                first='Cold JVM bootstrap and arrays beyond eight lie outside this proof.'
+            elif good:qualified='transition certificate recorded; independent exact-class check open'
+            failed=next((r for r in reversed(trials['transition']) if r['status']=='open'),None)
+            if failed:first=failed['first']
+        refs=collections.defaultdict(list)
+        for r in linked:refs[r['arm']].append({k:v for k,v in r.items() if k not in ('binding','methodDigests','classes','trusted')})
+        claims[key]={'example':num,'task':key,'qualified':qualified,'firstOpen':first,'methods':dict(refs),'sources':sources}
+    return claims
+
+
+def dump_page(directory,text):
+    (directory/'review.md').write_text(text.rstrip()+'\n')
+
+
+def publish():
+    index=read(HERE/'collected.json');reg,found,failed=validated(index)
+    claims=summarize(reg,found)
+    out=HERE/'comparison.json';save(out,dict(schema='registered-stream-comparison/v1',registrationSha256=sha(REG),
+              claims=claims,attempts=found,pipelineStops=failed,waiting=index['waiting']))
+    evidence_digest=sha(out)
+    for name in reg['comparisons']:
+        folder=ROOT/name;pair=read(folder/'comparison.json');plan=read(folder/'plan.json');registrations=plan['claims']
+        r={k:claims[k] for k in [c['id'] for c in registrations]}
+        review=dict(schema='stream-project-review/v1',state='reported',url=pair['url'],kind=pair['kind'],assessment='stream-partitions',
+                    revisions={'parent':pair['before'],'fix':pair['after']},claims=[],maintainerQuestions=[],summary=pair['title'])
+        for row in registrations:
+            c=claims[row['id']]
+            if row['role']=='Remaining defect':
+                sides={}
+                for label,key in [('parent','units-stream'),('fix','units-separate')]:
+                    measured=next((a for a in found.get(key,[]) if a['arm']=='jvm' and 'cutE' in a),None)
+                    sides[label]=({'observation':measured['cutE']['units'],'conclusion':'matched',
+                                  'receipt':os.path.relpath(HERE/measured['receipt'],folder)} if measured else {'conclusion':'open'})
+                review['claims'].append(dict(id=row['id'],role=row['role'],statement=row['prediction'],
+                    domain=row['domain'],expected={'parent':'00e9','fix':'fffdfffd'},sides=sides))
+            else:
+                review['claims'].append(dict(id=row['id'],role=row['role'],statement=row['domain'],subject=row['subject'],
+                                              boundSide=row['side'],qualified=c['qualified'],firstOpen=c['firstOpen']))
+        review['findings']=review_findings.findings(review)
+        save(folder/'review.json',review)
+        head=review_findings.headline(review,anchors=False)
+        if isinstance(head,list):head='\n'.join(head)
+        lead={'fixture':'At the split inside é, the streaming reader returns <code>00e9</code> and the deliberately wrong per-chunk decoder returns <code>fffdfffd</code>. Each reads EOF again.','release':''}.get(pair['kind'],'')
+        if any(c['subject']=='xxh32-stream' for c in registrations) and all('covered on the finite' in c['qualified'] for c in r.values()):
+            lead='All 262,144 fixed histories on each release returned the scalar prefix, empty and final digests, with both framed inputs intact. The strict cold factory still needs its class-loading and startup semantics.'
+        if any(c['subject']=='bom' for c in registrations) and all('covered on the finite' in c['qualified'] for c in r.values()):
+            lead='The repaired Commons IO JAR preserved all UTF-16 units and the second EOF across 5,578 framed inputs. The parent JAR is outside this registered BOM deployment.'
+        if any(c['subject']=='codec-stream' for c in registrations):
+            lead='The public caller checks two successive digests after partitioning and restart. The two-update caller also checks every input byte. The table gives the assurance reached on each release.'
+        page=['# '+pair['title'],'',lead, '',head or '', '',f"Comparison `{pair['before']}` → `{pair['after']}`.",'',
+              '| Original question | Evidence | First broader obligation or stop |','|---|---|---|']
+        for k,rec in r.items():
+            first=str(rec['firstOpen']).replace('|','\\|')
+            page.append(f"| `{k}` | {rec['qualified']} | {first[:440]} |")
+        if any(c['subject']=='xxh32-stream' for c in registrations):
+            page+=['','Shared product limitation **VF-NEW-stream-safe-factory-loader**. The cold checker first stops at `XXHashFactory.classInstance:164`, calling `ClassLoader.loadClass(String)`. The JVM selected the generated JavaSafe class. A proof from cold entry still needs to account for loader selection, both randomized self-checks and failure propagation.']
+            for c in registrations:
+                baseline=next((x for x in found.get(c['id'],[]) if x['arm']=='monolith'),None)
+                if baseline:page+=['',link(folder,HERE/baseline['receipt'],c['side']+' cold first attempt')]
+        page+=['',link(folder,folder/'plan.json','Frozen claims, controls and falsifiers')+' · '+link(folder,out,'Every arm, receipt and cost')]
+        dump_page(folder,'\n'.join(page))
+    for num in ('341','648','649'):
+        folder=next((ROOT/'examples').glob(num+'-*'));ex=read(folder/'example.json');target=sidecar.load(folder,ex)
+        records={}
+        for row in reg['claims']:
+            if row['example']!=num:continue
+            plan=route.resolve(folder,ex,target,row['task'])
+            records[row['task']]={'claimDigest':workflow.canonical_digest(plan.claim),'comparison':str(out.relative_to(ROOT)),
+                                  'comparisonSha256':evidence_digest,'targetSha256':sha(folder/'target.json'),'review':os.path.relpath(ROOT/row['comparison']/'review.md',folder)}
+        save(folder/'records/stream-evidence.json',dict(schema='numbered-stream-evidence/v1',tasks=records))
+    return claims
+
+
+if __name__=='__main__':
+    publish()

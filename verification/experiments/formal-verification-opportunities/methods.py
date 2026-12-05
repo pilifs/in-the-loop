@@ -100,6 +100,9 @@ def ranges(row,data,work,dest,deadline):
 
 def run(arm,row,data,work,dest,deadline):
     if arm=="ranges":return ranges(row,data,work,dest,deadline)
+    if arm=="kernel":
+        from model_bridge import prove_model
+        return dict(binding=data[5],targetPreparationSeconds=data[6],observation=prove_model(work,dest,data[1],deadline))
     if arm=="replay":
         from targets import route, sidecar, interfaces
         folder,home,plan,cp,argv,binding,prep=data

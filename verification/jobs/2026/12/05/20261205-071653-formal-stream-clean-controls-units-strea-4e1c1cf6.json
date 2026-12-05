@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6",
+  "title": "Clean reproduction of units-stream with controls",
+  "description": "Run the preregistered controls comparison at chunks.Inputs#units(I)I with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-clean",
+    "row": "controls-units-stream",
+    "work": "4e1c1cf654c13bd689f703bb89841fa12f058a7474874eeeeb650a774a5c03e3"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:16:53+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Clean controls units-stream",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py units-stream controls --trial confirm"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/confirm/controls/units-stream"
+  ]
+}

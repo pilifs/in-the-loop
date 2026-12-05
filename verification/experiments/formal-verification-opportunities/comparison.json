@@ -1,0 +1,2641 @@
+{
+  "schema": "registered-stream-comparison/v1",
+  "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
+  "claims": {
+    "chunks-1-14": {
+      "example": "648",
+      "task": "chunks-1-14",
+      "qualified": "open",
+      "firstOpen": "the engine did not finish within the time limit",
+      "methods": {
+        "monolith": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-monolith-chunks-1-14-a63adad4",
+            "arm": "monolith",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 691.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 93.9,
+              "stepSeconds": 597.725,
+              "stepCPUSeconds": 125.777,
+              "processTreePeakBytes": 169709568,
+              "targetPreparationSeconds": 36.5085,
+              "measuredCommandSeconds": 557.508,
+              "commandCPUSeconds": 120.7588,
+              "solverCalls": 205,
+              "solverSeconds": 556.29429175,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "checkerPhases": {
+                "seconds": 557.35,
+                "setup": 0.001,
+                "harness": 0.033,
+                "gaps": 0.0,
+                "contracts": 0.0,
+                "runs": 557.045,
+                "replay": 0.0,
+                "jvm": 0.0,
+                "other": 0.271
+              }
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-14-a63adad4/result.json",
+            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "status": "unverifiable",
+            "first": "the engine did not finish within the time limit",
+            "gaps": [],
+            "checkerTarget": "Incremental#chunks(byte[], int, int, int, int)"
+          }
+        ],
+        "jvm": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349",
+            "arm": "jvm",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 135.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 94.0,
+              "stepSeconds": 41.314,
+              "stepCPUSeconds": 3.459,
+              "processTreePeakBytes": 169816064,
+              "targetPreparationSeconds": 36.7589,
+              "measuredCommandSeconds": 0.958,
+              "commandCPUSeconds": 0.0758,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349/result.json",
+            "collector": "79584b9161d2e293caec8ffcac97ff45cb9e1e5b",
+            "status": "observed",
+            "histories": 990,
+            "failures": 0
+          }
+        ],
+        "controls": [
+          {
+            "job": "20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801",
+            "arm": "controls",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 75.0,
+              "queueSeconds": 151.0,
+              "exportAndSetupSeconds": 41.8,
+              "stepSeconds": 32.634,
+              "stepCPUSeconds": 4.771,
+              "processTreePeakBytes": 178900992,
+              "targetPreparationSeconds": 20.3059,
+              "measuredCommandSeconds": null,
+              "commandCPUSeconds": null,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/result.json",
+            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "status": "controls observed",
+            "observations": {
+              "released": {
+                "changedClass": null,
+                "bci": null,
+                "archiveSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+                "observed": "digest 75343a21 reference 75343a21 chunks true reset true"
+              },
+              "stale-codec": {
+                "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+                "bci": 7,
+                "archiveSha256": "3467271ddae8ed3e6e18652d9bbe0ba6fe297a75a2e41c5d07388ca776f64122",
+                "observed": "digest dc6e6acc reference 75343a21 chunks true reset false"
+              },
+              "high-bit": {
+                "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+                "bci": 1,
+                "archiveSha256": "2f5bdab05d0470efc9ab62c147aed0226eab934ef4dd9b1817741db31cad39d2",
+                "observed": "digest d804b2f2 reference 75343a21 chunks false reset false"
+              }
+            }
+          }
+        ]
+      },
+      "sources": [
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-14-a63adad4/result.json",
+          "sha256": "f48063f14dbc6c7040ff6319f86bdaa302fc9c6f693f46457e549d84ae6200bd"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-14-a63adad4/evidence.tar.gz",
+          "sha256": "b1041ae3e213589bb886de48981e18d3288ead7f8999a869185e0479feff4cc2"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349/result.json",
+          "sha256": "0b770f61e9f64d6ce7c6d43f462126d3d9fc0f864abf764b440971183f96607f"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349/evidence.tar.gz",
+          "sha256": "487e5a1dd4ae412ca6cd9622226fbb2c62fcac4e631f9c313226c9b5dd2dfac3"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/result.json",
+          "sha256": "5035b9cbe6ac9caeebc09c3287f38da45c2ca2fa7106e423637545685a54453c"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/evidence.tar.gz",
+          "sha256": "4318e00c3a601b452631f92a75b2e0e6c56f982a6a93ffe6ff20cc0077a27f60"
+        }
+      ]
+    },
+    "chunks-1-15": {
+      "example": "648",
+      "task": "chunks-1-15",
+      "qualified": "open",
+      "firstOpen": "the engine did not finish within the time limit",
+      "methods": {
+        "monolith": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-monolith-chunks-1-15-a58c8ab1",
+            "arm": "monolith",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 691.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 93.9,
+              "stepSeconds": 597.455,
+              "stepCPUSeconds": 125.707,
+              "processTreePeakBytes": 169766912,
+              "targetPreparationSeconds": 36.2129,
+              "measuredCommandSeconds": 557.417,
+              "commandCPUSeconds": 120.7438,
+              "solverCalls": 205,
+              "solverSeconds": 556.26317563,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "checkerPhases": {
+                "seconds": 557.286,
+                "setup": 0.001,
+                "harness": 0.0,
+                "gaps": 0.0,
+                "contracts": 0.0,
+                "runs": 557.03,
+                "replay": 0.0,
+                "jvm": 0.0,
+                "other": 0.255
+              }
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-15-a58c8ab1/result.json",
+            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "status": "unverifiable",
+            "first": "the engine did not finish within the time limit",
+            "gaps": [],
+            "checkerTarget": "Incremental#chunks(byte[], int, int, int, int)"
+          }
+        ],
+        "jvm": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b",
+            "arm": "jvm",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 134.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 93.9,
+              "stepSeconds": 40.474,
+              "stepCPUSeconds": 3.401,
+              "processTreePeakBytes": 169857024,
+              "targetPreparationSeconds": 35.897,
+              "measuredCommandSeconds": 1.088,
+              "commandCPUSeconds": 0.0833,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b/result.json",
+            "collector": "f38e4b867bb9eb60a238729a0f5dc11e711bb764",
+            "status": "observed",
+            "histories": 990,
+            "failures": 0
+          }
+        ],
+        "controls": [
+          {
+            "job": "20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a",
+            "arm": "controls",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 75.0,
+              "queueSeconds": 151.0,
+              "exportAndSetupSeconds": 41.8,
+              "stepSeconds": 32.461,
+              "stepCPUSeconds": 4.715,
+              "processTreePeakBytes": 175202304,
+              "targetPreparationSeconds": 19.8345,
+              "measuredCommandSeconds": null,
+              "commandCPUSeconds": null,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/result.json",
+            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "status": "controls observed",
+            "observations": {
+              "released": {
+                "changedClass": null,
+                "bci": null,
+                "archiveSha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+                "observed": "digest 75343a21 reference 75343a21 chunks true reset true"
+              },
+              "stale-codec": {
+                "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+                "bci": 7,
+                "archiveSha256": "6bb6fd336121e9a73761d74f550452c33dc8bfda94576a75c40adf4d899ca77d",
+                "observed": "digest dc6e6acc reference 75343a21 chunks true reset false"
+              },
+              "high-bit": {
+                "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+                "bci": 1,
+                "archiveSha256": "733d401f9cd552ee015771f63a8c63e9cb86a05738071304f34e78989196c491",
+                "observed": "digest d804b2f2 reference 75343a21 chunks false reset false"
+              }
+            }
+          }
+        ]
+      },
+      "sources": [
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-15-a58c8ab1/result.json",
+          "sha256": "7a4b159cdcf5bb754fc0d1f7aa05970dafcef05b4bb950df4434e6d15590c4df"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-15-a58c8ab1/evidence.tar.gz",
+          "sha256": "8e34abfc827fdd0be98770bb73c751c358d56e5bc8ada003f0121c611b646945"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b/result.json",
+          "sha256": "3d0f7e0df66cf1a9e71ee6adc50d68bd23b9c832344f8ffbf89229d05672ace8"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b/evidence.tar.gz",
+          "sha256": "e2163a52c9dab3db1d0208d8b16688504c041013c6ee75e088a320227a57c5ba"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/result.json",
+          "sha256": "97916f1b2d3a836052000be2a65e458086fc99537688302be9fa78576a6c7c63"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/evidence.tar.gz",
+          "sha256": "f2d29b7452dfd25a9ecc00644b966d83c93b415344189e761b52a10e7b4f0e1d"
+        }
+      ]
+    },
+    "resetthree-1-14": {
+      "example": "648",
+      "task": "resetthree-1-14",
+      "qualified": "open",
+      "firstOpen": "Strict baseline receipt outstanding.",
+      "methods": {
+        "controls": [
+          {
+            "job": "20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801",
+            "arm": "controls",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 75.0,
+              "queueSeconds": 151.0,
+              "exportAndSetupSeconds": 41.8,
+              "stepSeconds": 32.634,
+              "stepCPUSeconds": 4.771,
+              "processTreePeakBytes": 178900992,
+              "targetPreparationSeconds": 20.3059,
+              "measuredCommandSeconds": null,
+              "commandCPUSeconds": null,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/result.json",
+            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "status": "controls observed",
+            "observations": {
+              "released": {
+                "changedClass": null,
+                "bci": null,
+                "archiveSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+                "observed": "digest 75343a21 reference 75343a21 chunks true reset true"
+              },
+              "stale-codec": {
+                "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+                "bci": 7,
+                "archiveSha256": "3467271ddae8ed3e6e18652d9bbe0ba6fe297a75a2e41c5d07388ca776f64122",
+                "observed": "digest dc6e6acc reference 75343a21 chunks true reset false"
+              },
+              "high-bit": {
+                "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+                "bci": 1,
+                "archiveSha256": "2f5bdab05d0470efc9ab62c147aed0226eab934ef4dd9b1817741db31cad39d2",
+                "observed": "digest d804b2f2 reference 75343a21 chunks false reset false"
+              }
+            }
+          }
+        ],
+        "jvm": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349",
+            "arm": "jvm",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 135.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 94.0,
+              "stepSeconds": 41.314,
+              "stepCPUSeconds": 3.459,
+              "processTreePeakBytes": 169816064,
+              "targetPreparationSeconds": 36.7589,
+              "measuredCommandSeconds": 0.958,
+              "commandCPUSeconds": 0.0758,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349/result.json",
+            "collector": "79584b9161d2e293caec8ffcac97ff45cb9e1e5b",
+            "status": "observed",
+            "histories": 990,
+            "failures": 0
+          }
+        ]
+      },
+      "sources": [
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/result.json",
+          "sha256": "5035b9cbe6ac9caeebc09c3287f38da45c2ca2fa7106e423637545685a54453c"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/evidence.tar.gz",
+          "sha256": "4318e00c3a601b452631f92a75b2e0e6c56f982a6a93ffe6ff20cc0077a27f60"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349/result.json",
+          "sha256": "0b770f61e9f64d6ce7c6d43f462126d3d9fc0f864abf764b440971183f96607f"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349/evidence.tar.gz",
+          "sha256": "487e5a1dd4ae412ca6cd9622226fbb2c62fcac4e631f9c313226c9b5dd2dfac3"
+        }
+      ]
+    },
+    "resetthree-1-15": {
+      "example": "648",
+      "task": "resetthree-1-15",
+      "qualified": "open",
+      "firstOpen": "Strict baseline receipt outstanding.",
+      "methods": {
+        "controls": [
+          {
+            "job": "20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a",
+            "arm": "controls",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 75.0,
+              "queueSeconds": 151.0,
+              "exportAndSetupSeconds": 41.8,
+              "stepSeconds": 32.461,
+              "stepCPUSeconds": 4.715,
+              "processTreePeakBytes": 175202304,
+              "targetPreparationSeconds": 19.8345,
+              "measuredCommandSeconds": null,
+              "commandCPUSeconds": null,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/result.json",
+            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "status": "controls observed",
+            "observations": {
+              "released": {
+                "changedClass": null,
+                "bci": null,
+                "archiveSha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+                "observed": "digest 75343a21 reference 75343a21 chunks true reset true"
+              },
+              "stale-codec": {
+                "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+                "bci": 7,
+                "archiveSha256": "6bb6fd336121e9a73761d74f550452c33dc8bfda94576a75c40adf4d899ca77d",
+                "observed": "digest dc6e6acc reference 75343a21 chunks true reset false"
+              },
+              "high-bit": {
+                "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+                "bci": 1,
+                "archiveSha256": "733d401f9cd552ee015771f63a8c63e9cb86a05738071304f34e78989196c491",
+                "observed": "digest d804b2f2 reference 75343a21 chunks false reset false"
+              }
+            }
+          }
+        ],
+        "jvm": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b",
+            "arm": "jvm",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 134.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 93.9,
+              "stepSeconds": 40.474,
+              "stepCPUSeconds": 3.401,
+              "processTreePeakBytes": 169857024,
+              "targetPreparationSeconds": 35.897,
+              "measuredCommandSeconds": 1.088,
+              "commandCPUSeconds": 0.0833,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b/result.json",
+            "collector": "f38e4b867bb9eb60a238729a0f5dc11e711bb764",
+            "status": "observed",
+            "histories": 990,
+            "failures": 0
+          }
+        ]
+      },
+      "sources": [
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/result.json",
+          "sha256": "97916f1b2d3a836052000be2a65e458086fc99537688302be9fa78576a6c7c63"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/evidence.tar.gz",
+          "sha256": "f2d29b7452dfd25a9ecc00644b966d83c93b415344189e761b52a10e7b4f0e1d"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b/result.json",
+          "sha256": "3d0f7e0df66cf1a9e71ee6adc50d68bd23b9c832344f8ffbf89229d05672ace8"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b/evidence.tar.gz",
+          "sha256": "e2163a52c9dab3db1d0208d8b16688504c041013c6ee75e088a320227a57c5ba"
+        }
+      ]
+    },
+    "history-1-7-1": {
+      "example": "649",
+      "task": "history-1-7-1",
+      "qualified": "covered on the finite original JVM domain",
+      "firstOpen": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:164",
+      "methods": {
+        "monolith": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-monolith-history-1-7-436a0eec",
+            "arm": "monolith",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 136.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 93.9,
+              "stepSeconds": 42.541,
+              "stepCPUSeconds": 3.622,
+              "processTreePeakBytes": 169717760,
+              "targetPreparationSeconds": 38.434,
+              "measuredCommandSeconds": 0.433,
+              "commandCPUSeconds": 0.0394,
+              "solverCalls": 20,
+              "solverSeconds": 0.002347461,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "checkerPhases": {
+                "seconds": 0.352,
+                "setup": 0.025,
+                "harness": 0.0,
+                "gaps": 0.0,
+                "contracts": 0.0,
+                "runs": 0.205,
+                "replay": 0.0,
+                "jvm": 0.0,
+                "other": 0.122
+              }
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-history-1-7-436a0eec/result.json",
+            "collector": "f38e4b867bb9eb60a238729a0f5dc11e711bb764",
+            "status": "unverifiable",
+            "first": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:164",
+            "gaps": [
+              {
+                "id": "jdk-reference-method:java.lang.ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;@jdk-21.0.13",
+                "kind": "jdk-reference-method",
+                "call": "java.lang.ClassLoader.loadClass(java.lang.String)",
+                "sites": [
+                  "net.jpountz.xxhash.XXHashFactory.classInstance:164"
+                ],
+                "approximation": "returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments",
+                "treatment": "refused"
+              }
+            ],
+            "checkerTarget": "streams.Partitions#history(int)"
+          }
+        ],
+        "jvm": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c",
+            "arm": "jvm",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 140.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 93.8,
+              "stepSeconds": 45.768,
+              "stepCPUSeconds": 3.944,
+              "processTreePeakBytes": 169934848,
+              "targetPreparationSeconds": 38.5413,
+              "measuredCommandSeconds": 3.747,
+              "commandCPUSeconds": 0.3969,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c/result.json",
+            "collector": "79584b9161d2e293caec8ffcac97ff45cb9e1e5b",
+            "status": "observed",
+            "histories": 262144,
+            "failures": 0
+          }
+        ],
+        "controls": [
+          {
+            "job": "20261205-070248-formal-stream-method-controls-history-1-7-dd271a68",
+            "arm": "controls",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 77.0,
+              "queueSeconds": 151.0,
+              "exportAndSetupSeconds": 41.8,
+              "stepSeconds": 35.085,
+              "stepCPUSeconds": 5.225,
+              "processTreePeakBytes": 172802048,
+              "targetPreparationSeconds": 21.3284,
+              "measuredCommandSeconds": null,
+              "commandCPUSeconds": null,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-070248-formal-stream-method-controls-history-1-7-dd271a68/result.json",
+            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "status": "controls observed",
+            "observations": {
+              "released": {
+                "changedClass": null,
+                "bci": null,
+                "archiveSha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+                "observed": "histories 1 failures 0"
+              },
+              "stale-xxh": {
+                "changedClass": "net/jpountz/xxhash/AbstractStreamingXXHash32Java",
+                "bci": 53,
+                "archiveSha256": "c81b06b8a424c21235b794f4dffc42b0f3461b878fa04a1111e42a3aa074474e",
+                "observed": "first failure 0 -2"
+              },
+              "crossing": {
+                "changedClass": "net/jpountz/xxhash/StreamingXXHash32JavaSafe",
+                "bci": 75,
+                "archiveSha256": "da84d189fbdd257b83f8dab007f2ac478bb8a4b19daf3602825b93c63c9c4ca2",
+                "observed": "first failure 49152 -3"
+              },
+              "failed-factory": {
+                "changedClass": "net/jpountz/xxhash/XXHashFactory",
+                "bci": 243,
+                "archiveSha256": "0e60e5c31f2d73ab98cff22038f4f7f190c2b04139b8382360195826c5697b4e",
+                "observed": "factory self-test threw AssertionError before the caller returned"
+              },
+              "post-call-false": {
+                "observed": "normal return 1 then AssertionError"
+              }
+            }
+          }
+        ]
+      },
+      "sources": [
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-7-436a0eec/result.json",
+          "sha256": "0b08d65992b0c89109c32a3d25813eb322534f282e82e3f6dcc85de156853ebc"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-7-436a0eec/evidence.tar.gz",
+          "sha256": "76a99bb0bd07b18628b0d40574333c8c8080d343ed926e0f13db3a0b1a9d0b19"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c/result.json",
+          "sha256": "408bbba40c7d081628ae0ca7a6271468b457c7e7725962489ff9d9132d194778"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c/evidence.tar.gz",
+          "sha256": "7db06c348cd70cbc23870264fb265cf19dc0f544c1b772ad193cf855c81f4999"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-history-1-7-dd271a68/result.json",
+          "sha256": "0d758bab9e4c10c99654b89f77f64b7e6cc668d519dcbb416d1c7c8cf730c296"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-070248-formal-stream-method-controls-history-1-7-dd271a68/evidence.tar.gz",
+          "sha256": "ed192a09df7d86e3a6918752ff4bb4e88c01a8d914cd5040f8647bc374adbc1b"
+        }
+      ]
+    },
+    "history-1-8-0": {
+      "example": "649",
+      "task": "history-1-8-0",
+      "qualified": "covered on the finite original JVM domain",
+      "firstOpen": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:166",
+      "methods": {
+        "monolith": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4",
+            "arm": "monolith",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 71.0,
+              "queueSeconds": 670.0,
+              "exportAndSetupSeconds": 38.2,
+              "stepSeconds": 32.69,
+              "stepCPUSeconds": 3.67,
+              "processTreePeakBytes": 169508864,
+              "targetPreparationSeconds": 29.6822,
+              "measuredCommandSeconds": 0.565,
+              "commandCPUSeconds": 0.0497,
+              "solverCalls": 20,
+              "solverSeconds": 0.00225424,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "checkerPhases": {
+                "seconds": 0.448,
+                "setup": 0.034,
+                "harness": 0.0,
+                "gaps": 0.0,
+                "contracts": 0.0,
+                "runs": 0.229,
+                "replay": 0.0,
+                "jvm": 0.0,
+                "other": 0.185
+              }
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4/result.json",
+            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "status": "unverifiable",
+            "first": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:166",
+            "gaps": [
+              {
+                "id": "jdk-reference-method:java.lang.ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;@jdk-21.0.13",
+                "kind": "jdk-reference-method",
+                "call": "java.lang.ClassLoader.loadClass(java.lang.String)",
+                "sites": [
+                  "net.jpountz.xxhash.XXHashFactory.classInstance:166"
+                ],
+                "approximation": "returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments",
+                "treatment": "refused"
+              }
+            ],
+            "checkerTarget": "streams.Partitions#history(int)"
+          }
+        ],
+        "jvm": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff",
+            "arm": "jvm",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 139.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 94.0,
+              "stepSeconds": 45.368,
+              "stepCPUSeconds": 3.896,
+              "processTreePeakBytes": 170041344,
+              "targetPreparationSeconds": 38.6088,
+              "measuredCommandSeconds": 3.31,
+              "commandCPUSeconds": 0.3508,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff/result.json",
+            "collector": "79584b9161d2e293caec8ffcac97ff45cb9e1e5b",
+            "status": "observed",
+            "histories": 262144,
+            "failures": 0
+          }
+        ]
+      },
+      "sources": [
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4/result.json",
+          "sha256": "bd7fe258adb597cb3d434284dab0284f257b18cb30c31d0091e8e17b3e7433f2"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4/evidence.tar.gz",
+          "sha256": "ee31eed171ecc862e37797b9e928df3c1e12fa296d1ba4e5575f6395ddf35411"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff/result.json",
+          "sha256": "908551de280d153b88843b08eadb30249663a3f2bdbf1d7972acdbf7a210bff1"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff/evidence.tar.gz",
+          "sha256": "ed10745c9bed086c79483f6f7b44d7a4d362697d162a19d9cebed22b4c2dfcb7"
+        }
+      ]
+    },
+    "units-stream": {
+      "example": "341",
+      "task": "units-stream",
+      "qualified": "covered on the finite original JVM domain",
+      "firstOpen": "Strict baseline receipt outstanding.",
+      "methods": {
+        "jvm": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af",
+            "arm": "jvm",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 141.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 93.8,
+              "stepSeconds": 46.785,
+              "stepCPUSeconds": 4.127,
+              "processTreePeakBytes": 169996288,
+              "targetPreparationSeconds": 40.1447,
+              "measuredCommandSeconds": 3.097,
+              "commandCPUSeconds": 0.3657,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json",
+            "collector": "f38e4b867bb9eb60a238729a0f5dc11e711bb764",
+            "status": "observed",
+            "histories": 5578,
+            "incorrectUnits": 0,
+            "incorrectEOF": 0,
+            "cutE": {
+              "id": 3,
+              "units": "00e9",
+              "eof": true
+            }
+          }
+        ]
+      },
+      "sources": [
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json",
+          "sha256": "ab2c13fe5d75d60a429e9f2423b6172f827f3e95c0b0a1e1e52774dafe968691"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/evidence.tar.gz",
+          "sha256": "df88c575072b28b4c59dcdb05e02cb51b177a03b5595e22752817a70ba941a80"
+        }
+      ]
+    },
+    "eof-stream": {
+      "example": "341",
+      "task": "eof-stream",
+      "qualified": "covered on the finite original JVM domain",
+      "firstOpen": "timed-out",
+      "methods": {
+        "monolith": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-monolith-eof-stream-f46b1b5c",
+            "arm": "monolith",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 693.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 93.9,
+              "stepSeconds": 599.35,
+              "stepCPUSeconds": 126.045,
+              "processTreePeakBytes": 745398272,
+              "targetPreparationSeconds": 40.2238,
+              "measuredCommandSeconds": 555.659,
+              "commandCPUSeconds": 120.6936,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-eof-stream-f46b1b5c/result.json",
+            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "status": "open",
+            "first": "timed-out"
+          }
+        ],
+        "jvm": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af",
+            "arm": "jvm",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 141.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 93.8,
+              "stepSeconds": 46.785,
+              "stepCPUSeconds": 4.127,
+              "processTreePeakBytes": 169996288,
+              "targetPreparationSeconds": 40.1447,
+              "measuredCommandSeconds": 3.097,
+              "commandCPUSeconds": 0.3657,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json",
+            "collector": "f38e4b867bb9eb60a238729a0f5dc11e711bb764",
+            "status": "observed",
+            "histories": 5578,
+            "incorrectUnits": 0,
+            "incorrectEOF": 0,
+            "cutE": {
+              "id": 3,
+              "units": "00e9",
+              "eof": true
+            }
+          }
+        ]
+      },
+      "sources": [
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-eof-stream-f46b1b5c/result.json",
+          "sha256": "2e8c2d0e59ac5dbff497a8bd874eba0337e7139d6fa9062d639acce8749019c0"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-eof-stream-f46b1b5c/evidence.tar.gz",
+          "sha256": "3127bf9541350605370cd6d123792e88a8fc0b99a84b59fbd13305282165172c"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json",
+          "sha256": "ab2c13fe5d75d60a429e9f2423b6172f827f3e95c0b0a1e1e52774dafe968691"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/evidence.tar.gz",
+          "sha256": "df88c575072b28b4c59dcdb05e02cb51b177a03b5595e22752817a70ba941a80"
+        }
+      ]
+    },
+    "units-bom": {
+      "example": "341",
+      "task": "units-bom",
+      "qualified": "covered on the finite original JVM domain",
+      "firstOpen": "Strict baseline receipt outstanding.",
+      "methods": {
+        "jvm": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493",
+            "arm": "jvm",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 142.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 93.8,
+              "stepSeconds": 48.398,
+              "stepCPUSeconds": 4.41,
+              "processTreePeakBytes": 169684992,
+              "targetPreparationSeconds": 41.7248,
+              "measuredCommandSeconds": 3.259,
+              "commandCPUSeconds": 0.4867,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493/result.json",
+            "collector": "79584b9161d2e293caec8ffcac97ff45cb9e1e5b",
+            "status": "observed",
+            "histories": 5578,
+            "incorrectUnits": 0,
+            "incorrectEOF": 0,
+            "cutE": {
+              "id": 3,
+              "units": "00e9",
+              "eof": true
+            }
+          }
+        ]
+      },
+      "sources": [
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493/result.json",
+          "sha256": "09c7af9a24dc841e612d6c94f430029dc764a3aba6f9e60809100dbaed7e8900"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493/evidence.tar.gz",
+          "sha256": "d102b5d02fcec3f881d052dd0e88c777ad2151685d6681316d41c925d4189ff9"
+        }
+      ]
+    },
+    "eof-bom": {
+      "example": "341",
+      "task": "eof-bom",
+      "qualified": "covered on the finite original JVM domain",
+      "firstOpen": "timed-out",
+      "methods": {
+        "monolith": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-monolith-eof-bom-85692080",
+            "arm": "monolith",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 693.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 93.9,
+              "stepSeconds": 599.707,
+              "stepCPUSeconds": 126.125,
+              "processTreePeakBytes": 2328219648,
+              "targetPreparationSeconds": 41.8341,
+              "measuredCommandSeconds": 554.312,
+              "commandCPUSeconds": 120.6032,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-eof-bom-85692080/result.json",
+            "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+            "status": "open",
+            "first": "timed-out"
+          }
+        ],
+        "jvm": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493",
+            "arm": "jvm",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 142.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 93.8,
+              "stepSeconds": 48.398,
+              "stepCPUSeconds": 4.41,
+              "processTreePeakBytes": 169684992,
+              "targetPreparationSeconds": 41.7248,
+              "measuredCommandSeconds": 3.259,
+              "commandCPUSeconds": 0.4867,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493/result.json",
+            "collector": "79584b9161d2e293caec8ffcac97ff45cb9e1e5b",
+            "status": "observed",
+            "histories": 5578,
+            "incorrectUnits": 0,
+            "incorrectEOF": 0,
+            "cutE": {
+              "id": 3,
+              "units": "00e9",
+              "eof": true
+            }
+          }
+        ]
+      },
+      "sources": [
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-eof-bom-85692080/result.json",
+          "sha256": "cdc6726b95ca5222998a6e4b3fdc7e9bbb7a6637a61f90042e239bdc2c2fd7ed"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-eof-bom-85692080/evidence.tar.gz",
+          "sha256": "e15d15795ce383f701c4643ed158fce739cdee8ef64716a70c308873a68527cd"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493/result.json",
+          "sha256": "09c7af9a24dc841e612d6c94f430029dc764a3aba6f9e60809100dbaed7e8900"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493/evidence.tar.gz",
+          "sha256": "d102b5d02fcec3f881d052dd0e88c777ad2151685d6681316d41c925d4189ff9"
+        }
+      ]
+    },
+    "eof-separate": {
+      "example": "341",
+      "task": "eof-separate",
+      "qualified": "covered on the finite original JVM domain",
+      "firstOpen": "java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset) at chunks.Decoder.decode:9",
+      "methods": {
+        "monolith": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-monolith-eof-separat-7fcafcad",
+            "arm": "monolith",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 140.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 93.9,
+              "stepSeconds": 46.587,
+              "stepCPUSeconds": 4.095,
+              "processTreePeakBytes": 169844736,
+              "targetPreparationSeconds": 40.1782,
+              "measuredCommandSeconds": 2.711,
+              "commandCPUSeconds": 0.3206,
+              "solverCalls": 848,
+              "solverSeconds": 0.834292482,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "checkerPhases": {
+                "seconds": 2.632,
+                "setup": 0.03,
+                "harness": 0.0,
+                "gaps": 0.0,
+                "contracts": 0.0,
+                "runs": 2.497,
+                "replay": 0.0,
+                "jvm": 0.0,
+                "other": 0.104
+              }
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-eof-separat-7fcafcad/result.json",
+            "collector": "f38e4b867bb9eb60a238729a0f5dc11e711bb764",
+            "status": "unverifiable",
+            "first": "java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset) at chunks.Decoder.decode:9",
+            "gaps": [
+              {
+                "id": "jdk-constructor:java.lang.String.<init>([BIILjava/nio/charset/Charset;)V@jdk-21.0.13",
+                "kind": "jdk-constructor",
+                "call": "java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset)",
+                "sites": [
+                  "chunks.Decoder.decode:9"
+                ],
+                "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
+                "treatment": "refused"
+              }
+            ],
+            "checkerTarget": "chunks.Inputs#eof(int)"
+          }
+        ],
+        "jvm": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8",
+            "arm": "jvm",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 111.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 91.5,
+              "stepSeconds": 19.217,
+              "stepCPUSeconds": 3.668,
+              "processTreePeakBytes": 202334208,
+              "targetPreparationSeconds": 14.0122,
+              "measuredCommandSeconds": 4.139,
+              "commandCPUSeconds": 0.3045,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json",
+            "collector": "79584b9161d2e293caec8ffcac97ff45cb9e1e5b",
+            "status": "observed",
+            "histories": 5578,
+            "incorrectUnits": 5448,
+            "incorrectEOF": 0,
+            "cutE": {
+              "id": 3,
+              "units": "fffdfffd",
+              "eof": true
+            }
+          }
+        ]
+      },
+      "sources": [
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-eof-separat-7fcafcad/result.json",
+          "sha256": "a1f0a85fd57a9e6c6b4b9cd9d1b785db26eed5dd801ca42e12394eab6e447ebb"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-eof-separat-7fcafcad/evidence.tar.gz",
+          "sha256": "0f9e1237da3b18081cffb49854f21da5fc67571657196cc509332973eebfd192"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json",
+          "sha256": "45aad0ed3d3abb0e4c22ef1fa9a33fad3f43bb23ac664f817f417d65a86b3835"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/evidence.tar.gz",
+          "sha256": "1d738405f0c2ef744bbe27dbaf0247d1be31563d9c21d5bbfcaab07675d26cd8"
+        }
+      ]
+    },
+    "units-separate": {
+      "example": "341",
+      "task": "units-separate",
+      "qualified": "refuted on original JVM at selector 3",
+      "firstOpen": "✗ Property of chunks.Inputs#units(int) violated: `result == 1` where code >= 0 && code < 5578:\n  units(code=5577)\n    outcome: 0\n  (found by jvmcontract's own checker (CaDiCaL) in 0.9 s searching inputs in [-100000:100000], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+      "methods": {
+        "monolith": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a",
+            "arm": "monolith",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 69.0,
+              "queueSeconds": 685.0,
+              "exportAndSetupSeconds": 29.7,
+              "stepSeconds": 39.263,
+              "stepCPUSeconds": 4.165,
+              "processTreePeakBytes": 169496576,
+              "targetPreparationSeconds": 34.8799,
+              "measuredCommandSeconds": 1.685,
+              "commandCPUSeconds": 0.1768,
+              "solverCalls": 311,
+              "solverSeconds": 0.301241498,
+              "host": "vm-1",
+              "OSPageCache": "unknown",
+              "checkerPhases": {
+                "seconds": 1.575,
+                "setup": 0.001,
+                "harness": 0.0,
+                "gaps": 0.0,
+                "contracts": 0.0,
+                "runs": 0.866,
+                "replay": 0.054,
+                "jvm": 0.518,
+                "other": 0.136
+              }
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a/result.json",
+            "collector": "ec34e0e0a5e55563627b097afad1898cb4061008",
+            "status": "violation",
+            "first": "✗ Property of chunks.Inputs#units(int) violated: `result == 1` where code >= 0 && code < 5578:\n  units(code=5577)\n    outcome: 0\n  (found by jvmcontract's own checker (CaDiCaL) in 0.9 s searching inputs in [-100000:100000], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+            "gaps": [],
+            "checkerTarget": "chunks.Inputs#units(int)"
+          }
+        ],
+        "jvm": [
+          {
+            "job": "20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8",
+            "arm": "jvm",
+            "trial": "first",
+            "cost": {
+              "wholeElapsedSeconds": 111.0,
+              "queueSeconds": 139.0,
+              "exportAndSetupSeconds": 91.5,
+              "stepSeconds": 19.217,
+              "stepCPUSeconds": 3.668,
+              "processTreePeakBytes": 202334208,
+              "targetPreparationSeconds": 14.0122,
+              "measuredCommandSeconds": 4.139,
+              "commandCPUSeconds": 0.3045,
+              "solverCalls": null,
+              "solverSeconds": null,
+              "host": "vm-1",
+              "OSPageCache": "unknown"
+            },
+            "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json",
+            "collector": "79584b9161d2e293caec8ffcac97ff45cb9e1e5b",
+            "status": "observed",
+            "histories": 5578,
+            "incorrectUnits": 5448,
+            "incorrectEOF": 0,
+            "cutE": {
+              "id": 3,
+              "units": "fffdfffd",
+              "eof": true
+            }
+          }
+        ]
+      },
+      "sources": [
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a/result.json",
+          "sha256": "73cfd307a256f814652b1d37be7d2c00fada7fdb87e65a1e5e6f3d40c0dfe86c"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a/evidence.tar.gz",
+          "sha256": "060fd0546161855597260ca4b1b14f7443d2d256ae668924aec1f7a0914b9e57"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json",
+          "sha256": "45aad0ed3d3abb0e4c22ef1fa9a33fad3f43bb23ac664f817f417d65a86b3835"
+        },
+        {
+          "path": "verification/experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/evidence.tar.gz",
+          "sha256": "1d738405f0c2ef744bbe27dbaf0247d1be31563d9c21d5bbfcaab07675d26cd8"
+        }
+      ]
+    }
+  },
+  "attempts": {
+    "history-1-7-1": [
+      {
+        "job": "20261205-065203-formal-stream-baseli-monolith-history-1-7-436a0eec",
+        "arm": "monolith",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 136.0,
+          "queueSeconds": 139.0,
+          "exportAndSetupSeconds": 93.9,
+          "stepSeconds": 42.541,
+          "stepCPUSeconds": 3.622,
+          "processTreePeakBytes": 169717760,
+          "targetPreparationSeconds": 38.434,
+          "measuredCommandSeconds": 0.433,
+          "commandCPUSeconds": 0.0394,
+          "solverCalls": 20,
+          "solverSeconds": 0.002347461,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "checkerPhases": {
+            "seconds": 0.352,
+            "setup": 0.025,
+            "harness": 0.0,
+            "gaps": 0.0,
+            "contracts": 0.0,
+            "runs": 0.205,
+            "replay": 0.0,
+            "jvm": 0.0,
+            "other": 0.122
+          }
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-history-1-7-436a0eec/result.json",
+        "collector": "f38e4b867bb9eb60a238729a0f5dc11e711bb764",
+        "binding": {
+          "checkedEntry": "streams.Partitions#history(I)I",
+          "entry": {
+            "entry": "streams.Partitions#history(I)I",
+            "classSha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+            "loadedFrom": "adapter-v1-7-1.jar",
+            "subject": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+            "subjectClassSha256": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-7-1.jar",
+              "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/org.lz4/lz4-java-1.7.1.jar",
+              "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "164e34784e6601cf430693c8957a4b958fe0f30ff6fddf069c79c3eb2ee34b33",
+          "guard": "code >= 0 && code < 262144",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 128
+          },
+          "subject": "xxh32-stream",
+          "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+          "task": "history-1-7-1",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "unverifiable",
+        "first": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:164",
+        "gaps": [
+          {
+            "id": "jdk-reference-method:java.lang.ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;@jdk-21.0.13",
+            "kind": "jdk-reference-method",
+            "call": "java.lang.ClassLoader.loadClass(java.lang.String)",
+            "sites": [
+              "net.jpountz.xxhash.XXHashFactory.classInstance:164"
+            ],
+            "approximation": "returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments",
+            "treatment": "refused"
+          }
+        ],
+        "checkerTarget": "streams.Partitions#history(int)"
+      },
+      {
+        "job": "20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c",
+        "arm": "jvm",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 140.0,
+          "queueSeconds": 139.0,
+          "exportAndSetupSeconds": 93.8,
+          "stepSeconds": 45.768,
+          "stepCPUSeconds": 3.944,
+          "processTreePeakBytes": 169934848,
+          "targetPreparationSeconds": 38.5413,
+          "measuredCommandSeconds": 3.747,
+          "commandCPUSeconds": 0.3969,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown"
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-history-1-7-1-4916298c/result.json",
+        "collector": "79584b9161d2e293caec8ffcac97ff45cb9e1e5b",
+        "binding": {
+          "checkedEntry": "streams.Partitions#history(I)I",
+          "entry": {
+            "entry": "streams.Partitions#history(I)I",
+            "classSha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+            "loadedFrom": "adapter-v1-7-1.jar",
+            "subject": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+            "subjectClassSha256": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-7-1.jar",
+              "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/org.lz4/lz4-java-1.7.1.jar",
+              "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "164e34784e6601cf430693c8957a4b958fe0f30ff6fddf069c79c3eb2ee34b33",
+          "guard": "code >= 0 && code < 262144",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 128
+          },
+          "subject": "xxh32-stream",
+          "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+          "task": "history-1-7-1",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "observed",
+        "histories": 262144,
+        "failures": 0
+      },
+      {
+        "job": "20261205-070248-formal-stream-method-controls-history-1-7-dd271a68",
+        "arm": "controls",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 77.0,
+          "queueSeconds": 151.0,
+          "exportAndSetupSeconds": 41.8,
+          "stepSeconds": 35.085,
+          "stepCPUSeconds": 5.225,
+          "processTreePeakBytes": 172802048,
+          "targetPreparationSeconds": 21.3284,
+          "measuredCommandSeconds": null,
+          "commandCPUSeconds": null,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown"
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-controls-history-1-7-dd271a68/result.json",
+        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "binding": {
+          "checkedEntry": "streams.Partitions#history(I)I",
+          "entry": {
+            "entry": "streams.Partitions#history(I)I",
+            "classSha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+            "loadedFrom": "adapter-v1-7-1.jar",
+            "subject": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+            "subjectClassSha256": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-7-1.jar",
+              "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/org.lz4/lz4-java-1.7.1.jar",
+              "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "164e34784e6601cf430693c8957a4b958fe0f30ff6fddf069c79c3eb2ee34b33",
+          "guard": "code >= 0 && code < 262144",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 128
+          },
+          "subject": "xxh32-stream",
+          "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+          "task": "history-1-7-1",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "controls observed",
+        "observations": {
+          "released": {
+            "changedClass": null,
+            "bci": null,
+            "archiveSha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+            "observed": "histories 1 failures 0"
+          },
+          "stale-xxh": {
+            "changedClass": "net/jpountz/xxhash/AbstractStreamingXXHash32Java",
+            "bci": 53,
+            "archiveSha256": "c81b06b8a424c21235b794f4dffc42b0f3461b878fa04a1111e42a3aa074474e",
+            "observed": "first failure 0 -2"
+          },
+          "crossing": {
+            "changedClass": "net/jpountz/xxhash/StreamingXXHash32JavaSafe",
+            "bci": 75,
+            "archiveSha256": "da84d189fbdd257b83f8dab007f2ac478bb8a4b19daf3602825b93c63c9c4ca2",
+            "observed": "first failure 49152 -3"
+          },
+          "failed-factory": {
+            "changedClass": "net/jpountz/xxhash/XXHashFactory",
+            "bci": 243,
+            "archiveSha256": "0e60e5c31f2d73ab98cff22038f4f7f190c2b04139b8382360195826c5697b4e",
+            "observed": "factory self-test threw AssertionError before the caller returned"
+          },
+          "post-call-false": {
+            "observed": "normal return 1 then AssertionError"
+          }
+        }
+      }
+    ],
+    "history-1-8-0": [
+      {
+        "job": "20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4",
+        "arm": "monolith",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 71.0,
+          "queueSeconds": 670.0,
+          "exportAndSetupSeconds": 38.2,
+          "stepSeconds": 32.69,
+          "stepCPUSeconds": 3.67,
+          "processTreePeakBytes": 169508864,
+          "targetPreparationSeconds": 29.6822,
+          "measuredCommandSeconds": 0.565,
+          "commandCPUSeconds": 0.0497,
+          "solverCalls": 20,
+          "solverSeconds": 0.00225424,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "checkerPhases": {
+            "seconds": 0.448,
+            "setup": 0.034,
+            "harness": 0.0,
+            "gaps": 0.0,
+            "contracts": 0.0,
+            "runs": 0.229,
+            "replay": 0.0,
+            "jvm": 0.0,
+            "other": 0.185
+          }
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4/result.json",
+        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "binding": {
+          "checkedEntry": "streams.Partitions#history(I)I",
+          "entry": {
+            "entry": "streams.Partitions#history(I)I",
+            "classSha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+            "loadedFrom": "adapter-v1-8-0.jar",
+            "subject": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+            "subjectClassSha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-8-0.jar",
+              "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/org.lz4/lz4-java-1.8.0.jar",
+              "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "164e34784e6601cf430693c8957a4b958fe0f30ff6fddf069c79c3eb2ee34b33",
+          "guard": "code >= 0 && code < 262144",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 128
+          },
+          "subject": "xxh32-stream",
+          "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+          "task": "history-1-8-0",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "unverifiable",
+        "first": "java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:166",
+        "gaps": [
+          {
+            "id": "jdk-reference-method:java.lang.ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;@jdk-21.0.13",
+            "kind": "jdk-reference-method",
+            "call": "java.lang.ClassLoader.loadClass(java.lang.String)",
+            "sites": [
+              "net.jpountz.xxhash.XXHashFactory.classInstance:166"
+            ],
+            "approximation": "returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments",
+            "treatment": "refused"
+          }
+        ],
+        "checkerTarget": "streams.Partitions#history(int)"
+      },
+      {
+        "job": "20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff",
+        "arm": "jvm",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 139.0,
+          "queueSeconds": 139.0,
+          "exportAndSetupSeconds": 94.0,
+          "stepSeconds": 45.368,
+          "stepCPUSeconds": 3.896,
+          "processTreePeakBytes": 170041344,
+          "targetPreparationSeconds": 38.6088,
+          "measuredCommandSeconds": 3.31,
+          "commandCPUSeconds": 0.3508,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown"
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-history-1-8-0-1e7d2dff/result.json",
+        "collector": "79584b9161d2e293caec8ffcac97ff45cb9e1e5b",
+        "binding": {
+          "checkedEntry": "streams.Partitions#history(I)I",
+          "entry": {
+            "entry": "streams.Partitions#history(I)I",
+            "classSha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+            "loadedFrom": "adapter-v1-8-0.jar",
+            "subject": "net.jpountz.xxhash.XXHashFactory#safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+            "subjectClassSha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1790a159deeed69eb82448ca744047f98edc938c3f45832a8ee2b42649a814d6",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-8-0.jar",
+              "sha256": "3925181d7864fb3d1b5cc25c410a0ea75635402c3637f87032efabe537061b27",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/org.lz4/lz4-java-1.8.0.jar",
+              "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "164e34784e6601cf430693c8957a4b958fe0f30ff6fddf069c79c3eb2ee34b33",
+          "guard": "code >= 0 && code < 262144",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 128
+          },
+          "subject": "xxh32-stream",
+          "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+          "task": "history-1-8-0",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "observed",
+        "histories": 262144,
+        "failures": 0
+      }
+    ],
+    "eof-stream": [
+      {
+        "job": "20261205-065203-formal-stream-baseli-monolith-eof-stream-f46b1b5c",
+        "arm": "monolith",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 693.0,
+          "queueSeconds": 139.0,
+          "exportAndSetupSeconds": 93.9,
+          "stepSeconds": 599.35,
+          "stepCPUSeconds": 126.045,
+          "processTreePeakBytes": 745398272,
+          "targetPreparationSeconds": 40.2238,
+          "measuredCommandSeconds": 555.659,
+          "commandCPUSeconds": 120.6936,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown"
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-eof-stream-f46b1b5c/result.json",
+        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "binding": {
+          "checkedEntry": "chunks.Inputs#eof(I)I",
+          "entry": {
+            "entry": "chunks.Inputs#eof(I)I",
+            "classSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f",
+            "loadedFrom": "stream.jar",
+            "subject": "chunks.Inputs#eof(I)I",
+            "subjectClassSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "02818b97eef048130069f81534c81d1c03ae4a5dae46645799d101c822831013",
+              "role": "driver"
+            },
+            {
+              "path": "stream.jar",
+              "sha256": "792939bf7432bf6af2a6cebd19b0bdeaf85fba0aff9adf869deef1e766b7272e",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "968a4b4d0fbbe332f782a8bd8f8870e8d450c9e9417d85590045df961475630c",
+          "guard": "code >= 0 && code < 5578",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 48
+          },
+          "subject": "stream",
+          "revision": "fixture:stream",
+          "task": "eof-stream",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "open",
+        "first": "timed-out"
+      }
+    ],
+    "eof-bom": [
+      {
+        "job": "20261205-065203-formal-stream-baseli-monolith-eof-bom-85692080",
+        "arm": "monolith",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 693.0,
+          "queueSeconds": 139.0,
+          "exportAndSetupSeconds": 93.9,
+          "stepSeconds": 599.707,
+          "stepCPUSeconds": 126.125,
+          "processTreePeakBytes": 2328219648,
+          "targetPreparationSeconds": 41.8341,
+          "measuredCommandSeconds": 554.312,
+          "commandCPUSeconds": 120.6032,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown"
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-eof-bom-85692080/result.json",
+        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "binding": {
+          "checkedEntry": "chunks.Inputs#eof(I)I",
+          "entry": {
+            "entry": "chunks.Inputs#eof(I)I",
+            "classSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f",
+            "loadedFrom": "bom.jar",
+            "subject": "chunks.Inputs#eof(I)I",
+            "subjectClassSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "02818b97eef048130069f81534c81d1c03ae4a5dae46645799d101c822831013",
+              "role": "driver"
+            },
+            {
+              "path": "bom.jar",
+              "sha256": "98793115cba63445ae3450e6e62be93faf5bcbe65b1905aad56e19bd6abde11b",
+              "role": "original"
+            },
+            {
+              "path": "libraries/io-fix.jar",
+              "sha256": "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4",
+              "role": "dependency"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "968a4b4d0fbbe332f782a8bd8f8870e8d450c9e9417d85590045df961475630c",
+          "guard": "code >= 0 && code < 5578",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 48
+          },
+          "subject": "bom",
+          "revision": "fixture:bom",
+          "task": "eof-bom",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "open",
+        "first": "timed-out"
+      }
+    ],
+    "eof-separate": [
+      {
+        "job": "20261205-065203-formal-stream-baseli-monolith-eof-separat-7fcafcad",
+        "arm": "monolith",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 140.0,
+          "queueSeconds": 139.0,
+          "exportAndSetupSeconds": 93.9,
+          "stepSeconds": 46.587,
+          "stepCPUSeconds": 4.095,
+          "processTreePeakBytes": 169844736,
+          "targetPreparationSeconds": 40.1782,
+          "measuredCommandSeconds": 2.711,
+          "commandCPUSeconds": 0.3206,
+          "solverCalls": 848,
+          "solverSeconds": 0.834292482,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "checkerPhases": {
+            "seconds": 2.632,
+            "setup": 0.03,
+            "harness": 0.0,
+            "gaps": 0.0,
+            "contracts": 0.0,
+            "runs": 2.497,
+            "replay": 0.0,
+            "jvm": 0.0,
+            "other": 0.104
+          }
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-eof-separat-7fcafcad/result.json",
+        "collector": "f38e4b867bb9eb60a238729a0f5dc11e711bb764",
+        "binding": {
+          "checkedEntry": "chunks.Inputs#eof(I)I",
+          "entry": {
+            "entry": "chunks.Inputs#eof(I)I",
+            "classSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f",
+            "loadedFrom": "separate.jar",
+            "subject": "chunks.Inputs#eof(I)I",
+            "subjectClassSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "02818b97eef048130069f81534c81d1c03ae4a5dae46645799d101c822831013",
+              "role": "driver"
+            },
+            {
+              "path": "separate.jar",
+              "sha256": "b537544cdd230b309de2ba2ab224306c3e45453c1d9e6cba4c73a3e1ff3f584d",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "968a4b4d0fbbe332f782a8bd8f8870e8d450c9e9417d85590045df961475630c",
+          "guard": "code >= 0 && code < 5578",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 48
+          },
+          "subject": "separate",
+          "revision": "fixture:separate",
+          "task": "eof-separate",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "unverifiable",
+        "first": "java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset) at chunks.Decoder.decode:9",
+        "gaps": [
+          {
+            "id": "jdk-constructor:java.lang.String.<init>([BIILjava/nio/charset/Charset;)V@jdk-21.0.13",
+            "kind": "jdk-constructor",
+            "call": "java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset)",
+            "sites": [
+              "chunks.Decoder.decode:9"
+            ],
+            "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
+            "treatment": "refused"
+          }
+        ],
+        "checkerTarget": "chunks.Inputs#eof(int)"
+      }
+    ],
+    "units-separate": [
+      {
+        "job": "20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a",
+        "arm": "monolith",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 69.0,
+          "queueSeconds": 685.0,
+          "exportAndSetupSeconds": 29.7,
+          "stepSeconds": 39.263,
+          "stepCPUSeconds": 4.165,
+          "processTreePeakBytes": 169496576,
+          "targetPreparationSeconds": 34.8799,
+          "measuredCommandSeconds": 1.685,
+          "commandCPUSeconds": 0.1768,
+          "solverCalls": 311,
+          "solverSeconds": 0.301241498,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "checkerPhases": {
+            "seconds": 1.575,
+            "setup": 0.001,
+            "harness": 0.0,
+            "gaps": 0.0,
+            "contracts": 0.0,
+            "runs": 0.866,
+            "replay": 0.054,
+            "jvm": 0.518,
+            "other": 0.136
+          }
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a/result.json",
+        "collector": "ec34e0e0a5e55563627b097afad1898cb4061008",
+        "binding": {
+          "checkedEntry": "chunks.Inputs#units(I)I",
+          "entry": {
+            "entry": "chunks.Inputs#units(I)I",
+            "classSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f",
+            "loadedFrom": "separate.jar",
+            "subject": "chunks.Inputs#units(I)I",
+            "subjectClassSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "02818b97eef048130069f81534c81d1c03ae4a5dae46645799d101c822831013",
+              "role": "driver"
+            },
+            {
+              "path": "separate.jar",
+              "sha256": "b537544cdd230b309de2ba2ab224306c3e45453c1d9e6cba4c73a3e1ff3f584d",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "46a06368d84ac3f45baff3b7bbc0d2c54f53984567628bb7b87ef5a19c8a16ee",
+          "guard": "code >= 0 && code < 5578",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 48
+          },
+          "subject": "separate",
+          "revision": "fixture:separate",
+          "task": "units-separate",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "violation",
+        "first": "✗ Property of chunks.Inputs#units(int) violated: `result == 1` where code >= 0 && code < 5578:\n  units(code=5577)\n    outcome: 0\n  (found by jvmcontract's own checker (CaDiCaL) in 0.9 s searching inputs in [-100000:100000], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+        "gaps": [],
+        "checkerTarget": "chunks.Inputs#units(int)"
+      },
+      {
+        "job": "20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8",
+        "arm": "jvm",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 111.0,
+          "queueSeconds": 139.0,
+          "exportAndSetupSeconds": 91.5,
+          "stepSeconds": 19.217,
+          "stepCPUSeconds": 3.668,
+          "processTreePeakBytes": 202334208,
+          "targetPreparationSeconds": 14.0122,
+          "measuredCommandSeconds": 4.139,
+          "commandCPUSeconds": 0.3045,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown"
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json",
+        "collector": "79584b9161d2e293caec8ffcac97ff45cb9e1e5b",
+        "binding": {
+          "checkedEntry": "chunks.Inputs#units(I)I",
+          "entry": {
+            "entry": "chunks.Inputs#units(I)I",
+            "classSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f",
+            "loadedFrom": "separate.jar",
+            "subject": "chunks.Inputs#units(I)I",
+            "subjectClassSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "02818b97eef048130069f81534c81d1c03ae4a5dae46645799d101c822831013",
+              "role": "driver"
+            },
+            {
+              "path": "separate.jar",
+              "sha256": "b537544cdd230b309de2ba2ab224306c3e45453c1d9e6cba4c73a3e1ff3f584d",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "46a06368d84ac3f45baff3b7bbc0d2c54f53984567628bb7b87ef5a19c8a16ee",
+          "guard": "code >= 0 && code < 5578",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 48
+          },
+          "subject": "separate",
+          "revision": "fixture:separate",
+          "task": "units-separate",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "observed",
+        "histories": 5578,
+        "incorrectUnits": 5448,
+        "incorrectEOF": 0,
+        "cutE": {
+          "id": 3,
+          "units": "fffdfffd",
+          "eof": true
+        }
+      }
+    ],
+    "chunks-1-15": [
+      {
+        "job": "20261205-065203-formal-stream-baseli-monolith-chunks-1-15-a58c8ab1",
+        "arm": "monolith",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 691.0,
+          "queueSeconds": 139.0,
+          "exportAndSetupSeconds": 93.9,
+          "stepSeconds": 597.455,
+          "stepCPUSeconds": 125.707,
+          "processTreePeakBytes": 169766912,
+          "targetPreparationSeconds": 36.2129,
+          "measuredCommandSeconds": 557.417,
+          "commandCPUSeconds": 120.7438,
+          "solverCalls": 205,
+          "solverSeconds": 556.26317563,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "checkerPhases": {
+            "seconds": 557.286,
+            "setup": 0.001,
+            "harness": 0.0,
+            "gaps": 0.0,
+            "contracts": 0.0,
+            "runs": 557.03,
+            "replay": 0.0,
+            "jvm": 0.0,
+            "other": 0.255
+          }
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-15-a58c8ab1/result.json",
+        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "binding": {
+          "checkedEntry": "Incremental#chunks([BIIII)Z",
+          "entry": {
+            "entry": "Incremental#chunks([BIIII)Z",
+            "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+            "loadedFrom": "adapter-v1-15.jar",
+            "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+            "subjectClassSha256": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-15.jar",
+              "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/commons-codec/commons-codec-1.15.jar",
+              "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
+          "guard": "a != null && a.length <= 8",
+          "assertion": "result == true",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "subject": "codec-stream",
+          "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "task": "chunks-1-15",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "unverifiable",
+        "first": "the engine did not finish within the time limit",
+        "gaps": [],
+        "checkerTarget": "Incremental#chunks(byte[], int, int, int, int)"
+      },
+      {
+        "job": "20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b",
+        "arm": "jvm",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 134.0,
+          "queueSeconds": 139.0,
+          "exportAndSetupSeconds": 93.9,
+          "stepSeconds": 40.474,
+          "stepCPUSeconds": 3.401,
+          "processTreePeakBytes": 169857024,
+          "targetPreparationSeconds": 35.897,
+          "measuredCommandSeconds": 1.088,
+          "commandCPUSeconds": 0.0833,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown"
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-15-0a6c012b/result.json",
+        "collector": "f38e4b867bb9eb60a238729a0f5dc11e711bb764",
+        "binding": {
+          "checkedEntry": "Incremental#chunks([BIIII)Z",
+          "entry": {
+            "entry": "Incremental#chunks([BIIII)Z",
+            "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+            "loadedFrom": "adapter-v1-15.jar",
+            "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+            "subjectClassSha256": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-15.jar",
+              "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/commons-codec/commons-codec-1.15.jar",
+              "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
+          "guard": "a != null && a.length <= 8",
+          "assertion": "result == true",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "subject": "codec-stream",
+          "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "task": "chunks-1-15",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "observed",
+        "histories": 990,
+        "failures": 0
+      },
+      {
+        "job": "20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a",
+        "arm": "controls",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 75.0,
+          "queueSeconds": 151.0,
+          "exportAndSetupSeconds": 41.8,
+          "stepSeconds": 32.461,
+          "stepCPUSeconds": 4.715,
+          "processTreePeakBytes": 175202304,
+          "targetPreparationSeconds": 19.8345,
+          "measuredCommandSeconds": null,
+          "commandCPUSeconds": null,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown"
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-controls-chunks-1-15-3139791a/result.json",
+        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "binding": {
+          "checkedEntry": "Incremental#chunks([BIIII)Z",
+          "entry": {
+            "entry": "Incremental#chunks([BIIII)Z",
+            "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+            "loadedFrom": "adapter-v1-15.jar",
+            "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+            "subjectClassSha256": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-15.jar",
+              "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/commons-codec/commons-codec-1.15.jar",
+              "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
+          "guard": "a != null && a.length <= 8",
+          "assertion": "result == true",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "subject": "codec-stream",
+          "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "task": "chunks-1-15",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "controls observed",
+        "observations": {
+          "released": {
+            "changedClass": null,
+            "bci": null,
+            "archiveSha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+            "observed": "digest 75343a21 reference 75343a21 chunks true reset true"
+          },
+          "stale-codec": {
+            "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+            "bci": 7,
+            "archiveSha256": "6bb6fd336121e9a73761d74f550452c33dc8bfda94576a75c40adf4d899ca77d",
+            "observed": "digest dc6e6acc reference 75343a21 chunks true reset false"
+          },
+          "high-bit": {
+            "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+            "bci": 1,
+            "archiveSha256": "733d401f9cd552ee015771f63a8c63e9cb86a05738071304f34e78989196c491",
+            "observed": "digest d804b2f2 reference 75343a21 chunks false reset false"
+          }
+        }
+      }
+    ],
+    "chunks-1-14": [
+      {
+        "job": "20261205-065203-formal-stream-baseli-monolith-chunks-1-14-a63adad4",
+        "arm": "monolith",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 691.0,
+          "queueSeconds": 139.0,
+          "exportAndSetupSeconds": 93.9,
+          "stepSeconds": 597.725,
+          "stepCPUSeconds": 125.777,
+          "processTreePeakBytes": 169709568,
+          "targetPreparationSeconds": 36.5085,
+          "measuredCommandSeconds": 557.508,
+          "commandCPUSeconds": 120.7588,
+          "solverCalls": 205,
+          "solverSeconds": 556.29429175,
+          "host": "vm-1",
+          "OSPageCache": "unknown",
+          "checkerPhases": {
+            "seconds": 557.35,
+            "setup": 0.001,
+            "harness": 0.033,
+            "gaps": 0.0,
+            "contracts": 0.0,
+            "runs": 557.045,
+            "replay": 0.0,
+            "jvm": 0.0,
+            "other": 0.271
+          }
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-monolith-chunks-1-14-a63adad4/result.json",
+        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "binding": {
+          "checkedEntry": "Incremental#chunks([BIIII)Z",
+          "entry": {
+            "entry": "Incremental#chunks([BIIII)Z",
+            "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+            "loadedFrom": "adapter-v1-14.jar",
+            "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+            "subjectClassSha256": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-14.jar",
+              "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/commons-codec/commons-codec-1.14.jar",
+              "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
+          "guard": "a != null && a.length <= 8",
+          "assertion": "result == true",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "subject": "codec-stream",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "task": "chunks-1-14",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "unverifiable",
+        "first": "the engine did not finish within the time limit",
+        "gaps": [],
+        "checkerTarget": "Incremental#chunks(byte[], int, int, int, int)"
+      },
+      {
+        "job": "20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349",
+        "arm": "jvm",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 135.0,
+          "queueSeconds": 139.0,
+          "exportAndSetupSeconds": 94.0,
+          "stepSeconds": 41.314,
+          "stepCPUSeconds": 3.459,
+          "processTreePeakBytes": 169816064,
+          "targetPreparationSeconds": 36.7589,
+          "measuredCommandSeconds": 0.958,
+          "commandCPUSeconds": 0.0758,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown"
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-chunks-1-14-76e47349/result.json",
+        "collector": "79584b9161d2e293caec8ffcac97ff45cb9e1e5b",
+        "binding": {
+          "checkedEntry": "Incremental#chunks([BIIII)Z",
+          "entry": {
+            "entry": "Incremental#chunks([BIIII)Z",
+            "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+            "loadedFrom": "adapter-v1-14.jar",
+            "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+            "subjectClassSha256": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-14.jar",
+              "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/commons-codec/commons-codec-1.14.jar",
+              "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
+          "guard": "a != null && a.length <= 8",
+          "assertion": "result == true",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "subject": "codec-stream",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "task": "chunks-1-14",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "observed",
+        "histories": 990,
+        "failures": 0
+      },
+      {
+        "job": "20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801",
+        "arm": "controls",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 75.0,
+          "queueSeconds": 151.0,
+          "exportAndSetupSeconds": 41.8,
+          "stepSeconds": 32.634,
+          "stepCPUSeconds": 4.771,
+          "processTreePeakBytes": 178900992,
+          "targetPreparationSeconds": 20.3059,
+          "measuredCommandSeconds": null,
+          "commandCPUSeconds": null,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown"
+        },
+        "receipt": "receipts/20261205-070248-formal-stream-method-controls-chunks-1-14-80d2d801/result.json",
+        "collector": "60c8aed7a7da2b736ee5d38b5ee19281c84ea105",
+        "binding": {
+          "checkedEntry": "Incremental#chunks([BIIII)Z",
+          "entry": {
+            "entry": "Incremental#chunks([BIIII)Z",
+            "classSha256": "fd11cec1dede8acb60d3ecea7914fcf69159b76769b5833d986e76ae3f1481fc",
+            "loadedFrom": "adapter-v1-14.jar",
+            "subject": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+            "subjectClassSha256": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+              "role": "driver"
+            },
+            {
+              "path": "adapter-v1-14.jar",
+              "sha256": "8d158ab5ceb10f28657639d5f38bcbbdfea599c91a7e662b41bc25bc181e98f7",
+              "role": "adapter"
+            },
+            {
+              "path": "lib/commons-codec/commons-codec-1.14.jar",
+              "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "fc7f7e7235a65658224aa4b3291ba5a6f369bf86912d439d26fb2aaf8bd3b2bf",
+          "guard": "a != null && a.length <= 8",
+          "assertion": "result == true",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "subject": "codec-stream",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "task": "chunks-1-14",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "controls observed",
+        "observations": {
+          "released": {
+            "changedClass": null,
+            "bci": null,
+            "archiveSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+            "observed": "digest 75343a21 reference 75343a21 chunks true reset true"
+          },
+          "stale-codec": {
+            "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+            "bci": 7,
+            "archiveSha256": "3467271ddae8ed3e6e18652d9bbe0ba6fe297a75a2e41c5d07388ca776f64122",
+            "observed": "digest dc6e6acc reference 75343a21 chunks true reset false"
+          },
+          "high-bit": {
+            "changedClass": "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86",
+            "bci": 1,
+            "archiveSha256": "2f5bdab05d0470efc9ab62c147aed0226eab934ef4dd9b1817741db31cad39d2",
+            "observed": "digest d804b2f2 reference 75343a21 chunks false reset false"
+          }
+        }
+      }
+    ],
+    "units-stream": [
+      {
+        "job": "20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af",
+        "arm": "jvm",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 141.0,
+          "queueSeconds": 139.0,
+          "exportAndSetupSeconds": 93.8,
+          "stepSeconds": 46.785,
+          "stepCPUSeconds": 4.127,
+          "processTreePeakBytes": 169996288,
+          "targetPreparationSeconds": 40.1447,
+          "measuredCommandSeconds": 3.097,
+          "commandCPUSeconds": 0.3657,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown"
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json",
+        "collector": "f38e4b867bb9eb60a238729a0f5dc11e711bb764",
+        "binding": {
+          "checkedEntry": "chunks.Inputs#units(I)I",
+          "entry": {
+            "entry": "chunks.Inputs#units(I)I",
+            "classSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f",
+            "loadedFrom": "stream.jar",
+            "subject": "chunks.Inputs#units(I)I",
+            "subjectClassSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "02818b97eef048130069f81534c81d1c03ae4a5dae46645799d101c822831013",
+              "role": "driver"
+            },
+            {
+              "path": "stream.jar",
+              "sha256": "792939bf7432bf6af2a6cebd19b0bdeaf85fba0aff9adf869deef1e766b7272e",
+              "role": "original"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "46a06368d84ac3f45baff3b7bbc0d2c54f53984567628bb7b87ef5a19c8a16ee",
+          "guard": "code >= 0 && code < 5578",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 48
+          },
+          "subject": "stream",
+          "revision": "fixture:stream",
+          "task": "units-stream",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "observed",
+        "histories": 5578,
+        "incorrectUnits": 0,
+        "incorrectEOF": 0,
+        "cutE": {
+          "id": 3,
+          "units": "00e9",
+          "eof": true
+        }
+      }
+    ],
+    "units-bom": [
+      {
+        "job": "20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493",
+        "arm": "jvm",
+        "trial": "first",
+        "cost": {
+          "wholeElapsedSeconds": 142.0,
+          "queueSeconds": 139.0,
+          "exportAndSetupSeconds": 93.8,
+          "stepSeconds": 48.398,
+          "stepCPUSeconds": 4.41,
+          "processTreePeakBytes": 169684992,
+          "targetPreparationSeconds": 41.7248,
+          "measuredCommandSeconds": 3.259,
+          "commandCPUSeconds": 0.4867,
+          "solverCalls": null,
+          "solverSeconds": null,
+          "host": "vm-1",
+          "OSPageCache": "unknown"
+        },
+        "receipt": "receipts/20261205-065203-formal-stream-baseli-jvm-units-bom-1c749493/result.json",
+        "collector": "79584b9161d2e293caec8ffcac97ff45cb9e1e5b",
+        "binding": {
+          "checkedEntry": "chunks.Inputs#units(I)I",
+          "entry": {
+            "entry": "chunks.Inputs#units(I)I",
+            "classSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f",
+            "loadedFrom": "bom.jar",
+            "subject": "chunks.Inputs#units(I)I",
+            "subjectClassSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f"
+          },
+          "classpath": [
+            {
+              "path": "driver.jar",
+              "sha256": "02818b97eef048130069f81534c81d1c03ae4a5dae46645799d101c822831013",
+              "role": "driver"
+            },
+            {
+              "path": "bom.jar",
+              "sha256": "98793115cba63445ae3450e6e62be93faf5bcbe65b1905aad56e19bd6abde11b",
+              "role": "original"
+            },
+            {
+              "path": "libraries/io-fix.jar",
+              "sha256": "a9c4200fce16a66172da44a6e7ae276099647d4d84770e15825eddcb628523a4",
+              "role": "dependency"
+            }
+          ],
+          "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "claimSha256": "46a06368d84ac3f45baff3b7bbc0d2c54f53984567628bb7b87ef5a19c8a16ee",
+          "guard": "code >= 0 && code < 5578",
+          "assertion": "result == 1",
+          "bounds": {
+            "unwind": 160,
+            "maxArrayLength": 48
+          },
+          "subject": "bom",
+          "revision": "fixture:bom",
+          "task": "units-bom",
+          "inputLock": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+        },
+        "status": "observed",
+        "histories": 5578,
+        "incorrectUnits": 0,
+        "incorrectEOF": 0,
+        "cutE": {
+          "id": 3,
+          "units": "00e9",
+          "eof": true
+        }
+      }
+    ]
+  },
+  "pipelineStops": [],
+  "waiting": [
+    "20261205-065203-formal-stream-baseli-monolith-units-strea-5477ae17",
+    "20261205-065203-formal-stream-baseli-monolith-units-bom-43712380",
+    "20261205-065203-formal-stream-baseli-monolith-resetthree-b09f99dd",
+    "20261205-065203-formal-stream-baseli-monolith-resetthree-0fd1baa5",
+    "20261205-071653-formal-stream-clean-kernel-chunks-1-15-5565e9fd",
+    "20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c",
+    "20261205-071653-formal-stream-clean-transition-resetthre-b6f0cc55",
+    "20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f",
+    "20261205-071653-formal-stream-clean-transition-resetthre-25d3400e",
+    "20261205-071653-formal-stream-clean-jvm-units-stream-8eefd367",
+    "20261205-071653-formal-stream-clean-jvm-units-separate-d770c7f4",
+    "20261205-071653-formal-stream-clean-jvm-units-bom-485f5af3",
+    "20261205-071653-formal-stream-clean-jvm-history-1-7-1-bde88edb",
+    "20261205-071653-formal-stream-clean-jvm-history-1-8-0-58268cc5",
+    "20261205-071653-formal-stream-clean-controls-units-strea-4e1c1cf6",
+    "20261205-071653-formal-stream-clean-controls-chunks-1-14-38f9b604",
+    "20261205-071653-formal-stream-clean-controls-chunks-1-15-7fa0f0fe",
+    "20261205-071653-formal-stream-clean-controls-history-1-7-fa1ad843",
+    "20261205-071653-formal-stream-clean-controls-history-1-8-f7f1e8e1",
+    "20261205-070248-formal-stream-method-ranges-units-stream-0b0c3880",
+    "20261205-070248-formal-stream-method-ranges-eof-stream-05ecf116",
+    "20261205-070248-formal-stream-method-ranges-units-bom-61d85cfc",
+    "20261205-070248-formal-stream-method-ranges-eof-bom-d919857f",
+    "20261205-070248-formal-stream-method-ranges-eof-separate-10b8a12e",
+    "20261205-070248-formal-stream-method-ranges-history-1-7-1-10cbc4d4",
+    "20261205-070248-formal-stream-method-ranges-history-1-8-0-8405141c",
+    "20261205-070248-formal-stream-method-transition-chunks-1-47893c69",
+    "20261205-070248-formal-stream-method-transition-resetthre-bd2c5a4a",
+    "20261205-070248-formal-stream-method-transition-chunks-1-cbccc395",
+    "20261205-070248-formal-stream-method-transition-resetthre-95ce84dc",
+    "20261205-070248-formal-stream-method-controls-units-strea-45fff1a5",
+    "20261205-070248-formal-stream-method-controls-history-1-8-71a191ae",
+    "20261205-070248-formal-stream-method-replay-chunks-1-14-aaea6768",
+    "20261205-070248-formal-stream-method-replay-chunks-1-15-3c6d9f7e",
+    "20261205-070248-formal-stream-method-replay-history-1-7-1-0611f9a3",
+    "20261205-070248-formal-stream-method-replay-history-1-8-0-73db8c79",
+    "20261205-070639-formal-stream-setup-monolith-chunks-1-15-583649c5",
+    "20261205-070639-formal-stream-setup-transition-chunks-1-a5438979",
+    "20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56",
+    "20261205-070639-formal-stream-setup-controls-chunks-1-15-0dc2bee4",
+    "20261205-070639-formal-stream-setup-monolith-resetthree-9b21d0c8",
+    "20261205-070639-formal-stream-setup-transition-resetthre-ffabdd12",
+    "20261205-070639-formal-stream-setup-monolith-chunks-1-14-9dc3e3ac",
+    "20261205-070639-formal-stream-setup-transition-chunks-1-74238272",
+    "20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e",
+    "20261205-070639-formal-stream-setup-controls-chunks-1-14-900721ed",
+    "20261205-070639-formal-stream-setup-monolith-resetthree-1ed16211",
+    "20261205-070639-formal-stream-setup-transition-resetthre-301056ae"
+  ]
+}

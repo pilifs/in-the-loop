@@ -1,0 +1,96 @@
+{
+  "schema": "stream-project-review/v1",
+  "state": "reported",
+  "url": "https://github.com/pilifs/in-the-loop/tree/0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f/examples/341-utf8-chunk-boundaries",
+  "kind": "fixture",
+  "assessment": "stream-partitions",
+  "revisions": {
+    "parent": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f",
+    "fix": "0682e7c7e6f84df7062848ae2a5fbc3cfcd5f04f"
+  },
+  "claims": [
+    {
+      "id": "units-stream",
+      "role": "Preservation",
+      "statement": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "subject": "stream",
+      "boundSide": "stream",
+      "qualified": "covered on the finite original JVM domain",
+      "firstOpen": "Strict baseline receipt outstanding."
+    },
+    {
+      "id": "eof-stream",
+      "role": "Preservation",
+      "statement": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "subject": "stream",
+      "boundSide": "stream",
+      "qualified": "covered on the finite original JVM domain",
+      "firstOpen": "timed-out"
+    },
+    {
+      "id": "eof-separate",
+      "role": "Preservation",
+      "statement": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "subject": "separate",
+      "boundSide": "separate",
+      "qualified": "covered on the finite original JVM domain",
+      "firstOpen": "java.lang.String.<init>(byte[], int, int, java.nio.charset.Charset) at chunks.Decoder.decode:9"
+    },
+    {
+      "id": "units-separate",
+      "role": "Remaining defect",
+      "statement": "The stream sibling keeps 00e9; separate yields fffdfffd at code 3, EOF true on both.",
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "expected": {
+        "parent": "00e9",
+        "fix": "fffdfffd"
+      },
+      "sides": {
+        "parent": {
+          "observation": "00e9",
+          "conclusion": "matched",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json"
+        },
+        "fix": {
+          "observation": "fffdfffd",
+          "conclusion": "matched",
+          "receipt": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json"
+        }
+      }
+    }
+  ],
+  "maintainerQuestions": [],
+  "summary": "Example 341 streaming reader and the deliberately incorrect per-chunk sibling",
+  "findings": [
+    {
+      "id": "RC-f9513f7408",
+      "kind": "remaining-defect",
+      "shape": "changed",
+      "claim": "units-separate",
+      "role": "Remaining defect",
+      "statement": "The stream sibling keeps 00e9; separate yields fffdfffd at code 3, EOF true on both.",
+      "domain": "Every cut of each zero-to-three scalar word over A, é, 😀; one empty word",
+      "observed": {
+        "parent": "00e9",
+        "fix": "fffdfffd"
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-stream-61f616af/result.json",
+        "fix": "../../../../../experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-jvm-units-separate-2aa9c4a8/result.json"
+      },
+      "observedSha256": "76f5f7d7bd4999a2dd236b4ee6ed773c7fc0d7f54311dd7d18e89b5b741329ad",
+      "expected": {
+        "parent": "00e9",
+        "fix": "fffdfffd"
+      }
+    }
+  ]
+}

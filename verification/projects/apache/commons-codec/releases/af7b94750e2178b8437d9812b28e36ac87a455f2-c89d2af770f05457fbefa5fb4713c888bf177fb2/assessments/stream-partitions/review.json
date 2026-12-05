@@ -1,0 +1,52 @@
+{
+  "schema": "stream-project-review/v1",
+  "state": "reported",
+  "url": "https://github.com/apache/commons-codec/compare/af7b94750e2178b8437d9812b28e36ac87a455f2...c89d2af770f05457fbefa5fb4713c888bf177fb2",
+  "kind": "release",
+  "assessment": "stream-partitions",
+  "revisions": {
+    "parent": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+    "fix": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
+  },
+  "claims": [
+    {
+      "id": "chunks-1-14",
+      "role": "Preservation",
+      "statement": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "subject": "codec-stream",
+      "boundSide": "1.14",
+      "qualified": "open",
+      "firstOpen": "the engine did not finish within the time limit"
+    },
+    {
+      "id": "chunks-1-15",
+      "role": "Preservation",
+      "statement": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "subject": "codec-stream",
+      "boundSide": "1.15",
+      "qualified": "open",
+      "firstOpen": "the engine did not finish within the time limit"
+    },
+    {
+      "id": "resetthree-1-14",
+      "role": "Preservation",
+      "statement": "For a non-null array of length at most eight, consume the prefix with the complemented seed, restart, and compare three updates and two ends to the independent one-shot hash for every ordered pair of cuts and int seed. Invalid cuts return true as in the caller.",
+      "subject": "codec-stream",
+      "boundSide": "1.14",
+      "qualified": "open",
+      "firstOpen": "Strict baseline receipt outstanding."
+    },
+    {
+      "id": "resetthree-1-15",
+      "role": "Preservation",
+      "statement": "For a non-null array of length at most eight, consume the prefix with the complemented seed, restart, and compare three updates and two ends to the independent one-shot hash for every ordered pair of cuts and int seed. Invalid cuts return true as in the caller.",
+      "subject": "codec-stream",
+      "boundSide": "1.15",
+      "qualified": "open",
+      "firstOpen": "Strict baseline receipt outstanding."
+    }
+  ],
+  "maintainerQuestions": [],
+  "summary": "Streaming MurmurHash3 across updates and restart",
+  "findings": []
+}

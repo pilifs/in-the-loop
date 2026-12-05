@@ -18,6 +18,10 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-stream-safe-factory-loader: strict cold execution stops at the safe XXH factory's class lookup
+
+On lz4-java 1.7.1 and 1.8.0, the original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classInstance:164`, which calls `ClassLoader.loadClass(String)`. The matched strict checker refused that operation on both released archives. The pinned JVM selected the generated JavaSafe receiver and completed all 262,144 registered partition histories on each side. The finite readings leave the cold factory's implementation selection, randomized 32- and 64-bit self-checks, and possible throws open. Closing this needs checked per-release resolution and self-test outcomes, including rejection of an altered factory whose self-check fails. [First 1.7.1 attempt](experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-7-436a0eec/result.json) · [First 1.8.0 attempt](experiments/formal-verification-opportunities/receipts/20261205-065203-formal-stream-baseli-monolith-history-1-8-31318cd4/result.json)
+
 ### VF-117: a review's first lines now say what it found wrong, and every finding reaches one list; what the replays showed and what is left
 
 - **Status**: open, for what is listed under *Left open*. Everything the brief asked is built, each part with a test that fails on the code before.

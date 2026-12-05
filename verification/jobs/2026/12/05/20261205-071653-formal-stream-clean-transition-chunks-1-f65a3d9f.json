@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f",
+  "title": "Clean reproduction of chunks-1-15 with transition",
+  "description": "Run the preregistered transition comparison at Incremental#chunks([BIIII)Z with original release, independent control, fixed guard and one whole-arm envelope. Preserve the actual first stop and original input identities.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "source:provenance"
+    ]
+  },
+  "case": "formal-verification-opportunities",
+  "batch": {
+    "id": "formal-stream-clean",
+    "row": "transition-chunks-1-15",
+    "work": "f65a3d9f7de79f7750c21bab2852a60991e201a4ce1647abfdac8db54e3c98e6"
+  },
+  "submitted": {
+    "at": "2026-12-05T07:16:53+00:00"
+  },
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Clean transition chunks-1-15",
+      "phase": "other",
+      "run": "python3 verification/experiments/formal-verification-opportunities/measure.py chunks-1-15 transition --trial confirm-setup"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/formal-verification-opportunities/attempts/confirm-setup/transition/chunks-1-15"
+  ]
+}

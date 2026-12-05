@@ -268,6 +268,10 @@ def inventory(folder, example, target, claim_filter=None, revision=None):
             row["finiteJvm"] = finite_check.evidence(folder, plan, finite_batches)
             finite_answers = {r["status"] for r in row["finiteJvm"]}
             row["overallConclusion"] = disposition(answers | finite_answers)
+        if not isinstance(plan, Unsupported) and (folder / "records/stream-evidence.json").is_file():
+            from targets import stream_evidence
+            if qualified := stream_evidence.handoff(folder, plan, name):
+                row["streamEvidence"] = qualified
         if selector_roots and not isinstance(plan, Unsupported):
             if checked := native_selectors.evidence(folder, plan, selector_roots):
                 row["nativeSelectors"] = checked
@@ -340,6 +344,11 @@ def markdown(value):
             for proof in subject.get("finiteJvm", []):
                 lines.append(f"- Exhaustive JVM {proof['status']} on {proof.get('inputs') or 0} admitted inputs "
                              f"([finite evidence]({proof['receipt']})).")
+            if stream := subject.get("streamEvidence"):
+                line = f"- Stream comparison **{stream['status']}**. {stream.get('reason') or ''}"
+                if stream.get("review"):
+                    line += f" [Comparison review]({stream['review']})"
+                lines.append(line)
             for proof in subject.get("nativeSelectors", []):
                 lines.append(f"- Native case analysis {proof['status']}, with {proof.get('checked', 0)} of "
                              f"{proof.get('admitted', 0)} admitted selectors checked. [Native evidence]({proof['record']})")

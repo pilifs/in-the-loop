@@ -67,7 +67,7 @@ def run_controls(row,data,work,dest,deadline):
         original=next(p for p in cp if (p.name.startswith('commons-codec-') or p.name.startswith('lz4-java-')))
         classes=work/'controls';classes.mkdir()
         helper=folder/'controls'/('CodecWitness.java' if codec else 'FalseAfterReturn.java')
-        b=cmd('compile-control',[home/'bin/javac','-cp',os.pathsep.join(map(str,cp)),'-d',classes,helper])
+        b=cmd('compile-control',[home/'bin/javac','-cp',os.pathsep.join(map(str,cp)),'-d',classes,helper,*([folder/'controls/FactoryProfile.java'] if not codec else [])])
         if b['exit']!=0:raise ValueError('compile released sibling control')
         if codec:
             pre='org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86'
@@ -109,6 +109,11 @@ def run_controls(row,data,work,dest,deadline):
                     outcome=want
             observations[label]=dict(changedClass=owner or None,bci=site,archiveSha256=sha(archive),observed=outcome,execution=ran)
         if not codec:
+            profile=java('profile-factory',[classes,*cp],'FactoryProfile')
+            words=(dest/profile['stdout']).read_text().split()
+            if profile['exit'] or words[::2]!=['factoryNanos','resetControlsNanos','warmHistoryNanos']:
+                raise ValueError('cold factory/profile controls failed')
+            observations['startup-profile']={**dict(zip(words[::2],map(int,words[1::2]))),'execution':profile}
             ran=java('false-after-return',[classes,*cp],'FalseAfterReturn')
             if ran['exit']==0 or 'post-call false after return 1' not in (dest/ran['stderr']).read_text():raise ValueError('normal-return control unreachable')
             observations['post-call-false']={'observed':'normal return 1 then AssertionError','execution':ran}
