@@ -12,18 +12,18 @@
     "codex-auto-review"
   ],
   "started": "2026-12-05T06:41:05.526Z",
-  "ended": "2026-12-05T08:39:58.298Z",
-  "duration_seconds": 7133,
+  "ended": "2026-12-05T08:44:06.757Z",
+  "duration_seconds": 7381,
   "stats": {
-    "turns": 7,
-    "api_calls": 15,
+    "turns": 8,
+    "api_calls": 16,
     "tool_calls": 0,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 155619,
+    "peak_context_tokens": 159673,
     "usage": {
-      "input_tokens": 372744,
-      "output_tokens": 1616,
+      "input_tokens": 532417,
+      "output_tokens": 1684,
       "cache_read_input_tokens": 1184640,
       "cache_creation_input_tokens": 0
     }
@@ -34,24 +34,24 @@
     {
       "index": 0,
       "started": "2026-12-05T06:41:05.526Z",
-      "ended": "2026-12-05T08:39:58.298Z",
-      "turns": 7,
-      "api_calls": 15,
+      "ended": "2026-12-05T08:44:06.757Z",
+      "turns": 8,
+      "api_calls": 16,
       "usage": {
-        "input_tokens": 372744,
-        "output_tokens": 1616,
+        "input_tokens": 532417,
+        "output_tokens": 1684,
         "cache_read_input_tokens": 1184640,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 155619
+      "peak_context_tokens": 159673
     }
   ],
   "log": {
-    "sha256": "52f5861ae3f691bbe5467a6d650874f564956332b404b82a43ab460e5aade869",
-    "bytes": 1049601,
-    "lines": 182,
-    "gzip_bytes": 227476,
-    "path": "llm-dlc/traces/01a244ef-55de-7bc3-a148-ef2adfbbbec4/logs/52f5861ae3f691bbe5467a6d650874f564956332b404b82a43ab460e5aade869.jsonl.gz"
+    "sha256": "a6377dcbcde421f90b534b213c6f1db9528105e7ace59f651753208401b6465a",
+    "bytes": 1097123,
+    "lines": 194,
+    "gzip_bytes": 233047,
+    "path": "llm-dlc/traces/01a244ef-55de-7bc3-a148-ef2adfbbbec4/logs/a6377dcbcde421f90b534b213c6f1db9528105e7ace59f651753208401b6465a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -358,6 +358,22 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace formal-stream collector 0712f155daf1 (local feature integration) left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/formal-verification-opportunities/audit.py, verification/experiments/formal-verification-opportunities/codec_transition.py, verification/experiments/formal-verification-opportunities/collect.py, verification/experiments/formal-verification-opportunities/controls.py, verification/experiments/formal-verification-opportunities/measure.py, verification/experiments/formal-verification-opportunities/methods.py, verification/experiments/formal-verification-opportunities/model_bridge.py, verification/experiments/formal-verification-opportunities/results_page.py, verification/experiments/formal-verification-opportunities/review.py, verification/experiments/formal-verification-opportunities/selector_mapping.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "52f5861ae3f691bbe5467a6d650874f564956332b404b82a43ab460e5aade869"
+    },
+    {
+      "change_id": "xxzzvlyzsyxmxoswwkxtppkxkrruwzqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the review candidates up to the landed reviews",
+      "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (1 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
+      "log_sha256": "a6377dcbcde421f90b534b213c6f1db9528105e7ace59f651753208401b6465a"
+    },
+    {
+      "change_id": "zoowxxwzpyuwyqrmooxkllrxnvkpmtmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep sealed collector identities across trace-only rewrites",
+      "body": "A local merge may expose another Git ID for the same collector receipt. Prefer the original recorded commit whenever it still contains the exact bytes. Identical redelivery is harmless. A different receipt cannot replace an existing first attempt, and new immutable packets use the repository’s atomic publication routine.\n\nReopened all 97 measurement packets and the three audit records from the integrated, packed checkout. The four JSON and Markdown comparison reviews, cost table, results page and their indexes reproduced byte for byte. All three numbered targets passed validation, the 77 target-runtime tests passed, all eight script-inventory tests passed after the normal projection, and the generated candidate register contains RC-f9513f7408.",
+      "log_sha256": "a6377dcbcde421f90b534b213c6f1db9528105e7ace59f651753208401b6465a"
     }
   ],
   "logs": {
@@ -401,6 +417,12 @@
       "bytes": 704763,
       "lines": 107,
       "gzip_bytes": 156121,
+      "url": null
+    },
+    "a6377dcbcde421f90b534b213c6f1db9528105e7ace59f651753208401b6465a": {
+      "bytes": 1097123,
+      "lines": 194,
+      "gzip_bytes": 233047,
       "url": null
     },
     "bf539491eaa997122995d3f274b22e544c7443c702ffdf4622d11d13341441ed": {

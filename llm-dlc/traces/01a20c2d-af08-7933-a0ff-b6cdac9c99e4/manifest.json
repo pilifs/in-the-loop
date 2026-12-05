@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-05T08:42:35.210Z",
-  "duration_seconds": 959504,
+  "ended": "2026-12-05T08:46:03.116Z",
+  "duration_seconds": 959712,
   "stats": {
     "turns": 78,
-    "api_calls": 12662,
-    "tool_calls": 30250,
+    "api_calls": 12673,
+    "tool_calls": 30274,
     "tool_errors": 635,
     "compactions": 53,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 17580435,
-      "output_tokens": 7423036,
-      "cache_read_input_tokens": 3524319360,
+      "input_tokens": 17583868,
+      "output_tokens": 7429235,
+      "cache_read_input_tokens": 3530732544,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 16144,
-    "exec": 12104,
+    "Bash": 16156,
+    "exec": 12116,
     "apply_patch": 1638,
     "wait": 175,
     "sleep": 125,
@@ -1714,24 +1714,24 @@
     {
       "index": 53,
       "started": "2026-12-05T04:37:06.681Z",
-      "ended": "2026-12-05T08:42:35.210Z",
+      "ended": "2026-12-05T08:46:03.116Z",
       "turns": 2,
-      "api_calls": 362,
+      "api_calls": 373,
       "usage": {
-        "input_tokens": 488065,
-        "output_tokens": 254360,
-        "cache_read_input_tokens": 123293568,
+        "input_tokens": 491498,
+        "output_tokens": 260559,
+        "cache_read_input_tokens": 129706752,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 529622
+      "peak_context_tokens": 538692
     }
   ],
   "log": {
-    "sha256": "c53ff376f28d3633842dfbef1d00d0712e0a08ec3013882d0de1f984321e6f28",
-    "bytes": 208490374,
-    "lines": 99031,
-    "gzip_bytes": 38104756,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/c53ff376f28d3633842dfbef1d00d0712e0a08ec3013882d0de1f984321e6f28.jsonl.gz"
+    "sha256": "81be3fb08e97a5f5c7c09467194cdf2f11353cbae07797bd78d26912d7f8a6e0",
+    "bytes": 208585964,
+    "lines": 99119,
+    "gzip_bytes": 38117526,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/81be3fb08e97a5f5c7c09467194cdf2f11353cbae07797bd78d26912d7f8a6e0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -7977,6 +7977,14 @@
       "summary": "Bring the review candidates up to the landed reviews",
       "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (1 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
       "log_sha256": "c53ff376f28d3633842dfbef1d00d0712e0a08ec3013882d0de1f984321e6f28"
+    },
+    {
+      "change_id": "zoowxxwzpyuwyqrmooxkllrxnvkpmtmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep sealed collector identities across trace-only rewrites",
+      "body": "A local merge may expose another Git ID for the same collector receipt. Prefer the original recorded commit whenever it still contains the exact bytes. Identical redelivery is harmless. A different receipt cannot replace an existing first attempt, and new immutable packets use the repository’s atomic publication routine.\n\nReopened all 97 measurement packets and the three audit records from the integrated, packed checkout. The four JSON and Markdown comparison reviews, cost table, results page and their indexes reproduced byte for byte. All three numbered targets passed validation, the 77 target-runtime tests passed, all eight script-inventory tests passed after the normal projection, and the generated candidate register contains RC-f9513f7408.",
+      "log_sha256": "81be3fb08e97a5f5c7c09467194cdf2f11353cbae07797bd78d26912d7f8a6e0"
     }
   ],
   "logs": {
@@ -9059,6 +9067,12 @@
       "lines": 55522,
       "gzip_bytes": 20407464,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/817c97347352c50b35edd4cdaada3ebec6f6f1071c27b3ea8aca2ffe1bb7dac9.jsonl.gz"
+    },
+    "81be3fb08e97a5f5c7c09467194cdf2f11353cbae07797bd78d26912d7f8a6e0": {
+      "bytes": 208585964,
+      "lines": 99119,
+      "gzip_bytes": 38117526,
+      "url": null
     },
     "820af9b523043ea64b06d9c425b499e6c065ad56e05df0b6572ec7e0f28ed314": {
       "bytes": 111881797,

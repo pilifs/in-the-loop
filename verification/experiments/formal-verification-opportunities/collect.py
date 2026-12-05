@@ -9,6 +9,19 @@ import subprocess
 import tarfile
 from measure import HERE,ROOT,read,save,sha
 
+import sys
+sys.path.insert(0, str(ROOT / "jobs"))
+import immutable
+
+
+def keep_original(path, data):
+    """Retain a collector's exact bytes. A competing first attempt needs its own key."""
+    if path.is_file():
+        if path.read_bytes() != data:
+            raise ValueError(f"previous collector bytes differ at {path}; retain both attempts separately")
+        return
+    immutable.publish(path, data)
+
 
 def archived(source,job_result,jobpath,item):
     relative=item["path"]
@@ -56,14 +69,31 @@ def put_pack(path, entries):
     new=out.getvalue()
     if path.is_file() and path.read_bytes()!=new:
         raise ValueError('archived attempt changed '+str(path))
-    path.parent.mkdir(parents=True,exist_ok=True)
-    path.write_bytes(new)
+    keep_original(path, new)
+
+
+def collector_commit(source, relative, recorded_digest, preferred=None):
+    """Keep the first verified collector identity across trace-only rewrites and local merges."""
+    def matches(revision):
+        if not revision:
+            return False
+        raw = subprocess.run(["git", "-C", str(source), "show", revision + ":" + relative.as_posix()],
+                             capture_output=True)
+        return raw.returncode == 0 and hashlib.sha256(raw.stdout).hexdigest() == recorded_digest
+
+    if matches(preferred):
+        return preferred
+    revision = subprocess.check_output(["git", "-C", str(source), "log", "-1", "--format=%H", "HEAD", "--",
+                                        relative.as_posix()], text=True).strip()
+    return revision if matches(revision) else None
 
 
 def collect(source):
     found=[]
     pending=[]
     source_registrations={}
+    previous_file=HERE/"collected.json"
+    previous={j["job"]:j["collector"] for j in read(previous_file)["jobs"]} if previous_file.exists() else {}
     for mf in sorted(HERE.glob('*.manifest.json')):
         manifest=read(mf)
         batch=read(ROOT/'verification/batches'/(manifest['batch']+'.json'))
@@ -79,13 +109,8 @@ def collect(source):
             if result['id']!=job:
                 raise ValueError('collector job mismatch '+job)
             # Keep small result receipts intact even if the collector was on a sibling head.
-            origin=subprocess.run(['git','-C',str(src),'log','-1','--format=%H','HEAD','--',rel.as_posix()],
-                                  capture_output=True,text=True,check=True).stdout.strip()
+            origin=collector_commit(src,rel,sha(path),previous.get(job))
             if not origin:
-                pending.append(job)
-                continue
-            from_git=subprocess.run(['git','-C',str(src),'show',origin+':'+rel.as_posix()],capture_output=True)
-            if from_git.returncode or hashlib.sha256(from_git.stdout).hexdigest()!=sha(path):
                 pending.append(job)
                 continue
             cmd=spec['override']['steps'][0]['run']
@@ -93,7 +118,7 @@ def collect(source):
                 raise ValueError('wrong collected command')
             dest=HERE/'receipts'/job
             dest.mkdir(parents=True,exist_ok=True)
-            (dest/'result.json').write_bytes(path.read_bytes())
+            keep_original(dest/'result.json',path.read_bytes())
             prefix=spec['override']['outputs'][0].rstrip('/')+'/'
             contents={}
             numbered={}
@@ -118,7 +143,7 @@ def collect(source):
                         target.parent.mkdir(parents=True,exist_ok=True)
                         if target.is_file() and target.read_bytes()!=data:
                             raise ValueError('changed numbered receipt')
-                        target.write_bytes(data)
+                        keep_original(target,data)
             source_commit=result['sourceCommit']
             if source_commit not in source_registrations:
                 source_data=subprocess.check_output(['git','-C',str(src),'show',source_commit+':'+str((HERE/'registration.json').relative_to(ROOT))])
@@ -195,16 +220,14 @@ def collect_audit(source):
             if not path.is_file():
                 continue
             record=read(path)
-            rev=subprocess.run(["git","-C",str(source),"log","-1","--format=%H","HEAD","--",relative.as_posix()],
-                               capture_output=True,text=True,check=True).stdout.strip()
+            pointer=HERE/"clean-audit-source.json"
+            prior=read(pointer) if pointer.is_file() else {}
+            rev=collector_commit(source,relative,sha(path),prior.get("collector") if prior.get("job")==job else None)
             if not rev:
-                continue
-            actual=subprocess.run(["git","-C",str(source),"show",rev+":"+relative.as_posix()],capture_output=True)
-            if actual.returncode or hashlib.sha256(actual.stdout).hexdigest()!=sha(path):
                 continue
             dest=HERE/"receipts"/job
             dest.mkdir(parents=True,exist_ok=True)
-            (dest/"result.json").write_bytes(path.read_bytes())
+            keep_original(dest/"result.json",path.read_bytes())
             prefix=(HERE.relative_to(ROOT)/"audit-output").as_posix()+"/"
             outputs={o["path"][len(prefix):]:archived(source,record,path,o) for o in record["outputs"] if o["path"].startswith(prefix)}
             if outputs:
