@@ -1,0 +1,40 @@
+{
+  "claim": "q8-local",
+  "status": "established",
+  "scope": "two compiled steps from the registered post-exchange entry, sequentially consistent",
+  "entry": "Initialized and safely published exact default receiver. One exchange has returned the original installation to a private operand stack. A second invocation has validated the non-null replacement and assembled its CAS operands. Both share the same array and receiver. No other writer during the two SC steps. Category-one frame slots, no aliases between frames; Java object aliases are retained.",
+  "implementationSides": [
+    "fix"
+  ],
+  "job": "20261206-165826-pr-jackson-core-1825-review-7dc07aeb",
+  "sourceCommit": "ba2fc7c4cc99881b9237c2d3a2bbc52bb32fb77b",
+  "collectorSha256": "3d2838a0d0ae2e5ca83423422bdabe8e107fc3619a5a75be685f3805d47d267c",
+  "receipt": "runs/20261206-165826-pr-jackson-core-1825-review-7dc07aeb/frame-transfer.json",
+  "receiptSha256": "c853ac75a78fb5a0fd0bdc43d8ff6bf7242f0fb94b2c11b245d0fbd7459982b5",
+  "bindings": "runs/20261206-165826-pr-jackson-core-1825-review-7dc07aeb/original-bindings.json",
+  "bindingsSha256": "b6e16e452a4e467cd4cd80c5b98a6a384bbf43b4cf64077a5bbb4f7736258bd8",
+  "coverage": {
+    "releaserAndPoolCases": 4,
+    "selectedInstallationCases": 8,
+    "completeMarkedOrders": 16,
+    "markedPrefixes": 40,
+    "labelledMarkedEdges": 32,
+    "rejectedMarkSubstitutions": 2,
+    "rejectedOmittedEdges": 4
+  },
+  "unchangedControls": [
+    "q3",
+    "q4"
+  ],
+  "firstOutside": {
+    "release": "PC 16 loads local 1",
+    "link": "PC 21 branches on CAS success"
+  },
+  "publicEntry": {
+    "status": "open",
+    "receipt": "../pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json",
+    "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13 (java.lang.Thread.<init>() at PoolPrefix$Other.<init>:23). With --gaps assume it assumes instead that java.lang.Thread.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+  },
+  "wholeCaller": "open",
+  "javaScheduleDenominator": null
+}

@@ -9,7 +9,7 @@
   "routingSha256": "956d6d794c7684c9b2460e05f0e5527b551b95e78b6349eedf32bd8f8a7e06e4",
   "brief": "llm-dlc/loops/pr-jackson-core-1825-e23fc43d478d-brief.md",
   "setupRequest": "verification/setups/pr-jackson-core-1825-c5af6af50249/request.json",
-  "summary": "Can a release keep the installation it removed while a peer links the same recycler before the release stores the returned reference?",
+  "summary": "Jackson Core #1825 changes when a second link can succeed and which installation each release owes a callback. Q1–Q5 reuse the two original JVMs. Q8-local checks both orders of the repaired local store and peer link under their registered entry conditions. [Two-frame result, controls and remaining caller obligations](evidence-notes.md)",
   "entry": "A caller creates an exact BufferRecycler, links it to recording pool A with withPool(A), and calls releaseToPool(). A second actor can call withPool(A) or withPool(B). Each pool records the releasePooled receiver, the identical recycler argument and its linked state. The second release drains the intervening installation.",
   "route": {
     "kind": "public-comparison",
@@ -17,7 +17,8 @@
     "module": ".",
     "provider": "tools.jackson.core.util.BufferRecycler",
     "setupTask": "caller-runtime",
-    "qualification": "Read q1 through q5 from their original paired JVM receipts. Bind q8-local separately to the repaired defining class and qualified reference-handle contract. The historical public caller supplies the context. Only the two-frame preservation question needs new evidence."
+    "qualification": "Read q1 through q5 from their original paired JVM receipts. Bind q8-local separately to the repaired defining class and qualified reference-handle contract. The historical public caller supplies the context. Only the two-frame preservation question needs new evidence.",
+    "frameQuestion": "frame-question.json"
   },
   "environments": {
     "compile": {
@@ -67,6 +68,14 @@
           "jackson-core-3.3.1-SNAPSHOT.jar": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
         }
       }
+    },
+    "upstream-test": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-21.0.13-9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
     }
   },
   "subjects": [
@@ -524,7 +533,7 @@
     "Downstream repackaging of release-notes/VERSION and release-notes/CREDITS."
   ],
   "limitations": [
-    "Q8-local starts after a successful exchange has returned in two specified frames. Its conclusion concerns two compiled steps on the repaired deployment."
+    "The original caller histories and the conditional transfer have different domains. [Two-frame disposition, first unsupported public operation and receipts](evidence-notes.md)."
   ],
   "questions": [],
   "priorWork": "The paired Q1–Q5 caller observations come from pool-link-coverage-3, job source aefdd5ae4a2f6f8137d9aad46012f475da818d9b. Its recording pool adapts the EW-1 ordered recorder from #1695 and the argument-identity check from #1693. The two-frame claim takes the collected permission model and the one-release exchange qualification at the paths and digests in this plan. [Caller and fixture provenance](../pool-link-coverage-3/evidence-notes.md) · [Original receipt bindings](plan.json)"
