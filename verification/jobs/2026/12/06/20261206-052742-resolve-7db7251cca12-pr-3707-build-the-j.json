@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-052742-resolve-7db7251cca12-pr-3707-build-the-j",
+  "title": "Resolve readiness 7db7251cca12: pr-3707: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c"
+    ],
+    "proof-line": [
+      "verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a/assessments/frozen-atomic-transfer-1"
+    ],
+    "proof-generation": [
+      "b13408b8749bc635402c4b3cad81f6bcf760f3aa093afd5ff3e4571f528fb318"
+    ],
+    "proof-producer": [
+      "pr-reactor-core-3707-140bd9117d4d-brief-setup"
+    ],
+    "proof-family": [
+      "in-the-loop-concurrency-proof-library"
+    ],
+    "proof-operation": [
+      "7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627"
+    ],
+    "paths": [
+      "verification/readiness/7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-3707",
+  "submitted": {
+    "at": "2026-12-06T05:27:42+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the pr-jackson-core-1825-0fd665985893-brief run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "4e30e02304c7bb0bb7f56e01a669ec1711cdc23e"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c.json --receipt verification/readiness/receipts/7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
