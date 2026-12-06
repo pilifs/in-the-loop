@@ -1,0 +1,396 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48",
+  "title": "Check the provenance of a cleared Java mailbox reference",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 1.2s, peak 96.4 MiB (estimated 15.0s, 512.0 MiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48.json",
+    "sha256": "d3625e0c85e33b58751fe40e6d3815f9021b0c230129172646a0be84496da0c7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48",
+      "title": "Check the provenance of a cleared Java mailbox reference",
+      "description": "On the registered example 650 control, bind the original clearing exchange, adjacent store and strong installing CAS to compiled bytes. Compare every enabled prefix against independent frame equations for both actor assignments, empty and occupied cells, and identical or distinct replacements. Check both serial orders and a throwing narrowed return on the pinned JVM. Reopen the retained class and complete receipt in a second process.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "B9"
+        ]
+      },
+      "links": {
+        "examples": [
+          "650"
+        ]
+      },
+      "expected": "The saved reference carries the installation present at exchange. An offer before the exchange can fail on an occupied cell or supply the value on an empty one. All eight serial controls and the exceptional JVM update match. Wrong marks and dropped peer steps are rejected.",
+      "case": "in-the-loop-concurrency-proof-library",
+      "submitted": {
+        "at": "2026-12-06T19:04:16+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-in-the-loop-concurrency-proof-library"
+      },
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "512M",
+        "duration": "15s",
+        "memoryLimit": "1G",
+        "timeout": "2m"
+      },
+      "steps": [
+        {
+          "name": "Compile the mailbox and check every registered prefix and JVM control",
+          "run": "python3 verification/experiments/concurrency-proof-library/commission.py --exchange-fixture \"examples/650-reference-array-atomics/records/exchange-frames/$VERIFY_JOB_ID\"",
+          "cwd": ".",
+          "phase": "proof"
+        },
+        {
+          "name": "Reopen the collected class, original observations and every prefix",
+          "run": "python3 verification/experiments/concurrency-proof-library/commission.py --read-exchange-fixture \"examples/650-reference-array-atomics/records/exchange-frames/$VERIFY_JOB_ID\"",
+          "cwd": ".",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "examples/650-reference-array-atomics/records/exchange-frames"
+      ]
+    }
+  },
+  "sourceCommit": "90ac471baff1d7d37df0392d0e986315232702fa",
+  "runnerRoles": {
+    "source": "90ac471baff1d7d37df0392d0e986315232702fa",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "bb35e40c2d3dd02a9a5f2494e84a163ed94e9665",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "bb35e40c2d3dd02a9a5f2494e84a163ed94e9665",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-06T19:08:19+00:00",
+  "finishedAt": "2026-12-06T19:08:32+00:00",
+  "wallSeconds": 13.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 454765,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "bb35e40c2d3dd02a9a5f2494e84a163ed94e9665",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 1073741824,
+    "timeoutSeconds": 120.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 536870912,
+    "durationSeconds": 15.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 101109760,
+    "wallSeconds": 1.2,
+    "cpuSeconds": 1.4,
+    "memoryOfEstimate": 0.19,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compile the mailbox and check every registered prefix and JVM control",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py --exchange-fixture \"examples/650-reference-array-atomics/records/exchange-frames/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 120.0,
+      "cancelled": false,
+      "wallSeconds": 1.003,
+      "cpuSeconds": 1.334,
+      "cpuThrottledSeconds": 0.018,
+      "peakMemoryBytes": 101109760,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compile-the-mailbox-and-check.log",
+        "lines": 10,
+        "bytes": 250,
+        "sha256": "ed4631872b0cd18a4518f484026e388d058d90ab1804d6f5ff33dd56107d21e9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"classSha256\": \"ff30fecf52e654f19d00959a8a8f85d2fd078d157c478c724812b75dfa6dac34\",",
+        "  \"cases\": 8,",
+        "  \"serialRows\": 8,",
+        "  \"completeOrders\": 24,",
+        "  \"prefixes\": 72,",
+        "  \"edges\": 64,",
+        "  \"negativeControls\": 10,",
+        "  \"castControl\": \"cast-failure cleared=true\"",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    },
+    {
+      "index": 2,
+      "name": "Reopen the collected class, original observations and every prefix",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py --read-exchange-fixture \"examples/650-reference-array-atomics/records/exchange-frames/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 120.0,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.099,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 19787776,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-reopen-the-collected-class-ori.log",
+        "lines": 10,
+        "bytes": 250,
+        "sha256": "ed4631872b0cd18a4518f484026e388d058d90ab1804d6f5ff33dd56107d21e9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"classSha256\": \"ff30fecf52e654f19d00959a8a8f85d2fd078d157c478c724812b75dfa6dac34\",",
+        "  \"cases\": 8,",
+        "  \"serialRows\": 8,",
+        "  \"completeOrders\": 24,",
+        "  \"prefixes\": 72,",
+        "  \"edges\": 64,",
+        "  \"negativeControls\": 10,",
+        "  \"castControl\": \"cast-failure cleared=true\"",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "examples/650-reference-array-atomics/records/exchange-frames/20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48/ExchangeMailbox.class.gz",
+      "change": "added",
+      "bytes": 1809,
+      "sha256": "be5c5a38e04ef1f17f7093d4bd7c2f7691e00084f34573a8e380672cefe500e6",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/records/exchange-frames/20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48/jvm.txt",
+      "change": "added",
+      "bytes": 315,
+      "sha256": "314b3d4e3be41ca48f7e78c73f37f9f8632cd4e12c12202f6b92d4c80de7bfa0",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/records/exchange-frames/20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48/result.json",
+      "change": "added",
+      "bytes": 4185,
+      "sha256": "270382ec0228ef739771b4fce3c2d2edd17c5a1b6a77971ea09465b7c65a4b39",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-06T19:09:08+00:00",
+    "applied": [
+      "examples/650-reference-array-atomics/records/exchange-frames/20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48/ExchangeMailbox.class.gz",
+      "examples/650-reference-array-atomics/records/exchange-frames/20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48/jvm.txt",
+      "examples/650-reference-array-atomics/records/exchange-frames/20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "841b585c9cd58c67c9778f2956a610bf1dd9f6bbddd705e987c10431b263d1b9",
+    "disk": {
+      "resultBytes": 40960,
+      "retainedBytes": 106496
+    }
+  },
+  "attempt": {
+    "id": "20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48.001.6d9a2b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48/001-6d9a2b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 12.0,
+  "declared": [
+    {
+      "path": "examples/650-reference-array-atomics/records/exchange-frames",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48.001.6d9a2b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 243.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.2,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 1.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 1.2
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-06T19:08:31+00:00",
+      "seenAt": "2026-12-06T19:08:18+00:00",
+      "admittedAt": "2026-12-06T19:08:19+00:00",
+      "startedAt": "2026-12-06T19:08:19+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261206T190832Z-4596312427be7246",
+      "outputs": "20261206T190832Z-485199c7399f7613",
+      "diff": "20261206T190832Z-508849627f34e190"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 621482352640,
+    "peakBytes": 2954989568,
+    "endBytes": 2954989568,
+    "retainedBytes": 90112,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
