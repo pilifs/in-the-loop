@@ -1,0 +1,57 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/reactor/reactor-core/pull/3707",
+  "revisions": {
+    "parent": "18a2b1518557f3307d6020764b3d6c3a047c8855",
+    "fix": "b4a31a5791fecf39281b9b3f7ec75b0737a4073a"
+  },
+  "trees": {
+    "parent": "5f16f745f11414bcce344564f81d0a02261fa0e3",
+    "fix": "be19af2c5867eb1640aacb9e1d9e052e90b15389"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "controlled-schedule",
+      "decision": "build-proof",
+      "minimumInput": "original implementation and a registered concurrency invariant",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "reactor-core/src/jcstress/java/reactor/core/publisher/FluxReplayStressTest.java",
+          "blob": "6506511a4fe79789b2e7c251c26eca1957b2c438",
+          "mode": "100644",
+          "change": "A"
+        },
+        {
+          "side": "parent",
+          "path": "reactor-core/src/main/java/reactor/core/publisher/FluxReplay.java",
+          "blob": "e6c1d2bcdc1e0e0d018f339439961fcef2031753",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "reactor-core/src/main/java/reactor/core/publisher/FluxReplay.java",
+          "blob": "295b74cc24bce935cb2ca37dbf8412aa3e1540f8",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
