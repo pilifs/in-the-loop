@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-06T10:11:57.184Z",
-  "duration_seconds": 1632854,
+  "ended": "2026-12-06T10:17:12.830Z",
+  "duration_seconds": 1633169,
   "stats": {
-    "turns": 607,
-    "api_calls": 6500,
-    "tool_calls": 5678,
+    "turns": 608,
+    "api_calls": 6504,
+    "tool_calls": 5681,
     "tool_errors": 46,
     "compactions": 21,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 115117,
-      "output_tokens": 4187036,
-      "cache_read_input_tokens": 2199614470,
-      "cache_creation_input_tokens": 12858786
+      "input_tokens": 115129,
+      "output_tokens": 4189472,
+      "cache_read_input_tokens": 2201109208,
+      "cache_creation_input_tokens": 12862446
     }
   },
   "tools": {
-    "Bash": 5073,
-    "SendMessage": 230,
+    "Bash": 5075,
+    "SendMessage": 231,
     "Edit": 109,
     "Write": 76,
     "Read": 75,
@@ -449,24 +449,24 @@
     {
       "index": 21,
       "started": "2026-12-06T04:26:13.794Z",
-      "ended": "2026-12-06T10:11:57.184Z",
-      "turns": 20,
-      "api_calls": 190,
+      "ended": "2026-12-06T10:17:12.830Z",
+      "turns": 21,
+      "api_calls": 194,
       "usage": {
-        "input_tokens": 464,
-        "output_tokens": 157316,
-        "cache_read_input_tokens": 44425220,
-        "cache_creation_input_tokens": 354019
+        "input_tokens": 476,
+        "output_tokens": 159752,
+        "cache_read_input_tokens": 45919958,
+        "cache_creation_input_tokens": 357679
       },
-      "peak_context_tokens": 372444
+      "peak_context_tokens": 376104
     }
   ],
   "log": {
-    "sha256": "ca44791d2863d9eb799c19076f565b3fcb2a9abd8169b8ca14db6414e57b4843",
-    "bytes": 113633148,
-    "lines": 54962,
-    "gzip_bytes": 19243246,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/ca44791d2863d9eb799c19076f565b3fcb2a9abd8169b8ca14db6414e57b4843.jsonl.gz"
+    "sha256": "cac189e42208e35a4a77f0e4576551f61fd2f16202b119b895a3910015ab446b",
+    "bytes": 113698439,
+    "lines": 54998,
+    "gzip_bytes": 19253361,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/cac189e42208e35a4a77f0e4576551f61fd2f16202b119b895a3910015ab446b.jsonl.gz"
   },
   "subagents": [
     {
@@ -30387,6 +30387,14 @@
       "summary": "Record the watcher's continue on the round-workflow fix run's compaction",
       "body": "D001: the session compacted with no commit yet, but about 1,580 lines of changes to the queue's round code, tests and documents were in progress, with replays of the night's records; the run went on and committed its first fix.",
       "log_sha256": "ca44791d2863d9eb799c19076f565b3fcb2a9abd8169b8ca14db6414e57b4843"
+    },
+    {
+      "change_id": "suzylnkoykmqyloorpoxuqorovlnwzlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move in-the-loop-lean-kernel-check on the brief queue",
+      "body": "in-the-loop-lean-kernel-check (queued) is moved after in-the-loop-proof-storage-two-drives on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "cac189e42208e35a4a77f0e4576551f61fd2f16202b119b895a3910015ab446b"
     }
   ],
   "logs": {
@@ -34664,6 +34672,12 @@
       "lines": 17458,
       "gzip_bytes": 6951088,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/cac0757f10dc810dc9d99b9b424d4be7f30f598d1c4759eb25072e9ff4005c14.jsonl.gz"
+    },
+    "cac189e42208e35a4a77f0e4576551f61fd2f16202b119b895a3910015ab446b": {
+      "bytes": 113698439,
+      "lines": 54998,
+      "gzip_bytes": 19253361,
+      "url": null
     },
     "cb3977f8bdc06b8c311d3f3fb8e551894b6b056f74fa068977b9b475616540eb": {
       "bytes": 22694570,
