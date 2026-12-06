@@ -14,9 +14,9 @@
   "lock": "verification/setups/pr-reactor-core-3707-140bd9117d4d/input-lock.json",
   "lockSha256": "1337912186bb84c71f5a2b1c168514cae89946f7e4dd4101d69f0ec627266c82",
   "jdk": {
-    "id": "tool:jdk-1.8.0_512",
-    "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
-    "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
   },
   "tasks": [
     {
@@ -2002,6 +2002,15 @@
             "step": "parent"
           }
         }
+      ],
+      "lockedTools": [
+        "revision:reactor-core@18a2b1518557f3307d6020764b3d6c3a047c8855",
+        "revision:reactor-core@b4a31a5791fecf39281b9b3f7ec75b0737a4073a",
+        "tool:gradle-8.6",
+        "tool:jdk-1.8.0_512",
+        "tool:jdk-11.0.33-10",
+        "tool:jdk-17.0.21-9",
+        "tool:jdk-21.0.13-9-LTS"
       ]
     },
     {
@@ -3988,23 +3997,21 @@
           }
         }
       ],
-      "fromPlan": true
+      "fromPlan": true,
+      "lockedTools": [
+        "revision:reactor-core@18a2b1518557f3307d6020764b3d6c3a047c8855",
+        "revision:reactor-core@b4a31a5791fecf39281b9b3f7ec75b0737a4073a",
+        "tool:gradle-8.6",
+        "tool:jdk-1.8.0_512",
+        "tool:jdk-11.0.33-10",
+        "tool:jdk-17.0.21-9",
+        "tool:jdk-21.0.13-9-LTS"
+      ]
     }
   ],
-  "roleAdmission": {
-    "eligible": [],
-    "blocked": {
-      "R1": "observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium",
-      "R2": "observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium",
-      "R3": "observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium",
-      "R4": "observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium",
-      "R5": "observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium",
-      "F1": "observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium"
-    },
-    "prepared": {},
-    "roleStops": {
-      "observation": "observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium",
-      "checker": "checker: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium"
-    }
+  "buildJdk": {
+    "id": "tool:jdk-1.8.0_512",
+    "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+    "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
   }
 }
