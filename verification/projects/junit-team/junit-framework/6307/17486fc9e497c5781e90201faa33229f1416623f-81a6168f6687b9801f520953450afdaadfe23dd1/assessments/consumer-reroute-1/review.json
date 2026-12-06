@@ -1,0 +1,186 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/junit-team/junit-framework/pull/6307",
+  "kind": "landed",
+  "state": "reported",
+  "summary": "Document sharing state with test class constructors",
+  "revisions": {
+    "parent": "17486fc9e497c5781e90201faa33229f1416623f",
+    "fix": "81a6168f6687b9801f520953450afdaadfe23dd1"
+  },
+  "compare": "https://github.com/junit-team/junit-framework/compare/17486fc9e497c5781e90201faa33229f1416623f...81a6168f6687b9801f520953450afdaadfe23dd1",
+  "assessment": "consumer-reroute-1",
+  "previousReport": "../documentation-1/review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/junit-team/junit-framework/pull/6307",
+    "revisions": {
+      "parent": "17486fc9e497c5781e90201faa33229f1416623f",
+      "fix": "81a6168f6687b9801f520953450afdaadfe23dd1"
+    },
+    "trees": {
+      "parent": "349f024d004ae337f99c45cd03a05db30c070d7f",
+      "fix": "913bcde812f74c249a8f007e7647f4266fc6272c"
+    },
+    "changedFiles": 8,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The pinned Antora component publishes this AsciiDoc page or partial."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "documentation/modules/ROOT/pages/extensions/keeping-state-in-extensions.adoc",
+            "blob": "a7a111ac4eac95cd8eeba4c436a42b7e2e51b250",
+            "mode": "100644",
+            "componentDescriptor": {
+              "path": "documentation/antora.yml",
+              "blob": "80197adfb1980bb9bf5e436a9cba7c0bbc9663d2"
+            },
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "documentation/modules/ROOT/pages/extensions/keeping-state-in-extensions.adoc",
+            "blob": "9fce2b1a243531d6ca0111fe1cb66b4e0383742c",
+            "mode": "100644",
+            "componentDescriptor": {
+              "path": "documentation/antora.yml",
+              "blob": "80197adfb1980bb9bf5e436a9cba7c0bbc9663d2"
+            },
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "documentation/modules/ROOT/pages/extensions/parameter-resolution.adoc",
+            "blob": "1cdf324577db5626c0a481c40ba9451776b4ea11",
+            "mode": "100644",
+            "componentDescriptor": {
+              "path": "documentation/antora.yml",
+              "blob": "80197adfb1980bb9bf5e436a9cba7c0bbc9663d2"
+            },
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "documentation/modules/ROOT/pages/extensions/parameter-resolution.adoc",
+            "blob": "add80b50509a787a9f73d1d8062655aaadc4a1aa",
+            "mode": "100644",
+            "componentDescriptor": {
+              "path": "documentation/antora.yml",
+              "blob": "80197adfb1980bb9bf5e436a9cba7c0bbc9663d2"
+            },
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "documentation/src/test/java/example/DatabaseDemo.java",
+            "blob": "bc28ca5c24215ec4cd8be88ee4f6ec7d80e24885",
+            "mode": "100644",
+            "change": "A"
+          },
+          {
+            "side": "fix",
+            "path": "documentation/src/test/java/example/extensions/Database.java",
+            "blob": "54237792bd8d82a4fb8192b36b5f148522734c0a",
+            "mode": "100644",
+            "change": "A"
+          },
+          {
+            "side": "fix",
+            "path": "documentation/src/test/java/example/extensions/DatabaseExtension.java",
+            "blob": "ed5cbab3400f37cb96bea447f7c8b33acf87c0d4",
+            "mode": "100644",
+            "change": "A"
+          },
+          {
+            "side": "fix",
+            "path": "documentation/src/test/kotlin/example/kotlin/DatabaseDemo.kt",
+            "blob": "f33f0df35502bee7d41a3243fe0b80d3c253eb3a",
+            "mode": "100644",
+            "change": "A"
+          },
+          {
+            "side": "fix",
+            "path": "documentation/src/test/kotlin/example/kotlin/extensions/Database.kt",
+            "blob": "0923b4f78a5b30954dd9af6b0640bf03d9211e59",
+            "mode": "100644",
+            "change": "A"
+          },
+          {
+            "side": "fix",
+            "path": "documentation/src/test/kotlin/example/kotlin/extensions/DatabaseExtension.kt",
+            "blob": "b5728d66f3fdd2ab725d8debdf46e629f542e2d0",
+            "mode": "100644",
+            "change": "A"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "scope",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "sourceEvidence": {
+    "assessment": "consumer-reroute-1",
+    "revisions": {
+      "fix": "81a6168f6687b9801f520953450afdaadfe23dd1",
+      "parent": "17486fc9e497c5781e90201faa33229f1416623f"
+    },
+    "routingSha256": "d4a5f89764056e2dff257efae96b3f7003022028cb6bf419e78fba1fb1af9f69",
+    "schema": "project-source-handoff/v1",
+    "tasks": [],
+    "trees": {
+      "fix": "913bcde812f74c249a8f007e7647f4266fc6272c",
+      "parent": "349f024d004ae337f99c45cd03a05db30c070d7f"
+    },
+    "url": "https://github.com/junit-team/junit-framework/pull/6307"
+  },
+  "claims": [],
+  "attempts": [],
+  "setup": null,
+  "metrics": {
+    "scopedSources": 2,
+    "behavioralClaims": 0,
+    "proofAdmissions": 0,
+    "newSetupTasks": 0,
+    "maintainerQuestions": 0,
+    "pairedProductProofs": 0
+  },
+  "primaryOutcome": "source scope established",
+  "evidenceClass": "pinned-source",
+  "limitation": "Behavior on deployed artifacts remains unmeasured in this assessment.",
+  "preservation": {
+    "changedMethodDenominator": null
+  },
+  "planSha256": "d4f0f5652f32ae304dcdd184109fa29e0eddf7a3a80093fcf0c2918530bac8f0",
+  "findings": []
+}
