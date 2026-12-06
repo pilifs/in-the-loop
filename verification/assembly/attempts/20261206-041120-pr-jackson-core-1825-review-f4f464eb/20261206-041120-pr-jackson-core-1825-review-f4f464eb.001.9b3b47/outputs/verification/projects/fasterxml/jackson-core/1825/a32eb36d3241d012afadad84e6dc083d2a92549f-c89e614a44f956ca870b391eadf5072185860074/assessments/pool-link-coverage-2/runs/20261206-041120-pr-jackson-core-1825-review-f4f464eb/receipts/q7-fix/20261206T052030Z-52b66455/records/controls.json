@@ -1,0 +1,112 @@
+{
+  "task": "q7-fix",
+  "records": [
+    {
+      "kind": "jvm-control",
+      "revision": "fix",
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx512m",
+        "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+        "-Duser.language=en",
+        "-Duser.country=US",
+        "-Duser.timezone=UTC",
+        "-Djava.io.tmpdir=/tmp",
+        "-cp",
+        "driver.jar:adapter-fix.jar:built/jackson-core-3.3.1-SNAPSHOT.jar:lib/fastdoubleparser-2.0.1.jar",
+        "OwnershipControl",
+        "--all"
+      ],
+      "status": "exited",
+      "exitCode": 0,
+      "seconds": 0.114,
+      "stdout": "controls/control-fix-jdk21.stdout",
+      "stderr": "controls/control-fix-jdk21.stderr",
+      "identities": {
+        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "jdkFeature": "21",
+        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "jdkRelease": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "commit": "c89e614a44f956ca870b391eadf5072185860074",
+        "classpath": [
+          {
+            "path": "driver.jar",
+            "sha256": "d8e30741bf69475a7b4b04b69575fc7faee7acf925eb0ed0e298a6662fa8c07a",
+            "role": "driver"
+          },
+          {
+            "path": "adapter-fix.jar",
+            "sha256": "50221b012c9050fc9fc43b5ef47a1dc1c95bb5012347344bc1a67e8edd7d25ae",
+            "role": "adapter"
+          },
+          {
+            "path": "built/jackson-core-3.3.1-SNAPSHOT.jar",
+            "sha256": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa",
+            "role": "original"
+          },
+          {
+            "path": "lib/fastdoubleparser-2.0.1.jar",
+            "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+            "role": "dependency"
+          }
+        ],
+        "driver": {
+          "control": "public-control",
+          "main": "OwnershipControl"
+        },
+        "inputs": {
+          "from": "driver_args",
+          "oracle": "controls/ownership.json",
+          "oracleSha256": "f8b1ccb12436416010c7ee76ed49a7b0008018d2eeedef16ff10caf42fa29caf"
+        },
+        "environment": {
+          "LANG": "C.UTF-8",
+          "LC_ALL": "C.UTF-8",
+          "TZ": "UTC"
+        },
+        "flags": [
+          "-Xmx512m",
+          "-Dfile.encoding=UTF-8",
+          "-Dstdout.encoding=UTF-8",
+          "-Dstderr.encoding=UTF-8",
+          "-Duser.language=en",
+          "-Duser.country=US",
+          "-Duser.timezone=UTC",
+          "-Djava.io.tmpdir=/tmp"
+        ],
+        "replay": "original-jvm"
+      },
+      "observations": [
+        {
+          "id": 0,
+          "input": {
+            "release": 1
+          },
+          "direct": {
+            "linked": "r|true:0,false:1,false:1|A(r,false)@2|normal",
+            "empty": "false:0,false:0|[]|normal",
+            "storage": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+          },
+          "adapter": {
+            "linked": 1
+          }
+        }
+      ],
+      "control": "public-control",
+      "directory": "/tmp/pool-link-cfb3ke04/numbered/proof/20261206T052030Z-52b66455",
+      "record": "controls/controls.json",
+      "reason": null,
+      "log": {
+        "cwd": "/tmp/pool-link-cfb3ke04/numbered/proof/20261206T052030Z-52b66455/prepare/fix"
+      }
+    }
+  ]
+}

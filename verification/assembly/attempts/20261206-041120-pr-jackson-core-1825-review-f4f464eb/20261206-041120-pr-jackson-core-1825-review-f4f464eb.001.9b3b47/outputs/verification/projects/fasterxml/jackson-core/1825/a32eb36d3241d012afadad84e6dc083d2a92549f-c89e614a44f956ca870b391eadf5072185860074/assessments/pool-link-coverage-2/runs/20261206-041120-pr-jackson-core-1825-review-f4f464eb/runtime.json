@@ -1,0 +1,29 @@
+{
+  "cache": "prepared",
+  "jdk": "21.0.13.0+9-tem",
+  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+  "sha256": {
+    "dependencies/fastdoubleparser-2.0.1.jar": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+    "fix/jackson-core-3.3.1-SNAPSHOT.jar": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa",
+    "parent/jackson-core-3.3.1-SNAPSHOT.jar": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+  },
+  "deployments": {
+    "pins": {
+      "classpath": {
+        "fix": [
+          "fix/jackson-core-3.3.1-SNAPSHOT.jar",
+          "dependencies/fastdoubleparser-2.0.1.jar"
+        ],
+        "parent": [
+          "parent/jackson-core-3.3.1-SNAPSHOT.jar",
+          "dependencies/fastdoubleparser-2.0.1.jar"
+        ]
+      },
+      "providers": {
+        "tools.jackson.core.util.BufferRecycler": 0
+      },
+      "compilePerSide": true,
+      "parameterNames": true
+    }
+  }
+}

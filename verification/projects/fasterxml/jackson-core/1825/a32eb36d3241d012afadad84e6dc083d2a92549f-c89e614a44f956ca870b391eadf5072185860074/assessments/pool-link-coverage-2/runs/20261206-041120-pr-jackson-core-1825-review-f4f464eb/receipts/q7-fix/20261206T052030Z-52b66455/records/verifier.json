@@ -1,0 +1,443 @@
+{
+  "task": "q7-fix",
+  "record": {
+    "kind": "verifier",
+    "revision": "fix",
+    "argv": [
+      "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/2e772f19dec4d0393d35803909fb19dec854a11d/jvmcontract",
+      "prove",
+      "LinkedRelease#firstRelease(int)",
+      "--classes",
+      "prepare/fix/adapter-fix.jar",
+      "--classpath",
+      "prepare/fix/built/jackson-core-3.3.1-SNAPSHOT.jar",
+      "--classpath",
+      "prepare/fix/lib/fastdoubleparser-2.0.1.jar",
+      "--assume",
+      "code == 0",
+      "--assert",
+      "result == 1",
+      "--engine",
+      "native",
+      "--gaps",
+      "strict",
+      "--unwind",
+      "32",
+      "--max-array-length",
+      "96",
+      "--timeout",
+      "120",
+      "--work",
+      "verifier/work",
+      "--report",
+      "verifier/report",
+      "--json"
+    ],
+    "status": "exited",
+    "exitCode": 0,
+    "seconds": 0.032,
+    "stdout": "verifier/verifier.stdout",
+    "stderr": "verifier/verifier.stderr",
+    "identities": {
+      "jvmcontract": "2058142e02b1e895de0929245f76aaf695ede6b75fcba0daa601026ceb6b7994",
+      "commit": "52867aefe23d13ca4628e160b14b7463ee895d84",
+      "libTree": "2e772f19dec4d0393d35803909fb19dec854a11d",
+      "command": "prove",
+      "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+      "jdkFeature": "21",
+      "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "jdkRelease": {
+        "JAVA_VERSION": "21.0.13",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+        "OS_ARCH": "x86_64"
+      },
+      "engine": "native",
+      "gaps": "strict",
+      "bounds": {
+        "unwind": 32,
+        "maxArrayLength": 96
+      },
+      "timeout": 120,
+      "scope": {
+        "label": "adapter",
+        "meaning": "Construct an exact BufferRecycler, install the sole recording owner, query the link and call the original releaseToPool. Require that owner to receive the identical object once, unlinked at entry and on return. The Q1 control records the public history independently, Q3 checks the empty path and Q5 checks the separate recycler and byte slot. Qualifying the internal exchange also requires the registered instruction and storage bindings.",
+        "method": "tools.jackson.core.util.BufferRecycler#releaseToPool()V",
+        "revisions": {
+          "fix": {
+            "commit": "c89e614a44f956ca870b391eadf5072185860074",
+            "loadedFrom": "built/jackson-core-3.3.1-SNAPSHOT.jar",
+            "classSha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+            "origin": "verification/readiness/receipts/df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3.json (caller-runtime fix)",
+            "parameters": {
+              "names": [],
+              "recordedIn": "LocalVariableTable"
+            }
+          }
+        },
+        "adapter": {
+          "entry": "LinkedRelease#firstRelease(I)I",
+          "mapping": "Construct an exact BufferRecycler, install the sole recording owner, query the link and call the original releaseToPool. Require that owner to receive the identical object once, unlinked at entry and on return. The Q1 control records the public history independently, Q3 checks the empty path and Q5 checks the separate recycler and byte slot. Qualifying the internal exchange also requires the registered instruction and storage bindings.",
+          "correspondence": "owners",
+          "cases": 1
+        },
+        "models": [],
+        "assumptions": []
+      },
+      "classpath": {
+        "fix": [
+          {
+            "path": "adapter-fix.jar",
+            "sha256": "50221b012c9050fc9fc43b5ef47a1dc1c95bb5012347344bc1a67e8edd7d25ae",
+            "role": "adapter"
+          },
+          {
+            "path": "built/jackson-core-3.3.1-SNAPSHOT.jar",
+            "sha256": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa",
+            "role": "original"
+          },
+          {
+            "path": "lib/fastdoubleparser-2.0.1.jar",
+            "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+            "role": "dependency"
+          }
+        ]
+      },
+      "checkedEntry": "LinkedRelease#firstRelease(I)I",
+      "entryBindings": {
+        "fix": {
+          "entry": "LinkedRelease#firstRelease(I)I",
+          "classSha256": "5692c01bc8bf474b5e081500de4c14e7000403c38dfcff3d0248a79ab6c4986f",
+          "loadedFrom": "adapter-fix.jar",
+          "subject": "tools.jackson.core.util.BufferRecycler#releaseToPool()V",
+          "subjectClassSha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5"
+        }
+      },
+      "recipe": {
+        "kind": "adapter",
+        "command": "prove",
+        "subject": "tools.jackson.core.util.BufferRecycler#releaseToPool()V",
+        "checkedEntry": "LinkedRelease#firstRelease(I)I",
+        "arguments": [
+          {
+            "field": "assume",
+            "flag": "--assume",
+            "value": "code == 0"
+          },
+          {
+            "field": "assert",
+            "flag": "--assert",
+            "value": "result == 1"
+          },
+          {
+            "field": "engine",
+            "flag": "--engine",
+            "value": "native"
+          },
+          {
+            "field": "gaps",
+            "flag": "--gaps",
+            "value": "strict"
+          },
+          {
+            "field": "bounds.unwind",
+            "flag": "--unwind",
+            "value": "32"
+          },
+          {
+            "field": "bounds.maxArrayLength",
+            "flag": "--max-array-length",
+            "value": "96"
+          }
+        ],
+        "checkerDefaults": {
+          "observations": {
+            "values": [
+              "result",
+              "exception"
+            ],
+            "evidence": "stated.observations"
+          },
+          "nullable": {
+            "values": [],
+            "evidence": "stated.domain"
+          },
+          "mayAlias": {
+            "values": [],
+            "evidence": "stated.domain"
+          }
+        },
+        "preparation": "Bind each original class and the ordered classpath of its revision by digest.",
+        "correspondence": {
+          "entry": "LinkedRelease#firstRelease(I)I",
+          "mapping": "Construct an exact BufferRecycler, install the sole recording owner, query the link and call the original releaseToPool. Require that owner to receive the identical object once, unlinked at entry and on return. The Q1 control records the public history independently, Q3 checks the empty path and Q5 checks the separate recycler and byte slot. Qualifying the internal exchange also requires the registered instruction and storage bindings.",
+          "correspondence": "owners",
+          "cases": 1
+        }
+      },
+      "commits": {
+        "fix": "c89e614a44f956ca870b391eadf5072185860074"
+      },
+      "environment": {
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC",
+        "JAVA_HOME": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
+        "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m",
+        "JVMCONTRACT_JAR_RELEASE": "21"
+      },
+      "cwd": "the attempt directory",
+      "probe": {
+        "fix": {
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/2e772f19dec4d0393d35803909fb19dec854a11d/jvmcontract",
+            "gaps",
+            "--target",
+            "LinkedRelease#firstRelease(int)",
+            "--classes",
+            "prepare/fix/adapter-fix.jar",
+            "--classpath",
+            "prepare/fix/built/jackson-core-3.3.1-SNAPSHOT.jar",
+            "--classpath",
+            "prepare/fix/lib/fastdoubleparser-2.0.1.jar",
+            "--json"
+          ],
+          "status": "exited",
+          "exitCode": 0,
+          "seconds": 0.016,
+          "stdout": "verifier/probe-fix.stdout",
+          "stderr": "verifier/probe-fix.stderr",
+          "gaps": [
+            {
+              "id": "jdk-reference-method:java.lang.invoke.VarHandle.getAndSet([Ljava/lang/Object;ILjava/lang/Object;)Ltools/jackson/core/util/RecyclerPool;@jdk-21.0.13",
+              "kind": "jdk-reference-method",
+              "call": "java.lang.invoke.VarHandle.getAndSet(java.lang.Object[], int, java.lang.Object)",
+              "sites": [
+                "tools.jackson.core.util.BufferRecycler.releaseToPool:352"
+              ]
+            },
+            {
+              "id": "jdk-reference-method:java.lang.invoke.VarHandle.getVolatile([Ljava/lang/Object;I)Ljava/lang/Object;@jdk-21.0.13",
+              "kind": "jdk-reference-method",
+              "call": "java.lang.invoke.VarHandle.getVolatile(java.lang.Object[], int)",
+              "sites": [
+                "tools.jackson.core.util.BufferRecycler.isLinkedWithPool:207"
+              ]
+            },
+            {
+              "id": "jdk-primitive-method:java.lang.invoke.VarHandle.compareAndSet([Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z@jdk-21.0.13",
+              "kind": "jdk-primitive-method",
+              "call": "java.lang.invoke.VarHandle.compareAndSet(java.lang.Object[], int, java.lang.Object, java.lang.Object)",
+              "sites": [
+                "tools.jackson.core.util.BufferRecycler.withPool:336"
+              ]
+            },
+            {
+              "id": "jdk-static-method:java.lang.String.valueOf(Ljava/lang/Object;)Ljava/lang/String;@jdk-21.0.13",
+              "kind": "jdk-static-method",
+              "call": "java.lang.String.valueOf(java.lang.Object)",
+              "sites": [
+                "tools.jackson.core.util.BufferRecycler.withPool:337"
+              ]
+            },
+            {
+              "id": "jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13",
+              "kind": "jdk-static-method",
+              "call": "java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class)",
+              "sites": [
+                "tools.jackson.core.util.BufferRecycler.<clinit>:114"
+              ]
+            }
+          ]
+        }
+      },
+      "usage": {
+        "cpuSeconds": 0.0209,
+        "peakRssBytes": 67751936,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+      }
+    },
+    "observations": [
+      {
+        "wire_version": 1,
+        "verdict": "verified",
+        "target": "LinkedRelease#firstRelease(int)",
+        "domain": "code: int",
+        "assume": "code == 0",
+        "assert": "result == 1",
+        "throws": [],
+        "throws_checked": [],
+        "counterexample": null,
+        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+        "problem": null,
+        "statement": "verifier/work/harness/PropertyHarness.java",
+        "findings": [],
+        "output": "✓ LinkedRelease#firstRelease(int) satisfies `result == 1` on every input where code == 0 (jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: firstRelease(code=0) reaches the calls\n",
+        "work": "verifier/work",
+        "search": {
+          "engine": "native",
+          "checker": "jvmcontract's own checker (CaDiCaL)",
+          "seconds": 0.006483349,
+          "properties": 1,
+          "unwind": 32,
+          "max_array_length": 96,
+          "stage": null,
+          "native": {
+            "paths": 2,
+            "merges": 0,
+            "solver_calls": 1,
+            "solving_seconds": 1.2092e-05,
+            "gates_evaluated": 63,
+            "evaluating_seconds": 2.745e-06,
+            "divisions": 0,
+            "divisions_built": 0,
+            "multiplications": 0,
+            "multiplications_built": 0,
+            "variables": 64,
+            "clauses": 94,
+            "seconds": 0.005219962,
+            "loading_seconds": 0.00139319,
+            "decoding_seconds": 7.3668e-05,
+            "encoding_seconds": 2.9945e-05,
+            "witness_seconds": 0.0
+          },
+          "gap_mode": "strict",
+          "deadline_seconds": 120.0,
+          "runs": [
+            {
+              "checker": "native",
+              "purpose": "proof",
+              "stage": null,
+              "budget_seconds": 120.0,
+              "seconds": 0.005,
+              "ended": "verified",
+              "ending": "verified",
+              "phases": {
+                "loading": 0.001,
+                "lowering": 0.0,
+                "symbolic": 0.004,
+                "encoding": 0.0,
+                "solving": 0.0,
+                "trace": 0.0,
+                "other": 0.0
+              },
+              "formula": {
+                "variables": 64,
+                "clauses": 94
+              }
+            },
+            {
+              "checker": "native",
+              "purpose": "probe",
+              "stage": null,
+              "budget_seconds": 119.994,
+              "seconds": 0.002,
+              "ended": "violation",
+              "ending": "counterexample",
+              "phases": {
+                "loading": 0.0,
+                "lowering": 0.0,
+                "symbolic": 0.002,
+                "encoding": 0.0,
+                "solving": 0.0,
+                "trace": 0.0,
+                "other": 0.0
+              },
+              "formula": {
+                "variables": 129,
+                "clauses": 320
+              }
+            }
+          ],
+          "phases": {
+            "seconds": 0.018,
+            "setup": 0.001,
+            "harness": 0.0,
+            "gaps": 0.0,
+            "contracts": 0.0,
+            "runs": 0.007,
+            "replay": 0.0,
+            "jvm": 0.0,
+            "other": 0.01
+          }
+        },
+        "stated": {
+          "kind": "property",
+          "domain": {
+            "parameters": [
+              {
+                "name": "code",
+                "type": "int",
+                "kind": "primitive",
+                "null": false
+              }
+            ],
+            "shared_arrays": false,
+            "text": "code: int"
+          },
+          "assumptions": [
+            {
+              "kind": "precondition",
+              "text": "code == 0",
+              "basis": "stated"
+            },
+            {
+              "kind": "initialization",
+              "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+              "basis": "engine"
+            }
+          ],
+          "observations": {
+            "result": "the result and the parameters, against result == 1",
+            "exceptions": "none may be thrown"
+          },
+          "bounds": {
+            "unwind": 32,
+            "max_array_length": null,
+            "complete": true
+          },
+          "models": {
+            "used": true,
+            "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+            "classes": 40,
+            "jdk": "21.0.13"
+          },
+          "checker": {
+            "engine": "native",
+            "name": "jvmcontract's own checker (CaDiCaL)",
+            "solver": "CaDiCaL 1.9.5 (bundled)",
+            "fallback": null,
+            "sat": {
+              "solver": "CaDiCaL",
+              "version": "1.9.5",
+              "source": "bundled by the Rust crate cadical 0.1.16",
+              "configuration": [
+                "CaDiCaL's default options",
+                "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                "the run's deadline through CaDiCaL's terminate callback",
+                "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+              ]
+            }
+          },
+          "gap_mode": "strict",
+          "confirmation": null,
+          "vacuity": {
+            "status": "non-vacuous",
+            "basis": "probe",
+            "text": "Some input in the domain reaches the calls: the tool's own checker found firstRelease(code=0).",
+            "witness": "firstRelease(code=0)"
+          }
+        }
+      }
+    ],
+    "control": null,
+    "directory": "/tmp/pool-link-cfb3ke04/numbered/proof/20261206T052030Z-52b66455",
+    "record": "verifier/verifier.json",
+    "reason": null
+  },
+  "log": {
+    "cwd": "/tmp/pool-link-cfb3ke04/numbered/proof/20261206T052030Z-52b66455"
+  }
+}
