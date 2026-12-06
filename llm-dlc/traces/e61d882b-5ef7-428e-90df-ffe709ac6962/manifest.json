@@ -12,8 +12,8 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-06T13:17:53.007Z",
-  "duration_seconds": 1644010,
+  "ended": "2026-12-06T13:25:14.589Z",
+  "duration_seconds": 1644451,
   "stats": {
     "turns": 616,
     "api_calls": 6633,
@@ -466,7 +466,7 @@
     {
       "index": 22,
       "started": "2026-12-06T12:27:25.093Z",
-      "ended": "2026-12-06T13:17:53.007Z",
+      "ended": "2026-12-06T13:25:14.589Z",
       "turns": 5,
       "api_calls": 78,
       "usage": {
@@ -479,11 +479,11 @@
     }
   ],
   "log": {
-    "sha256": "51bd559ae6a8097588c099dbf11a85611c46e1f45c6de71617476292a03a99a0",
-    "bytes": 117036697,
-    "lines": 56424,
-    "gzip_bytes": 19907077,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/51bd559ae6a8097588c099dbf11a85611c46e1f45c6de71617476292a03a99a0.jsonl.gz"
+    "sha256": "58a818774de79b674dcf0bde40c44e036203e04ff2fa2c30da98a2b74bc4be74",
+    "bytes": 117043367,
+    "lines": 56429,
+    "gzip_bytes": 19908347,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/58a818774de79b674dcf0bde40c44e036203e04ff2fa2c30da98a2b74bc4be74.jsonl.gz"
   },
   "subagents": [
     {
@@ -30647,6 +30647,46 @@
       "summary": "Apply the user's CLAUDE.md changes after the round-workflow fixes",
       "body": "At the user's word (2026-12-06): the two lines the round-workflow fix brief proposed (write paths relative to the repository or with ~, which sync.py commit and check now enforce; keep raw listings in proof work in files named by path and SHA-256 with case_material.py), and the user's sentence that the release writer's trial has run, so promotions are made with sync.py release while the earlier writer stays until it is retired. Nothing else in CLAUDE.md changed.",
       "log_sha256": "51bd559ae6a8097588c099dbf11a85611c46e1f45c6de71617476292a03a99a0"
+    },
+    {
+      "change_id": "ktonulolrmwqwmwzlmmyurnrypkulvmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Withdraw one project generation",
+      "body": "pr-jackson-core-1825-c5af6af50249-brief is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are, and `brief_queue.py reopen` returns a withdrawn generation with them.",
+      "log_sha256": "58a818774de79b674dcf0bde40c44e036203e04ff2fa2c30da98a2b74bc4be74"
+    },
+    {
+      "change_id": "yokvtrwnzrvourkrpmwzoupsuynxkwuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Withdraw one project generation",
+      "body": "pr-kafka-24425-8bb0dfe85a66-brief is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are, and `brief_queue.py reopen` returns a withdrawn generation with them.",
+      "log_sha256": "58a818774de79b674dcf0bde40c44e036203e04ff2fa2c30da98a2b74bc4be74"
+    },
+    {
+      "change_id": "koylwkqkpnkoypxzpnqovvxkowolkmwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Withdraw one project generation",
+      "body": "pr-reactor-core-3707-140bd9117d4d-brief is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are, and `brief_queue.py reopen` returns a withdrawn generation with them.",
+      "log_sha256": "58a818774de79b674dcf0bde40c44e036203e04ff2fa2c30da98a2b74bc4be74"
+    },
+    {
+      "change_id": "ysytotoqozloxqtzvsqxzlnrsnyzptvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release pr-junit-framework-6307-9d98b7524908-brief from its hold in the dead-letter list",
+      "body": "`brief_queue.py release pr-junit-framework-6307-9d98b7524908-brief`: it stays in the list (Identify this file's consumer from the pinned packaging or a built artifact.).",
+      "log_sha256": "58a818774de79b674dcf0bde40c44e036203e04ff2fa2c30da98a2b74bc4be74"
+    },
+    {
+      "change_id": "zxmmxwrxlownouqrqwsqprtyssrmnzqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release pr-junit-framework-6307-9d98b7524908-brief from its hold in the dead-letter list",
+      "body": "`brief_queue.py release pr-junit-framework-6307-9d98b7524908-brief`: it stays in the list (Identify this file's consumer from the pinned packaging or a built artifact.).",
+      "log_sha256": "58a818774de79b674dcf0bde40c44e036203e04ff2fa2c30da98a2b74bc4be74"
     }
   ],
   "logs": {
@@ -32539,6 +32579,12 @@
       "lines": 45800,
       "gzip_bytes": 15564582,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/5859186a1ac5b222bc2d70f56e146210a2b3f88bc3335bc625656175c7f2e0a0.jsonl.gz"
+    },
+    "58a818774de79b674dcf0bde40c44e036203e04ff2fa2c30da98a2b74bc4be74": {
+      "bytes": 117043367,
+      "lines": 56429,
+      "gzip_bytes": 19908347,
+      "url": null
     },
     "58dff867f32e3695059aaaf4f57aaad966a39401388a1c32cb09d52063cdf571": {
       "bytes": 18804322,
