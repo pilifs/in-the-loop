@@ -1,0 +1,9 @@
+# What a volatile ready flag publishes to a second actor
+
+A publisher writes 42 to a plain payload and sets a ready flag. A reader returns −1 if it sees the initial flag value, otherwise it reads the payload. The positive claim asks whether observing ready guarantees 42. The control removes the volatile modifier from the flag. A second pair of actor methods each writes its own plain field and reads the other. Their four JVM controls distinguish both serial orders in the two experiments. [Registration, independent controls and falsifiers](memory-order.json) · [Compiled subject's source](original/litmus/Mailbox.java)
+
+All three questions start with one fresh, safely published receiver, two already-started actors and one call per actor. The checker binds the exact field declarations and method instructions. It enumerates every permitted SC shared-access order, then recomputes the enabled actor prefixes and the happens-before relation. It also enumerates ordinary reads from default or actor writes under every admitted synchronization order. Those candidates give an upper bound on Java returns. The store-buffer question uses the language specification for its weak-memory oracle. [JLS §17.4.5](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4.5) · [Shared checker](../tools/targets/field_order.py)
+
+`python3 examples/tools/build.py --plan 651 --task replay` displays the registered questions. The managed verification job runs `python3 examples/tools/build.py 651 --memory-order`. Its second step rebuilds the classes, reruns the serial JVM controls and checks the complete receipt with `--memory-order --check PATH`. [Numbered tasks](target.json)
+
+The first serial driver recorded the four values on each revision. Its successor additionally identifies the class bytes seen by the JVM. Their different driver digests give the two registrations different keys. [First driver and both original receipts](first-attempts/serial-controls)

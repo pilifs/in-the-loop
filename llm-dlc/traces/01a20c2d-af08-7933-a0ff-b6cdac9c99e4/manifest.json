@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-06T16:00:54.389Z",
-  "duration_seconds": 1072204,
+  "ended": "2026-12-06T16:28:54.064Z",
+  "duration_seconds": 1073883,
   "stats": {
     "turns": 86,
-    "api_calls": 13452,
-    "tool_calls": 32113,
-    "tool_errors": 686,
+    "api_calls": 13573,
+    "tool_calls": 32349,
+    "tool_errors": 698,
     "compactions": 57,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 18853491,
-      "output_tokens": 7857644,
-      "cache_read_input_tokens": 3741564800,
+      "input_tokens": 18908151,
+      "output_tokens": 7916635,
+      "cache_read_input_tokens": 3780479744,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 17130,
-    "exec": 12822,
-    "apply_patch": 1736,
-    "wait": 235,
+    "Bash": 17219,
+    "exec": 12920,
+    "apply_patch": 1762,
+    "wait": 258,
     "sleep": 126,
     "send_message": 43,
     "send_message_to_user_async": 8,
@@ -181,14 +181,18 @@
     "examples/650-reference-array-atomics/protocol/SlotPermission.tla",
     "examples/650-reference-array-atomics/protocol/trial.py",
     "examples/650-reference-array-atomics/target.json",
+    "examples/651-volatile-publication/README.md",
+    "examples/651-volatile-publication/claims/serial-values.json",
     "examples/651-volatile-publication/controls/oracle.py",
     "examples/651-volatile-publication/controls/plain.patch",
     "examples/651-volatile-publication/driver/litmus/ReadMailbox.java",
+    "examples/651-volatile-publication/first-attempts/serial-controls/driver/litmus/ReadMailbox.java",
     "examples/651-volatile-publication/memory-order.json",
     "examples/651-volatile-publication/original/litmus/Mailbox.java",
     "examples/schema/example.schema.json",
     "examples/schema/result.schema.json",
     "examples/schema/target-claim.schema.json",
+    "examples/schema/target.schema.json",
     "examples/tools/build.py",
     "examples/tools/scaffold_example.py",
     "examples/tools/targets/README.md",
@@ -201,12 +205,14 @@
     "examples/tools/targets/change_plan.py",
     "examples/tools/targets/deployment_graph.py",
     "examples/tools/targets/entry_discovery.py",
+    "examples/tools/targets/field_order.py",
     "examples/tools/targets/interval_cover.py",
     "examples/tools/targets/java/PublicHistoryAgent.cpp",
     "examples/tools/targets/java/ResourceObserver.java.template",
     "examples/tools/targets/java/RuntimeHelperBytes.java",
     "examples/tools/targets/java/UpgradeClassLookup.java",
     "examples/tools/targets/java/UpgradeTrace.java",
+    "examples/tools/targets/memory_order.py",
     "examples/tools/targets/monitor_cover.py",
     "examples/tools/targets/monitor_histories.py",
     "examples/tools/targets/observer_actions.py",
@@ -234,13 +240,16 @@
     "examples/tools/targets/recorded_comparison.py",
     "examples/tools/targets/replay_candidate.py",
     "examples/tools/targets/resource_workflows.py",
+    "examples/tools/targets/route.py",
     "examples/tools/targets/runtime.py",
     "examples/tools/targets/runtime_jdk.py",
     "examples/tools/targets/schedule_reduction.py",
+    "examples/tools/targets/sidecar.py",
     "examples/tools/targets/startup_facts.py",
     "examples/tools/targets/synchronized_map.py",
     "examples/tools/targets/test_acceptance.py",
     "examples/tools/targets/test_change_plan.py",
+    "examples/tools/targets/test_field_order.py",
     "examples/tools/targets/test_monitor_coverage.py",
     "examples/tools/targets/test_observer_generation.py",
     "examples/tools/targets/test_observer_review.py",
@@ -531,6 +540,7 @@
     "verification/experiments/concurrency-proof-library/round-2/reactor.md",
     "verification/experiments/concurrency-proof-library/round-3/jackson.md",
     "verification/experiments/concurrency-proof-library/round-3/reactor.md",
+    "verification/experiments/concurrency-proof-library/round-4/jackson.md",
     "verification/experiments/concurrency-proof-library/utf8_cover.py",
     "verification/experiments/guided-java-pr-calibration-10/evaluate.py",
     "verification/experiments/guided-java-pr-calibration-10/measure.py",
@@ -1812,24 +1822,24 @@
     {
       "index": 57,
       "started": "2026-12-06T07:07:06.962Z",
-      "ended": "2026-12-06T16:00:54.389Z",
+      "ended": "2026-12-06T16:28:54.064Z",
       "turns": 2,
-      "api_calls": 93,
+      "api_calls": 214,
       "usage": {
-        "input_tokens": 273908,
-        "output_tokens": 49177,
-        "cache_read_input_tokens": 17191936,
+        "input_tokens": 328568,
+        "output_tokens": 108168,
+        "cache_read_input_tokens": 56106880,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 264857
+      "peak_context_tokens": 369714
     }
   ],
   "log": {
-    "sha256": "aba860e2be0131a9a0ab489406ff42f071a0b8a3077bd35515697d18ade3e9fd",
-    "bytes": 222890898,
-    "lines": 105242,
-    "gzip_bytes": 40907269,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/aba860e2be0131a9a0ab489406ff42f071a0b8a3077bd35515697d18ade3e9fd.jsonl.gz"
+    "sha256": "a32f688b4bb37701ea98cc00d8c8a76d2efc0f50b534fe91aa6266ba4bf5e1b8",
+    "bytes": 224095897,
+    "lines": 106194,
+    "gzip_bytes": 41108367,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/a32f688b4bb37701ea98cc00d8c8a76d2efc0f50b534fe91aa6266ba4bf5e1b8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8363,6 +8373,14 @@
       "summary": "Recover the sealed Jackson model and verify its measured Java coverage",
       "body": "Apply the case’s digest-checked protocol reader proposal. Either supported collector layout qualifies its single model result. A local copy alone leaves the attempt open and two collected results are refused. The original review stays sealed. Its 20 repaired JVM schedules visit 59 of 160 protocol states and cover 98 of 656 labelled transitions, with the compiled pre-store step still open. Record the refused Reactor view and reopen the previous handoff on its sealed line.\n\nReplayed the 40 marked histories from all 65 outputs of the four original Jackson jobs and checked Q3, Q4 and Q7. Dropping a history or changing an edge was rejected. The ordinary publisher recovered the model-only result on the original collector, the earlier round reproduced all 50 outputs and the six setup stops, and all 48 results-page links resolve. All 55 affected suites, the test-cost lint and four architecture checks passed. The suite rerun isolated the real Codex session ID from its synthetic trace fixtures.",
       "log_sha256": "aba860e2be0131a9a0ab489406ff42f071a0b8a3077bd35515697d18ade3e9fd"
+    },
+    {
+      "change_id": "trqxtynpnnkowzsnppkpzxwupzoztlsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check two-actor Java field publication orders (verification pending)",
+      "body": "Example 651 binds two original methods and field modifiers, one initialized receiver, one call per actor and both serial JVM controls. The reader enumerates all SC shared-access orders, checks each enabled prefix and its happens-before edges, and checks the return bound against ordinary write choices across synchronization orders. Register volatile publication, removal of volatile, and the plain store-buffer control. Retain the first value-only drivers and receipts separately from the controls that identify the loaded class.\n\nThe original and plain JVMs each returned -1, 42, 1 and 10 for the four serial selectors. Verified both class digests and distinct compile and observation toolchains. The example validator passed all three plans and the corpus checks, the tier lint passed, and all 134 affected suites passed. Job 20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c runs and rebuilds the concurrency evidence. Job 20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6 checks the separate strict serial property.",
+      "log_sha256": "a32f688b4bb37701ea98cc00d8c8a76d2efc0f50b534fe91aa6266ba4bf5e1b8"
     }
   ],
   "logs": {
@@ -9829,6 +9847,12 @@
       "lines": 13691,
       "gzip_bytes": 4359604,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/a120df243e55a64893edc33aaa7bd80ca9fff1bb210d9213259973a65c7c5560.jsonl.gz"
+    },
+    "a32f688b4bb37701ea98cc00d8c8a76d2efc0f50b534fe91aa6266ba4bf5e1b8": {
+      "bytes": 224095897,
+      "lines": 106194,
+      "gzip_bytes": 41108367,
+      "url": null
     },
     "a3543318299627735cf9440e86842ef260d3ce9a632ae585cdcffd99bd22e66b": {
       "bytes": 181345488,

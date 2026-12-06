@@ -1,0 +1,83 @@
+{
+  "$schema": "../schema/target.schema.json",
+  "schema": "example-target/v1",
+  "identity": {
+    "case": "volatile-publication",
+    "family": "volatile-publication",
+    "role": "control",
+    "sourceConfidence": "reproduced"
+  },
+  "history": {
+    "repository": "https://github.com/pilifs/in-the-loop",
+    "revisions": {
+      "original": {
+        "fixture": "original"
+      },
+      "plain": {
+        "mutant": {
+          "base": "original",
+          "patch": "controls/plain.patch",
+          "sha256": "2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4",
+          "description": "Remove the volatile modifier from the ready field."
+        }
+      }
+    },
+    "pairs": []
+  },
+  "preparation": {
+    "route": "fixture",
+    "jdks": [
+      "21"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "replay",
+      "kind": "replay",
+      "relation": "calibration",
+      "revision": "original",
+      "target": "litmus.Mailbox#serial(I)I",
+      "expected": "established"
+    },
+    {
+      "id": "mutant-replay",
+      "kind": "replay",
+      "relation": "calibration",
+      "revision": "plain",
+      "target": "litmus.Mailbox#serial(I)I",
+      "expected": "established"
+    },
+    {
+      "id": "serial-values",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "original",
+      "target": "litmus.Mailbox#serial(I)I",
+      "claim": "claims/serial-values.json",
+      "requires": [
+        "replay"
+      ],
+      "engine": "native",
+      "gaps": "strict",
+      "expected": "established"
+    }
+  ],
+  "controls": [
+    {
+      "id": "driver",
+      "kind": "driver",
+      "path": "driver/litmus/ReadMailbox.java"
+    },
+    {
+      "id": "jvm-oracle",
+      "kind": "oracle",
+      "path": "controls/oracle.py"
+    },
+    {
+      "id": "plain-flag",
+      "kind": "mutation",
+      "path": "controls/plain.patch"
+    }
+  ],
+  "memoryOrderContract": "memory-order.json"
+}

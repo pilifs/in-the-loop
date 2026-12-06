@@ -251,6 +251,9 @@ def main(argv):
     if len(argv) >= 2 and argv[1] == "--original-witness":
         from targets import original_witness
         return original_witness.main([argv[0], *argv[2:]])
+    if len(argv) >= 2 and argv[1] == "--memory-order":
+        from targets import memory_order
+        return memory_order.main([argv[0], *argv[2:]])
     if len(argv) >= 2 and argv[1] == "--monitor-histories":
         from targets import monitor_histories
         return monitor_histories.main([argv[0], *argv[2:]])

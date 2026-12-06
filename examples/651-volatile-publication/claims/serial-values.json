@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schema/target-claim.schema.json",
+  "schema": "example-target-claim/v1",
+  "kind": "property",
+  "property": "ordered-caller-values",
+  "statement": "The four single-thread control calls read the initial or published payload and distinguish the two serialized store-buffer orders by actor identity.",
+  "assume": "selector >= 0 && selector <= 3",
+  "assert": "(selector == 0 && result == -1) || (selector == 1 && result == 42) || (selector == 2 && result == 1) || (selector == 3 && result == 10)",
+  "observations": ["result", "exception"],
+  "bounds": {"unwind": 16, "maxArrayLength": 4}
+}

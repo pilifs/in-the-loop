@@ -1,0 +1,37 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "651",
+  "title": "What a volatile ready flag publishes to a second actor",
+  "summary": "Compare the values an initialized mailbox can return under sequential consistency and the Java memory model. Remove volatile and repeat with two plain stores and reads.",
+  "origin": "constructed",
+  "categories": [
+    "functional"
+  ],
+  "tags": [
+    "jvm-internals",
+    "race-condition",
+    "external-target",
+    "own-checker"
+  ],
+  "severity": "medium",
+  "subject": {
+    "system": "Java memory model",
+    "file": "original/litmus/Mailbox.java",
+    "symbol": "litmus.Mailbox#observe()I"
+  },
+  "approach": {
+    "id": "B9",
+    "name": "Regression verification",
+    "tool": "lib",
+    "engine": "native"
+  },
+  "change": {
+    "kind": "refactor",
+    "description": "Remove volatile from the ready flag while preserving both method bodies."
+  },
+  "target": "target.json",
+  "verdictLabel": "Registered volatile publication and plain-field controls",
+  "notes": [
+    "The registered actors each call one original instance method on the same safely published receiver. The ordinary JVM drivers check serial orders. The memory-order route checks the complete shared-access orders for this fragment."
+  ]
+}
