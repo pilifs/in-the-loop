@@ -3643,26 +3643,34 @@
     },
     {
       "change_id": "kqxxorptokvzpvtqpnznvszvsknrvtwy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "069cb523a3e7385e13d7bad71c64f72606705729",
+      "immutable": true,
       "summary": "Keep both filter-stop hypotheses and add one long proving session to the fix brief",
       "body": "At the user's word (2026-12-06), two changes to the queued in-the-loop-round-workflow-fixes-brief.md (not started). Item 10 now keeps two hypotheses for the night's filter stops and lets the agent weigh them, building the no-regrets measures either way: how a case is presented (a fix diff, bytecode and a parent-side witness in a fresh session), and what the code is about (Jackson Core #1825's two concurrency proof runs read the same kinds of things for 254 and 274 steps without a stop, while Kafka's and Reactor's network connection and session lifecycle cases stopped within 6 and 2 minutes). New item 12, the user's original intention (VF-122): a family's case proof runs continue one long proving session per client, Fable and Astra alike, each case delivered to it as work while it runs or as its next turn, with no two turns at once, each case keeping its own record, shared cases labelled assisted, and a way on when the provider flags a shared session.",
       "log_sha256": "8678b016b8afc126cb42812e9d82031a5024e903ebe3aec926be8d87621908cc"
     },
     {
       "change_id": "ottluoqoxlklzrmwxypklppyprqlzsmp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bf6e9f3e1d029c3880f8e558535c974062d1a163",
+      "immutable": true,
       "summary": "Change the settings of pr-reactor-core-4440-80bfe18d752b on the brief queue",
       "body": "`brief_queue.py set pr-reactor-core-4440-80bfe18d752b`: {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "8678b016b8afc126cb42812e9d82031a5024e903ebe3aec926be8d87621908cc"
     },
     {
       "change_id": "loztmrmrrozozzvnqqtxmuqlwukkyxrm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c7f85a2b867b8c0d642c5dd4c99cff53c546e90c",
+      "immutable": true,
       "summary": "Merge the advisor's fix-brief items on filter-stop hypotheses and one long proving session",
       "body": "Brings in change kqxxorptokvz from advisor-notes, at the user's word: llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md, byte-identical to the user's source. Item 10 keeps two filter-stop hypotheses (how a case is presented, and what the code is about: Jackson's long concurrency runs were not stopped, Kafka's and Reactor's network-session cases were), and new item 12 takes up the user's original intention from VF-122: a family's case proof runs continue one long proving session per client, each case delivered as work while it runs or as its next turn, never two turns at once. The queue entry is unchanged.",
+      "log_sha256": "8678b016b8afc126cb42812e9d82031a5024e903ebe3aec926be8d87621908cc"
+    },
+    {
+      "change_id": "tutzkqwrxupymtytyuvsxpvvmznmswnw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal round 3 of in-the-loop-concurrency-proof-library",
+      "body": "Every membership of round 3 of the brief in-the-loop-concurrency-proof-library has a landed report or a recorded disposition (1 refused, 1 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/3/results/c69fc957c6844e1717cac5b8bce243ec674ae5d681e0714b5d0c8742a208c1d8.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/3/results/c69fc957c6844e1717cac5b8bce243ec674ae5d681e0714b5d0c8742a208c1d8.md is what the brief's next phase is given.",
       "log_sha256": "8678b016b8afc126cb42812e9d82031a5024e903ebe3aec926be8d87621908cc"
     }
   ],
