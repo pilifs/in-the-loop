@@ -1,0 +1,24 @@
+# Generation record — Jackson Core #1825
+
+| Input, in order | State | Handoff |
+|---|---|---|
+| 1 · [fasterxml/jackson-core#1825](https://github.com/FasterXML/jackson-core/pull/1825) | written | [Brief](pr-jackson-core-1825-0fd665985893-brief.md) · [Frozen plan](../../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/plan.json) |
+
+**Authoring checks**
+
+| Input | Outcome |
+|---|---|
+| [Workflow comparison](../../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/comparison.json), PR metadata, PR files and the local bare mirror | GitHub records the merge on 2026-11-23. The mirror gives `a32eb36d3241d012afadad84e6dc083d2a92549f` as the sole parent of `c89e614a44f956ca870b391eadf5072185860074`. The submitted head `36e48464c7467ec12f67c2cc5a62e663b9b11f30` is absent from this mirror. The PR API supplies that head and the target tip. All four submitted paths, landed blob IDs, addition/deletion counts, hunk coordinates and changed/context lines match the landed diff. |
+| Ordered `[{url,before,after}]` from the comparison, passed to `brief_queue.py classify` and `earlier_work.py` with the submitted URL list | Position 1 matches the [frozen decision](pr-jackson-core-1825-0fd665985893-brief.routing.json) at `956d6d794c7684c9b2460e05f0e5527b551b95e78b6349eedf32bd8f8a7e06e4`. Four changed paths, three subjects, one build-proof row, no audit request. The [lookup](pr-jackson-core-1825-0fd665985893-brief.earlier-work.json) yielded 26 evidence paths and one proposal. EW-1 is adopted. The #1695 and #1693 local caller files matched the evidence revisions named in the brief. |
+| Both pinned `BufferRecycler` implementations, `RecyclerPool`, the fixed tests and [issue #1824](https://github.com/FasterXML/jackson-core/issues/1824) | The default constructor places pool and first byte slots at 32 and 33 in a 73-element array. Both reject a second non-null owner. Linked plus null changes exception precedence in source and retains the first pool. The two new stress oracles count bad trials, and the link test sums deliveries across pools. Upstream reported 3 and 8 bad trials before the fix and 43 passing tests after it. No product call, build, test or checker was run for this brief. |
+| Release-note blobs, fixed contributor instructions and `caller-runtime` archive manifests | Each original archive has 283 members. Neither changed note appears by path or same-side content digest. Recorded a documentation correction proposal with its source basis and predecessor in the plan. The assessment keeps its frozen decision. |
+| Prior setup request, lock and three receipts, round-2 signatures and qualification | Setup previously reached tests-run for `landed-tests` (24 tests total) and builds for both other tasks. Both sides use the reconstructed parent and list the original Jackson JAR followed by fastdoubleparser 2.0.1. The eight frozen checker files match the recorded digests at `69aeb5027ec965b0992033574313e639ed469f59`. The qualified wrong-array witness belongs to example 650. Round 1 stopped at the setup handoff. |
+| Handoff final check across the brief, plan, comparison, both routing records, lookup and receipts | One input has one case. The validator accepted all seven rows, their subject, controls and falsifiers. The proposed correction replays in memory against the frozen predecessor. All 14 local links resolve, the reuse sentence matches verbatim, and all four role bindings match the lock and original JAR evidence. Each prediction has a public falsifier or, for Q7, both a public projection and a strict success criterion. Historical results have sources. |
+
+The repository’s changed-file selector ran 149 tests across four Python test files. All passed.
+
+**Open questions.** The exact-build JVM traces, the Jackson PC and first strict receipt for the repaired exchange belong to verification. Exception precedence on linked plus null is unspecified in the API. JLS §15.12.3 and the explicit result cast predict a RecyclerPool-returning Jackson call-site descriptor for Q7. The actual bytecode binding remains to be checked. Q6 registers the concrete handler difference as a compatibility candidate. Per-link callback entry under interference, all schedules, stale callers, the memory model and arbitrary histories remain open. Downstream repackaging of release documentation is unknown.
+
+**Four-rule audit.** One `Variation` row (Q2), one reversal. Zero orders left open in the registered histories. Zero product observations need more than in-process public API calls. One additional proof obligation (Q7) requires strict checker evidence for the internal exchange. One `Remaining defect` row (Q6).
+
+The brief is complete for 1 pull request.
