@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T02:48:51.631Z",
-  "duration_seconds": 1761685,
+  "ended": "2026-12-06T02:51:16.254Z",
+  "duration_seconds": 1761830,
   "stats": {
-    "turns": 3073,
-    "api_calls": 13013,
-    "tool_calls": 11382,
+    "turns": 3074,
+    "api_calls": 13016,
+    "tool_calls": 11384,
     "tool_errors": 114,
     "compactions": 29,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32480,
-      "output_tokens": 5157327,
-      "cache_read_input_tokens": 4266238785,
-      "cache_creation_input_tokens": 17894342
+      "input_tokens": 32488,
+      "output_tokens": 5159036,
+      "cache_read_input_tokens": 4267576867,
+      "cache_creation_input_tokens": 17896973
     }
   },
   "tools": {
-    "Bash": 10901,
+    "Bash": 10903,
     "SendMessage": 232,
     "Edit": 78,
     "ToolSearch": 39,
@@ -506,24 +506,24 @@
     {
       "index": 29,
       "started": "2026-12-05T13:27:32.083Z",
-      "ended": "2026-12-06T02:48:51.631Z",
-      "turns": 36,
-      "api_calls": 293,
+      "ended": "2026-12-06T02:51:16.254Z",
+      "turns": 37,
+      "api_calls": 296,
       "usage": {
-        "input_tokens": 676,
-        "output_tokens": 152755,
-        "cache_read_input_tokens": 82170768,
-        "cache_creation_input_tokens": 1063514
+        "input_tokens": 684,
+        "output_tokens": 154464,
+        "cache_read_input_tokens": 83508850,
+        "cache_creation_input_tokens": 1066145
       },
-      "peak_context_tokens": 445189
+      "peak_context_tokens": 447820
     }
   ],
   "log": {
-    "sha256": "452b404a1b01d6852c68ba5f952da163624b5e5e1bc39bf4091ebc84e5db1853",
-    "bytes": 198089393,
-    "lines": 116424,
-    "gzip_bytes": 30865292,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/452b404a1b01d6852c68ba5f952da163624b5e5e1bc39bf4091ebc84e5db1853.jsonl.gz"
+    "sha256": "fb75e5431310082ab15583b65e5cc56650abc985f0102fb5bbe4e295bac7d436",
+    "bytes": 198128468,
+    "lines": 116457,
+    "gzip_bytes": 30869262,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/fb75e5431310082ab15583b65e5cc56650abc985f0102fb5bbe4e295bac7d436.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -32662,6 +32662,14 @@
       "summary": "Record the watcher's stop on the transfer-10 setup run",
       "body": "D001: stop after its first cycle, with only its pin job left (request for the ten PRs filed, 0 check errors). The setup had started out of turn when the concurrency library's round looked stuck; the library's family has asked for its turn back, and this setup continues from its pin result at transfer-10's turn.",
       "log_sha256": "452b404a1b01d6852c68ba5f952da163624b5e5e1bc39bf4091ebc84e5db1853"
+    },
+    {
+      "change_id": "qxkqzkluyvxrlnlsrvnuqpwqpynxqoot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold in-the-loop-concurrency-transfer-10 in the dead-letter list",
+      "body": "in-the-loop-concurrency-transfer-10 stays in the brief queue's dead-letter list whatever the line does: Started out of turn at 02:37 when the concurrency library's round looked stuck; transfer-10 transfers against the frozen library, so it waits until the library brief has finished. Its setup request and pin job (20261206-023956-concurrency-transfer-pin-0cc27522) are kept; release it after the library.. `brief_queue.py release in-the-loop-concurrency-transfer-10` ends the hold.",
+      "log_sha256": "fb75e5431310082ab15583b65e5cc56650abc985f0102fb5bbe4e295bac7d436"
     }
   ],
   "logs": {
@@ -45400,6 +45408,12 @@
       "lines": 107848,
       "gzip_bytes": 28331610,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/fb6e04a16e339e163c4658098e84c2cab3282ab805b8efd45e853f4714de7cd4.jsonl.gz"
+    },
+    "fb75e5431310082ab15583b65e5cc56650abc985f0102fb5bbe4e295bac7d436": {
+      "bytes": 198128468,
+      "lines": 116457,
+      "gzip_bytes": 30869262,
+      "url": null
     },
     "fb7ca9240f484f3337800918eda3b3f97336824f750acb75baaf3896dceaec89": {
       "bytes": 120929175,
