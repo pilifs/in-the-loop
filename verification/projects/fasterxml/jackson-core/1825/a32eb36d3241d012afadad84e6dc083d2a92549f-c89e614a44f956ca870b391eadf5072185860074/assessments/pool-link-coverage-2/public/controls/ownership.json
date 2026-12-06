@@ -1,0 +1,24 @@
+{
+  "schema": "finite-jvm-observations/v1",
+  "fields": {
+    "linked": {
+      "entry": "LinkedRelease#firstRelease(I)I",
+      "encoding": "matches"
+    },
+    "empty": {},
+    "storage": {}
+  },
+  "cases": [
+    {
+      "id": 0,
+      "input": {
+        "release": 1
+      },
+      "expected": {
+        "linked": "r|true:0,false:1,false:1|A(r,false)@2|normal",
+        "empty": "false:0,false:0|[]|normal",
+        "storage": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+      }
+    }
+  ]
+}

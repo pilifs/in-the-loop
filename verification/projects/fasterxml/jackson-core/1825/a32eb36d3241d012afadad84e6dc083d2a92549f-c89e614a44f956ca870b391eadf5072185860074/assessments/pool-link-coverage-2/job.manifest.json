@@ -1,0 +1,57 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-core-1825-0fd665985893-proof",
+  "created": "2026-12-06T04:11:20.571815+00:00",
+  "title": "Review https://github.com/fasterxml/jackson-core/pull/1825 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/fasterxml/jackson-core/pull/1825 on the pinned landed change",
+        "description": "Observe pool ownership and exception dispatch on both original Jackson Core builds. Check the repaired release’s exchange of the exact receiver’s pool reference with null on one serial path.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-core-1825-0fd665985893",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "target:change-plan",
+            "target:replay",
+            "jvmcontract:prove"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "needs": [
+          {
+            "readiness": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "5m",
+          "timeout": "15m"
+        },
+        "steps": [
+          {
+            "name": "Observe both Jackson deployments and check the first linked release on the fix",
+            "run": "python3 verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/public/adapter/measure_pool.py verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2 3fc269b2c4d9a4767fae29966cebbeec74ce3113fda52e77de9a56fc0a7b37d3",
+            "phase": "proof"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/runs"
+        ],
+        "expected": "Twelve original JVM histories, six paired change-plan checks and the first fix-only strict numbered result with the Jackson and JDK sites, including any product refusal."
+      }
+    }
+  ]
+}

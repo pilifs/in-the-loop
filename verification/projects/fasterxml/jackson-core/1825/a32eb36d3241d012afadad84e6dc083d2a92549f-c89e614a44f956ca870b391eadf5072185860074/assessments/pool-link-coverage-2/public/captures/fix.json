@@ -1,0 +1,100 @@
+{
+  "schema": "upstream-jar-build/v1",
+  "recipe": {
+    "repository": "https://github.com/FasterXML/jackson-core",
+    "commit": "c89e614a44f956ca870b391eadf5072185860074",
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "build": {
+      "tool": "maven",
+      "jdk": "21",
+      "argv": [
+        "mvn",
+        "-B",
+        "-e",
+        "--no-transfer-progress",
+        "package",
+        "dependency:build-classpath",
+        "-DincludeScope=runtime",
+        "-Dmdep.outputFile=target/itl-runtime-classpath.txt"
+      ]
+    }
+  },
+  "artifacts": [
+    {
+      "path": "built/jackson-core-3.3.1-SNAPSHOT.jar",
+      "sha256": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa",
+      "role": "original",
+      "coordinates": "tools.jackson.core:jackson-core:3.3.1-SNAPSHOT",
+      "origin": "verification/readiness/receipts/df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3.json (caller-runtime fix)"
+    },
+    {
+      "path": "lib/fastdoubleparser-2.0.1.jar",
+      "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+      "role": "dependency",
+      "coordinates": "ch.randelshofer:fastdoubleparser:2.0.1",
+      "origin": "verification/readiness/receipts/df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3.json (resolved runtime)"
+    }
+  ],
+  "build": {
+    "checkout": {
+      "commit": "c89e614a44f956ca870b391eadf5072185860074",
+      "parents": [
+        "a32eb36d3241d012afadad84e6dc083d2a92549f"
+      ],
+      "tree": "54a860494bde1a431f1a4f4c2c4cc0705fcd29d8",
+      "fetchedFrom": "https://github.com/FasterXML/jackson-core",
+      "changedByBuild": []
+    },
+    "outputs": {
+      "original": "target/jackson-core-3.3.1-SNAPSHOT.jar",
+      "jars": [
+        {
+          "path": "target/jackson-core-3.3.1-SNAPSHOT.jar",
+          "sha256": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa",
+          "auxiliary": false
+        }
+      ],
+      "selectedClass": "tools/jackson/core/util/BufferRecycler.class",
+      "selectedClassSha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5"
+    },
+    "toolchain": {
+      "jdk": {
+        "id": "tool:jdk-21.0.13-9-LTS",
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      "maven": "3.10.0"
+    },
+    "readiness": "verification/readiness/receipts/df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3.json",
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1825-c5af6af50249/cases/pr-1825.json fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 0,
+        "seconds": 41.1
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/pr-jackson-core-1825-c5af6af50249/cases/pr-1825.json parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 0,
+        "seconds": 12.2
+      }
+    ],
+    "setupOperation": "verification/readiness/df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3.json",
+    "setupJob": "20261205-143930-pr-jackson-core-1825-pr-1825-caller-runti-6a222a66",
+    "setupConditions": {
+      "archive": "jackson-core-3.3.1-SNAPSHOT.jar",
+      "changed": null,
+      "differences": {
+        "added": [],
+        "changed": [
+          "tools/jackson/core/util/BufferRecycler$Gettable.class"
+        ],
+        "removed": []
+      },
+      "entry": "tools/jackson/core/util/BufferRecycler$Gettable.class",
+      "holds": true,
+      "repacked": "entries"
+    }
+  }
+}
