@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261205-143930-pr-jackson-core-1825-pr-1825-caller-runti-6a222a66",
+  "title": "pr-1825: caller-runtime on the prepared inputs",
+  "description": "A task of the setup pr-jackson-core-1825-c5af6af50249 (request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "pr-jackson-core-1825-c5af6af50249"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-1"
+    ],
+    "proof-generation": [
+      "1d47d3d20af0e914ddd8d0339b28e14bdf763ecb0f4bafc00e498be9ea518a5b"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1825-c5af6af50249-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-jackson-core-1825-c5af6af50249"
+    ],
+    "proof-family": [
+      "in-the-loop-concurrency-proof-library"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "pr-1825",
+  "batch": {
+    "id": "pr-jackson-core-1825-c5af6af50249",
+    "row": "pr-1825-caller-runtime",
+    "work": "6a222a6616ee95422be11801fbef927a4cc11b6985ed711268937c555277cfa8"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-05T14:39:30.761302+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "mkdir -p verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1825-c5af6af50249/cases/pr-1825.json fix \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    },
+    {
+      "name": "parent",
+      "run": "mkdir -p verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1825-c5af6af50249/cases/pr-1825.json parent \"$ITL_READINESS_OUT\"",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/caller-runtime/tests-fix.json",
+    "verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/caller-runtime/artifacts-fix.json",
+    "verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/caller-runtime/tests-parent.json",
+    "verification/setups/pr-jackson-core-1825-c5af6af50249/out/pr-1825/caller-runtime/artifacts-parent.json"
+  ],
+  "format": 4
+}
