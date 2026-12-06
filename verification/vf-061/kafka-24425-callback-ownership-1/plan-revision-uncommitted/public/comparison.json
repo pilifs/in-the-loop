@@ -1,0 +1,71 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/kafka/pull/24425",
+  "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+  },
+  "entry": "ShareSessionCache.connectionDisconnectListener().onDisconnect(String) on the original ClientConnectionDisconnectListener receiver",
+  "questions": [
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "q2"
+      ],
+      "history": "Reverse only the order of R and normal completion of the old disconnect. Use the same recording listener and replacement operation, now running R immediately after onDisconnect returns.",
+      "prediction": "On both, old leave sees O, empty sees Z, disconnect returns Z, then R installs N. The fixed leave receives old. The remove inside R now returns null.",
+      "basis": "When the last owner departs before a new one arrives, empty is a real transition. No operation after R belongs to old.",
+      "refutation": "An early replacement, a missing or late empty, a live old object after return or a final read other than N on either revision.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "leave:O > empty:Z > return:Z > replace[removed=null]:N"
+        },
+        "fix": {
+          "return": "leave(old):O > empty:Z > return:Z > replace[removed=null]:N"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "q3"
+      ],
+      "history": "Disconnect the actual old owner with a returning recorder. Keep the owner unchanged throughout the callback and omit R.",
+      "prediction": "On both, leave reads O, then empty reads Z, then the call returns Z. The landed leave carries old. Check removal of the original member and both of its partitions.",
+      "basis": "The sole registered connection is genuinely gone. Its two entries account for the entire cache.",
+      "refutation": "A no-op disconnect, empty before leave, a surviving owner, a count of zero in place of an absent group, or any other non-Z final read.",
+      "control": "q5",
+      "expected": {
+        "parent": {
+          "return": "leave:O > empty:Z > return:Z"
+        },
+        "fix": {
+          "return": "leave(old):O > empty:Z > return:Z"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Control",
+      "args": [
+        "q5"
+      ],
+      "history": "During the first old leave, before any mutation, call onDisconnect(old) once again on the same receiver. Record inner return and then allow outer leave to return normally. No R.",
+      "prediction": "Both record one leave in O. The inner call returns O without another callback. Only the outer call delivers empty and returns Z.",
+      "basis": "One connection mapping authorizes one disconnect cleanup. This isolates a duplicate delivery for the same generation while the first is still active.",
+      "refutation": "A second leave, empty or debit before the inner return, or a surviving old member after the outer return.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "leave:O > inner-return:O > empty:Z > return:Z"
+        },
+        "fix": {
+          "return": "leave(old):O > inner-return:O > empty:Z > return:Z"
+        }
+      }
+    }
+  ]
+}

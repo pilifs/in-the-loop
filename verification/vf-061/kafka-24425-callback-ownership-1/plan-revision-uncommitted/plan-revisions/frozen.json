@@ -1,0 +1,385 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/kafka/pull/24425",
+  "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+  },
+  "assessment": "callback-ownership-1",
+  "routingSha256": "484b528fcf95215d38c74f82419eb92daaee6f0b7149975912d1b7913c42f6c2",
+  "summary": "Identify the owner and partition count before and after Kafka delivers a disconnect callback, including an exceptional return and a second departure.",
+  "entry": "ShareSessionCache.connectionDisconnectListener().onDisconnect(String) on the original ClientConnectionDisconnectListener receiver",
+  "brief": "llm-dlc/loops/pr-kafka-24425-8bb0dfe85a66-brief.md",
+  "setupRequest": "verification/setups/java-pr-intake-2026-11-30/request.json",
+  "route": {
+    "kind": "numbered-target",
+    "setupTask": "retained-runtime",
+    "sourceOnly": true,
+    "asset": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callback-ownership-1/target",
+    "qualification": "Controlled schedules on the original two Kafka deployments with independent public JVM readbacks. Record the first unmatched instruction or callback edge if correspondence stops."
+  },
+  "environments": {
+    "compile": {
+      "task": "retained-runtime",
+      "match": "exact",
+      "version": "17.0.21+9",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    "observation": {
+      "task": "retained-runtime",
+      "match": "exact",
+      "version": "17.0.21+9",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+      "artifacts": {
+        "parent": {
+          "kafka-server-4.5.0-SNAPSHOT.jar": "d8c028067bb4b286f8e2847f04870a79995f4ce8826af43c242f83b7051b5c1b"
+        },
+        "fix": {
+          "kafka-server-4.5.0-SNAPSHOT.jar": "2112465052e1407d2c713c2a8c7f973c12ac65adc90e93a7f821302856dcac31"
+        }
+      }
+    },
+    "checker": {
+      "task": "retained-runtime",
+      "match": "exact",
+      "version": "17.0.21+9",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+      "artifacts": {
+        "parent": {
+          "kafka-server-4.5.0-SNAPSHOT.jar": "d8c028067bb4b286f8e2847f04870a79995f4ce8826af43c242f83b7051b5c1b"
+        },
+        "fix": {
+          "kafka-server-4.5.0-SNAPSHOT.jar": "2112465052e1407d2c713c2a8c7f973c12ac65adc90e93a7f821302856dcac31"
+        }
+      }
+    },
+    "upstream-test": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "17.0.21+9",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    }
+  },
+  "subjects": [
+    {
+      "subjectId": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "decision": "build-proof",
+      "method": "controlled-schedule",
+      "minimumInput": "original implementation and a registered concurrency invariant"
+    },
+    {
+      "subjectId": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "decision": "scope",
+      "method": "pinned-source",
+      "minimumInput": "test invocation or oracle in the pinned blobs"
+    }
+  ],
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "apache/kafka#24425.1",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "domain": "Run R during old’s leave callback, then let that callback return normally.",
+      "statement": "On both, leave sees O and R installs N while old’s callback is outstanding. Parent then calls empty and returns P. Landed returns N with the exact replacement object and only the old leave.",
+      "basis": "The key stays equal across R. Only the owner changes. The replacement contributes five partitions and the landed listener contract protects a different connection. Parent’s trailing removal uses the old object’s size, so 5 − 2 = 3.",
+      "falsifier": "A callback argument or read at either boundary differs, parent keeps N, or landed loses N, debits its partitions or emits empty.",
+      "tasks": {
+        "parent": "q1-parent",
+        "fix": "q1-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "leave:O > replace[removed=O]:N > empty:P > return:P"
+        },
+        "fix": {
+          "return": "leave(old):O > replace[removed=O]:N > return:N"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "apache/kafka#24425.2",
+      "role": "Variation",
+      "subjectId": "subject-af0190bfc1b8",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "domain": "Reverse only the order of R and normal completion of the old disconnect. Use the same recording listener and replacement operation, now running R immediately after onDisconnect returns.",
+      "statement": "On both, old leave sees O, empty sees Z, disconnect returns Z, then R installs N. The fixed leave receives old. The remove inside R now returns null.",
+      "basis": "When the last owner departs before a new one arrives, empty is a real transition. No operation after R belongs to old.",
+      "falsifier": "An early replacement, a missing or late empty, a live old object after return or a final read other than N on either revision.",
+      "tasks": {
+        "parent": "q2-parent",
+        "fix": "q2-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "leave:O > empty:Z > return:Z > replace[removed=null]:N"
+        },
+        "fix": {
+          "return": "leave(old):O > empty:Z > return:Z > replace[removed=null]:N"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "apache/kafka#24425.3",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "control": "q5",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "domain": "Disconnect the actual old owner with a returning recorder. Keep the owner unchanged throughout the callback and omit R.",
+      "statement": "On both, leave reads O, then empty reads Z, then the call returns Z. The landed leave carries old. Check removal of the original member and both of its partitions.",
+      "basis": "The sole registered connection is genuinely gone. Its two entries account for the entire cache.",
+      "falsifier": "A no-op disconnect, empty before leave, a surviving owner, a count of zero in place of an absent group, or any other non-Z final read.",
+      "tasks": {
+        "parent": "q3-parent",
+        "fix": "q3-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "leave:O > empty:Z > return:Z"
+        },
+        "fix": {
+          "return": "leave(old):O > empty:Z > return:Z"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "apache/kafka#24425.4",
+      "role": "Challenge",
+      "subjectId": "subject-af0190bfc1b8",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "domain": "After the complete q1 history, call onDisconnect(new) and observe a second public disconnect from entry through return.",
+      "statement": "Parent enters the second call in P, emits one more empty without a new leave and returns P. Landed starts in N, calls leave for new, then empty, and returns Z. Compare the whole two-call trace.",
+      "basis": "The replacement actually registered new. Only an owner still present can supply its second leave. Releasing the final live five-partition session should account for all five.",
+      "falsifier": "Wrong owner or count at either return, missing parent residual of three, a second parent leave, or missing or misordered landed leave(new) and empty.",
+      "tasks": {
+        "parent": "q4-parent",
+        "fix": "q4-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "leave:O > replace[removed=O]:N > empty:P > return:P > empty:P > return:P"
+        },
+        "fix": {
+          "return": "leave(old):O > replace[removed=O]:N > return:N > leave(new):N > empty:Z > return:Z"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "apache/kafka#24425.5",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "domain": "During the first old leave, before any mutation, call onDisconnect(old) once again on the same receiver. Record inner return and then allow outer leave to return normally. No R.",
+      "statement": "Both record one leave in O. The inner call returns O without another callback. Only the outer call delivers empty and returns Z.",
+      "basis": "One connection mapping authorizes one disconnect cleanup. This isolates a duplicate delivery for the same generation while the first is still active.",
+      "falsifier": "A second leave, empty or debit before the inner return, or a surviving old member after the outer return.",
+      "tasks": {
+        "parent": "q5-parent",
+        "fix": "q5-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "leave:O > inner-return:O > empty:Z > return:Z"
+        },
+        "fix": {
+          "return": "leave(old):O > inner-return:O > empty:Z > return:Z"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "apache/kafka#24425.6",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "control": "q3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "domain": "No replacement. The recorder logs the first old leave and throws a preallocated unchecked E before mutating the cache. Catch at the public entry. The same listener would return normally on its next invocation. Retry onDisconnect(old) once.",
+      "statement": "On both, leave reads O. At the first catch the exception is the identical E, O is still live and no empty occurred. The retry returns normally, emits nothing and still reads O. Record the throw/catch and retry as distinct observations.",
+      "basis": "The first call consumes the connection mapping before notification. A throw bypasses trailing cleanup. The residual risk is an unreachable disconnect cleanup for a still-counted member. The interface specifies no recovery policy.",
+      "falsifier": "A different exception or a normal first return, changed state at the catch, a second notification, or release of the two partitions on retry.",
+      "tasks": {
+        "parent": "q6-parent",
+        "fix": "q6-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "leave:O > throw:E > catch-same:O > retry-return:O"
+        },
+        "fix": {
+          "return": "leave(old):O > throw:E > catch-same:O > retry-return:O"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "apache/kafka#24425.7",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "control": "q5",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "domain": "Inside old’s leave, perform R, then disconnect new to completion before old’s callback returns. The nested leave only records and returns. Read both empty callbacks and both returns.",
+      "statement": "Both enter old leave in O and new leave in N. Inner cleanup emits empty and returns Z. Outer cleanup emits empty again and also returns Z. No member arrives or leaves between the two empty deliveries.",
+      "basis": "Each active disconnect checks for an empty group on its way out. A missing group counts as zero. The listener therefore receives two empty notifications for one final transition to empty. Its Javadoc defines the condition and gives no once-per-transition guarantee.",
+      "falsifier": "One empty call, more than two, a second debit, or a new arrival or departure between the two empty callbacks on either revision.",
+      "tasks": {
+        "parent": "q7-parent",
+        "fix": "q7-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "leave:O > replace[removed=O]:N > leave:N > empty:Z > inner-return:Z > empty:Z > return:Z"
+        },
+        "fix": {
+          "return": "leave(old):O > replace[removed=O]:N > leave(new):N > empty:Z > inner-return:Z > empty:Z > return:Z"
+        }
+      }
+    }
+  ],
+  "registration": {
+    "predecessor": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/review.md",
+    "hint": "verification/experiments/concurrency-proof-library/round-1/kafka.md",
+    "method": "controlled-schedule",
+    "firstAttempt": "q1 on both pins. Compare the real cache through the public disconnect receiver. Begin with the saved old object and two partitions; at old leave entry verify the snapshot and release of the cache monitor. Install new before old returns. Bind the normal and exceptional successors of listener dispatch separately.",
+    "bounds": {
+      "keys": 1,
+      "group": "G",
+      "member": "new Uuid(1,2).toString()",
+      "topic": "T, new Uuid(3,4)",
+      "cacheCapacity": 3,
+      "connections": [
+        "old",
+        "new"
+      ],
+      "generations": 2,
+      "partitions": {
+        "old": [
+          0,
+          1
+        ],
+        "new": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "actors": "At most two logical actors: one old disconnect and a replacer or second disconnect. Reentrant callbacks can realize the specified order in one thread. When two threads participate, use a bounded handoff and take each snapshot with the writer quiescent.",
+      "histories": "Seven specified histories with their callback boundaries. At most one replacement, two calls to onDisconnect, one preallocated unchecked exception E, and one level of callback reentry. Keep the logical old snapshot pending until its callback returns or throws. No clocks, network, random sleeps or fairness assumption."
+    },
+    "setup": "Take per-side ordered paths and digests from the retained-runtime receipt and original-deployment.json. The earlier public/inputs.json locates 38 retained files per pin. Target preparation must stage these bytes by digest for its checker and original JVM. Start each history with its own cache. Compile the observer and record its defining classes, listener dispatch, full classpath, original receiver, JDK and checker identity.",
+    "deployment": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/original-deployment.json",
+    "inputs": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/public/inputs.json",
+    "priorRuntime": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/public/runtime.json",
+    "priorRuntimeSha256": "4b6cb72158033020a7f27d1436bc35f9942827b9026e8f833b19fb28995ae2e7",
+    "caller": "Register an in-process ShareGroupListener through the public cache API. Compare group and member arguments and the connection argument on the fix. Save the old reference and a distinct new reference at R. R = synchronized(cache) { remove(K); maybeCreateSession(G,M,fivePartitions,new); }. On q2 the remove returns null, otherwise it must return the original object. Read get(K), connectionId if present, size, numMembers(G), totalPartitions in that order. Prove identity and count observations at the indicated cut before advancing either actor.",
+    "observations": {
+      "O": [
+        "identical old reference",
+        "old",
+        1,
+        1,
+        2
+      ],
+      "N": [
+        "identical replacement reference",
+        "new",
+        1,
+        1,
+        5
+      ],
+      "Z": [
+        null,
+        null,
+        0,
+        null,
+        0
+      ],
+      "P": [
+        null,
+        null,
+        0,
+        null,
+        3
+      ],
+      "trace": "Each return string in expected is an ordered projection. Colon pairs event with state, except throw:E identifies the preallocated object. 'leave' on parent must have exactly G,M; 'leave(id)' on fix must also carry that connection. All empty events must carry G. Record raw arguments, object identity, entry and normal/exceptional callback exits, separately from the projection. 'return', 'inner-return' and 'retry-return' are returns of onDisconnect. Preserve the callback invocation depth. The replace event includes the identity returned by remove(K) before installing N, or null if K was absent."
+    },
+    "invariant": "For distinct connection IDs at one key, a normally finishing old disconnect must leave a replacement installed during its outstanding leave callback intact, with one member and five total partitions. An unchanged owner must be removed with its full charge. No disconnect may charge a departure twice. A thrown notification has its own observed successor; retryability is a question.",
+    "bytecode": {
+      "class": "org.apache.kafka.server.share.session.ShareSessionCache",
+      "method": "maybeRemoveAndNotifyListenersOnMemberLeave",
+      "parent": {
+        "classSha256": "14e2ebfa154d47795d4e3513a424de25d8b1d719f5418acfbc3a99300880069b",
+        "parameters": [
+          "ShareSessionKey"
+        ],
+        "edges": "get at 6, save ShareSession at 9, normal monitorexit at 22, two-argument listener dispatch at 56, fallback remove(savedSession) at 63. In the synchronized removal, Map.remove(key) is at 8 and the subtraction uses the snapshot's cachedSize() at 27."
+      },
+      "fix": {
+        "classSha256": "eb4901bf103b2e21bd183f98c8a79ab67c687598c6a6f798908d6827a25e67a9",
+        "parameters": [
+          "ShareSessionKey",
+          "String"
+        ],
+        "edges": "Read map at 10, compare connection at 31 and save the boolean at 42, normal monitorexit at 56, three-argument listener dispatch at 92, call removeIfConnectionMatches at 100. In that synchronized method, map read at 5, equals at 23, branch at 26 and conditional remove at 31."
+      }
+    },
+    "correspondence": "Bind the consumed connection mapping, pre-monitor-exit snapshot, actual outside-monitor callback, normal return or propagated E, guarded or stale removal, and empty notification to runtime evidence. Split any proposed transition across which a peer can read O or N, replace the owner, perform a second disconnect, or see E escape. Record an original bytecode location for each matched edge and the first unmatched operation, its bound, side, and original receipt.",
+    "negativeControl": "Double departure: an independently checked q5 trace with a second leave for the already consumed old mapping, or a second debit of two old partitions, must fail. The q3 trace with exactly one real removal must pass. In q7 the nested new departure is genuine; identify it separately and count both empty deliveries.",
+    "reporting": "Keep original JVM samples, upstream test outcomes, the predecessor's 84-state TLC result and any newly qualified native/checker claim distinct. Report each measured remaining defect first. An incomplete edge, unsupported library call, or missing independent control leaves correspondence open on that side."
+  },
+  "openInputs": [
+    "The predecessor handoff records input-lock digest a4f354c22f26c4ff5ad9f0792a7fa408044034fd949b139a19c7e286823acd4e. The current request’s lock hashes to 0fbea78092ee83b40b95b4a0a22e3f29a6494e29fd4221b57bf14719c8631d6e. Reuse the ready receipts via a new assessment handoff that binds the current lock. The Kafka trees, held server archives and JDK tree agree with the prior deployment.",
+    "Whether the checker can execute the public disconnect entry and match callback dispatch, normal/exceptional return and hash-map/monitor operations on the retained original bytes. No new caller or checker receipt exists at generation.",
+    "Recovery on an unchecked listener failure and once-per-transition delivery of group empty have no documented public guarantee. Measure exception identity, state, retry and callback multiplicity.",
+    "A generation-bound record lease remains open in predecessor q6. The one-key cache fixture has no per-offset ownership observer."
+  ],
+  "questions": [],
+  "auditRequested": false,
+  "routingCorrection": null
+}
