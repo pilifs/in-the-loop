@@ -1,0 +1,234 @@
+{
+  "plan": {
+    "example": "pr-jackson-core-1825-0fd665985893",
+    "task": "q7-fix",
+    "kind": "prove",
+    "relation": "preservation",
+    "target": "tools.jackson.core.util.BufferRecycler#releaseToPool()V",
+    "revisions": [
+      "fix"
+    ],
+    "claim": {
+      "task": "q7-fix",
+      "kind": "prove",
+      "relation": "preservation",
+      "target": "tools.jackson.core.util.BufferRecycler#releaseToPool()V",
+      "file": "claims/q7.json",
+      "sha256": "72749de97b592b8ca2411bf791069f111470402e0221ddd53536172caa49a516",
+      "property": "linked-release",
+      "claimKind": "property",
+      "statement": "Parent supplies the Q1 public baseline by plain accesses. On the fix the selected exchange must return the exact previous A and leave null in r’s own slot before dispatch to A.releasePooled(r). The strict attempt is fix-only.",
+      "assume": "code == 0",
+      "assert": "result == 1",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 32,
+        "maxArrayLength": 96
+      },
+      "explicitBounds": {
+        "unwind": 32,
+        "maxArrayLength": 96
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "public-control",
+          "kind": "driver",
+          "path": "driver/OwnershipControl.java",
+          "sha256": "9152aa1f87f81f3efe5fdd85363b47be5bcffc2950721309b48317d803f60072"
+        },
+        {
+          "id": "owners",
+          "kind": "oracle",
+          "path": "controls/ownership.json",
+          "sha256": "f8b1ccb12436416010c7ee76ed49a7b0008018d2eeedef16ff10caf42fa29caf"
+        }
+      ],
+      "adapter": {
+        "entry": "LinkedRelease#firstRelease(I)I",
+        "mapping": "Construct an exact BufferRecycler, install the sole recording owner, query the link and call the original releaseToPool. Require that owner to receive the identical object once, unlinked at entry and on return. The Q1 control records the public history independently, Q3 checks the empty path and Q5 checks the separate recycler and byte slot. Qualifying the internal exchange also requires the registered instruction and storage bindings.",
+        "correspondence": "owners",
+        "cases": 1
+      },
+      "key": "da415223b52964ad"
+    },
+    "prerequisites": [],
+    "artifacts": [
+      {
+        "revision": "fix",
+        "route": "upstream-build",
+        "repository": "https://github.com/FasterXML/jackson-core",
+        "commit": "c89e614a44f956ca870b391eadf5072185860074",
+        "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+        "build": {
+          "tool": "maven",
+          "jdk": "21",
+          "argv": [
+            "mvn",
+            "-B",
+            "-e",
+            "--no-transfer-progress",
+            "package",
+            "dependency:build-classpath",
+            "-DincludeScope=runtime",
+            "-Dmdep.outputFile=target/itl-runtime-classpath.txt"
+          ]
+        },
+        "capturedBuild": {
+          "path": "captures/fix.json",
+          "sha256": "b98bb5fabe2a14612935ea8b151697574ad3179ee0f67502ac46e572624306dd"
+        },
+        "adapters": [
+          "adapter/LinkedRelease.java",
+          "caller/PublicCaller.java"
+        ],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "tools": {
+      "required": [
+        "java",
+        "javac",
+        "git",
+        "maven",
+        "jvmcontract"
+      ],
+      "optional": []
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "expected": "established",
+    "outputs": {
+      "receipts": "receipts/q7-fix"
+    },
+    "folder": "/tmp/pool-link-cfb3ke04/numbered/asset",
+    "network": true
+  },
+  "inputs": {
+    "example": "pr-jackson-core-1825-0fd665985893",
+    "task": "q7-fix",
+    "kind": "prove",
+    "relation": "preservation",
+    "target": "tools.jackson.core.util.BufferRecycler#releaseToPool()V",
+    "revisions": [
+      "fix"
+    ],
+    "claim": {
+      "task": "q7-fix",
+      "kind": "prove",
+      "relation": "preservation",
+      "target": "tools.jackson.core.util.BufferRecycler#releaseToPool()V",
+      "file": "claims/q7.json",
+      "sha256": "72749de97b592b8ca2411bf791069f111470402e0221ddd53536172caa49a516",
+      "property": "linked-release",
+      "claimKind": "property",
+      "statement": "Parent supplies the Q1 public baseline by plain accesses. On the fix the selected exchange must return the exact previous A and leave null in r’s own slot before dispatch to A.releasePooled(r). The strict attempt is fix-only.",
+      "assume": "code == 0",
+      "assert": "result == 1",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 32,
+        "maxArrayLength": 96
+      },
+      "explicitBounds": {
+        "unwind": 32,
+        "maxArrayLength": 96
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "public-control",
+          "kind": "driver",
+          "path": "driver/OwnershipControl.java",
+          "sha256": "9152aa1f87f81f3efe5fdd85363b47be5bcffc2950721309b48317d803f60072"
+        },
+        {
+          "id": "owners",
+          "kind": "oracle",
+          "path": "controls/ownership.json",
+          "sha256": "f8b1ccb12436416010c7ee76ed49a7b0008018d2eeedef16ff10caf42fa29caf"
+        }
+      ],
+      "adapter": {
+        "entry": "LinkedRelease#firstRelease(I)I",
+        "mapping": "Construct an exact BufferRecycler, install the sole recording owner, query the link and call the original releaseToPool. Require that owner to receive the identical object once, unlinked at entry and on return. The Q1 control records the public history independently, Q3 checks the empty path and Q5 checks the separate recycler and byte slot. Qualifying the internal exchange also requires the registered instruction and storage bindings.",
+        "correspondence": "owners",
+        "cases": 1
+      },
+      "key": "da415223b52964ad"
+    },
+    "artifacts": [
+      {
+        "revision": "fix",
+        "route": "upstream-build",
+        "repository": "https://github.com/FasterXML/jackson-core",
+        "commit": "c89e614a44f956ca870b391eadf5072185860074",
+        "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+        "build": {
+          "tool": "maven",
+          "jdk": "21",
+          "argv": [
+            "mvn",
+            "-B",
+            "-e",
+            "--no-transfer-progress",
+            "package",
+            "dependency:build-classpath",
+            "-DincludeScope=runtime",
+            "-Dmdep.outputFile=target/itl-runtime-classpath.txt"
+          ]
+        },
+        "capturedBuild": {
+          "path": "captures/fix.json",
+          "sha256": "b98bb5fabe2a14612935ea8b151697574ad3179ee0f67502ac46e572624306dd"
+        },
+        "adapters": [
+          "adapter/LinkedRelease.java",
+          "caller/PublicCaller.java"
+        ],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "adapters": [
+      {
+        "path": "adapter/LinkedRelease.java",
+        "sha256": "5f32404928b7b56b301f143b522e6b9da46fcdb2e195e736229aafad72b87fd7"
+      },
+      {
+        "path": "caller/PublicCaller.java",
+        "sha256": "1faf875f6770260d85d0affbcdf027a0f6e791bebf2fa54909a2b538fdb13722"
+      }
+    ]
+  },
+  "key": "f690868a0e28b0eae3fbfb7dfb1ee65824c1fb5447702b12aefb090dff97d0be"
+}

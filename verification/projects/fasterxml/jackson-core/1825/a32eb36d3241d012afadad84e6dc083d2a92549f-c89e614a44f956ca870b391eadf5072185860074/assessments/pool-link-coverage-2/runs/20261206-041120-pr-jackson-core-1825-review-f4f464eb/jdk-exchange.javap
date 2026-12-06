@@ -1,0 +1,33 @@
+  static java.lang.Object getAndSet(java.lang.invoke.VarHandle, java.lang.Object, int, java.lang.Object);
+    descriptor: (Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;)Ljava/lang/Object;
+    Code:
+       0: aload_0
+       1: checkcast     #2                  // class java/lang/invoke/VarHandleReferences$Array
+       4: astore        4
+       6: aload         4
+       8: getfield      #23                 // Field arrayType:Ljava/lang/Class;
+      11: aload_1
+      12: invokevirtual #84                 // Method java/lang/Class.cast:(Ljava/lang/Object;)Ljava/lang/Object;
+      15: checkcast     #99                 // class "[Ljava/lang/Object;"
+      18: astore        5
+      20: getstatic     #101                // Field java/lang/invoke/MethodHandleStatics.UNSAFE:Ljdk/internal/misc/Unsafe;
+      23: aload         5
+      25: iload_2
+      26: aload         5
+      28: arraylength
+      29: getstatic     #107                // Field jdk/internal/util/Preconditions.AIOOBE_FORMATTER:Ljava/util/function/BiFunction;
+      32: invokestatic  #113                // Method jdk/internal/util/Preconditions.checkIndex:(IILjava/util/function/BiFunction;)I
+      35: i2l
+      36: aload         4
+      38: getfield      #20                 // Field ashift:I
+      41: lshl
+      42: aload         4
+      44: getfield      #16                 // Field abase:I
+      47: i2l
+      48: ladd
+      49: aload         4
+      51: aload         5
+      53: aload_3
+      54: invokestatic  #123                // Method runtimeTypeCheck:(Ljava/lang/invoke/VarHandleReferences$Array;[Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      57: invokevirtual #169                // Method jdk/internal/misc/Unsafe.getAndSetReference:(Ljava/lang/Object;JLjava/lang/Object;)Ljava/lang/Object;
+      60: areturn
