@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T02:56:29.488Z",
-  "duration_seconds": 1762143,
+  "ended": "2026-12-06T03:10:09.038Z",
+  "duration_seconds": 1762962,
   "stats": {
-    "turns": 3076,
-    "api_calls": 13026,
-    "tool_calls": 11392,
+    "turns": 3077,
+    "api_calls": 13033,
+    "tool_calls": 11398,
     "tool_errors": 114,
     "compactions": 29,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32514,
-      "output_tokens": 5162901,
-      "cache_read_input_tokens": 4272090134,
-      "cache_creation_input_tokens": 17904135
+      "input_tokens": 32532,
+      "output_tokens": 5166409,
+      "cache_read_input_tokens": 4275295730,
+      "cache_creation_input_tokens": 17910432
     }
   },
   "tools": {
-    "Bash": 10911,
-    "SendMessage": 232,
+    "Bash": 10916,
+    "SendMessage": 233,
     "Edit": 78,
     "ToolSearch": 39,
     "Read": 33,
@@ -506,24 +506,24 @@
     {
       "index": 29,
       "started": "2026-12-05T13:27:32.083Z",
-      "ended": "2026-12-06T02:56:29.488Z",
-      "turns": 39,
-      "api_calls": 306,
+      "ended": "2026-12-06T03:10:09.038Z",
+      "turns": 40,
+      "api_calls": 313,
       "usage": {
-        "input_tokens": 710,
-        "output_tokens": 158329,
-        "cache_read_input_tokens": 88022117,
-        "cache_creation_input_tokens": 1073307
+        "input_tokens": 728,
+        "output_tokens": 161837,
+        "cache_read_input_tokens": 91227713,
+        "cache_creation_input_tokens": 1079604
       },
-      "peak_context_tokens": 455278
+      "peak_context_tokens": 461575
     }
   ],
   "log": {
-    "sha256": "b4d21b0495a2e03906c916313f81bf46175e5b5b52baa174402a6186852ffc98",
-    "bytes": 198238392,
-    "lines": 116545,
-    "gzip_bytes": 30884015,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b4d21b0495a2e03906c916313f81bf46175e5b5b52baa174402a6186852ffc98.jsonl.gz"
+    "sha256": "824d68ac8363947f0f9f8e2b938ac57a116545f7d99c5255a4ab746312dfa343",
+    "bytes": 198324083,
+    "lines": 116608,
+    "gzip_bytes": 30894978,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/824d68ac8363947f0f9f8e2b938ac57a116545f7d99c5255a4ab746312dfa343.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -32694,6 +32694,22 @@
       "summary": "Change the settings of in-the-loop-concurrency-proof-library on the brief queue",
       "body": "`brief_queue.py set in-the-loop-concurrency-proof-library`: {\"holdAfter\": \"no\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "b4d21b0495a2e03906c916313f81bf46175e5b5b52baa174402a6186852ffc98"
+    },
+    {
+      "change_id": "uqpsyvrtszxqzntwooprtnpsyuqsqrum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage a fix brief for what the first live delegated round broke",
+      "body": "At the user's word (2026-12-06), a product brief in-the-loop-round-workflow-fixes-brief.md is staged, to run after the concurrency library and before concurrency transfer-10 is released from its hold. The first live round returned 0 of 3, none for proof reasons. It names six faults as replays of the day's records: a setup landed before its record existed (backlog #19, Jackson Core #1825, possibly with the narrowed view); an observed review not found by name (Kafka #24425's protocol position); absolute home paths in the queue's commit messages and manifests (backlog #18, three times); finished phases left unlanded for over an hour; a hold that did not stop the queue starting another family, and the dead-letter list used to give a turn back; and a provider filter stop inside a round that the seal should report as held by policy. It leaves VF-121's other cases, the release writer's throughput and storage to their own briefs.",
+      "log_sha256": "824d68ac8363947f0f9f8e2b938ac57a116545f7d99c5255a4ab746312dfa343"
+    },
+    {
+      "change_id": "xrtllyynrutxlmrszplowvmltqvlzrnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's round-workflow fix brief",
+      "body": "Brings in change uqpsyvrtszxq from advisor-notes, at the user's word: llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md, byte-identical to the user's source, a product brief for what the first live delegated round broke (a setup landed before its record, home paths in blocker and commit texts, the observed-review lookup, unlanded finished phases, the hold that did not stop the family switch, and a filter stop in a round), each checked by replaying that day's records. It is queued right after the concurrency library.",
+      "log_sha256": "824d68ac8363947f0f9f8e2b938ac57a116545f7d99c5255a4ab746312dfa343"
     }
   ],
   "logs": {
@@ -39245,6 +39261,12 @@
       "lines": 97425,
       "gzip_bytes": 25320033,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/823617f05c26f1b27bc503d49b477fd6b958505e8bab6ad4e4ce19450b65f742.jsonl.gz"
+    },
+    "824d68ac8363947f0f9f8e2b938ac57a116545f7d99c5255a4ab746312dfa343": {
+      "bytes": 198324083,
+      "lines": 116608,
+      "gzip_bytes": 30894978,
+      "url": null
     },
     "82727d99a5f324f8616449124443e48158e7086b89ea8665e38a47551bdaabf9": {
       "bytes": 188636300,
