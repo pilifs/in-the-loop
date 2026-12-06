@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T02:53:09.093Z",
-  "duration_seconds": 1761942,
+  "ended": "2026-12-06T02:56:29.488Z",
+  "duration_seconds": 1762143,
   "stats": {
-    "turns": 3075,
-    "api_calls": 13021,
-    "tool_calls": 11388,
+    "turns": 3076,
+    "api_calls": 13026,
+    "tool_calls": 11392,
     "tool_errors": 114,
     "compactions": 29,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32500,
-      "output_tokens": 5160666,
-      "cache_read_input_tokens": 4269823688,
-      "cache_creation_input_tokens": 17900933
+      "input_tokens": 32514,
+      "output_tokens": 5162901,
+      "cache_read_input_tokens": 4272090134,
+      "cache_creation_input_tokens": 17904135
     }
   },
   "tools": {
-    "Bash": 10907,
+    "Bash": 10911,
     "SendMessage": 232,
     "Edit": 78,
     "ToolSearch": 39,
@@ -506,24 +506,24 @@
     {
       "index": 29,
       "started": "2026-12-05T13:27:32.083Z",
-      "ended": "2026-12-06T02:53:09.093Z",
-      "turns": 38,
-      "api_calls": 301,
+      "ended": "2026-12-06T02:56:29.488Z",
+      "turns": 39,
+      "api_calls": 306,
       "usage": {
-        "input_tokens": 696,
-        "output_tokens": 156094,
-        "cache_read_input_tokens": 85755671,
-        "cache_creation_input_tokens": 1070105
+        "input_tokens": 710,
+        "output_tokens": 158329,
+        "cache_read_input_tokens": 88022117,
+        "cache_creation_input_tokens": 1073307
       },
-      "peak_context_tokens": 451780
+      "peak_context_tokens": 455278
     }
   ],
   "log": {
-    "sha256": "6f58706df5d67944f75b8fbf212da79d13074a2dc8274c0b9f0a8bdf65e705d5",
-    "bytes": 198183693,
-    "lines": 116495,
-    "gzip_bytes": 30877180,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/6f58706df5d67944f75b8fbf212da79d13074a2dc8274c0b9f0a8bdf65e705d5.jsonl.gz"
+    "sha256": "b4d21b0495a2e03906c916313f81bf46175e5b5b52baa174402a6186852ffc98",
+    "bytes": 198238392,
+    "lines": 116545,
+    "gzip_bytes": 30884015,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b4d21b0495a2e03906c916313f81bf46175e5b5b52baa174402a6186852ffc98.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -32649,43 +32649,51 @@
     },
     {
       "change_id": "zrtvykqslwnonolzqmvwmmpkowkoqoro",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a46eedf7763aa0b2fac32b8ef741800f7adb6f98",
+      "immutable": true,
       "summary": "Ask for the next turn for the family in-the-loop-concurrency-proof-libra",
       "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
       "log_sha256": "a4d9585bf6c53ef5b1fe33bac10e988b0e2ce97003fbb841efcb7f7af3997f85"
     },
     {
       "change_id": "xwqvtytqqlkmzokkulsksrrykppynknt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0d530d612e1ae4c5a6d18f9cd9a8a29cde3b04d2",
+      "immutable": true,
       "summary": "Record the watcher's stop on the transfer-10 setup run",
       "body": "D001: stop after its first cycle, with only its pin job left (request for the ten PRs filed, 0 check errors). The setup had started out of turn when the concurrency library's round looked stuck; the library's family has asked for its turn back, and this setup continues from its pin result at transfer-10's turn.",
       "log_sha256": "452b404a1b01d6852c68ba5f952da163624b5e5e1bc39bf4091ebc84e5db1853"
     },
     {
       "change_id": "qxkqzkluyvxrlnlsrvnuqpwqpynxqoot",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0910bc39acead25e9159e2b52225d7dce64d86a1",
+      "immutable": true,
       "summary": "Hold in-the-loop-concurrency-transfer-10 in the dead-letter list",
       "body": "in-the-loop-concurrency-transfer-10 stays in the brief queue's dead-letter list whatever the line does: Started out of turn at 02:37 when the concurrency library's round looked stuck; transfer-10 transfers against the frozen library, so it waits until the library brief has finished. Its setup request and pin job (20261206-023956-concurrency-transfer-pin-0cc27522) are kept; release it after the library.. `brief_queue.py release in-the-loop-concurrency-transfer-10` ends the hold.",
       "log_sha256": "fb75e5431310082ab15583b65e5cc56650abc985f0102fb5bbe4e295bac7d436"
     },
     {
       "change_id": "uwquszwzuuqwrwumzwlsrvkxlvkmsxmx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fecbfdcd7fc1edab9d76197650a706f67a39583e",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "b2b708f76a0e161b502433e1dbe8734804a600abbe89e1fb475c05b489635200"
     },
     {
       "change_id": "ksrpyvmxsrykpnsqtwyzkqpkvwlvtwtq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9d5056dc46d62904ec0fe70b0a55011cc2ec1bb2",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-023956-concurrency-transfer-pin-0cc27522: passed: 1 passed step(s) in 4m55s, peak 4.5 GiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
       "log_sha256": "6f58706df5d67944f75b8fbf212da79d13074a2dc8274c0b9f0a8bdf65e705d5"
+    },
+    {
+      "change_id": "woynvyunmvvlxllxxzytvkwwonkqykvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-concurrency-proof-library on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-concurrency-proof-library`: {\"holdAfter\": \"no\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "b4d21b0495a2e03906c916313f81bf46175e5b5b52baa174402a6186852ffc98"
     }
   ],
   "logs": {
@@ -41685,6 +41693,12 @@
       "lines": 9725,
       "gzip_bytes": 3901881,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/b4cadfcd2d172cb6867f2c48ce85cc2b4df93e63c0f9b5563fcbeee2f143f79b.jsonl.gz"
+    },
+    "b4d21b0495a2e03906c916313f81bf46175e5b5b52baa174402a6186852ffc98": {
+      "bytes": 198238392,
+      "lines": 116545,
+      "gzip_bytes": 30884015,
+      "url": null
     },
     "b4d41dc164a48a04bf59d38f6f7129742baddb1f2703bafa2d78cdf3bc52b7c6": {
       "bytes": 162907548,
