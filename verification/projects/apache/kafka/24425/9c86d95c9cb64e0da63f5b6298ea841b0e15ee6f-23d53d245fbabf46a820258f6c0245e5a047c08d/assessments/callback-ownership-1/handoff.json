@@ -1,0 +1,1266 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/kafka/pull/24425",
+  "revisions": {
+    "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+    "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-intake-2026-11-30/request.json",
+    "case": "kafka-24425",
+    "record": "verification/setups/java-pr-intake-2026-11-30/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-intake-2026-11-30/input-lock.json",
+  "lockSha256": "0fbea78092ee83b40b95b4a0a22e3f29a6494e29fd4221b57bf14719c8631d6e",
+  "jdk": {
+    "id": "tool:jdk-17",
+    "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+    "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
+      "receipt": "verification/readiness/receipts/4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559.json",
+      "receiptKey": "4e95a9163cd517557c4e53805ad8615a86d5623145eb2442a6aba712fa7e9559",
+      "job": "20261201-170000-java-pr-intake-2026-kafka-24425-landed-t-05735ddf",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "cbbe68c8669567adba91866d4838e2057104f77b8e41199d647e54e72d6b6d56",
+      "testsExecuted": 143,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/artifacts-fix.json",
+          "sha256": "c0a8b4c248ebe56187f04d289e8c2f00d5e28b76d7f41ca75b4dd2049f2a2e8e",
+          "contents": {
+            "case": "kafka-24425",
+            "changedSources": [
+              "kafka/server/share/SharePartitionManager",
+              "org/apache/kafka/server/share/ShareGroupListener",
+              "org/apache/kafka/server/share/session/ShareSessionCache"
+            ],
+            "jars": [
+              {
+                "bytes": 554795,
+                "changedClasses": {
+                  "org/apache/kafka/server/share/ShareGroupListener.class": "d421a119c5aad5629f797152e6fcb8466028c4af706904e50d135e24b3797019",
+                  "org/apache/kafka/server/share/session/ShareSessionCache$ClientConnectionDisconnectListener.class": "ce0def69468e9c40b75c5ada320cb53afed38f4be1932ba898e8ca2780245857",
+                  "org/apache/kafka/server/share/session/ShareSessionCache$SessionKeyAndState.class": "1fc3cebfa8fc7d5d3546730de61419a564bb3636355fd84959fb07585318f976",
+                  "org/apache/kafka/server/share/session/ShareSessionCache.class": "eb4901bf103b2e21bd183f98c8a79ab67c687598c6a6f798908d6827a25e67a9"
+                },
+                "name": "kafka-server-4.5.0-SNAPSHOT.jar",
+                "sha256": "853b59b31d09a692296897b275dc2d1444299f2582702c3502df6c69ccc5fa15"
+              },
+              {
+                "bytes": 1264851,
+                "changedClasses": {
+                  "kafka/server/share/SharePartitionManager$IdleShareFetchTimerTask.class": "7d0c41007c72526097411e88c40d561a236c35982bebe085745497df98c86485",
+                  "kafka/server/share/SharePartitionManager$ShareGroupListenerImpl.class": "f6328ad52f3c8837ec81f1ef8f58e8721a1fee1412f2549b4f989e9d26caa941",
+                  "kafka/server/share/SharePartitionManager$SharePartitionListener.class": "660cb692b1236ed8588f703572cb3caec1b66e247e27c83d87deb0989215fb14",
+                  "kafka/server/share/SharePartitionManager.class": "9c7aa815676bfe3a6f6f1039ba741470d3e22dad5addda419c337b3fd70ea52f"
+                },
+                "name": "kafka_2.13-4.5.0-SNAPSHOT.jar",
+                "sha256": "5a52eb90ad256d83c5319dbceb05573dd188dd2faf82caf7fd0f665826effa5c"
+              }
+            ],
+            "revision": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/landed-tests/artifacts-parent.json",
+          "sha256": "2b0c3a41ec6afb6e94ffbf60e9dbb7bdc21d934d3baa7d83968d1206c480b386",
+          "contents": {
+            "case": "kafka-24425",
+            "changedSources": [
+              "kafka/server/share/SharePartitionManager",
+              "org/apache/kafka/server/share/ShareGroupListener",
+              "org/apache/kafka/server/share/session/ShareSessionCache"
+            ],
+            "jars": [
+              {
+                "bytes": 554586,
+                "changedClasses": {
+                  "org/apache/kafka/server/share/ShareGroupListener.class": "1e52cde9c848fb6689544778e82d9cab475036054e8361b60cdfb55479b3fc60",
+                  "org/apache/kafka/server/share/session/ShareSessionCache$ClientConnectionDisconnectListener.class": "5ea7736be09b0c6eb4aa85849ce2164f1699ff317f1e1e24ca239d5efc3bfade",
+                  "org/apache/kafka/server/share/session/ShareSessionCache$SessionKeyAndState.class": "5bc374f67f50ed0e6b1bc310ab0285fb1860f11a9ad73338e2e01526cfa58ede",
+                  "org/apache/kafka/server/share/session/ShareSessionCache.class": "14e2ebfa154d47795d4e3513a424de25d8b1d719f5418acfbc3a99300880069b"
+                },
+                "name": "kafka-server-4.5.0-SNAPSHOT.jar",
+                "sha256": "6787698189a6c12788eca33c1b67f4948c0a1829282109d85827550fb0e6e913"
+              },
+              {
+                "bytes": 1264364,
+                "changedClasses": {
+                  "kafka/server/share/SharePartitionManager$IdleShareFetchTimerTask.class": "06345f35773f673029db978c2f796c78930701d6de5b80a9f71b2d07519dc404",
+                  "kafka/server/share/SharePartitionManager$ShareGroupListenerImpl.class": "178da7d59f7948b0db1c614c306311ea2e185aa224d0a956cf3c7340f855a681",
+                  "kafka/server/share/SharePartitionManager$SharePartitionListener.class": "b1340f42b4e1e96be54c00b63f3cf4e59c5037485981465efd8184ef3b470ec1",
+                  "kafka/server/share/SharePartitionManager.class": "9dcbe122f297d4b47d845ad488b67cfcd521fe35675cc69b5498ee3abcd41d8a"
+                },
+                "name": "kafka_2.13-4.5.0-SNAPSHOT.jar",
+                "sha256": "7288489db25d088b55c5fdd9079d094b6d864c9a1c9a9352a30ea4460051f1bd"
+              }
+            ],
+            "revision": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+            "step": "parent"
+          }
+        }
+      ]
+    },
+    {
+      "task": "caller-runtime",
+      "level": "builds",
+      "operation": "verification/readiness/763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380.json",
+      "receipt": "verification/readiness/receipts/763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380.json",
+      "receiptKey": "763046d809b56d9aeacdc0803c879bc83490ea494199a3008def375ef531e380",
+      "job": "20261201-170000-java-pr-intake-2026-kafka-24425-caller-r-f738bc80",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "fd21665e95fad2234588f2e0258456bf079a9e586c7f8d45011a337ed57d9cbb",
+      "testsExecuted": null,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/caller-runtime/artifacts-parent.json",
+          "sha256": "696d6c7f672125bc72a1e50b6db4e6d421b73084acfff26b661b42a6ddf3bb3d",
+          "contents": {
+            "case": "kafka-24425",
+            "step": "parent",
+            "revision": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+            "jars": [
+              {
+                "name": "kafka-server-4.5.0-SNAPSHOT.jar",
+                "sha256": "83d56df3283d7c05323144b0ba406c3e044a0341a9664834b5a4459f4b99f1be",
+                "bytes": 554586,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "d23a1e9fdea249fa62afeb9c226664910cb60f89ff06c42afa46668de846b613",
+                "bytes": 1174617,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "d1fe0c01e3aaf3a877d8d4b616c3cf7272c2e1a77be9eb57e51754462a930e66",
+                "bytes": 116783,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "dcd9210c55296398f074884b9bd9fe0523f5265a31bc6fd38a7b1b812317748b",
+                "bytes": 84026,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "80e0d0ad19e32f645de0ce8996baab82711fc1f4fbffea37344c69218d890363",
+                "bytes": 51411,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+                "sha256": "cdbba613b0bd014cf6da9b661b7369aedc9f4167c62638d85168654e7d089386",
+                "bytes": 127980,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-metadata-4.5.0-SNAPSHOT.jar",
+                "sha256": "d23e960b45c510765000b6b3583081dda93236792fdda6472ac87f676607ce7c",
+                "bytes": 876456,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-raft-4.5.0-SNAPSHOT.jar",
+                "sha256": "c7c49c73d820d0a91046eed1803eb5d95684f35e96ad9ce0fbc4b6abf2f3e61a",
+                "bytes": 346288,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-storage-4.5.0-SNAPSHOT.jar",
+                "sha256": "21f8fa35fe97af78f2ca7ed6e404072c9d750c1af5890246b95429a222a4fa14",
+                "bytes": 653415,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+                "sha256": "f89ad37f897b5c1143662ba53357e0b8e0a2cfc3a7973e6e020cc12412c352e2",
+                "bytes": 29715,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-server-common-4.5.0-SNAPSHOT.jar",
+                "sha256": "6a9dc09db26c1533e093c6a798a8849d34901298c115a16c1c2176e2fc6e1b80",
+                "bytes": 416172,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+                "sha256": "91dc0026e6f26b0f64e9cad72af81b1029ae71f80791946dea9d9068ec7c9551",
+                "bytes": 31146,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-clients-4.5.0-SNAPSHOT.jar",
+                "sha256": "4e691c4e0adafd46e2c7dde32fe4995a374b7cf1be1f894ac6f39df4eecf4cd3",
+                "bytes": 10970218,
+                "changedClasses": {}
+              }
+            ],
+            "dependencies": [
+              {
+                "name": "commons-validator-1.11.0.jar",
+                "sha256": "b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5",
+                "bytes": 207545,
+                "changedClasses": {}
+              },
+              {
+                "name": "jackson-core-2.22.4.jar",
+                "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+                "bytes": 599548,
+                "changedClasses": {}
+              },
+              {
+                "name": "jackson-databind-2.22.4.jar",
+                "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+                "bytes": 1714464,
+                "changedClasses": {}
+              },
+              {
+                "name": "metrics-core-2.2.0.jar",
+                "sha256": "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c",
+                "bytes": 82123,
+                "changedClasses": {}
+              },
+              {
+                "name": "slf4j-api-1.7.36.jar",
+                "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+                "bytes": 41125,
+                "changedClasses": {}
+              },
+              {
+                "name": "log4j-core-2.25.5.jar",
+                "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072",
+                "bytes": 2020932,
+                "changedClasses": {}
+              },
+              {
+                "name": "log4j-api-2.25.5.jar",
+                "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863",
+                "bytes": 351427,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-beanutils-1.11.0.jar",
+                "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709",
+                "bytes": 246806,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-digester-2.1.jar",
+                "sha256": "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d",
+                "bytes": 196768,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-logging-1.4.0.jar",
+                "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
+                "bytes": 75828,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-collections-3.2.2.jar",
+                "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+                "bytes": 588337,
+                "changedClasses": {}
+              },
+              {
+                "name": "jackson-annotations-2.22.jar",
+                "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+                "bytes": 84211,
+                "changedClasses": {}
+              },
+              {
+                "name": "caffeine-3.2.4.jar",
+                "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+                "bytes": 1029147,
+                "changedClasses": {}
+              },
+              {
+                "name": "jspecify-1.0.0.jar",
+                "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+                "bytes": 3819,
+                "changedClasses": {}
+              },
+              {
+                "name": "zstd-jni-1.5.7-17.jar",
+                "sha256": "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107",
+                "bytes": 6323239,
+                "changedClasses": {}
+              },
+              {
+                "name": "lz4-java-1.11.4.jar",
+                "sha256": "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325",
+                "bytes": 899910,
+                "changedClasses": {}
+              },
+              {
+                "name": "snappy-java-1.1.10.12.jar",
+                "sha256": "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732",
+                "bytes": 2448671,
+                "changedClasses": {}
+              },
+              {
+                "name": "opentelemetry-proto-1.3.2-alpha.jar",
+                "sha256": "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440",
+                "bytes": 926648,
+                "changedClasses": {}
+              },
+              {
+                "name": "protobuf-java-3.25.5.jar",
+                "sha256": "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+                "bytes": 1875414,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-net-3.13.0.jar",
+                "sha256": "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
+                "bytes": 337311,
+                "changedClasses": {}
+              },
+              {
+                "name": "jopt-simple-5.0.4.jar",
+                "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+                "bytes": 78146,
+                "changedClasses": {}
+              },
+              {
+                "name": "pcollections-4.0.2.jar",
+                "sha256": "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef",
+                "bytes": 73718,
+                "changedClasses": {}
+              },
+              {
+                "name": "re2j-1.8.jar",
+                "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+                "bytes": 114335,
+                "changedClasses": {}
+              },
+              {
+                "name": "hash4j-0.22.0.jar",
+                "sha256": "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e",
+                "bytes": 316573,
+                "changedClasses": {}
+              },
+              {
+                "name": "HdrHistogram-2.2.2.jar",
+                "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+                "bytes": 177206,
+                "changedClasses": {}
+              }
+            ],
+            "classpath": [
+              "kafka-server-4.5.0-SNAPSHOT.jar",
+              "commons-validator-1.11.0.jar",
+              "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+              "kafka-metadata-4.5.0-SNAPSHOT.jar",
+              "kafka-raft-4.5.0-SNAPSHOT.jar",
+              "kafka-storage-4.5.0-SNAPSHOT.jar",
+              "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+              "kafka-server-common-4.5.0-SNAPSHOT.jar",
+              "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+              "kafka-clients-4.5.0-SNAPSHOT.jar",
+              "jackson-core-2.22.4.jar",
+              "jackson-databind-2.22.4.jar",
+              "metrics-core-2.2.0.jar",
+              "slf4j-api-1.7.36.jar",
+              "log4j-core-2.25.5.jar",
+              "log4j-api-2.25.5.jar",
+              "commons-beanutils-1.11.0.jar",
+              "commons-digester-2.1.jar",
+              "commons-logging-1.4.0.jar",
+              "commons-collections-3.2.2.jar",
+              "jackson-annotations-2.22.jar",
+              "caffeine-3.2.4.jar",
+              "jspecify-1.0.0.jar",
+              "zstd-jni-1.5.7-17.jar",
+              "lz4-java-1.11.4.jar",
+              "snappy-java-1.1.10.12.jar",
+              "opentelemetry-proto-1.3.2-alpha.jar",
+              "protobuf-java-3.25.5.jar",
+              "commons-net-3.13.0.jar",
+              "jopt-simple-5.0.4.jar",
+              "pcollections-4.0.2.jar",
+              "re2j-1.8.jar",
+              "hash4j-0.22.0.jar",
+              "HdrHistogram-2.2.2.jar"
+            ],
+            "gitResources": {}
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/caller-runtime/artifacts-fix.json",
+          "sha256": "7e9620d4571cf506ff664863f65eee23dc86174692c45ab4b2c1573dc89daf51",
+          "contents": {
+            "case": "kafka-24425",
+            "step": "fix",
+            "revision": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+            "jars": [
+              {
+                "name": "kafka-server-4.5.0-SNAPSHOT.jar",
+                "sha256": "5baaf62754b4da405a1a678603873f16b3e69d263b8907d01f9aad28662d4fac",
+                "bytes": 554795,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "9217161c49b998d95a47ab6867e2778dac8df036f89ce0ee92423d75ffe90bfc",
+                "bytes": 1174617,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "fbe024a11dd823b32b18328f7479f328415cdcf61a809d215b12580753e62612",
+                "bytes": 116783,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "edfdafa99e737963ed0e480dbe5926e94a6ad5b159b1fc1f08231444bab18af8",
+                "bytes": 84026,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "6a88958cacb7eeafba074b21bfbd2ab56269e1f327ae59febdc853c20ea12d4a",
+                "bytes": 51411,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+                "sha256": "f4e52e489f2d548a5590a0cdbe913e422d131bfa29a7a32216c56919dadc869d",
+                "bytes": 127980,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-metadata-4.5.0-SNAPSHOT.jar",
+                "sha256": "5a2535c15f251cb6d93c7c38bcd49dd0ef9c8dde5e01c45cd65a6f3260b6168c",
+                "bytes": 876456,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-raft-4.5.0-SNAPSHOT.jar",
+                "sha256": "91a1d56053dce26ff87f66ae20cb65272c8227ea34a566a342387fb6b6c06421",
+                "bytes": 346288,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-storage-4.5.0-SNAPSHOT.jar",
+                "sha256": "b6fbaa6b720aa12c6e617deab95d8a0da643eb19ae407866eee953ed2bea6cec",
+                "bytes": 653415,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+                "sha256": "fbced3c31abdb79f2e30f63fa1275931160976cfb4ab1c0ea9a0b5255a286535",
+                "bytes": 29715,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-server-common-4.5.0-SNAPSHOT.jar",
+                "sha256": "4e203d0f06fbcbe61f1719e5525fd2a3c756963d265453c319e73564897e76c4",
+                "bytes": 416172,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+                "sha256": "3c30d955ed242e789bb112c884b8071ba6f88b5e2dd0c3b8564e61915d391e13",
+                "bytes": 31146,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-clients-4.5.0-SNAPSHOT.jar",
+                "sha256": "9804801a36d7409004fde4590ffdf47ef08998341a66e4ab61d909dde9a0723f",
+                "bytes": 10970218,
+                "changedClasses": {}
+              }
+            ],
+            "dependencies": [
+              {
+                "name": "commons-validator-1.11.0.jar",
+                "sha256": "b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5",
+                "bytes": 207545,
+                "changedClasses": {}
+              },
+              {
+                "name": "jackson-core-2.22.4.jar",
+                "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+                "bytes": 599548,
+                "changedClasses": {}
+              },
+              {
+                "name": "jackson-databind-2.22.4.jar",
+                "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+                "bytes": 1714464,
+                "changedClasses": {}
+              },
+              {
+                "name": "metrics-core-2.2.0.jar",
+                "sha256": "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c",
+                "bytes": 82123,
+                "changedClasses": {}
+              },
+              {
+                "name": "slf4j-api-1.7.36.jar",
+                "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+                "bytes": 41125,
+                "changedClasses": {}
+              },
+              {
+                "name": "log4j-core-2.25.5.jar",
+                "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072",
+                "bytes": 2020932,
+                "changedClasses": {}
+              },
+              {
+                "name": "log4j-api-2.25.5.jar",
+                "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863",
+                "bytes": 351427,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-beanutils-1.11.0.jar",
+                "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709",
+                "bytes": 246806,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-digester-2.1.jar",
+                "sha256": "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d",
+                "bytes": 196768,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-logging-1.4.0.jar",
+                "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
+                "bytes": 75828,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-collections-3.2.2.jar",
+                "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+                "bytes": 588337,
+                "changedClasses": {}
+              },
+              {
+                "name": "jackson-annotations-2.22.jar",
+                "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+                "bytes": 84211,
+                "changedClasses": {}
+              },
+              {
+                "name": "caffeine-3.2.4.jar",
+                "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+                "bytes": 1029147,
+                "changedClasses": {}
+              },
+              {
+                "name": "jspecify-1.0.0.jar",
+                "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+                "bytes": 3819,
+                "changedClasses": {}
+              },
+              {
+                "name": "zstd-jni-1.5.7-17.jar",
+                "sha256": "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107",
+                "bytes": 6323239,
+                "changedClasses": {}
+              },
+              {
+                "name": "lz4-java-1.11.4.jar",
+                "sha256": "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325",
+                "bytes": 899910,
+                "changedClasses": {}
+              },
+              {
+                "name": "snappy-java-1.1.10.12.jar",
+                "sha256": "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732",
+                "bytes": 2448671,
+                "changedClasses": {}
+              },
+              {
+                "name": "opentelemetry-proto-1.3.2-alpha.jar",
+                "sha256": "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440",
+                "bytes": 926648,
+                "changedClasses": {}
+              },
+              {
+                "name": "protobuf-java-3.25.5.jar",
+                "sha256": "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+                "bytes": 1875414,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-net-3.13.0.jar",
+                "sha256": "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
+                "bytes": 337311,
+                "changedClasses": {}
+              },
+              {
+                "name": "jopt-simple-5.0.4.jar",
+                "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+                "bytes": 78146,
+                "changedClasses": {}
+              },
+              {
+                "name": "pcollections-4.0.2.jar",
+                "sha256": "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef",
+                "bytes": 73718,
+                "changedClasses": {}
+              },
+              {
+                "name": "re2j-1.8.jar",
+                "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+                "bytes": 114335,
+                "changedClasses": {}
+              },
+              {
+                "name": "hash4j-0.22.0.jar",
+                "sha256": "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e",
+                "bytes": 316573,
+                "changedClasses": {}
+              },
+              {
+                "name": "HdrHistogram-2.2.2.jar",
+                "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+                "bytes": 177206,
+                "changedClasses": {}
+              }
+            ],
+            "classpath": [
+              "kafka-server-4.5.0-SNAPSHOT.jar",
+              "commons-validator-1.11.0.jar",
+              "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+              "kafka-metadata-4.5.0-SNAPSHOT.jar",
+              "kafka-raft-4.5.0-SNAPSHOT.jar",
+              "kafka-storage-4.5.0-SNAPSHOT.jar",
+              "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+              "kafka-server-common-4.5.0-SNAPSHOT.jar",
+              "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+              "kafka-clients-4.5.0-SNAPSHOT.jar",
+              "jackson-core-2.22.4.jar",
+              "jackson-databind-2.22.4.jar",
+              "metrics-core-2.2.0.jar",
+              "slf4j-api-1.7.36.jar",
+              "log4j-core-2.25.5.jar",
+              "log4j-api-2.25.5.jar",
+              "commons-beanutils-1.11.0.jar",
+              "commons-digester-2.1.jar",
+              "commons-logging-1.4.0.jar",
+              "commons-collections-3.2.2.jar",
+              "jackson-annotations-2.22.jar",
+              "caffeine-3.2.4.jar",
+              "jspecify-1.0.0.jar",
+              "zstd-jni-1.5.7-17.jar",
+              "lz4-java-1.11.4.jar",
+              "snappy-java-1.1.10.12.jar",
+              "opentelemetry-proto-1.3.2-alpha.jar",
+              "protobuf-java-3.25.5.jar",
+              "commons-net-3.13.0.jar",
+              "jopt-simple-5.0.4.jar",
+              "pcollections-4.0.2.jar",
+              "re2j-1.8.jar",
+              "hash4j-0.22.0.jar",
+              "HdrHistogram-2.2.2.jar"
+            ],
+            "gitResources": {}
+          }
+        }
+      ]
+    },
+    {
+      "task": "retained-runtime",
+      "level": "builds",
+      "operation": "verification/readiness/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json",
+      "receipt": "verification/readiness/receipts/95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7.json",
+      "receiptKey": "95f045433dabaa49122e848bbaecd36d190f794ecf77efb195b313a82807a4d7",
+      "job": "20261201-170000-java-pr-intake-2026-kafka-24425-retained-6b77278d",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "92d1ad6cd9036fe13ec73276f438d51974a3432988ea54c54bba39a4098f36d2",
+      "testsExecuted": null,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/retained-runtime/artifacts-parent.json",
+          "sha256": "4026313cc981286076605dd09f5857b81000ea115878c15f8b2ed393b2155c11",
+          "contents": {
+            "case": "kafka-24425",
+            "step": "parent",
+            "revision": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+            "jars": [
+              {
+                "name": "kafka-server-4.5.0-SNAPSHOT.jar",
+                "sha256": "d8c028067bb4b286f8e2847f04870a79995f4ce8826af43c242f83b7051b5c1b",
+                "bytes": 554586,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "bfdc14c62ca1d81b55e56621fed429eff57be039ad53e8a6936e0a0546112744",
+                "bytes": 1174617,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "50380067e44443252df6cf3b378f3602dc57106ce08dbe5abd3bd044aef11778",
+                "bytes": 116783,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "da520115d09fddd1a129d63752dcbdd432b970b8c438059dd8fd9fb96ead5595",
+                "bytes": 84026,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "b8ab0b28d7fc39cf1d78a1125a71c0e370c9afe5385a57fe356ace56d0eab0d7",
+                "bytes": 51411,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+                "sha256": "398e21a84cb8c03b8e43e91baa6837192c7fd0f7dd99ea418934530f4fb30b06",
+                "bytes": 127980,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-metadata-4.5.0-SNAPSHOT.jar",
+                "sha256": "934c9b8800cdf9975cb7df644788a9ccdb12204f6267765537617fd417f81568",
+                "bytes": 876456,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-raft-4.5.0-SNAPSHOT.jar",
+                "sha256": "f28106fed506f66c38e1d6a3ade87ccbc7c83756d7dd380a4f95123f9052474e",
+                "bytes": 346288,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-storage-4.5.0-SNAPSHOT.jar",
+                "sha256": "3896fee98f01abaead15d2fd83c3263344135dcf5be122fca9fbf0749111eb84",
+                "bytes": 653415,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+                "sha256": "eb56a3abc5f6f2c1b06cac063c46d94404745e6f5a19d666dae93838ed937e7f",
+                "bytes": 29715,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-server-common-4.5.0-SNAPSHOT.jar",
+                "sha256": "a53c27a424fff63f911b0f87406b497a8823eb70aca622b01c274855af22057e",
+                "bytes": 416172,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+                "sha256": "b762d9da16b799d2e97980fa8c13354e18fbc704b30da50f58d9d6cf6c917b43",
+                "bytes": 31146,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-clients-4.5.0-SNAPSHOT.jar",
+                "sha256": "247957aa1320c0a2bb4428147837479aa2a1f400c34146f677706a83589206e9",
+                "bytes": 10970218,
+                "changedClasses": {}
+              }
+            ],
+            "dependencies": [
+              {
+                "name": "commons-validator-1.11.0.jar",
+                "sha256": "b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5",
+                "bytes": 207545,
+                "changedClasses": {}
+              },
+              {
+                "name": "jackson-core-2.22.4.jar",
+                "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+                "bytes": 599548,
+                "changedClasses": {}
+              },
+              {
+                "name": "jackson-databind-2.22.4.jar",
+                "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+                "bytes": 1714464,
+                "changedClasses": {}
+              },
+              {
+                "name": "metrics-core-2.2.0.jar",
+                "sha256": "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c",
+                "bytes": 82123,
+                "changedClasses": {}
+              },
+              {
+                "name": "slf4j-api-1.7.36.jar",
+                "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+                "bytes": 41125,
+                "changedClasses": {}
+              },
+              {
+                "name": "log4j-core-2.25.5.jar",
+                "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072",
+                "bytes": 2020932,
+                "changedClasses": {}
+              },
+              {
+                "name": "log4j-api-2.25.5.jar",
+                "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863",
+                "bytes": 351427,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-beanutils-1.11.0.jar",
+                "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709",
+                "bytes": 246806,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-digester-2.1.jar",
+                "sha256": "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d",
+                "bytes": 196768,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-logging-1.4.0.jar",
+                "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
+                "bytes": 75828,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-collections-3.2.2.jar",
+                "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+                "bytes": 588337,
+                "changedClasses": {}
+              },
+              {
+                "name": "jackson-annotations-2.22.jar",
+                "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+                "bytes": 84211,
+                "changedClasses": {}
+              },
+              {
+                "name": "caffeine-3.2.4.jar",
+                "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+                "bytes": 1029147,
+                "changedClasses": {}
+              },
+              {
+                "name": "jspecify-1.0.0.jar",
+                "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+                "bytes": 3819,
+                "changedClasses": {}
+              },
+              {
+                "name": "zstd-jni-1.5.7-17.jar",
+                "sha256": "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107",
+                "bytes": 6323239,
+                "changedClasses": {}
+              },
+              {
+                "name": "lz4-java-1.11.4.jar",
+                "sha256": "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325",
+                "bytes": 899910,
+                "changedClasses": {}
+              },
+              {
+                "name": "snappy-java-1.1.10.12.jar",
+                "sha256": "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732",
+                "bytes": 2448671,
+                "changedClasses": {}
+              },
+              {
+                "name": "opentelemetry-proto-1.3.2-alpha.jar",
+                "sha256": "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440",
+                "bytes": 926648,
+                "changedClasses": {}
+              },
+              {
+                "name": "protobuf-java-3.25.5.jar",
+                "sha256": "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+                "bytes": 1875414,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-net-3.13.0.jar",
+                "sha256": "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
+                "bytes": 337311,
+                "changedClasses": {}
+              },
+              {
+                "name": "jopt-simple-5.0.4.jar",
+                "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+                "bytes": 78146,
+                "changedClasses": {}
+              },
+              {
+                "name": "pcollections-4.0.2.jar",
+                "sha256": "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef",
+                "bytes": 73718,
+                "changedClasses": {}
+              },
+              {
+                "name": "re2j-1.8.jar",
+                "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+                "bytes": 114335,
+                "changedClasses": {}
+              },
+              {
+                "name": "hash4j-0.22.0.jar",
+                "sha256": "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e",
+                "bytes": 316573,
+                "changedClasses": {}
+              },
+              {
+                "name": "HdrHistogram-2.2.2.jar",
+                "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+                "bytes": 177206,
+                "changedClasses": {}
+              }
+            ],
+            "classpath": [
+              "kafka-server-4.5.0-SNAPSHOT.jar",
+              "commons-validator-1.11.0.jar",
+              "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+              "kafka-metadata-4.5.0-SNAPSHOT.jar",
+              "kafka-raft-4.5.0-SNAPSHOT.jar",
+              "kafka-storage-4.5.0-SNAPSHOT.jar",
+              "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+              "kafka-server-common-4.5.0-SNAPSHOT.jar",
+              "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+              "kafka-clients-4.5.0-SNAPSHOT.jar",
+              "jackson-core-2.22.4.jar",
+              "jackson-databind-2.22.4.jar",
+              "metrics-core-2.2.0.jar",
+              "slf4j-api-1.7.36.jar",
+              "log4j-core-2.25.5.jar",
+              "log4j-api-2.25.5.jar",
+              "commons-beanutils-1.11.0.jar",
+              "commons-digester-2.1.jar",
+              "commons-logging-1.4.0.jar",
+              "commons-collections-3.2.2.jar",
+              "jackson-annotations-2.22.jar",
+              "caffeine-3.2.4.jar",
+              "jspecify-1.0.0.jar",
+              "zstd-jni-1.5.7-17.jar",
+              "lz4-java-1.11.4.jar",
+              "snappy-java-1.1.10.12.jar",
+              "opentelemetry-proto-1.3.2-alpha.jar",
+              "protobuf-java-3.25.5.jar",
+              "commons-net-3.13.0.jar",
+              "jopt-simple-5.0.4.jar",
+              "pcollections-4.0.2.jar",
+              "re2j-1.8.jar",
+              "hash4j-0.22.0.jar",
+              "HdrHistogram-2.2.2.jar"
+            ],
+            "gitResources": {}
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-intake-2026-11-30/out/kafka-24425/retained-runtime/artifacts-fix.json",
+          "sha256": "3a5347c8966c262468ae766b684dbb953bfc496efaf2467d8fbc7b0c9bdf327e",
+          "contents": {
+            "case": "kafka-24425",
+            "step": "fix",
+            "revision": "23d53d245fbabf46a820258f6c0245e5a047c08d",
+            "jars": [
+              {
+                "name": "kafka-server-4.5.0-SNAPSHOT.jar",
+                "sha256": "2112465052e1407d2c713c2a8c7f973c12ac65adc90e93a7f821302856dcac31",
+                "bytes": 554795,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "e40160f56f60cbde848be15e93265531471f05337ef04b26c0cf2a2b754af29f",
+                "bytes": 1174617,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "3191e9071c1e4dcb88f1a3761f339b6c6da07602dac5dc137547b7ec6fd28994",
+                "bytes": 116783,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "c322e7948f19f70220699275cc2f5b0540e3396e6a9c2baaf5d143e165fef83b",
+                "bytes": 84026,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+                "sha256": "df82adb3d80451aac2bd4e136651b1a93ff708261fdff781cdc7f2552d949082",
+                "bytes": 51411,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+                "sha256": "6d4376ee69fd8a6c8100cf07da83da2476efc86712554daa1768de284699ab97",
+                "bytes": 127980,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-metadata-4.5.0-SNAPSHOT.jar",
+                "sha256": "8b826fdecda609e08b55d498cb7889453eb6458ba0ebc7a2d34492056d34709f",
+                "bytes": 876456,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-raft-4.5.0-SNAPSHOT.jar",
+                "sha256": "c272533d864e30a850392065e5603e4075245b265adf599359cd35d8db3389f7",
+                "bytes": 346288,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-storage-4.5.0-SNAPSHOT.jar",
+                "sha256": "21f97d094091b3ae35a9f66275fd22caaca10616243b051e784add8473ee7748",
+                "bytes": 653415,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+                "sha256": "50633eeced22d65a48e65181decb99289271d9e04b901b76bc2d71f82961b02e",
+                "bytes": 29715,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-server-common-4.5.0-SNAPSHOT.jar",
+                "sha256": "f1801f95e7287172303c7262241173f84bef0eaf9cb9ff8be25e742287dda41a",
+                "bytes": 416172,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+                "sha256": "9e648866c770f6094f8d5ebf97462bf8725ebfbb1f2cd5beb52dff3a930d30c6",
+                "bytes": 31146,
+                "changedClasses": {}
+              },
+              {
+                "name": "kafka-clients-4.5.0-SNAPSHOT.jar",
+                "sha256": "52368df9a6119a34cef2dca9c389a0fbae01e2005dcbe1b7093b12d2a366703a",
+                "bytes": 10970218,
+                "changedClasses": {}
+              }
+            ],
+            "dependencies": [
+              {
+                "name": "commons-validator-1.11.0.jar",
+                "sha256": "b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5",
+                "bytes": 207545,
+                "changedClasses": {}
+              },
+              {
+                "name": "jackson-core-2.22.4.jar",
+                "sha256": "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a",
+                "bytes": 599548,
+                "changedClasses": {}
+              },
+              {
+                "name": "jackson-databind-2.22.4.jar",
+                "sha256": "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
+                "bytes": 1714464,
+                "changedClasses": {}
+              },
+              {
+                "name": "metrics-core-2.2.0.jar",
+                "sha256": "6b7a14a6f34c10f8683f7b5e2f39df0f07b58c7dff0e468ebbc713905c46979c",
+                "bytes": 82123,
+                "changedClasses": {}
+              },
+              {
+                "name": "slf4j-api-1.7.36.jar",
+                "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+                "bytes": 41125,
+                "changedClasses": {}
+              },
+              {
+                "name": "log4j-core-2.25.5.jar",
+                "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072",
+                "bytes": 2020932,
+                "changedClasses": {}
+              },
+              {
+                "name": "log4j-api-2.25.5.jar",
+                "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863",
+                "bytes": 351427,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-beanutils-1.11.0.jar",
+                "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709",
+                "bytes": 246806,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-digester-2.1.jar",
+                "sha256": "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d",
+                "bytes": 196768,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-logging-1.4.0.jar",
+                "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
+                "bytes": 75828,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-collections-3.2.2.jar",
+                "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+                "bytes": 588337,
+                "changedClasses": {}
+              },
+              {
+                "name": "jackson-annotations-2.22.jar",
+                "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+                "bytes": 84211,
+                "changedClasses": {}
+              },
+              {
+                "name": "caffeine-3.2.4.jar",
+                "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+                "bytes": 1029147,
+                "changedClasses": {}
+              },
+              {
+                "name": "jspecify-1.0.0.jar",
+                "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+                "bytes": 3819,
+                "changedClasses": {}
+              },
+              {
+                "name": "zstd-jni-1.5.7-17.jar",
+                "sha256": "c9043e2da8a16c13b6cd7661a5cb56685a573c3546ef4bd0ead67b0b67c2e107",
+                "bytes": 6323239,
+                "changedClasses": {}
+              },
+              {
+                "name": "lz4-java-1.11.4.jar",
+                "sha256": "58c8e0b813960d2a248e050c353baea73139b48a2ffc55382d42c69707e17325",
+                "bytes": 899910,
+                "changedClasses": {}
+              },
+              {
+                "name": "snappy-java-1.1.10.12.jar",
+                "sha256": "1c03ce77b3f2e926c25a952612e372404d80bc88c6c8052bede964804fabd732",
+                "bytes": 2448671,
+                "changedClasses": {}
+              },
+              {
+                "name": "opentelemetry-proto-1.3.2-alpha.jar",
+                "sha256": "5e5d61a86cbdbc1db8c806894b6e4e253ea151671903ed51c021c705f7c37440",
+                "bytes": 926648,
+                "changedClasses": {}
+              },
+              {
+                "name": "protobuf-java-3.25.5.jar",
+                "sha256": "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+                "bytes": 1875414,
+                "changedClasses": {}
+              },
+              {
+                "name": "commons-net-3.13.0.jar",
+                "sha256": "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
+                "bytes": 337311,
+                "changedClasses": {}
+              },
+              {
+                "name": "jopt-simple-5.0.4.jar",
+                "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+                "bytes": 78146,
+                "changedClasses": {}
+              },
+              {
+                "name": "pcollections-4.0.2.jar",
+                "sha256": "2bbeef5797a241300c4f7513cd546239629ed7deda4fc0c31df90bb95f5f13ef",
+                "bytes": 73718,
+                "changedClasses": {}
+              },
+              {
+                "name": "re2j-1.8.jar",
+                "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7",
+                "bytes": 114335,
+                "changedClasses": {}
+              },
+              {
+                "name": "hash4j-0.22.0.jar",
+                "sha256": "23028a3fd006e530bf495f551083208187cafd8f80624d048eba56442f16a50e",
+                "bytes": 316573,
+                "changedClasses": {}
+              },
+              {
+                "name": "HdrHistogram-2.2.2.jar",
+                "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+                "bytes": 177206,
+                "changedClasses": {}
+              }
+            ],
+            "classpath": [
+              "kafka-server-4.5.0-SNAPSHOT.jar",
+              "commons-validator-1.11.0.jar",
+              "kafka-group-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-share-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-transaction-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-mirror-coordinator-4.5.0-SNAPSHOT.jar",
+              "kafka-coordinator-common-4.5.0-SNAPSHOT.jar",
+              "kafka-metadata-4.5.0-SNAPSHOT.jar",
+              "kafka-raft-4.5.0-SNAPSHOT.jar",
+              "kafka-storage-4.5.0-SNAPSHOT.jar",
+              "kafka-storage-api-4.5.0-SNAPSHOT.jar",
+              "kafka-server-common-4.5.0-SNAPSHOT.jar",
+              "kafka-group-coordinator-api-4.5.0-SNAPSHOT.jar",
+              "kafka-clients-4.5.0-SNAPSHOT.jar",
+              "jackson-core-2.22.4.jar",
+              "jackson-databind-2.22.4.jar",
+              "metrics-core-2.2.0.jar",
+              "slf4j-api-1.7.36.jar",
+              "log4j-core-2.25.5.jar",
+              "log4j-api-2.25.5.jar",
+              "commons-beanutils-1.11.0.jar",
+              "commons-digester-2.1.jar",
+              "commons-logging-1.4.0.jar",
+              "commons-collections-3.2.2.jar",
+              "jackson-annotations-2.22.jar",
+              "caffeine-3.2.4.jar",
+              "jspecify-1.0.0.jar",
+              "zstd-jni-1.5.7-17.jar",
+              "lz4-java-1.11.4.jar",
+              "snappy-java-1.1.10.12.jar",
+              "opentelemetry-proto-1.3.2-alpha.jar",
+              "protobuf-java-3.25.5.jar",
+              "commons-net-3.13.0.jar",
+              "jopt-simple-5.0.4.jar",
+              "pcollections-4.0.2.jar",
+              "re2j-1.8.jar",
+              "hash4j-0.22.0.jar",
+              "HdrHistogram-2.2.2.jar"
+            ],
+            "gitResources": {}
+          }
+        }
+      ]
+    }
+  ]
+}
