@@ -1,0 +1,327 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8",
+  "title": "Match Jackson JVM callback traces to collected permission-model edges",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.4s, peak 30.3 MiB (estimated 10.0s, 256.0 MiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8.json",
+    "sha256": "b50122a2bddaca5d185ea40744fe7d176ede1cfa72f4a68049b8f472f7c863c6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8",
+      "title": "Match Jackson JVM callback traces to collected permission-model edges",
+      "description": "Reopen the immutable original fixed-side schedules and the complete TLC dump. Select each of the two real successful installations in turn, follow the installed identity, saved local, dispatch, typed entry and return or throw, and count distinct labelled model edges with a concrete witness. Preserve the bound on the measured Java schedules.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "protocol:readback"
+        ],
+        "proof-line": [
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3"
+        ],
+        "proof-generation": [
+          "4b0c40e0e12217c9ef1ffc95434e1c828e0269ba654d37657c4339549dc00581"
+        ],
+        "proof-producer": [
+          "pr-jackson-core-1825-c56f36d76d7b-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-proof-library"
+        ]
+      },
+      "expected": "Independent edge coverage and one spent selected mark for every collected original schedule and selection.",
+      "case": "pr-jackson-core-1825-c56f36d76d7b",
+      "batch": {
+        "id": "pr-jackson-core-1825-c56f36d76d7b",
+        "row": "original-prefix-readback",
+        "work": "7e57e2c8ad32051a610176d0efe4d407e8a21daaabd60bab612ae8be8e906e2c"
+      },
+      "submitted": {
+        "at": "2026-12-06T07:16:05.525964+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261206-071605-pr-jackson-core-1825-review-794919a7"
+        },
+        {
+          "job": "20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "256M",
+        "duration": "10s",
+        "timeout": "1m"
+      },
+      "steps": [
+        {
+          "name": "Join the measured JVM steps to the complete labelled TLC dump",
+          "run": "python3 verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/prefix_readback.py 218dc74b82069c58e1d61299b641dea15c256b1e638e3cede781748db2fad304",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs"
+      ]
+    }
+  },
+  "sourceCommit": "fc5f0221a5047ff1c47ee1dea149ea9331ae1b01",
+  "runnerRoles": {
+    "source": "fc5f0221a5047ff1c47ee1dea149ea9331ae1b01",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "20a363938cb2a1359c6d97b888e51f1a60849cfd",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "20a363938cb2a1359c6d97b888e51f1a60849cfd",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-06T08:40:09+00:00",
+  "finishedAt": "2026-12-06T08:40:21+00:00",
+  "wallSeconds": 12.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 230336,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+      "commit": "20a363938cb2a1359c6d97b888e51f1a60849cfd",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 402653184,
+    "timeoutSeconds": 60.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 268435456,
+    "durationSeconds": 10.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 31735808,
+    "wallSeconds": 0.4,
+    "cpuSeconds": 0.2,
+    "memoryOfEstimate": 0.12,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792432640,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Join the measured JVM steps to the complete labelled TLC dump",
+      "run": "python3 verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/prefix_readback.py 218dc74b82069c58e1d61299b641dea15c256b1e638e3cede781748db2fad304",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 60.0,
+      "cancelled": false,
+      "wallSeconds": 0.402,
+      "cpuSeconds": 0.185,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 31735808,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-join-the-measured-jvm-steps-to.log",
+        "lines": 1,
+        "bytes": 63,
+        "sha256": "9ac909b9ad9241ff8cfe2930a403e80ce919539b1c4544e8144577b9dc0beec9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "40 original marked histories traverse 98 of 656 abstract edges"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8/prefixes.json",
+      "change": "added",
+      "bytes": 29616,
+      "sha256": "312ecf421e1ba997294172c3415cc916c7c4f1cbe6940a2dcb84046b91bbf174",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-06T08:40:57+00:00",
+    "applied": [
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8/prefixes.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "cb419e61ffb7c989517f315704d832610dde3a99686208abf472772aa44f76a5",
+    "disk": {
+      "resultBytes": 57344,
+      "retainedBytes": 155648
+    }
+  },
+  "attempt": {
+    "id": "20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8.001.b8016d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8/001-b8016d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.7,
+  "declared": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1,
+        "unchanged": 64
+      },
+      "producer": "20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8.001.b8016d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 5043.5,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 12.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 0.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-06T08:39:38+00:00",
+      "seenAt": "2026-12-06T08:40:08+00:00",
+      "admittedAt": "2026-12-06T08:40:09+00:00",
+      "startedAt": "2026-12-06T08:40:09+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 30.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261206T084021Z-339251842440af17",
+      "outputs": "20261206T084021Z-363117bb9f2bb833",
+      "diff": "20261206T084021Z-395619b7f85aad02"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 645937811456,
+    "peakBytes": 2946949120,
+    "endBytes": 2946949120,
+    "retainedBytes": 143360,
+    "samples": 2,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
