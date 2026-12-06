@@ -195,8 +195,9 @@ def read_results():
 
 def read_atomics():
     """Recover the native decisions and independent JVM observations from each numbered attempt."""
+    index = read(HERE / "round-2/atomic-jobs.json")
     rows = []
-    for entry in read(HERE / "round-2/atomic-jobs.json")["jobs"]:
+    for entry in index["jobs"]:
         job, files = verified_collection(entry)
         tasks = {}
         for name, path in files.items():
@@ -245,6 +246,20 @@ def read_atomics():
                      "steps": [{"name": s["name"], "status": s["status"], "exit": s["exitCode"],
                                 "seconds": s["wallSeconds"]} for s in job["steps"]],
                      "peakBytes": job["usage"]["peakMemoryBytes"]})
+    if "audit" in index:
+        audit, files = verified_collection(index["audit"])
+        report = read(files[(HERE / "round-2/qualified.json").relative_to(ROOT).as_posix()])
+        fresh = report["freshWitness"]
+        path = files[fresh["path"]]
+        packet = read(path)
+        mutant = rows[-1]["tasks"]["wrong-array"]
+        if (audit["status"] != "passed" or report["measurements"] != rows or fresh["sha256"] != digest(path)
+                or packet["reproduced"] is not True or packet["inputs"] != mutant["witness"]["inputs"]
+                or packet["jdkRelease"] != mutant["jdkRelease"] or packet["claimKey"] != mutant["claimKey"]
+                or packet["sides"]["redirected"]["entryClassSha256"] != mutant["entryClasses"]["redirected"]
+                or packet["sides"]["redirected"]["classpath"] != mutant["classpath"]["redirected"]
+                or packet["sides"]["redirected"]["values"] != fresh["values"] or fresh["values"] != [12, None]):
+            raise ValueError("the fresh JVM witness or audited measurements differ from the sealed originals")
     return rows
 
 

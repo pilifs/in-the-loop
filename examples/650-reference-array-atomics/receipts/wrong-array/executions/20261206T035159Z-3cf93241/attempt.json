@@ -1,0 +1,94 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261206T035159Z-3cf93241",
+  "task": "wrong-array",
+  "claimKey": "fa78923cc0c3cd6a",
+  "revisions": [
+    "redirected"
+  ],
+  "startedAt": "2026-12-06T03:51:59.249747+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "jvmSecondsPerRevision": 30
+  },
+  "strategy": {
+    "engine": "jvm",
+    "operation": "review-witness"
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998",
+  "sourceCommit": "670d9030a4cc260a7da5f0fdd0927dd84bf4c79e",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "stage": "witness-supplied",
+      "elapsedSeconds": 0.0002
+    },
+    {
+      "stage": "artifacts-ready",
+      "elapsedSeconds": 2.086
+    },
+    {
+      "stage": "witness-replayed",
+      "elapsedSeconds": 2.9103
+    }
+  ],
+  "status": "witness-reproduced",
+  "lastCompletedStage": "witness-replayed",
+  "witnessFile": "inputs.json",
+  "witnessSha256": "4281cfcd52f839a658af0375a4e5e0246b791af732b7f9da5d6f36a90388938b",
+  "bindings": {
+    "redirected": {
+      "revision": "mutant:fixture:original+c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989",
+      "target": {
+        "class": "arrayops.Cells",
+        "method": "observe",
+        "descriptor": "(I)I",
+        "loadedFrom": "redirected.jar",
+        "classSha256": "e4d2235a07f9496dee9a6b6aad643b5ce68067bf91c673d7ac07e729d23d2419"
+      },
+      "jdk": {
+        "feature": "25",
+        "version": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "release": {
+          "JAVA_VERSION": "25.0.5",
+          "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "1076c5acfaa9c5bb58b43c5b53f1cfe20a24508816f71406d31586032722fe87",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from driver"
+        },
+        {
+          "path": "redirected.jar",
+          "sha256": "dde1237680117c36bf889167e8f36252b506a573202651ac970b6befff1964a2",
+          "role": "original",
+          "coordinates": null,
+          "origin": "constructed: original with the patch controls/wrong-array.patch (sha256 c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989) applied, built by the fixture recipe"
+        }
+      ]
+    }
+  },
+  "bindingId": "c48f6e46e75a5d575b4e775697fdf80a2986a30ed9de272ef927cb6063cfb414",
+  "firstBlocker": null,
+  "replayEvidence": "replay.json",
+  "endedAt": "2026-12-06T03:52:02.160138+00:00",
+  "missing": []
+}
