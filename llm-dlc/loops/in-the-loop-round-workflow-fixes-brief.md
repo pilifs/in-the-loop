@@ -2,42 +2,123 @@
 queue.kind: product
 queue.setup: none
 ---
-# Fix what the first live delegated round broke
+# Fix what the first live delegated rounds broke
 
 ## Outcome
 
-The first live round of delegated proofs (the concurrency library's round 1, 2026-12-05 to 2026-12-06) came back with 0 reports of 3. None of its failures was a proof failure. The plumbing around it also cost hours that day: a finished phase sat unlanded for over an hour, twice; a hold the user set did not stop the queue starting another brief; and the queue's own commits leaked the user's home path three times, each fixed by rewriting history during a live run.
+The concurrency library ran the first three live rounds of delegated proofs on 2026-12-05 and 2026-12-06. Round 1 came back with 0 reports of 3, and round 2 with 1 of 2. Round 3's Reactor member was refused before it ran. Almost none of those failures was a proof failure: they came from the queue, setup and the handoff around the proofs.
 
-After this brief, a round fails only for reasons that belong to its cases. Concurrency transfer-10 is held until this lands: its ten delegated cases would meet the same faults. Each fix is shown by replaying the day's own failure on the records already on this machine.
+The plumbing cost hours more:
+- finished phases sat unlanded for over an hour;
+- a hold the user set did not stop the queue starting another brief;
+- twice the turn went to a brief other than the one that could use a round's results;
+- the queue's own records leaked the user's home path;
+- two Codex runs for single cases were stopped by the provider's cybersecurity filter.
+
+The watcher kept the user's order by hand, putting briefs in the dead-letter list to keep them out of turn. Concurrency transfer-10 and proof-follow-ups are held there until this brief lands, because transfer-10's ten delegated cases would meet the same faults.
+
+After this brief:
+- a round fails only for reasons that belong to its cases;
+- the queue keeps the order the user set without hand holds.
+
+Each fix is shown by replaying the failure on the records already on this machine.
 
 ## What happened, as replays
 
-1. **A setup landed before its record existed** (backlog #19, Jackson Core #1825). The setup run ended at 16:15 with its rebuild task job still out. The job passed a minute later, but the next `next` landed the setup (`setup-land`) instead of continuing it. The notes step then failed on an empty `## Setup record`, and the entry was dead-lettered. After the reboot the same case failed the same way again, and the concurrency library recovered the record by hand from three passing task receipts.
+### Setup and handoff
+
+1. **A setup landed before its record existed** (backlog #19, Jackson Core #1825). The setup run ended at 16:15 with its rebuild task job still out. The job passed a minute later, but the next `next` landed the setup (`setup-land`) instead of continuing it. The notes step then failed on an empty `## Setup record`, and the entry was dead-lettered. After the reboot the same case failed the same way again.
    - Continue a setup whose own jobs came back, as `continued: jobs-1` already does for a pin job.
    - Check whether the narrowed worker view played a part. The first narrowed worker reported a pipeline-status command hitting a read-only database. If `jobs/setup.py record` cannot run under the view, the view must give it what it needs.
-2. **An observed review could not be found** (kafka-owner--protocol-1, Kafka #24425). The member was refused because the review it was to observe "is not on the landed line as named, reported for this question". Kafka #24425 has published reviews on the line. Find the reported review by what identifies it (the PR, both revisions and the assessment key), not by a name. When none matches, say what was looked for and what is there.
-3. **The queue wrote absolute home paths into what it commits** (backlog #18; three times on 2026-12-05/06). Blocker texts from `single_run.py` name files by absolute path. `brief_queue.py` quotes them in commit messages, and the trace manifests copy commit bodies. `check` raised an ERROR each time, and each fix was a history rewrite during a live run.
-   - Have the tools write repository-relative paths, or `~`.
-   - Refuse an absolute home path in a commit message before the commit exists, not at checkpoint time.
-4. **A finished phase waited unlanded** (2026-12-05, twice). Jackson's generate ended at 15:08 and Kafka #24425's setup ended at 16:48 (status 0, no jobs needed). Each sat for over an hour, until someone looked. The rounds view still read "last progress 14:42" after phases had landed.
+   - **The parent should not have to repair setup.** Twice the parent brief recovered a setup fault itself: it rebuilt Jackson's record from three passing task receipts, and it rewrote Reactor's handoff (item 2). Recovery belongs in setup and the queue, so that every parent doesn't have to know how.
+2. **Setup ignored the plan's exact runtime pins** (Reactor Core #3707, entry `pr-reactor-core-3707-140bd9117d4d-brief`).
+   - **What the plan said:** its `plan.json` pins the caller runtime and the checker to JDK 21.0.13+9 (Eclipse Adoptium, exact).
+   - **What setup did:** it built the caller runtime on JDK 8, which Reactor 3.4.x builds with, and never read the plan's pins.
+   - **Where it surfaced:** only at domain-start, after the setup jobs had run. The handoff check refused with "observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium".
+   - **How the library worked around it:** a corrected handoff that builds on Java 8 and runs on the verified Java 21 tree.
+
+   The fix:
+   - setup takes the plan's runtime pins as inputs (the request carries them);
+   - the handoff check runs when setup lands, so a mismatch goes back to setup while its jobs are fresh.
+
+### Rounds and the dead-letter list
+
+3. **An observed review could not be found** (kafka-owner--protocol-1, Kafka #24425). The member was refused because the review it was to observe "is not on the landed line as named, reported for this question". Kafka #24425 has published reviews on the line.
+   - Find the reported review by what identifies it: the PR, both revisions and the assessment key, not a name.
+   - When none matches, say what was looked for and what is there.
+4. **A landing restarted a member of a sealed round and broke the next round's pin** (2026-12-06 07:15). The `next` that landed the library ran a dead-letter recheck. That recheck did three things:
+   - it rewrote the handoff of Reactor's round 2 entry, in commit `yvqoooollqvs`, "Write the setup handoff of a blocked entry again";
+   - it took that entry out of the dead-letter list;
+   - it started the entry's domain run, although round 2 had sealed with the entry blocked. That run was stopped by the provider's filter four minutes later (item 9).
+
+   The rewrite also changed the `handoff.json` that round 3's view had pinned. The view names `73cd4880d213`, and the landed line held `b243cd976e78`, so round 3's Reactor member was refused and Reactor lost its round 3 attempt.
+
+   The fix:
+   - a blocked member of a sealed round stays with that round's record, and a dead-letter recheck neither releases nor starts it;
+   - a member is reassessed only through a new round;
+   - a file a declared view pins is not rewritten while that view is out, so a new handoff takes a new path or version.
+
+### Turn order and landing
+
+5. **A hold did not hold** (2026-12-06 02:37). The user had set `holdAfter` on the concurrency library so that nothing new would start before a drive install. The queue judged the round stuck after 10 minutes, gave the turn to transfer-10's family, and started its setup in the same `next` that sealed the round. To give the turn back, the watcher had to put transfer-10 in the dead-letter list, which is meant for blocked work.
+   - A hold a person sets stops the queue from starting anything new, in any family, until it is lifted.
+   - Add a way to park a family until a named condition, such as an entry landing or a person's word, so that turn order changes without the dead-letter list. A parked entry can be moved; `move` refuses a dead-lettered entry today.
+   - When the stuck-round switch moves the turn, it says so and names what it started.
+6. **A drained round's turn went to another family** (2026-12-06 05:56). The `next` that sealed round 2 gave the turn to proof-follow-ups, because `familyPassLimit` is 3 and proof-follow-ups had been passed over four times. Yet the library was the only family that could act on the seal. Proof-follow-ups' generate phase ran out of the user's order, on Astra ultra.
+   - Kafka, continuous, bau and pr-first-attempt were at 5 passes, and the storage and throughput briefs at 3. So every later switch could start one of them ahead of the user's order.
+   - The watcher kept the order by hand: a `families next` ask before every sealing `next`, and a dead-letter hold on whatever started out of turn.
+
+   The fix:
+   - a drained round's turn goes back to its parent brief;
+   - waiting behind a round of the active family does not count as being passed over;
+   - a `families next` ask is honoured at a seal, not only when the active family cannot go on.
+7. **A finished phase waited unlanded** (2026-12-05, twice). Jackson's generate ended at 15:08, and Kafka #24425's setup ended at 16:48 (status 0, no jobs needed). Each sat for over an hour, until someone looked. On 2026-12-06 the rounds view still read "last progress 04:14" after four phase landings.
    - Let a phase that ends wake the watcher.
    - Have `rounds` say "ended, not landed for N min".
    - Count phase landings as progress.
-5. **A hold did not hold** (2026-12-06 02:37). The user had set `holdAfter` on the concurrency library so that nothing new would start before a drive install. The queue judged the round stuck after 10 minutes, gave the turn to transfer-10's family, and started its setup in the same `next` that sealed the round. To give the turn back, the watcher had to put transfer-10 on the dead-letter list, which is meant for blocked work.
-   - A hold a person sets stops the queue from starting anything new, in any family, until it is lifted.
-   - Add a way to park a family until a named condition (an entry landing, a person's word), so that turn order is changed without the dead-letter list.
-   - When the stuck-round switch moves the turn, it says so and names what it started.
-6. **A filter stop inside a round** (kafka-owner--callback-ownership-1, 2026-12-06 02:30). Per the user's policy (VF-061) the case is recorded, held, and neither retried nor rerouted. Make the round's seal and the parent's restart say this plainly ("held by policy after a provider filter stop"), so the parent brief replaces the position or works without it, rather than reading it as a blocked case.
+
+### Records
+
+8. **Absolute home paths in what the queue writes** (backlog #18).
+   - **Where:** blocker texts from `single_run.py` name files by absolute path, and `brief_queue.py` copies them into commit messages, `llm-dlc/loops/queue.jsonl` and round results.
+   - **Commit messages:** the trace manifests copy commit bodies, so `check` raised an ERROR three times on 2026-12-05/06. Each fix was a history rewrite during a live run.
+   - **Committed files:** the same path stands in 48 lines of `queue.jsonl` on `develop` (40 on `main`, since 2026-11-24) and in round 1's results, and `check` passes them.
+
+   The fix:
+   - the tools write repository-relative paths, or `~`;
+   - a commit message with an absolute home path is refused before the commit exists, not at checkpoint time;
+   - `check` treats a committed file and a commit body the same way.
+
+   Don't rewrite what is already on `develop` or `main`: list it in the results for the user to decide.
+
+### Provider filter stops
+
+9. **A filter stop inside a round** (kafka-owner--callback-ownership-1 at 02:30, and Reactor's stale run at 07:19). Under the user's policy (VF-061) each case is recorded, held, and neither retried nor rerouted. The round's seal and the parent's restart should say this plainly, "held by policy after a provider filter stop", so that the parent replaces the position or works without it rather than reading it as a blocked case.
+10. **Prevention for single-case runs.** Both of the night's stops were fresh Codex Astra sessions, 2 to 6 minutes into a single case's domain run.
+    - **What they were reading:** an upstream concurrency fix in a git mirror, alongside bytecode-inspection or class-path extraction helpers (`verification/experiments/pr-intake-routing/inspect_bytecode.py`, `jobs/classpath.py`).
+    - **The contrast:** the parent session did similar bytecode and concurrency work for hours with no stop.
+    - **The hypothesis:** the difference is how a generated case brief and its domain prompt present the work. This is unproven.
+
+    Check the brief-generation template, the domain prompt and the assisted-assets instructions against VF-061's precautions:
+    - name files, steps and assessments for what they prove, not for the inspection they do;
+    - keep raw bytecode, `javap` listings, diffs and hex in files, referred to by path and digest, rather than printed into the conversation;
+    - let the inspection helpers write their output to files and report a summary.
+
+    Show it with a test over the prompts and briefs these templates produce, for Kafka #24425 and Reactor #3707 as written. Never send the stopped cases' material to a model to test this: the policy allows no retry of the same material.
 
 ## Acceptance
 
-Each fix gets the cheapest test that fails on today's code, tagged in `lib/tests/costs.json`. Then replay, read-only, on this machine's records:
-- Jackson #1825's setup is continued rather than landed, and its record is written.
+Each fix gets the cheapest test that fails on today's code, tagged in `lib/tests/costs.json`. Then replay these on this machine's records, read-only, against a stand-in queue where a step would start anything:
+- Jackson #1825's setup is continued rather than landed, and its record is written without the parent's help.
+- Reactor #3707's setup request carries the plan's JDK 21 pins, and a mismatched handoff is refused when setup lands, not at domain-start.
 - kafka-owner--protocol-1 finds Kafka #24425's reported review.
-- No commit message or manifest written by the queue carries an absolute home path.
+- The 07:15 landing leaves Reactor's round 2 entry blocked and unstarted, and round 3's pinned handoff unchanged.
+- The 02:37 sequence starts nothing while the hold is set, and a parked family resumes when its condition is met.
+- The 05:56 seal gives the turn back to the library.
 - A phase that ends is landed, or flagged, within minutes.
-- The 02:37 sequence, replayed against a stand-in queue, starts nothing while the hold is set.
-- A parked family resumes when its condition is met.
+- No commit message, queue record or round result written by the queue carries an absolute home path.
+- A filter-stopped member is reported as held by policy in its round's seal.
+- The generated case prompts follow the precautions in item 10.
 
 Report what each replay showed.
 
@@ -45,11 +126,12 @@ Report what each replay showed.
 
 - **Leave to their owners:**
   - VF-121's other cases (source grants, a person's self-committing commands, the trace trailer step racing a checkpoint, backlog #17) go to the next operations brief;
+  - a job marked failed by a missing tool in its reporting step (backlog #20) goes there too;
   - the release writer's lock, retries and throughput go to `in-the-loop-promotion-log-throughput`;
   - storage goes to the two storage briefs.
-- **Don't re-run round 1's cases,** and don't release transfer-10. The watcher releases it once this lands.
-- **Update `ARCHITECTURE.md` and `llm-dlc/specification.md`** (*Families and rounds*) wherever what a hold, a park or a round's seal means changes.
+- **Don't re-run the rounds' cases, and don't release transfer-10 or proof-follow-ups.** The watcher releases both once this lands, in the user's order.
+- **Update `ARCHITECTURE.md` and `llm-dlc/specification.md`** (*Families and rounds*) wherever this changes what a hold, a park, a pass, a dead-letter recheck or a round's seal means.
 
 ## No setup phase
 
-Queue this without a setup phase. The work is in this repository's queue and run tooling, and its replays use the records already on this machine.
+Queue this without a setup phase. The work is in this repository's queue, setup and run tooling, and its replays use the records already on this machine.
