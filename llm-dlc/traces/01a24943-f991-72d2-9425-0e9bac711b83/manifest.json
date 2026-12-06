@@ -1,0 +1,78 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a24943-f991-72d2-9425-0e9bac711b83",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "codex-auto-review"
+  ],
+  "started": "2026-12-06T02:52:01.319Z",
+  "ended": "2026-12-06T02:55:54.571Z",
+  "duration_seconds": 233,
+  "stats": {
+    "turns": 0,
+    "api_calls": 1,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 44132,
+    "usage": {
+      "input_tokens": 44132,
+      "output_tokens": 107,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-06T02:52:01.319Z",
+      "ended": "2026-12-06T02:55:54.571Z",
+      "turns": 0,
+      "api_calls": 1,
+      "usage": {
+        "input_tokens": 44132,
+        "output_tokens": 107,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 44132
+    }
+  ],
+  "log": {
+    "sha256": "200e46dbdab6cc3b499d740343b707245d3c2f2ebb28d815ac60487a2a9a13b6",
+    "bytes": 246897,
+    "lines": 20,
+    "gzip_bytes": 53922,
+    "path": "llm-dlc/traces/01a24943-f991-72d2-9425-0e9bac711b83/logs/200e46dbdab6cc3b499d740343b707245d3c2f2ebb28d815ac60487a2a9a13b6.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "yswzrskvqoyllyllppyutkuvqwuymtrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover the Jackson handoff after the sealed concurrency round",
+      "body": "Round 1 qualified no compiled upstream edge. Preserve both blocked memberships, the refused observation and the Kafka hold. Jackson stopped before its setup handoff. Its four collected jobs now give a generated record with an offline runtime on each pin, the rebuilt parent POM and 24 executed tests.\n\nVerified the round seal from the original membership outcomes, checked all three readiness roles against the input lock, and ran all 15 selected suites successfully. The sealed first attempt remains available for comparison with a reassessment.",
+      "log_sha256": "200e46dbdab6cc3b499d740343b707245d3c2f2ebb28d815ac60487a2a9a13b6"
+    }
+  ],
+  "logs": {
+    "200e46dbdab6cc3b499d740343b707245d3c2f2ebb28d815ac60487a2a9a13b6": {
+      "bytes": 246897,
+      "lines": 20,
+      "gzip_bytes": 53922,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
