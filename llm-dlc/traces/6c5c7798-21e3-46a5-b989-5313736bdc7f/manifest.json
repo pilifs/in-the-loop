@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T08:20:58.672Z",
-  "duration_seconds": 1781612,
+  "ended": "2026-12-06T08:32:07.068Z",
+  "duration_seconds": 1782280,
   "stats": {
-    "turns": 3123,
-    "api_calls": 13260,
-    "tool_calls": 11596,
+    "turns": 3124,
+    "api_calls": 13267,
+    "tool_calls": 11602,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 33082,
-      "output_tokens": 5260246,
-      "cache_read_input_tokens": 4323371262,
-      "cache_creation_input_tokens": 18195194
+      "input_tokens": 33100,
+      "output_tokens": 5262936,
+      "cache_read_input_tokens": 4325438346,
+      "cache_creation_input_tokens": 18200913
     }
   },
   "tools": {
-    "Bash": 11107,
+    "Bash": 11113,
     "SendMessage": 240,
     "Edit": 78,
     "ToolSearch": 39,
@@ -520,24 +520,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T08:20:58.672Z",
-      "turns": 45,
-      "api_calls": 221,
+      "ended": "2026-12-06T08:32:07.068Z",
+      "turns": 46,
+      "api_calls": 228,
       "usage": {
-        "input_tokens": 536,
-        "output_tokens": 91029,
-        "cache_read_input_tokens": 45294961,
-        "cache_creation_input_tokens": 279480
+        "input_tokens": 554,
+        "output_tokens": 93719,
+        "cache_read_input_tokens": 47362045,
+        "cache_creation_input_tokens": 285199
       },
-      "peak_context_tokens": 292979
+      "peak_context_tokens": 298698
     }
   ],
   "log": {
-    "sha256": "db8440e3a7eeb1879f2ef6600f72cb0bd1741cb3a04d28406a09ae0840c0eda0",
-    "bytes": 202469657,
-    "lines": 118659,
-    "gzip_bytes": 31678700,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/db8440e3a7eeb1879f2ef6600f72cb0bd1741cb3a04d28406a09ae0840c0eda0.jsonl.gz"
+    "sha256": "db98c7882278f209610eafa0e143d1771f570b1b1ee33d6e148c869d85c4775d",
+    "bytes": 202575211,
+    "lines": 118724,
+    "gzip_bytes": 31697713,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/db98c7882278f209610eafa0e143d1771f570b1b1ee33d6e148c869d85c4775d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -33620,6 +33620,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261206-071605-pr-jackson-core-1825-review-7b6d4662: failed: 1 failed step(s) in 1m23s, peak 942.1 MiB (estimated 7m00s, 6.0 GiB); 19 output file(s) changed Collected by the watcher of the pr-jackson-core-1825-c56f36d76d7b-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "db8440e3a7eeb1879f2ef6600f72cb0bd1741cb3a04d28406a09ae0840c0eda0"
+    },
+    {
+      "change_id": "wzzsmmpqwmlnspynnqookvqylnzupmmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add member model settings and wider filter-stop prevention to the fix brief",
+      "body": "At the user's word (2026-12-06), two additions to the queued in-the-loop-round-workflow-fixes-brief.md (not started). Item 11: a parent brief cannot choose its round members' model: released members take the pull-requests kind's defaults (Codex Astra), so routing concurrency transfer-10's proofs to Fable xhigh needs a hand set per member between generate-land and domain-start; the fix lets a parent or family declare per-phase member settings, overridable per position, shown in rounds and list, with no member started on other settings. Item 10 now also checks the hint files a parent writes for its members and asks that parent-revision witnesses and Remaining defect claims be described by the property each revision should have, with the hypothesis behind it (13 PR proof runs since 2026-11-27, two stopped, both concurrency). The held entries' wording follows the user's order: transfer-10 after the library finishes, then proof-follow-ups; the pull-requests kind's defaults are left alone.",
+      "log_sha256": "db98c7882278f209610eafa0e143d1771f570b1b1ee33d6e148c869d85c4775d"
+    },
+    {
+      "change_id": "prnvnzymsnnvumosrqplttswnlpmvpqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's fix-brief items on member settings and filter-stop prevention",
+      "body": "Brings in change wzzsmmpqwmln from advisor-notes, at the user's word: llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md, byte-identical to the user's source, adds item 11 (a parent or family declares per-phase settings for its round members, overridable per position, so none starts on the kind's defaults), widens item 10 (the hint files a parent writes and the wording of parent-revision witnesses and Remaining-defect claims), and orders the held entries as the user decided (transfer-10 after the library, then proof-follow-ups). The queue entry is unchanged.",
+      "log_sha256": "db98c7882278f209610eafa0e143d1771f570b1b1ee33d6e148c869d85c4775d"
     }
   ],
   "logs": {
@@ -44807,6 +44823,12 @@
       "lines": 107642,
       "gzip_bytes": 28248982,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/db969038cc44fe036005768f6770b1975521515c8bc3d34b4a844cdca52574d7.jsonl.gz"
+    },
+    "db98c7882278f209610eafa0e143d1771f570b1b1ee33d6e148c869d85c4775d": {
+      "bytes": 202575211,
+      "lines": 118724,
+      "gzip_bytes": 31697713,
+      "url": null
     },
     "dbb3eb79355287d160fe9575777d1fc9bdff9811a5be929727cc6cb070316a75": {
       "bytes": 106851253,
