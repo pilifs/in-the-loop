@@ -264,6 +264,33 @@ def reactor_setup():
             "scope": "Environment admission on the original receipts. The project caller and checker have not run."}
 
 
+def read_permission():
+    """Validate the collector and independently check the published model graph without starting TLC."""
+    sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "examples/tools")]
+    import project_protocol
+
+    job, outputs = verified_collection(read(HERE / "round-3/permission-job.json"))
+    folder = ROOT / "examples/650-reference-array-atomics/protocol"
+    registration = folder / "protocol-question.json"
+    req = read(registration)
+    by_name = {p.name: p for p in outputs.values()}
+    summary = read(by_name["result.json"])
+    invoked = f"python3 {(folder / 'trial.py').relative_to(ROOT)} --run {digest(registration)}"
+    if ([step["run"] for step in job["job"]["spec"]["steps"]] != [invoked]
+            or summary["job"] != job["id"] or summary["registrationSha256"] != digest(registration)
+            or summary["arguments"] != project_protocol.configuration(req, (folder / req["config"]).read_text())
+            or any(summary[k] != req[k] for k in ("assessment", "url", "toolSha256", "jdkReleaseSha256"))
+            or any(digest(ROOT / name) != sha for name, sha in req["inputs"].items())):
+        raise ValueError("the registered model, toolchain or recorded job differs")
+    exploration = project_protocol.exploration(req, by_name["tlc-output.txt"].read_text(), by_name["states.txt"].read_text(),
+                                               summary["exitCode"])
+    controls = read(by_name["controls.json"])
+    if exploration != summary["exploration"] or exploration != controls["exploration"]:
+        raise ValueError("the independent successor cover differs from the original collector")
+    return {"job": job["id"], "status": job["status"], "seconds": job["steps"][0]["wallSeconds"],
+            "peakBytes": job["usage"]["peakMemoryBytes"], **controls}
+
+
 def read_atomics():
     """Recover the native decisions and independent JVM observations from each numbered attempt."""
     index = read(HERE / "round-2/atomic-jobs.json")
@@ -378,6 +405,9 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--read-permission"]:
+        print(json.dumps(read_permission(), indent=2))
+        return
     if sys.argv[1:] == ["--check-transfer-setup"]:
         print(json.dumps(reactor_setup(), indent=2))
         return
