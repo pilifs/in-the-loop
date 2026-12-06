@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T06:48:44.947Z",
-  "duration_seconds": 1776078,
+  "ended": "2026-12-06T07:11:27.854Z",
+  "duration_seconds": 1777441,
   "stats": {
-    "turns": 3114,
-    "api_calls": 13194,
-    "tool_calls": 11534,
+    "turns": 3116,
+    "api_calls": 13199,
+    "tool_calls": 11540,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32928,
-      "output_tokens": 5231807,
-      "cache_read_input_tokens": 4305720311,
-      "cache_creation_input_tokens": 18142147
+      "input_tokens": 32942,
+      "output_tokens": 5234181,
+      "cache_read_input_tokens": 4306930397,
+      "cache_creation_input_tokens": 18146741
     }
   },
   "tools": {
-    "Bash": 11049,
+    "Bash": 11055,
     "SendMessage": 236,
     "Edit": 78,
     "ToolSearch": 39,
@@ -520,24 +520,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T06:48:44.947Z",
-      "turns": 36,
-      "api_calls": 155,
+      "ended": "2026-12-06T07:11:27.854Z",
+      "turns": 38,
+      "api_calls": 160,
       "usage": {
-        "input_tokens": 382,
-        "output_tokens": 62590,
-        "cache_read_input_tokens": 27644010,
-        "cache_creation_input_tokens": 226433
+        "input_tokens": 396,
+        "output_tokens": 64964,
+        "cache_read_input_tokens": 28854096,
+        "cache_creation_input_tokens": 231027
       },
-      "peak_context_tokens": 239932
+      "peak_context_tokens": 244526
     }
   ],
   "log": {
-    "sha256": "5c0bf7abe3afd353b5679998b5547a9a77780df9ebfa6d3d513b170cce7f855d",
-    "bytes": 201562305,
-    "lines": 118100,
-    "gzip_bytes": 31540084,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5c0bf7abe3afd353b5679998b5547a9a77780df9ebfa6d3d513b170cce7f855d.jsonl.gz"
+    "sha256": "50dd6896cec8efc20cfd847311b451a010818751123f2b515b11d514c21a4651",
+    "bytes": 201631458,
+    "lines": 118148,
+    "gzip_bytes": 31548879,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/50dd6896cec8efc20cfd847311b451a010818751123f2b515b11d514c21a4651.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -33316,6 +33316,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2: passed: 1 passed step(s) in 1.4s, peak 128.5 MiB (estimated 30.0s, 768.0 MiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
       "log_sha256": "88f3aad98d1d46f2b28f06c8ac0fa4ae42f5891453ef2488379ec5a8cb2dfa57"
+    },
+    {
+      "change_id": "lrknlyovnsrurksywpzvpxzpnwtxxups",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage round 3 of in-the-loop-concurrency-proof-library",
+      "body": "The brief in-the-loop-concurrency-proof-library declared its round 3 (2 position(s), 2 membership(s), plan 77ba344f7932). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
+      "log_sha256": "50dd6896cec8efc20cfd847311b451a010818751123f2b515b11d514c21a4651"
+    },
+    {
+      "change_id": "uqyozykvuwwlwsumkxxwuxmrtxtlkuws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's await-round for the concurrency library's round 3",
+      "body": "D003: the library staged round 3 (Jackson Core #1825 and Reactor Core #3707 as declared reassessments of their sealed round 2 assessments, Reactor's on the repaired Java 21 handoff) with its cycle's work committed and checked, and the brief's stopping point still open.",
+      "log_sha256": "50dd6896cec8efc20cfd847311b451a010818751123f2b515b11d514c21a4651"
     }
   ],
   "logs": {
@@ -37469,6 +37485,12 @@
       "gzip_bytes": 28770795,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/50d8658f5825f0feb67d49fffe035445ebc55e75c9bf79a82cb1a61471bb27a0.jsonl.gz"
     },
+    "50dd6896cec8efc20cfd847311b451a010818751123f2b515b11d514c21a4651": {
+      "bytes": 201631458,
+      "lines": 118148,
+      "gzip_bytes": 31548879,
+      "url": null
+    },
     "50fba7659817554653ce04569888f07cb4b536ed32574ad4b004b2af022f32ed": {
       "bytes": 129422782,
       "lines": 76478,
@@ -38046,12 +38068,6 @@
       "lines": 84965,
       "gzip_bytes": 21976707,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5beb97be0401d508edc083edc2d6696961adedfb5cadaab6bc579409dbb1493e.jsonl.gz"
-    },
-    "5c0bf7abe3afd353b5679998b5547a9a77780df9ebfa6d3d513b170cce7f855d": {
-      "bytes": 201562305,
-      "lines": 118100,
-      "gzip_bytes": 31540084,
-      "url": null
     },
     "5c2bab54603107643bba70615b9de942e2208f0baebb29335238ba24c2584c38": {
       "bytes": 33394163,
