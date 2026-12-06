@@ -12,30 +12,30 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-06T14:07:14.109Z",
-  "duration_seconds": 1646971,
+  "ended": "2026-12-06T15:25:45.737Z",
+  "duration_seconds": 1651682,
   "stats": {
-    "turns": 616,
-    "api_calls": 6651,
-    "tool_calls": 5828,
+    "turns": 617,
+    "api_calls": 6669,
+    "tool_calls": 5841,
     "tool_errors": 46,
     "compactions": 22,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 115477,
-      "output_tokens": 4336123,
-      "cache_read_input_tokens": 2241611983,
-      "cache_creation_input_tokens": 13215974
+      "input_tokens": 115525,
+      "output_tokens": 4346069,
+      "cache_read_input_tokens": 2246825557,
+      "cache_creation_input_tokens": 13233191
     }
   },
   "tools": {
-    "Bash": 5186,
-    "SendMessage": 241,
+    "Bash": 5197,
+    "SendMessage": 242,
     "Edit": 114,
     "Write": 79,
     "Read": 77,
     "ToolSearch": 40,
-    "AskUserQuestion": 22,
+    "AskUserQuestion": 23,
     "ListAgents": 14,
     "CronCreate": 13,
     "CronDelete": 11,
@@ -466,24 +466,24 @@
     {
       "index": 22,
       "started": "2026-12-06T12:27:25.093Z",
-      "ended": "2026-12-06T14:07:14.109Z",
-      "turns": 5,
-      "api_calls": 96,
+      "ended": "2026-12-06T15:25:45.737Z",
+      "turns": 6,
+      "api_calls": 114,
       "usage": {
-        "input_tokens": 224,
-        "output_tokens": 96440,
-        "cache_read_input_tokens": 19416744,
-        "cache_creation_input_tokens": 265018
+        "input_tokens": 272,
+        "output_tokens": 106386,
+        "cache_read_input_tokens": 24630318,
+        "cache_creation_input_tokens": 282235
       },
-      "peak_context_tokens": 281575
+      "peak_context_tokens": 299001
     }
   ],
   "log": {
-    "sha256": "8866e9c251529f6393ceb02c4531969465fa6ec7712114c6383f1ff5f3989142",
-    "bytes": 117310948,
-    "lines": 56590,
-    "gzip_bytes": 19947304,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/8866e9c251529f6393ceb02c4531969465fa6ec7712114c6383f1ff5f3989142.jsonl.gz"
+    "sha256": "c09ebd8cc4049d76fab76ac80163a63c03cb230e686b25fbfe1dfa46191031e1",
+    "bytes": 117543283,
+    "lines": 56747,
+    "gzip_bytes": 19979656,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/c09ebd8cc4049d76fab76ac80163a63c03cb230e686b25fbfe1dfa46191031e1.jsonl.gz"
   },
   "subagents": [
     {
@@ -30767,6 +30767,22 @@
       "summary": "Withdraw one project generation",
       "body": "pr-junit-framework-6307-9d98b7524908-brief is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are, and `brief_queue.py reopen` returns a withdrawn generation with them.",
       "log_sha256": "8866e9c251529f6393ceb02c4531969465fa6ec7712114c6383f1ff5f3989142"
+    },
+    {
+      "change_id": "vzwmmonkwtkrqoyskxsvqyutoxwsvzpm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fork a Codex session, and compact a fork before its first text",
+      "body": "Items 1 and 2 of llm-dlc/loops/in-the-loop-forked-proving-sessions-brief.md, for the clients. A run can now start as a fork of a Codex session (single_run.py start --client codex --fork ID, refused until now): agent_client.py fork asks the app server for a copy of the session's thread (thread/fork, which sends no text) and binds the new session to the copy, with what it was copied from. The binding and the thread of the session copied are only read. The request carries the run's model, effort and the settings every turn is given: asked with a thread and a folder alone, the app server makes the copy under the machine's defaults (seen on Codex 0.174 with made-up threads and no turn).\n\n--compact-first is allowed for a fork, on both clients: the copy is compacted straight after it is made and before the run's first text (Codex: thread/compact/start on the new thread in the fork's own connection; Claude Code: the loops' compaction, on the copy). A copy whose compaction fails stands, the run says so, and the first cycle starts on the copy as it is.\n\nWhat a copy is still owed is kept in the run's record (forkOwes: its compaction, the first text) until the loop says a first cycle was answered (a first-text event). A leg that ended after the copy was made and before that (a login that ran out, an interrupt, a server that died after the fork's answer) is followed by one that does what is left and never begins on the continue message. This holds for every forked run, so a several-agents fork started without --compact-first that ended before its first text is now restarted with the first text, where it used to get the continue message. The fork step records whether the copied thread's log is as it was (fork.parentLog), and prices the copy's compaction from the copy's own log.\n\nAn independent reviewer found six defects in the first version (the restart that never compacted, the fork under the machine's defaults, a dead server read as a failed fork, an unbound variable in the interrupt trap, the compaction's cost recorded as unknown, a test that did not exercise --of-cwd) and asked for the guard on the parent's log. All are fixed, and each fix fails a test when it is taken out (17 take-outs on a scratch copy).\n\nVerified: python3 lib/tools/test_costs.py run --changed, over the whole change of this line before it was committed in slices, passed (67 of 67 test files), among them test_single_run.py (48 tests), test_agent_client.py (37), test_feature_loop.py (14) and test_sign_in.py (6). The stand-in codex writes a fork's log in the shape Codex 0.174 writes (a history_base that points into the parent's log), so the before-and-after comparison of the parent's log, transcript and binding is not true by construction. No model was called and nothing ran live.",
+      "log_sha256": "c09ebd8cc4049d76fab76ac80163a63c03cb230e686b25fbfe1dfa46191031e1"
+    },
+    {
+      "change_id": "pozmqtnlwxkptxotxztomqpmryuttnnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-forked-proving-sessions into the line",
+      "body": "The single-agent run in-the-loop-forked-proving-sessions (session 2dca147d-9441-4ae8-ae79-418de6a68614) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "c09ebd8cc4049d76fab76ac80163a63c03cb230e686b25fbfe1dfa46191031e1"
     }
   ],
   "logs": {
@@ -34885,6 +34901,12 @@
       "lines": 21280,
       "gzip_bytes": 7953420,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/c049de8b3ecebfe2926e6333928bfb790e29ca313a55b37bbdd425958fc23a06.jsonl.gz"
+    },
+    "c09ebd8cc4049d76fab76ac80163a63c03cb230e686b25fbfe1dfa46191031e1": {
+      "bytes": 117543283,
+      "lines": 56747,
+      "gzip_bytes": 19979656,
+      "url": null
     },
     "c0f3cd16f46c18d67fdbd73f3890ffd968946129c328888471d2b7cc3222592b": {
       "bytes": 111304051,

@@ -487,9 +487,10 @@ def marker(entry, root, kind):
         scope["writes"] = list(entry["work"]["writes"])
     if entry.get("view"):
         scope["view"] = {k: entry["view"].get(k) for k in ("name", "mode", "sha256")}
-        if entry["view"].get("mode") not in (None, "ordinary"):
-            # What its checkout hides (worker_view.py). It goes to the run's start beside the scope and never into
-            # it: the scope is written into the worker's own checkout, and must not list what the worker is not shown.
+        if rounds.narrows(entry["view"]):
+            # What its checkout hides (worker_view.py), for a view that asks to narrow: since 2026-12-06 no other
+            # does. It goes to the run's start beside the scope and never into it: the scope is written into the
+            # worker's own checkout, and must not list what the worker is not shown.
             import worker_view
             try:
                 scope["viewTree"] = worker_view.hidden(root, entry)
@@ -900,6 +901,17 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     api.commit(root, [recorded], "Record the completed project phase", f"{run} finished its pinned {kind} phase.")
                 for key in ("finished", "waiting", "attention"):
                     entry.pop(key, None)
+                if kind == "domain" and (key := proving.key_of(entry)):
+                    # The turn has landed. A fork whose round was sealed or abandoned, or whose brief ended, while
+                    # this turn was open could not be ended then: it is ended now (proving.overdue).
+                    late = proving.overdue(data, key, at=clock())
+                    if late and hasattr(api, "log"):
+                        api.log(root, "proving-session-ended", entry["name"], **late)
+                if kind == "domain" and proving.forks(entry) is not None and hasattr(api, "fork_record_refresh"):
+                    # A turn of a forked proving session has landed: the family's record of its forks takes the
+                    # turn's facts and the story the fork wrote of the case (fork_record.py). Never a landing's failure.
+                    api.fork_record_refresh(root, data, families.key_of(entry),
+                                            f"{run} landed its turn of the family's forked proving session.")
             if due == "brief" and entry.get("queued"):
                 child = next(e for e in data["entries"] if e["name"] == entry["queued"])
                 child.update(generation=entry["generation"], toolRevision=entry["toolRevision"], profile=entry.get("profile", []))
@@ -1016,6 +1028,11 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                         closed = proving.prepare(data, key, at=clock())
                         if closed and hasattr(api, "log"):
                             api.log(root, "proving-session-closed", entry["name"], **closed)
+                        # A fork whose life does not reach this case (another round's, another brief's) is ended
+                        # here, so that the turn starts the key's next session: a fork of the parent as it is now.
+                        ended = proving.renew(data, key, entry, at=clock())
+                        if ended and hasattr(api, "log"):
+                            api.log(root, "proving-session-ended", entry["name"], **ended)
                     starts_with = settings(entry, kind)
                     if differs := rounds.settings_differ((entry.get("member") or {}).get("settings"), kind, starts_with):
                         # Never on other settings than its membership resolved: a hand step that was missed, or one
@@ -1029,8 +1046,11 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                             # A step that names no session found the run there already: its own record says which.
                             session = (out.get("session") or session_of(api, root, run)
                                        or (None if starts_with["session"] == "new" else starts_with["session"]))
+                            # How a new session began (a fork of the parent's, or fresh and why): what the step did,
+                            # or what the run's own record says when the step found the run there already.
+                            origin = out.get("provingStart") or (api.proving_origin(root, run) if hasattr(api, "proving_origin") else None)
                             proving.began(data, key, entry, run, session, client=starts_with.get("client"), family=families.key_of(entry),
-                                          at=clock(), workspace=starts_with.get("workspace"))
+                                          at=clock(), workspace=starts_with.get("workspace"), origin=origin)
                     finally:
                         for key, value in remembered.items():
                             if value is None:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Tests for agent_client.py, the client boundary of a loop's turn, over a stand-in for Codex (codex_standin.py):
 what a turn is started with, the stream it prints, the binding of a loop's session to Codex's thread, how each
-way a turn can end is told, compaction through the app server, and the check that Codex is given this checkout's
-instructions. Run: python3 llm-dlc/tools/test_agent_client.py"""
+way a turn can end is told, compaction through the app server, a session that starts as a fork of another, and the
+check that Codex is given this checkout's instructions. Run: python3 llm-dlc/tools/test_agent_client.py"""
 from __future__ import annotations
 
 import json
@@ -23,6 +23,8 @@ sys.path.insert(0, str(TOOLS))
 import agent_client  # noqa: E402
 
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 STANDIN = TOOLS / "codex_standin.py"
@@ -157,8 +159,17 @@ class Fixture(unittest.TestCase):
         return self.client("run", "--client", "codex", "--session", self.session, "--model", "claude-opus-5-5",
                            "--effort", "high", "--cwd", str(self.cwd), prompt, **env)
 
-    def calls(self) -> list[dict]:
+    def logged(self) -> list[dict]:
         return [json.loads(line) for line in self.log.read_text().splitlines()] if self.log.exists() else []
+
+    def calls(self) -> list[dict]:
+        """How the stand-in was called, call by call (what its app server was asked is in `asked`)."""
+        return [entry for entry in self.logged() if "argv" in entry]
+
+    def asked(self) -> list[tuple[str, str | None]]:
+        """What the stand-in's app server was asked, in order: each request's method and the thread it named."""
+        return [(entry["method"], entry["thread"]) for entry in self.logged() if "method" in entry]
+
 
     def binding(self) -> dict | None:
         with mock.patch.dict(os.environ, {"AGENT_CLIENT_STATE": self.env["AGENT_CLIENT_STATE"]}):
@@ -414,6 +425,264 @@ class Compacting(Fixture):
         self.assertEqual(code, 1)
         self.assertEqual(events[-1]["subtype"], "error_during_execution")
         self.assertIn("not confirmed", err)
+
+
+def kept(path: Path) -> tuple[bytes, int, int]:
+    """A file as it stands: its bytes, and whether it was written at all (its time, and the file it is: a replacement
+    is another file under the same name)."""
+    found = path.stat()
+    return path.read_bytes(), found.st_mtime_ns, found.st_ino
+
+
+class Forking(Fixture):
+    """A session that starts as a copy of another (the user, 2026-12-06: a family's proving session starts as a fork
+    of the session its cases come from, compacted before its first case). The copy is made by the app server, with no
+    text sent, and the session it is made from is only read. The parent works in one folder and the fork in another,
+    each with its own bindings, as a proving session's workspace and its parent's are."""
+
+    def setUp(self):
+        super().setUp()
+        del self.env["AGENT_CLIENT_STATE"]  # with it every folder would share one set of bindings, and --of-cwd would find nothing by itself
+        self.env["CODEX_HOME"] = str(self.base / "codex-home")  # so that each thread has a log, as Codex keeps one
+        self.env["AGENT_CLIENT_HOOKS"] = "off"
+        self.env["CODEX_STANDIN_USAGE"] = "200000,10000"  # each turn is one model call with a price, the parent's own too,
+        self.env["CODEX_STANDIN_COMPACT_USAGE"] = "100000,10000"  # and so is each compaction
+        self.home, self.fork_cwd = self.cwd, self.base / "fork"
+        self.fork_cwd.mkdir()
+        self.assertEqual(self.turn("The parent's own work.")[0], 0)
+        self.parent = self.bound(self.session, self.home)["thread"]
+        self.new = str(uuid.uuid4())
+        self.parents = [self.sessions(self.home) / f"{self.session}.json", self.base / "codex" / f"thread-{self.parent}", self.log_of(self.parent)]
+        self.before = [kept(path) for path in self.parents]
+
+    @staticmethod
+    def sessions(folder: Path) -> Path:
+        return folder / "llm-dlc/loop-summaries/agent-sessions"
+
+    def bound(self, session: str, folder: Path) -> dict | None:
+        try:
+            return json.loads((self.sessions(folder) / f"{session}.json").read_text())
+        except OSError:
+            return None
+
+    def log_of(self, thread: str) -> Path:
+        return self.base / "codex-home/sessions/2026/01/01" / f"rollout-2026-01-01T00-00-00-{thread}.jsonl"
+
+    def fork(self, *more: str, new: str | None = None, of: str | None = None, **env) -> tuple[int, list[dict], str]:
+        return self.client("fork", "--client", "codex", "--session", new or self.new, "--of", of or self.session,
+                           "--of-cwd", str(self.home), "--cwd", str(self.fork_cwd), *more, **env)
+
+    def turn_of(self, session: str, folder: Path, prompt: str) -> tuple[int, list[dict], str]:
+        return self.client("run", "--client", "codex", "--session", session, "--model", "claude-opus-5-5", "--effort", "high",
+                           "--cwd", str(folder), prompt)
+
+    def forked(self) -> dict:
+        """What the app server was asked when it was asked to fork: the one such line of the stand-in's log."""
+        (line,) = [entry for entry in self.logged() if entry.get("method") == "thread/fork"]
+        return line
+
+    def untouched(self) -> None:
+        self.assertEqual([kept(path) for path in self.parents], self.before,
+                         "the parent's binding, its thread and its thread's log are as they were, and were not written")
+
+    @cost("tool")
+    def test_a_fork_binds_the_new_session_to_a_copy_of_the_parents_thread_and_writes_nothing_of_the_parents(self):
+        code, events, err = self.fork()
+        self.assertEqual(code, 0, err)
+        self.assertEqual([(e["type"], e.get("subtype")) for e in events], [("system", "init"), ("result", "success")])
+        # the parent's binding was found in its own folder, and the copy is bound in the fork's, and nowhere else
+        bound = self.bound(self.new, self.fork_cwd)
+        self.assertIsNone(self.bound(self.new, self.home))
+        self.assertIsNone(self.bound(self.session, self.fork_cwd))
+        self.assertNotEqual(bound["thread"], self.parent)
+        self.assertEqual((bound["client"], bound["folder"], bound["attempts"], bool(bound["started"])), ("codex", str(self.fork_cwd), 0, True))
+        self.assertEqual({k: bound["forkOf"][k] for k in ("session", "thread", "folder")},
+                         {"session": self.session, "thread": self.parent, "folder": str(self.home)})
+        self.assertRegex(bound["forkOf"]["at"], r"^20\d\d-\d\d-\d\dT")
+        told = events[-1]["fork"]
+        self.assertEqual(({k: told[k] for k in ("of", "ofThread", "thread", "compacted", "failed", "parentLog")}, events[-1]["thread_id"]),
+                         ({"of": self.session, "ofThread": self.parent, "thread": bound["thread"], "compacted": False, "failed": None,
+                           "parentLog": "unchanged"}, bound["thread"]))
+        self.assertEqual((events[-1]["total_cost_usd"], told["cost"]), (None, "no model was called: the copy was not compacted"))
+        # the app server was asked to fork the parent's thread, and for nothing else: no text was sent, nothing compacted
+        self.assertEqual(self.asked(), [("initialize", None), ("initialized", None), ("thread/fork", self.parent)])
+        self.assertEqual([c["argv"][0] for c in self.calls()], ["exec", "app-server"])
+        self.assertEqual((self.base / "codex" / f"thread-{bound['thread']}.forked-from").read_text().strip(), self.parent)
+        self.assertFalse((self.base / "codex" / "compacted").exists())
+        self.untouched()
+        # what the app server said is kept under the new session's attempts, as a compaction's is
+        self.assertEqual(Path(events[-1]["attempt"]).parent, self.sessions(self.fork_cwd) / "attempts" / self.new)
+        self.assertIn('"forkedFromId"', Path(events[-1]["attempt"]).read_text())
+        # the new session's first turn resumes the copy, and the parent's next turn its own thread
+        code, events, err = self.turn_of(self.new, self.fork_cwd, "The fork's first text.")
+        self.assertEqual(code, 0, err)
+        argv = self.calls()[-1]["argv"]
+        self.assertEqual((argv[:3], argv[-2:]), (["exec", "resume", "--json"], [bound["thread"], "The fork's first text."]))
+        mine = self.bound(self.new, self.fork_cwd)
+        self.assertEqual((mine["thread"], mine["attempts"], mine["forkOf"]["session"]), (bound["thread"], 1, self.session))
+        self.untouched()
+        self.assertEqual(self.turn("The parent goes on.")[0], 0)
+        self.assertEqual(self.calls()[-1]["argv"][-2], self.parent)
+
+    @cost("tool")
+    def test_the_copy_is_asked_for_with_the_runs_model_effort_and_the_settings_every_turn_is_given(self):
+        # Probed on the real app server, 2026-12-06 (CLI 0.174, made-up threads, no turn): a thread kept on Astra at
+        # xhigh, forked with its id, a folder and nothing else, came back on the config's default model with no effort
+        # and no instructions; with `model` and `config` in the request it was made as asked.
+        code, events, err = self.fork("--model", "claude-opus-5-5", "--effort", "high")
+        self.assertEqual(code, 0, err)
+        asked = self.forked()
+        self.assertEqual(asked["model"], "gpt-6.2-sol", "the model that stands for the run's, as every turn is given it")
+        self.assertEqual(asked["config"], agent_client.settings_object((agent_client.effort_setting("high"), *agent_client.CODEX_CONFIG)))
+        self.assertEqual((asked["config"]["model_reasoning_effort"], asked["config"]["project_doc_fallback_filenames"]), ("high", ["CLAUDE.md"]))
+        # one list says what a session is given: what a turn's command line carries is what the fork's request carries
+        argv = agent_client.codex_argv("gpt-6.2-sol", "high", Path("last.md"), None, self.fork_cwd, "auto", "x")
+        for key, value in asked["config"].items():
+            self.assertTrue(any(setting.startswith(f"{key}=") and agent_client.settings_object([setting])[key] == value for setting in argv), key)
+        bound = self.bound(self.new, self.fork_cwd)
+        self.assertEqual((bound["model"], bound["effort"], events[-1]["fork"]["asked"]), ("gpt-6.2-sol", "high", {"model": "gpt-6.2-sol", "config": asked["config"]}))
+        # asked for with neither, nothing is put in the app server's mouth: the request is the three fields it always had
+        other = str(uuid.uuid4())
+        self.log.unlink()
+        self.assertEqual(self.fork(new=other)[0], 0)
+        self.assertEqual((self.forked()["model"], self.forked()["config"]), (None, None))
+        code, _, err = self.fork("--model", "claude-opus-5-5", "--effort", "extreme", new=str(uuid.uuid4()))
+        self.assertEqual(code, 2)
+        self.assertIn("is not an effort", err)
+        self.untouched()
+
+    @cost("tool")
+    def test_with_compact_the_copy_is_compacted_in_the_forks_own_connection_before_anything_is_sent_to_it(self):
+        code, events, err = self.fork("--model", "claude-opus-5-5", "--effort", "high", "--compact")
+        self.assertEqual(code, 0, err)
+        self.assertEqual([(e["type"], e.get("subtype")) for e in events],
+                         [("system", "init"), ("system", "compact_boundary"), ("result", "success")])
+        thread = self.bound(self.new, self.fork_cwd)["thread"]
+        # one connection: the fork of the parent's thread, then the compaction of the copy, and no turn before either
+        self.assertEqual(self.asked(), [("initialize", None), ("initialized", None), ("thread/fork", self.parent),
+                                        ("thread/compact/start", thread)])
+        self.assertEqual([c["argv"][0] for c in self.calls()], ["exec", "app-server"])
+        self.assertEqual((self.base / "codex" / "compacted").read_text().split(), [thread], "the copy, and not the parent's thread")
+        result = events[-1]
+        self.assertEqual((result["fork"]["compacted"], result["result"], "compacted" in self.bound(self.new, self.fork_cwd)),
+                         (True, "forked and compacted", True))
+        # The copy's log refers to the history it was forked from and holds no call of the parent's (as CLI 0.174 writes
+        # a fork), so the calls in it since the compaction was asked are the compaction's: it is priced as a turn is.
+        first = json.loads(self.log_of(thread).read_text().splitlines()[0])
+        self.assertEqual(first["payload"]["history_base"]["thread_id"], self.parent)
+        self.assertNotIn(f"standin-{self.parent}", self.log_of(thread).read_text())
+        whole = agent_client.priced_turn(self.log_of(thread), "2000-01-01T00:00:00")
+        self.assertGreater(whole, 0)
+        self.assertEqual((result["total_cost_usd"], result["turn_cost_usd"]), (whole, whole))
+        self.assertIn("the log refers to the history it was forked from (history_base)", result["fork"]["cost"])
+        self.assertEqual(result["fork"]["parentLog"], "unchanged")
+        self.untouched()
+
+    @cost("tool")
+    def test_a_copy_whose_log_may_hold_the_parents_calls_has_a_compaction_of_unknown_cost(self):
+        code, events, err = self.fork("--model", "claude-opus-5-5", "--effort", "high", "--compact", CODEX_STANDIN_FORK="copies-history")
+        self.assertEqual(code, 0, err)
+        thread, result = self.bound(self.new, self.fork_cwd)["thread"], events[-1]
+        # The parent's call is in the copy's log under the time of the copy: counted by time, it would be this compaction's.
+        self.assertIn(f"standin-{self.parent}", self.log_of(thread).read_text())
+        self.assertGreater(agent_client.priced_turn(self.log_of(thread), "2000-01-01T00:00:00"), 0)
+        self.assertEqual((result["total_cost_usd"], result["turn_cost_usd"]), (None, None), "unknown, which is not nought and not the parent's")
+        self.assertIn("names no history_base", result["fork"]["cost"])
+        self.untouched()
+
+    @cost("tool")
+    def test_a_fork_stands_when_its_compaction_fails_and_the_status_and_the_result_say_which_of_the_two_failed(self):
+        code, events, err = self.fork("--compact", CODEX_STANDIN_COMPACT="fail")
+        self.assertEqual(code, agent_client.FORK_NOT_COMPACTED, err)
+        bound = self.bound(self.new, self.fork_cwd)
+        self.assertEqual((bound["forkOf"]["thread"], "compacted" in bound), (self.parent, False))
+        result = events[-1]
+        self.assertEqual((result["subtype"], result["is_error"], result["fork"]["failed"], result["fork"]["thread"], result["fork"]["compacted"]),
+                         ("error_during_execution", True, "compaction", bound["thread"], False))
+        self.assertIn("the fork stands", result["result"])
+        self.assertIn("compaction is not available", result["result"])
+        self.assertEqual((result["total_cost_usd"], result["fork"]["cost"]), (None, "unknown: the compaction did not end well"))
+        self.assertNotIn("compact_boundary", [e.get("subtype") for e in events])
+        self.untouched()
+        # the copy is there for the first text all the same
+        self.assertEqual(self.turn_of(self.new, self.fork_cwd, "The fork's first text.")[0], 0)
+        self.assertEqual(self.calls()[-1]["argv"][-2], bound["thread"])
+
+    @cost("tool")
+    def test_an_app_server_gone_after_the_forks_answer_leaves_a_fork_that_stands_and_a_compaction_that_did_not_end_well(self):
+        # Reviewed 2026-12-06: the next request to a server that had exited raised a broken pipe, and a fork that was
+        # made and bound was reported as a failed fork (status 1), which ends a run that only owed a compaction.
+        code, events, err = self.fork("--compact", CODEX_STANDIN_FORK="then-dies")
+        self.assertEqual(code, agent_client.FORK_NOT_COMPACTED, err)
+        self.assertNotIn("Traceback", err)
+        bound, result = self.bound(self.new, self.fork_cwd), events[-1]
+        self.assertEqual((bound["forkOf"]["thread"], result["fork"]["failed"], result["fork"]["thread"], result["type"]),
+                         (self.parent, "compaction", bound["thread"], "result"))
+        self.assertIn("the fork stands", result["result"])
+        self.assertEqual(self.turn_of(self.new, self.fork_cwd, "The fork's first text.")[0], 0)
+        self.assertEqual(self.calls()[-1]["argv"][-2], bound["thread"])
+        self.untouched()
+
+    @cost("tool")
+    def test_a_fork_that_wrote_to_the_log_of_the_session_it_copied_says_so_and_stands(self):
+        # What no probe could show: a thread kept by an older client might be converted by a fork. Nothing here asks
+        # for a write, so the parent's log is looked at before and after, by its size, time and file alone.
+        code, events, err = self.fork("--compact", CODEX_STANDIN_FORK="writes-parent")
+        self.assertEqual(code, 0, err)
+        result = events[-1]
+        self.assertEqual((result["fork"]["parentLog"], result["subtype"], bool(self.bound(self.new, self.fork_cwd))), ("changed", "success", True))
+        said = f"the fork wrote to the log of the session it copied (session {self.session}, thread {self.parent})"
+        self.assertIn(said, result["result"])
+        self.assertIn(said, err)
+        with self.assertRaises(AssertionError):  # and this file's own check of the parent sees such a write
+            self.untouched()
+        # A parent whose log is not on this machine: said as it is, and neither "unchanged" nor "changed".
+        code, events, err = self.fork(new=str(uuid.uuid4()), CODEX_HOME=str(self.base / "another-home"))
+        self.assertEqual((code, events[-1]["fork"]["parentLog"]), (0, "not found"), err)
+        self.assertNotIn("wrote to the log", events[-1]["result"])
+
+    @cost("tool")
+    def test_a_fork_that_does_not_give_a_copy_of_the_parents_thread_binds_nothing(self):
+        for how, why in (("same", "with that same thread"), ("stranger", "is not a copy of it"), ("fail", "could not be forked")):
+            code, events, err = self.fork("--compact", CODEX_STANDIN_FORK=how)
+            self.assertEqual(code, 1, how)
+            self.assertIn(why, err, how)
+            self.assertEqual((events[-1]["subtype"], events[-1]["fork"]["failed"], events[-1]["fork"]["compacted"]),
+                             ("error_during_execution", "fork", None), how)
+            self.assertIsNone(self.bound(self.new, self.fork_cwd), how)
+            self.assertNotIn("thread/compact/start", [method for method, _ in self.asked()], how)
+        self.untouched()
+
+    @cost("tool")
+    def test_a_fork_is_refused_without_the_parents_binding_for_a_session_that_has_a_thread_and_across_clients(self):
+        asked = len(self.logged())
+        code, _, err = self.fork(of=str(uuid.uuid4()))
+        self.assertEqual(code, 2)
+        self.assertIn("has no Codex thread in", err)
+        # the parent's binding is looked for where --of-cwd says, and not where the fork is to work
+        code, _, err = self.client("fork", "--client", "codex", "--session", self.new, "--of", self.session,
+                                   "--of-cwd", str(self.fork_cwd), "--cwd", str(self.fork_cwd))
+        self.assertEqual(code, 2)
+        self.assertIn(f"has no Codex thread in {self.fork_cwd}", err)
+        code, _, err = self.fork(new=self.session, of=self.session)
+        self.assertEqual(code, 2)
+        self.assertIn("a fork of itself", err)
+        self.assertEqual(self.fork(of="not-an-id")[0], 2)
+        # a parent whose turns another client carries: a fork is made on the parent's own client
+        other = str(uuid.uuid4())
+        (self.sessions(self.home) / f"{other}.json").write_text(json.dumps({"client": "claude", "thread": "made-up", "session": other}))
+        code, _, err = self.fork(of=other)
+        self.assertEqual(code, 2)
+        self.assertIn("a fork is made on the parent's own client", err)
+        # a session that has its thread is continued, never made again from a copy
+        self.assertEqual(self.fork()[0], 0)
+        mine = self.bound(self.new, self.fork_cwd)
+        code, _, err = self.fork()
+        self.assertEqual(code, 2)
+        self.assertIn(f"has a thread already ({mine['thread']})", err)
+        self.assertEqual(self.bound(self.new, self.fork_cwd), mine)
+        self.assertEqual(len([c for c in self.logged()[asked:] if c.get("argv") == ["app-server"]]), 1, "the refusals asked the client nothing")
+        self.untouched()
 
 
 class TheInstructions(Fixture):

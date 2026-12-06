@@ -334,8 +334,12 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
 - **A cycle is a context window.** The loop is `feature-loop.sh single-agent`: the text, the agent's turn, the
   watcher's verdict, a compact. The session is new (Fable 5.2 at high effort, under a loop's memory cap), or
   continues one (`--session`), or starts as a fork of one, such as the conversation that planned the work
-  (`--fork`). Within a turn the session compacts itself at 600k tokens, and a compaction with no commit since the
-  cycle began is put to the watcher.
+  (`--fork`). A fork is a copy made on the client of the session it copies, which carries on untouched, and with
+  `--compact-first` the copy is compacted straight after the fork, before the run's first text. The run's record
+  keeps what the copy is still owed (`forkOwes`: its compaction, the first text) until a first cycle has ended
+  with a result, so a leg that ended before that (a login that ran out, an interrupt) is followed by one that
+  does what is left and does not begin on the continue message. Within a turn the session compacts itself at
+  600k tokens, and a compaction with no commit since the cycle began is put to the watcher.
 - **After each cycle the watcher decides** (`single_run.py wait NAME`, then `answer NAME continue|stop --reason
   ...`): it is given the agent's report, the cycle's commits, what was left uncommitted and the queue, and
   judges them against the outcome. A cycle with no commit does not stop the loop by rule: it is the watcher's to read (the outcome reached, a question, or stuck). The loop waits 15 minutes for
@@ -460,7 +464,15 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   the turn as an error. Each attempt keeps Codex's own events, its stderr and its last message beside it
   (`agent-sessions/attempts/SESSION/`), so a turn that died leaves what it said. A session keeps its client, and a
   Codex session cannot start as a fork of a Claude Code conversation: both clients start from the written
-  handoff, the brief.
+  handoff, the brief. It can start as a fork of a Codex session that a workspace of the repository has a binding
+  of (`single_run.py start --client codex --fork ID`): `agent_client.py fork` asks the app server for a copy of
+  that session's thread (`thread/fork`, which sends no text, where `codex exec fork` always sends one), binds the
+  new session to the copy with what it was copied from (`forkOf`), and with `--compact` compacts the copy in the
+  same connection. The request carries the run's model and effort and the settings every turn is given
+  (`--model`, `--effort`): asked with a thread and a folder alone, the app server makes the copy under the
+  machine's defaults, whatever the copied session ran on. The thread and the binding of the session copied are
+  only read, and the result says whether the copied thread's log is as it was (`fork.parentLog`), which the
+  loop's log and the run's record repeat when it is not.
 - **Compaction is an operation, not a text.** Between cycles the loop compacts the session. `/compact` sent to
   Codex would only be text, so `agent_client.py compact` asks Codex's app server (`thread/compact/start`) and
   waits for the end. Codex's own automatic compaction keeps its own threshold (the model's default: the loop's
@@ -561,8 +573,8 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3144 | 4201 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 616 | 3751 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3146 | 4209 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 616 | 3758 | open |
 
 **Every other session:**
 
@@ -775,7 +787,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-02 21:55 UTC | [01a238c1-7b6f-73c0-ac11-387ec5f09c80](traces/01a238c1-7b6f-73c0-ac11-387ec5f09c80/summary.md) | 0 | 0 | ended |
 | 2026-12-02 20:33 UTC | [01a23876-7142-7793-9d27-b3bd2129aee5](traces/01a23876-7142-7793-9d27-b3bd2129aee5/summary.md) | 13 | 5 | ended |
 | 2026-12-02 19:30 UTC | [9a878f13-546c-4476-beee-5c74b5dc6a1c](traces/9a878f13-546c-4476-beee-5c74b5dc6a1c/summary.md) | 15 | 5 | ended |
-| 2026-12-02 12:05 UTC | [2dca147d-9441-4ae8-ae79-418de6a68614](traces/2dca147d-9441-4ae8-ae79-418de6a68614/summary.md) | 189 | 86 | open |
+| 2026-12-02 12:05 UTC | [2dca147d-9441-4ae8-ae79-418de6a68614](traces/2dca147d-9441-4ae8-ae79-418de6a68614/summary.md) | 216 | 89 | open |
 | 2026-12-01 20:07 UTC | [01a23338-a070-7f21-b72c-31c5cee61a0b](traces/01a23338-a070-7f21-b72c-31c5cee61a0b/summary.md) | 1 | 0 | ended |
 | 2026-12-01 20:07 UTC | [01a23337-ce89-7963-b829-d28a80b89146](traces/01a23337-ce89-7963-b829-d28a80b89146/summary.md) | 0 | 0 | ended |
 | 2026-12-01 19:38 UTC | [01a2331d-c209-75a3-a6e6-4fd26d0baf5e](traces/01a2331d-c209-75a3-a6e6-4fd26d0baf5e/summary.md) | 7 | 5 | ended |

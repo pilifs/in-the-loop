@@ -113,7 +113,7 @@ class TheCheckoutHoldsOnlyTheView(unittest.TestCase):
     def entry(self, mode: str, assets=()) -> dict:
         return {"name": "pr-up-9-r4-baseline-brief", "generatedBy": "pr-up-9-r4-baseline", "project": self.own,
                 "member": {"parent": "campaign", "round": "4", "slot": "groups--r4-baseline"},
-                "view": {"name": "before", "mode": mode, "sha256": "e" * 64, "snapshot": self.snapshot, "assets": list(assets)}}
+                "view": {"name": "before", "mode": mode, "sha256": "e" * 64, "snapshot": self.snapshot, "assets": list(assets), "narrow": True}}
 
     def workspace(self) -> Path:
         folder = self.tmp / "worker"
@@ -258,6 +258,147 @@ class TheCheckoutHoldsOnlyTheView(unittest.TestCase):
         self.assertIn("jj sparse set", seen["why"])
         with self.assertRaisesRegex(worker_view.Problem, "is not a commit of this repository"):
             worker_view.hidden(self.root, {**self.entry("blind"), "view": {**self.entry("blind")["view"], "snapshot": "f" * 40}})
+
+
+LINE = Path(__file__).resolve().parents[1] / "loops/rounds"   # the rounds this repository's own line holds, read and never written
+
+
+class AViewNarrowsOnlyWhenItAsksTo(unittest.TestCase):
+    """in-the-loop-forked-proving-sessions, item 8 (the user, 2026-12-06): a view hides nothing unless it asks to, any
+    view may name assets, the never-built `fork` view mode leaves new declarations, and what is sealed reads as before."""
+    SNAPSHOT = "c" * 40
+
+    def asset(self, path: str, role: str | None = None) -> dict:
+        return {"path": path, "sha256": sha(path.encode()), **({"role": role} if role else {})}
+
+    def test_narrow_is_in_a_views_one_form_only_when_it_is_true_and_the_ordinary_view_cannot_ask_for_it(self):
+        plain = {"mode": "assisted-assets", "snapshot": self.SNAPSHOT, "assets": [self.asset("b.md", "hint"), self.asset("a.md")]}
+        as_before = {"name": "v", "mode": "assisted-assets", "snapshot": self.SNAPSHOT, "assets": [self.asset("a.md"), self.asset("b.md", "hint")]}
+        as_before["sha256"] = rounds.digest(as_before)   # the one form a view had before `narrow` existed
+        self.assertEqual(rounds.normalized_view("v", plain), as_before)
+        self.assertEqual(rounds.normalized_view("v", {**plain, "narrow": False}), as_before, "said or not, a view that does not narrow has the one digest")
+        asked = rounds.normalized_view("v", {**plain, "narrow": True})
+        self.assertEqual((asked["narrow"], asked["sha256"] != as_before["sha256"]), (True, True), "a view that narrows is another view")
+        self.assertEqual([rounds.narrows(v) for v in (asked, as_before, {"mode": "blind"}, {"mode": "ordinary"}, {}, None)], [True, False, False, False, False, False])
+        self.assertTrue(rounds.narrows(rounds.normalized_view("b", {"mode": "blind", "snapshot": self.SNAPSHOT, "narrow": True})))
+        with self.assertRaisesRegex(rounds.Problem, "is `ordinary`, the line as it stands: it hides nothing, and cannot narrow"):
+            rounds.normalized_view("v", {"mode": "ordinary", "narrow": True})
+        with self.assertRaisesRegex(rounds.Problem, "`narrow` is true or false, not 'yes'"):
+            rounds.normalized_view("v", {**plain, "narrow": "yes"})
+        # Two arms of which one has no assessment key work inside one another's folder: refused only where one is to be hidden.
+        arms = lambda **asks: {"parent": "p", "round": "1", "decision": "d", "views": {"before": {"mode": "blind", "snapshot": self.SNAPSHOT, **asks}},
+                               "positions": [position("groups", 41, members=[{"arm": "baseline", "view": "before"}, {"assessment": "r4-assisted", "arm": "assisted"}])]}
+        self.assertEqual([m["slot"] for m in rounds.memberships(rounds.normalized(arms()))], ["groups--original", "groups--r4-assisted"])
+        with self.assertRaisesRegex(rounds.Problem, "works inside the other's folder"):
+            rounds.normalized(arms(narrow=True))
+        # What a checkout hides is asked of that one word, wherever a view's mode was asked before.
+        entry = {"name": "pr-up-9", "project": f"{PROJECT}/9/x-y", "view": {**as_before, "withheld": ["lib/python/kafka_adapter.py"]}}
+        self.assertIsNone(worker_view.hidden(Path("/nowhere"), entry), "a view that does not ask hides nothing: no commit, snapshot or file is read for it")
+
+    def test_an_ordinary_view_may_name_assets_and_needs_no_snapshot_and_the_line_as_it_stands_keeps_its_digest(self):
+        line = rounds.normalized_view("v", {"mode": "ordinary"})
+        self.assertEqual(set(line), {"name", "mode", "sha256"})
+        self.assertEqual(rounds.normalized_view("v", {"mode": "ordinary", "assets": []}), line, "naming nothing is the line as it stands")
+        named = rounds.normalized_view("v", {"mode": "ordinary", "assets": [self.asset("b.md", "hint"), self.asset("a.md", "previous-report")]})
+        self.assertEqual((named["assets"], "snapshot" in named, "narrow" in named),
+                         ([self.asset("a.md", "previous-report"), self.asset("b.md", "hint")], False, False))
+        with self.assertRaisesRegex(rounds.Problem, "is `ordinary`, the line as it stands: it is frozen at no commit"):
+            rounds.normalized_view("v", {"mode": "ordinary", "snapshot": self.SNAPSHOT, "assets": [self.asset("a.md")]})
+        with self.assertRaisesRegex(rounds.Problem, "names an asset twice"):
+            rounds.normalized_view("v", {"mode": "ordinary", "assets": [self.asset("a.md"), self.asset("a.md", "hint")]})
+        with self.assertRaisesRegex(rounds.Problem, "the view `line` is the line as it stands, and is not declared otherwise"):
+            rounds.normalized({"parent": "p", "round": "1", "decision": "d", "views": {"line": {"mode": "ordinary", "assets": [self.asset("a.md")]}},
+                               "positions": [position("alpha", 11)]})
+        declaration = rounds.normalized({"parent": "p", "round": "1", "decision": "d", "views": {"with-hint": {"mode": "ordinary", "assets": [self.asset("b.md", "hint")]}},
+                                         "positions": [position("alpha", 11, members=[{"view": "with-hint"}])]})
+        member, = rounds.memberships(declaration)
+        self.assertEqual((member["mode"], member["session"], declaration["views"]["with-hint"]["assets"]), ("ordinary", "fresh", [self.asset("b.md", "hint")]))
+
+    def test_what_a_submission_is_given_in_place_of_discovery_is_all_a_declared_view_says_and_only_what_an_ordinary_one_names(self):
+        view = lambda mode, *assets: {"name": "v", "mode": mode, "sha256": "e" * 64, "assets": list(assets)}
+        said = {"name": "v", "sha256": "e" * 64}
+        hint, report, other = self.asset("hints.md", "hint"), self.asset("review.md", "previous-report"), self.asset("observer.py", "component")
+        self.assertIsNone(worker_view.inputs(view("ordinary")), "the line as it stands: everything is discovered")
+        self.assertEqual(worker_view.inputs(view("blind")), {"previousReport": False, "projectHints": [], "view": {**said, "mode": "blind"}})
+        self.assertEqual(worker_view.inputs(view("assisted-assets", other)), {"previousReport": False, "projectHints": [], "view": {**said, "mode": "assisted-assets"}})
+        self.assertEqual(worker_view.inputs(view("assisted-assets", hint, report, other)),
+                         {"previousReport": "review.md", "projectHints": ["hints.md"], "view": {**said, "mode": "assisted-assets"}})
+        ordinary = {**said, "mode": "ordinary"}
+        self.assertEqual(worker_view.inputs(view("ordinary", hint, report)), {"previousReport": "review.md", "projectHints": ["hints.md"], "view": ordinary})
+        self.assertEqual(worker_view.inputs(view("ordinary", hint)), {"previousReport": None, "projectHints": ["hints.md"], "view": ordinary},
+                         "the report it does not name is discovered, as for an ordinary submission")
+        self.assertEqual(worker_view.inputs(view("ordinary", report, other)), {"previousReport": "review.md", "projectHints": None, "view": ordinary},
+                         "and so are the hints when it names none")
+
+    def test_a_new_declaration_that_names_the_fork_view_mode_is_refused_and_a_record_that_names_it_is_read(self):
+        document = {"parent": "campaign", "round": "4", "decision": "d",
+                    "views": {"forked": {"mode": "fork", "forkOf": "0f0f0f0f-0000-4000-8000-000000000000", "admissible": "it worked this area only", "fallback": "fresh"}},
+                    "positions": [position("gamma", 43, members=[{"assessment": "c", "view": "forked"}])]}
+        with self.assertRaises(rounds.Problem) as refused:
+            rounds.declared(document)
+        for said in ("the view forked is `fork`", "a new declaration does not name", "one of ordinary, blind, assisted-assets",
+                     "A forked proving session is a member setting, not a view: `members.domain.session=parent-fork`"):
+            self.assertIn(said, str(refused.exception))
+        read = rounds.normalized(document)   # as `show`, a release and a seal read what is on record
+        self.assertEqual((read["views"]["forked"]["mode"], read["views"]["forked"]["fallback"], rounds.memberships(read)[0]["session"], rounds.narrows(read["views"]["forked"])),
+                         ("fork", "fresh", "fork", False))
+        self.assertEqual(rounds.normalized(json.loads(json.dumps(read))), read, "and a record in its one form reads as itself")
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()) as err, contextlib.redirect_stdout(io.StringIO()):
+            (Path(tmp) / "round.json").write_text(json.dumps(document))
+            self.assertEqual(rounds.main(["check", str(Path(tmp) / "round.json")]), 1, "`rounds.py check` validates a declaration that is being made")
+            self.assertIn("members.domain.session=parent-fork", err.getvalue())
+            ordinary = {**document, "views": {}, "positions": [position("gamma", 43)]}
+            (Path(tmp) / "round.json").write_text(json.dumps(ordinary))
+            self.assertEqual(rounds.main(["check", str(Path(tmp) / "round.json")]), 0)
+        self.assertEqual(rounds.declared(ordinary), rounds.normalized(ordinary), "any other declaration is made as it is read")
+        with self.assertRaisesRegex(rounds.Problem, "`mode` is one of ordinary, blind, assisted-assets, not 'forked'"):
+            rounds.normalized_view("v", {"mode": "forked"})   # what a view's mode may be is said without the one that left
+        # A declaration that reaches for a forked session another way is told the same.
+        for reaching in ({"views": {"v": {"mode": "blind", "snapshot": self.SNAPSHOT, "forkOf": "a-session"}}, "positions": [position("gamma", 43, members=[{"view": "v"}])]},
+                         {"views": {}, "positions": [position("gamma", 43, members=[{"session": "fork"}])]}):
+            with self.assertRaisesRegex(rounds.Problem, "members.domain.session=parent-fork"):
+                rounds.declared({**document, **reaching})
+
+    def test_every_declaration_on_the_line_keeps_its_plan_digest_and_its_members_views_their_own(self):
+        declarations = sorted(LINE.glob("*/*/declaration.json"))
+        self.assertGreaterEqual(len(declarations), 3, "the concurrency library's rounds 1 to 3")
+        for path in declarations:
+            committed = json.loads(path.read_bytes())
+            read = rounds.normalized(committed)
+            self.assertEqual((read["planSha256"], read), (committed["planSha256"], committed), f"{path.parent.name} of {path.parents[1].name}")
+            self.assertEqual(rounds.declared(committed), committed, "and none of them names what a new declaration may not")
+            if path.parents[1].name == "in-the-loop-concurrency-proof-library" and path.parent.name in ("1", "2", "3"):
+                # Declared while every declared view narrowed, with no word for it: read now, none of them does.
+                self.assertEqual([(view["mode"], rounds.narrows(view)) for name, view in read["views"].items() if name != "line"], [("assisted-assets", False)] * 2)
+            for record in sorted((path.parent / "members").glob("*.json")):
+                member = json.loads(record.read_bytes())
+                view = read["views"][member["requested"]["view"]]
+                self.assertEqual((member["view"], member["requested"]["viewSha256"], member["planSha256"]), (view, view["sha256"], read["planSha256"]), record.name)
+
+    def test_the_sealed_receipts_of_the_concurrency_librarys_rounds_1_to_3_read_as_they_were_committed(self):
+        library = LINE / "in-the-loop-concurrency-proof-library"
+        narrowed = {"1": ["only its view", None, "only its view"], "2": ["only its view", "only its view"], "3": ["only its view", None]}
+        seen = {}
+        for round_ in ("1", "2", "3"):
+            declaration = rounds.normalized(json.loads((library / round_ / "declaration.json").read_bytes()))
+            (path,) = sorted((library / round_ / "results").glob("*.json"))
+            receipt = json.loads(path.read_bytes())
+            outcomes = {m["slot"]: m["outcome"] for m in receipt["members"]}
+            found = {m["slot"]: m.get("exposures") or [] for m in receipt["members"]}
+            relative = str(path.relative_to(LINE.parents[2]))
+            self.assertEqual((receipt["planSha256"], rounds.seal_of(declaration, outcomes)), (declaration["planSha256"], receipt["sealSha256"]), round_)
+            self.assertEqual(path.stem, receipt["sealSha256"])
+            # Its pairs and its page for the evaluator, made again by today's code from what the receipt holds, are the committed ones.
+            self.assertEqual(rounds.pairs(declaration, outcomes, found), receipt["pairs"], round_)
+            self.assertEqual(rounds.summary_text(receipt, relative), path.with_suffix(".md").read_text(), round_)
+            self.assertEqual([(m["outcome"].get("effective") or {}).get("checkout") for m in receipt["members"]], narrowed[round_], round_)
+            self.assertEqual([x for m in receipt["members"] for x in ({"slot": m["slot"], **row} for row in m.get("exposures") or [])],
+                             sorted(receipt["exposures"], key=lambda x: [m["slot"] for m in receipt["members"]].index(x["slot"])), round_)
+            self.assertFalse(any("checkoutWhy" in (m["outcome"].get("effective") or {}) or "notNarrowed" in json.dumps(receipt["pairs"]) for m in receipt["members"]))
+            seen[round_] = (len(receipt["exposures"]), len(rounds.held_against(receipt["exposures"])), [p["paired"] for p in receipt["pairs"]],
+                            len(rounds.blocked(receipt)), len(rounds.policy_held(receipt)))
+        # Each receipt's exposures, those of them held against a member, its pairs, its blockers and its members held by policy.
+        self.assertEqual(seen, {"1": (19, 12, [False], 3, 0), "2": (19, 13, [], 1, 0), "3": (6, 1, [], 1, 0)})
 
 
 class WhatTheEvaluatorKeepsOffTheLine(unittest.TestCase):
@@ -520,10 +661,12 @@ class Views(Campaign):
             (self.root / path).write_text(text)
         self.land("put on the line", list(files))
 
-    def arms(self, parent: str, number: int, assets=(), snapshot=None, **more) -> dict:
+    def arms(self, parent: str, number: int, assets=(), snapshot=None, narrow=True, **more) -> dict:
+        """Two arms of one pull request under declared views, which ask to narrow their checkouts unless NARROW is False."""
         snapshot = snapshot or self.freeze()
-        views = {"before": {"mode": "blind", "snapshot": snapshot},
-                 "assisted": {"mode": "assisted-assets", "snapshot": snapshot, "assets": list(assets)}}
+        asks = {"narrow": True} if narrow else {}
+        views = {"before": {"mode": "blind", "snapshot": snapshot, **asks},
+                 "assisted": {"mode": "assisted-assets", "snapshot": snapshot, "assets": list(assets), **asks}}
         members = [{"assessment": "r4-baseline", "arm": "baseline", "view": "before"}, {"assessment": "r4-assisted", "arm": "assisted", "view": "assisted"}]
         return self.delegate(parent, "4", [position("groups", number, members=members)], views=views, **more)
 
@@ -721,7 +864,8 @@ class WhatAWorkerWasShown(Views):
         hint = f"{PROJECT}/hints.md"
         self.on_line({hint: "what stood before the campaign, in a sentence that is long enough to mark the page\n"})
         before = self.freeze()
-        views = {"before": {"mode": "blind", "snapshot": before}, "assisted": {"mode": "assisted-assets", "snapshot": before, "assets": []}}
+        views = {"before": {"mode": "blind", "snapshot": before, "narrow": True},
+                 "assisted": {"mode": "assisted-assets", "snapshot": before, "assets": [], "narrow": True}}
         members = [{"assessment": "r4-baseline", "arm": "baseline", "view": "before"}, {"assessment": "r4-assisted", "arm": "assisted", "view": "assisted"}]
         self.delegate(parent, "4", [position("groups", 41, members=members), position("adapter", 42, workType="shared-change", writes=[hint],
                                                                                      members=[{"assessment": "r4-writer", "view": "before"}])], views=views)
@@ -761,10 +905,14 @@ class WhatAWorkerWasShown(Views):
                  "forked": {"mode": "fork", "forkOf": "0f0f0f0f-0000-4000-8000-000000000000", "admissible": "it worked round 1's guided case of this area only"},
                  "forked-or-fresh": {"mode": "fork", "forkOf": "0f0f0f0f-0000-4000-8000-000000000000", "admissible": "the same", "fallback": "fresh"},
                  "a-folder": {"mode": "assisted-assets", "snapshot": snapshot, "assets": [{"path": f"{PROJECT}/assets", "sha256": "0" * 64}]}}
-        self.delegate(parent, "4", [position("alpha", 41, members=[{"assessment": "a", "view": "stale"}]),
-                                    position("beta", 42, members=[{"assessment": "b", "view": "forked"}]),
-                                    position("gamma", 43, members=[{"assessment": "c", "view": "forked-or-fresh"}]),
-                                    position("delta", 44, members=[{"assessment": "d", "view": "a-folder"}])], views=views)
+        positions = [position("alpha", 41, members=[{"assessment": "a", "view": "stale"}]),
+                     position("beta", 42, members=[{"assessment": "b", "view": "forked"}]),
+                     position("gamma", 43, members=[{"assessment": "c", "view": "forked-or-fresh"}]),
+                     position("delta", 44, members=[{"assessment": "d", "view": "a-folder"}])]
+        # The `fork` view mode left new declarations on 2026-12-06: this one is staged as a declaration made before then
+        # was, so that what a record with such a view comes to is still shown (no record on the line names one).
+        with mock.patch.object(rounds, "declared", rounds.normalized):
+            self.delegate(parent, "4", positions, views=views)
         out = self.hand_off(parent)
         refused = {r["slot"]: r.get("refused") for r in out["released"]}
         self.assertIn(f"{component} is ", refused["alpha--a"])
@@ -781,9 +929,103 @@ class WhatAWorkerWasShown(Views):
         self.assertEqual([(x["slot"], x["route"], x["kind"]) for x in receipt["exposures"]], [("gamma--c", "session", "fallback")])
         self.assertIn("without the context of the session 0f0f0f0f", receipt["exposures"][0]["what"])
 
+    def test_views_that_do_not_ask_to_narrow_leave_the_checkout_whole_and_what_was_read_there_is_no_exposure(self):
+        """The default since 2026-12-06. The arms are given what their views name, as before; nothing is hidden from
+        either, so what the test above reports as three exposures is here a worker reading its own checkout."""
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        hint, earlier = f"{PROJECT}/hints.md", f"{PROJECT}/7/x-y/review.md"
+        sibling = f"{PROJECT}/41/{PARENT_PIN}-{FIX_PIN}/assessments/r4-assisted"
+        before = self.freeze()
+        files = {hint: canary("later hint") + "\n" + canary("later hint again") + "\n", earlier: "# An earlier review of the project\n"}
+        self.on_line(files)
+        assets = [{"path": hint, "sha256": sha(files[hint].encode()), "role": "hint"}, {"path": earlier, "sha256": sha(files[earlier].encode()), "role": "previous-report"}]
+        self.arms(parent, 41, assets, snapshot=before, narrow=False)
+        evaluator = single_run.Run(self.root, parent).read()["session"]
+        self.case_logs["pr-up-41-r4-baseline-brief"] = [
+            self.asked(f"jj file show -r @- {hint}"), *self.shown("     1\t" + canary("later hint") + "\n     2\t" + canary("later hint again")),
+            self.asked(f"cat {sibling}/review.md"), self.asked(f"zcat llm-dlc/traces/{evaluator}/logs/*.jsonl.gz")]
+        out = self.hand_off(parent)
+        self.assertEqual([r.get("refused") for r in out["released"]], [None, None])
+        blind, assisted = self.named("pr-up-41-r4-baseline"), self.named("pr-up-41-r4-assisted")
+        self.assertEqual([(e["view"]["mode"], "narrow" in e["view"], "withheld" in e["view"]) for e in (blind, assisted)],
+                         [("blind", False, False), ("assisted-assets", False, False)])
+        # What each case is given is its view's, whether the view narrows or not: its comparison names these.
+        self.assertEqual(self.submitted_inputs["groups--r4-assisted"],
+                         {"previousReport": earlier, "projectHints": [hint], "view": {k: assisted["view"][k] for k in ("name", "mode", "sha256")}})
+        self.assertEqual({k: self.submitted_inputs["groups--r4-baseline"][k] for k in ("previousReport", "projectHints")}, {"previousReport": False, "projectHints": []})
+        self.drain()
+        self.assertEqual(self.views_given, {}, "no run was given a list of what to hide")
+        runs = [f"pr-up-41-{arm}{phase}" for arm in ("r4-baseline", "r4-assisted") for phase in ("-generate", "-brief-setup", "-brief")]
+        records = [single_run.Run(self.root, run).read() for run in runs]
+        self.assertEqual([(bool(r.get("session")), "view" in r, "views" in r) for r in records], [(True, False, False)] * 6, "each ran, in a checkout nobody narrowed")
+        self.assertEqual(json.loads(records[0]["scope"])["view"], {k: blind["view"][k] for k in ("name", "mode", "sha256")}, "its marker still names its view")
+        receipt = self.receipt(parent)
+        self.assertEqual((receipt["denominator"]["byOutcome"], receipt["exposures"]), ({"reported": 2}, []))
+        effective = [m["outcome"]["effective"] for m in receipt["members"]]
+        self.assertEqual([(e["checkout"], e["mode"], e["requestedMode"]) for e in effective], [("whole", "blind", "blind"), ("whole", "assisted-assets", "assisted-assets")])
+        self.assertTrue(all(e["checkoutWhy"].startswith("its view does not narrow") for e in effective))
+        self.assertEqual(receipt["pairs"], [{"position": "groups", "url": url(41), "arms": ["baseline", "assisted"], "paired": True,
+                                             "notNarrowed": ["baseline", "assisted"]}], "reported under one tool revision, and said not to have been kept apart")
+        summary = (self.root / self.named(parent)["rounds"]["4"]["summary"]).read_text()
+        self.assertIn("groups: paired (baseline, assisted did not work in a narrowed checkout throughout", summary)
+        self.assertNotIn("**exposed**", summary)
+
+    def test_an_ordinary_view_that_names_assets_gives_its_case_those_and_a_stale_one_refuses_its_member(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        hint = f"{PROJECT}/hints.md"
+        self.on_line({hint: "try the observer first\n"})
+        named = lambda digest: {"mode": "ordinary", "assets": [{"path": hint, "sha256": digest, "role": "hint"}]}
+        views = {"with-hint": named(sha(b"try the observer first\n")), "stale": named(sha(b"what the hint said before\n"))}
+        self.delegate(parent, "4", [position("alpha", 41, members=[{"assessment": "a", "view": "with-hint"}]), position("beta", 42, members=[{"assessment": "b", "view": "stale"}]),
+                                    position("gamma", 43)], views=views)
+        out = self.hand_off(parent)
+        refused = {r["slot"]: r.get("refused") for r in out["released"]}
+        self.assertEqual((refused["alpha--a"], refused["gamma--original"]), (None, None))
+        self.assertIn("its view cannot be given as declared", refused["beta--b"])
+        self.assertIn(f"{hint} is ", refused["beta--b"], "a named asset is held to its digest under every view that names one")
+        given = self.named("pr-up-41-a")["view"]
+        self.assertEqual(self.submitted_inputs["alpha--a"], {"previousReport": None, "projectHints": [hint], "view": {k: given[k] for k in ("name", "mode", "sha256")}})
+        self.assertIsNone(self.submitted_inputs["gamma--original"], "the line as it stands, with nothing named: all is discovered")
+        self.assertEqual([h["path"] for h in brief_queue.session_given(self.root, self.named("pr-up-41-a"))][1:], [hint], "and its session's start is told of the hint")
+        self.drain()
+        receipt = self.receipt(parent)
+        self.assertEqual((receipt["denominator"]["byOutcome"], receipt["exposures"], self.views_given), ({"refused": 1, "reported": 2}, [], {}))
+        took = next(m for m in receipt["members"] if m["slot"] == "alpha--a")["outcome"]["effective"]
+        self.assertEqual((took["mode"], "checkout" in took), ("ordinary", False), "the line as it stands says nothing of its checkout, as before")
+
+    def test_a_new_declaration_with_a_fork_view_is_refused_when_it_is_staged(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        views = {"forked": {"mode": "fork", "forkOf": "0f0f0f0f-0000-4000-8000-000000000000", "admissible": "it worked this area only", "fallback": "fresh"}}
+        code, _, err = self.queue("delegate", self.declaration(parent, "4", [position("gamma", 43, members=[{"assessment": "c", "view": "forked"}])], views=views))
+        self.assertEqual(code, 1)
+        self.assertIn("the view forked is `fork`, a mode that was never built and that a new declaration does not name", err)
+        self.assertIn("A forked proving session is a member setting, not a view: `members.domain.session=parent-fork`", err)
+        self.assertEqual((self.named(parent).get("staged"), list((self.root / rounds.FOLDER).glob(f"{parent}/*/declaration.json"))), (None, []), "nothing was staged or written")
+
+    def test_an_entry_bound_while_every_declared_view_narrowed_is_not_narrowed_at_its_next_phase_and_its_receipt_says_in_how_many(self):
+        """In flight when narrowing became a view's own choice (2026-12-06): an entry bound before holds a copy of its
+        view with no `narrow`. None was on the queue that day. What becomes of one is that its phases from then on run
+        in the whole checkout, and its receipt counts them against the phases that were narrowed."""
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        self.arms(parent, 41)
+        self.hand_off(parent)   # each arm's generation starts, in a checkout that holds only its view
+        with brief_queue.locked(self.root) as data:
+            for entry in data["entries"]:
+                (entry.get("view") or {}).pop("narrow", None)   # the copy of its view, as an entry bound before held it
+        self.drain()
+        self.assertEqual(sorted(self.views_given), ["pr-up-41-r4-assisted-generate", "pr-up-41-r4-baseline-generate"], "setup and domain were given no list")
+        receipt = self.receipt(parent)
+        self.assertEqual([m["outcome"]["effective"]["checkout"] for m in receipt["members"]], ["not narrowed in 2 of 3 phase(s)"] * 2)
+        self.assertEqual((receipt["exposures"], receipt["pairs"][0]["paired"], receipt["pairs"][0]["notNarrowed"]), ([], True, ["baseline", "assisted"]),
+                         "its logs are not searched for what a whole checkout showed it, and the pair says the arms were not kept apart")
+
     def test_two_arms_under_declared_views_each_need_an_assessment_of_their_own(self):
         with self.assertRaisesRegex(rounds.Problem, "works inside the other's folder"):
-            rounds.normalized({"parent": "campaign", "round": "4", "decision": "d", "views": {"before": {"mode": "blind", "snapshot": "c" * 40}},
+            rounds.normalized({"parent": "campaign", "round": "4", "decision": "d", "views": {"before": {"mode": "blind", "snapshot": "c" * 40, "narrow": True}},
                                "positions": [position("groups", 41, members=[{"arm": "baseline", "view": "before"}, {"assessment": "r4-assisted", "arm": "assisted"}])]})
 
 
@@ -829,7 +1071,8 @@ class KafkasCampaignOnStandIns(Views):
                                   **({"members": [{"assessment": f"r{round_}-{arm}", "arm": arm, "view": "before" if arm == "baseline" else "assisted"}
                                                   for arm in (p["arms"] if index % 2 == 0 else p["arms"][::-1])]} if p.get("arms") else {}))
                          for p in row["positions"]]
-            more = {"views": {"before": {"mode": "blind", "snapshot": before}, "assisted": {"mode": "assisted-assets", "snapshot": before}}} if paired else {}
+            more = {"views": {"before": {"mode": "blind", "snapshot": before, "narrow": True},
+                              "assisted": {"mode": "assisted-assets", "snapshot": before, "narrow": True}}} if paired else {}
             self.delegate(parent, round_, positions, **({"requires": [plan["rounds"][index - 1]["round"]]} if index else {}), **more)
             self.charge(parent, 2.0)
             self.assertEqual(started(), index + 1, "the brief is at work once for each phase so far")
@@ -884,9 +1127,16 @@ class TheSubmissionItselfIsGivenTheView(unittest.TestCase):
         self.hint = str(Path(self.first["report"]).with_name("hints.md"))
         (self.root / self.hint).write_text("Rebind the formatter fixture to the new JAR.")
         self.earlier = "verification/projects/example/library/9/an-earlier-pair/review.md"
+        self.own_hint = "verification/projects/example/library/assets/formatter-hint.md"   # a hint no discovery finds: a view names it
+        asset = lambda path, role: {"path": path, "sha256": "0" * 64, "role": role}
         views = {"line": {"mode": "ordinary"}, "before": {"mode": "blind"},
                  "assisted": {"mode": "assisted-assets", "assets": [{"path": self.hint, "sha256": "0" * 64, "role": "hint"}]},
-                 "with-report": {"mode": "assisted-assets", "assets": [{"path": self.earlier, "sha256": "0" * 64, "role": "previous-report"}]}}
+                 "with-report": {"mode": "assisted-assets", "assets": [{"path": self.earlier, "sha256": "0" * 64, "role": "previous-report"}]},
+                 # Since 2026-12-06: no view here asks to narrow, and the line as it stands may name assets too.
+                 "assisted-both": {"mode": "assisted-assets", "assets": [asset(self.hint, "hint"), asset(self.earlier, "previous-report")]},
+                 "line-with-hint": {"mode": "ordinary", "assets": [asset(self.own_hint, "hint")]},
+                 "line-with-report": {"mode": "ordinary", "assets": [asset(self.earlier, "previous-report")]},
+                 "line-with-both": {"mode": "ordinary", "assets": [asset(self.own_hint, "hint"), asset(self.earlier, "previous-report")]}}
         self.declaration = {"views": {name: {"name": name, "sha256": sha(name.encode()), **view} for name, view in views.items()}}
 
     def member(self, assessment: str, view: str, **more) -> dict:
@@ -912,6 +1162,52 @@ class TheSubmissionItselfIsGivenTheView(unittest.TestCase):
                          "the earlier report a view lists is that one, by its path: never the latest other assessment's, which may be a sibling's")
         again = brief_queue.submit_member(self.root, self.declaration, self.member("r4-baseline", "before", revisions=pins), self.get)
         self.assertEqual((again["entry"], again["new"]), (blind["entry"], False), "the same member asked twice is the one entry")
+
+    def another(self, number: int, head: str | None = None):
+        """A made-up pull request of the same repository that nobody has submitted: its address, and GitHub's answers for it."""
+        head = head or format(number, "040x")
+        pull = {"number": number, "merged": False, "state": "open", "base": {"repo": {"full_name": "example/library"}, "sha": self.D},
+                "head": {"sha": head}, "title": "Keep the printed row aligned", "commits": 1, "changed_files": 1}
+        routes = {f"pulls/{number}": pull, f"compare/{self.D}...{head}": {"merge_base_commit": {"sha": self.A}}}
+        return f"https://github.com/Example/Library/pull/{number}", lambda path: routes[path.removeprefix("example/library/")]
+
+    def test_an_assisted_member_whose_view_does_not_narrow_has_its_hints_and_its_previous_report_in_its_comparison(self):
+        made = brief_queue.submit_member(self.root, self.declaration, self.member("r5-assisted", "assisted-both", revisions={"parent": self.A, "fix": self.B}), self.get)
+        record = self.comparison(made)
+        self.assertEqual((record["previousReport"], record["projectHints"], record["view"]),
+                         (self.earlier, [self.hint], {"name": "assisted-both", "mode": "assisted-assets", "sha256": sha(b"assisted-both")}))
+
+    def test_an_ordinary_view_with_assets_names_them_in_the_comparison_with_and_without_an_assessment_key(self):
+        pins = {"parent": self.A, "fix": self.B}
+        compared = lambda made: tuple(self.comparison(made).get(k) for k in ("previousReport", "projectHints"))
+        named = lambda view: {"name": view, "mode": "ordinary", "sha256": sha(view.encode())}
+        # Under an assessment key. Until 2026-12-06 an ordinary member with one was given no hint at all.
+        both = brief_queue.submit_member(self.root, self.declaration, self.member("r5-both", "line-with-both", revisions=pins), self.get)
+        self.assertEqual((compared(both), self.comparison(both)["view"]), ((self.earlier, [self.own_hint]), named("line-with-both")))
+        hinted = brief_queue.submit_member(self.root, self.declaration, self.member("r5-hinted", "line-with-hint", revisions=pins), self.get)
+        self.assertEqual(compared(hinted)[1], [self.own_hint], "exactly the hint it names")
+        self.assertTrue(compared(hinted)[0].endswith("/review.md") and compared(hinted)[0] != self.earlier,
+                        "the report it does not name is found as for an ordinary reassessment: the latest earlier one of the pull request")
+        plain = brief_queue.submit_member(self.root, self.declaration, self.member("r5-plain", "line", revisions=pins), self.get)
+        self.assertEqual(compared(hinted)[0], compared(plain)[0], "the very one an ordinary reassessment made at the same time is given")
+        reported = brief_queue.submit_member(self.root, self.declaration, self.member("r5-reported", "line-with-report", revisions=pins), self.get)
+        self.assertEqual(compared(reported), (self.earlier, None), "the report it names, and of hints what an ordinary reassessment has: none")
+        # With no assessment key: the pull request's own comparison, for one nobody has submitted.
+        for number, view, expected in ((18, "line-with-both", (self.earlier, [self.own_hint])),
+                                       (19, "line-with-hint", (None, [self.own_hint])),       # no earlier report of it to discover
+                                       (20, "line-with-report", (self.earlier, [self.hint]))):  # its hints are discovered: the project's own
+            address, get = self.another(number)
+            made = brief_queue.submit_member(self.root, self.declaration, {**self.member(None, view), "url": address}, get)
+            self.assertEqual((made["new"], compared(made), self.comparison(made)["view"]), (True, expected, named(view)), view)
+        # A pull request that was compared before, at another head: the report its view does not name is the earlier comparison's, as discovered.
+        address, get = self.another(21)
+        earlier, = brief_queue.submit_project(self.root, address, get)
+        address, get = self.another(21, head="e" * 40)
+        again = brief_queue.submit_member(self.root, self.declaration, {**self.member(None, "line-with-hint"), "url": address}, get)
+        self.assertEqual((again["new"], compared(again)), (True, (earlier["report"], [self.own_hint])))
+        # A comparison keeps the view it was submitted with: the pull request business as usual submitted has none.
+        with self.assertRaisesRegex(brief_queue.Problem, "was submitted under no declared view, and this submission declares the view line-with-hint"):
+            brief_queue.submit_member(self.root, self.declaration, self.member(None, "line-with-hint"), self.get)
 
     def test_an_outage_is_not_the_members_refusal_and_leaves_nothing_behind(self):
         def down(path):

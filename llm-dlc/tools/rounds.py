@@ -60,6 +60,14 @@ SHORT = re.compile(r"([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9_.-]+)#([1-9][0-9]*)"
 WORK_TYPES = ("proof-case", "shared-change")   # a parent's own run is the third, `parent-evaluation`
 PARENT_WORK = "parent-evaluation"
 MODES = ("ordinary", "blind", "assisted-assets", "fork")
+# What a declaration made now may name (`declared`). The `fork` view mode, a worker started from a named session, was
+# never built and left new declarations on 2026-12-06 (in-the-loop-forked-proving-sessions, item 8), so that it is not
+# taken for a forked proving session, which is a member setting (`members.domain.session=parent-fork`, proving.py). A
+# record that names it is read as before (MODES): none does.
+DECLARABLE = ("ordinary", "blind", "assisted-assets")
+NARROWING = ("blind", "assisted-assets")   # the modes whose view may ask for a narrowed checkout (`narrow: true`)
+# A receipt's `effective.checkout` (round_handoff.effective): what the checkout of a member under a declared view held.
+NARROWED, WHOLE = "only its view", "whole"
 OPERATIONS = ("delegate", "observe")
 LINE_VIEW = "line"   # the line as it stands: what every submission saw until 2026-12-05
 # What a member's outcome may be. `reported` needs the landed review of the very same question; it may still hold
@@ -79,16 +87,32 @@ POLICY_NOTE = ("the case is neither retried nor rerouted to another model or cli
 # which model and effort, and for the domain phase in which session (proving.py). A family's own settings say it for
 # every member of the family (`brief_queue.py families set KEY members.PHASE.FIELD=VALUE`), a round's declaration for
 # its round (`settings`), and a position for itself. The setup phase's client is the setup tool's own.
-PHASE_FIELDS = {"generate": ("client", "model", "effort"), "setup": ("model", "effort"), "domain": ("client", "model", "effort", "session")}
+PHASE_FIELDS = {"generate": ("client", "model", "effort"), "setup": ("model", "effort"),
+                "domain": ("client", "model", "effort", "session", "forkLife")}
 SETTING_KEYS = {("generate", "client"): "generateClient", ("generate", "model"): "generate", ("generate", "effort"): "generateEffort",
                 ("setup", "model"): "setup", ("setup", "effort"): "setupEffort",
                 ("domain", "client"): "client", ("domain", "model"): "model", ("domain", "effort"): "effort"}
 CLIENTS = ("claude", "codex")
 SESSION_KEY = re.compile(r"[a-z0-9][a-z0-9-]{0,47}/(?:" + "|".join(CLIENTS) + ")")
+# `domain.session`: `fresh` (a session of the case's own, the default), `family` (the family's proving session for
+# the phase's client, which starts knowing nothing), `parent-fork` (since 2026-12-06: the family's proving session,
+# started as a fork of its parent brief's own session and compacted before its first case; proving.py) or a kept
+# session's key. `domain.forkLife` says how long such a fork serves: `round` (the default: each round forks the
+# parent afresh at its first case, and the fork is closed when the round seals) or `brief` (one fork serves all the
+# brief's rounds and is closed when the parent ends). It means nothing for any other session.
+PARENT_FORK = "parent-fork"
+SESSION_WORDS = ("fresh", "family", PARENT_FORK)
+FORK_LIVES = ("round", "brief")
 
 
 class Problem(ValueError):
     pass
+
+
+# What a declaration that reaches for a forked session is told, wherever it does (a `fork` view, a view's `forkOf`, a
+# member's `session: fork`).
+FORK_IS_A_SETTING = ("A forked proving session is a member setting, not a view: `members.domain.session=parent-fork` gives a "
+                     "family's cases a proving session that starts as a fork of the parent brief's own session")
 
 
 def checked_settings(value, what: str) -> dict:
@@ -109,9 +133,13 @@ def checked_settings(value, what: str) -> dict:
                 raise Problem(f"{what}: {phase}.{field} is a text, not {given!r}")
             if field == "client" and given not in CLIENTS:
                 raise Problem(f"{what}: {phase}.client is one of {', '.join(CLIENTS)}, not {given!r}")
-            if field == "session" and given not in ("fresh", "family") and not SESSION_KEY.fullmatch(given):
+            if field == "session" and given not in SESSION_WORDS and not SESSION_KEY.fullmatch(given):
                 raise Problem(f"{what}: domain.session is `fresh` (a session of the case's own), `family` (the family's proving "
-                              f"session for the phase's client) or a proving session's key (FAMILY/CLIENT), not {given!r}")
+                              f"session for the phase's client), `{PARENT_FORK}` (that session, started as a compacted fork of "
+                              f"the parent brief's own) or a proving session's key (FAMILY/CLIENT), not {given!r}")
+            if field == "forkLife" and given not in FORK_LIVES:
+                raise Problem(f"{what}: domain.forkLife is `round` (each round forks the parent afresh, and its fork is closed "
+                              f"when the round seals) or `brief` (one fork serves all the brief's rounds), not {given!r}")
             out.setdefault(phase, {})[field] = given.strip()
     return out
 
@@ -190,24 +218,51 @@ def overlap(a: list[str], b: list[str]) -> list[tuple[str, str]]:
     return [(x, y) for x in a for y in b if x == y or x.startswith(y + "/") or y.startswith(x + "/")]
 
 
+def narrows(view) -> bool:
+    """Whether VIEW (a declaration's, or the copy a member's entry holds) narrows its worker's checkout: only when it
+    asks to (`"narrow": true`). Until 2026-12-06 every view but the ordinary one did. The six cases that ran so (the
+    concurrency library's, all `assisted-assets`) met four kinds of failure in it (a reused setup's record could not
+    be written from the narrowed checkout, files that landed after the sparse checkout was made were missing from
+    disk, a case was refused by its view's pinned digest, and asset lists grew to 69 files), and no result depended
+    on what was hidden: no blind arm ran and no pair formed (in-the-loop-forked-proving-sessions, item 8). The part
+    that worked, naming a case's hints and earlier report, needs no narrowing. The narrowing itself (worker_view.py)
+    stays as it is, for a view that asks and for an assembly line later.
+
+    One view that asks is not applied: the copy on the entry of a case of a forked proving session says so
+    (`notApplied`, round_handoff.bind), since the fork wins over the view and the case works in its session's whole
+    checkout. A declaration's own view never holds that field."""
+    return bool((view or {}).get("narrow")) and not (view or {}).get("notApplied")
+
+
 def normalized_view(name: str, view) -> dict:
-    """One view of a declaration: what a worker under it may see of this repository's earlier work on the upstream
-    project, beyond its own pull request. `blind` and `assisted-assets` name their assets exactly, each with its
-    digest; `ordinary` is the line as it stands; `fork` starts the worker from a named session, whose inherited
-    context is then part of what it saw."""
+    """One view of a declaration: what a worker under it is given of this repository's earlier work on the upstream
+    project, beyond its own pull request. Any view may name `assets`, each one file with its digest and its role: a
+    case's comparison names its hints and its previous report from them (worker_view.inputs). `ordinary` is the line
+    as it stands, with what it names in place of what would be discovered; `blind` and `assisted-assets` are given
+    exactly what they name, and name the `snapshot` they are frozen at. A view hides nothing of the checkout unless it
+    asks to (`narrow: true`, for `blind` and `assisted-assets`; `narrows`), and in the one form `narrow` is there only
+    when it is true, so that a declaration from before it existed keeps its digest. `fork`, which would have started
+    the worker from a named session, is read in a record and refused in a new declaration (`declared`)."""
     if not KEY.fullmatch(name or ""):
         raise Problem(f"a view's name is 1 to 48 lowercase letters, digits and hyphens: {name!r}")
     if not isinstance(view, dict):
         raise Problem(f"the view {name} is a table with its `mode`")
     mode = view.get("mode")
     if mode not in MODES:
-        raise Problem(f"the view {name}: `mode` is one of {', '.join(MODES)}, not {mode!r}")
-    unknown = set(view) - {"mode", "snapshot", "assets", "forkOf", "admissible", "fallback", "note", "name", "sha256"}   # the last two are derived
+        raise Problem(f"the view {name}: `mode` is one of {', '.join(DECLARABLE)}, not {mode!r}")
+    unknown = set(view) - {"mode", "snapshot", "assets", "narrow", "forkOf", "admissible", "fallback", "note", "name", "sha256"}   # the last two are derived
     if unknown:
         raise Problem(f"the view {name} has no field {', '.join(sorted(unknown))}")
     if mode != "fork" and any(view.get(k) is not None for k in ("forkOf", "admissible", "fallback")):
-        raise Problem(f"the view {name} is `{mode}`: `forkOf`, `admissible` and `fallback` belong to a `fork` view, and a session "
-                      f"that inherits context is declared as one")
+        raise Problem(f"the view {name} is `{mode}`: `forkOf`, `admissible` and `fallback` belong to a `fork` view, which a "
+                      f"record may name and a new declaration may not. {FORK_IS_A_SETTING}")
+    narrow = view.get("narrow")
+    if narrow is not None and not isinstance(narrow, bool):
+        raise Problem(f"the view {name}: `narrow` is true or false, not {narrow!r}")
+    if narrow and mode not in NARROWING:
+        raise Problem(f"the view {name} is `{mode}`" + (", the line as it stands: it hides nothing, and cannot narrow its worker's "
+                      "checkout" if mode == "ordinary" else ": it cannot narrow its worker's checkout")
+                      + f" (`narrow` belongs to a view that is {' or '.join(f'`{m}`' for m in NARROWING)})")
     if view.get("assets") is not None and not isinstance(view["assets"], list):
         raise Problem(f"the view {name}: `assets` is a list")
     out = {"name": name, "mode": mode}
@@ -223,13 +278,22 @@ def normalized_view(name: str, view) -> dict:
                        **({"role": str(row["role"])} if row.get("role") else {})})
     if len({a["path"] for a in assets}) != len(assets):
         raise Problem(f"the view {name} names an asset twice")
-    if mode == "ordinary" and (assets or "snapshot" in out):
-        raise Problem(f"the view {name} is `ordinary`, the line as it stands: it pins no assets (use `assisted-assets`)")
-    if mode in ("blind", "assisted-assets"):
+    if mode == "ordinary":
+        # Since 2026-12-06 the ordinary view may name assets too. It is frozen at no commit, and in its one form the
+        # list is there only when it names something: the line as it stands (LINE_VIEW) keeps its digest.
+        if "snapshot" in out:
+            raise Problem(f"the view {name} is `ordinary`, the line as it stands: it is frozen at no commit (`snapshot` belongs to a "
+                          f"view that is `blind` or `assisted-assets`). The assets it names need none")
+        if assets:
+            out["assets"] = sorted(assets, key=lambda a: a["path"])
+    if mode in NARROWING:
         if "snapshot" not in out:
             raise Problem(f"the view {name} is `{mode}`: it names the commit its worker's view of this repository's records is "
-                          f"frozen at (`snapshot`). What was recorded since is other work's, and is hidden unless the view lists it")
+                          f"frozen at (`snapshot`). What was recorded since is other work's, and is hidden, when the view narrows "
+                          f"(`narrow: true`), unless the view lists it")
         out["assets"] = sorted(assets, key=lambda a: a["path"])
+        if narrow:
+            out["narrow"] = True
     if mode == "fork":
         if not isinstance(view.get("forkOf"), str) or not view["forkOf"]:
             raise Problem(f"the view {name} is `fork`: it names the session it forks (`forkOf`)")
@@ -356,8 +420,7 @@ def normalized(document) -> dict:
             session = m.get("session", "fork" if mode == "fork" else "fresh")
             if session not in ("fresh", "fork") or (session == "fork") != (mode == "fork"):
                 raise Problem(f"position {key}: a {mode} member works in a {'forked' if mode == 'fork' else 'fresh'} session "
-                              f"(`session: {'fork' if mode == 'fork' else 'fresh'}`), not {session!r}. A session that inherits "
-                              f"context is the mode `fork`, declared as such")
+                              f"(`session: {'fork' if mode == 'fork' else 'fresh'}`), not {session!r}. {FORK_IS_A_SETTING}")
             attempt = m.get("attempt", "first")
             if attempt not in ("first", "reassessment"):
                 raise Problem(f"position {key}: `attempt` is `first` or `reassessment`")
@@ -408,15 +471,20 @@ def normalized(document) -> dict:
         if shared != "fresh" and any(m["mode"] == "blind" for m in out):
             raise Problem(f"position {key}: a case that shares a proving session (`domain.session: {shared}`) is assisted, and is "
                           f"labelled so: it cannot be `blind`. A blind member works in a session of its own")
-        narrowed = next((m for m in out if m["mode"] != "ordinary"), None)
-        if shared != "fresh" and narrowed:
+        narrowed = next((m for m in out if narrows(views[m["view"]])), None)
+        if shared not in ("fresh", PARENT_FORK) and narrowed:
             # A proving session has one checkout and remembers every case it worked: a view that hides part of the
-            # line (assisted-assets, a fork's assets) can be given to neither. Until 2026-12-06 only `blind` was refused.
+            # line can be given to neither. Until 2026-12-06 only `blind` was refused, and then every view but the
+            # ordinary one, while all of them narrowed. A view narrows only when it asks to now (`narrows`), and a
+            # member under one that does not may share a session, as a member under the line as it stands may.
+            # A forked session (`parent-fork`) is not refused here: the fork wins, the case works in the session's
+            # whole checkout, and its receipt says the view was not applied (round_handoff.fork_over_view).
             raise Problem(f"position {key}: the member {narrowed['arm']} works under the view {narrowed['view']}, which is "
-                          f"`{narrowed['mode']}`, and a case that shares a proving session (`domain.session: {shared}`) works in "
-                          f"the session's one checkout, which is not narrowed to a view. Give the position a session of its own "
-                          f"(`\"settings\": {{\"domain\": {{\"session\": \"fresh\"}}}}`)")
-        if len(out) > 1 and any(m["assessment"] is None for m in out) and any(views[m["view"]]["mode"] != "ordinary" for m in out):
+                          f"`{narrowed['mode']}` and narrows its checkout (`narrow`), and a case that shares a proving session "
+                          f"(`domain.session: {shared}`) works in the session's one checkout, which is not narrowed to a view. Give "
+                          f"the position a session of its own (`\"settings\": {{\"domain\": {{\"session\": \"fresh\"}}}}`), or leave "
+                          f"`narrow` out of the view")
+        if len(out) > 1 and any(m["assessment"] is None for m in out) and any(narrows(views[m["view"]]) for m in out):
             raise Problem(f"position {key}: two arms under declared views each have an assessment key of their own. An arm with "
                           f"none works in the pair's own folder, so the other works inside the other's folder and cannot be hidden from it")
         positions.append({"position": key, "url": url, **({"revisions": {"parent": pins["parent"], "fix": pins["fix"]}} if pins else {}),
@@ -472,6 +540,19 @@ def normalized(document) -> dict:
         raise Problem(f"the declaration's planSha256 ({document['planSha256'][:12]}) is not the digest of its plan "
                       f"({out['planSha256'][:12]}): it was changed after it was sealed")
     return out
+
+
+def declared(document) -> dict:
+    """A declaration as one is made now (`brief_queue.py delegate`, `rounds.py check`): in its one form (`normalized`),
+    and refused when it names what a new declaration no longer may, the `fork` view mode. What is on record is read
+    with `normalized`, which reads that mode as before."""
+    views = document.get("views") if isinstance(document, dict) else None
+    forks = sorted(str(name) for name, view in (views.items() if isinstance(views, dict) else ()) if isinstance(view, dict) and view.get("mode") == "fork")
+    if forks:
+        raise Problem(f"the view{'s' if len(forks) > 1 else ''} {', '.join(forks)} {'are' if len(forks) > 1 else 'is'} `fork`, a mode that was "
+                      f"never built and that a new declaration does not name (a view's `mode` is one of {', '.join(DECLARABLE)}). "
+                      f"{FORK_IS_A_SETTING}")
+    return normalized(document)
 
 
 def memberships(declaration: dict) -> list[dict]:
@@ -608,6 +689,9 @@ def membership_record(declaration: dict, member: dict, entry: dict | None, *, fa
             # So is a case that shares a proving session: the session knows the cases it worked before.
             **({"label": "assisted"} if member.get("repairInformed") or ((entry or {}).get("member") or {}).get("proving") else {}),
             **({"provingSession": entry["member"]["proving"]} if ((entry or {}).get("member") or {}).get("proving") else {}),
+            # A case of a forked proving session: which life its fork has (what it was forked from is known when its
+            # turn starts, and is in the round's receipt: `outcome.effective.fork`).
+            **({"forkLife": entry["member"]["fork"].get("life")} if ((entry or {}).get("member") or {}).get("fork") else {}),
             **({"settings": member["settings"]} if member.get("settings") else {}),
             "operation": member["operation"], "workType": member["workType"], "writes": member["writes"], "after": member["after"],
             "requested": {"mode": member["mode"], "session": member["session"], "view": member["view"], "viewSha256": view["sha256"]},
@@ -677,7 +761,11 @@ def held_against(found: list | None) -> list:
 
 def pairs(declaration: dict, outcomes: dict[str, dict], exposures: dict[str, list]) -> list[dict]:
     """Each position with more than one arm: whether its arms are a pair (each reported, none exposed, under one
-    tool revision), and when not, why. An unpaired or exposed position stays in the denominator."""
+    tool revision), and when not, why. An unpaired or exposed position stays in the denominator. An arm under a
+    declared view that did not narrow was shown the whole line by its own view, which is no exposure and unpairs
+    nothing: the row names the arms whose checkout was not narrowed throughout (`notNarrowed`), so that a pair of a
+    `blind` arm and an assisted one is not read as two arms that were kept apart (since 2026-12-06; a receipt from
+    before has no such field)."""
     rows = []
     for p in declaration["positions"]:
         if len(p["members"]) < 2:
@@ -694,8 +782,9 @@ def pairs(declaration: dict, outcomes: dict[str, dict], exposures: dict[str, lis
         if len({t for t in tools.values() if t}) > 1:
             why.append("the arms ran under different tool revisions (" + ", ".join(f"{arm}: {str(t)[:12]}" for arm, t in tools.items()) + "): "
                        "a tool change between two paired arms is an exposure")
+        whole = [m["arm"] for m in p["members"] if (outcomes[m["slot"]].get("effective") or {}).get("checkout") not in (None, NARROWED)]
         rows.append({"position": p["position"], "url": p["url"], "arms": [m["arm"] for m in p["members"]],
-                     "paired": not why, **({"unpaired": why} if why else {})})
+                     "paired": not why, **({"unpaired": why} if why else {}), **({"notNarrowed": whole} if whole else {})})
     return rows
 
 
@@ -719,7 +808,7 @@ def results(declaration: dict, records: dict[str, dict], outcomes: dict[str, dic
                      "attempt": m["attempt"], "operation": m["operation"], "workType": m["workType"],
                      "requested": {"mode": m["mode"], "session": m["session"], "view": m["view"]},
                      "entry": (records.get(m["slot"]) or {}).get("entry"), "case": (records.get(m["slot"]) or {}).get("case"),
-                     **{k: records[m["slot"]][k] for k in ("label", "provingSession") if (records.get(m["slot"]) or {}).get(k)},
+                     **{k: records[m["slot"]][k] for k in ("label", "provingSession", "forkLife") if (records.get(m["slot"]) or {}).get(k)},
                      "outcome": o, **({"exposures": exposures[m["slot"]]} if exposures.get(m["slot"]) else {})})
     counts = {}
     for row in rows:
@@ -771,7 +860,9 @@ def summary_text(receipt: dict, receipt_path: str) -> str:
         lines.append(f"| {r['position']} | {r['arm']} | {r['url']} | {o['state']}{exposed} | {where} |")
     if receipt["pairs"]:
         lines += ["", "**Pairs.** " + "; ".join(
-            f"{p['position']}: " + ("paired" if p["paired"] else "unpaired (" + "; ".join(p["unpaired"]) + ")") for p in receipt["pairs"])]
+            f"{p['position']}: " + ("paired" if p["paired"] else "unpaired (" + "; ".join(p["unpaired"]) + ")")
+            + (f" ({', '.join(p['notNarrowed'])} did not work in a narrowed checkout throughout: a view narrows only when it asks to)" if p.get("notNarrowed") else "")
+            for p in receipt["pairs"])]
     if held := policy_held(receipt):
         lines += ["", f"**Held by policy.** Not blocked cases: nothing repairs or returns them. Here {POLICY_NOTE}:"]
         lines += [f"- {b['slot']} ({b['url']}): {b.get('why')}" for b in held]
@@ -907,7 +998,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     try:
         if a.command == "check":
-            declaration = normalized(json.loads(a.file.read_text()))
+            declaration = declared(json.loads(a.file.read_text()))
             if a.json:
                 print(json.dumps(declaration, indent=1))
             else:
@@ -916,6 +1007,7 @@ def main(argv=None) -> int:
                       f"{len(rows)} membership(s), plan {declaration['planSha256']}")
                 for m in rows:
                     print(f"  {m['slot']}: {m['url']} · {m['operation']} · {m['workType']} · {m['mode']} under the view {m['view']}"
+                          + (", which narrows its checkout" if narrows(declaration["views"][m["view"]]) else "")
                           + (f" · writes {', '.join(m['writes'])}" if m["writes"] else ""))
             return 0
         if a.command == "forecast":

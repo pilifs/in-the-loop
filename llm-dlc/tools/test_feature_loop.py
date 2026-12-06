@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for feature-loop.sh by itself, the loop under a run: what it does when a session compacts with no commit,
-how it treats its systemd scope, that it runs from a copy of its script, and what it refuses.
+how it treats its systemd scope, that it runs from a copy of its script, what it refuses, and how a session that
+starts as a fork fails (test_single_run.py has the fork that goes well, for each client).
 Run: python3 llm-dlc/tools/test_feature_loop.py
 The script is run for real in a made-up jj repository, with a stand-in `claude` on PATH that plays a session: it
 commits, or it compacts and waits to be told to go on. No model is called and nothing touches this repository or
@@ -9,7 +10,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -17,6 +20,7 @@ import textwrap
 import threading
 import time
 import unittest
+import uuid
 from pathlib import Path
 
 import conductor
@@ -29,15 +33,32 @@ from cost_tier import cost  # noqa: E402
 
 FIRST = "Do the made-up work, and say when it is done."
 CONTINUE = "Go on with the made-up work."
+PARENT = "0f0f0f0f-1111-4222-8333-444455556666"
 
 # The stand-in: one invocation is one turn. It appends its arguments to $STANDIN_LOG and prints stream-json.
 STANDIN = r'''#!/usr/bin/env python3
-import json, os, subprocess, sys, time
+import json, os, re, subprocess, sys, time
 from pathlib import Path
 
 args = sys.argv[1:]
 prompt, mode = args[args.index("-p") + 1], os.environ.get("STANDIN_MODE", "commit")
 emit = lambda event: print(json.dumps(event), flush=True)
+if "--fork-session" in args:  # a fork makes the new session, which the loop then looks for
+    projects = Path(os.environ["CLAUDE_CONFIG_DIR"]) / "projects" / re.sub(r"[^A-Za-z0-9]", "-", os.getcwd())
+    projects.mkdir(parents=True, exist_ok=True)
+    if os.environ.get("STANDIN_FORK") == "hang":  # the fork's turn is under way, and waits to be interrupted
+        with open(os.environ["STANDIN_LOG"], "a") as f:
+            f.write(json.dumps({"args": args, "cwd": os.getcwd(), "seen": sorted(p.name for p in projects.iterdir())}) + "\n")
+        time.sleep(120)
+    (projects / (args[args.index("--session-id") + 1] + ".jsonl")).write_text("{}\n")
+refused = Path(os.environ["STANDIN_LOG"] + ".compaction-refused")
+if prompt == "/compact" and os.environ.get("STANDIN_COMPACT") == "fail-once" and not refused.exists():
+    refused.write_text("refused\n")  # the first compaction asked for fails as a client's error does, and no later one
+    with open(os.environ["STANDIN_LOG"], "a") as f:
+        f.write(json.dumps({"args": args, "cwd": os.getcwd()}) + "\n")
+    emit({"type": "result", "subtype": "error_during_execution", "is_error": True, "result": "the made-up client could not compact",
+          "num_turns": 1, "duration_ms": 1, "total_cost_usd": 0})
+    sys.exit(1)
 
 def commit():
     Path("work.txt").write_text("done at %s\n" % time.time())
@@ -235,6 +256,151 @@ class TheLoop(unittest.TestCase):
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("would start inside the running loop feature-loop-single-made-up-outer.scope", r.stdout + r.stderr)
         self.assertEqual(self.calls(), [])  # no client was started
+
+    def codex_parent(self, **more):
+        """A Codex session of another folder, bound there to a thread of the stand-in's: what a fork starts from.
+        Returns the environment a Codex loop takes, the parent's session, its thread, and the folder of its binding."""
+        shutil.copy(TOOLS / "agent_client.py", self.root / "llm-dlc/tools/agent_client.py")
+        folder = self.tmp / "parent"
+        folder.mkdir()
+        self.codex_log = self.tmp / "codex.jsonl"
+        codex = {"AGENT_CLIENT_CODEX": str(TOOLS / "codex_standin.py"), "CODEX_STANDIN_STATE": str(self.tmp / "codex"),
+                 "CODEX_STANDIN_LOG": str(self.codex_log), "XDG_CACHE_HOME": str(self.tmp / "cache"), "FEATURE_LOOP_CLIENT": "codex",
+                 **more}
+        subprocess.run([sys.executable, str(TOOLS / "agent_client.py"), "run", "--client", "codex", "--session", PARENT, "--model",
+                        "claude-fable-5-2", "--effort", "high", "--cwd", str(folder), "The parent's own work."],
+                       cwd=folder, env={**self.env, **codex, "CODEX_STANDIN_MODES": "ok"}, check=True, capture_output=True, timeout=60)
+        thread = json.loads((folder / "llm-dlc/loop-summaries/agent-sessions" / f"{PARENT}.json").read_text())["thread"]
+        return {**codex, "CODEX_STANDIN_MODES": "commit", "FEATURE_LOOP_FORK": PARENT, "FEATURE_LOOP_FORK_FOLDER": str(folder)}, thread, folder
+
+    def interrupted(self, **env):
+        """The loop, interrupted (as `single_run.py stop --now` does it: the whole group) once the stand-in has been
+        called: its exit status and what it printed."""
+        p = subprocess.Popen([str(self.root / "llm-dlc/tools/feature-loop.sh"), "single-agent", "1"], cwd=self.root,
+                             env={**self.env, "STANDIN_MODE": "commit", **env}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             text=True, start_new_session=True)
+        until = time.time() + 60
+        while time.time() < until and not self.calls():
+            time.sleep(0.05)
+        os.killpg(p.pid, signal.SIGINT)
+        out, _ = p.communicate(timeout=60)
+        return p.returncode, out
+
+    @cost("tool")
+    def test_an_interrupt_during_the_fork_ends_the_loop_as_interrupted_and_leaves_no_copy_of_the_parents_transcript(self):
+        # Reviewed 2026-12-06: the loop's trap named the cycle, which has no number before the first one (`cycle: unbound
+        # variable`, status 1, the record cut short), and the parent's transcript, copied into this folder's project for
+        # the fork's one turn, stayed there: left, it is synced and published again as this workspace's own.
+        project = self.tmp / "claude-config/projects" / re.sub(r"[^A-Za-z0-9]", "-", str(self.root))
+        parent = self.tmp / "claude-config/projects/-somewhere-else" / f"{PARENT}.jsonl"
+        parent.parent.mkdir(parents=True)
+        parent.write_text("{}\n")
+        status, out = self.interrupted(FEATURE_LOOP_FORK=PARENT, FEATURE_LOOP_COMPACT_FIRST="1", STANDIN_FORK="hang")
+        self.assertEqual(status, 130, out)
+        self.assertNotIn("unbound variable", out)
+        self.assertRegex(self.record().strip().splitlines()[-1], r"^Interrupted \S+ \S+ before cycle 1\.$")
+        self.assertEqual(self.calls()[0]["seen"], [f"{PARENT}.jsonl"], "the copy was there for the fork's turn")
+        self.assertEqual(sorted(p.name for p in project.iterdir()), [], "and is gone with the loop")
+        self.assertEqual(parent.read_text(), "{}\n")
+        # A parent that is a session of this very folder is forked where it is: nothing was copied, and nothing is removed.
+        own = project / f"{PARENT}.jsonl"
+        own.write_text("the folder's own session\n")
+        time.sleep(0.01)
+        os.utime(own)  # the newest transcript of the parent is this one
+        self.log.unlink()
+        status, out = self.interrupted(FEATURE_LOOP_FORK=PARENT, STANDIN_FORK="hang")
+        self.assertEqual(status, 130, out)
+        self.assertEqual(own.read_text(), "the folder's own session\n")
+
+    @cost("tool")
+    def test_a_codex_fork_that_wrote_to_the_log_of_the_session_it_copied_is_said_in_the_log_and_the_record_and_the_run_goes_on(self):
+        codex, thread, folder = self.codex_parent(CODEX_HOME=str(self.tmp / "codex-home"))
+        r = self.loop(FEATURE_LOOP_SESSION=str(uuid.uuid4()), FEATURE_LOOP_COMPACT_FIRST="1", CODEX_STANDIN_FORK="writes-parent", **codex)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        said = f"the fork wrote to the log of the session it copied ({PARENT}): its size, its time or the file itself is not what it was before the fork"
+        self.assertIn(said, r.stdout)
+        self.assertRegex(self.record(), rf"- before cycle 1, \S+ \S+: {re.escape(said)}\. The copy stands\.")
+        self.assertIn(FIRST, self.codex_asked(), "the copy stands, and the run's first text went to it")
+        # and a fork that left the parent's log as it was says nothing of it
+        r = self.loop(FEATURE_LOOP_SESSION=str(uuid.uuid4()), FEATURE_LOOP_COMPACT_FIRST="1", **codex)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("wrote to the log", r.stdout + self.record())
+
+    def codex_asked(self, since=0):
+        """What Codex was asked from the stand-in's log line SINCE on: its turns' texts, and its app server's requests."""
+        entries = [json.loads(line) for line in self.codex_log.read_text().splitlines()][since:]
+        return [e["argv"][-1] if "argv" in e else e["method"] for e in entries
+                if e.get("argv", ["exec"])[0] == "exec" and e.get("method") not in ("initialize", "initialized")]
+
+    @cost("tool")
+    def test_a_fork_that_fails_ends_the_loop_with_its_note_before_any_text_is_sent_for_either_client(self):
+        codex, thread, folder = self.codex_parent()
+        binding = folder / "llm-dlc/loop-summaries/agent-sessions" / f"{PARENT}.json"
+        before, since = binding.read_bytes(), len(self.codex_log.read_text().splitlines())
+        session = str(uuid.uuid4())
+        r = self.loop(FEATURE_LOOP_SESSION=session, FEATURE_LOOP_COMPACT_FIRST="1", CODEX_STANDIN_FORK="fail", **codex)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn(f"the fork of session {PARENT} did not end well (status 1): the client reported error_during_execution: "
+                      f"thread {thread} could not be forked", r.stdout)
+        self.assertRegex(self.record(), rf"Stopped \S+ \S+: the fork of session {PARENT} failed\.")
+        self.assertEqual(self.codex_asked(since), ["thread/fork"], "nothing was compacted, and no text was sent")
+        self.assertFalse((self.root / "llm-dlc/loop-summaries/agent-sessions" / f"{session}.json").exists())
+        self.assertEqual(binding.read_bytes(), before)
+        # Without the folder of the parent's binding there is no Codex session to fork: refused as it always was.
+        r = self.loop(FEATURE_LOOP_SESSION=str(uuid.uuid4()), **{k: v for k, v in codex.items() if k != "FEATURE_LOOP_FORK_FOLDER"})
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("a Claude Code conversation, and Codex cannot continue one", r.stderr)
+        # Claude Code: a session with no transcript on this machine cannot be forked.
+        r = self.loop(FEATURE_LOOP_FORK=PARENT, FEATURE_LOOP_COMPACT_FIRST="1")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn(f"no transcript of session {PARENT} to fork", r.stdout)
+        self.assertRegex(self.record(), rf"Stopped \S+ \S+: the fork of session {PARENT} failed\.")
+        self.assertEqual(self.calls(), [], "and Claude Code was sent nothing")
+
+    @cost("tool")
+    def test_a_codex_fork_whose_compaction_fails_is_said_and_the_first_cycle_starts_on_the_copy_as_it_is(self):
+        codex, thread, _ = self.codex_parent()
+        since = len(self.codex_log.read_text().splitlines())
+        session = str(uuid.uuid4())
+        r = self.loop(FEATURE_LOOP_SESSION=session, FEATURE_LOOP_COMPACT_FIRST="1", CODEX_STANDIN_COMPACT="fail-once", **codex)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        copy = json.loads((self.root / "llm-dlc/loop-summaries/agent-sessions" / f"{session}.json").read_text())
+        self.assertEqual((copy["forkOf"]["session"], copy["forkOf"]["thread"]), (PARENT, thread))
+        # the fork, its compaction (refused), the first text all the same, and the cycle's own compaction
+        self.assertEqual(self.codex_asked(since)[:5], ["thread/fork", "thread/compact/start", FIRST, "thread/resume", "thread/compact/start"])
+        (told,) = self.events("compaction")
+        self.assertEqual((told["when"], told["of"], told["forkOf"], told["session"], told["ok"]), ("before-first-cycle", "fork", PARENT, session, "no"))
+        self.assertIn("the fork stands", told["failure"])
+        self.assertIn("compaction is not available", told["failure"])
+        record = self.record()
+        self.assertRegex(record, rf"- before cycle 1, \S+ \S+: the copy of session {PARENT} that this session began as was to be compacted "
+                                 rf"before the run's first text, and the compaction did not end well: .*; session {PARENT} itself was not touched")
+        self.assertIn("the first cycle starts on the copy as it is", r.stdout)
+        self.assertIn("- cycle 1, ", record)
+        self.assertRegex(record, r"Ended \S+ \S+ after 1 cycle\(s\)\.")
+
+    @cost("tool")
+    def test_a_claude_code_fork_whose_compaction_fails_is_said_and_the_first_cycle_starts_on_the_copy_as_it_is(self):
+        parent = self.tmp / "claude-config/projects/-somewhere-else" / f"{PARENT}.jsonl"
+        parent.parent.mkdir(parents=True)
+        parent.write_text("{}\n")
+        r = self.loop(FEATURE_LOOP_FORK=PARENT, FEATURE_LOOP_COMPACT_FIRST="1", STANDIN_COMPACT="fail-once")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        given = [c["args"][c["args"].index("-p") + 1] for c in self.calls()]
+        self.assertTrue(given[0].startswith("This conversation goes on, from here, as an unattended run of one agent"))
+        self.assertEqual(given[1:4], ["/compact", FIRST, "/compact"])
+        session = self.calls()[0]["args"][self.calls()[0]["args"].index("--session-id") + 1]
+        (told,) = self.events("compaction")
+        self.assertEqual((told["when"], told["of"], told["forkOf"], told["session"], told["ok"]), ("before-first-cycle", "fork", PARENT, session, "no"))
+        self.assertIn("the made-up client could not compact", told["failure"])
+        record = self.record()
+        self.assertRegex(record, rf"- before cycle 1, \S+ \S+: the copy of session {PARENT} that this session began as was to be compacted "
+                                 rf"before the run's first text, and the compaction did not end well: .*could not compact; session {PARENT} "
+                                 rf"itself was not touched")
+        self.assertRegex(record, r"Ended \S+ \S+ after 1 cycle\(s\)\.")
+        self.assertEqual(parent.read_text(), "{}\n")
+        project = self.tmp / "claude-config/projects" / re.sub(r"[^A-Za-z0-9]", "-", str(self.root))
+        self.assertEqual(sorted(p.name for p in project.iterdir()), [f"{session}.jsonl"], "no copy of the parent's transcript is left")
 
     @cost("tool")
     def test_the_loop_runs_from_a_copy_of_its_script(self):

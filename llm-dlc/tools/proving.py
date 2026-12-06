@@ -6,7 +6,10 @@ night's provider filter stops were sessions a few minutes old that held nothing 
 member may therefore name the session its domain phase works in (`settings.domain.session`, rounds.py):
 
   - `fresh`: a session of its own, as before, and the default;
-  - `family`: the proving session of the member's family for the phase's client, one a client (`FAMILY/CLIENT`);
+  - `family`: the proving session of the member's family for the phase's client, one a client (`FAMILY/CLIENT`),
+    which starts knowing nothing;
+  - `parent-fork`: that same session, started as a **fork of the parent brief's own session, compacted before its
+    first case** (since 2026-12-06, below);
   - `KEY`: a proving session by its key, so that a later family can go on in one that was kept.
 
 A proving session lives in one jj workspace of its own (a session is continued where its client keeps it), and
@@ -15,8 +18,9 @@ it (started and not landed). A case whose session is busy waits, and holds nobod
 session's inbox, in the queue's order. Each turn is the case's own run, with the case's own workspace marker (the
 start replaces the marker of the turn before: single_run.claim_workspace), record, landing and cost, so a round's
 seal and receipts read as they did. A case that shares a session is labelled `assisted`: the session knows the
-cases before it. A case under a view that narrows its checkout (any but the line as it stands) shares none: one
-checkout cannot be narrowed to one case's view for a session that has read the others'.
+cases before it. A case under a view that asks to narrow its checkout (`narrow: true`), and a `blind` case, share none:
+one checkout cannot be narrowed to one case's view for a session that has read the others'. (A case of a forked
+session under a view that asks to narrow keeps the session, and the view is what is not applied: below.)
 
 A turn is open wherever its case is: one that was set aside in the dead-letter list with its domain phase started
 and not landed still has the turn, since its work is in the session's workspace and it may return (`release`, or
@@ -31,9 +35,32 @@ provider-filter-stop`), the session is closed here with its workspace, and the n
 a new session, in a fresh workspace, with nothing of the flagged history: what it needs is in the case's own
 records, as for any fresh case session. The stopped case itself stays held, and is neither retried nor rerouted.
 
-Not built: delivering a case to a session while a turn of it is under way, a session that takes several cases in
-one turn or chooses their order, and a member that names its parent's own session (ARCHITECTURE.md, What is not
-built yet). Standard library and dead_letter.py (itself standard library only).
+**A forked proving session** (`settings.domain.session: parent-fork`; the user, 2026-12-06: the pattern "has worked
+really well for us in the past and is much better than starting from a fresh context window"). The key's first turn
+starts as a copy of the session the parent brief's last leg ran in, made on the parent's own client and compacted
+before the turn's first text (single_run.py start --fork ID --compact-first). The parent's session is never written
+by a case: it is what persists, and the fork is thrown away at the end of its life (`settings.domain.forkLife`):
+
+  - `round` (the default): each round forks the parent afresh at its first case, so that the fork carries the
+    parent's review of the round before. The round's cases share it in turn, and it is closed when the round seals
+    (`round_sealed`), or when a case of another round takes the turn (`renew`);
+  - `brief`: one fork serves all the brief's rounds, and is closed when the parent ends (`parent_ended`).
+
+The cases follow the parent's client (round_handoff.member_settings): a fork can only be made on it. `source` says
+how a turn that finds no session starts: as a fork of the parent's session; or fresh, with the reason on record, when
+the parent has no domain session yet, when its session is flagged (VF-046: a flagged session is not forked, and
+`flag_of` knows every session a policy hold named), or when no copy of it can be made on this machine. A fork the
+provider flags is closed as any proving session is, and the next round forks the parent again, which a case's flag
+does not touch. Every session a key has had is kept in its record (`sessions`: how it began, what it was forked
+from, its life, its rounds and turns, how it ended), which the family's record of past forks is written from
+(fork_record.py), and each case's membership says which life it ran under (`member.fork`).
+
+A case of a forked session works in the session's whole checkout even under a view that asks to narrow: the user
+decided the fork wins. Its entry says the view was not applied and why, and keeps the view's named assets.
+
+Not built: delivering a case to a session while a turn of it is under way, and a session that takes several cases in
+one turn or chooses their order (ARCHITECTURE.md, What is not built yet). Standard library and dead_letter.py
+(itself standard library only).
 """
 from __future__ import annotations
 
@@ -50,8 +77,46 @@ def key_of(entry: dict) -> str | None:
     return (entry.get("member") or {}).get("proving")
 
 
+def forks(entry: dict) -> dict | None:
+    """For a case of a forked family session: its fork's life and, once its turn has started, what it was forked
+    from or why it began fresh ({"life", "of", "session", "at"} or {"life", "fresh"}). None for any other case."""
+    return (entry.get("member") or {}).get("fork")
+
+
 def record(data: dict) -> dict:
     return data.setdefault("proving", {})
+
+
+FLAGGED = "flaggedSessions"
+
+
+def flag_session(data: dict, session: str | None, *, entry: str, why: str, at: str) -> None:
+    """A provider flagged SESSION while it worked ENTRY (a policy hold says so): it is neither continued nor forked."""
+    if session:
+        data.setdefault(FLAGGED, {}).setdefault(session, {"entry": entry, "at": at, "why": why})
+
+
+def flag_of(data: dict, session: str | None) -> dict | None:
+    """Why SESSION is flagged ({"entry", "at", "why"}), or None: a session a policy hold named, of whatever entry and
+    phase, and every proving session that was closed for a flag."""
+    if not session:
+        return None
+    if session in (data.get(FLAGGED) or {}):
+        return dict(data[FLAGGED][session])
+    for rec in (data.get("proving") or {}).values():
+        for flag in rec.get("flags") or []:
+            if flag.get("session") == session:
+                return {k: flag.get(k) for k in ("entry", "at", "why")}
+    # An entry that was held by policy before the queue kept the list above (2026-12-06): the session its stopped run
+    # worked in, as the queue's record of sessions has it (session_record.py). Nothing but the queue's file is read.
+    worked = {row.get("run") for row in ((data.get("sessions") or {}).get(session) or {}).get("worked") or []}
+    for entry in dead_letter.everywhere(data) if worked else ():
+        mark = entry.get(dead_letter.LIST) or {}
+        blocker = mark.get("blocker") or {}
+        stopped = blocker.get("run") or (entry.get("runs") or {}).get(blocker.get("stage"))   # a hold from the queue names no run
+        if blocker.get("kind") == "policy" and stopped in worked:
+            return {"entry": entry["name"], "at": mark.get("since"), "why": blocker.get("why")}
+    return None
 
 
 def known(data: dict, key: str) -> dict:
@@ -140,10 +205,65 @@ def session_for(data: dict, key: str) -> str | None:
     return known(data, key).get("session")
 
 
+def _row(rec: dict, session: str | None = None) -> dict | None:
+    """The record of the key's session SESSION (its session now, when none is named) among `sessions`, or None: a
+    session from before 2026-12-06 has none."""
+    session = session or rec.get("session")
+    rows = [row for row in rec.get("sessions") or [] if session and row.get("session") == session]
+    if len(rows) > 1:
+        # Two sides of a merge of the queue's file each changed the row (queue_merge keeps both versions of a list's
+        # row): they are one session's, and are read as one. What either says of its end or its flag stands.
+        first = rows[0]
+        for other in rows[1:]:
+            for field in ("rounds", "turns"):
+                have = first.get(field) or []
+                first[field] = [*have, *(x for x in (other.get(field) or []) if x not in have)]
+            for field in ("ended", "flagged"):
+                if field in other and field not in first:
+                    first[field] = other[field]
+        rec["sessions"] = [row for row in rec["sessions"] if row is first or all(row is not other for other in rows[1:])]
+    return rows[0] if rows else None
+
+
+def _ended(rec: dict, session: str | None, *, at: str, why: str) -> None:
+    row = _row(rec, session)
+    if row is not None and "ended" not in row:
+        row["ended"] = {"at": at, "why": why}
+
+
+def source(data: dict, entry: dict, parent: dict | None, *, there=None) -> dict:
+    """How the first turn of a forked family session starts for ENTRY: {"start": "parent-fork", "forkOf": {...}}, or
+    {"start": "fresh", "fresh": WHY} when no fork can be made. PARENT is what the queue read of the parent brief's
+    domain run ({"entry", "run", "session", "client"}; None or no session: the brief has not had a domain leg).
+    THERE(parent) says whether a copy of that session can be made on this machine (single_run.fork_source), when
+    given. ValueError when the parent's session is another client's than the case's: its membership resolved the
+    parent's client, the parent has changed it since, and a case does not fall back to a cold session unnoticed."""
+    member = entry.get("member") or {}
+    name = member.get("parent") or (parent or {}).get("entry") or "its parent"
+    if not parent or not parent.get("session"):
+        return {"start": "fresh", "fresh": f"the brief {name} has no domain session yet: there is nothing to fork"}
+    mine = (member.get("proving") or "").rsplit("/", 1)[-1] or None
+    if mine and parent.get("client") and parent["client"] != mine:
+        raise ValueError(f"{entry['name']} is a case of the forked proving session {member.get('proving')}, and the session of its "
+                         f"parent {name} ({parent['session']}) is {parent['client']}'s: a fork is made on the parent's own client. "
+                         f"Its membership resolved {mine} when its round was released, and the brief's client has changed since: "
+                         f"declare the case again, or return the brief to {mine}")
+    flag = flag_of(data, parent["session"])
+    if flag:
+        return {"start": "fresh", "fresh": f"the session {parent['session']} of the brief {name} is flagged (it was stopped by a "
+                                           f"provider's filter while it worked {flag.get('entry')}): a flagged session is not "
+                                           f"forked (VF-046)"}
+    if there is not None and not there(parent):
+        return {"start": "fresh", "fresh": f"no copy of the session {parent['session']} of the brief {name} can be made here: its "
+                                           f"{parent.get('client') or 'client'} record was not found on this machine"}
+    return {"start": "parent-fork", "forkOf": {k: parent.get(k) for k in ("session", "entry", "run", "client")}}
+
+
 def began(data: dict, key: str, entry: dict, run: str, session: str | None, *, client: str | None, family: str | None, at: str,
-          workspace: str | None = None) -> dict:
+          workspace: str | None = None, origin: dict | None = None) -> dict:
     """Record a turn that was started: the session it ran in (a new one becomes the key's session), the workspace,
-    and the case."""
+    and the case. ORIGIN says how a new session began (`source`, with its `life`, `model` and `effort`): it is kept
+    in the session's own record, and the case's membership says what it was forked from, or why it began fresh."""
     rec = record(data).setdefault(key, {"client": client, "family": family, "workspace": workspace_of(data, key), "since": at, "turns": []})
     before = rec.get("session")
     if session and session != before:
@@ -151,19 +271,151 @@ def began(data: dict, key: str, entry: dict, run: str, session: str | None, *, c
         if before or closed:
             rec.setdefault("replaced", []).append({"from": before or (closed or {}).get("session"), "to": session, "at": at,
                                                    "why": (closed or {}).get("why") or "the queue's handover started a new session"})
+        if before:
+            _ended(rec, before, at=at, why="the queue's handover started a new session")
         rec["session"] = session
+        given = origin or {}
+        rec.setdefault("sessions", []).append({
+            "session": session, "client": client, "start": given.get("start") or ("fresh" if origin is not None else "not on record"),
+            **({"forkOf": {**given["forkOf"], "at": at}} if given.get("forkOf") else {}),
+            **({"fresh": given["fresh"]} if given.get("fresh") else {}),
+            "life": given.get("life"), "model": given.get("model"), "effort": given.get("effort"),
+            "workspace": workspace or workspace_of(data, key), "generation": rec.get("generation") or 0, "since": at,
+            "rounds": [], "turns": []})
     rec["workspace"] = workspace or workspace_of(data, key)
     rec["turns"] = [*(rec.get("turns") or []), {"entry": entry["name"], "run": run, "session": session or before, "at": at,
                                                 "workspace": rec["workspace"]}][-HISTORY:]
     rec["cases"] = sorted({*(rec.get("cases") or []), entry.get("project") or entry["name"]})
+    member = entry.get("member") or {}
+    row = _row(rec, session or before)
+    if row is not None:
+        round_ = {"parent": member.get("parent"), "round": member.get("round")}
+        if member.get("round") is not None and round_ not in row["rounds"]:
+            row["rounds"].append(round_)
+        row["turns"].append({"entry": entry["name"], "project": entry.get("project"), "run": run, "at": at,
+                             "parent": member.get("parent"), "round": member.get("round"), "slot": member.get("slot")})
+        if member.get("fork") is not None:
+            # Which life the case ran under, and what its session was forked from, for the round's receipt.
+            member["fork"] = {"life": row.get("life") or member["fork"].get("life"), "session": row["session"],
+                              **({"of": row["forkOf"]["session"], "at": row["forkOf"]["at"]} if row.get("forkOf") else {}),
+                              **({"fresh": row["fresh"]} if row.get("fresh") else {}),
+                              **({"start": row["start"]} if row.get("start") not in ("parent-fork", "fresh") else {})}
     return rec
+
+
+def _free(data: dict, key: str) -> bool:
+    """Whether the key's session can be ended now: no case has a turn open in it."""
+    return open_turn(data, key) is None
+
+
+def retire(data: dict, key: str, *, why: str, at: str) -> dict | None:
+    """End the key's session at the end of its life: the next turn of the key starts another. Its workspace is kept
+    for that turn, since every turn of the session has landed or is accounted for (`prepare` moves on from a
+    workspace that holds work nobody will land). None when the key has no session, or a turn is open in it."""
+    rec = (data.get("proving") or {}).get(key)
+    if not rec or not rec.get("session") or not _free(data, key):
+        return None
+    _ended(rec, rec["session"], at=at, why=why)
+    closed = {"session": rec.pop("session"), "workspace": workspace_of(data, key), "at": at, "why": why}
+    rec["closed"] = closed
+    return {"key": key, **closed}
+
+
+def round_sealed(data: dict, parent: str, round_: str, *, at: str) -> list[dict]:
+    """Round ROUND_ of the brief PARENT was sealed: every fork with the life `round` that served it is closed. The
+    next round forks the parent afresh at its first case, with the parent's review of this one in what it copies."""
+    out = []
+    for key, rec in sorted((data.get("proving") or {}).items()):
+        row = _row(rec)
+        if row and row.get("life") == "round" and {"parent": parent, "round": round_} in (row.get("rounds") or []):
+            closed = retire(data, key, at=at, why=f"round {round_} of {parent} was sealed: a fork with the life `round` serves one "
+                                                  f"round, and the next round forks the brief's session afresh")
+            if closed:
+                out.append(closed)
+    return out
+
+
+def parent_ended(data: dict, parent: str, *, at: str) -> list[dict]:
+    """The brief PARENT ended: every fork that served its rounds is closed with it (a fork with the life `brief`, and
+    one with the life `round` whose round never sealed)."""
+    out = []
+    for key, rec in sorted((data.get("proving") or {}).items()):
+        row = _row(rec)
+        served = row and ((row.get("forkOf") or {}).get("entry") == parent or any(r.get("parent") == parent for r in row.get("rounds") or []))
+        if row and row.get("life") and served:
+            closed = retire(data, key, at=at, why=f"the brief {parent} ended: its fork is closed with it")
+            if closed:
+                out.append(closed)
+    return out
+
+
+def overdue(data: dict, key: str, *, at: str) -> dict | None:
+    """End the key's fork when its life is over and nothing ended it then: `round_sealed` and `parent_ended` leave a
+    fork alone while a case has a turn open in it (a round abandoned or sealed over a case at work, a brief that
+    ended so), and are not asked again. Asked when a turn of the key has landed (proof_line.py). A fork with
+    the life `round` is over when every round it served is sealed or abandoned, or its brief is; one with the life
+    `brief` when its brief is done or was taken off the queue. Returns what was ended, or None."""
+    rec = (data.get("proving") or {}).get(key)
+    row = _row(rec) if rec and rec.get("session") else None
+    if not row or not row.get("life") or not row.get("rounds"):
+        return None
+    briefs = {e["name"]: e for e in dead_letter.everywhere(data) if not e.get("project")}
+
+    def gone(parent):
+        return parent not in briefs or briefs[parent].get("state") in ("done", "removed")
+
+    def closed(served):
+        state = ((briefs.get(served.get("parent")) or {}).get("rounds") or {}).get(served.get("round")) or {}
+        return gone(served.get("parent")) or state.get("state") in ("sealed", "abandoned")
+
+    last = row["rounds"][-1]
+    if row["life"] == "round" and all(closed(served) for served in row["rounds"]):
+        return retire(data, key, at=at, why=f"round {last.get('round')} of {last.get('parent')} is closed, and the fork that served it "
+                                            f"was at work then: a fork with the life `round` serves one round")
+    if row["life"] == "brief" and all(gone(served.get("parent")) for served in row["rounds"]):
+        return retire(data, key, at=at, why=f"the brief {last.get('parent')} ended, and its fork was at work then: it is closed with it")
+    return None
+
+
+def renew(data: dict, key: str, entry: dict, *, at: str) -> dict | None:
+    """Before a turn of KEY is started for ENTRY: end the key's session when its life does not reach this case. A
+    fork with the life `round` serves one round; one with the life `brief` serves one brief; and a case of a forked
+    session does not continue a session that is no fork (the family's setting changed since it began). Returns what
+    was ended, so that the turn starts the key's next session."""
+    rec = (data.get("proving") or {}).get(key)
+    if not rec or not rec.get("session"):
+        return None
+    row, member = _row(rec), entry.get("member") or {}
+    life = (row or {}).get("life")
+    if life == "round" and row["rounds"] and {"parent": member.get("parent"), "round": member.get("round")} not in row["rounds"]:
+        served = row["rounds"][-1]
+        return retire(data, key, at=at, why=f"a case of round {member.get('round')} of {member.get('parent')} takes the turn, and the "
+                                            f"fork served round {served.get('round')} of {served.get('parent')}: a fork with the "
+                                            f"life `round` serves one round")
+    if life == "brief" and row["rounds"] and all(r.get("parent") != member.get("parent") for r in row["rounds"]):
+        return retire(data, key, at=at, why=f"a case of the brief {member.get('parent')} takes the turn, and the fork served "
+                                            f"{row['rounds'][-1].get('parent')}: a fork is its own brief's")
+    if forks(entry) is not None and not life:
+        return retire(data, key, at=at, why=f"{entry['name']} is a case of a forked proving session, and the key's session is "
+                                            f"no fork: the turn starts one")
+    wanted = (forks(entry) or {}).get("life")
+    if life and wanted and wanted != life and row["rounds"] and {"parent": member.get("parent"), "round": member.get("round")} not in row["rounds"]:
+        # The family's `forkLife` was changed between two rounds: the case's own life decides, so that what its
+        # receipt says of its life (`forkLife`) and of its session (`effective.fork`) agree.
+        return retire(data, key, at=at, why=f"{entry['name']} is a case of a fork with the life `{wanted}`, and the key's fork has "
+                                            f"the life `{life}`: the family's setting changed since it began, and the turn starts "
+                                            f"a fork with the life the case was given")
+    return None
 
 
 def _close(data: dict, key: str, *, why: str, at: str, entries: list[str]) -> dict:
     """Close the key's session with its workspace: the next turn starts a new session in the next workspace."""
     rec = record(data)[key]
-    closed = {"session": rec.pop("session", None), "workspace": workspace_of(data, key), "at": at, "why": why,
-              **({"entry": entries[0]} if len(entries) == 1 else {"entries": entries})}
+    _ended(rec, rec.get("session"), at=at, why=why)
+    # A session that its life ended already (`retire`) and whose workspace is closed now is still the one that is
+    # replaced: the next start's `replaced` row names it, and not nothing.
+    closed = {"session": rec.pop("session", None) or (rec.get("closed") or {}).get("session"), "workspace": workspace_of(data, key),
+              "at": at, "why": why, **({"entry": entries[0]} if len(entries) == 1 else {"entries": entries})}
     rec["closed"] = closed
     rec["generation"] = (rec.get("generation") or 0) + 1
     rec["workspace"] = workspace(key, rec["generation"])
@@ -184,8 +436,11 @@ def flagged(data: dict, entry: dict, *, why: str, at: str) -> dict | None:
     ran_in = next((t.get("session") for t in reversed(rec.get("turns") or []) if t.get("entry") == entry["name"]), None)
     if ran_in != rec["session"]:
         return None
+    row = _row(rec)
     closed = _close(data, key, why=f"the provider flagged the session while it worked {entry['name']}: {why}", at=at, entries=[entry["name"]])
     record(data)[key].setdefault("flags", []).append({k: closed[k] for k in ("session", "workspace", "entry", "at", "why")})
+    if row is not None:
+        row["flagged"] = {"at": at, "entry": entry["name"], "why": why}
     return closed
 
 
@@ -225,9 +480,17 @@ def view(data: dict, steps_due) -> list[dict]:
     for key, rec in sorted((data.get("proving") or {}).items()):
         turn = open_turn(data, key)
         aside = ((turn or {}).get(dead_letter.LIST) or {}).get("blocker") or {}
+        row = _row(rec) or {}
         rows.append({"key": key, "client": rec.get("client"), "family": rec.get("family"), "workspace": workspace_of(data, key),
                      "session": rec.get("session"), "since": rec.get("since"), "turns": len(rec.get("turns") or []),
                      "cases": rec.get("cases") or [],
+                     # How the session began and how long it serves, for a session that has its own record.
+                     **({"start": row["start"]} if row.get("start") else {}),
+                     **({"forkOf": row["forkOf"]} if row.get("forkOf") else {}),
+                     **({"fresh": row["fresh"]} if row.get("fresh") else {}),
+                     **({"life": row["life"]} if row.get("life") else {}),
+                     **({"rounds": row["rounds"]} if row.get("rounds") else {}),
+                     "sessions": len(rec.get("sessions") or []),
                      **({"turn": {"entry": turn["name"], "run": (turn.get("runs") or {}).get("domain"),
                                   **({"setAside": aside.get("why") or "set aside in the dead-letter list"} if turn.get(dead_letter.LIST) else {})}}
                         if turn else {}),
