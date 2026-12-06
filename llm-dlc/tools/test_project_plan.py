@@ -491,11 +491,11 @@ class Revisions(Checkout):
 class ASetupLanding(Checkout):
     """The handoff a setup's landing writes (project_evidence.handoff), with the setup's own files stood in."""
 
-    def land(self, ready=("landed-tests",), serves=(), staged=None):
+    def land(self, ready=("landed-tests",), serves=(), staged=None, *, jdks=(JDK,), routed=False):
         asked, copies = getattr(self, "land_asked", None) or list(ready), getattr(self, "land_copies", set())
         request = {"batch": "made-up", "cases": [{"case": "pr-7", "tasks": [{"name": name, **({"describes": {"fromPlan": {"task": name}}} if name in copies else {})}
                                                                              for name in asked], **({"serves": list(serves)} if serves else {})}]}
-        lock = {"state": "pinned", "entries": [JDK]}
+        lock = {"state": "pinned", "entries": list(jdks)}
         case = {**request["cases"][0], "jdk": "jdk-21"}
         folder = Path("verification/setups/made-up")
         record = {"ready": [{"case": "pr-7", "task": name, "level": self.receipts[name]["level"], "key": KEYS[name], "operation": f"verification/readiness/{KEYS[name]}.json",
@@ -511,10 +511,16 @@ class ASetupLanding(Checkout):
 
             def output(self, name):
                 return outputs[name]
+        operations = [{"case": "pr-7", "task": name, "key": KEYS[name], "operation": {"lock": self.receipts[name].get("lock", {})}}
+                      for name in ready]
         patches = [unittest.mock.patch.object(project_evidence, "pinned_setup", lambda *a: (request, lock, case, folder)),
-                   unittest.mock.patch.object(project_evidence.job_setup, "planned", lambda *a: [{"case": "pr-7", "task": name, "key": KEYS[name]} for name in ready]),
+                   unittest.mock.patch.object(project_evidence.job_setup, "planned", return_value=operations),
                    unittest.mock.patch.object(project_evidence.job_setup, "receipt_of", lambda key, entry, view: next(r for r in self.receipts.values() if r["key"] == key)),
                    unittest.mock.patch.object(project_evidence, "JobOutput", Output)]
+        if routed:
+            patches.append(unittest.mock.patch.object(project_evidence.project_routing, "checked", return_value={"decision": "build-proof"}))
+            patches.append(unittest.mock.patch.object(project_evidence, "registered_plan",
+                                                       return_value=json.loads((self.directory / "plan.json").read_text())))
         for patch in patches:
             patch.start()
         try:
@@ -522,6 +528,41 @@ class ASetupLanding(Checkout):
         finally:
             for patch in patches:
                 patch.stop()
+
+    def test_exact_runtime_uses_its_task_tree_and_preserves_the_build_roles(self):
+        other = {**JDK, "id": "tool:jdk-25", "path": "~/made-up/jdk-25", "tree": {"sha256": "8" * 64},
+                 "release": {"JAVA_VERSION": "25", "JAVA_RUNTIME_VERSION": "25+3", "IMPLEMENTOR": "Made Up"}}
+        jdks = (JDK, other)
+        (self.root / PAIR["setup"]["request"]).with_name("input-lock.json").write_text(json.dumps({"entries": list(jdks)}))
+        request = {"task": "caller-runtime", "match": "exact", "version": "25+3", "vendor": "Made Up"}
+        document = plan()
+        document["environments"] = {"observation": request, "checker": request,
+                                    "compile": {"task": "caller-runtime", "match": "compatible", "version": "21"},
+                                    "upstream-test": {"task": "landed-tests", "match": "compatible", "version": "21"}}
+        self.write_plan(document)
+        for task, level in (("caller-runtime", "builds"), ("landed-tests", "tests-run")):
+            receipt = self.receipt(task, level, tests=4)
+            receipt["lock"] = {"entries": [jdk["id"] for jdk in jdks]}
+            receipt["reads"] = [{"path": jdk["path"], "sha256": jdk["tree"]["sha256"], "verified": True} for jdk in jdks]
+            (self.root / f"verification/readiness/receipts/{KEYS[task]}.json").write_text(json.dumps(receipt))
+        result = self.land(("caller-runtime", "landed-tests"), jdks=jdks, routed=True)
+        self.assertEqual((result["buildJdk"]["id"], result["jdk"]["id"]), (JDK["id"], other["id"]))
+        gate = self.gate(result)
+        self.assertEqual(gate["blocked"], {})
+        self.assertEqual({k: v["resolved"]["version"] for k, v in gate["prepared"].items()},
+                         {"observation": "25+3", "checker": "25+3", "compile": "21.0.1+12", "upstream-test": "21.0.1+12"})
+        receipt = self.receipts["caller-runtime"]
+        receipt["reads"][-1]["sha256"] = "wrong"
+        (self.root / f"verification/readiness/receipts/{KEYS['caller-runtime']}.json").write_text(json.dumps(receipt))
+        self.assertIn("did not verify", self.gate(result)["roleStops"]["observation"])
+        inputs = [jdk["id"] for jdk in jdks]
+        self.assertIsNone(project_environment.exact_task_jdk(request, JDK["id"], jdks, inputs[:1]))
+        self.assertIsNone(project_environment.exact_task_jdk({**request, "vendor": "another vendor"}, JDK["id"], jdks, inputs))
+        twin = {**other, "id": "tool:other-25", "tree": {"sha256": "9" * 64}}
+        with self.assertRaisesRegex(project_pr.Problem, "multiple pinned JDKs"):
+            project_environment.exact_task_jdk(request, JDK["id"], (*jdks, twin), inputs + [twin["id"]])
+        self.assertEqual(project_environment.exact_task_jdk({**request, "treeSha256": twin["tree"]["sha256"]},
+                         JDK["id"], (*jdks, twin), inputs + [twin["id"]]), twin["id"])
 
     def test_a_setup_cannot_land_as_complete_while_a_task_the_plan_names_is_neither_ready_nor_mapped(self):
         with self.assertRaisesRegex(project_pr.Problem, r"the setup is not complete: the plan names the task `caller-runtime` \(`route`, `observation`\), and this "

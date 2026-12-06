@@ -182,6 +182,12 @@ JDK tree digest and a map of original artifact names to SHA-256 per side. The do
 check those requirements before dispatch. An upstream test run with another Java update cannot qualify an exact
 observation environment.
 
+For an exact observation build the handoff first considers the case's build JDK, then the matching
+installed trees in the named task's input lock. A single match supplies the caller and checker launcher.
+If more than one alternative matches, register `jdkId` or `treeSha256` to identify it. A separate
+`buildJdk` in the handoff identifies the toolchain used to build the original artifacts. Each runtime
+role that uses the alternate launcher needs its verified tree in that task's readiness receipt.
+
 For a public comparison, set `route.runtimeSha256` to the SHA-256 of the registered `public/runtime.json` bytes. Admission checks the pin before scheduling. The worker and publisher check the JDK, ordered classpaths, provider indices, launch options and dependency identities on both sides. A rebuilt project JAR needs an attestation from its registered setup digest to the executed digest on the same side. Every public caller requires its observation role, and every numbered target requires both the checker and observation roles, including when a claim lists fewer roles.
 
 For a public comparison with an optional strict attempt, declare `requiresRoles` on the independent JVM questions.

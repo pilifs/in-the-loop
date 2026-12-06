@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-06T06:25:20.195Z",
-  "duration_seconds": 1037669,
+  "ended": "2026-12-06T06:33:58.388Z",
+  "duration_seconds": 1038188,
   "stats": {
     "turns": 84,
-    "api_calls": 13200,
-    "tool_calls": 31561,
-    "tool_errors": 670,
+    "api_calls": 13226,
+    "tool_calls": 31629,
+    "tool_errors": 672,
     "compactions": 56,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 18485665,
-      "output_tokens": 7733746,
-      "cache_read_input_tokens": 3679493248,
+      "input_tokens": 18516353,
+      "output_tokens": 7751531,
+      "cache_read_input_tokens": 3685062016,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 16859,
-    "exec": 12608,
-    "apply_patch": 1704,
+    "Bash": 16893,
+    "exec": 12634,
+    "apply_patch": 1712,
     "wait": 200,
     "sleep": 126,
     "send_message": 43,
@@ -177,6 +177,8 @@
     "examples/650-reference-array-atomics/driver/arrayops/ReadCells.java",
     "examples/650-reference-array-atomics/example.json",
     "examples/650-reference-array-atomics/original/arrayops/Cells.java",
+    "examples/650-reference-array-atomics/protocol/SlotPermission.cfg",
+    "examples/650-reference-array-atomics/protocol/SlotPermission.tla",
     "examples/650-reference-array-atomics/target.json",
     "examples/schema/example.schema.json",
     "examples/schema/result.schema.json",
@@ -389,6 +391,7 @@
     "lib/benchmark/test_run.py",
     "lib/python/jvm_disassembly.py",
     "lib/python/proof_coverage.py",
+    "lib/python/slot_permission.py",
     "lib/python/test_proof_coverage.py",
     "lib/src/bmc/byte_views.rs",
     "lib/src/bmc/bytes.rs",
@@ -486,6 +489,7 @@
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_project_consumer.py",
+    "llm-dlc/tools/test_project_plan.py",
     "llm-dlc/tools/test_project_pr.py",
     "llm-dlc/tools/test_project_protocol.py",
     "llm-dlc/tools/test_project_routing.py",
@@ -1785,24 +1789,24 @@
     {
       "index": 56,
       "started": "2026-12-06T04:03:46.611Z",
-      "ended": "2026-12-06T06:25:20.195Z",
+      "ended": "2026-12-06T06:33:58.388Z",
       "turns": 2,
-      "api_calls": 31,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 161264,
-        "output_tokens": 21650,
-        "cache_read_input_tokens": 3849216,
+        "input_tokens": 191952,
+        "output_tokens": 39435,
+        "cache_read_input_tokens": 9417984,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 192057
+      "peak_context_tokens": 233476
     }
   ],
   "log": {
-    "sha256": "a6af77fe7ea31ed300b6e08dcb9fc69301d0c5c0c63ac3622eb2235706df49dd",
-    "bytes": 218711636,
-    "lines": 103307,
-    "gzip_bytes": 40107345,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/a6af77fe7ea31ed300b6e08dcb9fc69301d0c5c0c63ac3622eb2235706df49dd.jsonl.gz"
+    "sha256": "ee672576dbd9de855a74b6b4df913cc2dd08666d8e290f09b0202c833385d6f1",
+    "bytes": 219157984,
+    "lines": 103525,
+    "gzip_bytes": 40187546,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/ee672576dbd9de855a74b6b4df913cc2dd08666d8e290f09b0202c833385d6f1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8264,6 +8268,14 @@
       "summary": "Read back both sealed concurrency transfer outcomes",
       "body": "Jackson’s first repaired linked release is proved on the original class. Six serial histories ran on both pins and retained the null-argument exception difference. Another actor after the exchange, including before callback entry, still lacks an exhaustive successor check. Reactor stopped at the Java 8/21 observation handoff before it ran a caller.\n\nThe offline reader recomputed the round seal and landed review digest, checked all 19 and 31 outputs of both Jackson jobs and replayed the original six Reactor admission stops. All 32 local links resolved. The changed-test selector found no default-tier tests for the report and reader.",
       "log_sha256": "a6af77fe7ea31ed300b6e08dcb9fc69301d0c5c0c63ac3622eb2235706df49dd"
+    },
+    {
+      "change_id": "mrslomnsltpmqolkxtoklsvxkxrpssoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve the caller JDK from its verified readiness inputs",
+      "body": "An exact observation build can select a unique JDK verified for its own task. Keep the build JDK for compile and upstream tests, authenticate the alternate tree for each executing role, and require an explicit selection when two alternatives match. The original Reactor receipts now admit all six questions in a read-only preflight on Temurin 21, with Gradle still built on Java 8. The frozen handoff continues to reproduce its six stops.\n\nRebuilt the preflight from the original lock and collector receipts. Controls withheld an absent JDK, wrong vendor, ambiguous trees and a changed verification digest. All 56 selected suites and the tier lint passed.",
+      "log_sha256": "ee672576dbd9de855a74b6b4df913cc2dd08666d8e290f09b0202c833385d6f1"
     }
   ],
   "logs": {
@@ -10396,6 +10408,12 @@
       "lines": 47365,
       "gzip_bytes": 17452426,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/ed77e53e7c3992d0ea1d28c90b5ca85fb3f4ce19d55bc2924e37bdccd13f0b39.jsonl.gz"
+    },
+    "ee672576dbd9de855a74b6b4df913cc2dd08666d8e290f09b0202c833385d6f1": {
+      "bytes": 219157984,
+      "lines": 103525,
+      "gzip_bytes": 40187546,
+      "url": null
     },
     "eef3c6822f711ec47e87abd66f2fd9f04e774ceaa0adcf87383115de595f5777": {
       "bytes": 186153263,

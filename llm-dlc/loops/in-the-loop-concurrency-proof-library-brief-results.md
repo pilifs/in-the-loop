@@ -90,6 +90,8 @@ Reactor's Gradle 8.6 build ran on Java 8, executed 110 upstream tests in aggrega
 
 Run `python3 verification/experiments/concurrency-proof-library/commission.py --read-round-2` to check the round seal, reopen the landed Jackson review and the 50 original collector outputs, and reproduce Reactor's original admission result.
 
+Recomposing Reactor's handoff in memory now identifies Java 8 as the build toolchain and selects Temurin 21.0.13+9-LTS from the original caller task's verified reads for observation and checking. All six environmental prerequisites pass using the same input lock and runtime archives. This check can be repeated with `python3 verification/experiments/concurrency-proof-library/commission.py --check-transfer-setup`. The sealed first attempt still reproduces its original stop. A separate assessment must execute the project caller. [Role and receipt bindings](../../verification/experiments/concurrency-proof-library/round-3/reactor-setup.json)
+
 ## Stopping point
 
 The fixture coverage gate and the repaired serial Jackson exchange are established. Bounded upstream interference, Java memory-model ordering, arbitrary-history callback induction and the held Kafka correspondence remain open.

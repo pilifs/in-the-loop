@@ -240,6 +240,30 @@ def read_round_two():
             "jvmSlot": bindings["jvmReadback"], "reactor": {"eligible": gate["eligible"], "blocked": gate["blocked"]}}
 
 
+def reactor_setup():
+    """Recompose the launch environment in memory from the original setup jobs."""
+    sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
+    import project_environment
+    import project_evidence
+
+    frozen = ROOT / "llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/2"
+    receipt = read(frozen / "results/4c72542080ba9d42c719001c4cac47bf5d72e964a349cec02c6b162d50361512.json")
+    member, = (m for m in receipt["members"] if m["position"] == "reactor-current-connection")
+    case = ROOT / member["case"]
+    pair, plan = read(case / "comparison.json"), read(case / "plan.json")
+    first = read(case / "handoff.json")
+    bound = project_evidence.handoff(ROOT, pair, project_evidence.job_setup.queue_view())
+    gate = project_environment.admission(ROOT, pair, plan, bound)
+    if (gate["blocked"] or gate["eligible"] != [q["id"] for q in plan["claims"]]
+            or bound["lockSha256"] != first["lockSha256"] or bound["buildJdk"] != first["jdk"]):
+        raise ValueError("the registered roles did not resolve on the original setup")
+    return {"roundSeal": receipt["sealSha256"], "slot": member["slot"], "revisions": bound["revisions"],
+            "firstHandoffSha256": digest(case / "handoff.json"), "firstStop": member["outcome"]["why"],
+            "inputLockSha256": bound["lockSha256"], "buildJdk": bound["buildJdk"], "launcher": bound["jdk"],
+            "eligible": gate["eligible"], "roles": gate["prepared"],
+            "scope": "Environment admission on the original receipts. The project caller and checker have not run."}
+
+
 def read_atomics():
     """Recover the native decisions and independent JVM observations from each numbered attempt."""
     index = read(HERE / "round-2/atomic-jobs.json")
@@ -354,6 +378,9 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--check-transfer-setup"]:
+        print(json.dumps(reactor_setup(), indent=2))
+        return
     if sys.argv[1:] == ["--read-round-2"]:
         print(json.dumps(read_round_two(), indent=2))
         return
