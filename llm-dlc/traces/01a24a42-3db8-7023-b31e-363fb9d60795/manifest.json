@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a24a42-3db8-7023-b31e-363fb9d60795",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessment",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-06T07:29:45.429Z",
+  "ended": "2026-12-06T07:40:51.134Z",
+  "duration_seconds": 666,
+  "stats": {
+    "turns": 1,
+    "api_calls": 56,
+    "tool_calls": 150,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 159177,
+    "usage": {
+      "input_tokens": 129713,
+      "output_tokens": 21466,
+      "cache_read_input_tokens": 6173824,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 99,
+    "exec": 42,
+    "apply_patch": 3,
+    "followup_task": 3,
+    "spawn_agent": 3
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1825-c56f36d76d7b-brief-generation.md",
+    "llm-dlc/loops/pr-jackson-core-1825-c56f36d76d7b-brief.md",
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/plan.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-06T07:29:45.429Z",
+      "ended": "2026-12-06T07:40:51.134Z",
+      "turns": 1,
+      "api_calls": 56,
+      "usage": {
+        "input_tokens": 129713,
+        "output_tokens": 21466,
+        "cache_read_input_tokens": 6173824,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 159177
+    }
+  ],
+  "log": {
+    "sha256": "7b6c89c6bf47e7905485b5aeb5a55c3280d27e2b3cb3c3175ac86dba8e20b28f",
+    "bytes": 1535482,
+    "lines": 459,
+    "gzip_bytes": 341065,
+    "path": "llm-dlc/traces/01a24a42-3db8-7023-b31e-363fb9d60795/logs/7b6c89c6bf47e7905485b5aeb5a55c3280d27e2b3cb3c3175ac86dba8e20b28f.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lwqzmsunzqmoqxolmrzuvswvplsnrxuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the pending pool callback in Jackson Core #1825",
+      "body": "Specify which pool receives a recycler when another actor relinks it between the atomic exchange and callback entry. Register the schedule reversal, same-pool reinstallation, independent owner and storage readbacks, and the observed exception-precedence difference. Bind the abstract protocol and its successor controls separately from the proposed original-Java refinement.\n\nChecked that both Git trees cover the complete submission, reopened the earlier setup and proof receipts, validated the registered plans and input digests, and checked the brief against its case and reuse requirements. The four selected repository test files passed all 149 tests.",
+      "log_sha256": "7b6c89c6bf47e7905485b5aeb5a55c3280d27e2b3cb3c3175ac86dba8e20b28f"
+    }
+  ],
+  "logs": {
+    "7b6c89c6bf47e7905485b5aeb5a55c3280d27e2b3cb3c3175ac86dba8e20b28f": {
+      "bytes": 1535482,
+      "lines": 459,
+      "gzip_bytes": 341065,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-c240e30c02f1972d5b"
+}
