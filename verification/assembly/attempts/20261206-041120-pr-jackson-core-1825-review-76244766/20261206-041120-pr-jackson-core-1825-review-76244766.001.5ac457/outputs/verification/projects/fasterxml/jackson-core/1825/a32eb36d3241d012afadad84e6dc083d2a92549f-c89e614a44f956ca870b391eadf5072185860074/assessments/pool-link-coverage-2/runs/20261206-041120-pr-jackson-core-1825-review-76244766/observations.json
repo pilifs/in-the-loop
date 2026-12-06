@@ -1,0 +1,134 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "1ef515eb7cdb18e0afae97117e539c63cc99146b0e9e78992d68a982325120ff",
+  "runtimeSha256": "321158ae7dd63bdfd7d19f92b48961137125b0757f0f6f4fdc77e4fcc02db4ea",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "1faf875f6770260d85d0affbcdf027a0f6e791bebf2fa54909a2b538fdb13722"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Entry.class": "2b999ccd8322991da36219c0661fdd6cdb4bfc082f5cf099c0a631bf1963a326",
+        "PublicCaller$Pool.class": "c9e4982ac84dd0b5d9f66679a392323fed9f5c2e5750e730ce03238fb5076b4f",
+        "PublicCaller$Trial.class": "0311002719a93833998577c5433285b327aeae1fe87722b8a211cb47d5fbb9d5",
+        "PublicCaller.class": "65c7696c703e5710186d8c339977088616f3f3f13b3d8d614796db01d955c0fe",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "r|true:0,false:1,false:1|A(r,false)@2|normal"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "r|false:0,true:0,false:1|A(r,false)@3|normal"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "false:0,false:0|[]|normal"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "IllegalStateException|true:0,false:1|A(r,false)|normal-release"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "IllegalStateException|duplicate-handler|true:0,false:1|A(r,false)|normal-release"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "r|true:0,false:1,false:1|A(r,false)@2|normal"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "r|false:0,true:0,false:1|A(r,false)@3|normal"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "false:0,false:0|[]|normal"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "IllegalStateException|true:0,false:1|A(r,false)|normal-release"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "NullPointerException|outer-handler|true:0,false:1|A(r,false)|normal-release"
+          },
+          "prediction": "matched"
+        }
+      ],
+      "callerClassesBySide": {
+        "parent": {
+          "PublicCaller$Entry.class": "2b999ccd8322991da36219c0661fdd6cdb4bfc082f5cf099c0a631bf1963a326",
+          "PublicCaller$Pool.class": "c9e4982ac84dd0b5d9f66679a392323fed9f5c2e5750e730ce03238fb5076b4f",
+          "PublicCaller$Trial.class": "0311002719a93833998577c5433285b327aeae1fe87722b8a211cb47d5fbb9d5",
+          "PublicCaller.class": "65c7696c703e5710186d8c339977088616f3f3f13b3d8d614796db01d955c0fe",
+          "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+        },
+        "fix": {
+          "PublicCaller$Entry.class": "2b999ccd8322991da36219c0661fdd6cdb4bfc082f5cf099c0a631bf1963a326",
+          "PublicCaller$Pool.class": "c9e4982ac84dd0b5d9f66679a392323fed9f5c2e5750e730ce03238fb5076b4f",
+          "PublicCaller$Trial.class": "0311002719a93833998577c5433285b327aeae1fe87722b8a211cb47d5fbb9d5",
+          "PublicCaller.class": "65c7696c703e5710186d8c339977088616f3f3f13b3d8d614796db01d955c0fe",
+          "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+        }
+      }
+    }
+  }
+}

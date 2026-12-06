@@ -1,0 +1,34 @@
+[
+  {
+    "revision": "fix",
+    "entry": "LinkedRelease#firstRelease(I)I",
+    "adapterSha256": "50221b012c9050fc9fc43b5ef47a1dc1c95bb5012347344bc1a67e8edd7d25ae",
+    "adapterClassSha256": "5692c01bc8bf474b5e081500de4c14e7000403c38dfcff3d0248a79ab6c4986f",
+    "subject": {
+      "class": "tools.jackson.core.util.BufferRecycler",
+      "method": "releaseToPool",
+      "descriptor": "()V",
+      "loadedFrom": "built/jackson-core-3.3.1-SNAPSHOT.jar",
+      "classSha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+      "adapterCalls": [
+        "tools.jackson.core.util.BufferRecycler#<init>()V",
+        "tools.jackson.core.util.BufferRecycler#allocByteBuffer(I)[B",
+        "tools.jackson.core.util.BufferRecycler#isLinkedWithPool()Z",
+        "tools.jackson.core.util.BufferRecycler#releaseByteBuffer(I[B)V",
+        "tools.jackson.core.util.BufferRecycler#releaseToPool()V",
+        "tools.jackson.core.util.BufferRecycler#withPool(Ltools/jackson/core/util/RecyclerPool;)Ltools/jackson/core/util/BufferRecycler;"
+      ],
+      "adapterCallsTarget": true
+    },
+    "mapping": "Construct an exact BufferRecycler, install the sole recording owner, query the link and call the original releaseToPool. Require that owner to receive the identical object once, unlinked at entry and on return. The Q1 control records the public history independently, Q3 checks the empty path and Q5 checks the separate recycler and byte slot. Qualifying the internal exchange also requires the registered instruction and storage bindings.",
+    "jdk": {
+      "JAVA_VERSION": "21.0.13",
+      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+      "OS_ARCH": "x86_64"
+    },
+    "cases": 1,
+    "disagreements": 0
+  }
+]
