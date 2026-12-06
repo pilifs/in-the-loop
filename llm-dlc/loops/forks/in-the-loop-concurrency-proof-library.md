@@ -17,12 +17,13 @@ Who writes what:
 
 <!-- facts family -->
 - **Family** `in-the-loop-concurrency-proof-library`. This page is `llm-dlc/loops/forks/in-the-loop-concurrency-proof-library.md`; new entries and stories follow `llm-dlc/fork-record-template.md`.
+- **Proving session of `in-the-loop-concurrency-proof-library/codex` now**: `f2d420a9-49cd-4193-81a1-867953f1d29d`, in the workspace `proof-line-proving-8cb52e890168`.
 - **Seeded from history**: rounds 1, 2, 3 of `in-the-loop-concurrency-proof-library`, from their results receipts and the kept entries `verification/vf-061/kafka-24425-callback-ownership-1/dead-letter-entry.json`, `verification/vf-061/reactor-core-3707-frozen-atomic-transfer-1/dead-letter-entry.json` (`fork_record.py seed`). Those cases ran one fresh session each: 4 have an entry below, 2 of them flagged by the provider.
 - **Cases of those rounds with no session**: 3.
   - round 1, slot `jackson-recycler--pool-link-coverage-1`: pull request https://github.com/fasterxml/jackson-core/pull/1825, assessment `pool-link-coverage-1`; outcome **blocked** (step at notes); no session: its proof never began; case `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-1`.
   - round 1, slot `kafka-owner--protocol-1`: pull request https://github.com/apache/kafka/pull/24425, assessment `protocol-1`; outcome **refused**: the review it observes is not on the landed line as named, reported for this question; no session: its proof never began.
   - round 3, slot `reactor-current-connection--frozen-atomic-transfer-2`: pull request https://github.com/reactor/reactor-core/pull/3707, assessment `frozen-atomic-transfer-2`; outcome **refused** (view): its view cannot be given as declared: verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a/assessments/frozen-atomic-transf...; no session: its proof never began.
-<!-- state {"entries":{"441a91bf-520b-4554-ae76-893b49f28245":{"curated":{"at":"2026-12-06T15:44:03Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/1"]}},"5aaddcee-537c-4239-86b7-87e9d666f609":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/2"]},"stories":{"pr-jackson-core-1825-0fd665985893-brief":["844d89f341cfe67ae66041baa9b93e8d44cc12c2290b637a7890d06ced589774"]}},"62f4709d-cd0f-469f-8440-1afef7729d8f":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/3"]},"stories":{"pr-jackson-core-1825-c56f36d76d7b-brief":["d1ce677adbb95d36682febee9e9544a16e45018ec3c192c3f5f04f67d2953b78"]}},"e5811846":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/2"]}}},"seed":{"held":["verification/vf-061/kafka-24425-callback-ownership-1/dead-letter-entry.json","verification/vf-061/reactor-core-3707-frozen-atomic-transfer-1/dead-letter-entry.json"],"parent":"in-the-loop-concurrency-proof-library","rounds":["1","2","3"]}} -->
+<!-- state {"entries":{"441a91bf-520b-4554-ae76-893b49f28245":{"curated":{"at":"2026-12-06T15:44:03Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/1"]}},"5aaddcee-537c-4239-86b7-87e9d666f609":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/2"]},"stories":{"pr-jackson-core-1825-0fd665985893-brief":["844d89f341cfe67ae66041baa9b93e8d44cc12c2290b637a7890d06ced589774"]}},"62f4709d-cd0f-469f-8440-1afef7729d8f":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/3"]},"stories":{"pr-jackson-core-1825-c56f36d76d7b-brief":["d1ce677adbb95d36682febee9e9544a16e45018ec3c192c3f5f04f67d2953b78"]}},"e5811846":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/2"]}},"f2d420a9-49cd-4193-81a1-867953f1d29d":{"stories":{"pr-jackson-core-1825-e23fc43d478d-brief":["f8f0118a2dcf1f73bdb27b6cbc036141275d22af2f80e56c30273782c28e2a26"]}}},"seed":{"held":["verification/vf-061/kafka-24425-callback-ownership-1/dead-letter-entry.json","verification/vf-061/reactor-core-3707-frozen-atomic-transfer-1/dead-letter-entry.json"],"parent":"in-the-loop-concurrency-proof-library","rounds":["1","2","3"]}} -->
 <!-- /facts family -->
 
 ## The parent's section
@@ -131,5 +132,48 @@ The first scheduled attempt stopped with JDWP error 35 while reading callback ar
 Q8 stays open. The checked schedules intervened after the local store. The uncovered cut has the exchanged owner on the operand stack before the store with the peer still enabled. The strict two-actor caller stopped earlier at platform thread construction. The abstract proof removes the operation-count bound only for its model. Q6 retains the same maintainer question as round 2. [Sealed review](../../../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/review.md)
 
 <!-- /entry 62f4709d-cd0f-469f-8440-1afef7729d8f -->
+
+<!-- entry f2d420a9-49cd-4193-81a1-867953f1d29d -->
+### `f2d420a9` (codex; a fork of `c3caedf3`; round 4)
+
+<!-- facts f2d420a9-49cd-4193-81a1-867953f1d29d -->
+- **Session** `f2d420a9-49cd-4193-81a1-867953f1d29d` on codex (model `gpt-6.2-astra`, effort max), Codex thread `01a24c7a-40a7-7dc2-9c9c-94e8faaadf53`: a fork of the parent session `c3caedf3-7925-4cdf-aaa2-f3c5885dabb1` (the brief `in-the-loop-concurrency-proof-library`, its run `in-the-loop-concurrency-proof-library`), taken 2026-12-06T17:50:08Z; fork life `round`. Key `in-the-loop-concurrency-proof-library/codex`.
+- **Rounds**: 4 of `in-the-loop-concurrency-proof-library`. **Workspace** `proof-line-proving-8cb52e890168`, generation 0. **Began** 2026-12-06T17:50:08Z; not ended: it is its key's session.
+- **Cost**: $12.72 over 4 turn(s) of 1 case run(s), 1 of them of unknown cost.
+- **Case turns**: 1.
+  1. `pr-jackson-core-1825-e23fc43d478d-brief`, begun 2026-12-06T17:50:08Z (round 4, slot `jackson-recycler--pool-link-coverage-4`): case `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4`; pull request https://github.com/fasterxml/jackson-core/pull/1825, assessment `pool-link-coverage-4`; outcome **landed, not reported yet**; landed as `lzrknztv`; results `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/review.md`, `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/review.json`; its run `pr-jackson-core-1825-e23fc43d478d-brief`: `llm-dlc/loop-summaries/single-pr-jackson-core-1825-e23fc43d478d-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-jackson-core-1825-e23fc43d478d-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/4/members/jackson-recycler--pool-link-coverage-4.json`; story added (sha256 `f8f0118a2dcf`).
+- **Deeper**: summary `llm-dlc/traces/01a24c7a-40a7-7dc2-9c9c-94e8faaadf53/summary.md`; redacted log snapshots `llm-dlc/traces/01a24c7a-40a7-7dc2-9c9c-94e8faaadf53/logs/` (`python3 llm-dlc/tools/sync.py adopt-logs` brings them when they are missing).
+- **Curation**: nothing to curate yet: no round of it is back.
+<!-- state {"client":"codex","effort":"max","flagged":false,"model":"gpt-6.2-astra","rounds":["in-the-loop-concurrency-proof-library/4"],"source":"queue","stories":{"pr-jackson-core-1825-e23fc43d478d-brief":["f8f0118a2dcf1f73bdb27b6cbc036141275d22af2f80e56c30273782c28e2a26"]},"thread":"01a24c7a-40a7-7dc2-9c9c-94e8faaadf53","workspace":"proof-line-proving-8cb52e890168"} -->
+<!-- /facts f2d420a9-49cd-4193-81a1-867953f1d29d -->
+
+#### Story of `pr-jackson-core-1825-e23fc43d478d-brief`
+
+*From `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/fork-story.md` (sha256 `f8f0118a2dcf`), in the fork's own words; the parent corrects and trims it.*
+
+##### What I set out to do, the approach I took, and what worked
+
+I followed the old installation from the release's operand stack to its local while the peer could still link.
+I reused the round-3 change-plan measurements, rebuilt the exact JARs in the queued job and bound the store and CAS to their real instructions.
+The independent oracle described each prefix directly. Selecting each installation against the collected TLC edges exposed ownership even when both Java references were A.
+
+##### Major snags
+
+- The frozen plan named landed tests in prose but its environment map stopped at the checker. A plan revision and a handoff refresh bound the separate test role before measurement. This took one refresh, about eight seconds, and no setup job. See the first snapshot `d5c179e3fa9a`, searchable by “Bind the landed-test role”.
+- The standard publisher's aggregate kept Q8-local open even though the worker recorded the conditional success. I reopened the collector's outputs, checked the complete prefix and mark projections, and tested a publisher proposal against that same receipt. This cost a separate receipt check and four small mutation controls, with no repeat of the JVM histories or the proof job. See the publication snapshot `fb27817f3884` under “Publish the Jackson detached-installation review”, searchable by “Uninstalled publisher proposal”.
+
+##### What to reuse
+
+- `frame-question.json` binds the registration, exact handoff, checker sources and historical collectors. `detached_installation.py` verifies their provenance.
+- `examples/tools/targets/frame_transfer.py` supplies the private store and shared element CAS. `pool_frames.py` supplies the case oracle and installation projections.
+- `frame-readback.json` is the qualified local disposition. `evidence-notes.md` links the public observations, old first stops and publisher proposal.
+
+##### What I would tell the next fork, and open questions
+
+The release next loads local 1 at PC 16. The linking caller next branches at PC 21. Proving a longer interval requires its own enabled successors.
+Getting to these starting frames from the public two-actor caller remains open at thread construction. The exchange-result mark is an explicit entry premise.
+Keep the null-link exception-precedence question with its existing Jackson candidate. A JVM callback count alone cannot identify successive links to the same A.
+
+<!-- /entry f2d420a9-49cd-4193-81a1-867953f1d29d -->
 
 <!-- /entries -->
