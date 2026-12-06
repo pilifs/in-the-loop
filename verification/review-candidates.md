@@ -6,13 +6,13 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**84 candidates** from 55 reviews of 54 pull requests: 28 regression candidate(s) on a merged revision, 37 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
+**86 candidates** from 56 reviews of 55 pull requests: 29 regression candidate(s) on a merged revision, 38 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (28)
+### Changed by the merge, not yet classified (29)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -70,6 +70,10 @@ The merge changed each of these. One classified a regression is ready to be conf
   Parent exposes a protected field of type org.assertj.core.internal.Uris. Predict NoSuchFieldException on the merge. Subclasses referring to that inherited member lose that access.
   Parent `01230a16a281` returned `true,org.assertj.core.internal.Uris`. Merge `ef7ca9655ec8` returned `absent`.
   [Review](projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/review.md#remaining-defect--q5) · [Evidence](projects/assertj/assertj/4423/01230a16a2812f8596974c09b4fee9a128c556c0-ef7ca9655ec8200a072cc4bc2f81a1e1944927f3/runs/20261201-074000-java-pr-fast-follow-assertj-4423-a1a64b22/observations.json)
+- <a id="rc-064735ddb9"></a>**`RC-064735ddb9`** · [fasterxml/jackson-core #1825](https://github.com/fasterxml/jackson-core/pull/1825) · `q6` (Remaining defect) · registered as a defect; the two revisions differ
+  Parent enters the handler with exactly IllegalStateException. Fix bypasses it with exactly NullPointerException. Both give (true,0) at catch and then (false,1) with only A(r,false) after a normal release.
+  Parent `a32eb36d3241` returned `IllegalStateException|duplicate-handler|true:0,false:1|A(r,false)|normal-release`. Merge `c89e614a44f9` returned `NullPointerException|outer-handler|true:0,false:1|A(r,false)|normal-release`.
+  [Review](projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/review.md#remaining-defect--q6) · [Evidence](projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/runs/20261206-041120-pr-jackson-core-1825-review-f4f464eb/observations.json)
 - <a id="rc-34e0b326a8"></a>**`RC-34e0b326a8`** · [fasterxml/jackson-databind #6453](https://github.com/fasterxml/jackson-databind/pull/6453) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent is predicted to write ["00:00","02:00"]; landed ["00:00","00:00"]. The PR explicitly describes the first writer’s timezone remaining in effect.
   Parent `688115ba3963` returned `{"stamp":"00:00"}|{"stamp":"02:00"}`. Merge `e47547ce754c` returned `{"stamp":"00:00"}|{"stamp":"00:00"}`.
@@ -276,7 +280,7 @@ Nobody has decided what these are.
   Parent `340b50c30ef3` violated the property at `3`, `4`, `6`, `7`, `8`. Submitted revision `b263d66d990f` violated the property at `6`, `7`, `8`.
   [Review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md#formal-obligation--all-padding) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-fix.json) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-parent.json)
 
-### Questions for the maintainers (3)
+### Questions for the maintainers (4)
 
 - <a id="rc-86be0c1034"></a>**`RC-86be0c1034`** · [apache/commons-imaging #551](https://github.com/apache/commons-imaging/pull/551) · a question for the maintainers
   Should the list budget include the parent's fixed 24-byte allowance, or only the per-slot charge? At capacity three the answer determines whether the change in admission is a regression.
@@ -284,6 +288,9 @@ Nobody has decided what these are.
 - <a id="rc-cc83df67c1"></a>**`RC-cc83df67c1`** · [apache/maven #12744](https://github.com/apache/maven/pull/12744) · a question for the maintainers
   Should a nonmatching packaging profile survive publication, as the PR description requests, or be dropped, as the landed transformation specifies?
   [Review](projects/apache/maven/12744/24d371b52b97387854771c9cfcd009474bce2086-dedca8ce7a66f8dc2d7ca62b676bf2d2c5194d3a/assessments/flatten-1/review.md)
+- <a id="rc-53d7a4ff54"></a>**`RC-53d7a4ff54`** · [fasterxml/jackson-core #1825](https://github.com/fasterxml/jackson-core/pull/1825) · a question for the maintainers
+  When an already-linked recycler receives withPool(null), should the existing owner take precedence so callers can catch IllegalStateException, or is rejecting null first with NullPointerException the intended behavior?
+  [Review](projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/review.md)
 - <a id="rc-01a1cc5d0e"></a>**`RC-01a1cc5d0e`** · [resilience4j/resilience4j #2507](https://github.com/resilience4j/resilience4j/pull/2507) · a question for the maintainers
   Is repeated build() on a configured ThreadPoolBulkheadConfig.Builder supported? Its Javadoc gives no reuse guarantee.
   [Review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/review.md)
