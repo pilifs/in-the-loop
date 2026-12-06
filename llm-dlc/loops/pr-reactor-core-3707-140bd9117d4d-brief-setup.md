@@ -33,3 +33,9 @@ on, the exact observation JDK, the test class and runtime closure, the sources, 
 ## Progress
 
 - Pin job submitted: batch `pr-reactor-core-3707-140bd9117d4d-pin`.
+- Pin job `20261206-041255-pr-reactor-core-3707-pin-d8312cca` passed. The input lock is `pinned` with 8 entries
+  and no problems. The landing `b4a31a57` carries an OpenPGP signature by key `B5690EEEBB952194`, which is not
+  among the batch's keys, so it was not checked. The parent has no signature. Both revisions are therefore pinned
+  by their commit ids alone.
+- Readiness jobs submitted: batch `pr-reactor-core-3707-140bd9117d4d`, rows `pr-3707-landed-tests` (`tests-run`)
+  and `pr-3707-caller-runtime` (`builds`).
