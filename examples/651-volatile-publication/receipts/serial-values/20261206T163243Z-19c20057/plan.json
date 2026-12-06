@@ -1,0 +1,182 @@
+{
+  "plan": {
+    "example": "651",
+    "task": "serial-values",
+    "kind": "prove",
+    "relation": "calibration",
+    "target": "litmus.Mailbox#serial(I)I",
+    "revisions": [
+      "original"
+    ],
+    "claim": {
+      "task": "serial-values",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "litmus.Mailbox#serial(I)I",
+      "file": "claims/serial-values.json",
+      "sha256": "e8afeeab300548baa30c74ac2bcdff001d27521ea9fa6ad7a8a98f1a22fdcea0",
+      "property": "ordered-caller-values",
+      "claimKind": "property",
+      "statement": "The four single-thread control calls read the initial or published payload and distinguish the two serialized store-buffer orders by actor identity.",
+      "assume": "selector >= 0 && selector <= 3",
+      "assert": "(selector == 0 && result == -1) || (selector == 1 && result == 42) || (selector == 2 && result == 1) || (selector == 3 && result == 10)",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 4
+      },
+      "explicitBounds": {
+        "unwind": 16,
+        "maxArrayLength": 4
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "driver",
+          "kind": "driver",
+          "path": "driver/litmus/ReadMailbox.java",
+          "sha256": "3fd2b6cd7c99401dfe3783e17d313216c69b24b4ca13adf27dbddfa7480fa870"
+        },
+        {
+          "id": "jvm-oracle",
+          "kind": "oracle",
+          "path": "controls/oracle.py",
+          "sha256": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25"
+        },
+        {
+          "id": "plain-flag",
+          "kind": "mutation",
+          "path": "controls/plain.patch",
+          "sha256": "2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4"
+        }
+      ],
+      "key": "9648b08c3460ea0b"
+    },
+    "prerequisites": [
+      "replay"
+    ],
+    "artifacts": [
+      {
+        "revision": "original",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "original",
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "tools": {
+      "required": [
+        "java",
+        "javac",
+        "python3",
+        "jvmcontract"
+      ],
+      "optional": []
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "expected": "established",
+    "outputs": {
+      "receipts": "receipts/serial-values"
+    },
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6/001-1052dd/work/examples/651-volatile-publication",
+    "network": false
+  },
+  "inputs": {
+    "example": "651",
+    "task": "serial-values",
+    "kind": "prove",
+    "relation": "calibration",
+    "target": "litmus.Mailbox#serial(I)I",
+    "revisions": [
+      "original"
+    ],
+    "claim": {
+      "task": "serial-values",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "litmus.Mailbox#serial(I)I",
+      "file": "claims/serial-values.json",
+      "sha256": "e8afeeab300548baa30c74ac2bcdff001d27521ea9fa6ad7a8a98f1a22fdcea0",
+      "property": "ordered-caller-values",
+      "claimKind": "property",
+      "statement": "The four single-thread control calls read the initial or published payload and distinguish the two serialized store-buffer orders by actor identity.",
+      "assume": "selector >= 0 && selector <= 3",
+      "assert": "(selector == 0 && result == -1) || (selector == 1 && result == 42) || (selector == 2 && result == 1) || (selector == 3 && result == 10)",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 4
+      },
+      "explicitBounds": {
+        "unwind": 16,
+        "maxArrayLength": 4
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "driver",
+          "kind": "driver",
+          "path": "driver/litmus/ReadMailbox.java",
+          "sha256": "3fd2b6cd7c99401dfe3783e17d313216c69b24b4ca13adf27dbddfa7480fa870"
+        },
+        {
+          "id": "jvm-oracle",
+          "kind": "oracle",
+          "path": "controls/oracle.py",
+          "sha256": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25"
+        },
+        {
+          "id": "plain-flag",
+          "kind": "mutation",
+          "path": "controls/plain.patch",
+          "sha256": "2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4"
+        }
+      ],
+      "key": "9648b08c3460ea0b"
+    },
+    "artifacts": [
+      {
+        "revision": "original",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "original",
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "adapters": []
+  },
+  "key": "a8a7dd0a5171c75dd396b43fbe2e7b5a51d12ce63c1ed1c9b0134198771efab5"
+}

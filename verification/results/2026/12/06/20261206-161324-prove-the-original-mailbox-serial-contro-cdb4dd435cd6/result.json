@@ -1,0 +1,482 @@
+{
+  "$schema": "../../../../../schema/result.schema.json",
+  "schema": "verification-result/v1",
+  "id": "20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6",
+  "title": "Prove the original mailbox serial controls on the numbered route",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.8s, peak 117.5 MiB (estimated 4m00s, 2.0 GiB); 14 output file(s) changed; signals: example:task-as-expected×1",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6.json",
+    "sha256": "3f260c8b4ade28e19798929d558ff504bced2d3ff2670128834aef20d8c9d6c8",
+    "spec": {
+      "$schema": "../../../../schema/job.schema.json",
+      "schema": "verification-job/v1",
+      "id": "20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6",
+      "title": "Prove the original mailbox serial controls on the numbered route",
+      "description": "On the original mailbox fixture, check the public serial adapter over its four registered selectors with the strict native engine. The two publisher orders and the two store-buffer orders have distinct named expected returns. This control supplies a single-thread claim alongside the separate two-actor memory-order job.",
+      "kind": "example",
+      "capabilities": [
+        "jvmcontract:prove",
+        "target:prove"
+      ],
+      "links": {
+        "examples": [
+          "651"
+        ]
+      },
+      "expected": "example 651 task serial-values gives its expected conclusion, established: build.py prints 'as expected' and exits 0",
+      "submitted": {
+        "at": "2026-12-06T16:13:24+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-in-the-loop-concurrency-proof-library"
+      },
+      "requires": [
+        "java",
+        "javac",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "4m",
+        "timeout": "10m"
+      },
+      "steps": [
+        {
+          "name": "example 651 task serial-values (prove)",
+          "run": "python3 examples/tools/build.py 651 --task serial-values",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "examples/651-volatile-publication/receipts/serial-values"
+      ]
+    }
+  },
+  "sourceCommit": "9e4b0c42cf1fb85a2add4791f48731bff07e8478",
+  "runnerRoles": {
+    "source": "9e4b0c42cf1fb85a2add4791f48731bff07e8478",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "80dea8f126a916d209aac58e8479985cfa6f9fe6",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "80dea8f126a916d209aac58e8479985cfa6f9fe6",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-06T16:29:12+00:00",
+  "finishedAt": "2026-12-06T16:32:44+00:00",
+  "wallSeconds": 212.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3072306,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "80dea8f126a916d209aac58e8479985cfa6f9fe6",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 123158528,
+    "wallSeconds": 1.8,
+    "cpuSeconds": 2.5,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 196.391,
+      "cpuSeconds": 196.027,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 2743181312,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 245,
+        "sha256": "08f55ddaf32b4233042b0aba26381aec88d7c5e5d992c391f71183433df802ca",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/home/filip/code/in-the-loop/verification/.state/attempts/20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6/001-1052dd/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 3m 16s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "example 651 task serial-values (prove)",
+      "run": "python3 examples/tools/build.py 651 --task serial-values",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 1.804,
+      "cpuSeconds": 2.487,
+      "cpuThrottledSeconds": 0.056,
+      "peakMemoryBytes": 123158528,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-example-651-task-serial-values.log",
+        "lines": 2,
+        "bytes": 221,
+        "sha256": "f22774c3f49811162c45a9b16ecb4e716d8ca6ba197f8393acdafca5bb653482",
+        "truncated": false
+      },
+      "signalCounts": {
+        "example:task-as-expected": 1
+      },
+      "signals": [
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 2,
+          "text": "651-volatile-publication: task serial-values: established (completed; as expected), receipt receipts/serial-values/20261206T163243Z-19c20057/result.json",
+          "groups": [
+            "651",
+            "serial-values",
+            "established"
+          ]
+        }
+      ],
+      "tail": [
+        "651-volatile-publication: running task serial-values (target route)",
+        "651-volatile-publication: task serial-values: established (completed; as expected), receipt receipts/serial-values/20261206T163243Z-19c20057/result.json"
+      ],
+      "expectExit": [
+        0
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "5e9ad0c4a0cd03b3b6c5abadac4933335765a1845930e4d3d2f095c6fe42d3e3",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/plan.json",
+      "change": "added",
+      "bytes": 5410,
+      "sha256": "d59b1f62d21473f9f0862069c4809c5cbd226f4ce9dacbf8dece82c612045931",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/control-original-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/control-original-jdk21.stdout",
+      "change": "added",
+      "bytes": 431,
+      "sha256": "7eef52fb1d10573d3a921f4c937e2f2d92c2418b3c5572b9d4228f304c1e51b2",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/controls.json",
+      "change": "added",
+      "bytes": 3630,
+      "sha256": "71ed231c591ec9ded00a8b1ad908be842e6a34e21aefab03c40afcbf94e92e69",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/execution.json",
+      "change": "added",
+      "bytes": 16692,
+      "sha256": "ba7760546aab04f3395ded76a5bc0db474378bb72d381ab606bafa72c0a57a27",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/streams.json",
+      "change": "added",
+      "bytes": 1981,
+      "sha256": "4d1a82292fc1c3510e22adce28f40f54f77114f82e3a2bce423761757ba4c61e",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 420,
+      "sha256": "256c3f76f9ffc230365fb95b2ce34d12da5cadda3952b4e79d0af256c4c75382",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/verifier.json",
+      "change": "added",
+      "bytes": 13173,
+      "sha256": "d75949b98cff83b69011e606cc224bc9e5f3d6a4115f08e174604392e6424dcd",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5659,
+      "sha256": "133e73d20961d09d38baa6f0f2c26d987338b61eb5edfbe3f868331c5d97df1f",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/result.json",
+      "change": "added",
+      "bytes": 17244,
+      "sha256": "742295258daa497dbb2b5e373c88d01c2731022421906e2a4ac6df0c68e2eaef",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/executions/20261206T163243Z-19c20057/attempt.json",
+      "change": "added",
+      "bytes": 8698,
+      "sha256": "49023ae606ecddb8bde757d86317c89412a61a1de6798ea1aaff6d792d7eb5da",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values/executions/20261206T163243Z-19c20057/checker.json",
+      "change": "added",
+      "bytes": 7041,
+      "sha256": "b045f42420d242f8d9873eb484ce12ed2fd99279dbf27e30b3a5afd55da7f9a0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-06T16:34:02+00:00",
+    "applied": [
+      "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/completion.json",
+      "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/plan.json",
+      "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/control-original-jdk21.stderr",
+      "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/control-original-jdk21.stdout",
+      "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/controls.json",
+      "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/execution.json",
+      "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/streams.json",
+      "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/verifier-output.txt",
+      "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/verifier.json",
+      "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/verifier.stderr",
+      "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/records/verifier.stdout",
+      "examples/651-volatile-publication/receipts/serial-values/20261206T163243Z-19c20057/result.json",
+      "examples/651-volatile-publication/receipts/serial-values/executions/20261206T163243Z-19c20057/attempt.json",
+      "examples/651-volatile-publication/receipts/serial-values/executions/20261206T163243Z-19c20057/checker.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "de94c6570ded871570af1cb46a888c50ec77c142b0d70ae5789f2e3e4c7df0a5",
+    "disk": {
+      "resultBytes": 122880,
+      "retainedBytes": 290816
+    }
+  },
+  "attempt": {
+    "id": "20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6.001.1052dd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6/001-1052dd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "d1f2276381fcc83b6483dc44736c3e11044cf983",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/d1f2276381fcc83b6483dc44736c3e11044cf983/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 210.3,
+  "declared": [
+    {
+      "path": "examples/651-volatile-publication/receipts/serial-values",
+      "required": false,
+      "state": "added",
+      "files": {
+        "added": 14
+      },
+      "producer": "20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6.001.1052dd"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 948.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 212.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 210.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "queue": {
+      "writtenAt": "2026-12-06T16:13:24+00:00",
+      "announcedAt": "2026-12-06T16:29:19+00:00",
+      "seenAt": "2026-12-06T16:29:12+00:00",
+      "admittedAt": "2026-12-06T16:29:12+00:00",
+      "startedAt": "2026-12-06T16:29:12+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 955.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 948.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 1,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261206T163244Z-7678399d3daf2438",
+      "outputs": "20261206T163244Z-78743066a4e8baf7",
+      "diff": "20261206T163244Z-8042288439515aa0"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 629216186368,
+    "peakBytes": 2953007104,
+    "endBytes": 2953007104,
+    "retainedBytes": 274432,
+    "samples": 15,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

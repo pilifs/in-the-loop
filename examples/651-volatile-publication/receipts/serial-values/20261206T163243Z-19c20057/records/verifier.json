@@ -1,0 +1,375 @@
+{
+  "task": "serial-values",
+  "record": {
+    "kind": "verifier",
+    "revision": "original",
+    "argv": [
+      "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/d1f2276381fcc83b6483dc44736c3e11044cf983/jvmcontract",
+      "prove",
+      "litmus.Mailbox#serial(int)",
+      "--classes",
+      "prepare/original/original.jar",
+      "--assume",
+      "selector >= 0 && selector <= 3",
+      "--assert",
+      "(selector == 0 && result == -1) || (selector == 1 && result == 42) || (selector == 2 && result == 1) || (selector == 3 && result == 10)",
+      "--engine",
+      "native",
+      "--gaps",
+      "strict",
+      "--unwind",
+      "16",
+      "--max-array-length",
+      "4",
+      "--timeout",
+      "600",
+      "--work",
+      "verifier/work",
+      "--report",
+      "verifier/report",
+      "--json"
+    ],
+    "status": "exited",
+    "exitCode": 0,
+    "seconds": 0.032,
+    "stdout": "verifier/verifier.stdout",
+    "stderr": "verifier/verifier.stderr",
+    "identities": {
+      "jvmcontract": "2058142e02b1e895de0929245f76aaf695ede6b75fcba0daa601026ceb6b7994",
+      "commit": "9e4b0c42cf1fb85a2add4791f48731bff07e8478",
+      "libTree": "d1f2276381fcc83b6483dc44736c3e11044cf983",
+      "command": "prove",
+      "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+      "jdkFeature": "21",
+      "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "jdkRelease": {
+        "JAVA_VERSION": "21.0.13",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+        "OS_ARCH": "x86_64"
+      },
+      "engine": "native",
+      "gaps": "strict",
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 4
+      },
+      "timeout": 600,
+      "scope": {
+        "label": "constructed-fixture",
+        "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
+        "method": "litmus.Mailbox#serial(I)I",
+        "revisions": {
+          "original": {
+            "commit": "fixture:original",
+            "loadedFrom": "original.jar",
+            "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957",
+            "origin": "built from original by the fixture recipe",
+            "parameters": {
+              "names": [
+                "selector"
+              ],
+              "recordedIn": "MethodParameters"
+            }
+          }
+        },
+        "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
+        "models": [],
+        "assumptions": []
+      },
+      "classpath": {
+        "original": [
+          {
+            "path": "original.jar",
+            "sha256": "6421a93cdf09251a291fa98948a34abef76e591841ed4992359d18405e211373",
+            "role": "original"
+          }
+        ]
+      },
+      "checkedEntry": "litmus.Mailbox#serial(I)I",
+      "entryBindings": {
+        "original": {
+          "entry": "litmus.Mailbox#serial(I)I",
+          "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957",
+          "loadedFrom": "original.jar",
+          "subject": "litmus.Mailbox#serial(I)I",
+          "subjectClassSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957"
+        }
+      },
+      "recipe": {
+        "kind": "direct-method",
+        "command": "prove",
+        "subject": "litmus.Mailbox#serial(I)I",
+        "checkedEntry": "litmus.Mailbox#serial(I)I",
+        "arguments": [
+          {
+            "field": "assume",
+            "flag": "--assume",
+            "value": "selector >= 0 && selector <= 3"
+          },
+          {
+            "field": "assert",
+            "flag": "--assert",
+            "value": "(selector == 0 && result == -1) || (selector == 1 && result == 42) || (selector == 2 && result == 1) || (selector == 3 && result == 10)"
+          },
+          {
+            "field": "engine",
+            "flag": "--engine",
+            "value": "native"
+          },
+          {
+            "field": "gaps",
+            "flag": "--gaps",
+            "value": "strict"
+          },
+          {
+            "field": "bounds.unwind",
+            "flag": "--unwind",
+            "value": "16"
+          },
+          {
+            "field": "bounds.maxArrayLength",
+            "flag": "--max-array-length",
+            "value": "4"
+          }
+        ],
+        "checkerDefaults": {
+          "observations": {
+            "values": [
+              "result",
+              "exception"
+            ],
+            "evidence": "stated.observations"
+          },
+          "nullable": {
+            "values": [],
+            "evidence": "stated.domain"
+          },
+          "mayAlias": {
+            "values": [],
+            "evidence": "stated.domain"
+          }
+        },
+        "preparation": "Bind each original class and the ordered classpath of its revision by digest."
+      },
+      "commits": {
+        "original": "fixture:original"
+      },
+      "environment": {
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC",
+        "JAVA_HOME": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "JVMCONTRACT_JBMC_MEMORY_MB": "2560",
+        "JVMCONTRACT_JAVA_OPTS": "-Xmx1843m",
+        "JVMCONTRACT_JAR_RELEASE": "21"
+      },
+      "cwd": "the attempt directory",
+      "probe": {
+        "original": {
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/d1f2276381fcc83b6483dc44736c3e11044cf983/jvmcontract",
+            "gaps",
+            "--target",
+            "litmus.Mailbox#serial(int)",
+            "--classes",
+            "prepare/original/original.jar",
+            "--json"
+          ],
+          "status": "exited",
+          "exitCode": 0,
+          "seconds": 0.016,
+          "stdout": "verifier/probe-original.stdout",
+          "stderr": "verifier/probe-original.stderr",
+          "gaps": []
+        }
+      },
+      "usage": {
+        "cpuSeconds": 0.0217,
+        "peakRssBytes": 72224768,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+      }
+    },
+    "observations": [
+      {
+        "wire_version": 1,
+        "verdict": "verified",
+        "target": "litmus.Mailbox#serial(int)",
+        "domain": "selector: int",
+        "assume": "selector >= 0 && selector <= 3",
+        "assert": "(selector == 0 && result == -1) || (selector == 1 && result == 42) || (selector == 2 && result == 1) || (selector == 3 && result == 10)",
+        "throws": [],
+        "throws_checked": [],
+        "counterexample": null,
+        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over selector: int in 0.0 s; loops unwound 16 times with unwinding assertions",
+        "problem": null,
+        "statement": "verifier/work/harness/PropertyHarness.java",
+        "findings": [],
+        "output": "✓ litmus.Mailbox#serial(int) satisfies `(selector == 0 && result == -1) || (selector == 1 && result == 42) || (selector == 2 && result == 1) || (selector == 3 && result == 10)` on every input where selector >= 0 && selector <= 3 (jvmcontract's own checker (CaDiCaL): 1 properties proved over selector: int in 0.0 s; loops unwound 16 times with unwinding assertions)\n  not vacuous: serial(selector=0) reaches the calls\n",
+        "work": "verifier/work",
+        "search": {
+          "engine": "native",
+          "checker": "jvmcontract's own checker (CaDiCaL)",
+          "seconds": 0.004508438,
+          "properties": 1,
+          "unwind": 16,
+          "max_array_length": 4,
+          "stage": null,
+          "native": {
+            "paths": 6,
+            "merges": 0,
+            "solver_calls": 6,
+            "solving_seconds": 5.1836e-05,
+            "gates_evaluated": 186,
+            "evaluating_seconds": 4.759e-06,
+            "divisions": 0,
+            "divisions_built": 0,
+            "multiplications": 0,
+            "multiplications_built": 0,
+            "variables": 216,
+            "clauses": 579,
+            "seconds": 0.00375937,
+            "loading_seconds": 3.8572e-05,
+            "decoding_seconds": 6.3519e-05,
+            "encoding_seconds": 8.0165e-05,
+            "witness_seconds": 0.0
+          },
+          "gap_mode": "strict",
+          "deadline_seconds": 600.0,
+          "runs": [
+            {
+              "checker": "native",
+              "purpose": "proof",
+              "stage": null,
+              "budget_seconds": 600.0,
+              "seconds": 0.004,
+              "ended": "verified",
+              "ending": "verified",
+              "phases": {
+                "loading": 0.0,
+                "lowering": 0.0,
+                "symbolic": 0.004,
+                "encoding": 0.0,
+                "solving": 0.0,
+                "trace": 0.0,
+                "other": 0.0
+              },
+              "formula": {
+                "variables": 216,
+                "clauses": 579
+              }
+            },
+            {
+              "checker": "native",
+              "purpose": "probe",
+              "stage": null,
+              "budget_seconds": 599.995,
+              "seconds": 0.002,
+              "ended": "violation",
+              "ending": "counterexample",
+              "phases": {
+                "loading": 0.0,
+                "lowering": 0.0,
+                "symbolic": 0.002,
+                "encoding": 0.0,
+                "solving": 0.0,
+                "trace": 0.0,
+                "other": 0.0
+              },
+              "formula": {
+                "variables": 158,
+                "clauses": 436
+              }
+            }
+          ],
+          "phases": {
+            "seconds": 0.018,
+            "setup": 0.001,
+            "harness": 0.0,
+            "gaps": 0.0,
+            "contracts": 0.0,
+            "runs": 0.006,
+            "replay": 0.0,
+            "jvm": 0.0,
+            "other": 0.01
+          }
+        },
+        "stated": {
+          "kind": "property",
+          "domain": {
+            "parameters": [
+              {
+                "name": "selector",
+                "type": "int",
+                "kind": "primitive",
+                "null": false
+              }
+            ],
+            "shared_arrays": false,
+            "text": "selector: int"
+          },
+          "assumptions": [
+            {
+              "kind": "precondition",
+              "text": "selector >= 0 && selector <= 3",
+              "basis": "stated"
+            },
+            {
+              "kind": "initialization",
+              "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+              "basis": "engine"
+            }
+          ],
+          "observations": {
+            "result": "the result and the parameters, against (selector == 0 && result == -1) || (selector == 1 && result == 42) || (selector == 2 && result == 1) || (selector == 3 && result == 10)",
+            "exceptions": "none may be thrown"
+          },
+          "bounds": {
+            "unwind": 16,
+            "max_array_length": null,
+            "complete": true
+          },
+          "models": {
+            "used": true,
+            "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+            "classes": 40,
+            "jdk": "21.0.13"
+          },
+          "checker": {
+            "engine": "native",
+            "name": "jvmcontract's own checker (CaDiCaL)",
+            "solver": "CaDiCaL 1.9.5 (bundled)",
+            "fallback": null,
+            "sat": {
+              "solver": "CaDiCaL",
+              "version": "1.9.5",
+              "source": "bundled by the Rust crate cadical 0.1.16",
+              "configuration": [
+                "CaDiCaL's default options",
+                "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                "the run's deadline through CaDiCaL's terminate callback",
+                "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+              ]
+            }
+          },
+          "gap_mode": "strict",
+          "confirmation": null,
+          "vacuity": {
+            "status": "non-vacuous",
+            "basis": "probe",
+            "text": "Some input in the domain reaches the calls: the tool's own checker found serial(selector=0).",
+            "witness": "serial(selector=0)"
+          }
+        }
+      }
+    ],
+    "control": null,
+    "directory": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6/001-1052dd/work/.build-py/examples-7a35geko/targets/651/serial-values/20261206T163243Z-19c20057",
+    "record": "verifier/verifier.json",
+    "reason": null
+  },
+  "log": {
+    "cwd": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6/001-1052dd/work/.build-py/examples-7a35geko/targets/651/serial-values/20261206T163243Z-19c20057"
+  }
+}
