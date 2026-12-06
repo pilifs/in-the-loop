@@ -30,8 +30,9 @@
     "description": "Remove volatile from the ready flag while preserving both method bodies."
   },
   "target": "target.json",
-  "verdictLabel": "Registered volatile publication and plain-field controls",
+  "verdictLabel": "Volatile publication established, two Java-wide exclusions open",
   "notes": [
-    "The registered actors each call one original instance method on the same safely published receiver. The ordinary JVM drivers check serial orders. The memory-order route checks the complete shared-access orders for this fragment."
+    "The registered actors each call one original instance method on the same safely published receiver. The ordinary JVM drivers check serial orders. The memory-order route checks the complete shared-access orders for this fragment.",
+    "The two volatile-publication actor methods have identical code bytes in the plain-flag control. The declaration change preserves three SC histories and removes the happens-before guarantee for the payload. The store-buffer pair has six complete SC histories and keeps both-zero as a Java memory-model possibility."
   ]
 }

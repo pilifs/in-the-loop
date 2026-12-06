@@ -688,7 +688,7 @@ Two kinds of example differ:
 | 648 | [Streaming MurmurHash3 across updates and restart](648-codec-streaming-murmur/README.md) | real-world | Apache Commons Codec | B11 | Four bounded release-caller proofs |  | numeric-code, dropped-case, external-target, own-checker |
 | 649 | [Streaming XXH32 across every partition through 17 bytes](649-lz4-streaming-xxh32/README.md) | real-world | lz4-java | B11 | 262,144 JVM histories per release, cold factory open |  | numeric-code, dropped-case, external-target, own-checker |
 | 650 | [Identity and exceptions at a reference-array atomic access](650-reference-array-atomics/README.md) | constructed | JDK reference-array VarHandle | B9 | Registered single-thread reference-array observations |  | jvm-internals, array-utilities, aliasing, external-target, own-checker |
-| 651 | [What a volatile ready flag publishes to a second actor](651-volatile-publication/README.md) | constructed | Java memory model | B9 | Registered volatile publication and plain-field controls |  | jvm-internals, race-condition, external-target, own-checker |
+| 651 | [What a volatile ready flag publishes to a second actor](651-volatile-publication/README.md) | constructed | Java memory model | B9 | Volatile publication established, two Java-wide exclusions open |  | jvm-internals, race-condition, external-target, own-checker |
 <!-- examples:end -->
 
 ## Examples by tag

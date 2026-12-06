@@ -440,6 +440,73 @@ def replay_marked_prefixes(case, worker, bound_files, spec, dump, graph, prefix_
             "markSwapRefusals": sum(bool(r.get("markSwapRejected")) for r in rows)}
 
 
+def read_field_order():
+    """Reopen the two collected class files and both JVM controls without a compiler or Java installation."""
+    sys.path[:0] = [str(ROOT / "examples/tools"), str(ROOT / "lib/python"), str(ROOT / "llm-dlc/tools")]
+    from targets import field_order, memory_order
+
+    index = read(HERE / "round-4/field-jobs.json")
+    job, files = verified_collection(index["fieldOrder"])
+    record_file, = (path for path in files.values() if path.name == "result.json")
+    folder = ROOT / "examples/651-volatile-publication"
+    record = read(record_file)
+    spec, seal = memory_order.contract(folder, read(folder / "target.json"))
+    if (record["contractSha256"] != seal or record["receiver"] != spec["owner"] or record["domain"] != spec["domain"]
+            or job["status"] != "passed" or len(job["steps"]) != 2 or job.get("fulfillment", {}).get("state") != "fulfilled"
+            or any(s["exitCode"] != 0 for s in job["steps"])):
+        raise ValueError("the original field-order questions or their independent rebuild do not match")
+    sources = (memory_order, field_order, memory_order.runtime_jar, memory_order.runtime,
+               memory_order.workflow_ingest, field_order.proof_coverage)
+    for module in sources:
+        path = Path(module.__file__).resolve().relative_to(ROOT)
+        if not original_input(str(path), record["methodSha256"][path.name], job["sourceCommit"]):
+            raise ValueError(f"the registered field-order checker differs at {path}")
+    rows = {}
+    for q in spec["claims"]:
+        binding = record["bindings"][q["bindingTask"]]
+        class_path = record_file.parent.relative_to(ROOT) / "classes" / (binding["classSha256"] + ".class.gz")
+        raw = gzip.decompress(files[str(class_path)].read_bytes())
+        if (hashlib.sha256(raw).hexdigest() != binding["classSha256"] or any(binding[k] != spec[k] for k in ("compileJdk", "jdk"))
+                or any(c["classSha256"] != binding["classSha256"] for c in binding["originalJVMControls"])):
+            raise ValueError("recorded class, executing JVM or runtime control differs for " + q["id"])
+        actors = field_order.actors_from_class(raw, spec["owner"], q["actors"])
+        if [[access.field for access in a.accesses] for a in actors] != q["fields"]:
+            raise ValueError("the compiled field identities differ for " + q["id"])
+        saved = record["claims"][q["id"]]
+        replay = field_order.check_histories(actors, saved["histories"])
+        if (saved["bindingTask"] != q["bindingTask"] or
+                any(saved[k] != v for k, v in replay.items()) or
+                saved["methods"] != {a.method: {"codeSha256": a.code_sha256, "accesses": [v._asdict() for v in a.accesses]} for a in actors}
+                or memory_order.fault_controls(actors, replay) != saved["faultControls"]
+                or (replay["returns"], replay["happensBeforeConsistentReturns"], replay["java"]) !=
+                   (q["expectedReturns"], q["expectedHappensBefore"], q["expectedJava"])):
+            raise ValueError("the collected field-order evidence differs for " + q["id"])
+        for c in q["serial"]:
+            first = c["first"]
+            _, _, serial = field_order.execution(actors, [first] * 2 + [1 - first] * 2)
+            samples = [r["result"] for r in binding["originalJVMControls"] if r["selector"] == c["selector"]]
+            if serial != c["returns"] or samples != [c["result"]]:
+                raise ValueError("missing or changed serial control for " + q["id"])
+        rows[q["id"]] = {k: replay[k] for k in ("prefixes", "enabledTransitions", "terminalHistories", "returns",
+                                                "happensBeforeConsistentReturns", "java")}
+        rows[q["id"]]["firstRace"] = next(({"order": h["order"], "events": [h["events"][i] for i in h["races"][0]]}
+                                           for h in replay["histories"] if h["races"]), None)
+        rows[q["id"]]["rejectedFaults"] = list(saved["faultControls"])
+    strict, outputs = verified_collection(index["serial"])
+    receipt_file, = (p for p in outputs.values() if p.name == "result.json" and p.parent.parent.name == "serial-values")
+    numbered = read(receipt_file)
+    claim = numbered["claim"]["statement"]
+    pipeline = numbered["attempt"]["pipeline"]
+    if (numbered["attempt"]["engine"] != "native" or claim["gaps"] != "strict" or claim["task"] != "serial-values"
+            or claim["target"] != "litmus.Mailbox#serial(I)I" or claim["claim"]["sha256"] != digest(folder / "claims/serial-values.json")
+            or pipeline["jobId"] != strict["id"] or pipeline["sourceCommit"] != strict["sourceCommit"]):
+        raise ValueError("the numbered serial control differs from its registered caller or collector")
+    return {"job": job["id"], "steps": [s["wallSeconds"] for s in job["steps"]], "peakBytes": job["usage"]["peakMemoryBytes"],
+            "claims": rows, "serial": {"job": strict["id"], "jobStatus": strict["status"],
+            "conclusion": numbered["conclusion"]["status"], "vacuous": numbered["conclusion"]["vacuous"],
+            "bounds": claim["claim"]["bounds"]}}
+
+
 def read_atomics():
     """Recover the native decisions and independent JVM observations from each numbered attempt."""
     index = read(HERE / "round-2/atomic-jobs.json")
@@ -554,6 +621,9 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--read-field-order"]:
+        print(json.dumps(read_field_order(), indent=2))
+        return
     if sys.argv[1:] == ["--read-round-3"]:
         print(json.dumps(read_round_three(), indent=2))
         return

@@ -1,0 +1,1299 @@
+{
+  "bindings": {
+    "mutant-replay": {
+      "classSha256": "3ab4886e317c4f83d9992cb620d58d4574c8268b340dd71aeed483dcb8c720e2",
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "role": "driver",
+          "sha256": "a6e9bdd61fac9bb8ca1f80d2f238180bb86e89c1e9af9b06541f484cb23fa0b0"
+        },
+        {
+          "path": "plain.jar",
+          "role": "original",
+          "sha256": "601ca2f809952b234817642984df1b38d3115d478777e2dd6d1df51e1841a724"
+        }
+      ],
+      "compileJdk": {
+        "files": {
+          "bin/java": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
+          "bin/javac": "269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9",
+          "lib/modules": "f5463cffa81c51b3c13f57e2c23eacceab2b12e842069acf2facd5485f63bc85",
+          "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
+        },
+        "runtimeVersion": "25.0.5+8-LTS"
+      },
+      "driver": {
+        "control": "driver",
+        "main": "litmus.ReadMailbox"
+      },
+      "jdk": {
+        "files": {
+          "bin/java": "9cad3f2620d3ef2ed10b26f922af7e773d54fdaa05f615d6d6df014f3fec4155",
+          "bin/javac": "2cc288a26beebc50ca7cd924847dffbfb38ef3314e105bba6d4ebce03a0bcb6b",
+          "lib/modules": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+        },
+        "runtimeVersion": "21.0.13+9-LTS"
+      },
+      "oracleSha256": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25",
+      "originalJVMControls": [
+        {
+          "classSha256": "3ab4886e317c4f83d9992cb620d58d4574c8268b340dd71aeed483dcb8c720e2",
+          "result": -1,
+          "selector": 0
+        },
+        {
+          "classSha256": "3ab4886e317c4f83d9992cb620d58d4574c8268b340dd71aeed483dcb8c720e2",
+          "result": 42,
+          "selector": 1
+        },
+        {
+          "classSha256": "3ab4886e317c4f83d9992cb620d58d4574c8268b340dd71aeed483dcb8c720e2",
+          "result": 1,
+          "selector": 2
+        },
+        {
+          "classSha256": "3ab4886e317c4f83d9992cb620d58d4574c8268b340dd71aeed483dcb8c720e2",
+          "result": 10,
+          "selector": 3
+        }
+      ],
+      "source": {
+        "adapter": null,
+        "driver": {
+          "control": "driver",
+          "files": [
+            {
+              "path": "driver/litmus/ReadMailbox.java",
+              "sha256": "3fd2b6cd7c99401dfe3783e17d313216c69b24b4ca13adf27dbddfa7480fa870"
+            }
+          ],
+          "main": "litmus.ReadMailbox",
+          "roots": [
+            "driver"
+          ]
+        },
+        "fixture": "original",
+        "jdks": [
+          "21"
+        ],
+        "mutant": {
+          "base": {
+            "identity": "fixture:original",
+            "provenance": "fixture sources in the example's folder, never an upstream commit",
+            "revision": "original"
+          },
+          "description": "Remove the volatile modifier from the ready field.",
+          "files": [
+            "litmus/Mailbox.java"
+          ],
+          "patch": {
+            "path": "controls/plain.patch",
+            "sha256": "2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4"
+          },
+          "scope": "a constructed mutation of a base revision: sensitivity evidence, never an upstream result"
+        },
+        "oracle": {
+          "control": "jvm-oracle",
+          "path": "controls/oracle.py",
+          "sha256": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25"
+        },
+        "original": {
+          "files": [
+            {
+              "path": "original/litmus/Mailbox.java",
+              "sha256": "da46945471e33328ca380332b4c21a0193eff28df9b735ea34378680684e0c0e"
+            }
+          ],
+          "roots": [
+            "original"
+          ]
+        },
+        "provenance": "a constructed mutant of original, never an upstream revision: the base's fixture sources copied, patched there, and built by the fixture recipe",
+        "recipe": {
+          "by": "examples/tools/targets/fixtures/build_fixtures.py's recipe",
+          "date": "2026-01-01T00:00:00Z",
+          "flags": [
+            "-parameters"
+          ],
+          "release": "21",
+          "tool": "javac"
+        },
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "revision": "plain",
+        "route": "fixture"
+      },
+      "sourceCommit": "mutant:fixture:original+2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4"
+    },
+    "replay": {
+      "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957",
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "role": "driver",
+          "sha256": "a6e9bdd61fac9bb8ca1f80d2f238180bb86e89c1e9af9b06541f484cb23fa0b0"
+        },
+        {
+          "path": "original.jar",
+          "role": "original",
+          "sha256": "6421a93cdf09251a291fa98948a34abef76e591841ed4992359d18405e211373"
+        }
+      ],
+      "compileJdk": {
+        "files": {
+          "bin/java": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
+          "bin/javac": "269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9",
+          "lib/modules": "f5463cffa81c51b3c13f57e2c23eacceab2b12e842069acf2facd5485f63bc85",
+          "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
+        },
+        "runtimeVersion": "25.0.5+8-LTS"
+      },
+      "driver": {
+        "control": "driver",
+        "main": "litmus.ReadMailbox"
+      },
+      "jdk": {
+        "files": {
+          "bin/java": "9cad3f2620d3ef2ed10b26f922af7e773d54fdaa05f615d6d6df014f3fec4155",
+          "bin/javac": "2cc288a26beebc50ca7cd924847dffbfb38ef3314e105bba6d4ebce03a0bcb6b",
+          "lib/modules": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+          "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+        },
+        "runtimeVersion": "21.0.13+9-LTS"
+      },
+      "oracleSha256": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25",
+      "originalJVMControls": [
+        {
+          "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957",
+          "result": -1,
+          "selector": 0
+        },
+        {
+          "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957",
+          "result": 42,
+          "selector": 1
+        },
+        {
+          "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957",
+          "result": 1,
+          "selector": 2
+        },
+        {
+          "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957",
+          "result": 10,
+          "selector": 3
+        }
+      ],
+      "source": {
+        "adapter": null,
+        "driver": {
+          "control": "driver",
+          "files": [
+            {
+              "path": "driver/litmus/ReadMailbox.java",
+              "sha256": "3fd2b6cd7c99401dfe3783e17d313216c69b24b4ca13adf27dbddfa7480fa870"
+            }
+          ],
+          "main": "litmus.ReadMailbox",
+          "roots": [
+            "driver"
+          ]
+        },
+        "fixture": "original",
+        "jdks": [
+          "21"
+        ],
+        "oracle": {
+          "control": "jvm-oracle",
+          "path": "controls/oracle.py",
+          "sha256": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25"
+        },
+        "original": {
+          "files": [
+            {
+              "path": "original/litmus/Mailbox.java",
+              "sha256": "da46945471e33328ca380332b4c21a0193eff28df9b735ea34378680684e0c0e"
+            }
+          ],
+          "roots": [
+            "original"
+          ]
+        },
+        "provenance": "fixture sources in the example's folder, never an upstream commit",
+        "recipe": {
+          "by": "examples/tools/targets/fixtures/build_fixtures.py's recipe",
+          "date": "2026-01-01T00:00:00Z",
+          "flags": [
+            "-parameters"
+          ],
+          "release": "21",
+          "tool": "javac"
+        },
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "revision": "original",
+        "route": "fixture"
+      },
+      "sourceCommit": "fixture:original"
+    }
+  },
+  "claims": {
+    "plain-flag": {
+      "bindingTask": "mutant-replay",
+      "enabledTransitions": 9,
+      "exploredTransitions": 9,
+      "faultControls": {
+        "duplicateHistory": "duplicate coverage member (0, 0, 1, 1), first missing coverage member (1, 0, 0)",
+        "omitEnabledActor": "first missing coverage member (1, 0, 0)",
+        "omitHistory": "first missing coverage member (1, 0, 0)",
+        "omitOrderingEdge": "field effects, return or happens-before evidence differs at (0, 0, 1, 1)",
+        "wrongActor": "field effects, return or happens-before evidence differs at (0, 0, 1, 1)"
+      },
+      "happensBeforeConsistentReturns": [
+        [
+          null,
+          -1
+        ],
+        [
+          null,
+          0
+        ],
+        [
+          null,
+          42
+        ]
+      ],
+      "histories": [
+        {
+          "events": [
+            {
+              "actor": 0,
+              "field": "payload",
+              "kind": "write",
+              "pc": 3,
+              "value": 42,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "ready",
+              "kind": "write",
+              "pc": 8,
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 1,
+              "field": "ready",
+              "kind": "read",
+              "pc": 1,
+              "readFrom": [
+                0,
+                8
+              ],
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 1,
+              "field": "payload",
+              "kind": "read",
+              "pc": 10,
+              "readFrom": [
+                0,
+                3
+              ],
+              "value": 42,
+              "volatile": false
+            }
+          ],
+          "happensBefore": [
+            [],
+            [
+              0
+            ],
+            [],
+            [
+              2
+            ]
+          ],
+          "order": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "races": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "returns": [
+            null,
+            42
+          ]
+        },
+        {
+          "events": [
+            {
+              "actor": 0,
+              "field": "payload",
+              "kind": "write",
+              "pc": 3,
+              "value": 42,
+              "volatile": false
+            },
+            {
+              "actor": 1,
+              "field": "ready",
+              "kind": "read",
+              "pc": 1,
+              "readFrom": "initial",
+              "value": 0,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "ready",
+              "kind": "write",
+              "pc": 8,
+              "value": 1,
+              "volatile": false
+            }
+          ],
+          "happensBefore": [
+            [],
+            [],
+            [
+              0
+            ]
+          ],
+          "order": [
+            0,
+            1,
+            0
+          ],
+          "races": [
+            [
+              1,
+              2
+            ]
+          ],
+          "returns": [
+            null,
+            -1
+          ]
+        },
+        {
+          "events": [
+            {
+              "actor": 1,
+              "field": "ready",
+              "kind": "read",
+              "pc": 1,
+              "readFrom": "initial",
+              "value": 0,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "payload",
+              "kind": "write",
+              "pc": 3,
+              "value": 42,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "ready",
+              "kind": "write",
+              "pc": 8,
+              "value": 1,
+              "volatile": false
+            }
+          ],
+          "happensBefore": [
+            [],
+            [],
+            [
+              1
+            ]
+          ],
+          "order": [
+            1,
+            0,
+            0
+          ],
+          "races": [
+            [
+              0,
+              2
+            ]
+          ],
+          "returns": [
+            null,
+            -1
+          ]
+        }
+      ],
+      "java": "open",
+      "justifiedPrunedTransitions": 0,
+      "methods": {
+        "observe()I": {
+          "accesses": [
+            {
+              "field": "ready",
+              "pc": 1,
+              "return_if_zero": -1,
+              "volatile": false,
+              "write": null
+            },
+            {
+              "field": "payload",
+              "pc": 10,
+              "return_if_zero": null,
+              "volatile": false,
+              "write": null
+            }
+          ],
+          "codeSha256": "ee26af71187fbdffcde900182d661fa9defb12beadca046a2da3b9f89e9116b1"
+        },
+        "publish()V": {
+          "accesses": [
+            {
+              "field": "payload",
+              "pc": 3,
+              "return_if_zero": null,
+              "volatile": false,
+              "write": 42
+            },
+            {
+              "field": "ready",
+              "pc": 8,
+              "return_if_zero": null,
+              "volatile": false,
+              "write": 1
+            }
+          ],
+          "codeSha256": "0effdd23c4aaae2c97c07c85377206c9b0d68b19a3266270ca76ac39a1b182a7"
+        }
+      },
+      "prefixes": 10,
+      "returns": [
+        [
+          null,
+          -1
+        ],
+        [
+          null,
+          42
+        ]
+      ],
+      "stateIdentity": "ordered actor prefix, retaining all shared events and their read sources",
+      "terminalClasses": {
+        "blocked": 0,
+        "exceptional": 0,
+        "normal": 3
+      },
+      "terminalHistories": 3
+    },
+    "publication": {
+      "bindingTask": "replay",
+      "enabledTransitions": 9,
+      "exploredTransitions": 9,
+      "faultControls": {
+        "duplicateHistory": "duplicate coverage member (0, 0, 1, 1), first missing coverage member (1, 0, 0)",
+        "omitEnabledActor": "first missing coverage member (1, 0, 0)",
+        "omitHistory": "first missing coverage member (1, 0, 0)",
+        "omitOrderingEdge": "field effects, return or happens-before evidence differs at (0, 0, 1, 1)",
+        "omitVolatileAccess": "field effects, return or happens-before evidence differs at (0, 0, 1, 1)",
+        "wrongActor": "field effects, return or happens-before evidence differs at (0, 0, 1, 1)"
+      },
+      "happensBeforeConsistentReturns": [
+        [
+          null,
+          -1
+        ],
+        [
+          null,
+          42
+        ]
+      ],
+      "histories": [
+        {
+          "events": [
+            {
+              "actor": 0,
+              "field": "payload",
+              "kind": "write",
+              "pc": 3,
+              "value": 42,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "ready",
+              "kind": "write",
+              "pc": 8,
+              "value": 1,
+              "volatile": true
+            },
+            {
+              "actor": 1,
+              "field": "ready",
+              "kind": "read",
+              "pc": 1,
+              "readFrom": [
+                0,
+                8
+              ],
+              "value": 1,
+              "volatile": true
+            },
+            {
+              "actor": 1,
+              "field": "payload",
+              "kind": "read",
+              "pc": 10,
+              "readFrom": [
+                0,
+                3
+              ],
+              "value": 42,
+              "volatile": false
+            }
+          ],
+          "happensBefore": [
+            [],
+            [
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ],
+          "order": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "races": [],
+          "returns": [
+            null,
+            42
+          ]
+        },
+        {
+          "events": [
+            {
+              "actor": 0,
+              "field": "payload",
+              "kind": "write",
+              "pc": 3,
+              "value": 42,
+              "volatile": false
+            },
+            {
+              "actor": 1,
+              "field": "ready",
+              "kind": "read",
+              "pc": 1,
+              "readFrom": "initial",
+              "value": 0,
+              "volatile": true
+            },
+            {
+              "actor": 0,
+              "field": "ready",
+              "kind": "write",
+              "pc": 8,
+              "value": 1,
+              "volatile": true
+            }
+          ],
+          "happensBefore": [
+            [],
+            [],
+            [
+              0
+            ]
+          ],
+          "order": [
+            0,
+            1,
+            0
+          ],
+          "races": [],
+          "returns": [
+            null,
+            -1
+          ]
+        },
+        {
+          "events": [
+            {
+              "actor": 1,
+              "field": "ready",
+              "kind": "read",
+              "pc": 1,
+              "readFrom": "initial",
+              "value": 0,
+              "volatile": true
+            },
+            {
+              "actor": 0,
+              "field": "payload",
+              "kind": "write",
+              "pc": 3,
+              "value": 42,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "ready",
+              "kind": "write",
+              "pc": 8,
+              "value": 1,
+              "volatile": true
+            }
+          ],
+          "happensBefore": [
+            [],
+            [],
+            [
+              1
+            ]
+          ],
+          "order": [
+            1,
+            0,
+            0
+          ],
+          "races": [],
+          "returns": [
+            null,
+            -1
+          ]
+        }
+      ],
+      "java": "established",
+      "justifiedPrunedTransitions": 0,
+      "methods": {
+        "observe()I": {
+          "accesses": [
+            {
+              "field": "ready",
+              "pc": 1,
+              "return_if_zero": -1,
+              "volatile": true,
+              "write": null
+            },
+            {
+              "field": "payload",
+              "pc": 10,
+              "return_if_zero": null,
+              "volatile": false,
+              "write": null
+            }
+          ],
+          "codeSha256": "ee26af71187fbdffcde900182d661fa9defb12beadca046a2da3b9f89e9116b1"
+        },
+        "publish()V": {
+          "accesses": [
+            {
+              "field": "payload",
+              "pc": 3,
+              "return_if_zero": null,
+              "volatile": false,
+              "write": 42
+            },
+            {
+              "field": "ready",
+              "pc": 8,
+              "return_if_zero": null,
+              "volatile": true,
+              "write": 1
+            }
+          ],
+          "codeSha256": "0effdd23c4aaae2c97c07c85377206c9b0d68b19a3266270ca76ac39a1b182a7"
+        }
+      },
+      "prefixes": 10,
+      "returns": [
+        [
+          null,
+          -1
+        ],
+        [
+          null,
+          42
+        ]
+      ],
+      "stateIdentity": "ordered actor prefix, retaining all shared events and their read sources",
+      "terminalClasses": {
+        "blocked": 0,
+        "exceptional": 0,
+        "normal": 3
+      },
+      "terminalHistories": 3
+    },
+    "store-buffer": {
+      "bindingTask": "replay",
+      "enabledTransitions": 18,
+      "exploredTransitions": 18,
+      "faultControls": {
+        "duplicateHistory": "duplicate coverage member (0, 0, 1, 1), first missing coverage member (1, 1, 0, 0)",
+        "omitEnabledActor": "first missing coverage member (1, 1, 0, 0)",
+        "omitHistory": "first missing coverage member (1, 1, 0, 0)",
+        "omitOrderingEdge": "field effects, return or happens-before evidence differs at (0, 0, 1, 1)",
+        "wrongActor": "field effects, return or happens-before evidence differs at (0, 0, 1, 1)"
+      },
+      "happensBeforeConsistentReturns": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "histories": [
+        {
+          "events": [
+            {
+              "actor": 0,
+              "field": "x",
+              "kind": "write",
+              "pc": 2,
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "y",
+              "kind": "read",
+              "pc": 6,
+              "readFrom": "initial",
+              "value": 0,
+              "volatile": false
+            },
+            {
+              "actor": 1,
+              "field": "y",
+              "kind": "write",
+              "pc": 2,
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 1,
+              "field": "x",
+              "kind": "read",
+              "pc": 6,
+              "readFrom": [
+                0,
+                2
+              ],
+              "value": 1,
+              "volatile": false
+            }
+          ],
+          "happensBefore": [
+            [],
+            [
+              0
+            ],
+            [],
+            [
+              2
+            ]
+          ],
+          "order": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "races": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "returns": [
+            0,
+            1
+          ]
+        },
+        {
+          "events": [
+            {
+              "actor": 0,
+              "field": "x",
+              "kind": "write",
+              "pc": 2,
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 1,
+              "field": "y",
+              "kind": "write",
+              "pc": 2,
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "y",
+              "kind": "read",
+              "pc": 6,
+              "readFrom": [
+                1,
+                2
+              ],
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 1,
+              "field": "x",
+              "kind": "read",
+              "pc": 6,
+              "readFrom": [
+                0,
+                2
+              ],
+              "value": 1,
+              "volatile": false
+            }
+          ],
+          "happensBefore": [
+            [],
+            [],
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ],
+          "order": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "races": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "returns": [
+            1,
+            1
+          ]
+        },
+        {
+          "events": [
+            {
+              "actor": 0,
+              "field": "x",
+              "kind": "write",
+              "pc": 2,
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 1,
+              "field": "y",
+              "kind": "write",
+              "pc": 2,
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 1,
+              "field": "x",
+              "kind": "read",
+              "pc": 6,
+              "readFrom": [
+                0,
+                2
+              ],
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "y",
+              "kind": "read",
+              "pc": 6,
+              "readFrom": [
+                1,
+                2
+              ],
+              "value": 1,
+              "volatile": false
+            }
+          ],
+          "happensBefore": [
+            [],
+            [],
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ],
+          "order": [
+            0,
+            1,
+            1,
+            0
+          ],
+          "races": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "returns": [
+            1,
+            1
+          ]
+        },
+        {
+          "events": [
+            {
+              "actor": 1,
+              "field": "y",
+              "kind": "write",
+              "pc": 2,
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "x",
+              "kind": "write",
+              "pc": 2,
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "y",
+              "kind": "read",
+              "pc": 6,
+              "readFrom": [
+                1,
+                2
+              ],
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 1,
+              "field": "x",
+              "kind": "read",
+              "pc": 6,
+              "readFrom": [
+                0,
+                2
+              ],
+              "value": 1,
+              "volatile": false
+            }
+          ],
+          "happensBefore": [
+            [],
+            [],
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ],
+          "order": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "races": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "returns": [
+            1,
+            1
+          ]
+        },
+        {
+          "events": [
+            {
+              "actor": 1,
+              "field": "y",
+              "kind": "write",
+              "pc": 2,
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "x",
+              "kind": "write",
+              "pc": 2,
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 1,
+              "field": "x",
+              "kind": "read",
+              "pc": 6,
+              "readFrom": [
+                0,
+                2
+              ],
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "y",
+              "kind": "read",
+              "pc": 6,
+              "readFrom": [
+                1,
+                2
+              ],
+              "value": 1,
+              "volatile": false
+            }
+          ],
+          "happensBefore": [
+            [],
+            [],
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ],
+          "order": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "races": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "returns": [
+            1,
+            1
+          ]
+        },
+        {
+          "events": [
+            {
+              "actor": 1,
+              "field": "y",
+              "kind": "write",
+              "pc": 2,
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 1,
+              "field": "x",
+              "kind": "read",
+              "pc": 6,
+              "readFrom": "initial",
+              "value": 0,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "x",
+              "kind": "write",
+              "pc": 2,
+              "value": 1,
+              "volatile": false
+            },
+            {
+              "actor": 0,
+              "field": "y",
+              "kind": "read",
+              "pc": 6,
+              "readFrom": [
+                1,
+                2
+              ],
+              "value": 1,
+              "volatile": false
+            }
+          ],
+          "happensBefore": [
+            [],
+            [
+              0
+            ],
+            [],
+            [
+              2
+            ]
+          ],
+          "order": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "races": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "returns": [
+            1,
+            0
+          ]
+        }
+      ],
+      "java": "open",
+      "justifiedPrunedTransitions": 0,
+      "methods": {
+        "left()I": {
+          "accesses": [
+            {
+              "field": "x",
+              "pc": 2,
+              "return_if_zero": null,
+              "volatile": false,
+              "write": 1
+            },
+            {
+              "field": "y",
+              "pc": 6,
+              "return_if_zero": null,
+              "volatile": false,
+              "write": null
+            }
+          ],
+          "codeSha256": "e6388a4eee6b56932c54245d5133c1bb6824ed4259cf17f4386904935ae37b7e"
+        },
+        "right()I": {
+          "accesses": [
+            {
+              "field": "y",
+              "pc": 2,
+              "return_if_zero": null,
+              "volatile": false,
+              "write": 1
+            },
+            {
+              "field": "x",
+              "pc": 6,
+              "return_if_zero": null,
+              "volatile": false,
+              "write": null
+            }
+          ],
+          "codeSha256": "b0200a4459382f74cb019e7b1d6fd0fe11afcd8555ccfc44a5286899372f530e"
+        }
+      },
+      "prefixes": 19,
+      "returns": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stateIdentity": "ordered actor prefix, retaining all shared events and their read sources",
+      "terminalClasses": {
+        "blocked": 0,
+        "exceptional": 0,
+        "normal": 6
+      },
+      "terminalHistories": 6
+    }
+  },
+  "contractSha256": "544d98cb65d644dbe9558255e37b591ba3c7db8ae89c4313910377665b9fb8be",
+  "domain": "One safely published, fresh, zero-initialized exact receiver. Two already-started actors each make one call. Only those calls access its fields. Return values are observed after both calls. No reflection, other writers, asynchronous exceptions or liveness claim.",
+  "methodSha256": {
+    "field_order.py": "fdc499fd0ffc9edf7767dc77f880f75ed57314c694317b4fa6463eb529d638b6",
+    "memory_order.py": "c6672a7f95852e65dc81c1ccb608f7ef1a7cf0af918041c8804cbf1dd0853161",
+    "proof_coverage.py": "7fd2cab205d611697847d4512f43ed2f4ddbb1c7ad0dbf169400e962522139df",
+    "runtime.py": "2c9b26d636750729d496a94f11c49e56ec0f04f8850482ff4836d7b726a44751",
+    "runtime_jar.py": "3583c96043401fdb1efcac3f0141fb4794ff7e7aa6ff00197daaa47a6443bdcd",
+    "workflow_ingest.py": "4710502aca16ff937c40974ab994140c89fc562b922886c31a8b1dae02901d8a"
+  },
+  "receiver": "litmus/Mailbox",
+  "schema": "two-actor-field-order/v1"
+}

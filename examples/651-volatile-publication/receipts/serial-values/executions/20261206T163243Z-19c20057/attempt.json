@@ -1,0 +1,293 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261206T163243Z-19c20057",
+  "task": "serial-values",
+  "claimKey": "9648b08c3460ea0b",
+  "revisions": [
+    "original"
+  ],
+  "startedAt": "2026-12-06T16:32:43.105504+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 600
+  },
+  "strategy": {
+    "engine": "native",
+    "gaps": "strict"
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6",
+  "sourceCommit": "9e4b0c42cf1fb85a2add4791f48731bff07e8478",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "stage": "artifacts-ready",
+      "elapsedSeconds": 1.0305
+    },
+    {
+      "stage": "controls-returned",
+      "elapsedSeconds": 1.1686
+    },
+    {
+      "stage": "invocation-bound",
+      "elapsedSeconds": 1.2404
+    },
+    {
+      "stage": "checker-returned",
+      "elapsedSeconds": 1.2742
+    },
+    {
+      "stage": "receipt-published",
+      "elapsedSeconds": 1.4128
+    }
+  ],
+  "status": "completed",
+  "lastCompletedStage": "receipt-published",
+  "bindings": {
+    "original": {
+      "revision": "fixture:original",
+      "target": {
+        "class": "litmus.Mailbox",
+        "method": "serial",
+        "descriptor": "(I)I",
+        "loadedFrom": "original.jar",
+        "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957"
+      },
+      "jdk": {
+        "feature": "25",
+        "version": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "release": {
+          "JAVA_VERSION": "25.0.5",
+          "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "a6e9bdd61fac9bb8ca1f80d2f238180bb86e89c1e9af9b06541f484cb23fa0b0",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from driver"
+        },
+        {
+          "path": "original.jar",
+          "sha256": "6421a93cdf09251a291fa98948a34abef76e591841ed4992359d18405e211373",
+          "role": "original",
+          "coordinates": null,
+          "origin": "built from original by the fixture recipe"
+        }
+      ]
+    }
+  },
+  "bindingId": "0c5cf7a4fa39e148435dd14506b1d20177b19a536c6479a87f6247e61f890fbe",
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/d1f2276381fcc83b6483dc44736c3e11044cf983/jvmcontract",
+    "prove",
+    "litmus.Mailbox#serial(int)",
+    "--classes",
+    "prepare/original/original.jar",
+    "--assume",
+    "selector >= 0 && selector <= 3",
+    "--assert",
+    "(selector == 0 && result == -1) || (selector == 1 && result == 42) || (selector == 2 && result == 1) || (selector == 3 && result == 10)",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--unwind",
+    "16",
+    "--max-array-length",
+    "4",
+    "--timeout",
+    "600",
+    "--work",
+    "verifier/work",
+    "--report",
+    "verifier/report",
+    "--json"
+  ],
+  "checker": {
+    "jvmcontract": "2058142e02b1e895de0929245f76aaf695ede6b75fcba0daa601026ceb6b7994",
+    "commit": "9e4b0c42cf1fb85a2add4791f48731bff07e8478",
+    "libTree": "d1f2276381fcc83b6483dc44736c3e11044cf983",
+    "command": "prove",
+    "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+    "jdkFeature": "21",
+    "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "jdkRelease": {
+      "JAVA_VERSION": "21.0.13",
+      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+      "OS_ARCH": "x86_64"
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "bounds": {
+      "unwind": 16,
+      "maxArrayLength": 4
+    },
+    "timeout": 600,
+    "scope": {
+      "label": "constructed-fixture",
+      "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
+      "method": "litmus.Mailbox#serial(I)I",
+      "revisions": {
+        "original": {
+          "commit": "fixture:original",
+          "loadedFrom": "original.jar",
+          "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957",
+          "origin": "built from original by the fixture recipe",
+          "parameters": {
+            "names": [
+              "selector"
+            ],
+            "recordedIn": "MethodParameters"
+          }
+        }
+      },
+      "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
+      "models": [],
+      "assumptions": []
+    },
+    "classpath": {
+      "original": [
+        {
+          "path": "original.jar",
+          "sha256": "6421a93cdf09251a291fa98948a34abef76e591841ed4992359d18405e211373",
+          "role": "original"
+        }
+      ]
+    },
+    "checkedEntry": "litmus.Mailbox#serial(I)I",
+    "entryBindings": {
+      "original": {
+        "entry": "litmus.Mailbox#serial(I)I",
+        "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957",
+        "loadedFrom": "original.jar",
+        "subject": "litmus.Mailbox#serial(I)I",
+        "subjectClassSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957"
+      }
+    },
+    "recipe": {
+      "kind": "direct-method",
+      "command": "prove",
+      "subject": "litmus.Mailbox#serial(I)I",
+      "checkedEntry": "litmus.Mailbox#serial(I)I",
+      "arguments": [
+        {
+          "field": "assume",
+          "flag": "--assume",
+          "value": "selector >= 0 && selector <= 3"
+        },
+        {
+          "field": "assert",
+          "flag": "--assert",
+          "value": "(selector == 0 && result == -1) || (selector == 1 && result == 42) || (selector == 2 && result == 1) || (selector == 3 && result == 10)"
+        },
+        {
+          "field": "engine",
+          "flag": "--engine",
+          "value": "native"
+        },
+        {
+          "field": "gaps",
+          "flag": "--gaps",
+          "value": "strict"
+        },
+        {
+          "field": "bounds.unwind",
+          "flag": "--unwind",
+          "value": "16"
+        },
+        {
+          "field": "bounds.maxArrayLength",
+          "flag": "--max-array-length",
+          "value": "4"
+        }
+      ],
+      "checkerDefaults": {
+        "observations": {
+          "values": [
+            "result",
+            "exception"
+          ],
+          "evidence": "stated.observations"
+        },
+        "nullable": {
+          "values": [],
+          "evidence": "stated.domain"
+        },
+        "mayAlias": {
+          "values": [],
+          "evidence": "stated.domain"
+        }
+      },
+      "preparation": "Bind each original class and the ordered classpath of its revision by digest."
+    },
+    "commits": {
+      "original": "fixture:original"
+    },
+    "environment": {
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "TZ": "UTC",
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "JVMCONTRACT_JBMC_MEMORY_MB": "2560",
+      "JVMCONTRACT_JAVA_OPTS": "-Xmx1843m",
+      "JVMCONTRACT_JAR_RELEASE": "21"
+    },
+    "cwd": "the attempt directory",
+    "probe": {
+      "original": {
+        "argv": [
+          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/d1f2276381fcc83b6483dc44736c3e11044cf983/jvmcontract",
+          "gaps",
+          "--target",
+          "litmus.Mailbox#serial(int)",
+          "--classes",
+          "prepare/original/original.jar",
+          "--json"
+        ],
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.016,
+        "stdout": "verifier/probe-original.stdout",
+        "stderr": "verifier/probe-original.stderr",
+        "gaps": []
+      }
+    },
+    "usage": {
+      "cpuSeconds": 0.0217,
+      "peakRssBytes": 72224768,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    }
+  },
+  "budgetExhausted": false,
+  "usage": {
+    "cpuSeconds": 0.0217,
+    "peakRssBytes": 72224768,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+  },
+  "checkerEvidence": "checker.json",
+  "checkerStatus": "exited",
+  "checkerSeconds": 0.032,
+  "missing": [],
+  "receipt": "receipts/serial-values/20261206T163243Z-19c20057/result.json",
+  "preparedClaim": "3d3a5fde4936e71a",
+  "firstBlocker": null,
+  "endedAt": "2026-12-06T16:32:44.518441+00:00"
+}

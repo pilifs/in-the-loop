@@ -32915,12 +32915,13 @@
       "severity": "medium",
       "changeKind": "refactor",
       "verdict": null,
-      "verdictLabel": "Registered volatile publication and plain-field controls",
+      "verdictLabel": "Volatile publication established, two Java-wide exclusions open",
       "vacuous": false,
       "snapshot": null,
       "existingTestsPassed": null,
       "notes": [
-        "The registered actors each call one original instance method on the same safely published receiver. The ordinary JVM drivers check serial orders. The memory-order route checks the complete shared-access orders for this fragment."
+        "The registered actors each call one original instance method on the same safely published receiver. The ordinary JVM drivers check serial orders. The memory-order route checks the complete shared-access orders for this fragment.",
+        "The two volatile-publication actor methods have identical code bytes in the plain-flag control. The declaration change preserves three SC histories and removes the happens-before guarantee for the payload. The store-buffer pair has six complete SC histories and keeps both-zero as a Java memory-model possibility."
       ],
       "source": null,
       "target": {
@@ -32932,11 +32933,11 @@
           "mutant-replay",
           "serial-values"
         ],
-        "readiness": "scaffolded",
+        "readiness": "executable",
         "taskReadiness": {
           "replay": "scaffolded",
           "mutant-replay": "scaffolded",
-          "serial-values": "scaffolded"
+          "serial-values": "executable"
         },
         "expected": {
           "replay": "established",
@@ -32944,7 +32945,7 @@
           "serial-values": "established"
         },
         "claims": {
-          "serial-values": null
+          "serial-values": "established"
         },
         "receipts": {
           "replay": {
@@ -32962,6 +32963,14 @@
             "status": null,
             "expectation": "yes",
             "attempts": 1
+          },
+          "serial-values": {
+            "path": "receipts/serial-values/20261206T163243Z-19c20057/result.json",
+            "attempt": "20261206T163243Z-19c20057",
+            "execution": "completed",
+            "status": "established",
+            "expectation": "yes",
+            "attempts": 1
           }
         },
         "staleReceipts": [],
@@ -32971,7 +32980,7 @@
         "unevidencedGaps": [],
         "predictedGaps": [],
         "historical": {
-          "verdictLabel": "Registered volatile publication and plain-field controls",
+          "verdictLabel": "Volatile publication established, two Java-wide exclusions open",
           "source": null,
           "note": "the example's authored label, a historical report's or the case's own: context only; no receipt or claim status is derived from it"
         },

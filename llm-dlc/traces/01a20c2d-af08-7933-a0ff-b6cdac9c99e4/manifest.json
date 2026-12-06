@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-06T16:28:54.064Z",
-  "duration_seconds": 1073883,
+  "ended": "2026-12-06T16:42:26.426Z",
+  "duration_seconds": 1074696,
   "stats": {
     "turns": 86,
-    "api_calls": 13573,
-    "tool_calls": 32349,
+    "api_calls": 13633,
+    "tool_calls": 32444,
     "tool_errors": 698,
     "compactions": 57,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 18908151,
-      "output_tokens": 7916635,
-      "cache_read_input_tokens": 3780479744,
+      "input_tokens": 18925194,
+      "output_tokens": 7940928,
+      "cache_read_input_tokens": 3803688576,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 17219,
-    "exec": 12920,
-    "apply_patch": 1762,
-    "wait": 258,
+    "Bash": 17252,
+    "exec": 12961,
+    "apply_patch": 1764,
+    "wait": 277,
     "sleep": 126,
     "send_message": 43,
     "send_message_to_user_async": 8,
@@ -1822,24 +1822,24 @@
     {
       "index": 57,
       "started": "2026-12-06T07:07:06.962Z",
-      "ended": "2026-12-06T16:28:54.064Z",
+      "ended": "2026-12-06T16:42:26.426Z",
       "turns": 2,
-      "api_calls": 214,
+      "api_calls": 274,
       "usage": {
-        "input_tokens": 328568,
-        "output_tokens": 108168,
-        "cache_read_input_tokens": 56106880,
+        "input_tokens": 345611,
+        "output_tokens": 132461,
+        "cache_read_input_tokens": 79315712,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 369714
+      "peak_context_tokens": 406422
     }
   ],
   "log": {
-    "sha256": "a32f688b4bb37701ea98cc00d8c8a76d2efc0f50b534fe91aa6266ba4bf5e1b8",
-    "bytes": 224095897,
-    "lines": 106194,
-    "gzip_bytes": 41108367,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/a32f688b4bb37701ea98cc00d8c8a76d2efc0f50b534fe91aa6266ba4bf5e1b8.jsonl.gz"
+    "sha256": "bc7ec169ecfcf057a4888efcf5d70c15055c74855cc4915a41a7fc27e0b23aac",
+    "bytes": 224516076,
+    "lines": 106660,
+    "gzip_bytes": 41163152,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/bc7ec169ecfcf057a4888efcf5d70c15055c74855cc4915a41a7fc27e0b23aac.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8381,6 +8381,14 @@
       "summary": "Check two-actor Java field publication orders (verification pending)",
       "body": "Example 651 binds two original methods and field modifiers, one initialized receiver, one call per actor and both serial JVM controls. The reader enumerates all SC shared-access orders, checks each enabled prefix and its happens-before edges, and checks the return bound against ordinary write choices across synchronization orders. Register volatile publication, removal of volatile, and the plain store-buffer control. Retain the first value-only drivers and receipts separately from the controls that identify the loaded class.\n\nThe original and plain JVMs each returned -1, 42, 1 and 10 for the four serial selectors. Verified both class digests and distinct compile and observation toolchains. The example validator passed all three plans and the corpus checks, the tier lint passed, and all 134 affected suites passed. Job 20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c runs and rebuilds the concurrency evidence. Job 20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6 checks the separate strict serial property.",
       "log_sha256": "a32f688b4bb37701ea98cc00d8c8a76d2efc0f50b534fe91aa6266ba4bf5e1b8"
+    },
+    {
+      "change_id": "rrrprvokntxpkvpywrllvvnpvsoyqmtr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the compiled visibility proof and its plain-field refusals",
+      "body": "With one exact mailbox and two already-started actors, reading the volatile publication flag makes the value 42 visible. Removing volatile preserves the actor method bodies and all three SC histories but leaves an initial payload possible in the visibility check. The plain store-buffer pair has six SC histories. Its Java-wide exclusion stays open. The separate strict numbered proof established the four serial returns nonvacuously. Retain the original collectors, classes, resource measurements, controls and the repaired Jackson frame question for the next assessment.\n\nBoth jobs passed. Verified all 17 outputs, both toolchains, the two loaded class digests, each enabled prefix and the missing-history, duplicate, actor and ordering controls. A 46-file standalone export reconstructed the results with no Git or Java and rejected an altered class. The numbered example validates as decided, its three tasks plan, all 80 local evidence links resolve, and all 112 affected suites passed.",
+      "log_sha256": "bc7ec169ecfcf057a4888efcf5d70c15055c74855cc4915a41a7fc27e0b23aac"
     }
   ],
   "logs": {
@@ -10081,6 +10089,12 @@
       "lines": 48304,
       "gzip_bytes": 17976619,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/bc17e4bdf8c05f797e933a7244a8e7c72f8c219130e12f0ea86ab61b0e03011c.jsonl.gz"
+    },
+    "bc7ec169ecfcf057a4888efcf5d70c15055c74855cc4915a41a7fc27e0b23aac": {
+      "bytes": 224516076,
+      "lines": 106660,
+      "gzip_bytes": 41163152,
+      "url": null
     },
     "bca23d07e5430ee0394ca7c25dbd3de9db43dafedcb88598eb3b951b42d245cc": {
       "bytes": 12361711,
