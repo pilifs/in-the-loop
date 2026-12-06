@@ -257,6 +257,31 @@ class NoHomeInWhatIsPublishedAsWritten(unittest.TestCase):
         self.assertEqual(sync.record_home_lines()[0], [])
         self.assertIn("what the line added", self.descriptions())
 
+    def test_a_line_committed_where_the_rule_had_not_arrived_is_counted_and_one_committed_after_it_is_an_error(self):
+        # The landing that brings this rule to a checkout merges what the queue's code before it wrote since the last
+        # checkpoint, and a run's workspace made before it lands later still. The log is never edited, and a landing
+        # reports a failing check as its own failure: such lines are counted, and published as written.
+        line = lambda action: '{"action": "%s", "blocker": {"why": "%s/code/the-checkout/x.md has no record"}}\n' % (action, self.HOME)
+        self.write("llm-dlc/tools/sync.py", "def cmd_check():\n    pass\n")          # this repository's tool, before the rule
+        self.write("llm-dlc/loops/queue.jsonl", '{"action": "add"}\n')
+        self.jj("commit", "-m", "what the published line holds")
+        self.jj("bookmark", "create", "main", "-r", "@-")
+        self.jj("config", "set", "--repo", 'revset-aliases."trunk()"', "main")
+        self.write("llm-dlc/loops/queue.jsonl", '{"action": "add"}\n' + line("dead-letter"))
+        self.jj("commit", "-m", "the queue's code before the rule sets an entry aside")
+        errors, notes = sync.record_home_lines()
+        self.assertEqual(errors, [])
+        self.assertIn("1 line(s) of the queue's records that name this machine's home directory were committed where the rule against it had "
+                      "not arrived", notes[0])
+        self.write("llm-dlc/tools/sync.py", "def cmd_check():\n    pass\n\n\ndef record_home_lines():\n    pass\n")
+        self.jj("commit", "-m", "the rule arrives")
+        self.assertEqual(sync.record_home_lines()[0], [], "the landing that brings the rule does not fail on what stood before it")
+        self.write("llm-dlc/loops/queue.jsonl", '{"action": "add"}\n' + line("dead-letter") + line("unblocked"))
+        self.jj("commit", "-m", "a line written with the rule there")
+        (error,), notes = sync.record_home_lines()
+        self.assertIn("llm-dlc/loops/queue.jsonl names this machine's home directory in 1 line(s) the published line does not hold (line 3).", error)
+        self.assertEqual(len(notes), 1)
+
     def test_on_a_line_with_nothing_published_every_such_line_is_new_and_one_that_is_published_whole_has_none(self):
         self.write("llm-dlc/loops/queue.jsonl", '{"why": "%s/x"}\n' % self.HOME)
         self.jj("commit", "-m", "a record")

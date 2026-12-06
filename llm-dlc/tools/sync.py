@@ -6483,6 +6483,11 @@ RECORDS_SAID = "llm-dlc/loops, and each setup's setup-record"
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # git's tree with nothing in it: what a line with nothing published is compared with
 
 
+# How a commit's tree says the rule had arrived where it was made: this file holds this function. A tree without the
+# file at all is not this repository's older code (a stand-in repository), and is held to the rule.
+RULE_ARRIVED = ("llm-dlc/tools/sync.py", "def record_home_lines(")
+
+
 def record_home_lines() -> tuple[list[str], list[str]]:
     """(errors, notes) for the queue's records (QUEUE_RECORDS) that name this machine's home directory.
 
@@ -6491,7 +6496,9 @@ def record_home_lines() -> tuple[list[str], list[str]]:
     is refused for before the commit exists (cmd_commit) are an error here once they are in a committed file, and
     a later commit that changes the line settles it: nothing is rewritten. A line the published line already holds
     is standing: it is counted in a note and left for a person to decide, and a copy of it elsewhere in the records
-    (a setup record taken into its brief) is standing too. Says nothing where git or jj cannot be asked."""
+    (a setup record taken into its brief) is standing too. So is a line that was committed where this rule had not
+    arrived (RULE_ARRIVED): the queue's log is never edited, and a landing must not fail on what the code before it
+    wrote. Says nothing where git or jj cannot be asked."""
     literals = [literal for literal, _ in home_literals()]
     asked = jj("log", "--no-graph", "-r", "heads(::@- & ::(remote_bookmarks(exact:develop) | trunk())) | @-",
                "-T", 'if(self.contained_in("@-"), "tip ", "base ") ++ commit_id ++ "\\n"')
@@ -6516,7 +6523,7 @@ def record_home_lines() -> tuple[list[str], list[str]]:
         diff = git("diff", "--no-ext-diff", "--no-color", "--no-renames", "-U0", base, tip, "--", *QUEUE_RECORDS)
         if diff is None:
             return [], []
-        found: dict[str, list[int]] = {}
+        found: dict[str, dict[int, str]] = {}
         path, at = None, 0
         for line in diff.splitlines():
             if line.startswith("+++ "):
@@ -6525,16 +6532,36 @@ def record_home_lines() -> tuple[list[str], list[str]]:
                 at = int(re.match(r"@@ -\S+ \+(\d+)", line).group(1))
             elif line.startswith("+") and path:
                 if any(literal in line for literal in literals) and line[1:].strip() not in standing:
-                    found.setdefault(path, []).append(at)
+                    found.setdefault(path, {})[at] = line[1:].strip()
                 at += 1
         # With several published heads below the line, a line is new only if it is new against each.
-        new = found if new is None else {p: sorted(set(rows) & set(found[p])) for p, rows in new.items() if set(rows) & set(found.get(p, []))}
+        new = found if new is None else {p: {n: text for n, text in rows.items() if n in found.get(p, {})} for p, rows in new.items()
+                                         if set(rows) & set(found.get(p, {}))}
+    # Which of them were committed where this rule had not arrived: asked only when there is such a line at all.
+    earlier: set[str] = set()
+    if new:
+        commits: list[str] = []
+        for base in bases:
+            listed = git("rev-list", "--no-merges", tip if base == EMPTY_TREE else f"{base}..{tip}", "--", *sorted(new))
+            commits += [c for c in (listed or "").split() if c not in commits]
+        for commit in commits:
+            held = (git("ls-tree", "--name-only", commit, "--", RULE_ARRIVED[0]) or "").strip()
+            if not held or (git("grep", "-c", "-F", RULE_ARRIVED[1], commit, "--", RULE_ARRIVED[0]) or "").strip():
+                continue   # a tree with the rule, or with no such tool at all (nothing there wrote by the old one)
+            shown = git("show", "--format=", "--no-ext-diff", "--no-color", "--no-renames", "-U0", commit, "--", *sorted(new)) or ""
+            earlier |= {line[1:].strip() for line in shown.splitlines() if line.startswith("+") and not line.startswith("+++ ")
+                        and any(literal in line for literal in literals)}
+    before = sum(1 for rows in (new or {}).values() for text in rows.values() if text in earlier)
+    new = {path: sorted(n for n, text in rows.items() if text not in earlier) for path, rows in (new or {}).items()}
     errors = [f"{path} names this machine's home directory in {len(rows)} line(s) the published line does not hold "
-              f"(line {rows[0]}{' is the first' if len(rows) > 1 else ''}). {HOME_INSTEAD}: a commit that changes the line settles it (a line the queue wrote "
-              f"before this rule reached its checkout is not edited: it stands once a checkpoint has published it)"
-              for path, rows in sorted((new or {}).items())]
+              f"(line {rows[0]}{' is the first' if len(rows) > 1 else ''}). {HOME_INSTEAD}: a commit that changes the line settles it"
+              for path, rows in sorted(new.items()) if rows]
     notes = [f"{len(standing)} different line(s) of the queue's records ({RECORDS_SAID}) on the published line name this "
              f"machine's home directory: they stand as published, for a person to decide"] if standing else []
+    if before:
+        notes.append(f"{before} line(s) of the queue's records that name this machine's home directory were committed where the rule "
+                     f"against it had not arrived (a workspace made before it, the queue's own code before the landing that brought it): "
+                     f"they are not edited, and stand as published once a checkpoint has published them")
     return errors, notes
 
 
