@@ -1,0 +1,151 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1825",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "entry": "tools.jackson.core.util.BufferRecycler",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "q1"
+      ],
+      "history": "After L has saved A in its release, let R finish r.withPool(B), then let L finish its release. R drains r once after both finish.",
+      "prediction": "Parent under this schedule: R gets exactly IllegalStateException, L enters A(r,false), drain silent. Fix: R gets r, L enters A(r,true), R's drain enters B(r,false). Both finish unlinked.",
+      "basis": "An occupied link rejects replacement. The owner's callback belongs to the installation captured by the release. The fix removes A when it captures A, so B can already be installed at A's entry.",
+      "refutation": "On the fixed schedule R is rejected, L enters B, A observes false, the drain misses B, or any identity, order or final state differs.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+        },
+        "fix": {
+          "return": "link=r|L:A(r,true)|drain=B(r,false)|end=false"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "q2"
+      ],
+      "history": "Reverse only the order of the same two actions: L finishes its release before R tries r.withPool(B). Keep the initial link, actors, arguments, callbacks, samples and final drain.",
+      "prediction": "Both: L enters A(r,false) and returns normally. R receives r from the link. Its drain enters B(r,false), returns normally and leaves r unlinked.",
+      "basis": "The old installation completed before the second link. Each pool can now observe the receiver on its own release. A caller can realize this order by waiting for L to return.",
+      "refutation": "B is rejected, either callback sees a live link, either pool receives the wrong recycler, or the log differs from A then B.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+        },
+        "fix": {
+          "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "q3"
+      ],
+      "history": "On fresh r sample the empty state and release. Link A, try a distinct non-null B while A is still linked, catch, release, then release once more.",
+      "prediction": "Both: false and zero entries across the empty release. The link returns r. B raises exactly IllegalStateException with (true,0) at catch. The next release enters A(r,false) once. The last release is silent and r ends unlinked.",
+      "basis": "The public owner contract gives a fresh recycler no delivery. The rejected attempt creates no second owner. The eventual callback independently identifies the retained owner.",
+      "refutation": "An early entry, B receiving r, loss of A, a second delivery, a different exception or a linked final read.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+        },
+        "fix": {
+          "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Control",
+      "args": [
+        "q4"
+      ],
+      "history": "Link r to A. Park m = r.allocByteBuffer(0) using r.releaseByteBuffer(0,m). Link a second exact recycler s to B. Release r, read both links and allocate byte lane 0 again. Release r once more, then release s.",
+      "prediction": "Both: first A(r,false), then r unlinked, s linked, zero entries at B and readback identical to m. Releasing r again adds nothing. Only then B(s,false). Both end unlinked.",
+      "basis": "Each allocation owns its own pool cell. Public buffer readback independently identifies the adjacent live array element, and releasing s identifies its owner.",
+      "refutation": "A wrong owner, callback argument, linked bit, count or order, or a different marker array.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        },
+        "fix": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Challenge",
+      "args": [
+        "q5"
+      ],
+      "history": "Use Q1's schedule and change the second link argument from B to the identical A. Mark the first successful installation. Keep both named pool objects, actor identities and drain.",
+      "prediction": "Parent: R gets IllegalStateException, L enters A(r,false) for installation 1, drain silent. Fix: R gets r. L enters A(r,true) for installation 1, then R enters A(r,false) for installation 2. End unlinked.",
+      "basis": "Reinstalling an identical pool creates a fresh right to one callback. The release actor's saved value and the intervening successful installation distinguish the two in the original instruction trace.",
+      "refutation": "An incorrect public sequence, or a checked trace attributing L's entry to installation 2, losing installation 2, or spending installation 1 twice even with the expected public log.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+        },
+        "fix": {
+          "return": "link=r|L:A(r,true)|drain=A(r,false)|end=false"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Remaining defect",
+      "args": [
+        "q6"
+      ],
+      "history": "On r already linked to A, invoke withPool(null) inside a duplicate-binding handler catching IllegalStateException. Record handler and exact class, link and entry count at catch, then release.",
+      "prediction": "Parent enters the duplicate handler with IllegalStateException. Fix reaches the outer handler with NullPointerException. Both show (true,0) at catch and (false,1) after the sole A(r,false) delivery.",
+      "basis": "Previous q6 observed this handler difference. The occupied non-null rejection in Q3 controls for duplicate binding. This caller\u2019s handler selection depends on exception precedence, which WithPool leaves unspecified.",
+      "refutation": "A different class or handler on either pin, loss of A's link at catch or an extra, missing or misdirected delivery.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|duplicate-handler|true:0,false:1|A(r,false)|normal-release"
+        },
+        "fix": {
+          "return": "NullPointerException|outer-handler|true:0,false:1|A(r,false)|normal-release"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "role": "Preservation",
+      "args": [
+        "q7"
+      ],
+      "history": "Have A record entry then throw the same marker E on its first call only. Link A to r, release and catch E, release again, relink A, then release.",
+      "prediction": "Both: A(r,false), throw E by identity, (false,1) at catch. The retry is silent. Relink returns r. The last release enters A(r,false) once and returns normally. End (false,2).",
+      "basis": "The callback is entered after unlink. An exceptional exit cannot give the spent return permission back. A later successful link to A grants a new one.",
+      "refutation": "An exception wrapper, a restored link, a replay on retry, rejection of the new link, a missing second entry or a different receiver.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "link=r|A(r,false)|throw=same-E|catch=false:1|retry=silent|relink=r|A(r,false)|end=false:2"
+        },
+        "fix": {
+          "return": "link=r|A(r,false)|throw=same-E|catch=false:1|retry=silent|relink=r|A(r,false)|end=false:2"
+        }
+      }
+    }
+  ]
+}
