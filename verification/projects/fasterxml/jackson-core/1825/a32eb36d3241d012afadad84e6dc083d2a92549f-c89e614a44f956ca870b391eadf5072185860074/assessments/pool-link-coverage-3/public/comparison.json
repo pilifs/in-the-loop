@@ -115,7 +115,7 @@
       ],
       "history": "On r already linked to A, invoke withPool(null) inside a duplicate-binding handler catching IllegalStateException. Record handler and exact class, link and entry count at catch, then release.",
       "prediction": "Parent enters the duplicate handler with IllegalStateException. Fix reaches the outer handler with NullPointerException. Both show (true,0) at catch and (false,1) after the sole A(r,false) delivery.",
-      "basis": "Previous q6 observed this handler difference. The occupied non-null rejection in Q3 controls for duplicate binding. This caller\u2019s handler selection depends on exception precedence, which WithPool leaves unspecified.",
+      "basis": "Previous q6 observed this handler difference. The occupied non-null rejection in Q3 controls for duplicate binding. This caller’s handler selection depends on exception precedence, which WithPool leaves unspecified.",
       "refutation": "A different class or handler on either pin, loss of A's link at catch or an extra, missing or misdirected delivery.",
       "control": "q3",
       "expected": {

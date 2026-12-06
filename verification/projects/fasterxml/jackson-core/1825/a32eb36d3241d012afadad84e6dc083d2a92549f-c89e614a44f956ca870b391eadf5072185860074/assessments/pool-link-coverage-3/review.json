@@ -43,15 +43,31 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "link=r|L:A(r,true)|drain=B(r,false)|end=false"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261206-071605-pr-jackson-core-1825-review-794919a7",
+        "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/5e365e3620ec6abf3b7a1b480c74184e0a201e87da2a6271a39a5b153ba0de57.json",
+        "changePlan": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/result.json"
       }
     },
     {
@@ -83,15 +99,31 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261206-071605-pr-jackson-core-1825-review-794919a7",
+        "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/fc6d17334dd17a94a4c2d07a112faac09f39cb078fb9b2b2bcea9597e8c8b205.json",
+        "changePlan": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/result.json"
       }
     },
     {
@@ -123,15 +155,31 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261206-071605-pr-jackson-core-1825-review-794919a7",
+        "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/54a39a8813697c67b2a717d050c5156c3d0017003be3e894f59979200689bb79.json",
+        "changePlan": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/result.json"
       }
     },
     {
@@ -163,15 +211,31 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261206-071605-pr-jackson-core-1825-review-794919a7",
+        "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/431ce53454f35167589e38c990cb4a6cdd08eef93919729563c2f70cc768735e.json",
+        "changePlan": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/result.json"
       }
     },
     {
@@ -203,15 +267,31 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "link=r|L:A(r,true)|drain=A(r,false)|end=false"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261206-071605-pr-jackson-core-1825-review-794919a7",
+        "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/05f82ab31e168084af0f484b9a81b7d0c82dbbf2616548e46704aa8b0aad0c68.json",
+        "changePlan": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/result.json"
       }
     },
     {
@@ -249,15 +329,31 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "IllegalStateException|duplicate-handler|true:0,false:1|A(r,false)|normal-release"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "NullPointerException|outer-handler|true:0,false:1|A(r,false)|normal-release"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261206-071605-pr-jackson-core-1825-review-794919a7",
+        "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/c9e492f8364bec5b262700c7b37d04306bd4ef46419fbbacecff2d802898dd9d.json",
+        "changePlan": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/result.json"
       }
     },
     {
@@ -289,15 +385,31 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "link=r|A(r,false)|throw=same-E|catch=false:1|retry=silent|relink=r|A(r,false)|end=false:2"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "claim": "q7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "link=r|A(r,false)|throw=same-E|catch=false:1|retry=silent|relink=r|A(r,false)|end=false:2"
+          },
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
         }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261206-071605-pr-jackson-core-1825-review-794919a7",
+        "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/58f1efc07ce30b5e71d14135da73fba9acb1f308a81ec7af34db5c1cdc7f2c62.json",
+        "changePlan": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/result.json"
       }
     },
     {
@@ -336,12 +448,15 @@
         "parent": {
           "kind": "open",
           "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "blocker": "prepare and run the registered claim on its original deployment"
         },
         "fix": {
+          "claim": "q8",
+          "side": "fix",
           "kind": "open",
-          "conclusion": "open",
-          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+          "blocker": "L holds the exchanged reference on the operand stack before releaseToPool PC 15. No checked two-frame successor covers R's withPool PC 18 from every such prefix. Strict two-actor attempt: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13 (java.lang.Thread.<init>() at PoolPrefix$Other.<init>:23). With --gaps assume it assumes instead that java.lang.Thread.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json",
+          "conclusion": "open"
         }
       }
     }
@@ -387,6 +502,35 @@
       "firstStopReceipt": "runs/20261206-071605-pr-jackson-core-1825-review-7b6d4662/first-stop.json",
       "changePlan": "runs/20261206-071605-pr-jackson-core-1825-review-7b6d4662/change-plan/result.json",
       "evidence": "runs/20261206-071605-pr-jackson-core-1825-review-7b6d4662/execution.json"
+    },
+    {
+      "job": "20261206-071605-pr-jackson-core-1825-review-794919a7",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "aefdd5ae4a2f6f8137d9aad46012f475da818d9b",
+      "finishedAt": "2026-12-06T08:32:06+00:00",
+      "receiptSha256": "4b29906e95464b658c1c15109f9fd473fb19df581ed3510c5d425c443593e177",
+      "specification": "../../../../../../../jobs/2026/12/06/20261206-071605-pr-jackson-core-1825-review-794919a7.json",
+      "wallSeconds": 111.2,
+      "changePlan": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/result.json",
+      "evidence": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/execution.json",
+      "openPairedClaims": {}
     }
   ],
   "freshBuilds": [],
@@ -455,9 +599,10 @@
   },
   "metrics": {
     "sideConclusions": {
-      "open": 16
+      "finite original JVM": 14,
+      "open": 2
     },
-    "timeToFirstUsefulSeconds": null,
+    "timeToFirstUsefulSeconds": 4560.474036,
     "maintainerQuestions": 1,
     "openFormalSides": 2,
     "proofAdmissions": 1,
@@ -496,11 +641,16 @@
   },
   "planSha256": "19c1917356ce3f29375677297a1f2a69880a0ac13c26c210e36b093e891b15e8",
   "assessment": "pool-link-coverage-3",
+  "firstPublicationStop": {
+    "receipt": "first-publication-stop.json",
+    "sha256": "7c032da96e72163edec5c4c8326fe0cc04b55ed2419adf2f9430c9a95d04daaa",
+    "reason": "The publisher refused the finite JVM observation because the source comparison encoded a Unicode apostrophe as a JSON escape. The worker serializes its parsed comparison as UTF-8 before measurement. The caller sources match, and writing the identical JSON value with the worker encoding gives the recorded digest."
+  },
   "previousAssessment": "../pool-link-coverage-2/review.md",
   "originalDeployment": "original-deployment.json",
   "evidenceNotes": {
     "path": "evidence-notes.md",
-    "sha256": "4da34f901f8ee76adcf1b3d9ce64603bd5f3ba4457c0594f9115913d2aa9c14b"
+    "sha256": "5db9e5e2ff7040b1a3495da555a4606a616accd50ebe69da658a370d72f01be1"
   },
   "routing": {
     "schema": "project-routing/v1",
@@ -659,7 +809,7 @@
       "falsifier": "On the fixed schedule R is rejected, L enters B, A observes false, the drain misses B, or any identity, order or final state differs.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -672,19 +822,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "link=r|L:A(r,true)|drain=B(r,false)|end=false"
+          }
         }
       },
-      "verdict": "open",
-      "pairedReceipt": null,
+      "verdict": "established",
+      "pairedReceipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/5e365e3620ec6abf3b7a1b480c74184e0a201e87da2a6271a39a5b153ba0de57.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+      "firstOperation": null
     },
     {
       "id": "q2",
@@ -696,7 +852,7 @@
       "falsifier": "B is rejected, either callback sees a live link, either pool receives the wrong recycler, or the log differs from A then B.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted preservation",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -709,19 +865,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+          }
         }
       },
-      "verdict": "open",
-      "pairedReceipt": null,
+      "verdict": "established",
+      "pairedReceipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/fc6d17334dd17a94a4c2d07a112faac09f39cb078fb9b2b2bcea9597e8c8b205.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+      "firstOperation": null
     },
     {
       "id": "q3",
@@ -733,7 +895,7 @@
       "falsifier": "An early entry, B receiving r, loss of A, a second delivery, a different exception or a linked final read.",
       "control": "q4",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -746,19 +908,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+          }
         }
       },
-      "verdict": "open",
-      "pairedReceipt": null,
+      "verdict": "established",
+      "pairedReceipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/54a39a8813697c67b2a717d050c5156c3d0017003be3e894f59979200689bb79.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+      "firstOperation": null
     },
     {
       "id": "q4",
@@ -770,7 +938,7 @@
       "falsifier": "A wrong owner, callback argument, linked bit, count or order, or a different marker array.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -783,19 +951,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+          }
         }
       },
-      "verdict": "open",
-      "pairedReceipt": null,
+      "verdict": "established",
+      "pairedReceipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/431ce53454f35167589e38c990cb4a6cdd08eef93919729563c2f70cc768735e.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+      "firstOperation": null
     },
     {
       "id": "q5",
@@ -807,7 +981,7 @@
       "falsifier": "An incorrect public sequence, or a checked trace attributing L's entry to installation 2, losing installation 2, or spending installation 1 twice even with the expected public log.",
       "control": "q4",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -820,19 +994,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "link=r|L:A(r,true)|drain=A(r,false)|end=false"
+          }
         }
       },
-      "verdict": "open",
-      "pairedReceipt": null,
+      "verdict": "established",
+      "pairedReceipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/05f82ab31e168084af0f484b9a81b7d0c82dbbf2616548e46704aa8b0aad0c68.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+      "firstOperation": null
     },
     {
       "id": "q6",
@@ -844,7 +1024,7 @@
       "falsifier": "A different class or handler on either pin, loss of A's link at catch or an extra, missing or misdirected delivery.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not adjudicated",
       "expected": {
@@ -857,19 +1037,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "IllegalStateException|duplicate-handler|true:0,false:1|A(r,false)|normal-release"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "NullPointerException|outer-handler|true:0,false:1|A(r,false)|normal-release"
+          }
         }
       },
-      "verdict": "open",
-      "pairedReceipt": null,
+      "verdict": "established",
+      "pairedReceipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/c9e492f8364bec5b262700c7b37d04306bd4ef46419fbbacecff2d802898dd9d.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+      "firstOperation": null
     },
     {
       "id": "q7",
@@ -881,7 +1067,7 @@
       "falsifier": "An exception wrapper, a restored link, a replay on retry, rejection of the new link, a missing second entry or a different receiver.",
       "control": "q3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted preservation",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -894,19 +1080,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "link=r|A(r,false)|throw=same-E|catch=false:1|retry=silent|relink=r|A(r,false)|end=false:2"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+          "observed": {
+            "return": "link=r|A(r,false)|throw=same-E|catch=false:1|retry=silent|relink=r|A(r,false)|end=false:2"
+          }
         }
       },
-      "verdict": "open",
-      "pairedReceipt": null,
+      "verdict": "established",
+      "pairedReceipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/58f1efc07ce30b5e71d14135da73fba9acb1f308a81ec7af34db5c1cdc7f2c62.json",
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+      "firstOperation": null
     },
     {
       "id": "q8",
@@ -918,7 +1110,7 @@
       "falsifier": "One checked original edge copies, loses, misattributes or replays the permission, or reaches the wrong callback. A missing actor, instruction, exceptional edge or correspondence receipt leaves precisely that obligation open.",
       "control": "q4",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "unmeasured",
       "adverseBehavior": "not asserted",
       "expected": null,
@@ -929,19 +1121,19 @@
         },
         "fix": {
           "outcome": "open",
-          "receipt": null
+          "receipt": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json"
         }
       },
       "verdict": "open",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+      "firstOperation": "prepare and run the registered claim on its original deployment"
     }
   ],
-  "primaryOutcome": "open",
+  "primaryOutcome": "covered",
   "evidenceClasses": {
-    "unmeasured": 8
+    "finite original JVM": 8
   },
   "pairedProductProofs": 0,
   "environmentAdmission": {
@@ -1108,34 +1300,37 @@
     ],
     "firstOperation": "collect the model execution record"
   },
-  "limitation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n",
+  "limitation": "prepare and run the registered claim on its original deployment",
   "findings": [
-    {
-      "id": "RC-53d7a4ff54",
-      "kind": "question",
-      "shape": "question",
-      "question": "When an already-linked recycler receives withPool(null), should the existing owner take precedence so callers can catch IllegalStateException, or is rejecting null first with NullPointerException the intended behavior?",
-      "observedSha256": "da708389ef993a62897075c4b11efd39f8300338b326ac88a1f0329fe1e38c91"
-    },
     {
       "id": "RC-064735ddb9",
       "kind": "remaining-defect",
-      "shape": "not-observed",
+      "shape": "changed",
       "claim": "q6",
       "role": "Remaining defect",
       "statement": "Parent enters the duplicate handler with IllegalStateException. Fix reaches the outer handler with NullPointerException. Both show (true,0) at catch and (false,1) after the sole A(r,false) delivery.",
       "domain": "On r already linked to A, invoke withPool(null) inside a duplicate-binding handler catching IllegalStateException. Record handler and exact class, link and entry count at catch, then release.",
-      "observed": {},
+      "observed": {
+        "parent": {
+          "return": "IllegalStateException|duplicate-handler|true:0,false:1|A(r,false)|normal-release"
+        },
+        "fix": {
+          "return": "NullPointerException|outer-handler|true:0,false:1|A(r,false)|normal-release"
+        }
+      },
       "standing": {
-        "parent": "open",
-        "fix": "open"
+        "parent": "held",
+        "fix": "held"
       },
       "conclusions": {
-        "parent": "open",
-        "fix": "open"
+        "parent": "matched",
+        "fix": "matched"
       },
-      "evidence": {},
-      "observedSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "evidence": {
+        "parent": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+        "fix": "runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json"
+      },
+      "observedSha256": "f54801261437dabf745e76a3a921d268929f5726e16bd6c8eae68cc89aa3ca3f",
       "expected": {
         "parent": {
           "return": "IllegalStateException|duplicate-handler|true:0,false:1|A(r,false)|normal-release"
@@ -1144,6 +1339,13 @@
           "return": "NullPointerException|outer-handler|true:0,false:1|A(r,false)|normal-release"
         }
       }
+    },
+    {
+      "id": "RC-53d7a4ff54",
+      "kind": "question",
+      "shape": "question",
+      "question": "When an already-linked recycler receives withPool(null), should the existing owner take precedence so callers can catch IllegalStateException, or is rejecting null first with NullPointerException the intended behavior?",
+      "observedSha256": "da708389ef993a62897075c4b11efd39f8300338b326ac88a1f0329fe1e38c91"
     }
   ]
 }
