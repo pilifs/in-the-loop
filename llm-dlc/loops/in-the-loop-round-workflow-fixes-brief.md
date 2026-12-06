@@ -29,7 +29,7 @@ Each fix is shown by replaying the failure on the records already on this machin
 
 1. **A setup landed before its record existed** (backlog #19, Jackson Core #1825). The setup run ended at 16:15 with its rebuild task job still out. The job passed a minute later, but the next `next` landed the setup (`setup-land`) instead of continuing it. The notes step then failed on an empty `## Setup record`, and the entry was dead-lettered. After the reboot the same case failed the same way again.
    - Continue a setup whose own jobs came back, as `continued: jobs-1` already does for a pin job.
-   - Check whether the narrowed worker view played a part. The first narrowed worker reported a pipeline-status command hitting a read-only database. If `jobs/setup.py record` cannot run under the view, the view must give it what it needs.
+   - **The narrowed worker view plays a part.** On 2026-12-06 Jackson's round 3 reassessment (`pr-jackson-core-1825-c56f36d76d7b`) reused the first assessment's setup request and its passing receipts. It still could not write its record: the view hides the comparison and routing file that the shared request names, so `jobs/setup.py check`, `record` and `judge` cannot load the request. The watcher wrote the record from the default checkout (`zwtxuluq`). Two fixes, proposed by that run: the comparison's own `setup.case` overrides the request's comparison path, or `worker_view` keeps a reused setup's comparison and routing file visible. Either way, a reused setup request loads from a later assessment's view. The first narrowed worker also reported a pipeline-status command hitting a read-only database.
    - **The parent should not have to repair setup.** Twice the parent brief recovered a setup fault itself: it rebuilt Jackson's record from three passing task receipts, and it rewrote Reactor's handoff (item 2). Recovery belongs in setup and the queue, so that every parent doesn't have to know how.
 2. **Setup ignored the plan's exact runtime pins** (Reactor Core #3707, entry `pr-reactor-core-3707-140bd9117d4d-brief`).
    - **What the plan said:** its `plan.json` pins the caller runtime and the checker to JDK 21.0.13+9 (Eclipse Adoptium, exact).
@@ -83,6 +83,7 @@ Each fix is shown by replaying the failure on the records already on this machin
    - **Where:** blocker texts from `single_run.py` name files by absolute path, and `brief_queue.py` copies them into commit messages, `llm-dlc/loops/queue.jsonl` and round results.
    - **Commit messages:** the trace manifests copy commit bodies, so `check` raised an ERROR three times on 2026-12-05/06. Each fix was a history rewrite during a live run.
    - **Committed files:** the same path stands in 48 lines of `queue.jsonl` on `develop` (40 on `main`, since 2026-11-24) and in round 1's results, and `check` passes them.
+   - **Setup records:** `jobs/setup.py record` writes the local mirror in its "Resolved from" line as a `file://` URL under the user's home (`.cache/in-the-loop/readiness-gates/s-full-mirror/`). Jackson's and Reactor's records have it, and `check` passes it.
 
    The fix:
    - the tools write repository-relative paths, or `~`;
@@ -116,7 +117,8 @@ Each fix gets the cheapest test that fails on today's code, tagged in `lib/tests
 - The 02:37 sequence starts nothing while the hold is set, and a parked family resumes when its condition is met.
 - The 05:56 seal gives the turn back to the library.
 - A phase that ends is landed, or flagged, within minutes.
-- No commit message, queue record or round result written by the queue carries an absolute home path.
+- No commit message, queue record, round result or setup record carries an absolute home path.
+- Jackson's round 3 setup writes its record from its own narrowed view.
 - A filter-stopped member is reported as held by policy in its round's seal.
 - The generated case prompts follow the precautions in item 10.
 
