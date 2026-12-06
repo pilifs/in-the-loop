@@ -357,6 +357,9 @@ def jdk_for(feature: int, exact: str | None, held: list[dict]) -> dict:
     if fits:
         best = fits[-1]
         return {"id": tool_id(f"jdk-{best['version']}"), "kind": "jdk", "path": best["path"], "feature": feature, "version": best["version"]}
+    # The publisher names a release without the `-LTS` its `release` file ends in (21.0.13+9-LTS is jdk-21.0.13+9
+    # there): the distribution is named as it is published, and the folder it unpacks to states the rest.
+    exact = exact.removesuffix("-LTS") if exact else exact
     name = tool_id(f"jdk-temurin-{exact or feature}")
     return {"id": name, "kind": "jdk-distribution", "vendor": "temurin", "feature": feature, **({"version": exact} if exact else {}), "as": f"downloads/{name}.tar.gz"}
 

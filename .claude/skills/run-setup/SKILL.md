@@ -51,6 +51,19 @@ setup made, and each is now a default that is recorded where a domain agent read
      each role. Each of those names is a task of the request, under that name. `expand` writes them for a case
      that uses the task template (the template's step on the same spec, with a receipt of its own), leaves a task
      you wrote under the name as you wrote it, and says which names a case without the template still lacks.
+     A plan may also pin the JDK a role runs on (`environments.ROLE`: `match`, `version`, and optionally `vendor`,
+     `treeSha256` or `jdkId`). `expand` reads the pins into the case (`planPins`) each time it runs, and gives the
+     template a release that is pinned exactly, so that JDK becomes one of the case's tools: pin again when
+     `expand` says the request's tools changed. Don't copy a plan's release into the case's own `jdkExact`: that
+     entry is for a release the case names itself, and a plan revised to another release is then refused against
+     it. When `expand` lists a case under `refused` (two releases of one feature version), its other cases are
+     written; revise the plan or the case's template and run it again. A case with tasks of its own names the
+     pinned JDK among its task's `tools` itself;
+   - **a request you reuse:** a later assessment of a comparison names the first assessment's request (its
+     comparison record has `setup.created: false`). Use it as it is: `check`, `record` and `judge` read it for
+     your assessment, from your own checkout, and you may not land changes to its folder. `expand` writes nothing
+     of your plan into it and prints what your plan pins and names beyond it (`leftAsFiled`); `record --into`
+     then says which of those the request's tasks do not meet.
      Three setups of one wave served `caller-runtime` as the template's `landed-tests`, said so in a judgment
      call, landed as complete and were refused by the proof stage (VF-108, 2026-12-04): a name is served by
      another task only through a record the tools read (step 5);
@@ -197,7 +210,10 @@ setup made, and each is now a default that is recorded where a domain agent read
    one is missing or insufficient, or is withheld and every claim needs it** (the route's task, a role every
    claim requires: the proof stage could admit nothing), naming the plan's task and the tasks that are ready: the
    setup is not complete, and its landing writes a stop in place of the handoff, so the entry waits where the
-   reason is said. A task under the plan's own name is held to its role too: one that `expand` wrote at `builds`
+   reason is said. The same holds for a runtime the plan pins (`plan.runtime`): while the JDK a role would run
+   on is not the pinned one, `record` says so in the proof stage's own words (`needs 21.0.13+9-LTS (exact),
+   prepared 1.8.0_512 from Eclipse Adoptium`) and exits 1. For a request you reuse from an earlier assessment,
+   `record --into PAGE` writes your page alone and leaves the request's own record as it is. A task under the plan's own name is held to its role too: one that `expand` wrote at `builds`
    because the template found no test is ready and does not serve a role that runs tests, and the record says so.
    The ways through, in the order to prefer them:
    - prepare the task under the plan's name (`expand`, or `add` for a task of your own);

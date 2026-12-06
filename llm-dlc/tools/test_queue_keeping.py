@@ -76,7 +76,7 @@ FAKE_PIPELINE = textwrap.dedent('''\
         print(json.dumps({"schema": "itl-job-collect/v1", "collected": collected, "already": [], "hooks": hooks,
                           "uncommitted": [{"id": name, "status": "failed", "applied": [], "conflicts": [], "attention": []} for name in owed],
                           "commit": {"summary": f"Record verification results for {len(done) + len(owed)} job(s)",
-                                     "body": f"Outputs applied for 0 of the {len(done)} job(s)."}}))
+                                     "body": f"Outputs applied for 0 of the {len(done)} job(s)." + os.environ.get("STANDIN_SAYS", "")}}))
     elif cmd == "commit-paths":
         print("verification")
     elif cmd == "run":
@@ -121,6 +121,19 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertIn("Record verification results for 2 job(s)", self.head("description"))
         self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only").split(), ["theirs.txt"])  # left where it was
         self.assertIsNone(queue_keeping.collect(self.run))  # nothing waits any more
+
+    @cost("tool")
+    def test_the_pipelines_words_reach_the_commit_naming_no_home_and_files_from_the_checkout(self):
+        # The pipeline's summary may quote a job's title or a path of this machine. `sync.py commit` refuses a message
+        # that names the home, and a collection must not fail on one: the words are made portable on the way.
+        self.back(self.JOB, "passed")
+        home = Path.home()
+        os.environ["STANDIN_SAYS"] = f" Its log is {self.root}/verification/results/{self.JOB}/log.txt, and its tools are under {home}/made-up-tools."
+        self.addCleanup(os.environ.pop, "STANDIN_SAYS", None)
+        queue_keeping.collect(self.run)
+        said = self.head("description")
+        self.assertIn(f"Its log is verification/results/{self.JOB}/log.txt, and its tools are under ~/made-up-tools.", said)
+        self.assertNotIn(str(home), said)
 
     def test_a_look_at_the_queue_says_what_came_back_and_which_results_to_triage(self):
         self.back(self.JOB, "passed")

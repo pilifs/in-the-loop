@@ -88,7 +88,9 @@ def collect(run: Run) -> dict | None:
             if said.get("integrityFailures"):
                 return {"collected": [], "attention": said["integrityFailures"]}
             return None  # every result here was collected before and is committed: nothing new to commit
-        title, body = said["commit"]["summary"], said["commit"]["body"]
+        # The pipeline's own words, which may quote a job's title or a path of this machine: `sync.py commit` refuses a
+        # message that names the home directory, and a collection must not fail on one.
+        title, body = (run_common.portable(said["commit"][part], root) for part in ("summary", "body"))
         hooks = [h for h in said.get("hooks") or [] if h.get("exitCode")]
         paths = pipeline(root, "commit-paths").stdout.split()
         c = subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "sync.py"), "commit", "--only", *paths,
@@ -273,7 +275,10 @@ def tend(run: Run) -> dict | None:
     if (run.read().get("workspace") or "").startswith("proof-line-"):
         import brief_queue
         data = brief_queue.read(run.root)
-        reaches = bool(brief_queue.proof_line.prefix(data["entries"]))
+        # The entries the dispatcher works on are the active family's (families.in_scope): until 2026-12-06 this asked
+        # for the entries at the head of the queue, which a brief that waits for its round stands before, so no look
+        # polled the dispatcher while a round was out and a phase that had ended waited until someone ran `next`.
+        reaches = brief_queue.polls(data)
         if data.get("assembly") and (reaches or run.read().get("dispatchPending")):
             # A look, not a handover of its own: when another `next` is at work (a landing), this one does nothing
             # and waits for nobody; the next look asks again. With no Proof Workflow entry left for the dispatcher

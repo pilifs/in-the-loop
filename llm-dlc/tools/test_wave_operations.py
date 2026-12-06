@@ -508,6 +508,429 @@ class PhasesThatWaitOnTheirJobs(unittest.TestCase):
         self.assertNotIn("attention", wave.by_name("c0"))
 
 
+class ASetupThatEndsOwing(unittest.TestCase):
+    """Jackson Core #1825, 2026-12-05 16:15Z: the setup's turn ended a minute after its rebuild job had finished and
+    before that job's result was collected. The next poll found no job of its own outstanding and none that had
+    returned since its turn ended, landed the setup, and the notes step failed on an empty `## Setup record`."""
+
+    RECORD = {"kind": "record", "why": "llm-dlc/loops/c0-brief-setup.md has no `## Setup record` section, or an empty one"}
+    PLAN = {"kind": "plan", "why": "observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium"}
+
+    def wave(self, owes):
+        wave = Wave(self)
+        wave.case(0)
+        wave.asked = []
+        wave.api.setup_owes = lambda root, entry, run: (wave.asked.append((run, wave.legs[run])), owes(wave.legs[run]))[1]
+        wave.poll()
+        while "c0-brief-setup" not in wave.legs:
+            wave.tick(), wave.poll()
+        wave.clock = wave.ends["c0-brief-setup"]   # its turn ends: no job of its own is out, and none returned since
+        return wave
+
+    def test_a_setup_that_ended_without_its_record_is_continued_and_lands_once_the_record_is_there(self):
+        wave = self.wave(lambda legs: self.RECORD if legs == 1 else None)
+        report = wave.poll()
+        brief = wave.by_name("c0-brief")
+        self.assertEqual(([run for _, run in wave.lands if run == "c0-brief-setup"], [run for _, run in wave.continued]), ([], ["c0-brief-setup"]),
+                         "continued in its session, not landed")
+        self.assertEqual((report["startedRuns"][0]["continued"], report["owed"]["c0-brief"]["kind"]), ("jobs-1", "record"))
+        self.assertEqual(brief["done"], ["setup-start"])
+        self.assertIn(("Record the continued project phase", 1), [(title, len(paths)) for title, paths in wave.commits])
+        wave.run()
+        self.assertEqual(set(wave.states().values()), {"done"})
+        self.assertEqual(([run for _, run in wave.lands].count("c0-brief-setup"), wave.legs["c0-brief-setup"]), (1, 2))
+        self.assertEqual([(a["kind"], a["legs"]) for a in brief["owed"]["asked"]], [("record", 1)])
+        self.assertNotIn("pending", brief["owed"])
+        self.assertEqual(brief["continued"][0]["after"], self.RECORD["why"])
+        ledger = wave.data["assemblyLedger"]
+        self.assertEqual((ledger["starts"], ledger["continuations"]), (3, 1), "a leg of the phase that was admitted, not a start")
+
+    def test_a_setup_is_not_continued_twice_for_one_thing_nor_more_than_twice_in_all(self):
+        wave = self.wave(lambda legs: self.RECORD)     # it never writes the record
+        wave.run()
+        self.assertEqual((wave.legs["c0-brief-setup"], [run for _, run in wave.lands].count("c0-brief-setup")), (2, 1),
+                         "asked once; then it lands as it is, and its notes step says what is missing")
+        self.assertIn(("c0-brief", "notes"), wave.calls)
+        # A record that is written and says the plan incomplete is another thing to continue it for: twice in all.
+        other = self.wave(lambda legs: [self.RECORD, self.PLAN, {"kind": "plan", "why": "another task"}, self.RECORD][min(legs, 4) - 1])
+        other.run()
+        brief = other.by_name("c0-brief")
+        self.assertEqual((other.legs["c0-brief-setup"], [a["kind"] for a in brief["owed"]["asked"]]), (3, ["record", "plan"]))
+        self.assertFalse(line.may_owe(brief, "c0-brief-setup", "handoff"))
+        # What the queue cannot read is not held against the run, and nothing is asked of a phase that is not a setup.
+        unread = self.wave(lambda legs: (_ for _ in ()).throw(OSError("no such workspace")))
+        unread.run()
+        self.assertEqual((unread.legs["c0-brief-setup"], set(unread.states().values())), (1, {"done"}))
+        self.assertEqual({run for run, _ in unread.asked}, {"c0-brief-setup"})
+
+    def test_a_setup_somebody_continued_since_it_was_found_to_owe_is_not_continued_a_second_time_for_it(self):
+        """The watcher continues by hand a setup that is to be continued (`single_run.py start`), or a `next` is cut off
+        after it started the run and before it recorded that. When that leg ended, the dispatcher still found the
+        setup pending, and continued it once more for the same thing."""
+        wave = self.wave(lambda legs: self.RECORD if legs == 1 else None)
+        wave.data["hold"] = {"since": "t0", "by": "a person", "reason": "nothing new starts"}     # so the dispatcher continues nothing by itself
+        wave.poll()
+        brief = wave.by_name("c0-brief")
+        self.assertEqual((brief["owed"]["pending"], wave.continued), ({**self.RECORD, "legs": 1}, []), "found to owe, in its first leg")
+        wave.begin("c0-brief-setup", "setup")      # the watcher's own `single_run.py start c0-brief-setup`
+        del wave.data["hold"]
+        wave.run()
+        self.assertEqual((wave.continued, wave.legs["c0-brief-setup"], [run for _, run in wave.lands].count("c0-brief-setup")), ([], 2, 1),
+                         "the leg it has had since is the continuation: it lands")
+        self.assertEqual(([(a["kind"], a["legs"]) for a in brief["owed"]["asked"]], "pending" in brief["owed"]), ([("record", 1)], False),
+                         "and is counted as one")
+        self.assertEqual(set(wave.states().values()), {"done"})
+
+    def test_a_landing_somebody_asked_for_is_on_record_until_the_run_is_continued(self):
+        """What the notes step reads before it sends a setup back (brief_queue.step): a run that was landed as it
+        stands, by `next --finish`, is not returned to its agent for what its landing shows."""
+        wave = self.wave(lambda legs: None)
+        wave.status["c0-brief-setup"] = 1          # it did not end well: the watcher's to read
+        wave.poll()
+        brief = wave.by_name("c0-brief")
+        self.assertIn("did not end well", brief["attention"]["why"])
+        self.assertNotIn("asIs", brief)
+        inner, seen = wave.api.step, []
+
+        def step(root, data, e, cfg, due, done):
+            if due == "notes":
+                seen.append(dict(e.get("asIs") or {}))
+            return inner(root, data, e, cfg, due, done)
+        wave.api.step = step
+        wave.poll(acknowledge=("c0-brief-setup", brief["generation"]))
+        self.assertEqual([(a["run"], a["legs"]) for a in seen], [("c0-brief-setup", 1)], "the notes step finds whose word landed it, and which leg")
+        # A setup the dispatcher continues is another leg: what is landed after it was not asked for as it stood.
+        other = self.wave(lambda legs: self.RECORD if legs == 1 else None)
+        other.by_name("c0-brief")["asIs"] = {"run": "c0-brief-setup", "legs": 1, "at": "t0"}
+        other.poll()
+        self.assertEqual((other.continued[0][1], "asIs" in other.by_name("c0-brief")), ("c0-brief-setup", False))
+
+    def test_what_a_setup_run_may_still_be_continued_for(self):
+        asked = lambda *kinds: {"owed": {"run": "s", "asked": [{"kind": k} for k in kinds]}}       # noqa: E731
+        self.assertTrue(all(line.may_owe({}, "s", kind) for kind in ("record", "plan", "handoff")))
+        self.assertFalse(line.may_owe({}, "s", "something-else"))
+        self.assertEqual([line.may_owe(asked("record"), "s", kind) for kind in ("record", "plan", "handoff")], [False, True, True], "never twice for one thing")
+        # A handoff that refuses a setup whose record had already said its plan incomplete says nothing new.
+        self.assertEqual([line.may_owe(asked("plan"), "s", kind) for kind in ("record", "handoff")], [True, False])
+        self.assertFalse(line.may_owe(asked("record", "handoff"), "s", "plan"), "twice in all")
+        self.assertTrue(line.may_owe(asked("record", "handoff"), "another-run", "plan"), "what another run of the entry was asked is not this run's")
+        entry = asked("record")
+        line.owe(entry, "s", "plan", "why")
+        self.assertEqual(entry["owed"], {"run": "s", "asked": [{"kind": "record"}], "pending": {"kind": "plan", "why": "why"}})
+        # Counted when the run is continued, once; a return that was counted where it was made is given its leg.
+        self.assertEqual(line.counted(entry, "s", 2, "t5"), {"kind": "plan", "why": "why"})
+        self.assertEqual(entry["owed"], {"run": "s", "asked": [{"kind": "record"}, {"kind": "plan", "why": "why", "legs": 2, "at": "t5"}]})
+        self.assertIsNone(line.counted(entry, "s", 3, "t6"), "nothing is pending")
+        back = {}
+        line.owe(back, "s", "handoff", "refused", legs=1, at="t7")
+        self.assertEqual((back["owed"]["asked"], back["owed"]["pending"], line.may_owe(back, "s", "handoff")),
+                         ([{"kind": "handoff", "why": "refused", "at": "t7", "by": "notes"}], {"kind": "handoff", "why": "refused", "legs": 1}, False))
+        line.counted(back, "s", 1, "t8")
+        self.assertEqual(back["owed"], {"run": "s", "asked": [{"kind": "handoff", "why": "refused", "at": "t7", "by": "notes", "legs": 1}]})
+
+    def test_a_handoff_the_gate_would_refuse_sends_the_setup_back_once_and_its_landing_comes_again(self):
+        """Reactor Core #3707, 2026-12-06: the handoff written when the setup landed admitted no claim (the plan pinned
+        JDK 21, the setup had prepared JDK 8), and that was first said at the start of the domain phase, where the
+        entry could only be set aside. The notes step now sends the setup back (brief_queue.step)."""
+        wave = self.wave(lambda legs: None)
+        inner, returned = wave.api.step, []
+
+        def step(root, data, e, cfg, due, done):
+            run = e["runs"].get("setup")
+            if due == "notes" and line.may_owe(e, run, "handoff"):
+                wave.calls.append((e["name"], due))
+                line.owe(e, run, "handoff", self.PLAN["why"], legs=wave.legs[run], at=f"t{wave.clock}")
+                e["done"].remove("setup-land")
+                returned.append(wave.clock)
+                return {"project": e["project"], "setupReturned": run, "next": "the setup run is continued"}
+            return inner(root, data, e, cfg, due, done)
+        wave.api.step = step
+        wave.gate["verification/projects/p/repo0/0/pins"] = "its setup hands off a failed task"   # and it stays refused
+        reports = wave.run()
+        brief = wave.by_name("c0-brief")
+        self.assertEqual(len(returned), 1, "sent back once")
+        self.assertEqual((wave.legs["c0-brief-setup"], [run for _, run in wave.lands].count("c0-brief-setup"), wave.calls.count(("c0-brief", "notes"))), (2, 2, 2),
+                         "the same run, continued, landed again, and its notes step taken again")
+        self.assertEqual([(a["kind"], a["legs"], a["by"]) for a in brief["owed"]["asked"]], [("handoff", 1, "notes")], "counted once: where it was made")
+        # What it still cannot meet is set aside with the gate's reason, as before, and no domain phase is started for it.
+        self.assertEqual(brief[dead_letter.LIST]["blocker"]["kind"], "handoff")
+        self.assertNotIn("c0-brief", wave.legs)
+        self.assertTrue(any(r.get("owed") for r in reports))
+
+
+class WhatASetupOwesAndWhatTheQueueWritesItself(unittest.TestCase):
+    """brief_queue's own part, on files of this test's: what a setup that ended has not left behind (setup_owes), the
+    record the queue has the tool write (write_setup_record), and the notes step that sends a refused setup back."""
+
+    CASE = "verification/projects/made-up/library/7/aaaa-bbbb"
+    RUN = "pr-x-brief-setup"
+    PAGE = "llm-dlc/loops/pr-x-brief-setup.md"
+    FULL = "## Setup record\n\n" + "\n\n".join(f"### {title}\n\nSomething." for title in queue.single_run.SETUP_SECTIONS) + "\n"
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.work = self.root / "workspace"          # the setup run's own checkout
+        for base in (self.root, self.work):
+            (base / self.CASE).mkdir(parents=True)
+            (base / "llm-dlc/loops").mkdir(parents=True)
+            (base / "verification/setups/made-up").mkdir(parents=True)
+        self.pair(created=True)
+        (self.root / "verification/setups/made-up/request.json").write_text("{}")
+        run = self.root / "llm-dlc/loop-summaries" / f"single-{self.RUN}"
+        run.mkdir(parents=True)
+        (run / "watch.json").write_text(json.dumps({"session": "s", "folder": str(self.work), "workspace": "proof-line-x",
+                                                    "setup": {"brief": self.CASE + "/brief.md", "record": self.PAGE,
+                                                              "routingIndex": {"path": "llm-dlc/loops/pr-x-brief.routing.json", "sha256": "0" * 64}}}))
+        self.entry = {"name": "pr-x-brief", "project": self.CASE, "copy": self.CASE + "/brief.md", "source": self.CASE + "/brief.md",
+                      "done": ["setup-start", "setup-land"], "runs": {"setup": self.RUN}}
+
+    def pair(self, created):
+        for base in (self.root, self.work):
+            (base / self.CASE / "comparison.json").write_text(json.dumps({
+                "url": "https://github.com/made-up/library/pull/7", "before": "a", "after": "b",
+                "setup": {"request": "verification/setups/made-up/request.json", "case": "pr-7", "created": created}}))
+
+    def test_what_a_setup_that_ended_has_not_left_behind_is_read_from_its_own_checkout(self):
+        owes = lambda: queue.setup_owes(self.root, self.entry, self.RUN)
+        self.assertEqual(owes()["kind"], "record", "no page at all")
+        (self.work / self.PAGE).write_text("# Setup\n\n## What was asked\n\nA request.\n\n## Setup record\n")
+        said = owes()
+        self.assertEqual(said["kind"], "record")
+        self.assertIn(f"{self.PAGE} has no `## Setup record` section, or an empty one", said["why"])
+        (self.work / self.PAGE).write_text("# Setup\n\n" + self.FULL.replace("### What was withheld, and why\n\nSomething.", "### What was withheld, and why\n"))
+        self.assertIn("lacks, or has empty: What was withheld, and why", owes()["why"])
+        (self.work / self.PAGE).write_text("# Setup\n\n" + self.FULL)
+        self.assertIsNone(owes(), "written, and its setup wrote no record that says otherwise")
+        # The record its own setup wrote says the plan incomplete: a task nothing serves, a runtime that is not the pinned one.
+        record = self.work / "verification/setups/made-up/setup-record.json"
+        record.write_text(json.dumps({"plan": {"complete": False, "tasks": [{"planTask": "caller-runtime", "state": "missing", "why": "the plan names the task `caller-runtime`"}],
+                                               "runtime": [{"role": "observation", "why": f"observation: needs 21 (exact); see {self.work}/verification/setups/made-up/x"}]}}))
+        said = owes()
+        self.assertEqual(said["kind"], "plan")
+        self.assertIn("the plan names the task `caller-runtime`; observation: needs 21 (exact); see verification/setups/made-up/x", said["why"])
+        self.assertNotIn(str(self.root), said["why"])
+        record.write_text(json.dumps({"plan": {"complete": True, "tasks": []}}))
+        self.assertIsNone(owes())
+        # A later assessment that reuses the request is not asked for the request's own record.
+        record.write_text(json.dumps({"plan": {"complete": False, "tasks": [{"planTask": "t", "state": "missing", "why": "w"}]}}))
+        self.pair(created=False)
+        self.assertIsNone(owes())
+
+    def test_the_queue_has_the_record_written_by_the_tool_where_a_setup_landed_without_one(self):
+        ran = []
+
+        def tool(command, **kw):
+            ran.append((command[2:], {k: kw["env"].get(k) for k in ("ITL_SETUP_COMPARISON", "ITL_SETUP_ROUTING_INDEX")}))
+            wrote = []
+            if "--into" in command:
+                (self.root / self.PAGE).write_text("# Setup\n\n" + self.FULL)
+                wrote.append(self.PAGE)
+            return SimpleNamespace(returncode=0, stdout=json.dumps({"record": wrote}), stderr="")
+        with mock.patch.object(queue.subprocess, "run", tool):
+            wrote = queue.write_setup_record(self.root, self.entry, self.RUN)
+            self.assertEqual(wrote, [self.PAGE])
+            self.assertEqual(ran, [(["record", "verification/setups/made-up/request.json", "--into", self.PAGE],
+                                    {"ITL_SETUP_COMPARISON": self.CASE + "/comparison.json",
+                                     "ITL_SETUP_ROUTING_INDEX": json.dumps({"path": "llm-dlc/loops/pr-x-brief.routing.json", "sha256": "0" * 64})})])
+            self.assertEqual(queue.write_setup_record(self.root, self.entry, self.RUN), [], "a page that has its record is left alone")
+            self.assertEqual(len(ran), 1)
+            # A later assessment whose request has no record of its own yet: that one first, read as the request names it.
+            (self.root / self.PAGE).unlink()
+            self.pair(created=False)
+            del ran[:]
+            queue.write_setup_record(self.root, self.entry, self.RUN)
+            self.assertEqual([(args, env["ITL_SETUP_COMPARISON"]) for args, env in ran],
+                             [(["record", "verification/setups/made-up/request.json"], None),
+                              (["record", "verification/setups/made-up/request.json", "--into", self.PAGE], self.CASE + "/comparison.json")])
+            # Nothing is asked of a comparison that names no request on this line.
+            (self.root / self.PAGE).unlink()
+            (self.root / "verification/setups/made-up/request.json").unlink()
+            del ran[:]
+            self.assertEqual((queue.write_setup_record(self.root, self.entry, self.RUN), ran), ([], []))
+
+    def test_a_record_tool_that_fails_is_said_in_the_log_and_what_it_had_written_is_committed(self):
+        # A later assessment: the request's own record is written, and the call for the page then fails (its request
+        # cannot be read for this assessment). Until 2026-12-06 the tool's words were dropped, the notes step said
+        # only "continue the setup run", and the request's record stayed uncommitted in the watcher's working copy.
+        self.pair(created=False)
+        record = "verification/setups/made-up/setup-record.json"
+        given, said, commits = [], [], []
+
+        def tool(command, **kw):
+            given.append(kw.get("timeout"))
+            if "--into" in command:
+                return SimpleNamespace(returncode=1, stdout="", stderr="setup.py: verification/setups/made-up/request.json: not a setup request:\n"
+                                                                       "  case pr-7: missing or invalid immutable comparison\n")
+            (self.root / record).write_text("{}")
+            return SimpleNamespace(returncode=0, stdout=json.dumps({"record": [record]}), stderr="")
+        with mock.patch.object(queue.subprocess, "run", tool), mock.patch.object(queue, "log", lambda root, action, name, **fields: said.append((action, name, fields))), \
+                mock.patch.object(queue, "commit", lambda root, paths, title, body: commits.append((paths, title, body))):
+            self.assertEqual(queue.write_setup_record(self.root, self.entry, self.RUN), [record])
+        self.assertTrue(given and all(limit and limit <= 600 for limit in given), "each call of the tool has a limit")
+        (action, name, fields), = said
+        self.assertEqual((action, name, fields["run"], fields["record"]), ("setup-record", "pr-x-brief", self.RUN, [record]))
+        self.assertEqual(fields["failed"], {"command": f"python3 jobs/setup.py record verification/setups/made-up/request.json --into {self.PAGE}", "exit": 1,
+                                            "said": "setup.py: verification/setups/made-up/request.json: not a setup request: case pr-7: missing or invalid "
+                                                    "immutable comparison"})
+        (paths, title, body), = commits
+        self.assertEqual((paths, title), ([queue.LOG, record], "Keep the setup record written for pr-x-brief"))
+        self.assertIn("missing or invalid immutable comparison", body)
+        # A tool that does not end is stopped, and said the same way; with nothing written there is nothing to commit.
+        del said[:], commits[:]
+        (self.root / record).unlink()
+
+        def hangs(command, **kw):
+            raise queue.subprocess.TimeoutExpired(command, kw["timeout"])
+        with mock.patch.object(queue.subprocess, "run", hangs), mock.patch.object(queue, "log", lambda root, action, name, **fields: said.append((action, name, fields))), \
+                mock.patch.object(queue, "commit", lambda root, paths, title, body: commits.append((paths, title, body))):
+            self.assertEqual(queue.write_setup_record(self.root, self.entry, self.RUN), [])
+        self.assertEqual((said[0][2]["failed"]["exit"], "had not ended after 300 seconds" in said[0][2]["failed"]["said"], commits), (None, True, []))
+        # A record that only says the setup incomplete (the tool exits 1 and says what it wrote) is no failure.
+        del said[:]
+        with mock.patch.object(queue.subprocess, "run", lambda command, **kw: SimpleNamespace(returncode=1, stdout=json.dumps({"record": [record]}), stderr="ERROR pr-7: the setup is not complete")), \
+                mock.patch.object(queue, "log", lambda root, action, name, **fields: said.append((action, name, fields))), \
+                mock.patch.object(queue, "commit", lambda root, paths, title, body: commits.append((paths, title, body))):
+            self.assertEqual(queue.write_setup_record(self.root, self.entry, self.RUN), [record])
+        self.assertEqual((said, commits), ([], []))
+
+    def notes(self, handoff, wrote=(), data=None, pinned=None):
+        import project_evidence
+        said, commits = [], []
+        if pinned is not None:
+            self.enterContext(mock.patch.object(queue, "pinned_by_views", lambda root, data: dict(pinned)))
+        with mock.patch.object(queue, "run_tool", lambda root, *a: {"changed": []}), mock.patch.object(queue, "write_setup_record", lambda *a: list(wrote)), \
+                mock.patch.object(queue, "commit", lambda root, paths, title, body: commits.append((paths, title, body))), \
+                mock.patch.object(queue, "log", lambda root, action, name, **fields: said.append({"action": action, **fields})), \
+                mock.patch.object(project_evidence, "handoff", handoff), mock.patch.object(project_evidence.job_setup, "queue_view", lambda: {}):
+            return queue.step(self.root, {"entries": [self.entry], **(data or {})}, self.entry, {}, "notes", False), said, commits
+
+    def test_a_handoff_that_admits_no_claim_is_refused_where_the_setup_lands_and_the_setup_goes_back(self):
+        refused = {"url": "u", "tasks": [], "roleAdmission": {"eligible": [], "blocked": {
+            "R1": "observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium"}, "prepared": {}, "roleStops": {}}}
+        stop, said, commits = self.notes(lambda root, pair, view: refused)
+        self.assertEqual(stop["setupReturned"], self.RUN)
+        self.assertEqual(self.entry["done"], ["setup-start"], "its landing is due again once it has been continued")
+        self.assertEqual(self.entry["owed"]["pending"], {"kind": "handoff", "why": "observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium",
+                                                         "legs": 0})
+        self.assertEqual(said[0]["setupReturned"]["run"], self.RUN)
+        self.assertIn("The handoff written from it is refused (observation: needs 21.0.13+9-LTS (exact)", commits[0][2])
+        self.assertTrue((self.root / self.CASE / "handoff.json").is_file(), "what the gate read is on the line for the setup's agent")
+        # Continued once for it (the dispatcher's record), landed again, and refused again: not sent back a second time.
+        self.entry.update(done=["setup-start", "setup-land"], owed={"run": self.RUN, "asked": [{"kind": "handoff", "why": "w", "legs": 1}]})
+        self.assertIsNone(self.notes(lambda root, pair, view: refused)[0])
+        self.assertEqual(self.entry["done"], ["setup-start", "setup-land"])
+
+    REFUSED = {"url": "u", "tasks": [], "roleAdmission": {"eligible": [], "blocked": {"R1": "needs 21, prepared 8"}, "prepared": {}, "roleStops": {}}}
+
+    def test_a_return_is_counted_where_the_notes_step_makes_it_so_a_setup_is_sent_back_once_whoever_lands_it_next(self):
+        """Until 2026-12-06 a return was counted only when the dispatcher continued the run. A setup that stood as
+        `attention` was not continued; the watcher's `next --finish` landed it again, the notes step found nothing
+        counted and sent it back again, at every `--finish`."""
+        stop, _, _ = self.notes(lambda root, pair, view: self.REFUSED)
+        self.assertEqual((stop["setupReturned"], [(a["kind"], a["by"]) for a in self.entry["owed"]["asked"]]), (self.RUN, [("handoff", "notes")]))
+        self.assertFalse(line.may_owe(self.entry, self.RUN, "handoff"))
+        for _ in range(3):     # landed again with nothing continued in between: the notes step is taken, and that is all
+            self.entry["done"] = ["setup-start", "setup-land"]
+            stop, said, commits = self.notes(lambda root, pair, view: self.REFUSED)
+            self.assertEqual((stop, self.entry["done"], len(self.entry["owed"]["asked"])), (None, ["setup-start", "setup-land"], 1))
+            self.assertNotIn("setupReturned", said[0])
+
+    def test_a_setup_is_not_sent_back_for_a_landing_somebody_asked_for_nor_where_the_dispatcher_continues_nothing(self):
+        # `next --finish RUN GENERATION` landed the run as it stands (proof_line.admit leaves `asIs`): no return.
+        self.entry["asIs"] = {"run": self.RUN, "legs": 0, "at": "t1"}
+        stop, said, commits = self.notes(lambda root, pair, view: self.REFUSED)
+        self.assertEqual((stop, self.entry["done"], "owed" in self.entry), (None, ["setup-start", "setup-land"], False))
+        self.assertNotIn("The handoff written from it is refused", commits[0][2])
+        # The word was for the leg it named: a later leg's landing is the dispatcher's own, and is sent back.
+        self.entry["asIs"] = {"run": self.RUN, "legs": 7, "at": "t1"}
+        self.assertEqual(self.notes(lambda root, pair, view: self.REFUSED)[0]["setupReturned"], self.RUN)
+        # Under `autoLand=0` nothing continues a run but a person: no return is made that nobody would count.
+        self.entry.pop("asIs")
+        self.entry.update(done=["setup-start", "setup-land"], owed={})
+        stop, _, _ = self.notes(lambda root, pair, view: self.REFUSED, data={"assembly": {"autoLand": 0}})
+        self.assertEqual((stop, self.entry["done"], self.entry["owed"]), (None, ["setup-start", "setup-land"], {}))
+        self.assertEqual(self.notes(lambda root, pair, view: self.REFUSED, data={"assembly": {"autoLand": 1}})[0]["setupReturned"], self.RUN)
+
+    def test_a_handoff_that_is_kept_for_a_view_is_judged_as_it_stands_and_its_setup_is_not_sent_back_for_it(self):
+        """A handoff that a view which is out pins is not written again. Until 2026-12-06 the one that was not written
+        was the one judged: a setup was sent back for a file the queue then left as it was, and the commit said
+        "the handoff written from it"."""
+        handoff = self.root / self.CASE / "handoff.json"
+        handoff.write_text(json.dumps({"url": "u", "tasks": [{"name": "t"}]}))          # what the view's readers were given: it admits its claims
+        given, pin = handoff.read_bytes(), {self.CASE + "/handoff.json": "the view repaired of round 2 of campaign"}
+        stop, said, commits = self.notes(lambda root, pair, view: self.REFUSED, pinned=pin)
+        self.assertEqual((stop, self.entry["done"], "owed" in self.entry, handoff.read_bytes()), (None, ["setup-start", "setup-land"], False, given))
+        self.assertEqual(said[0]["handoffKept"], {"path": self.CASE + "/handoff.json", "pinnedBy": pin[self.CASE + "/handoff.json"]})
+        self.assertNotIn("The handoff written from it", commits[0][2])
+        self.assertIn(f"The handoff {self.CASE}/handoff.json is pinned by the view repaired of round 2 of campaign and stands as it was.", commits[0][2])
+        # The one that stands is refused by the gate: said, with the file left, and still no return for it.
+        handoff.write_text(json.dumps(self.REFUSED))
+        stop, said, commits = self.notes(lambda root, pair, view: {"url": "u", "tasks": [{"name": "t"}]}, pinned=pin)
+        self.assertEqual((stop, "owed" in self.entry, said[0]["handoffKept"]["refused"]), (None, False, "needs 21, prepared 8"))
+        self.assertIn("as it stands it is refused (needs 21, prepared 8), and the setup is not sent back for a file it cannot change", commits[0][2])
+        self.assertNotIn("setupReturned", said[0])
+
+    def test_a_setup_that_lands_again_leaves_a_handoff_that_a_view_which_is_out_has_pinned(self):
+        # The notes step writes the handoff at every landing of a setup, and a setup that was sent back lands twice.
+        # A handoff that a round's view names with its digest is what that round's workers were given: it is left,
+        # and the log says who pins it (the 07:15 rewrite of 2026-12-06 was the recheck's; this is the same rule here).
+        first = {"url": "u", "tasks": [{"name": "t"}]}
+        self.notes(lambda root, pair, view: first)
+        handoff = self.root / self.CASE / "handoff.json"
+        given = handoff.read_bytes()
+        later = {"name": "pr-y-brief", "state": "queued", "member": {"parent": "campaign", "round": "2", "slot": "y--second"},
+                 "view": {"name": "repaired", "assets": [{"path": self.CASE + "/handoff.json", "sha256": "0" * 64}]}}
+        import project_evidence
+        said, commits = [], []
+        with mock.patch.object(queue, "run_tool", lambda root, *a: {"changed": []}), mock.patch.object(queue, "write_setup_record", lambda *a: []), \
+                mock.patch.object(queue, "commit", lambda root, paths, title, body: commits.append((paths, title, body))), \
+                mock.patch.object(queue, "log", lambda root, action, name, **fields: said.append({"action": action, **fields})), \
+                mock.patch.object(project_evidence, "handoff", lambda root, pair, view: {"url": "u", "tasks": []}), \
+                mock.patch.object(project_evidence.job_setup, "queue_view", lambda: {}):
+            queue.step(self.root, {"entries": [self.entry, later]}, self.entry, {}, "notes", False)
+        self.assertEqual(handoff.read_bytes(), given)
+        self.assertEqual(said[0]["handoffKept"], {"path": self.CASE + "/handoff.json", "pinnedBy": "the view repaired of round 2 of campaign"})
+        self.assertNotIn(self.CASE + "/handoff.json", commits[0][0])
+        self.notes(lambda root, pair, view: {"url": "u", "tasks": []})     # with no view out, it is written as the setup now stands
+        self.assertNotEqual(handoff.read_bytes(), given)
+
+    def test_a_handoff_that_still_admits_a_claim_is_not_refused(self):
+        import project_evidence
+        blocked = {"R1": "observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium"}
+        self.assertEqual(project_evidence.refusal({"roleAdmission": {"eligible": [], "blocked": blocked}}), blocked["R1"])
+        self.assertIsNone(project_evidence.refusal({"roleAdmission": {"eligible": ["R2"], "blocked": blocked}}), "one claim can still be asked")
+        for none in (None, {}, {"roleAdmission": {"eligible": ["R1"], "blocked": {}}}):
+            self.assertIsNone(project_evidence.refusal(none))
+        stop, said, commits = self.notes(lambda root, pair, view: {"url": "u", "tasks": [], "roleAdmission": {"eligible": ["R2"], "blocked": blocked}})
+        self.assertEqual((stop, self.entry["done"]), (None, ["setup-start", "setup-land"]), "the setup is not sent back for it")
+
+    def test_a_handoff_that_cannot_be_written_sends_the_setup_back_with_no_path_of_this_machine_in_its_reason(self):
+        def broken(root, pair, view):
+            raise ValueError(f"the setup is not complete: {self.root}/verification/setups/made-up/setup-record.json names no ready task")
+        stop, said, commits = self.notes(broken)
+        self.assertEqual(self.entry["owed"]["pending"]["why"], "the setup is not complete: verification/setups/made-up/setup-record.json names no ready task")
+        self.assertNotIn(str(self.root), commits[0][2])
+        self.assertTrue((self.root / self.CASE / "setup-stop.json").is_file())
+
+    def test_the_record_the_queue_had_written_is_committed_with_the_notes_and_said(self):
+        wrote = ["verification/setups/made-up/setup-record.json", self.PAGE]
+        stop, said, commits = self.notes(lambda root, pair, view: {"url": "u", "tasks": []}, wrote)
+        self.assertIsNone(stop)
+        self.assertEqual(said[0]["record"], wrote)
+        self.assertTrue(set(wrote) <= set(commits[0][0]))
+        self.assertIn("landed without a 'Setup record' section, so brief_queue.py had jobs/setup.py write it", commits[0][2])
+        self.assertNotIn("recordWrittenBy", self.notes(lambda root, pair, view: {"url": "u", "tasks": []})[1][0])
+
+    def test_a_handoff_some_claims_pass_and_a_reused_requests_refusal_send_nothing_back(self):
+        partly = {"url": "u", "tasks": [], "roleAdmission": {"eligible": ["R1"], "blocked": {"R2": "compile: needs 21"}}}
+        self.assertIsNone(self.notes(lambda root, pair, view: partly)[0], "the gate withholds the claims that need the role, and the rest go on")
+        self.assertIsNone(self.notes(lambda root, pair, view: {"url": "u", "tasks": []})[0])
+        self.pair(created=False)
+        refused = {"url": "u", "tasks": [], "roleAdmission": {"eligible": [], "blocked": {"R1": "observation: needs 21"}}}
+        self.assertIsNone(self.notes(lambda root, pair, view: refused)[0], "a later assessment cannot change the request it reuses")
+        self.assertNotIn("owed", self.entry)
+
+
 class BlocksAndRefusals(unittest.TestCase):
     def test_a_blocked_entry_leaves_for_the_dead_letter_list_and_the_queue_reaches_the_brief_behind_it(self):
         """JUnit #6307's original (a frozen routing) and Spring #37234's (VF-108) each stopped every brief behind them:

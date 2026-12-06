@@ -14,6 +14,7 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import immutable
 
 import families
+import proving
 import rounds
 
 STAGES = ("generate", "setup", "domain")
@@ -502,6 +503,9 @@ def marker(entry, root, kind):
 def event(root, entry, action, stage, run, **fields):
     import immutable
     # A single generation may park on several distinct readiness operations.
+    import run_common
+    # An event is committed with its case: a blocker's words name files relative to the checkout, or with `~`.
+    fields = run_common.portable_value(fields, root)
     payload = {"schema": "proof-line-event/v1", "case": entry["project"], "generation": entry["generation"],
                "toolRevision": entry["toolRevision"], "profile": entry.get("profile", []), "producer": run,
                "stage": stage, "action": action, **fields}
@@ -553,6 +557,72 @@ def charge_admission(ledger, policy, run, continuation, stage=None, *, batch=Non
 @contextlib.contextmanager
 def _untimed(root, run):
     yield lambda kind, name: contextlib.nullcontext()
+
+
+# A setup phase that ended by itself is not always done: its agent may have ended its turn before its last job was
+# collected, or with a record that says the setup is incomplete. Jackson Core #1825's setup ended at 16:15 on
+# 2026-12-05 one minute after its rebuild job had finished and before that job's result was collected; the next poll
+# found no job outstanding and none returned since, landed it, and the notes step then failed on an empty `## Setup
+# record`. What a setup owes when it ends is asked of the queue (`api.setup_owes`: its record, and its record's own
+# word on its plan), and the handoff a landing writes may send it back as well (brief_queue.step, `notes`). For each
+# the same run is continued, in its session, as it is when its jobs return. Never twice for one kind, and
+# OWED_LIMIT times at most: a setup that still owes after that lands as it is, and its entry is set aside with the
+# reason, as before. A continuation is counted (`asked`) where it is made: by the dispatcher when it continues the
+# run, by the notes step when it sends a landed setup back (whoever then continues it), and here when the run has
+# had a leg since it was found to owe (the watcher continued it by hand, or a `next` was cut off before it recorded
+# its own start), so that nothing is asked of a run twice because the count was kept somewhere else.
+OWED_LIMIT = 2
+# The kinds, and for each the kinds after which it is not asked again: a handoff that refuses a setup whose record
+# already said its plan incomplete says nothing the agent was not continued for.
+OWED = {"record": (), "plan": (), "handoff": ("plan",)}
+
+
+def owed_of(entry, run):
+    """What RUN has been continued for, and what it is to be continued for next: {"run", "asked": [...], "pending"?}."""
+    owed = entry.get("owed") or {}
+    return owed if owed.get("run") == run else {"run": run, "asked": []}
+
+
+def may_owe(entry, run, kind):
+    """Whether the setup run RUN may be continued for something of KIND that it owes."""
+    asked = [a.get("kind") for a in owed_of(entry, run).get("asked") or []]
+    return kind in OWED and len(asked) < OWED_LIMIT and kind not in asked and not any(k in asked for k in OWED[kind])
+
+
+def owe(entry, run, kind, why, *, legs=None, at=None):
+    """RUN is to be continued for what it owes: the dispatcher continues it when its stage has a running slot. LEGS:
+    how many legs the run had when this was found, so that a leg it has had since is seen. AT: counted now, at this
+    time (the notes step's return of a landed setup), and not again when the run is continued."""
+    owed = owed_of(entry, run)
+    asked = [*(owed.get("asked") or []), *([{"kind": kind, "why": why, "at": at, "by": "notes"}] if at is not None else [])]
+    entry["owed"] = {**owed, "asked": asked, "pending": {"kind": kind, "why": why, **({"legs": legs} if legs is not None else {})}}
+
+
+def counted(entry, run, legs, at):
+    """What RUN was to be continued for has been asked of it, in the leg after LEGS: on record once, and no longer
+    pending. A return the notes step counted already is given its leg, not a second row."""
+    owed = owed_of(entry, run)
+    pending = owed.get("pending")
+    if not pending:
+        return None
+    rows = [dict(a) for a in owed.get("asked") or []]
+    row = next((a for a in rows if a.get("kind") == pending["kind"] and "legs" not in a), None)
+    if row is not None:
+        row["legs"] = legs
+    else:
+        rows.append({"kind": pending["kind"], "why": pending["why"], "legs": legs, "at": at})
+    entry["owed"] = {"run": run, "asked": rows}
+    return {"kind": pending["kind"], "why": pending["why"]}
+
+
+def session_of(api, root, run):
+    """The session a run's own record names, or None: for a start whose step could not say (the run was there
+    already: an earlier `next` started it and was cut off before the queue recorded the step)."""
+    tool = getattr(api, "single_run", None)
+    try:
+        return tool.Run(root, run).read().get("session") if tool else None
+    except (OSError, ValueError, AttributeError):
+        return None
 
 
 def phase_of(root, entry, stage, run, end, jobs):
@@ -686,21 +756,50 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 target["resumeReady"] = key
             else:
                 target["finished"] = [run, token]
+                # A landing somebody asked for, of the run as it stands: the notes step sends no such setup back
+                # (brief_queue.step), since its answer would be the same word again, without end.
+                target["asIs"] = {"run": run, "legs": budget.legs(run) if hasattr(budget, "legs") else None, "at": clock()}
             acknowledge = parked = resume = None
-        def settings(e):
-            return {**api.effective(data, e), "workspace": "proof-line-" + digest(e["project"])[:18], "cycles": "1",
-                    "session": "new", "generateSession": "new", "memory": str(policy["sessionGiB"]) + "G"}
+        def settings(e, stage=None):
+            s = {**api.effective(data, e), "workspace": "proof-line-" + digest(e["project"])[:18], "cycles": "1",
+                 "session": "new", "generateSession": "new", "memory": str(policy["sessionGiB"]) + "G"}
+            if stage == "domain" and (key := proving.key_of(e)):
+                # A turn of a proving session (proving.py): in the session's own workspace, continuing its session,
+                # or starting the key's first one (and the first after a provider's flag closed the one before).
+                s.update(workspace=proving.workspace_of(data, key), session=proving.session_for(data, key) or "new")
+            return s
         # Where a phase stands whose run has stopped, read from its records: only when the queue can read how a run
         # ended and the runner which jobs are a run's own, and the policy has the dispatcher land by itself.
         stands = None
         if policy.get("autoLand") and hasattr(api, "run_end") and hasattr(budget, "jobs"):
+            owes = getattr(api, "setup_owes", None)
+
             def stands(entry, stage, run):
                 try:
                     end = api.run_end(root, run)
                     jobs = budget.jobs(run, end.get("ended"))
                 except (OSError, ValueError, KeyError) as exc:
                     return "attention", f"{run} has stopped, and where it stands could not be read: {exc}"
-                return phase_of(root, entry, stage, run, end, jobs)
+                where, why = phase_of(root, entry, stage, run, end, jobs)
+                if where == "ended" and stage == "setup":
+                    # It ended by itself with nothing of its own outstanding. Is its setup written down, and does its
+                    # own record call it complete? If not, it is continued, not landed (OWED_LIMIT, above).
+                    pending = owed_of(entry, run).get("pending")
+                    if pending and pending.get("legs") is not None and (end.get("legs") or 0) > pending["legs"]:
+                        # It has had a leg since: somebody continued it (the watcher, by hand; a `next` that was cut
+                        # off before it recorded its start). That was the continuation, and it is counted as one.
+                        counted(entry, run, pending["legs"], clock())
+                        pending = None
+                    if pending:
+                        return "resume", None
+                    try:
+                        said = owes(root, entry, run) if owes else None
+                    except (OSError, ValueError, KeyError):
+                        said = None       # what cannot be read is not held against the run: it lands, and its notes step says what is missing
+                    if said and may_owe(entry, run, said["kind"]):
+                        owe(entry, run, said["kind"], said["why"], legs=end.get("legs"))
+                        return "resume", None
+                return where, why
         waits = getattr(api, "generator_wait", None)
         work, boundaries = snapshot(root, entries, api.run_state, api.steps_of, settings, getattr(api, "now", lambda: ""),
                                     (lambda e: waits(root, e)) if waits else None, stands)
@@ -716,6 +815,9 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     e["scopeHeld"] = held
                 else:
                     e.pop("scopeHeld", None)
+            if row["due"] == "domain-start" and not row["why"] and proving.key_of(e):
+                # Its proving session has one turn at a time: it waits in the session's inbox, and holds nobody up.
+                row["why"] = proving.busy(data, e)
             if row["waiting"] or row["attention"]:
                 # No agent is at work for it: it gives its session reservation back, once, and keeps its case open.
                 key = "waiting" if row["waiting"] else "attention"
@@ -838,7 +940,10 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         # pull requests, and off for a family unless it sets one (families.settings).
         turn = families.record(data) if only else {}
         share = families.settings(data, turn.get("active") or families.BAU)["projectShare"] if only else policy["projectShare"]
-        row, why = choose(work, {**policy, "projectShare": share or 1 << 30}, ledger, bool(data.get("hold")), usage, len(flying))
+        parked = families.park_hold(data) if only else None   # the active family is parked: it starts nothing more, and lands what it has
+        row, why = choose(work, {**policy, "projectShare": share or 1 << 30}, ledger, bool(data.get("hold") or parked), usage, len(flying))
+        if row is None and why == "queue held" and parked and not data.get("hold"):
+            why = parked["reason"]
         if row is None:
             report["next"] = why
             break
@@ -875,10 +980,23 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     # the watcher did by hand (`single_run.py jobs` and then `start`).
                     legs = budget.legs(run) if hasattr(budget, "legs") else len(entry.get("continued", []))
                     continuation = f"jobs-{legs}"
-                    saved = event(root, entry, "continue", kind, run, operation=continuation)
+                    # A setup that is continued for what it owes (`owe`): asked once it is continued, for whatever reason.
+                    owed = owed_of(entry, run)
+                    pending = owed.get("pending")
+                    saved = event(root, entry, "continue", kind, run, operation=continuation,
+                                  **({"owed": {k: pending[k] for k in ("kind", "why")}} if pending else {}))
                     out = api.run_tool(root, "start", run)
-                    api.commit(root, [saved], "Record the continued project phase", f"{run} reads what its jobs returned.")
-                    entry.setdefault("continued", []).append({"run": run, "at": api.now(), "after": (entry.pop("waiting", None) or {}).get("why")})
+                    api.commit(root, [saved], "Record the continued project phase",
+                               f"{run} is continued for what its setup still owes ({pending['kind']}): {pending['why']}" if pending else
+                               f"{run} reads what its jobs returned.")
+                    entry.pop("asIs", None)   # a landing asked for the run as it stood: this leg's is another
+                    if pending:
+                        pending = counted(entry, run, legs, api.now())
+                        report.setdefault("owed", {})[entry["name"]] = pending
+                        if hasattr(api, "log"):
+                            api.log(root, "setup-continued", entry["name"], run=run, owed=pending["kind"], why=pending["why"], leg=legs + 1)
+                    entry.setdefault("continued", []).append({"run": run, "at": api.now(),
+                                                              "after": (entry.pop("waiting", None) or {}).get("why") or (pending or {}).get("why")})
                 elif entry.get("resumeReady"):
                     key = entry["resumeReady"]
                     saved = event(root, entry, "resume-request", kind, run, operation=key, priorLegs=budget.legs(run))
@@ -892,8 +1010,27 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     # Project sessions are exclusive. A product brief resumes its own last session.
                     from copy import deepcopy
                     remembered = deepcopy(remembered)
+                    if kind == "domain" and (key := proving.key_of(entry)):
+                        # A turn that will never land left its work in the session's workspace: this one starts a
+                        # new session in a fresh workspace, with nothing of it underneath (proving.prepare).
+                        closed = proving.prepare(data, key, at=clock())
+                        if closed and hasattr(api, "log"):
+                            api.log(root, "proving-session-closed", entry["name"], **closed)
+                    starts_with = settings(entry, kind)
+                    if differs := rounds.settings_differ((entry.get("member") or {}).get("settings"), kind, starts_with):
+                        # Never on other settings than its membership resolved: a hand step that was missed, or one
+                        # that was made, does not decide who works a member (`brief_queue.py set` on a member says so).
+                        raise ValueError(f"{entry['name']} would start its {kind} phase on other settings than its membership "
+                                         f"resolved ({'; '.join(differs)}): nothing is started. `brief_queue.py rounds` shows "
+                                         f"the resolved settings")
                     try:
-                        out = api.step(root, data, entry, settings(entry), row["due"], False) or {}
+                        out = api.step(root, data, entry, starts_with, row["due"], False) or {}
+                        if kind == "domain" and (key := proving.key_of(entry)):
+                            # A step that names no session found the run there already: its own record says which.
+                            session = (out.get("session") or session_of(api, root, run)
+                                       or (None if starts_with["session"] == "new" else starts_with["session"]))
+                            proving.began(data, key, entry, run, session, client=starts_with.get("client"), family=families.key_of(entry),
+                                          at=clock(), workspace=starts_with.get("workspace"))
                     finally:
                         for key, value in remembered.items():
                             if value is None:

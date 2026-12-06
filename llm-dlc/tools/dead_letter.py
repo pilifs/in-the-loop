@@ -93,6 +93,43 @@ def held(root: Path, entry: dict) -> dict | None:
     return None
 
 
+def round_of(data: dict, entry: dict) -> dict:
+    """The record of the round ENTRY is a member of, as its parent brief holds it ({} for an entry that is none)."""
+    member = entry.get("member") or {}
+    if not member.get("parent"):
+        return {}
+    parent = next((e for e in everywhere(data) if e["name"] == member["parent"]), None)
+    return ((parent or {}).get("rounds") or {}).get(member.get("round")) or {}
+
+
+def closed_with_round(data: dict, entry: dict) -> dict | None:
+    """Why a dead-lettered entry is no longer the line's to return: it is the member of a round that was sealed with
+    it set aside. It stays with that round's record: no re-check asks it again, releases it or starts it, and its
+    case is reassessed only through a new round (or by itself, under a new assessment key). On 2026-12-06 a re-check
+    after a landing returned such a member, rewrote its handoff and started its domain run, four hours after its
+    round had sealed with it blocked."""
+    member = entry.get("member") or {}
+    if not member.get("parent"):
+        return None
+    state = round_of(data, entry)
+    if state.get("state") != "sealed":
+        return None
+    # Only a member the seal recorded as set aside: one it recorded otherwise (the budget stopped it, and it goes on
+    # as an ordinary case of its family) and that met a blocker afterwards is the line's to return. A round sealed
+    # before 2026-12-06 has no such list: there, a member that was set aside by the time of the seal.
+    since = (entry.get(LIST) or {}).get("since")
+    if "setAside" in state:
+        if entry["name"] not in state["setAside"]:
+            return None
+    elif since and state.get("sealedAt") and str(since) > str(state["sealedAt"]):
+        return None
+    return {"scope": "round", "parent": member["parent"], "round": member["round"], "slot": member.get("slot"), "since": state.get("sealedAt"),
+            "sealSha256": state.get("sealSha256"),
+            "reason": (f"round {member['round']} of {member['parent']} is sealed with this member set aside: it stays with that round's "
+                       f"record, and its case is reassessed only through a new round (a member declared `attempt: reassessment` "
+                       f"that names {member.get('slot')}) or, by itself, under a new assessment key")}
+
+
 def history(entry: dict, action: str, at: str, **fields) -> None:
     entry.setdefault("history", []).append({"at": at, "action": action, **fields})
 
@@ -172,6 +209,8 @@ def still_blocked(root: Path, entry: dict, api, line: str | None, *, asked: bool
             return dry(root, entry, blocker.get("run"))
     except (OSError, ValueError, KeyError) as exc:
         return f"its blocker could not be asked again: {exc}"
+    if kind == "policy":
+        return blocker["why"]   # nothing the line lands lifts a policy's hold, and neither does a release
     if kind == "person":
         if blocker.get("batchHold") and not held(root, entry):
             return None  # it was there for its batch's hold alone (a reopened generation), and the hold has ended
@@ -190,7 +229,7 @@ def recheck(root: Path, data: dict, api, line: str | None, at: str, landings: in
     returned = []
     for entry in list(data.get(LIST) or []):
         mark = entry[LIST]
-        if held(root, entry) or (landings is not None and mark.get("checked") == landings):
+        if held(root, entry) or closed_with_round(data, entry) or (landings is not None and mark.get("checked") == landings):
             continue
         why = still_blocked(root, entry, api, line, landings=landings)
         mark["checked"] = landings
@@ -212,7 +251,7 @@ def rows(root: Path, data: dict) -> list[dict]:
         out.append({"name": e["name"], "state": e["state"], "project": e.get("project"), "generation": e.get("generation"),
                     "blocker": mark["blocker"], "since": mark["since"], "blockedAt": mark.get("commit"),
                     "position": mark.get("position"), "batch": mark.get("batch"),
-                    **({"held": hold} if (hold := held(root, e)) else {}),
+                    **({"held": hold} if (hold := held(root, e) or closed_with_round(data, e)) else {}),
                     **({"nextStep": step} if (step := next_step(root, e)) else {}),
                     **({"reassessedBy": e["reassessedBy"]} if e.get("reassessedBy") else {}),
                     "runs": e.get("runs") or {}, "done": e.get("done") or []})
@@ -234,6 +273,8 @@ def next_step(root: Path, entry: dict) -> str | None:
                 + (f" --generation {entry['generation']}`" if entry.get("generation") else "`") + " takes it off. A person's choice")
     if blocker["kind"] == "land":
         return f"its landing was refused and awaits a decision: when it is made, `brief_queue.py release {entry['name']}` asks again"
+    if blocker["kind"] == "policy":
+        return "it is held by policy, and is neither retried nor rerouted: its brief replaces the position or works without it"
     if blocker["kind"] == "person":
         return f"`brief_queue.py release {entry['name']}` returns it to the queue"
     return None

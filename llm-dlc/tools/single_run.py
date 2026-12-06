@@ -304,6 +304,23 @@ def brief_named(run: Run, file: str, workspace: str | None) -> str:
     return str(rel)
 
 
+def claim_workspace(folder: Path, workspace: str, marker: Path, scope: str, claim: dict) -> None:
+    """Write the marker of the case a Proof Workflow workspace is at work for. A case's own workspace belongs to that
+    case for good: a start for another one is refused. A proving session's workspace (proving.py) takes one case a
+    turn, so its marker is replaced by the next turn's: until 2026-12-06 it was refused as any other, and the second
+    case of a proving session could not start. It is replaced only while no loop is at work in the folder, since the
+    marker is what a turn's landing is held to (landing.phase_scope)."""
+    if marker.is_file() and marker.stat().st_size and json.loads(marker.read_bytes())["case"] != claim["case"]:
+        import proving
+        if not proving.is_workspace(workspace):
+            raise Problem("this workspace belongs to a different project comparison")
+        at_work = run_common.loops_in(folder)
+        if at_work:
+            raise Problem(f"the proving session's workspace {workspace} is at work for another case (pid {at_work[0]}): a "
+                          f"proving session has one turn at a time")
+    marker.write_text(scope)
+
+
 def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int:
     if refusal := run_common.nested_run_refusal(f"single_run.py start {run.name}"):
         raise Problem(refusal)
@@ -345,9 +362,7 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
             claim = json.loads(scope)
             identity({"labels": {"proof-line": [claim["case"]], "proof-generation": [claim["generation"]],
                                  "proof-producer": [claim["producer"]]}})
-            if marker.is_file() and marker.stat().st_size and json.loads(marker.read_bytes())["case"] != claim["case"]:
-                raise Problem("this workspace belongs to a different project comparison")
-            marker.write_text(scope)
+            claim_workspace(folder, workspace, marker, scope, claim)
             claimed = {k: claim.get(k) for k in ("case", "generation", "producer")}
             # Taken out of the environment here: the loop this command starts, and the session the loop starts,
             # inherit what is left, and the list of what a worker is not shown is not for the worker to read.
@@ -1536,6 +1551,21 @@ def record_gaps(notes: str) -> list[str]:
             if not (re.search(rf"^### {re.escape(title)}[ \t]*$(.*?)(?=^#{{1,3}} |\Z)", notes, flags=re.M | re.S) or [None, ""])[1].strip()]
 
 
+def record_state(text: str) -> tuple[str, list[str]]:
+    """Where a setup's record page stands, as `notes` reads it: (`written`, []) when it has its SETUP_RECORD section
+    with every one of its parts; (`missing`, []) with no such section or an empty one; (`free-form`, []) with only
+    the SETUP_NOTES of setups before 2026-11-28; (`gaps`, the parts it lacks) otherwise. The brief queue asks the
+    same before it lands a setup phase (brief_queue.setup_owes): a setup that ended without its record is continued,
+    not landed."""
+    notes = notes_of(text)
+    if notes and notes.startswith(SETUP_NOTES):
+        return "free-form", []
+    if not notes or notes.strip() == SETUP_RECORD:
+        return "missing", []
+    gaps = record_gaps(notes)
+    return ("gaps", gaps) if gaps else ("written", [])
+
+
 def with_notes(text: str, notes: str) -> str:
     """A brief with the notes in it: in place of the setup section it has (a record, or the older notes), else appended."""
     old = notes_of(text)
@@ -1654,14 +1684,14 @@ def cmd_notes(run: Run, targets: list[str]) -> int:
     if record is None:
         raise Problem(f"no record at {setup['record']}, in this checkout or in {run.folder}: the setup agent has not written it")
     notes = notes_of(record.read_text())
-    if notes and notes.startswith(SETUP_NOTES):
+    state, gaps = record_state(record.read_text())
+    if state == "free-form":
         # The free-form section is retired: it had no fixed sections, so anything passed. A setup hands over its record.
         raise Problem(f"{record} has the free-form `{SETUP_NOTES}` of setups before 2026-11-28 and no `{SETUP_RECORD}`: a setup hands over its "
                       f"record in five sections, which `python3 jobs/setup.py record REQUEST --into {setup['record']}` writes: continue the setup run")
-    if not notes or notes.strip() == SETUP_RECORD:
+    if state == "missing":
         raise Problem(f"{record} has no `{SETUP_RECORD}` section, or an empty one: continue the setup run, whose texts ask for it "
                       f"(`python3 jobs/setup.py record REQUEST --into {setup['record']}` writes it)")
-    gaps = record_gaps(notes)
     if gaps:
         raise Problem(f"the setup record in {record} lacks, or has empty: " + "; ".join(gaps) + ". It is written whole by "
                       f"`python3 jobs/setup.py record REQUEST --into {setup['record']}`, not by hand: continue the setup run")
@@ -1848,7 +1878,9 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             return cmd_unhang(run, args.min_age, args.dry_run)
         return cmd_land(run)
     except Problem as e:
-        print(f"single_run.py: {e}", file=sys.stderr)
+        # Relative to the checkout, or with `~`: the queue copies these words into blockers, its log and commit
+        # messages, which are published (run_common.portable).
+        print(f"single_run.py: {run_common.portable(str(e), root)}", file=sys.stderr)
         return 1
 
 

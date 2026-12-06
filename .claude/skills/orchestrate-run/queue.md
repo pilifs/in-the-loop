@@ -83,7 +83,12 @@ watcher's place reads `brief_queue.py status` and carries on.
   (`brief_queue.py delegate FILE`) and ends its turn; when its assessment shows a staged round (`stagedRound`),
   the word is `await-round` (`single_run.py answer NAME await-round`), then `next --finished` as at any handover.
   The queue releases the round, works one family at a time, and starts the brief again by itself when the round
-  is back: don't requeue it, and don't land or continue a run of a parked family. `brief_queue.py rounds` and
+  is back: don't requeue it, and don't land or continue a run of a parked family. While the round is out the
+  brief holds no run for you to wait on: wait on the queue itself, `brief_queue.py watch` as a background task,
+  which polls the dispatcher every 30 seconds and returns when something was landed, started, sealed or set
+  aside, and once for each phase that has ended and is not landed. Turn order is changed with `move` and
+  `families park`, never with the dead-letter list; a run a provider's filter stopped is held with
+  `hold NAME --policy provider-filter-stop --reason TEXT`. `brief_queue.py rounds` and
   `brief_queue.py families` say where things stand
   ([operating notes](../../../llm-dlc/operating-notes.md#a-briefs-rounds-and-the-one-family-queue-what-the-watcher-says-and-does)).
 - **The handover is `brief_queue.py next`.** Run it when a brief's run has finished, with `--finished`, and when
@@ -147,6 +152,11 @@ watcher's place reads `brief_queue.py status` and carries on.
   own records and the runner's:
   - a run that ended by itself, with none of its own jobs outstanding, is landed, and the next phase is admitted.
     No `next --finish` is needed for it;
+  - a setup that ended by itself without its `## Setup record`, or with a record that says its plan incomplete,
+    is continued in its session instead (`owed` in the report, `setup-continued` in the log), and so is one whose
+    handoff, written when it landed, the proof stage would refuse: once for each of the three, twice in all. Don't
+    continue such a setup yourself, and don't write its record: where it landed without one, the notes step has
+    `jobs/setup.py record` write it;
   - a run that stopped with jobs of its own still out is *waiting*: it holds no running slot and no session, its
     case stays open (the cap `inFlight`), and when its jobs are back it is continued in its session as soon as its
     stage has a running slot (`single_run.py jobs` and `start`, done for you). Such a continuation is a leg of

@@ -110,9 +110,16 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
   hold [--reason TEXT]          hold the queue: `next` still lands, checkpoints and clears what has finished, but
                                 starts no run (no generation, setup or domain run) until `resume`; for a pause
                                 between briefs, such as work by hand on the code the next run will start from
+  hold NAME --policy provider-filter-stop --reason TEXT
+                                set an entry aside by a policy, not by a blocker a fix lifts: a provider's filter
+                                stopped its run. It is neither retried nor rerouted, its round is sealed with it
+                                `held-by-policy`, and a proving session it was a turn of is closed (proving.py)
   hold NAME [--reason TEXT]     hold one entry in the dead-letter list whatever the line does; an entry of the queue
                                 with no phase running goes there, held. `hold --batch ID --reason TEXT` holds every
                                 dead-lettered entry of a submitted batch (llm-dlc/loops/dead-letter-holds.json)
+  watch [--timeout S]           block until the queue has something to say (a look every 30 s polls the dispatcher,
+                                as `single_run.py wait` does): what was landed, started, sealed or set aside, and each
+                                phase that has ended and is not landed, once. Exit 3 when nothing happened in time
   resume                        end a hold: the next `next` starts what is due. A brief with holdAfter=yes holds the
                                 queue itself once it is done, so that the briefs before it run on and it stops after
   report [--json]               each brief with its runs, cycles, landing and state
@@ -139,6 +146,10 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
                                 a brief whose round is out (the watcher's or a person's). `rounds project PARENT` and
                                 `rounds project --batch ID` read what a brief's run, or a batch, submitted before
                                 rounds existed as a family would hold it, and write nothing
+  families park KEY --until landed:NAME|word [--reason TEXT] | families unpark KEY
+                                keep a family out of turn until the entry NAME is done, or until a word; its entries
+                                stay in the queue and move. `families set KEY members.PHASE.FIELD=VALUE` says what
+                                the family's delegated cases are started with (round_handoff.member_settings)
   families [--json]             whom the queue works for (families.py): the active family and why its turn began, and
                                 each other family with its place, how its entries stand and why it waits.
                                 `families next KEY` asks for the next turn that is given, `families set KEY
@@ -170,6 +181,7 @@ import landing
 import project_pr
 import project_routing
 import proof_line
+import proving
 import round_handoff
 import rounds
 import run_common
@@ -577,11 +589,19 @@ def inbox_briefs(folder: Path) -> list[Path]:
     return sorted(folder.glob("*.md"), key=lambda p: (p.lstat().st_mtime, p.name))
 
 
+def recordable(root: Path, value):
+    """VALUE (a text, or a record's nested fields) as the queue commits it: a path inside the checkout relative to
+    it and any other path under the user's home with `~` (run_common.portable). Every text the queue takes from a
+    command's own words goes through here on its way into the log, a blocker, an event, a round's record or a
+    commit message, so that none of them names this machine's home."""
+    return run_common.portable_value(value, root)
+
+
 def log(root: Path, action: str, name: str | None, **fields) -> None:
     path = root / LOG
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a") as f:
-        f.write(json.dumps({"time": now(), "action": action, **({"name": name} if name else {}), "by": who(), **fields}) + "\n")
+        f.write(json.dumps({"time": now(), "action": action, **({"name": name} if name else {}), "by": who(), **recordable(root, fields)}) + "\n")
 
 
 def changed(root: Path, paths: list[str]) -> list[str]:
@@ -602,6 +622,9 @@ def commit(root: Path, paths: list[str], title: str, body: str) -> None:
     paths = changed(root, paths)
     if not paths:
         return
+    # `sync.py commit` refuses a message that names this machine's home, before any commit exists: the queue's own
+    # words never do, whatever a failing command printed into them.
+    title, body = recordable(root, title), recordable(root, body)
     r = subprocess.Popen([sys.executable, str(root / "llm-dlc/tools/sync.py"), "commit", "--only", *paths, "-m", title,
                           "-m", body], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     errors: list[str] = []
@@ -855,6 +878,8 @@ def lane(data: dict) -> list[dict]:
     out = [head] + [e for e in live[1:] if e.get("agent") and not families.waiting_parent(e)]
     if head.get("project") or head.get(SETTINGS_BY) != "kind":
         return out
+    if families.keepers(data, sys.modules[__name__]):
+        return out   # a brief holds the queue after it: no further agent is started beside it, or past it
     kind = effective(data, head)["kind"]
     count = agents_of(data, kind)
     for e in live[1:]:
@@ -1993,6 +2018,17 @@ def landed_bytes(root: Path, path: str, commit: str | None = None) -> bytes | No
     return r.stdout.encode() if r.returncode == 0 else None
 
 
+def landed_reviews(root: Path, url: str) -> list[str]:
+    """Every review.json of the pull request URL on the landed line: the case's own and each assessment's."""
+    try:
+        owner, repo, number = project_pr.identity(url)
+    except (project_pr.Problem, ValueError, TypeError):
+        return []
+    base = f"{project_pr.PROJECTS.as_posix()}/{owner}/{repo}/{number}"
+    r = run_common.jj(root, "file", "list", "-r", "@-", "--", "root-glob:" + json.dumps(base + "/**/review.json"), snapshot=False)
+    return sorted(r.stdout.split("\n")[:-1]) if r.returncode == 0 else []
+
+
 def landed_is_file(root: Path, path: str) -> bool:
     """Whether the landed line holds one file at PATH (a folder is not an asset: `jj file show` would give its files
     one after the other, and a digest of that binds nothing)."""
@@ -2041,6 +2077,10 @@ def write_gate(root: Path, data: dict) -> None:
 def turn(root: Path, data: dict, report: dict, last: dict | None = None) -> dict | None:
     """Keep the family the queue works for, or make the next selection (families.select): a change is logged, said
     in the report, and told to the runner."""
+    for row in families.lift_parks(data, now()):
+        # A park whose condition is met is lifted here, before the selection: the family is ready again in its place.
+        log(root, "family-unparked", None, family=row["unparked"], why=row["why"], parkedAt=row.get("parkedAt"))
+        report.setdefault("families", []).append(row)
     changed_ = families.select(root, data, sys.modules[__name__], now=now(), by=who(), last=last)
     if changed_ and not changed_.pop("plain", False):
         log(root, "family", None, **changed_)
@@ -2125,7 +2165,7 @@ def run_tool(root: Path, *args: str) -> dict:
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         status = single_run.main([str(a) for a in args], root=root)
     if status != 0:
-        raise Problem(f"single_run.py {' '.join(map(str, args[:2]))}: {(err.getvalue() or out.getvalue()).strip()}")
+        raise Problem(recordable(root, f"single_run.py {' '.join(map(str, args[:2]))}: {(err.getvalue() or out.getvalue()).strip()}"))
     try:
         return json.loads(out.getvalue())
     except ValueError:
@@ -2362,8 +2402,11 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
     if name == "notes":
         run = entry["runs"]["setup"]
         source = str(Path(entry["source"]).expanduser())
+        # A setup that landed without its record: the queue has the tool write it, from the receipts (write_setup_record).
+        recovered = write_setup_record(root, entry, run) if entry.get("project") else []
         out = run_tool(root, "notes", run, "--to", source)
         project_files = []
+        refused = None    # why the proof stage would admit no claim on what was set up, where the handoff says so
         if directory := entry.get("project"):
             import project_evidence
             case = root / directory
@@ -2371,16 +2414,63 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             try:
                 setup = project_evidence.handoff(root, pair, project_evidence.job_setup.queue_view())
                 destination = case / "handoff.json"
+                refused = project_evidence.refusal(setup)
             except (OSError, ValueError, KeyError, project_evidence.job_setup.Problem) as exc:
-                setup = {"url": pair["url"], "setup": pair["setup"], "stoppedAt": "setup", "firstBlocker": str(exc)}
+                setup = {"url": pair["url"], "setup": pair["setup"], "stoppedAt": "setup", "firstBlocker": without_homes(root, exc)}
                 destination = case / "setup-stop.json"
-            project_evidence.write(destination, setup)
-            project_files.append(str(destination.relative_to(root)))
-        log(root, "notes", entry["name"], changed=out.get("changed", []))
+                refused = str(exc)
+            # A handoff that a view which is out names with its digest is not written again (pinned_by_views): a setup
+            # that lands a second time leaves it as the view's readers were given it, and the log says so.
+            kept = pinned_by_views(root, data).get(str(destination.relative_to(root))) if destination.is_file() else None
+            if not kept:
+                project_evidence.write(destination, setup)
+                project_files.append(str(destination.relative_to(root)))
+            else:
+                # The file that stands is the handoff in force, and it is the one that is judged: what this landing
+                # would have written is on no line. Until 2026-12-06 the unwritten one was judged, and a setup was
+                # sent back for a file that the queue then left as it was.
+                with contextlib.suppress(OSError, ValueError, AttributeError):
+                    standing = json.loads(destination.read_bytes())
+                    refused = project_evidence.refusal(standing) if destination.name == "handoff.json" else standing.get("firstBlocker") or refused
+            # The handoff check runs here, where the setup lands, and a setup it refuses goes back to its agent while
+            # its jobs are fresh: the same run is continued once for it (proof_line.OWED_LIMIT), and its landing and
+            # this step come again. Reactor Core #3707's mismatch of 2026-12-06 was first said at domain-start, where
+            # the entry could only be set aside. A later assessment that reuses a request cannot change it, and is
+            # not sent back.
+            # Not for a handoff that is kept (the setup cannot change a file a view pins), not for a landing that
+            # somebody asked for with `next --finish` (the run as it stands: sending it back would be answered by the
+            # same word again), and not where the dispatcher does not continue a run by itself (`autoLand=0`): there
+            # the entry is set aside with the gate's reason at its domain start, as before.
+            legs = len(single_run.Run(root, run).read().get("legs") or [])
+            as_is = entry.get("asIs") or {}
+            asked_for = as_is.get("run") == run and as_is.get("legs") in (None, legs)
+            continues = bool({**proof_line.DEFAULTS, **(data.get("assembly") or {})}.get("autoLand"))
+            back = bool(refused and not kept and not asked_for and continues and "setup-land" in (entry.get("done") or [])
+                        and (pair.get("setup") or {}).get("created") and proof_line.may_owe(entry, run, "handoff"))
+            refused = without_homes(root, refused) if refused else None
+        else:
+            back = False
+        log(root, "notes", entry["name"], changed=out.get("changed", []),
+            **({"recordWrittenBy": "brief_queue.py, with jobs/setup.py record", "record": recovered} if recovered else {}),
+            **({"setupReturned": {"run": run, "why": refused}} if back else {}),
+            **({"handoffKept": {"path": str(destination.relative_to(root)), "pinnedBy": kept, **({"refused": refused} if refused else {})}}
+               if entry.get("project") and kept else {}))
         with following_landing(root, run) as timed, timed("commits", "setup-record"):
-            commit(root, [entry["copy"], LOG, *project_files], f"Put the setup record of {entry['name']} into its brief",
-                   f"The setup run {run} left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed "
-                   f"sections), and brief_queue.py put it into {entry['copy']} and {entry['source']}, for the domain agent.")
+            commit(root, [entry["copy"], LOG, *project_files, *recovered], f"Put the setup record of {entry['name']} into its brief",
+                   (f"The setup run {run} landed without a 'Setup record' section, so brief_queue.py had jobs/setup.py write it "
+                    f"from the request, the lock and the receipts ({', '.join(recovered)}), and put it" if recovered else
+                    f"The setup run {run} left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed "
+                    f"sections), and brief_queue.py put it") + f" into {entry['copy']} and {entry['source']}, for the domain agent."
+                   + (f" The handoff written from it is refused ({refused}): the setup run is continued for it." if back else "")
+                   + (f" The handoff {destination.relative_to(root)} is pinned by {kept} and stands as it was"
+                      + (f"; as it stands it is refused ({refused}), and the setup is not sent back for a file it cannot change."
+                         if refused else ".") if entry.get("project") and kept else ""))
+        if back:
+            # Counted here, where the return is made: whoever continues the run, it is not sent back a second time.
+            proof_line.owe(entry, run, "handoff", refused, legs=legs, at=now())
+            entry["done"].remove("setup-land")
+            return {"project": entry["project"], "setupReturned": run,
+                    "next": f"the handoff written when {run} landed is refused ({refused}): the setup run is continued for it, and lands again"}
         return None
     if name == "checkpoint":
         # The publication and the checkpoint are a later step's work for the landing the entry's last run made: timed
@@ -2802,12 +2892,116 @@ def run_end(root: Path, name: str) -> dict:
             **({"signInNext": needs["next"]} if needs.get("next") else {})}
 
 
+def without_homes(root: Path, text, *folders) -> str:
+    """A text that goes into a record or a commit's message, with this checkout's folder (and FOLDERS, a run's
+    workspace) taken off the paths it names, and the user's home written `~`."""
+    said = str(text)
+    forms = {form for folder in (root, *folders) for form in (str(Path(folder).resolve()), str(folder))}
+    for form in sorted(forms, key=len, reverse=True):      # a workspace inside the checkout's folder before the folder itself
+        said = said.replace(form + "/", "")
+    return recordable(root, said)     # and whatever else of this machine it names, as every record of the queue's
+
+
+def setup_owes(root: Path, entry: dict, run_name: str) -> dict | None:
+    """What a setup phase that ended by itself has not left behind, read from the run's own checkout: {"kind", "why"},
+    or None when nothing is owed. `record`: its page has no `## Setup record` with every part (what `notes` would
+    refuse after the landing, single_run.record_state). `plan`: the record its own setup wrote says its plan is not
+    complete (a task the plan names is neither ready nor mapped, a runtime the plan pins is not the one prepared:
+    jobs/setup.py, `record`). The dispatcher then continues the run instead of landing it (proof_line.OWED_LIMIT).
+    A later assessment that reuses another's request is asked for its page alone: the request's record is not its own."""
+    data = single_run.Run(root, run_name).read()
+    setup = data.get("setup") or {}
+    if not setup.get("record"):
+        return None
+    folder = Path(data.get("folder") or root)
+    page = next((p for p in (folder / setup["record"], root / setup["record"]) if p.is_file()), None)
+    state, gaps = single_run.record_state(page.read_text()) if page else ("missing", [])
+    if state != "written":
+        said = {"missing": "has no `## Setup record` section, or an empty one", "gaps": "lacks, or has empty: " + "; ".join(gaps),
+                "free-form": "has the free-form notes of setups before 2026-11-28 and no `## Setup record`"}[state]
+        return {"kind": "record", "why": f"{setup['record']} {said}: `python3 jobs/setup.py record REQUEST --into {setup['record']}` writes it"}
+    if not entry.get("project"):
+        return None
+    named = json.loads((folder / entry["project"] / "comparison.json").read_bytes()).get("setup") or {}
+    if not named.get("created") or not named.get("request"):
+        return None
+    record = folder / Path(named["request"]).parent / "setup-record.json"
+    plan = (json.loads(record.read_bytes()).get("plan") or {}) if record.is_file() else {}
+    if plan.get("complete") is False:
+        import project_evidence
+        left = [*project_evidence.job_setup.incomplete(plan.get("tasks") or []), *(plan.get("runtime") or [])]
+        why = "; ".join(str(row.get("why")) for row in left if row.get("why")) or "its record says its plan is not complete"
+        return {"kind": "plan", "why": without_homes(root, why, folder)[:900]}
+    return None
+
+
+def write_setup_record(root: Path, entry: dict, run_name: str) -> list[str]:
+    """Have the setup's record written by the tool that writes it (`jobs/setup.py record`), where the setup run landed
+    without one: the files written, as paths in the checkout. The record is rendered from the request, the lock and
+    the receipts, by no model, so the queue can write it as well as the setup's agent can, and no brief that
+    delegated the case has to (Jackson Core #1825's parent rebuilt one from three passing receipts on 2026-12-06,
+    and the watcher wrote the next from this checkout). Nothing is judged here: a record that says the setup
+    incomplete is written all the same, and the handoff then says what it lacks."""
+    setup = single_run.Run(root, run_name).read().get("setup") or {}
+    if not setup.get("record"):
+        return []
+    page = root / setup["record"]
+    if single_run.record_state(page.read_text() if page.is_file() else "")[0] == "written":
+        return []
+    comparison = f"{entry['project']}/comparison.json"
+    try:
+        named = json.loads((root / comparison).read_bytes()).get("setup") or {}
+    except (OSError, ValueError):
+        return []
+    request = named.get("request")
+    if not request or not (root / request).is_file():
+        return []
+    plain = {k: v for k, v in os.environ.items() if k not in ("ITL_SETUP_COMPARISON", "ITL_SETUP_ROUTING_INDEX")}
+    # Read for this entry's own comparison (a later assessment reuses the first one's request), with the routing
+    # index the setup run was given.
+    mine = {**plain, "ITL_SETUP_COMPARISON": comparison,
+            **({"ITL_SETUP_ROUTING_INDEX": json.dumps(setup["routingIndex"])} if setup.get("routingIndex") else {})}
+    calls = [(mine, [request, "--into", setup["record"]])]
+    if not named.get("created") and not (root / Path(request).parent / "setup-record.json").is_file():
+        calls.insert(0, (plain, [request]))     # the request's own record, which the handoff reads and its own setup never wrote
+    wrote, failed = [], None
+    for env, args in calls:
+        said = "python3 jobs/setup.py record " + " ".join(args)
+        try:
+            # The tool reads files and the queue's view, in seconds. A limit all the same: this is a step of the
+            # queue's own call, which holds the queue's lock while it waits.
+            ran = subprocess.run([sys.executable, str(root / "jobs/setup.py"), "record", *args], cwd=root, env=env, capture_output=True, text=True,
+                                 stdin=subprocess.DEVNULL, timeout=300)
+        except subprocess.TimeoutExpired:
+            failed = {"command": said, "exit": None, "said": "it had not ended after 300 seconds, and was stopped"}
+            break
+        try:
+            wrote += [path for path in json.loads(ran.stdout).get("record") or [] if path not in wrote]
+        except (ValueError, AttributeError):
+            # The request cannot be read as it stands (a `record` that only found the setup incomplete prints what it
+            # wrote and exits 1: that is no failure of the tool). The notes step then says what the page lacks, as
+            # before, and the log says why the tool wrote nothing: until 2026-12-06 its words were dropped.
+            failed = {"command": said, "exit": ran.returncode, "said": " ".join((ran.stderr or ran.stdout).split())[-600:]}
+            break
+    if failed:
+        log(root, "setup-record", entry["name"], run=run_name, failed=failed, **({"record": wrote} if wrote else {}))
+        if wrote:
+            # What an earlier call wrote (the request's own record) is kept: the notes step fails before its commit,
+            # and the files would stay in the working copy as nobody's.
+            commit(root, [LOG, *wrote], f"Keep the setup record written for {entry['name']}"[:72],
+                   f"The setup run {run_name} landed without its record, and brief_queue.py had jobs/setup.py write it "
+                   f"({', '.join(wrote)}). The next call, `{failed['command']}`, failed ({failed['said']}), so the record page is "
+                   "still not written and the notes step says so; what was written is committed here.")
+    return wrote
+
+
 def set_aside(root: Path, data: dict, entry: dict, blocker: dict, report: dict | None = None, *, hold: dict | None = None,
               commit=None, log=None) -> dict:
     """Move an entry with a named blocker to the dead-letter list, and record it: a line of the log, an event in the
     case's assembly folder (a Proof Workflow entry), the commit of both. The queue then moves on."""
     commit, log = commit or globals()["commit"], log or globals()["log"]
     at = now()
+    blocker = recordable(root, blocker)   # the queue's file keeps it, and every later record quotes it from there
     mark = dead_letter.put(root, data, entry, blocker, commit=line(root), at=at, hold=hold)
     held = dead_letter.held(root, entry)
     paths = [LOG]
@@ -2860,8 +3054,17 @@ def recheck(root: Path, data: dict, report: dict | None = None, *, commit=None, 
     commit, log = commit or globals()["commit"], log or globals()["log"]
     # An entry that waits on its setup: the handoff is written again from the setup's record as the line has it, so
     # that a short setup cycle (a task added, a mapping recorded, the plan revised) is read, and no new setup is needed.
-    rewritten = (refresh or refresh_handoffs)(root, [e for e in data[dead_letter.LIST] if e[dead_letter.LIST]["blocker"]["kind"] == "handoff"
-                                                    and not dead_letter.held(root, e)])
+    # Not for a member of a sealed round, which stays as its round recorded it, and not where a view that is out pins
+    # the handoff: a file a declared view names with its digest is not rewritten under it (on 2026-12-06 this
+    # rewrite changed the handoff round 3's view had pinned an hour before, and the round's member was refused).
+    pinned = pinned_by_views(root, data)
+    waiting = [e for e in data[dead_letter.LIST] if e[dead_letter.LIST]["blocker"]["kind"] == "handoff"
+               and not dead_letter.held(root, e) and not dead_letter.closed_with_round(data, e)]
+    kept = [{"entry": e["name"], "path": path, "pinnedBy": pinned[path]} for e in waiting
+            for path in (f"{e['project']}/handoff.json", f"{e['project']}/setup-stop.json") if path in pinned]
+    if kept and report is not None:
+        report.setdefault("handoffsKept", []).extend(row for row in kept if row not in report.get("handoffsKept", []))
+    rewritten = (refresh or refresh_handoffs)(root, [e for e in waiting if e["name"] not in {row["entry"] for row in kept}])
     back = dead_letter.recheck(root, data, api or sys.modules[__name__], at_line, now(), count)
     data["deadLetterChecked"] = count
     if rewritten:
@@ -2884,6 +3087,40 @@ def recheck(root: Path, data: dict, report: dict | None = None, *, commit=None, 
     if back and report is not None:
         report.setdefault("unblocked", []).extend(back)
     return back
+
+
+def pinned_by_views(root: Path, data: dict) -> dict[str, str]:
+    """The files that a view which is out names with their digests, each with who pins it: the views of a round that
+    is staged (its declaration as the checkout holds it) or released and not sealed (its members' entries). The queue
+    writes none of them again while the view is out: a new handoff is a new assessment's, at a path of its own."""
+    out = {}
+    for entry in dead_letter.everywhere(data):
+        staged = entry.get("staged")
+        if staged and entry.get("state") not in ("done", "removed"):
+            # The declaration is where `delegate` wrote it: in the parent's own checkout until its phase has landed.
+            folders = [root]
+            for run in (entry.get("runs") or {}).values():
+                try:
+                    folder = single_run.Run(root, run).read().get("folder")
+                except (OSError, ValueError):
+                    folder = None
+                if folder:
+                    folders.append(Path(folder))
+            declaration = None
+            for folder in folders:
+                try:
+                    declaration = rounds.normalized(json.loads((folder / staged["declaration"]).read_bytes()))
+                    break
+                except (OSError, ValueError):
+                    continue
+            for name, view in ((declaration or {}).get("views") or {}).items():
+                for asset in view.get("assets") or []:
+                    out.setdefault(asset["path"], f"the view {name} of round {staged['round']} of {entry['name']} (staged)")
+        member = entry.get("member") or {}
+        if member and entry.get("state") not in ("done", "removed") and dead_letter.round_of(data, entry).get("state") not in ("sealed", "abandoned"):
+            for asset in (entry.get("view") or {}).get("assets") or []:
+                out.setdefault(asset["path"], f"the view {(entry.get('view') or {}).get('name')} of round {member.get('round')} of {member.get('parent')}")
+    return out
 
 
 def sweep(root: Path, data: dict, report: dict | None = None) -> list[str]:
@@ -2969,6 +3206,79 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
     return report
 
 
+# -- a wait on the queue itself
+
+# What a look of `watch` returns at once: something was landed, started, settled, set aside or returned.
+WATCH_EVENTS = ("steps", "startedRuns", "started", "done", "deadLettered", "unblocked", "refusedLandings", "families", "released",
+                "settledRounds", "awaitingRounds", "budgetStopped", "reconciled", "handoffsKept", "failedAt", "heldAfter")
+WATCH_LOOK = 30.0
+
+
+def polls(data: dict) -> bool:
+    """Whether a look of the queue has something to ask `next` for: an entry in the dispatcher's reach (a phase to
+    land, to continue or to start), a brief whose round is out or whose return is due (the seal of a round and the
+    brief's return are the queue's own steps, and after a round's last member has landed nothing of it is in the
+    dispatcher's reach), or a park whose condition is met."""
+    return (bool(proof_line.prefix(data["entries"], families.in_scope(data))) or bool(round_handoff.parents(sys.modules[__name__], data))
+            or any(families.park_met(data, row) for row in families.parks(data).values()))
+
+
+def watch_look(root: Path) -> dict | None:
+    """One look of `watch`: poll the dispatcher where it has entries to work on (a phase that ended by itself is
+    landed and the next one admitted, as `single_run.py wait` does at each of its looks), then say what happened and
+    what stands that someone has to hear of, each standing thing once: a phase that has ended and is not landed (it
+    waits on its own jobs, or it stopped in a way that takes judgment, or it is a brief's own run, which the watcher
+    hands over), a round's problem, and the dispatcher's calls for attention. None when there is nothing to say."""
+    data = read(root)
+    dispatches = bool(data.get("assembly")) and polls(data)
+    report = cmd_next(root, False, wait=0) if dispatches else {}
+    polled = dispatches and report.get("busy") is None
+    if not polled:
+        report = {}
+    events = {key: report[key] for key in WATCH_EVENTS if report.get(key)}
+    data = read(root)
+    try:
+        before = json.loads(data.get("watchSaid") or "{}")
+    except ValueError:
+        before = {}
+    # What a `next` reports stands until the next one that ran says otherwise: a look that polled nothing (another
+    # `next` was at work, or there was nothing to poll) has no word on it, and must not make it new again.
+    of_next = ({"attention": report.get("attention") or {}, "roundProblems": sorted(report.get("roundProblems") or []), "refused": report.get("refused")}
+               if polled else {key: before.get(key) for key in ("attention", "roundProblems", "refused")})
+    standing = {"unlanded": [{k: v for k, v in row.items() if k != "minutes"} for row in round_handoff.unlanded(sys.modules[__name__], root, data)],
+                "attention": of_next.get("attention") or {}, "roundProblems": of_next.get("roundProblems") or [], "refused": of_next.get("refused")}
+    said = json.dumps(standing, sort_keys=True)
+    fresh = said != data.get("watchSaid")
+    if fresh:
+        with locked(root) as mine:
+            mine["watchSaid"] = said
+    flags = {key: value for key, value in standing.items() if value and value != before.get(key)} if fresh else {}
+    if flags.get("unlanded"):   # with how long each has waited, as `rounds` says it
+        flags["unlanded"] = round_handoff.unlanded(sys.modules[__name__], root, data)
+    if not events and not flags:
+        return None
+    return {"kind": "queue", **events, **({"flags": flags} if flags else {}),
+            **({"next": report["next"]} if report.get("next") else {}),
+            "note": "what the queue did by itself is above; a phase under `flags.unlanded` has ended and is not landed: one that waits "
+                    "on its own jobs is continued when they are back, one that stopped otherwise is yours (`single_run.py start RUN`, "
+                    "or `brief_queue.py next --finish RUN GENERATION`; a brief's own run: `brief_queue.py next --finished`)"}
+
+
+def cmd_watch(root: Path, timeout: float, interval: float = WATCH_LOOK) -> tuple[int, dict]:
+    """`watch`: block until the queue has something to say, looking every INTERVAL seconds (watch_look), for TIMEOUT
+    seconds at most. For the watcher of a queue no run of which is its own to wait on: a brief that waits for its
+    round holds no run, and `single_run.py wait` of an ended run returns at once. Run as a background task."""
+    until = time.monotonic() + timeout
+    interval = max(1.0, interval)   # a look is a whole `next`: never one after the other without a pause
+    while True:
+        seen = watch_look(root)
+        if seen is not None:
+            return 0, seen
+        if time.monotonic() >= until:
+            return 3, {"kind": "nothing", "note": "nothing yet: watch again"}
+        time.sleep(max(0.0, min(interval, until - time.monotonic())))
+
+
 # What a `next` says of families and rounds, beside the dispatcher's own report.
 ROUND_REPORT = ("families", "released", "settledRounds", "awaitingRounds", "budgetStopped", "roundProblems")
 
@@ -3052,7 +3362,13 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                 # Nothing of the active family can be at work: its brief waits for the round it delegated, and
                 # nothing of the round is in the queue to start.
                 out_ = [f"{e['name']} waits for its round {e['awaiting']['round']}" for e in data["entries"] if families.waiting_parent(e)]
-                report["next"] = (f"nothing to start for the family {families.active(data)}: " + ("; ".join(out_) or "its entries wait")
+                kept = (data.get("families") or {}).get("kept")
+                parks_ = "; ".join(f"{key}: {families.park_text(data, key).split(';')[0]}" for key in families.parks(data))
+                report["next"] = ((f"nothing starts: no family has a turn" + (f" ({parks_})" if parks_ else "")
+                                   if not families.active(data) else
+                                   f"nothing to start for the family {families.active(data)}: " + ("; ".join(out_) or "its entries wait"))
+                                  + (f"; nothing of another family starts, since {kept['by']} holds the queue once it is done (holdAfter=yes)"
+                                     if kept else "")
                                   + " (`brief_queue.py rounds`, `brief_queue.py families`)")
                 break
             if entry is None:
@@ -3102,10 +3418,11 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
             todo = [n for n in steps_of(s) if n not in entry["done"]]
             stop = None
             for name in todo:
-                if name in START_STEPS and data.get("hold"):
-                    # Held: what had finished is landed, checkpointed and cleared above; nothing new starts.
+                if name in START_STEPS and (data.get("hold") or families.park_hold(data)):
+                    # Held: what had finished is landed, checkpointed and cleared above; nothing new starts. The same
+                    # for the active family when it is parked in the middle of its turn.
                     stop = "held"
-                    held = {"brief": entry["name"], "heldAt": name, "hold": data["hold"]}
+                    held = {"brief": entry["name"], "heldAt": name, "hold": data.get("hold") or families.park_hold(data)}
                     break
                 if name in START_STEPS and (awaited := generator_wait(root, entry)):
                     # The run that submitted this entry produces its review itself. One after the other, the queue
@@ -3164,9 +3481,10 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
             log(root, "failed", name, step=report["failedAt"], problem=report["problem"])
             break
         if stop == "held":
-            report.update(**held, next=f"the queue is held (since {held['hold']['since']}"
+            report.update(**held, next=(f"{held['hold']['reason']}: {held['heldAt']} of {name} waits for it" if held["hold"].get("family") else
+                                        f"the queue is held (since {held['hold']['since']}"
                                         + (f": {held['hold']['reason']}" if held["hold"].get("reason") else "")
-                                        + f"): {held['heldAt']} of {name} waits for `brief_queue.py resume`")
+                                        + f"): {held['heldAt']} of {name} waits for `brief_queue.py resume`"))
             log(root, "held", name, step=held["heldAt"])
             break
         if stop == "waiting":
@@ -3220,14 +3538,34 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
         mine_ = ("reconciled", "forTheUser", "handoverRefused", "unblocked", *ROUND_REPORT)
         logged = bool(carried or any(report.get(k) for k in mine_ if k not in ("forTheUser", "roundProblems")))
         report = {**admitted, **{k: report[k] for k in mine_ if k in report}}
+        said_moves(root, report)
         if not logged:
             return report
+    else:
+        said_moves(root, report)
     # What this call did is in the log: committed now, so that the default workspace is left clean. Not into a line
     # a step has left with an unresolved conflict (a landing that failed half-way).
     commit_log(root, report, "Record the brief queue's handover",
                "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it "
                "took, the runs it started, the briefs it finished, and the entries it settled as reported.")
     return report
+
+
+def said_moves(root: Path, report: dict) -> None:
+    """A turn that moved because a family could not go on says so, and names what the call then started for the
+    family it moved to (on 2026-12-06 a round was judged stuck and the next brief's setup began in the same call,
+    and nothing but the log's two lines, a minute apart, connected them)."""
+    moved = [c for c in report.get("families") or [] if c.get("to") and "cannot go on" in str(c.get("why") or "")]
+    if not moved:
+        return
+    data = read(root)
+    began = [row["run"] for row in report.get("startedRuns") or []] + ([report["started"]] if report.get("started") else [])
+    owner = {run: families.key_of(e) for e in dead_letter.everywhere(data) for run in (e.get("runs") or {}).values()}
+    for change in moved:
+        change["started"] = [run for run in began if owner.get(run) == change["to"]]
+        report.setdefault("forTheUser", []).append(
+            f"the turn moved from {change.get('from')} to {change['to']}: {change['why']}. Started for {change['to']} in this call: "
+            f"{', '.join(change['started']) or 'nothing'}")
 
 
 def progress(root: Path, s: dict, entry: dict) -> str:
@@ -3316,7 +3654,8 @@ def describe(root: Path) -> dict:
         due = next((n for n in steps_of(s) if n not in e["done"]), None)
         rows.append({"name": e["name"], "workflow": workflow_name(e), "state": e["state"], "source": e["source"], "runs": runs, "nextStep": due,
                      "family": families.key_of(e),
-                     **({"member": {k: e["member"][k] for k in ("parent", "round", "slot", "arm")}} if e.get("member") else {}),
+                     **({"member": {k: e["member"][k] for k in ("parent", "round", "slot", "arm", "settings", "proving", "label") if k in e["member"]}}
+                        if e.get("member") else {}),
                      **({"awaitingRound": e["awaiting"]["round"]} if e.get("awaiting") else {}),
                      **({"costs": costs} if costs else {}),
                      **({"problem": e["problem"]} if e.get("problem") else {}),
@@ -3341,6 +3680,8 @@ def describe(root: Path) -> dict:
             # Whom the queue works for, and the rounds briefs delegated (families.py, round_handoff.py).
             "families": families.view(root, data, sys.modules[__name__]),
             "rounds": round_handoff.status(sys.modules[__name__], root, data),
+            **({"provingSessions": sessions_} if (sessions_ := proving.view(data, lambda e: next(
+                (n for n in steps_of(effective(data, e)) if n not in e.get("done", [])), None))) else {}),
             "needsAPerson": single_run.people_needed(root),
             **({"hold": data["hold"]} if data.get("hold") else {}),
             "lastSession": data.get("lastSession"), "lastSessions": data.get("lastSessions") or {},
@@ -3503,7 +3844,15 @@ def person_only(what: str) -> None:
                       f"what it would do)")
 
 
-def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str) -> dict:
+def session_given(root: Path, entry: dict) -> list[dict]:
+    """What a case's session starts with, as files of the line: its brief (the queued copy) and the hints its view
+    lists."""
+    import case_material
+    hints = [a["path"] for a in (entry.get("view") or {}).get("assets") or [] if a.get("role") == "hint" and a.get("path")]
+    return case_material.given(root, [entry.get("copy") or f"{LOOPS}/{entry['name']}.md", *hints])
+
+
+def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str, policy: str | None = None) -> dict:
     """`hold NAME`: an entry of the dead-letter list stays there whatever the line does; an entry of the queue with
     no phase running goes there, held. `hold --batch ID --reason TEXT`: every dead-lettered entry of that submitted
     batch is held, by a committed file (dead_letter.HOLDS), so the hold lands with the change that needs it."""
@@ -3521,13 +3870,30 @@ def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str)
                f"Every entry of the submitted batch {batch} that is, or comes to be, in the brief queue's dead-letter list "
                f"stays there whatever the line does: {reason}. `brief_queue.py release --batch {batch}` ends the hold.")
         return {"held": {"batch": batch, **said["batches"][batch]}}
-    hold = {"since": now(), "by": who(), "reason": reason}
+    if policy is not None and (policy not in rounds.POLICIES or batch or not reason):
+        raise Problem(f"`hold NAME --policy KIND --reason TEXT` sets one entry aside by a policy, with what happened: KIND is "
+                      f"{', '.join(rounds.POLICIES)}")
+    hold = {"since": now(), "by": who(), "reason": reason, **({"policy": policy} if policy else {})}
     with locked(root) as data:
         found = dead_letter.find(data, name)
         if found is None:
             raise Problem(f"no brief {name} on the queue or in its dead-letter list")
         where, e = found
-        if where == dead_letter.LIST:
+        # What the stopped session was given, by digest and by what the wording checks name in it (case_material.py):
+        # the one thing a later reader may compare between the cases that were stopped and those that were not.
+        given = {"given": session_given(root, e)} if policy else {}
+        if where == dead_letter.LIST and policy:
+            # Said of an entry that is set aside already (the watcher held it before it knew why): its blocker is
+            # the policy from here on, so that its round's seal says so. A round that is sealed already keeps the
+            # outcome it recorded; `list` and a refused release say the policy from now on.
+            if str((e[dead_letter.LIST].get("hold") or {}).get("by") or "").startswith("a person"):
+                person_only(f"changing the hold a person set on {name}")  # a session's hold never takes its place
+            before_ = e[dead_letter.LIST]["blocker"]
+            e[dead_letter.LIST]["blocker"] = {"kind": "policy", "policy": policy, "stage": before_.get("stage"), "step": before_.get("step"),
+                                              "why": recordable(root, reason), **({"run": before_["run"]} if before_.get("run") else {}), **given}
+            e[dead_letter.LIST]["hold"] = hold
+            dead_letter.history(e, "held", hold["since"], by=hold["by"], reason=reason, policy=policy)
+        elif where == dead_letter.LIST:
             there = e[dead_letter.LIST].get("hold") or {}
             if str(there.get("by") or "").startswith("a person"):
                 person_only(f"changing the hold a person set on {name}")  # a session's hold never takes its place
@@ -3541,16 +3907,28 @@ def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str)
                 raise Problem(f"{name} cannot leave the queue while its run {running[0]} is under way: wait for its end, or "
                               f"stop it (`single_run.py stop {running[0]}`)")
             give_back(root, e)
-            set_aside(root, data, e, {"kind": "person", "stage": e["state"], "step": None,
-                                      "why": reason or f"set aside by {hold['by']}"}, hold=hold, commit=lambda *a: None)
+            set_aside(root, data, e, {"kind": "policy" if policy else "person", **({"policy": policy} if policy else {}), "stage": e["state"],
+                                      "step": None, "why": reason or f"set aside by {hold['by']}", **given}, hold=hold, commit=lambda *a: None)
+    closed_session = None
+    if policy == "provider-filter-stop":
+        with locked(root) as data:
+            # A flagged session is not continued (VF-046): the cases that wait for it go on in a new one (proving.py).
+            closed_session = proving.flagged(data, dead_letter.find(data, name)[1], why=reason, at=now())
+        if closed_session:
+            log(root, "proving-session-closed", name, **closed_session)
     if where == dead_letter.LIST:
-        log(root, "hold-entry", name, reason=reason)
+        log(root, "hold-entry", name, reason=reason, **({"policy": policy} if policy else {}))
     commit(root, [LOG, *([str(p.relative_to(root)) for p in (root / e["project"] / "assembly").glob("*/*.json")]
                          if e.get("project") and where != dead_letter.LIST else [])],
            f"Hold {name} in the dead-letter list",
            f"{name} stays in the brief queue's dead-letter list whatever the line does"
            + (f": {reason}" if reason else "") + f". `brief_queue.py release {name}` ends the hold.")
-    return {"held": name, "hold": hold, "from": "the dead-letter list" if where == dead_letter.LIST else "the queue"}
+    return {"held": name, "hold": hold, "from": "the dead-letter list" if where == dead_letter.LIST else "the queue",
+            **({"provingSessionClosed": closed_session,
+                "next": (f"the proving session {closed_session['key']} is closed with its workspace {closed_session['workspace']}: its "
+                         f"next case starts a new session in a fresh workspace ({closed_session['nextWorkspace']}), from the case's "
+                         f"own records")}
+               if closed_session else {})}
 
 
 def cmd_release(root: Path, name: str | None, batch: str | None) -> dict:
@@ -3577,6 +3955,16 @@ def cmd_release(root: Path, name: str | None, batch: str | None) -> dict:
         raise Problem("say which: an entry's name, or --batch ID")
     at_line = line(root)
     before = dead_letter.find(read(root), name)
+    if before and before[0] == dead_letter.LIST:
+        if before[1][dead_letter.LIST]["blocker"]["kind"] == "policy":
+            raise Problem(f"{name} is not released: it is {rounds.POLICIES.get(before[1][dead_letter.LIST]['blocker'].get('policy'), 'held by policy')}, "
+                          f"and {rounds.POLICY_NOTE}")
+        if closed := dead_letter.closed_with_round(read(root), before[1]):
+            raise Problem(f"{name} is not released: {closed['reason']}")
+        if (pin := pinned_by_views(root, read(root)).get(f"{before[1].get('project')}/handoff.json")) \
+                and before[1][dead_letter.LIST]["blocker"]["kind"] == "handoff":
+            raise Problem(f"{name} is not released now: its handoff is pinned by {pin}, and a file a view names with its digest is "
+                          f"not written again while that view is out. It is asked again when the round is sealed or abandoned")
     rewritten = (refresh_handoffs(root, [before[1]]) if before and before[0] == dead_letter.LIST
                  and before[1][dead_letter.LIST]["blocker"]["kind"] == "handoff" and not dead_letter.holds(root).get(before[1][dead_letter.LIST].get("batch"))
                  else [])
@@ -3644,6 +4032,8 @@ def cmd_reopen(root: Path, name: str, generation: str | None, dry_run: bool) -> 
             raise Problem(f"reopen this exact generation with --generation {e['generation']}")
         state = next((s for s in reversed(proof_line.STAGES) if f"{s}-start" in e["done"]), "queued")
         due, blocker = named_blocker(root, data, e)
+        if (e.get("blockedBefore") or {}).get("kind") == "policy":
+            blocker = e["blockedBefore"]   # a policy's hold is not ended by a removal: it returns to the list as it was
         batch = dead_letter.batch_of(root, data, e)
         hold = {"scope": "batch", "batch": batch, **dead_letter.holds(root)[batch]} if batch in dead_letter.holds(root) else None
         if hold and not blocker:
@@ -3736,6 +4126,10 @@ def cmd_reassess(root: Path, name: str, key: str, audit: bool = False, get=None)
     if found is None or not found[1].get("project"):
         raise Problem(f"no Proof Workflow entry {name} on the queue or in its dead-letter list")
     directory = home / found[1]["project"]
+    blocker = (found[1].get(dead_letter.LIST) or {}).get("blocker") or found[1].get("blockedBefore") or {}
+    if blocker.get("kind") == "policy":
+        raise Problem(f"{name} is not reassessed: it is {rounds.POLICIES.get(blocker.get('policy'), 'held by policy')}, and "
+                      f"{rounds.POLICY_NOTE}")
     if dead_letter.batch_of(home, read(home), found[1]) in dead_letter.holds(home):
         person_only(f"reassessing {name}, whose batch is held")
     pair = json.loads((directory / "comparison.json").read_bytes())
@@ -3797,18 +4191,30 @@ def families_text(seen: dict) -> str:
                                                                  if seen.get("active") else "")]
     if seen.get("requested"):
         lines.append(f"asked for the next turn: {seen['requested']}")
+    if seen.get("hold"):
+        lines.append(f"the queue is held (since {seen['hold'].get('since')}): nothing new starts in any family until `brief_queue.py resume`")
     for span in seen.get("spans") or []:
         lines.append(f"exclusive span: {families.span_text(span)}")
     for row in seen["families"]:
         stands = ", ".join(f"{n} {k}" for k, n in sorted(row["stands"].items()))
         lines.append(f"{row['place']}. {row['family']} [{'ACTIVE' if row['active'] else 'parked'}] {row['entries']} entr{'y' if row['entries'] == 1 else 'ies'}: {stands}"
                      + (f"; {row['parked']}" if row.get("parked") else "")
+                     + (f"; {row['keeps']}" if row.get("keeps") else "")
                      + (f"; passed over {row['passedOver']} time(s)" if row.get("passedOver") else "")
                      + ("".join(f"; waits for a {kind}: {', '.join(names[:4])}" for kind, names in (row.get("waitsFor") or {}).items())))
     policy_ = seen["policy"]
     lines.append(f"policy: {policy_['note']}; bauQuantum {policy_['bauQuantum']}, familyPassLimit {policy_['familyPassLimit']}, "
                  f"familyYield {policy_['familyYield']} (`brief_queue.py assembly KEY=VALUE`)")
     return "\n".join(lines)
+
+
+def member_settings_text(table: dict) -> str:
+    """A member's resolved settings in a line: who works each phase, with which model and effort."""
+    said = []
+    for phase in ("generate", "setup", "domain"):
+        fields = table.get(phase) or {}
+        said.append(f"{phase} {' '.join(str(fields[f]) for f in ('client', 'model', 'effort') if fields.get(f))}".rstrip())
+    return ", ".join(said)
 
 
 def rounds_text(rows: list[dict]) -> str:
@@ -3826,8 +4232,15 @@ def rounds_text(rows: list[dict]) -> str:
             for pos in waits["positions"]:
                 lines.append(f"    {pos['slot']} [{pos['arm']}, {pos['mode'] or 'ordinary'} under {pos['view'] or 'line'}] {pos['entry']}: "
                              f"{pos['state']}, next {pos['stage'] or '-'}"
+                             + (f"; {member_settings_text(pos['settings'])}" if pos.get("settings") else "")
+                             + (f"; proving session {pos['provingSession']} ({pos.get('label')})" if pos.get("provingSession") else "")
                              + (f"; waits for {pos['waitsFor']['by']}" if pos.get("waitsFor") else "")
-                             + (f"; blocked: {(pos.get('blocker') or {}).get('why')}" if pos.get("blocker") else ""))
+                             + (f"; {pos['inbox']}" if pos.get("inbox") else "")
+                             + (f"; ended {pos['ended'].get('at')}, not landed for {pos['ended'].get('minutes', '?')} min"
+                                + (f" ({pos['ended']['why']})" if pos["ended"].get("why") else "") if pos.get("ended") else "")
+                             + (f"; {rounds.POLICIES.get((pos.get('blocker') or {}).get('policy'), 'held by policy')}: {(pos.get('blocker') or {}).get('why')}"
+                                if (pos.get("blocker") or {}).get("kind") == "policy" else
+                                f"; blocked: {(pos.get('blocker') or {}).get('why')}" if pos.get("blocker") else ""))
     return "\n".join(lines)
 
 
@@ -3900,6 +4313,10 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     d.add_argument("--new", action="store_true", help="with --kind: define a kind of brief the file does not have yet")
     code = sub.add_parser("code", help="the digest of the queue's own code in this checkout, which `next` hands over by")
     code.add_argument("--json", action="store_true", help=argparse.SUPPRESS)
+    watch = sub.add_parser("watch", help="block until the queue has something to say: a phase that ended is landed or flagged, a "
+                                         "round is sealed, a brief is returned to, an entry is set aside. For a background task")
+    watch.add_argument("--timeout", type=float, default=3300.0, help="seconds to watch at most (exit 3 when nothing happened)")
+    watch.add_argument("--interval", type=float, default=WATCH_LOOK, help="seconds between two looks")
     next_ = sub.add_parser("next", help="the handover: every step that is due")
     ack = next_.add_mutually_exclusive_group()
     ack.add_argument("--finished", nargs="?", const=True, default=False, metavar="RUN",
@@ -3932,6 +4349,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                                               "phase running goes there, held")
     hold.add_argument("--batch", help="hold every dead-lettered entry of this submitted batch (the full identifier)")
     hold.add_argument("--reason", default="")
+    hold.add_argument("--policy", help="with NAME: the entry is set aside by a policy, not by a blocker a fix lifts "
+                                       "(provider-filter-stop: a provider's filter stopped its run; it is neither retried nor rerouted)")
     release = sub.add_parser("release", help="end the hold of a dead-lettered entry and ask its blocker again; --batch ends a batch's hold")
     release.add_argument("name", nargs="?")
     release.add_argument("--batch")
@@ -3954,9 +4373,11 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     hand.add_argument("--withdraw", nargs=2, metavar=("PARENT", "ROUND"), help="give up a round that is staged and not released")
     hand.add_argument("--reason", default="")
     fam = sub.add_parser("families", help="whom the queue works for now: the active family, the parked ones and why")
-    fam.add_argument("action", nargs="?", choices=("next", "set", "costs"))
+    fam.add_argument("action", nargs="?", choices=("next", "set", "costs", "park", "unpark"))
     fam.add_argument("family", nargs="?")
     fam.add_argument("settings", nargs="*", metavar="KEY=VALUE")
+    fam.add_argument("--until", help="with `park`: `landed:NAME` (until the queue entry NAME is done) or `word` (until `families unpark KEY`)")
+    fam.add_argument("--reason", default="", help="with `park` and `unpark`: why, for the log")
     fam.add_argument("--json", action="store_true")
     rnd = sub.add_parser("rounds", help="the rounds briefs delegated: denominator, positions, what each waits for")
     rnd.add_argument("action", nargs="?", help="a brief's name, `abandon`, or `project`")
@@ -4034,6 +4455,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                         project_evidence.write(directory / "original-deployment.json", bound)
             except (project_evidence.job_setup.Problem, FileNotFoundError) as exc:
                 raise Problem(str(exc)) from None
+            if args.command == "project-setup" and (root / path).is_file() and (pin := pinned_by_views(root, read(watcher_root(root))).get(str(path))):
+                raise Problem(f"{path} is pinned by {pin}: a file a view names with its digest is not written again while that view is out")
             project_evidence.write(root / path, verified)
             print(path)
         elif args.command == "report" and (args.sessions or args.session or
@@ -4180,6 +4603,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             print(json.dumps({"removed": args.name}, indent=1))
         elif args.command == "set":
             over = settings(args.settings)
+            if "holdAfter" in over:
+                person_or_watcher("saying whether a brief holds the queue after it")   # not a run's own to take back
             with locked(root) as data:
                 e = next((e for e in dead_letter.everywhere(data) if e["name"] == args.name and e["state"] != "removed"), None)
                 if e is None:
@@ -4207,7 +4632,19 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                                 "generate" if e.get("brief") else "setup")
                     single_run.Run(root, over["run"])
                     e["runs"][kind] = over.pop("run")
+                if "client" in over and (turn_of_ := proving.key_of(e)) and turn_of_.rsplit("/", 1)[1] != over["client"]:
+                    # As at its release (round_handoff.resolve_member): a session is continued by the client that keeps it.
+                    raise Problem(f"{args.name} takes its turn in the proving session {turn_of_}, which is {turn_of_.rsplit('/', 1)[1]}'s, and "
+                                  f"`client={over['client']}` would have {over['client']} continue it: a session is continued by "
+                                  f"the client that keeps it. Its model and effort can be changed; another client works it in a "
+                                  f"new round, on a position that names that client")
                 e.setdefault("settings", {}).update(over)
+                for (phase_, field_), key_ in rounds.SETTING_KEYS.items():
+                    # A member's resolved settings are what it starts with (proof_line.admit): a change made here is
+                    # one of them from now on, and its record says who made it.
+                    if key_ in over and (e.get("member") or {}).get("settings"):
+                        e["member"]["settings"].setdefault(phase_, {})[field_] = over[key_]
+                        e["member"].setdefault("settingsFrom", {}).setdefault(phase_, {})[field_] = f"`set` by {who()}, {now()}"
                 for key in TEXT_KEYS:  # KEY= takes an inline text away: the template's is back
                     if key in over and not over[key]:
                         e["settings"].pop(key)
@@ -4276,7 +4713,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                               **({"kinds": kinds_view(state), "kindsFile": KINDS} if state.get("kinds") else {}),
                               **({"changed": changed_kind} if changed_kind else {})}, indent=1))
         elif args.command == "hold" and (args.name or args.batch):
-            print(json.dumps(cmd_hold_entry(root, args.name, args.batch, args.reason), indent=1))
+            print(json.dumps(cmd_hold_entry(root, args.name, args.batch, args.reason, args.policy), indent=1))
         elif args.command == "release":
             print(json.dumps(cmd_release(root, args.name, args.batch), indent=1))
         elif args.command == "reopen":
@@ -4329,21 +4766,79 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                 person_or_watcher("asking for a family's turn")
                 with locked(home) as data:
                     try:
-                        families.ask_next(data, args.family or "")
+                        families.ask_next(data, args.family or "", sys.modules[__name__])
                     except families.Problem as exc:
                         raise Problem(str(exc)) from None
                 log(home, "family-asked", None, family=args.family)
                 commit(home, [LOG], f"Ask for the next turn for the family {args.family}"[:72],
                        "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.")
+            elif args.action in ("park", "unpark"):
+                person_or_watcher("parking a family, or lifting a park")
+                try:
+                    with locked(home) as data:
+                        key = families.checked_key(args.family)
+                        if args.action == "park":
+                            row = families.park(data, key, families.until_of(args.until), by=who(), at=now(), reason=args.reason)
+                        else:
+                            row = families.unpark(data, key)
+                except families.Problem as exc:
+                    raise Problem(str(exc)) from None
+                if args.action == "park":
+                    log(home, "family-parked", None, family=key, until=row["until"], **({"reason": args.reason} if args.reason else {}))
+                    commit(home, [LOG], f"Park the family {key}"[:72],
+                           f"`brief_queue.py families park`: the family {key} is given no turn until "
+                           + (f"the queue entry {row['until']['landed']} is done" if row["until"].get("landed") else "`families unpark` says so")
+                           + ". Its entries keep their places in the queue, and nothing at work is interrupted."
+                           + (f" Reason: {args.reason}" if args.reason else ""))
+                else:
+                    log(home, "family-unparked", None, family=key, why="a person's or the watcher's word", parkedAt=row.get("at"),
+                        **({"reason": args.reason} if args.reason else {}))
+                    commit(home, [LOG], f"Lift the park of the family {key}"[:72],
+                           f"`brief_queue.py families unpark`: the family {key} takes its turns again, in the queue's order."
+                           + (f" Reason: {args.reason}" if args.reason else ""))
             elif args.action == "set":
                 person_or_watcher("changing a family's settings")
                 given_ = settings(args.settings)
-                if set(given_) - {"projectShare"} or not all(v.isdigit() for v in given_.values()) or not args.family:
-                    raise Problem("a family's settings: `families set KEY projectShare=N` (0: off; how many cases of one upstream "
-                                  "project may be ahead in the family's generation at once)")
+                usage = ("a family's settings: `families set KEY projectShare=N` (0: off; how many cases of one upstream project may be "
+                         "ahead in the family's generation at once), and `families set KEY members.PHASE.FIELD=VALUE` (what the "
+                         "family's delegated cases are started with: " + "; ".join(f"{p}: {', '.join(f)}" for p, f in rounds.PHASE_FIELDS.items())
+                         + "; an empty VALUE takes a setting back)")
+                members_ = {k: v for k, v in given_.items() if k.startswith("members.")}
+                plain_ = {k: v for k, v in given_.items() if k not in members_}
+                if set(plain_) - {"projectShare"} or not all(v.isdigit() for v in plain_.values()) or not args.family or not given_:
+                    raise Problem(usage)
+                asked_ = {}
+                for name_, value_ in members_.items():
+                    parts_ = name_.split(".")
+                    if len(parts_) != 3:
+                        raise Problem(usage)
+                    asked_.setdefault(parts_[1], {})[parts_[2]] = value_
+                try:
+                    rounds.checked_settings({p: {f: v for f, v in fields.items() if v} for p, fields in asked_.items()}, f"the family {args.family}")
+                    for phase_, fields_ in asked_.items():   # a field that is only taken back is checked by its name
+                        if phase_ not in rounds.PHASE_FIELDS or set(fields_) - set(rounds.PHASE_FIELDS[phase_]):
+                            raise rounds.Problem(usage)
+                except rounds.Problem as exc:
+                    raise Problem(str(exc)) from None
                 with locked(home) as data:
-                    families.record(data).setdefault("settings", {}).setdefault(families.checked_key(args.family), {}).update(
-                        {k: int(v) for k, v in given_.items()})
+                    own_ = families.record(data).setdefault("settings", {}).setdefault(families.checked_key(args.family), {})
+                    own_.update({k: int(v) for k, v in plain_.items()})
+                    for phase_, fields_ in asked_.items():
+                        table_ = own_.setdefault("members", {}).setdefault(phase_, {})
+                        for field_, value_ in fields_.items():
+                            if value_:
+                                table_[field_] = value_
+                            else:
+                                table_.pop(field_, None)
+                        if not table_:
+                            own_["members"].pop(phase_)
+                    if "members" in own_ and not own_["members"]:
+                        own_.pop("members")
+                    # A phase the family now names whole (client, model and effort) is asked of the clients' own rule
+                    # here; one it names in part is asked when a member is released, with what its kind adds.
+                    if wrong_ := rounds.triple_problems(own_.get("members") or {}, single_run.agent_client.plan, single_run.SETUP_CLIENT, set(asked_)):
+                        raise Problem(f"the family {args.family}: {'; '.join(wrong_)}. Give the client, the model and the effort "
+                                      f"that go together in one command; nothing was changed")
                 log(home, "family-settings", None, family=args.family, settings=given_)
                 commit(home, [LOG], f"Change the settings of the family {args.family}"[:72], json.dumps(given_))
             data = read(home)
@@ -4371,6 +4866,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                 rows = [r for r in round_handoff.status(sys.modules[__name__], home, read(home)) if not args.action or r["parent"] == args.action]
                 print(json.dumps(rows, indent=1) if args.json else (rounds_text(rows) or "no brief has declared a round"))
         elif args.command == "resume":
+            if str((read(root).get("hold") or {}).get("by") or "").startswith("a person"):
+                person_or_watcher("ending a hold a person set")
             with locked(root) as data:
                 was = data.pop("hold", None)
             if was:
@@ -4447,6 +4944,12 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                               "usage": usage}, indent=1))
         elif args.command == "code":
             print(json.dumps({"digest": own_code_digest(), "files": len(own_code_files()), "root": str(CODE_ROOT)}, indent=1))
+        elif args.command == "watch":
+            person_or_watcher("watching the queue")
+            NEXT_ARGV = [*(["--root", str(args.root)] if args.root else []), "next"]
+            code, seen = cmd_watch(root, args.timeout, args.interval)
+            print(json.dumps(seen, indent=1))
+            return code
         elif args.command == "next":
             NEXT_ARGV = [*(["--root", str(args.root)] if args.root else []), "next"]
             report = cmd_next(root, args.finished, acknowledge=args.finish, parked=args.park, resume_run=args.resume_run)

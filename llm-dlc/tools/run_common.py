@@ -31,6 +31,59 @@ class Problem(Exception):
     pass
 
 
+def home_forms() -> list[tuple[str, str]]:
+    """This machine's home directory as text can hold it, each with what a record says in its place: the path
+    itself (`~`), and the path with every other character a dash, as a client names a project's folder
+    (`-home-user`). The same two forms, with the same replacements, as the redactor's (sync.py,
+    personal_literals): a text without them has nothing of the kind `home` for `check` to raise."""
+    home = str(Path.home())
+    return [(home, "~"), (re.sub(r"[^A-Za-z0-9]", "-", home), "-home-user")]
+
+
+def portable(text: str, root: Path | str | None = None) -> str:
+    """TEXT as a record that is committed may carry it: a path inside the checkout ROOT relative to it, and any
+    other path under the user's home with `~` for the home. A commit message, a line of the queue's log, a blocker,
+    a round's results and an event are published with the repository, and until 2026-12-06 they named files by
+    the absolute path the failing command had printed: `check` raised an error for each commit message, three
+    times in two days, and each fix was a history rewrite during a live run (the brief
+    in-the-loop-round-workflow-fixes, item 8). A `file://` address keeps its form, with `~` after the scheme.
+
+    The checkout's folder is taken off only where a name inside it follows: the folder itself, with or without its
+    last slash, is a place under the home (`cd '~/code/the-checkout/' failed`, where until 2026-12-06 the path was
+    cut to nothing before a quote, a bracket or a full stop).
+
+    The home is replaced wherever one of its two forms stands, as the redactor replaces it, also inside another
+    name (`/home/annette` for the home `/home/ann`, an option that ends like the dashed form). That is not a
+    judgment that such a name is the home. `sync.py commit` refuses a message the redactor would read the home in,
+    since the check after a commit reads the manifest's copy of the message with the redactor's literals, which have
+    no boundary: a text that kept such a name would have the queue's own commit refused. What this function returns
+    therefore never holds either literal (sync.home_named of it is 0), and a narrower reading waits for one in the
+    redactor's rules."""
+    if not isinstance(text, str) or "/" not in text and "-" not in text:
+        return text
+    if root is not None:
+        for own in dict.fromkeys((str(root), os.path.realpath(root))):
+            own = own.rstrip("/")
+            if own and own != "/":
+                # Not after `file://` (an address is not made relative), only a whole folder name (the checkout
+                # in-the-loop is not the start of in-the-loop-other), and only before a name of a file or a folder.
+                text = re.sub(rf"(?<!file://)(?<![\w.\-]){re.escape(own)}/(?=[\w@+~$%-]|\.[\w.])", "", text)
+    for literal, shown in home_forms():
+        text = text.replace(literal, shown)
+    return text
+
+
+def portable_value(value, root: Path | str | None = None):
+    """A value of a record (text, list or mapping, nested) with every text in it made portable; keys are left."""
+    if isinstance(value, str):
+        return portable(value, root)
+    if isinstance(value, dict):
+        return {k: portable_value(v, root) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [portable_value(v, root) for v in value]
+    return value
+
+
 def now() -> float:
     return time.time()
 

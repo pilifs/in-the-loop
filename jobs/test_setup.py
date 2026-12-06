@@ -164,6 +164,33 @@ class TheRequestAndTheRecord(unittest.TestCase):
         self.assertEqual(job["outputs"], ["verification/setups/made-up/out/S48/landed-tests/tests.json"])
         self.assertIn('export ITL_READINESS_OUT="$PWD/verification/setups/made-up/out/S48/landed-tests" && bash task.sh fix', job["steps"][0]["run"])
 
+    def test_the_record_names_what_is_under_the_users_home_with_a_tilde_and_the_request_and_the_receipt_keep_their_paths(self):
+        # Until 2026-12-06 a record's "Resolved from" line, and a withheld task's reason, named the local mirror by a
+        # `file://` address under the user's home: the record is committed and copied into the brief.
+        home = "/home/made-up-reader"
+        mirror = f"file://{home}/.cache/in-the-loop/made-up-mirror/"
+        asked = request(resolveFrom=[mirror, "https://repo.example.org/m/"])
+        self.assertEqual(setup.problems(asked), [])
+        with tempfile.TemporaryDirectory() as root, unittest.mock.patch.object(setup, "ROOT", Path(root)), \
+                unittest.mock.patch.object(Path, "home", classmethod(lambda cls: Path(home))):
+            plan, = setup.planned(asked, lock())
+            place = Path(root) / readiness.FOLDER / "receipts" / f"{plan['key']}.json"
+            setup.write_json(place, {"state": "failed", "key": plan["key"], "stage": "fetch", "outcome": "absent", "rounds": [],
+                                     "why": f"g:a:1: {mirror}g/a/1/a-1.pom: no such file; https://repo.example.org/m/g/a/1/a-1.pom: HTTP 404"})
+            before = place.read_bytes()
+            held = setup.record(asked, "request.json", lock(), {"jobs": [], "readiness": [{"key": plan["key"], "state": "withheld"}]}, [])
+            page = setup.render(held)
+            for text in (json.dumps(held), page):
+                self.assertNotIn(home, text)
+            self.assertEqual(held["resolveFrom"], ["file://~/.cache/in-the-loop/made-up-mirror/", "https://repo.example.org/m/"])
+            self.assertIn("Resolved from, in order: `file://~/.cache/in-the-loop/made-up-mirror/`, `https://repo.example.org/m/`.", page)
+            self.assertIn("g:a:1: file://~/.cache/in-the-loop/made-up-mirror/g/a/1/a-1.pom: no such file", held["withheld"][0]["why"])
+            self.assertEqual(setup.portable({"kept": f"{home}/.cache/tree", "n": 3, "in": ["-home-made-up-reader-code-x"]}),
+                             {"kept": "~/.cache/tree", "n": 3, "in": ["-home-user-code-x"]})
+            self.assertEqual(setup.portable({"read": (f"{home}/a", [f"{home}"])}), {"read": ["~/a", ["~"]]}, "a tuple too, and the home at the end of a text")
+            # What the tools read to find those files keeps the path they need.
+            self.assertEqual((asked["resolveFrom"][0], place.read_bytes()), (mirror, before))
+
     def test_the_record_has_its_five_sections_whatever_happened_and_a_page_takes_it_whole(self):
         asked = request(replacements=[{"dead": "https://repo.gone.example/libs/", "standIn": "https://mirror.example.org/libs/", "evidence": "the project's notice of 2024"}])
         calls = [{"by": "the setup agent", "what": "S48 is set up at both pins from the module's own build.", "why": "its build configures", "case": "S48", "rely": "may"}]
@@ -592,7 +619,8 @@ class WhatThePinJobFinds(Fixture):
         self.assertEqual(setup.lock_problems({**alone, "schema": setup.LOCK}), [])
         with unittest.mock.patch.object(setup, "ROOT", self.dir):
             done = setup.record(asked, "request.json", {**alone, "schema": setup.LOCK, "from": []}, {"jobs": [], "readiness": []}, [])
-        self.assertTrue(any(f"`tool:tool-3`: a task reads the tree at `{tree}`" in line and "was not compared with the pinned distribution" in line for line in done["rely"]["mayNot"]),
+        # The record names a file under the user's home with `~` (portable), wherever the test's own folder is.
+        self.assertTrue(any(f"`tool:tool-3`: a task reads the tree at `{setup.portable(str(tree))}`" in line and "was not compared with the pinned distribution" in line for line in done["rely"]["mayNot"]),
                         done["rely"]["mayNot"])
         # An archive that holds links is not unpacked here, and one that is no archive cannot be: said, never passed over as compared.
         (tree / "current").symlink_to("lib.jar")

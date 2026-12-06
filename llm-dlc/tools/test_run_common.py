@@ -146,5 +146,62 @@ class ARepository(unittest.TestCase):
         self.assertTrue(run_common.SESSION.fullmatch("00000000-0000-4000-8000-000000000001"))
 
 
+
+class WhatARecordSaysOfThisMachine(unittest.TestCase):
+    """run_common.portable: the words a tool puts into a committed record or a commit message name no home."""
+
+    HOME = "/home/made-up-reader"
+
+    def setUp(self):
+        self.enterContext(mock.patch.object(Path, "home", classmethod(lambda cls: Path(self.HOME))))
+        self.root = f"{self.HOME}/code/the-checkout"
+
+    def test_a_path_in_the_checkout_is_relative_and_any_other_under_the_home_has_a_tilde(self):
+        said = run_common.portable(f"single_run.py: {self.root}/llm-dlc/loops/x-setup.md has no `## Setup record` section "
+                                   f"(the brief is {self.HOME}/code/briefs/x.md)", self.root)
+        self.assertEqual(said, "single_run.py: llm-dlc/loops/x-setup.md has no `## Setup record` section (the brief is ~/code/briefs/x.md)")
+        # A sibling checkout whose name begins as this one's is not this one, and the checkout itself is a place under the home.
+        self.assertEqual(run_common.portable(f"{self.root}-other/a and {self.root}", self.root), "~/code/the-checkout-other/a and ~/code/the-checkout")
+        self.assertEqual(run_common.portable(f"`{self.root}/a/b`, ({self.root}/c)", self.root), "`a/b`, (c)")
+        # An address stays an address, and a client's folder for a project is the redactor's `-home-user`.
+        self.assertEqual(run_common.portable(f"file://{self.root}/mirror/ and file://{self.HOME}/.cache/m/", self.root),
+                         "file://~/code/the-checkout/mirror/ and file://~/.cache/m/")
+        self.assertEqual(run_common.portable(f"{self.HOME}/.claude/projects/-home-made-up-reader-code-x/s.jsonl"),
+                         "~/.claude/projects/-home-user-code-x/s.jsonl")
+        self.assertEqual(run_common.portable("llm-dlc/loops/x.md is relative already, and /opt/jdk is nobody's home", self.root),
+                         "llm-dlc/loops/x.md is relative already, and /opt/jdk is nobody's home")
+
+    def test_the_checkouts_own_folder_is_a_place_under_the_home_and_is_not_cut_to_nothing(self):
+        # Until 2026-12-06 the folder with its last slash was taken off before any character that is not a space:
+        # `cd '' failed`, `error in : bad`, `()`.
+        for said, clean in ((f"cd '{self.root}/' failed", "cd '~/code/the-checkout/' failed"),
+                            (f"error in {self.root}/: bad", "error in ~/code/the-checkout/: bad"),
+                            (f"({self.root}/), and no workspace at {self.root}/.", "(~/code/the-checkout/), and no workspace at ~/code/the-checkout/."),
+                            (f"{self.root}/.jj/repo and {self.root}/@x and {self.root}/a.", ".jj/repo and @x and a."),
+                            (f"it is {self.root}", "it is ~/code/the-checkout"), (f"at {self.HOME}", "at ~"), (f"at {self.HOME}.", "at ~.")):
+            self.assertEqual(run_common.portable(said, self.root), clean)
+
+    def test_what_it_returns_holds_neither_form_of_the_home_whatever_name_it_stood_in(self):
+        # The redactor reads the home wherever one of its two literals stands, and `sync.py commit` refuses a message
+        # by that reading: a text that kept `/home/made-up-readers` would have the queue's own commit refused.
+        for said in (f"{self.HOME}s/x is another user's", f"/mnt/backup{self.HOME}/x", f"https://example.invalid{self.HOME}/x",
+                     "an option --go-home-made-up-reader", f"{self.root}-other/a", f"file://{self.root}/m/", f"{self.HOME}", f"PATH={self.root}/bin:{self.HOME}/bin"):
+            clean = run_common.portable(said, self.root)
+            for literal, _ in run_common.home_forms():
+                self.assertNotIn(literal, clean, said)
+        self.assertEqual(run_common.portable(f"{self.HOME}s/x", self.root), "~s/x", "as the redactor writes it, for want of a boundary in its rules")
+
+    def test_every_text_of_a_nested_record_is_made_portable_and_nothing_else_is_touched(self):
+        self.assertEqual(run_common.portable_value(("a", (f"{self.root}/b", 3), {"c": (f"{self.HOME}/d",)}), self.root), ["a", ["b", 3], {"c": ["~/d"]}],
+                         "a tuple is a list of a record, as JSON would write it")
+        record ={"blocker": {"why": f"{self.root}/a.json is unreadable", "retries": 2, "held": None},
+                  "changed": [f"{self.root}/llm-dlc/loops/b.md", f"{self.HOME}/briefs/b.md"], f"{self.HOME}/a-key": True}
+        self.assertEqual(run_common.portable_value(record, self.root),
+                         {"blocker": {"why": "a.json is unreadable", "retries": 2, "held": None},
+                          "changed": ["llm-dlc/loops/b.md", "~/briefs/b.md"], f"{self.HOME}/a-key": True})
+        for literal, _ in run_common.home_forms():
+            self.assertNotIn(literal, json.dumps(run_common.portable_value(record["blocker"], self.root)))
+
+
 if __name__ == "__main__":
     unittest.main()

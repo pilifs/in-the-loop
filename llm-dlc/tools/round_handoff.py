@@ -29,9 +29,11 @@ import contextlib
 import hashlib
 import json
 import sys
+import time
 from pathlib import Path
 
 import families
+import proving
 import rounds
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
@@ -135,6 +137,12 @@ def delegate(q, root: Path, source: Path) -> dict:
             if repeated and repeated != member["url"]:
                 raise q.Problem(f"{member['slot']} is of {member['url']} and repeats {member['of']['slot']} of round "
                                 f"{member['of']['round']}, which was of {repeated}: a repeat names an attempt of its own pull request")
+            if policy := _sealed_by_policy(home, first, member["of"]["slot"]):
+                # The texts say it (rounds.POLICY_NOTE), and until 2026-12-06 nothing held a declaration to it: with a
+                # member's own settings a reassessment on another client was the reroute the policy rules out.
+                raise q.Problem(f"{member['slot']} repeats {member['of']['slot']} of round {member['of']['round']}, which is "
+                                f"{rounds.POLICIES.get(policy.get('policy')) or 'held by policy'}: {rounds.POLICY_NOTE}. No "
+                                f"reassessment of the same material is declared")
             if member["assessment"] == (first.get("assessments") or {}).get(member["of"]["slot"]):
                 raise q.Problem(f"{member['slot']} repeats a sealed first attempt under the same assessment key: a repeat after the "
                                 f"seal has a key of its own")
@@ -156,12 +164,27 @@ def delegate(q, root: Path, source: Path) -> dict:
                  f"The brief {name} declared its round {round_} ({len(declaration['positions'])} position(s), "
                  f"{len(rounds.memberships(declaration))} membership(s), plan {declaration['planSha256'][:12]}). It is staged: "
                  f"nothing of it is released until the brief's phase has landed with the declaration.")
+    # A hint is most of what a member's fresh session starts with: what case_material.py's checks name in the hints this
+    # round lists is repeated here for the parent to reword. Advice: the round is staged all the same.
+    import case_material
+    wording = case_material.declared(caller, declaration)
     return {**out, "parent": name, "family": family, "declaration": path,
             "positions": len(declaration["positions"]), "members": len(rounds.memberships(declaration)),
+            **({"wording": wording} if wording else {}),
             "next": (f"commit `{path}` with your work, say in your closing message that round {round_} now waits on the line, "
                      f"and end the turn. The watcher answers `await-round`; once your run has landed with this declaration "
                      f"the queue releases the round, and this brief is started again with its results. Don't wait for "
                      f"the round yourself, and don't work its cases")}
+
+
+def _sealed_by_policy(home: Path, state: dict, slot: str) -> dict | None:
+    """The sealed outcome of SLOT in the round STATE (a brief's record of one of its rounds) when that is
+    `held-by-policy`, read from the round's receipt; None for any other outcome and for a receipt that cannot be read."""
+    try:
+        receipt = json.loads((home / state["results"]).read_bytes())
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return next((row for row in rounds.policy_held(receipt) if row.get("slot") == slot), None)
 
 
 def withdraw(q, root: Path, name: str, round_: str, reason: str) -> dict:
@@ -317,9 +340,14 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
             child = next((e for _, e in carriers(q, current, name, round_).get(member["slot"]) or []), None)
             if child is None:
                 try:
-                    # Its view is resolved before anything is generated for it: a view that cannot be given as
+                    # What its phases would be started with is resolved and checked before anything is submitted
+                    # for it (resolve_member): a refusal there leaves no entry. Until 2026-12-06 the check came after
+                    # the submission, and the entry of a member refused for its proving session stayed in the queue
+                    # as a case of nobody's, which was then worked on the kind's defaults.
+                    # Its view is resolved before anything is generated for it too: a view that cannot be given as
                     # declared refuses the member, with the reason, and the member stays in the denominator.
-                    made = view_refusal(q, root, declaration["views"][member["view"]]) or q.submit_member(root, declaration, member)
+                    made = (settings_refusal(q, current, declaration, member, family)
+                            or view_refusal(q, root, declaration["views"][member["view"]]) or q.submit_member(root, declaration, member))
                 except q.project_pr.Unreachable as exc:
                     # Nothing is known about the member: no record is written for it (a record is for good), the
                     # members behind it are not asked for in this call, and the next call asks again.
@@ -335,10 +363,14 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
                         try:
                             bind(q, fresh, child, declaration, member, family)
                         except families.Problem as exc:
+                            if made.get("new") and not (child.get("member") or child.get("runs") or child.get("done")):
+                                # The entry this release made for it is nobody's now: it leaves the queue with the
+                                # refusal, as one whose pins differ does (brief_queue.submit_member).
+                                child.update(state="removed", disposition=f"refused: {exc}", ended=q.now())
                             refused, child = {"why": str(exc)}, None
-        record = rounds.membership_record(declaration, member, child, family=family, outcome=refused, admitted={
+        record = q.recordable(root, rounds.membership_record(declaration, member, child, family=family, outcome=refused, admitted={
             "at": q.now(), "by": q.who(), "line": q.line(root), "epoch": (q.read(root).get("families") or {}).get("epoch"),
-            **({"settings": _settings(q, q.read(root), child)} if child else {})})
+            **({"settings": _settings(q, q.read(root), child)} if child else {})}))
         target = member_path(name, round_, member["slot"])
         immutable.publish(root / target, (json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True) + "\n").encode())
         written.append(str(target))
@@ -412,8 +444,91 @@ def _settings(q, data: dict, child: dict) -> dict:
     """What each phase of a case is started with: its kind's settings, with the dispatcher's own in place of them
     where it overrides (proof_line.admit: every phase of a case starts a session of its own, whatever the kind's
     session policy says for a brief)."""
-    s = {**q.effective(data, child), "session": "new", "generateSession": "new"}
+    s = {**q.effective(data, child), "session": proving.key_of(child) or "new", "generateSession": "new"}
     return {phase: {k: s.get(k) for k in keys} for phase, keys in q.PHASE_KEYS.items()}
+
+
+def member_settings(q, data: dict, child: dict, family: str, member: dict) -> tuple[dict, dict]:
+    """What each phase of a member is started with, and for each field where it came from: the kind's defaults, under
+    the family's settings for its members (`families set KEY members.PHASE.FIELD=VALUE`), under the round's
+    declaration, under the position's own. Resolved once, when the round is released: the member's entry is given
+    every one of them as its own setting, so nothing that changes afterwards (a kind's default) changes a released
+    member, and no hand step between two of its phases is needed."""
+    base = q.effective(data, child)
+    of_family = (families.settings(data, family).get("members") or {})
+    declared = member.get("settings") or {}
+    table, origin = {}, {}
+    for phase, fields in rounds.PHASE_FIELDS.items():
+        for field in fields:
+            if (declared.get(phase) or {}).get(field) is not None:
+                value, where = declared[phase][field], "the round's declaration"
+            elif (of_family.get(phase) or {}).get(field) is not None:
+                value, where = of_family[phase][field], f"the family {family}"
+            elif field == "session":
+                value, where = "fresh", "the default: a session of its own"
+            else:
+                value, where = base.get(rounds.SETTING_KEYS[phase, field]), "its kind's settings"
+            table.setdefault(phase, {})[field] = value
+            origin.setdefault(phase, {})[field] = where
+    return table, origin
+
+
+def prospective(q, data: dict) -> dict:
+    """A Proof Workflow entry as a submission makes it (brief_queue.submit_project), on no queue: what a member's
+    phases would be started with can be resolved from it before any entry is made."""
+    return {"name": "-", "project": "-", "state": "queued", "done": [], "runs": {}, "kind": "pull-requests",
+            "settings": {"generate": q.single_run.GENERATE_MODEL}, "auto": ["generate"],
+            **({q.SETTINGS_BY: "kind"} if data.get("kinds") else {})}
+
+
+def resolve_member(q, data: dict, child: dict, family: str, member: dict, view: dict) -> tuple[dict, dict, str | None]:
+    """A member's resolved settings (member_settings), where each came from, and the key of the proving session its
+    domain phase is a turn of (None: a session of its own), or families.Problem saying why no entry may work it so:
+
+      - its proving session is another client's, or a key that is not on record;
+      - its view narrows its checkout (any view but the line as it stands) and its round names a shared session for
+        it: the session's one checkout is not narrowed, and the session knows the cases before it. When only the
+        family's settings name the session, the member works in a session of its own, and its record says why;
+      - a phase whose client, model or effort the family or the round named resolves to three that do not go
+        together (agent_client.plan): found here, and not at the phase's start after the phases before it were
+        paid for. A phase that has its kind's own three is the kinds' file's to keep right, and is not asked about.
+
+    CHILD is the member's entry, or `prospective` before one is made."""
+    table, origin = member_settings(q, data, child, family, member)
+    session, client = table["domain"]["session"], table["domain"]["client"]
+    if session != "fresh" and view.get("mode") not in (None, "ordinary"):
+        if origin["domain"]["session"] == "the round's declaration":
+            raise families.Problem(f"it works under the view {view.get('name')}, which is `{view['mode']}`, and its round names the "
+                                   f"proving session `{session}` for it: a case that shares a session works in the session's one "
+                                   f"checkout, which is not narrowed to a view")
+        session = table["domain"]["session"] = "fresh"
+        origin["domain"]["session"] = (f"its view {view.get('name')} is `{view['mode']}`: a session of its own, whatever the "
+                                       f"family {family} says for its members")
+    key = None
+    if session != "fresh":
+        key = f"{family}/{client}" if session == "family" else session
+        if key.rsplit("/", 1)[1] != client:
+            raise families.Problem(f"its domain phase is worked by {client}, and the proving session {key} is "
+                                   f"{key.rsplit('/', 1)[1]}'s: a session is continued by the client that keeps it")
+        if session != "family" and key not in (data.get("proving") or {}):
+            raise families.Problem(f"no proving session {key} is on record ({', '.join(sorted(data.get('proving') or {})) or 'none is'}): "
+                                   f"`family` names this family's own, which is started with its first case")
+    named = {phase for phase, fields in origin.items() if any(where != "its kind's settings" for f, where in fields.items() if f != "session")}
+    wrong = rounds.triple_problems(table, q.single_run.agent_client.plan, q.single_run.SETUP_CLIENT, named)
+    if wrong:
+        raise families.Problem(f"{'; '.join(wrong)}. What the family and the round say for a phase names a client, a model and "
+                               f"an effort that go together (`brief_queue.py rounds` shows where each came from)")
+    return table, origin, key
+
+
+def settings_refusal(q, data: dict, declaration: dict, member: dict, family: str) -> dict | None:
+    """Why no entry is submitted for MEMBER, as {"refused": ...}, or None: what its phases would be started with
+    cannot be given as the family and the round say it (resolve_member), asked of a submission that is not made yet."""
+    try:
+        resolve_member(q, data, prospective(q, data), family, member, declaration["views"][member["view"]])
+    except families.Problem as exc:
+        return {"refused": {"blocker": "settings", "why": str(exc)}}
+    return None
 
 
 def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: str) -> None:
@@ -427,9 +542,19 @@ def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: st
         raise families.Problem(f"its question is being worked already, by {child['name']} ({child.get('state')}), outside this round: a "
                                f"fresh attempt has an assessment key of its own, and a review that exists is taken with an "
                                f"`observe` member")
+    table, origin, key = resolve_member(q, data, child, family, member, declaration["views"][member["view"]])
     child["member"] = {"parent": parent, "family": family, "round": round_, "slot": member["slot"], "position": member["position"],
                        "assessment": member["assessment"], "arm": member["arm"], "attempt": member["attempt"],
-                       "planSha256": declaration["planSha256"], "record": str(member_path(parent, round_, member["slot"]))}
+                       "planSha256": declaration["planSha256"], "record": str(member_path(parent, round_, member["slot"])),
+                       "settings": table, "settingsFrom": origin,
+                       **({"proving": key, "label": "assisted"} if key else {})}
+    # Every resolved field is the entry's own setting from here on (and the generated brief's, which takes its list's).
+    own = child.setdefault("settings", {})
+    for (phase, field), name in rounds.SETTING_KEYS.items():
+        if table[phase][field] is not None:
+            own[name] = table[phase][field]
+    if child.get("auto"):
+        child["auto"] = [k for k in child["auto"] if k not in rounds.SETTING_KEYS.values()]
     families.assign(child, family, method="inherited", by=q.who(), at=q.now(), parent=parent)
     child["work"] = {"type": member["workType"], "writes": list(member["writes"]),
                      "after": [rounds.slot_of(a, m["assessment"]) for p in declaration["positions"] if p["position"] in member["after"]
@@ -475,23 +600,96 @@ class Facts:
         return {"review": path, "reviewSha256": sha, "commit": self.landed.commit} if same else None
 
     def observed(self, record: dict):
-        origin = record.get("origin") or {}
-        if not origin.get("commit") or not self.q.landed_holds(self.root, origin["commit"]):
-            return None
-        review, sha = self._review(origin["review"], origin["commit"])
-        if not isinstance(review, dict) or review.get("state") != "reported":
-            return None
-        named_ = self.q.review_identity(review) or {}
-        pins = record.get("pinned")
-        if named_.get("url") != record["url"] or (named_.get("assessment") or None) != record.get("assessment"):
-            return None
-        if pins and (named_.get("parent"), named_.get("landed")) != (pins["parent"], pins["fix"]):
-            return None
-        return {"review": origin["review"], "reviewSha256": sha, "commit": origin["commit"],
-                "revisions": {"parent": named_.get("parent"), "fix": named_.get("landed")}}
+        return self._observed(record)[0]
+
+    def missing(self, record: dict):
+        """Why no review answers an observed member: what was looked for, and what the landed line holds."""
+        return self._observed(record)[1]
+
+    def _observed(self, record: dict):
+        """The reported review an observed member takes, found by what identifies it: the pull request, both
+        revisions where the position pins them, and the assessment key. First as the member names it (its path, at
+        the commit it was read at), then on the landed line as it is: a commit a member names may have left the
+        line since (a rewrite of the line's history did that to Kafka #24425's review on 2026-12-05, and the member
+        was refused though the review was there). Returns (evidence, None) or (None, why)."""
+        key = json.dumps([record.get("url"), record.get("assessment"), record.get("origin"), record.get("pinned")], sort_keys=True)
+        if key in getattr(self, "_seen", {}):
+            return self._seen[key]
+        origin, pins, url, assessment = record.get("origin") or {}, record.get("pinned"), record["url"], record.get("assessment") or None
+
+        def read(path, commit=None):
+            review, sha = self._review(path, commit)
+            named_ = (self.q.review_identity(review) or {}) if isinstance(review, dict) else {}
+            fits = bool(isinstance(review, dict) and review.get("state") == "reported" and named_.get("url") == url
+                        and (named_.get("assessment") or None) == assessment
+                        and (not pins or (named_.get("parent"), named_.get("landed")) == (pins["parent"], pins["fix"])))
+            return review, sha, named_, fits
+
+        def evidence(path, sha, commit, named_, how=None):
+            return {"review": path, "reviewSha256": sha, "commit": commit,
+                    "revisions": {"parent": named_.get("parent"), "fix": named_.get("landed")}, **({"foundBy": how} if how else {})}
+
+        on_line = bool(origin.get("commit")) and self.q.landed_holds(self.root, origin["commit"])
+        out = None
+        if on_line and origin.get("review"):
+            _, sha, named_, fits = read(origin["review"], origin["commit"])
+            if fits:
+                out = (evidence(origin["review"], sha, origin["commit"], named_), None)
+        if out is None:
+            listed = getattr(self.q, "landed_reviews", None)
+            paths = list(dict.fromkeys([*([origin["review"]] if origin.get("review") else []), *(listed(self.root, url) if listed else [])]))
+            matches, there = [], []
+            for path in paths:
+                review, sha, named_, fits = read(path)
+                if not isinstance(review, dict):
+                    continue
+                there.append(f"{path} ({review.get('state') or 'no state'}, " + (f"of {named_.get('url')}, " if named_.get("url") != url else "")
+                             + f"assessment {named_.get('assessment') or 'original'}, "
+                               f"{str(named_.get('parent'))[:12]}..{str(named_.get('landed'))[:12]})")
+                if fits:
+                    matches.append((path, sha, named_))
+            wanted = (f"a reported review of {url}" + (f" at {pins['parent'][:12]}..{pins['fix'][:12]}" if pins else "")
+                      + f" under the assessment {assessment or 'original'}")
+            named_as = (f"{origin.get('review')} at {str(origin.get('commit'))[:12]}"
+                        + ("" if on_line else ", a commit that is not on the landed line"))
+            if len(matches) == 1:
+                path, sha, named_ = matches[0]
+                out = (evidence(path, sha, self.landed.commit, named_,
+                                f"its identity (the pull request, {'both revisions' if pins else 'its revisions as reported'} and the "
+                                f"assessment key), on the landed line as it is: the member names {named_as}"), None)
+            elif matches:
+                out = (None, f"{len(matches)} reviews on the landed line are {wanted} ({', '.join(m[0] for m in matches)}): the "
+                             f"position pins both revisions (`revisions`) to say which")
+            else:
+                out = (None, f"no review on the landed line ({str(self.landed.commit)[:12]}) is {wanted}. Looked for: the review as named "
+                             f"({named_as}), then every review of the pull request on the line. There: "
+                             + ("; ".join(there[:8]) + (f"; and {len(there) - 8} more" if len(there) > 8 else "") if there else
+                                "no review of this pull request"))
+        self.__dict__.setdefault("_seen", {})[key] = out
+        return out
 
     def stopped(self, entry: dict):
         return (entry.get("budgetStop") or {}).get("why")
+
+
+def members_state(q, data: dict, parent: str, round_: str) -> str:
+    """Where a round's members stand, in one digest: each one's entries with their state, the steps they have taken,
+    their runs, whether they wait, and what set them aside. It changes with every start, landing and disposition, so
+    a round's last progress is the last time this changed (until 2026-12-06 it was the last change of the outcomes'
+    counts, and a round whose cases landed phase after phase read as without progress for hours)."""
+    rows = []
+    for slot, chain in sorted(carriers(q, data, parent, round_).items()):
+        for key, e in chain:
+            rows.append([slot, key, e["name"], e.get("state"), list(e.get("done") or []), sorted((e.get("runs") or {}).items()),
+                         bool(e.get("waiting")), bool(e.get("attention")), ((e.get("deadLetter") or {}).get("blocker") or {}).get("why")])
+    return rounds.digest(rows)
+
+
+def looked_at(q, data: dict, entry: dict) -> bool:
+    """Whether the round ENTRY waits for has been looked at as its members stand now (settle). A round is not judged
+    stuck on what an earlier look saw: its members may have been set aside, or landed, since."""
+    waits = entry.get("awaiting") or {}
+    return (waits.get("progress") or {}).get("membersState") == members_state(q, data, entry["name"], waits.get("round"))
 
 
 def records_of(root: Path, parent: str, round_: str) -> dict[str, dict]:
@@ -618,6 +816,16 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
         receipt = json.loads(existing[0].read_bytes())
         target = base / existing[0].name
     else:
+        # The look itself is on record, with the members as they stand, before anything can end it early (a
+        # release that has not finished, a declaration that cannot be read): whether a round is stuck is judged on
+        # what was seen now, and its last progress is the last time its members moved.
+        seen = members_state(q, data, name, round_)
+        if (entry["awaiting"].get("progress") or {}).get("membersState") != seen:
+            with q.locked(root) as fresh:
+                mine = named(q, fresh, name)
+                if mine and mine.get("awaiting"):
+                    mine["awaiting"].setdefault("progress", {}).update(membersState=seen, at=q.now())
+                    mine["awaiting"]["lastProgress"] = q.now()
         try:
             declaration = landed_declaration(q, root, entry, round_)
         except (q.Problem, rounds.Problem):
@@ -633,17 +841,19 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
             chain = carried.get(m["slot"]) or []
             # The entry that stands for the member now: the last of its chain that is not done, else the last.
             key, child = next(((k, e) for k, e in chain if e.get("state") != "done"), chain[-1] if chain else (None, None))
-            outcomes[m["slot"]] = rounds.outcome_of(records[m["slot"]], child, key, facts)
+            outcomes[m["slot"]] = q.recordable(root, rounds.outcome_of(records[m["slot"]], child, key, facts))
             if chain:
                 outcomes[m["slot"]]["effective"] = effective(q, root, [e for _, e in chain])
                 children.extend(e for _, e in chain)
         pending = [slot for slot, o in outcomes.items() if o["state"] not in rounds.TERMINAL]
-        progress = {"pending": len(pending), "of": len(members), "byOutcome": _counted(outcomes), "at": q.now()}
+        progress = {"pending": len(pending), "of": len(members), "byOutcome": _counted(outcomes), "at": q.now(), "membersState": seen}
         with q.locked(root) as fresh:
             mine = named(q, fresh, name)
             if mine and mine.get("awaiting"):
                 before = mine["awaiting"].get("progress") or {}
-                if before.get("byOutcome") != progress["byOutcome"]:
+                if before.get("byOutcome") == progress["byOutcome"] and before.get("at"):
+                    progress["at"] = before["at"]   # nothing moved since the look above: its time stands
+                else:
                     mine["awaiting"]["lastProgress"] = progress["at"]
                 mine["awaiting"]["progress"] = {**progress, "pendingSlots": pending[:40]}
         if pending:
@@ -664,7 +874,8 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
     # is returned to with a summary the line does not hold.
     if not _logged(q, root, "settled", name, receipt["sealSha256"]):
         q.log(root, "settled", name, round=round_, sealSha256=receipt["sealSha256"], results=str(target),
-              byOutcome=receipt["denominator"]["byOutcome"], blockers=len(receipt["blockers"]), exposures=len(receipt["exposures"]))
+              byOutcome=receipt["denominator"]["byOutcome"], blockers=len(rounds.blocked(receipt)),
+              **({"heldByPolicy": len(held)} if (held := rounds.policy_held(receipt)) else {}), exposures=len(receipt["exposures"]))
     q.commit(root, [str(target), str(summary), *published, q.LOG], f"Seal round {round_} of {name}",
              f"Every membership of round {round_} of the brief {name} has a landed report or a recorded disposition "
              f"({', '.join(f'{n} {s}' for s, n in sorted(receipt['denominator']['byOutcome'].items()))}). The results receipt "
@@ -675,8 +886,12 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
             return None   # given up while its seal was written (`rounds abandon`): nothing waits for it any more
         mine["awaiting"]["settled"] = {"sealSha256": receipt["sealSha256"], "results": str(target), "summary": str(summary),
                                        "at": q.now(), "byOutcome": receipt["denominator"]["byOutcome"]}
+        # `setAside`: the entries the seal recorded as set aside (blocked, or held by policy). They stay with this
+        # round's record (dead_letter.closed_with_round); a member the seal recorded otherwise does not.
         rounds.rounds_of(mine)[round_].update(state="sealed", sealSha256=receipt["sealSha256"], results=str(target),
-                                              summary=str(summary), sealedAt=receipt["sealedAt"])
+                                              summary=str(summary), sealedAt=receipt["sealedAt"],
+                                              setAside=sorted(m["outcome"]["entry"] for m in receipt["members"]
+                                                              if m["outcome"].get("state") in ("blocked", "held-by-policy") and m["outcome"].get("entry")))
     kept_back = q.unpublished_sealed(root, name, round_) if hasattr(q, "unpublished_sealed") else []
     return {"parent": name, "round": round_, "sealSha256": receipt["sealSha256"], "results": str(target),
                    "byOutcome": receipt["denominator"]["byOutcome"],
@@ -777,8 +992,12 @@ def resume_text(q, root: Path, entry: dict, cont: str, fresh: dict | None = None
     settled = waits["settled"]
     state = rounds.rounds_of(entry)[waits["round"]]
     counts = ", ".join(f"{n} {s}" for s, n in sorted(settled["byOutcome"].items()))
+    policy = settled["byOutcome"].get("held-by-policy")
+    said = (f" {policy} of its memberships {'is' if policy == 1 else 'are'} held by policy after a provider filter stop: "
+            f"{rounds.POLICY_NOTE}. Such a member is not a blocked case, and a reassessment of the same material is not declared."
+            if policy else "")
     text = (f"Round {waits['round']} of this brief is back: every membership of it has a landed report or a recorded disposition "
-            f"({counts}). Its results are in `{settled['summary']}`, and the receipt behind them is `{settled['results']}` (seal "
+            f"({counts}).{said} Its results are in `{settled['summary']}`, and the receipt behind them is `{settled['results']}` (seal "
             f"`{settled['sealSha256'][:12]}`). Read them first. You declared the round to decide this: {state.get('decision')}\n\n"
             f"This is phase {rounds.phase_number(entry)} of the brief. The round's first attempts are sealed: a repeat of one is "
             f"another assessment, declared as a `reassessment` that names it. When you declare the next round "
@@ -917,6 +1136,10 @@ def abandon(q, root: Path, name: str, reason: str) -> dict:
         rounds.rounds_of(entry)[round_].update(state="abandoned", abandonedAt=q.now(), reason=reason, withdrawn=left, leftAtWork=at_work)
         entry.pop("awaiting")
         entry.update(state="done", ended=q.now(), disposition=f"abandoned while round {round_} was out: {reason}")
+        if q.effective(data, entry).get("holdAfter") == "yes" and not data.get("hold"):
+            # As at its last step (brief_queue.next_steps): it is done, and a person looks before the next brief starts.
+            data["hold"] = {"since": q.now(), "by": f"the queue, after {name} (holdAfter=yes)",
+                            "reason": f"{name} is done (its round {round_} was abandoned): a person looks at it before the next brief starts"}
     q.log(root, "round-abandoned", name, round=round_, reason=reason, withdrawn=left, leftAtWork=at_work)
     q.log(root, "done", name, disposition="abandoned")
     q.commit(root, [q.LOG], f"Abandon round {round_} of {name}", reason)
@@ -1061,7 +1284,11 @@ def status(q, root: Path, data: dict) -> list[dict]:
                     "view": view.get("name"), "mode": view.get("effective") or view.get("mode"),
                     "runs": {phase: run for _, e in chain for phase, run in (e.get("runs") or {}).items()},
                     "toolRevision": child.get("toolRevision"),
+                    **({"settings": member["settings"]} if member.get("settings") else {}),
+                    **({"provingSession": member["proving"], "label": member.get("label")} if member.get("proving") else {}),
                     **({"waitsFor": child["scopeHeld"]} if child.get("scopeHeld") else {}),
+                    **({"inbox": busy} if due == "domain-start" and key != "deadLetter" and (busy := proving.busy(data, child)) else {}),
+                    **({"ended": ended} if (ended := ended_unlanded(q, root, child, due)) and key != "deadLetter" else {}),
                     **({"blocker": (child.get("deadLetter") or {}).get("blocker")} if key == "deadLetter" else {}),
                     **({"problem": child["problem"]} if child.get("problem") else {})})
             progress = waits.get("progress") or {}
@@ -1081,6 +1308,32 @@ def status(q, root: Path, data: dict) -> list[dict]:
                                f"the brief returns when every member has a landed report or a recorded disposition; "
                                f"`brief_queue.py rounds abandon {entry['name']} --reason TEXT` closes it without one")
         rows.append(row)
+    return rows
+
+
+def ended_unlanded(q, root: Path, entry: dict, due: str | None) -> dict | None:
+    """A phase whose run has ended and that is not landed: the run, when it ended, for how many minutes it has
+    waited, and what it waits for where the dispatcher has said (its own jobs, a person). None for any other entry."""
+    if not due or not due.endswith("-land"):
+        return None
+    run = (entry.get("runs") or {}).get(due.split("-")[0])
+    if not run or q.run_state(root, run) != "stopped":
+        return None
+    at = q.run_end(root, run).get("ended")
+    since = q.proof_line.stamp_epoch(at)
+    why = (entry.get("waiting") or entry.get("attention") or {}).get("why")
+    return {"run": run, "at": at, "minutes": int((time.time() - since) // 60) if since is not None else None, **({"why": why} if why else {})}
+
+
+def unlanded(q, root: Path, data: dict) -> list[dict]:
+    """Every phase in the queue whose run has ended and that is not landed, for whoever keeps the queue."""
+    rows = []
+    for entry in data.get("entries") or []:
+        if entry.get("state") in ("done", "removed"):
+            continue
+        due = next((n for n in q.steps_of(q.effective(data, entry)) if n not in entry.get("done", [])), None)
+        if ended := ended_unlanded(q, root, entry, due):
+            rows.append({"entry": entry["name"], "family": families.key_of(entry), "stage": due, **ended})
     return rows
 
 
