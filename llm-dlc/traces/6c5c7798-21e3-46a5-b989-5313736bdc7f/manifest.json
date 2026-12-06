@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T08:57:47.381Z",
-  "duration_seconds": 1783821,
+  "ended": "2026-12-06T09:00:24.205Z",
+  "duration_seconds": 1783977,
   "stats": {
-    "turns": 3129,
-    "api_calls": 13301,
-    "tool_calls": 11634,
+    "turns": 3130,
+    "api_calls": 13306,
+    "tool_calls": 11638,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 33184,
-      "output_tokens": 5277789,
-      "cache_read_input_tokens": 4336029203,
-      "cache_creation_input_tokens": 18227267
+      "input_tokens": 33198,
+      "output_tokens": 5279883,
+      "cache_read_input_tokens": 4337664483,
+      "cache_creation_input_tokens": 18230848
     }
   },
   "tools": {
-    "Bash": 11142,
+    "Bash": 11146,
     "SendMessage": 243,
     "Edit": 78,
     "ToolSearch": 39,
@@ -520,24 +520,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T08:57:47.381Z",
-      "turns": 51,
-      "api_calls": 262,
+      "ended": "2026-12-06T09:00:24.205Z",
+      "turns": 52,
+      "api_calls": 267,
       "usage": {
-        "input_tokens": 638,
-        "output_tokens": 108572,
-        "cache_read_input_tokens": 57952902,
-        "cache_creation_input_tokens": 311553
+        "input_tokens": 652,
+        "output_tokens": 110666,
+        "cache_read_input_tokens": 59588182,
+        "cache_creation_input_tokens": 315134
       },
-      "peak_context_tokens": 325052
+      "peak_context_tokens": 328973
     }
   ],
   "log": {
-    "sha256": "c26b58e1be2b00d0b3c321a70a78762e8e66e18299a93bc04620492a13252749",
-    "bytes": 202999011,
-    "lines": 119031,
-    "gzip_bytes": 31756821,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c26b58e1be2b00d0b3c321a70a78762e8e66e18299a93bc04620492a13252749.jsonl.gz"
+    "sha256": "3edd2ca42c2a1795fd613dbb370630636c2cc5a742f87cb5d02003f298ee8cb4",
+    "bytes": 203103745,
+    "lines": 119087,
+    "gzip_bytes": 31776064,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3edd2ca42c2a1795fd613dbb370630636c2cc5a742f87cb5d02003f298ee8cb4.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -33796,6 +33796,22 @@
       "summary": "Change the settings of pr-reactor-core-4440-80bfe18d752b on the brief queue",
       "body": "`brief_queue.py set pr-reactor-core-4440-80bfe18d752b`: {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "c26b58e1be2b00d0b3c321a70a78762e8e66e18299a93bc04620492a13252749"
+    },
+    {
+      "change_id": "kqxxorptokvzpvtqpnznvszvsknrvtwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep both filter-stop hypotheses and add one long proving session to the fix brief",
+      "body": "At the user's word (2026-12-06), two changes to the queued in-the-loop-round-workflow-fixes-brief.md (not started). Item 10 now keeps two hypotheses for the night's filter stops and lets the agent weigh them, building the no-regrets measures either way: how a case is presented (a fix diff, bytecode and a parent-side witness in a fresh session), and what the code is about (Jackson Core #1825's two concurrency proof runs read the same kinds of things for 254 and 274 steps without a stop, while Kafka's and Reactor's network connection and session lifecycle cases stopped within 6 and 2 minutes). New item 12, the user's original intention (VF-122): a family's case proof runs continue one long proving session per client, Fable and Astra alike, each case delivered to it as work while it runs or as its next turn, with no two turns at once, each case keeping its own record, shared cases labelled assisted, and a way on when the provider flags a shared session.",
+      "log_sha256": "3edd2ca42c2a1795fd613dbb370630636c2cc5a742f87cb5d02003f298ee8cb4"
+    },
+    {
+      "change_id": "loztmrmrrozozzvnqqtxmuqlwukkyxrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's fix-brief items on filter-stop hypotheses and one long proving session",
+      "body": "Brings in change kqxxorptokvz from advisor-notes, at the user's word: llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md, byte-identical to the user's source. Item 10 keeps two filter-stop hypotheses (how a case is presented, and what the code is about: Jackson's long concurrency runs were not stopped, Kafka's and Reactor's network-session cases were), and new item 12 takes up the user's original intention from VF-122: a family's case proof runs continue one long proving session per client, each case delivered as work while it runs or as its next turn, never two turns at once. The queue entry is unchanged.",
+      "log_sha256": "3edd2ca42c2a1795fd613dbb370630636c2cc5a742f87cb5d02003f298ee8cb4"
     }
   ],
   "logs": {
@@ -37107,6 +37123,12 @@
       "lines": 105711,
       "gzip_bytes": 27542157,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3ecd48a80c1235214c3fb68c0dca3fb88ff95f6b6408760beb4c066dd7844fd1.jsonl.gz"
+    },
+    "3edd2ca42c2a1795fd613dbb370630636c2cc5a742f87cb5d02003f298ee8cb4": {
+      "bytes": 203103745,
+      "lines": 119087,
+      "gzip_bytes": 31776064,
+      "url": null
     },
     "3eeec9124f48d8ca0555b411b4952583542ea7f50e783012818bb2d37407703a": {
       "bytes": 160430022,

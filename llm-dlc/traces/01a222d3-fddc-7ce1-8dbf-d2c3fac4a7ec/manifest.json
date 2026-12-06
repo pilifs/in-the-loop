@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,8 +12,8 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-05T15:44:38.338Z",
-  "duration_seconds": 604728,
+  "ended": "2026-12-06T08:59:22.088Z",
+  "duration_seconds": 666812,
   "stats": {
     "turns": 52,
     "api_calls": 1148,
@@ -108,7 +108,7 @@
     {
       "index": 3,
       "started": "2026-12-05T14:12:29.086Z",
-      "ended": "2026-12-05T15:44:38.338Z",
+      "ended": "2026-12-06T08:59:22.088Z",
       "turns": 3,
       "api_calls": 34,
       "usage": {
@@ -121,11 +121,11 @@
     }
   ],
   "log": {
-    "sha256": "f1947baa934a533296c7e5c144c2d32a68bafedab5d199a78727cae41e74e0ec",
-    "bytes": 19431905,
-    "lines": 8368,
-    "gzip_bytes": 3853722,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/f1947baa934a533296c7e5c144c2d32a68bafedab5d199a78727cae41e74e0ec.jsonl.gz"
+    "sha256": "8678b016b8afc126cb42812e9d82031a5024e903ebe3aec926be8d87621908cc",
+    "bytes": 19435955,
+    "lines": 8370,
+    "gzip_bytes": 3854534,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/8678b016b8afc126cb42812e9d82031a5024e903ebe3aec926be8d87621908cc.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -3640,6 +3640,30 @@
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-c5af6af50249-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "f1947baa934a533296c7e5c144c2d32a68bafedab5d199a78727cae41e74e0ec"
+    },
+    {
+      "change_id": "kqxxorptokvzpvtqpnznvszvsknrvtwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep both filter-stop hypotheses and add one long proving session to the fix brief",
+      "body": "At the user's word (2026-12-06), two changes to the queued in-the-loop-round-workflow-fixes-brief.md (not started). Item 10 now keeps two hypotheses for the night's filter stops and lets the agent weigh them, building the no-regrets measures either way: how a case is presented (a fix diff, bytecode and a parent-side witness in a fresh session), and what the code is about (Jackson Core #1825's two concurrency proof runs read the same kinds of things for 254 and 274 steps without a stop, while Kafka's and Reactor's network connection and session lifecycle cases stopped within 6 and 2 minutes). New item 12, the user's original intention (VF-122): a family's case proof runs continue one long proving session per client, Fable and Astra alike, each case delivered to it as work while it runs or as its next turn, with no two turns at once, each case keeping its own record, shared cases labelled assisted, and a way on when the provider flags a shared session.",
+      "log_sha256": "8678b016b8afc126cb42812e9d82031a5024e903ebe3aec926be8d87621908cc"
+    },
+    {
+      "change_id": "ottluoqoxlklzrmwxypklppyprqlzsmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of pr-reactor-core-4440-80bfe18d752b on the brief queue",
+      "body": "`brief_queue.py set pr-reactor-core-4440-80bfe18d752b`: {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "8678b016b8afc126cb42812e9d82031a5024e903ebe3aec926be8d87621908cc"
+    },
+    {
+      "change_id": "loztmrmrrozozzvnqqtxmuqlwukkyxrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's fix-brief items on filter-stop hypotheses and one long proving session",
+      "body": "Brings in change kqxxorptokvz from advisor-notes, at the user's word: llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md, byte-identical to the user's source. Item 10 keeps two filter-stop hypotheses (how a case is presented, and what the code is about: Jackson's long concurrency runs were not stopped, Kafka's and Reactor's network-session cases were), and new item 12 takes up the user's original intention from VF-122: a family's case proof runs continue one long proving session per client, each case delivered as work while it runs or as its next turn, never two turns at once. The queue entry is unchanged.",
+      "log_sha256": "8678b016b8afc126cb42812e9d82031a5024e903ebe3aec926be8d87621908cc"
     }
   ],
   "logs": {
@@ -3924,6 +3948,12 @@
       "lines": 5169,
       "gzip_bytes": 1926856,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/8539da44faee3fff9df4e01348fa0f2aef30b168ffb4e67ef280bd22bb37abb7.jsonl.gz"
+    },
+    "8678b016b8afc126cb42812e9d82031a5024e903ebe3aec926be8d87621908cc": {
+      "bytes": 19435955,
+      "lines": 8370,
+      "gzip_bytes": 3854534,
+      "url": null
     },
     "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935": {
       "bytes": 14422283,
