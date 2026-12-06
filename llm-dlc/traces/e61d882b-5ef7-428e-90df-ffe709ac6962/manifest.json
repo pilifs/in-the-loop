@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-06T08:28:31.320Z",
-  "duration_seconds": 1626648,
+  "ended": "2026-12-06T08:56:31.265Z",
+  "duration_seconds": 1628328,
   "stats": {
-    "turns": 592,
-    "api_calls": 6395,
-    "tool_calls": 5578,
+    "turns": 596,
+    "api_calls": 6432,
+    "tool_calls": 5614,
     "tool_errors": 45,
     "compactions": 21,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 114857,
-      "output_tokens": 4093232,
-      "cache_read_input_tokens": 2169037116,
-      "cache_creation_input_tokens": 12709937
+      "input_tokens": 114947,
+      "output_tokens": 4124204,
+      "cache_read_input_tokens": 2178077428,
+      "cache_creation_input_tokens": 12757449
     }
   },
   "tools": {
-    "Bash": 4984,
-    "SendMessage": 223,
+    "Bash": 5016,
+    "SendMessage": 227,
     "Edit": 109,
     "Read": 75,
     "Write": 73,
@@ -446,24 +446,24 @@
     {
       "index": 21,
       "started": "2026-12-06T04:26:13.794Z",
-      "ended": "2026-12-06T08:28:31.320Z",
-      "turns": 5,
-      "api_calls": 85,
+      "ended": "2026-12-06T08:56:31.265Z",
+      "turns": 9,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 204,
-        "output_tokens": 63512,
-        "cache_read_input_tokens": 13847866,
-        "cache_creation_input_tokens": 205170
+        "input_tokens": 294,
+        "output_tokens": 94484,
+        "cache_read_input_tokens": 22888178,
+        "cache_creation_input_tokens": 252682
       },
-      "peak_context_tokens": 220798
+      "peak_context_tokens": 268310
     }
   ],
   "log": {
-    "sha256": "47d63599f267c8796f776ff4fe8d8b07a9cfa1c3c36a51571cfb5ab80ac31b1c",
-    "bytes": 111905297,
-    "lines": 53957,
-    "gzip_bytes": 18999788,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/47d63599f267c8796f776ff4fe8d8b07a9cfa1c3c36a51571cfb5ab80ac31b1c.jsonl.gz"
+    "sha256": "6d96506c20661b2b29577d436cc5c342163e3fa117637a5ed387db79920f9c82",
+    "bytes": 112446686,
+    "lines": 54301,
+    "gzip_bytes": 19076331,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/6d96506c20661b2b29577d436cc5c342163e3fa117637a5ed387db79920f9c82.jsonl.gz"
   },
   "subagents": [
     {
@@ -30123,43 +30123,211 @@
     },
     {
       "change_id": "wtmomrmzrooqooorwnqyurkzmlsyvxlq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "be05d57245129f7a450ef08a1cd2525c46a91483",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-concurrency-transfer-10 on the brief queue",
       "body": "`brief_queue.py set in-the-loop-concurrency-transfer-10`: {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"session\": \"new\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "56fda257d34e7639d8f9e7875ed357783372813b023011eb93b23d3203e54c3a"
     },
     {
       "change_id": "nptsxynpwslzrzszsvuzzyytvxqzmlpq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "646c4350ede78819e1c0481e237165150f189697",
+      "immutable": true,
       "summary": "Record the user's advance routing of transfer-10's proofs to Fable in VF-061",
       "body": "At the user's word (2026-12-06, relayed by the advisor): in-the-loop-concurrency-transfer-10's domain run, and its delegated children's domain runs, go to Claude Fable 5.2 at xhigh in fresh sessions, to try to avoid the night's Codex filter stops. A choice made ahead of time for one brief, not a reroute of stopped material; the no-fallback policy is unchanged.",
       "log_sha256": "8815d3a2d060e1a2a72943d112b89cee81ed519fd5ed6b15d1ee97acfbc973ad"
     },
     {
       "change_id": "zyuzstnvqspznyryvqtkumnxnoxqyqqm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5a7c2b24d961eee10356f35d4531d112be6a772c",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7: passed: 1 passed step(s) in 1.4s, peak 120.0 MiB (estimated 30.0s, 768.0 MiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the pr-jackson-core-1825-c56f36d76d7b-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "815f6d14ebb2b8d09c8baa3fa04e97d9ee2533df85c1a64688f16f0415178d26"
     },
     {
       "change_id": "uypromlqyvrpqlnnpsvuxzxomvvyrmtp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "da0602e6b8b336cb5e11d39a2023d12ecd5abb8f",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261206-071605-pr-jackson-core-1825-review-7b6d4662: failed: 1 failed step(s) in 1m23s, peak 942.1 MiB (estimated 7m00s, 6.0 GiB); 19 output file(s) changed Collected by the watcher of the pr-jackson-core-1825-c56f36d76d7b-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "6f50386bb1f917fd1db1685cc92a24b2ef490097e614b9bb9eb2c485caa948e0"
     },
     {
       "change_id": "wzzsmmpqwmlnspynnqookvqylnzupmmk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0aa5e2103f0827023a44946b586832baa2048fdb",
+      "immutable": true,
       "summary": "Add member model settings and wider filter-stop prevention to the fix brief",
       "body": "At the user's word (2026-12-06), two additions to the queued in-the-loop-round-workflow-fixes-brief.md (not started). Item 11: a parent brief cannot choose its round members' model: released members take the pull-requests kind's defaults (Codex Astra), so routing concurrency transfer-10's proofs to Fable xhigh needs a hand set per member between generate-land and domain-start; the fix lets a parent or family declare per-phase member settings, overridable per position, shown in rounds and list, with no member started on other settings. Item 10 now also checks the hint files a parent writes for its members and asks that parent-revision witnesses and Remaining defect claims be described by the property each revision should have, with the hypothesis behind it (13 PR proof runs since 2026-11-27, two stopped, both concurrency). The held entries' wording follows the user's order: transfer-10 after the library finishes, then proof-follow-ups; the pull-requests kind's defaults are left alone.",
       "log_sha256": "47d63599f267c8796f776ff4fe8d8b07a9cfa1c3c36a51571cfb5ab80ac31b1c"
+    },
+    {
+      "change_id": "prnvnzymsnnvumosrqplttswnlpmvpqw",
+      "commit_id": "49fa7f03a211ab033247f6c3c6d2497f82bf917f",
+      "immutable": true,
+      "summary": "Merge the advisor's fix-brief items on member settings and filter-stop prevention",
+      "body": "Brings in change wzzsmmpqwmln from advisor-notes, at the user's word: llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md, byte-identical to the user's source, adds item 11 (a parent or family declares per-phase settings for its round members, overridable per position, so none starts on the kind's defaults), widens item 10 (the hint files a parent writes and the wording of parent-revision witnesses and Remaining-defect claims), and orders the held entries as the user decided (transfer-10 after the library, then proof-follow-ups). The queue entry is unchanged.",
+      "log_sha256": "96565a28b638ef074f82a137dcba5247f4442ba533e5b3714b1fe06a41ff83ce"
+    },
+    {
+      "change_id": "wpkollrypkoyqztkrqxmlommusprnryw",
+      "commit_id": "0fb724f17cc6fe19464f21525e5b8dc017947d01",
+      "immutable": true,
+      "summary": "Move in-the-loop-proof-storage-two-drives on the brief queue",
+      "body": "in-the-loop-proof-storage-two-drives (queued) is moved after in-the-loop-promotion-log-throughput on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "b2266289ab84766665771f7b338bad25492e0ab551c0648097456943bf6638f2"
+    },
+    {
+      "change_id": "rlkznvtwkyypwstkkvxknolowuqvmwmy",
+      "commit_id": "ef673b5ac30c028267e19ec103d4d04d33f4a36f",
+      "immutable": true,
+      "summary": "Move apache-kafka-30-pr-project-affinity on the brief queue",
+      "body": "apache-kafka-30-pr-project-affinity (queued) is moved after in-the-loop-proof-storage-two-drives on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "702a9938ebb05a0900b7354d368b176f6868837ecccefd25c25d26b96fba7c05"
+    },
+    {
+      "change_id": "pzqqnrlmmlssstrrsxlyukmtzpsoluow",
+      "commit_id": "d64190d4c45ab087230ecd167af3c785740cd3a7",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261206-071605-pr-jackson-core-1825-review-794919a7: passed: 1 passed step(s) in 1m51s, peak 879.2 MiB (estimated 7m00s, 6.0 GiB); 41 output file(s) changed Applied 41 output(s). Collected by the watcher of the pr-jackson-core-1825-c56f36d76d7b-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "85c7fca317a68e7758a7323d1dbf586fc0bf449bf1a0befc38f45f19bc95c25f"
+    },
+    {
+      "change_id": "myxzmrqtxyxlnvounlnsyrosuqmmqovo",
+      "commit_id": "2c6c604ebccbb57729b1881fdd4afb14adb51bb0",
+      "immutable": true,
+      "summary": "Record VF-122: case proof work starts fresh sessions, though most successes came from long ones",
+      "body": "At the user's request (2026-12-06), a finding to revisit later: round members' case phases start fresh sessions (forced by the dispatcher, and declared by round views unless they fork), while the user observes that most proof successes came from long-running sessions. It records the night's evidence (the library's long session progressed while fresh member sessions lost cases to workflow faults, re-read the basics, and took both filter stops), the options (fork a parent or proving session, one long session taking several cases in turn, fresh only where independence pays, settings per case through the fix brief's item 11), and the open question of transfer-10's own session. Nothing changes meanwhile.",
+      "log_sha256": "702a9938ebb05a0900b7354d368b176f6868837ecccefd25c25d26b96fba7c05"
+    },
+    {
+      "change_id": "ytrkrtkzuxrvnonksnzlzytlsqltxsyv",
+      "commit_id": "20a363938cb2a1359c6d97b888e51f1a60849cfd",
+      "immutable": true,
+      "summary": "Merge the advisor's VF-122 on fresh versus long-running proof sessions",
+      "body": "Brings in change myxzmrqtxyxl from advisor-notes, at the user's request: VF-122 in verification/findings.md (case phases start fresh sessions, while most proof successes came from long-running ones; the options are a fork, one long session taking several cases, or fresh sessions only where independence pays), deferred by the user to revisit later. Nothing changes meanwhile.",
+      "log_sha256": "85c7fca317a68e7758a7323d1dbf586fc0bf449bf1a0befc38f45f19bc95c25f"
+    },
+    {
+      "change_id": "yrzlnqxtumzmzupuwlvovmmtqssyzryv",
+      "commit_id": "32e7b816a8c4998d0ae7d1fe4697eea2c063d1a4",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8: passed: 1 passed step(s) in 0.4s, peak 30.3 MiB (estimated 10.0s, 256.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1825-c56f36d76d7b-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "c7a94b82b34186757a963bac4cf6b0ce23788c991a19cbbda14bad8849590c95"
+    },
+    {
+      "change_id": "yoqrnztwouoknyupxoxxyvutztnyyoms",
+      "commit_id": "f5e708a1adc591fa9e5a38d2a8c389b7a807b2ad",
+      "immutable": true,
+      "summary": "Ask for the next turn for the family in-the-loop-round-workflow-fixes",
+      "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
+      "log_sha256": "9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5"
+    },
+    {
+      "change_id": "mqokwttuqqukkzvpvmzpxnsxzpptqyum",
+      "commit_id": "88a3dc4b324f75636f546c40aef07fd4b3eeb1b2",
+      "immutable": true,
+      "summary": "Queue Jackson pool permission model and cuts (verification pending)",
+      "body": "Register the original two-actor schedules and strict projection before measurement. Run the frozen Example 650 model and its five negative controls for this comparison in job 20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7. Preserve the rejected model output path and collect the same evidence under the job-owned runs directory. The adapter compiles and all five selected test files passed.",
+      "log_sha256": "9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5"
+    },
+    {
+      "change_id": "nlpmrlprmksllnkvzouystvrnspvmwyl",
+      "commit_id": "274fc65531faad658ca82ef6f093705f9300eac0",
+      "immutable": true,
+      "summary": "Announce Jackson’s model job to the runner (verification pending)",
+      "body": "Add the submitted batch map and job 20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7 to the sparse phase workspace. The first scoped commit held the registration and batch history. These two files complete the runner's input for the frozen model and controls.",
+      "log_sha256": "9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5"
+    },
+    {
+      "change_id": "mszonokorxvwwqzxqlylztvzortzlxqm",
+      "commit_id": "67da44080a549b9adbac88c1c1770e418051c83a",
+      "immutable": true,
+      "summary": "Queue Jackson’s original callback schedules (verification pending)",
+      "body": "Job 20261206-071605-pr-jackson-core-1825-review-7b6d4662 binds both original deployments to the frozen public histories. The JDK debugger orders an intervening link after a release captures A, retaining the real slot, frame local and typed callback receiver. A second reader checks installation marks, simultaneous pending releases, entry order and exceptional exits. The strict caller exercises two real actors. The caller compiled on the pinned JDK, the job seal matched, and all five selected test files passed.\n\nThe collected model job matched all 656 enabled labelled edges of the 160-state abstract permission relation. Its complete dump and five controls are retained in the job-owned case directory.",
+      "log_sha256": "9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5"
+    },
+    {
+      "change_id": "ztvqpookvllnrxrxkmotlrrnuwxlqknu",
+      "commit_id": "511b7f648d32aa0b5b83fef0ffde0e2e7f6602ad",
+      "immutable": true,
+      "summary": "Attach Jackson’s qualified model and release-note evidence",
+      "body": "Reopen the collected model job at its source and verify the declarations, toolchain, complete state dump and all 656 labelled successors. Propose a shared publisher fix for the job-owned output path and retain its independently checked readback beside the stock report. Reconcile all four pinned diff paths and both 283-member Jackson JAR inventories. All four selected test files passed.",
+      "log_sha256": "9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5"
+    },
+    {
+      "change_id": "rlyqotsryxyzvwwqmwrwywoxmtlkksnn",
+      "commit_id": "d43fee3fd24d80736e1ca8b8139e46299249bc34",
+      "immutable": true,
+      "summary": "Read Jackson’s callback at its typed entry (verification pending)",
+      "body": "The first Java job recorded the intervening CAS and the original saved owner through release PC 22. The JDK debugger refused to read an unnamed argument from the synthetic bridge. Preserve the original execution, strict receipt, observations and paired grades. Retry as job 20261206-071605-pr-jackson-core-1825-review-794919a7. Bind the forwarding bridge by its receiver, bytes and call site, and read the actual argument by identity from the typed callee. The installation reader now requires both the concrete install attempt and its successful branch. The repaired caller compiled on the pinned JDK and all five selected test files passed.",
+      "log_sha256": "9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5"
+    },
+    {
+      "change_id": "uluukwnsyqmnxkrnokynnmlzmlkrzszr",
+      "commit_id": "008a0a1a48a5eb44826b112919789f385a1af1ce",
+      "immutable": true,
+      "summary": "Publish Jackson’s measured callback histories (verification pending)",
+      "body": "The parent rejected the intervening link. The landing delivered to the previously detached pool, saw the new link at entry, and drained the new installation once. Job 20261206-071605-pr-jackson-core-1825-review-794919a7 qualified all seven registered pairs, including the null-argument handler difference. Twenty fixed-side schedules track the original locals, bridge, typed callback, normal returns and exceptional unwinds. Ten controls rejected a swapped same-pool installation mark. The report retains the first failed attempt, the independent model result, the strict thread-constructor gap and the open arbitrary-prefix claim.\n\nPublish the measured UTF-8 registration and preserve the first encoding refusal. The two findings reached the candidate extractor from this review alone and all five selected test files passed. Supplemental job 20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8 matches both possible selected installations in each fixed-side instruction trace against the already collected labelled TLC edges.",
+      "log_sha256": "9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5"
+    },
+    {
+      "change_id": "nkrnotmxynnzzqvukvusyrqkosprzzru",
+      "commit_id": "a0547b66c986715be158ae3a44b2bf9a675f351b",
+      "immutable": true,
+      "summary": "Record Jackson’s original-to-model prefix coverage",
+      "body": "The final collector receipt matches 40 marked histories from 20 original JVM schedules to 98 labelled edges and 59 semantic states of the abstract permission model. Both possible selected installations conserve their right through every observed prefix. The arbitrary-prefix Java obligation remains open, including a competing CAS before the exchange result reaches the releasing thread’s local. The review retains all eight claims, the first attempts, and independent register candidates for the exception change and the maintainer question.\n\nVerified the input and output digests, both candidate IDs in isolation, all review links and the previously refused classpath expansion. The four selected repository test files passed.",
+      "log_sha256": "9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5"
+    },
+    {
+      "change_id": "xllkuwywpntvmlwyklmpytnpysvokqky",
+      "commit_id": "134bb608cd8267c310ee54063bd5b8c76feb087f",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-jackson-core-1825-c56f36d76d7b-brief into the line",
+      "body": "The single-agent run pr-jackson-core-1825-c56f36d76d7b-brief (session 62f4709d-cd0f-469f-8440-1afef7729d8f) worked in the workspace proof-line-c240e30c02f1972d5b while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5"
+    },
+    {
+      "change_id": "nuvvpuuvupxmuqqsprumxvrxvtolzwny",
+      "commit_id": "1043ec4144cb842e4c874e77c87323bf40046c68",
+      "immutable": true,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-c240e30c02f1972d5b left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model_controls.py, verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/prefix_readback.py, verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/public/adapter/permission_readback.py, verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/public/adapter/qualify.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5"
+    },
+    {
+      "change_id": "lyxvvnoyystkmnynnozonznropuqutkq",
+      "commit_id": "1e103e23cebea27503e98117a24789f50f5abde1",
+      "immutable": true,
+      "summary": "Bring the review candidates up to the landed reviews",
+      "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (0 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
+      "log_sha256": "8fb792e5ae1c271e0c9b4f3309052a05eede2a9cf2538a2cad764420e0f0639c"
+    },
+    {
+      "change_id": "nwoqsyzywzwppusumtpyqnupmnzxnlsn",
+      "commit_id": "6a721105eb78ca7ed55a3500282a0b3abe92a1b8",
+      "immutable": true,
+      "summary": "Record the completed project phase",
+      "body": "pr-jackson-core-1825-c56f36d76d7b-brief finished its pinned domain phase.",
+      "log_sha256": "8fb792e5ae1c271e0c9b4f3309052a05eede2a9cf2538a2cad764420e0f0639c"
+    },
+    {
+      "change_id": "kxooswxmpzyqsyztovzrpptqkzrulpzk",
+      "commit_id": "0c8e0f78e59442032d69aadf9974944558532998",
+      "immutable": true,
+      "summary": "Publish the Proof Workflow review for https://github.com/fasterxml/jackson-core/pull/1825",
+      "body": "The project review is rendered from the registered claims, setup handoff and collected evidence.",
+      "log_sha256": "6f3ceb941aeb47de920d6286f316f2245bdae612176998c78629c093f032cc8c"
+    },
+    {
+      "change_id": "kqxxorptokvzpvtqpnznvszvsknrvtwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep both filter-stop hypotheses and add one long proving session to the fix brief",
+      "body": "At the user's word (2026-12-06), two changes to the queued in-the-loop-round-workflow-fixes-brief.md (not started). Item 10 now keeps two hypotheses for the night's filter stops and lets the agent weigh them, building the no-regrets measures either way: how a case is presented (a fix diff, bytecode and a parent-side witness in a fresh session), and what the code is about (Jackson Core #1825's two concurrency proof runs read the same kinds of things for 254 and 274 steps without a stop, while Kafka's and Reactor's network connection and session lifecycle cases stopped within 6 and 2 minutes). New item 12, the user's original intention (VF-122): a family's case proof runs continue one long proving session per client, Fable and Astra alike, each case delivered to it as work while it runs or as its next turn, with no two turns at once, each case keeping its own record, shared cases labelled assisted, and a way on when the provider flags a shared session.",
+      "log_sha256": "6d96506c20661b2b29577d436cc5c342163e3fa117637a5ed387db79920f9c82"
     }
   ],
   "logs": {
@@ -31964,9 +32132,9 @@
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/56cdfe162128033f35e787a3c7be28992ccc2c395ae027f8cbc22e6fbdac72b7.jsonl.gz"
     },
     "56fda257d34e7639d8f9e7875ed357783372813b023011eb93b23d3203e54c3a": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 111595045,
+      "lines": 53782,
+      "gzip_bytes": 18955118,
       "url": null
     },
     "5710b5d7167cf7687d78b5af5e2acb0f182f7f7aff6a780b6e131b5324cde53d": {
@@ -32385,6 +32553,12 @@
       "gzip_bytes": 16247236,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/6d5780f09a4388702450cd417ebc9c9c194b9d38d74c20526427688e5c0dae33.jsonl.gz"
     },
+    "6d96506c20661b2b29577d436cc5c342163e3fa117637a5ed387db79920f9c82": {
+      "bytes": 112446686,
+      "lines": 54301,
+      "gzip_bytes": 19076331,
+      "url": null
+    },
     "6da6c1a132260de19cfcce3a6fdd4e82e81738847903b2a74dcf2057a2b26b57": {
       "bytes": 100501112,
       "lines": 48620,
@@ -32415,10 +32589,16 @@
       "gzip_bytes": 7988579,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/6e4c72a3f4c9295e8b3f97846b81ce7c62b01497870988806e60d31d5765e8a6.jsonl.gz"
     },
-    "6f50386bb1f917fd1db1685cc92a24b2ef490097e614b9bb9eb2c485caa948e0": {
+    "6f3ceb941aeb47de920d6286f316f2245bdae612176998c78629c093f032cc8c": {
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
+      "url": null
+    },
+    "6f50386bb1f917fd1db1685cc92a24b2ef490097e614b9bb9eb2c485caa948e0": {
+      "bytes": 111827580,
+      "lines": 53917,
+      "gzip_bytes": 18988991,
       "url": null
     },
     "6fbd49437d02800358298d4ac49f37ae44f4e48aeea6ceda941f89397f1d7ce0": {
@@ -32437,6 +32617,12 @@
       "bytes": 110725994,
       "lines": 53274,
       "gzip_bytes": 18832218,
+      "url": null
+    },
+    "702a9938ebb05a0900b7354d368b176f6868837ecccefd25c25d26b96fba7c05": {
+      "bytes": 112055099,
+      "lines": 54053,
+      "gzip_bytes": 19021934,
       "url": null
     },
     "7032dc319e3048de09df14ab220da56adc62d190eefb16a88fd588a5849e935f": {
@@ -32805,9 +32991,9 @@
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/813fbb094b5f2ef94537cd8611d8ef48518c9517e22f9190805b335ffb271051.jsonl.gz"
     },
     "815f6d14ebb2b8d09c8baa3fa04e97d9ee2533df85c1a64688f16f0415178d26": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 111796592,
+      "lines": 53892,
+      "gzip_bytes": 18984495,
       "url": null
     },
     "817a279def49004e9465d7ef4dd41ca56f84e1f4a646c6697e33f9eb49bb7266": {
@@ -32887,6 +33073,12 @@
       "lines": 38237,
       "gzip_bytes": 12876282,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/8592a255f9c6fd57b8d398c2d1598ed9334d36988db8773c6706f14d53927d28.jsonl.gz"
+    },
+    "85c7fca317a68e7758a7323d1dbf586fc0bf449bf1a0befc38f45f19bc95c25f": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "861b02b61d1c181942244b8642200efc2ad19a2e20281ec954c49fb8edfe487a": {
       "bytes": 12948361,
@@ -32973,9 +33165,9 @@
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/87fb3c5bd4ee1b509846c8249ebe191fa050e8d3cbdbfb101102fda51c117c4b.jsonl.gz"
     },
     "8815d3a2d060e1a2a72943d112b89cee81ed519fd5ed6b15d1ee97acfbc973ad": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 111701488,
+      "lines": 53834,
+      "gzip_bytes": 18971217,
       "url": null
     },
     "887466d85ae2b9a053998b76061340b63451ab145972c3cfaaa378eb63fdfbef": {
@@ -33122,6 +33314,12 @@
       "gzip_bytes": 1693109,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/8f9bf47d929ac4df661ed8db937a955e0195b6fa5334caa7effd6ccf7f769d3a.jsonl.gz"
     },
+    "8fb792e5ae1c271e0c9b4f3309052a05eede2a9cf2538a2cad764420e0f0639c": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "8fe0021cf7ddbe207082e45947a29f123d6f9baf0bc8c43e799a7ee646562207": {
       "bytes": 76018293,
       "lines": 37462,
@@ -33265,6 +33463,12 @@
       "bytes": 109568943,
       "lines": 53075,
       "gzip_bytes": 18509169,
+      "url": null
+    },
+    "96565a28b638ef074f82a137dcba5247f4442ba533e5b3714b1fe06a41ff83ce": {
+      "bytes": 111931820,
+      "lines": 53980,
+      "gzip_bytes": 19003322,
       "url": null
     },
     "96bd72f9a08d272dbf792bf54137de2bbe18f9d0fc1602332e5025643f47958c": {
@@ -33411,6 +33615,12 @@
       "lines": 47249,
       "gzip_bytes": 16288877,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/9c60f74b71300abff97700af750a2d1bbc06e70801ab48e8113326feeb4885c1.jsonl.gz"
+    },
+    "9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "9d7197561692722453a8875211ea1249d8902fcda412551e8521291d97c79c29": {
       "bytes": 103354391,
@@ -33810,6 +34020,12 @@
       "lines": 35997,
       "gzip_bytes": 11915707,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/b1ffb7b33a5ed976cc7737bcc93762c8eced8682ca1d5492b7a0f8679a533cd2.jsonl.gz"
+    },
+    "b2266289ab84766665771f7b338bad25492e0ab551c0648097456943bf6638f2": {
+      "bytes": 112025686,
+      "lines": 54034,
+      "gzip_bytes": 19016823,
+      "url": null
     },
     "b29f536e822778e41ebad01148ca5b6dcc1f4de7acc4a7401bfef607379c7802": {
       "bytes": 105341405,
@@ -34257,6 +34473,12 @@
       "lines": 44198,
       "gzip_bytes": 15145170,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/c7a6e7cc33275e7e101487d5e74b97ac6a6027e3bf8a3238696f56098a97f5a6.jsonl.gz"
+    },
+    "c7a94b82b34186757a963bac4cf6b0ce23788c991a19cbbda14bad8849590c95": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "c7e3dc0fa46b95576595b1a0be24a7a4b1b9ad186d14eca56f4564b7114bc9ab": {
       "bytes": 49320948,

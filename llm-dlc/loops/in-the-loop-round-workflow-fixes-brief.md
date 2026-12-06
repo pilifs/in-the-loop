@@ -19,7 +19,8 @@ The watcher kept the user's order by hand, putting briefs in the dead-letter lis
 
 After this brief:
 - a round fails only for reasons that belong to its cases;
-- the queue keeps the order the user set without hand holds.
+- the queue keeps the order the user set without hand holds;
+- a family's case proof runs continue one long proving session per client, instead of starting fresh.
 
 Each fix is shown by replaying the failure on the records already on this machine.
 
@@ -98,7 +99,12 @@ Each fix is shown by replaying the failure on the records already on this machin
 10. **Prevention for single-case runs.** Both of the night's stops were fresh Codex Astra sessions, 2 to 6 minutes into a single case's domain run.
     - **What they were reading:** an upstream concurrency fix in a git mirror, alongside bytecode-inspection or class-path extraction helpers (`verification/experiments/pr-intake-routing/inspect_bytecode.py`, `jobs/classpath.py`).
     - **The contrast:** the parent session did similar bytecode and concurrency work for hours with no stop.
-    - **The hypothesis:** the difference is how a case is presented. A case takes an upstream fix for a race in network or session code, reads the fix's diff, inspects the shipped bytecode, and builds a witness that the unfixed parent release misbehaves. The project prompt also asks it to register `Remaining defect` claims. Together that reads like vulnerability research on a published fix, though the purpose is verification. In a fresh session, it is all the conversation holds within minutes. This is unproven: 13 PR proof runs since 2026-11-27 had the same shape, and only these two concurrency cases were stopped.
+    - **Two hypotheses, both unproven:**
+      - **How a case is presented.** A case takes an upstream fix for a race, reads the fix's diff, inspects the shipped bytecode, and builds a witness that the unfixed parent release misbehaves. The project prompt also asks it to register `Remaining defect` claims. Together that reads like vulnerability research on a published fix, though the purpose is verification. In a fresh session, it is all the conversation holds within minutes.
+      - **What the code is about.** Jackson Core #1825's two proof runs on 2026-12-06 were concurrency cases too, on Codex Astra max in fresh sessions. They read the fix in the mirror and used the bytecode helpers, and ran 274 and 254 steps (30 and 44 minutes) with no stop. Kafka #24425 stopped at 108 steps and 6 minutes, and Reactor #3707 at 49 steps and 2 minutes. What separates them is the subject. Kafka's case is share-session disconnect callbacks and ownership, and Reactor's is cleanup of a current connection: network connection and session lifecycle code. Jackson's is a buffer-recycler pool.
+      - **The base rate:** 13 PR proof runs since 2026-11-27, and only these two were stopped. The concurrency library's own long session did similar work in three legs with no stop.
+
+      Weigh both and decide what to build. Some measures are worth having under either hypothesis (raw output in files, inspection summarised), so build those whatever is decided. The model routing the user chose for concurrency transfer-10 and Reactor #4440 (Fable at xhigh) is separate from this item and stays.
 
     Check what a case run is given against VF-061's precautions: the brief-generation template, the domain prompt (`domain-prompt-project.md`), the assisted-assets instructions, and the hint files a parent writes for its members (such as `verification/experiments/concurrency-proof-library/round-1/kafka.md`). The checks:
     - name files, steps and assessments for what they prove, not for the inspection they do;
@@ -118,6 +124,22 @@ Each fix is shown by replaying the failure on the records already on this machin
     - a round's declaration may override them per position;
     - the member's resolved settings show in `rounds` and `list`;
     - a member is never started on settings other than those resolved, so a missed hand step cannot happen.
+12. **Case proof runs should continue one long proving session** (the user, 2026-12-06: "That was my intention before"; VF-122).
+    - **Today:** every case phase starts a fresh session. The dispatcher forces it, and a round's view is `fresh` unless it is a `fork`, which still starts a new session from another one's history.
+    - **What worked:** most proof successes came from long-running sessions. The 20-PR study `java-pr-proof-transfer-20` ran in one Codex session (`c3caedf3`) without delegating, and the concurrency library's legs continue that same session.
+
+    The user's intention:
+    - all the proof (domain) runs of a family's cases go to one long proving session for each client: one Fable session for transfer-10's cases at minimum, and one Astra session likewise;
+    - each case reaches that session as new work, messaged to it while it runs ("ready to prove this thing"), or as its next turn when idle;
+    - the session decides how to handle the work it is given: order, batching, or saying it cannot take a case.
+
+    Build it with item 11's member settings:
+    - a phase's `session` may name a proving session (the parent's own, or one kept for proving), or say `family`, meaning one per client for the family's cases;
+    - the dispatcher never runs two turns of one session at once, so work for a busy session waits in its inbox;
+    - each case's work and outcome are recorded against the case as they are today, so a round's seal and receipts are unchanged;
+    - a case that shares a session is labelled assisted, not independent. The user prefers advancing the product to evaluation rigour, so that label is enough.
+
+    Say how a flag the provider puts on a shared session is handled. A flagged session cannot be continued (VF-046), so the session's other cases need a way on: for example a new proving session started from the case records, not from the flagged history. The no-reroute policy for the stopped case itself is unchanged.
 
 ## Acceptance
 
@@ -134,6 +156,7 @@ Each fix gets the cheapest test that fails on today's code, tagged in `lib/tests
 - A filter-stopped member is reported as held by policy in its round's seal.
 - The generated case prompts, and a parent's hint guidance, follow the precautions in item 10.
 - A stand-in parent with member settings for Fable releases a member whose generate and domain phases resolve to them, with no hand step.
+- Two members of a stand-in family whose domain phases name one proving session are delivered to it as work in turn, with no fresh session started and no two turns at once. Each case keeps its own record.
 
 Report what each replay showed.
 
