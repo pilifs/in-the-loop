@@ -146,5 +146,40 @@ class ARepository(unittest.TestCase):
         self.assertTrue(run_common.SESSION.fullmatch("00000000-0000-4000-8000-000000000001"))
 
 
+
+class WhatARecordSaysOfThisMachine(unittest.TestCase):
+    """run_common.portable: the words a tool puts into a committed record or a commit message name no home."""
+
+    HOME = "/home/made-up-reader"
+
+    def setUp(self):
+        self.enterContext(mock.patch.object(Path, "home", classmethod(lambda cls: Path(self.HOME))))
+        self.root = f"{self.HOME}/code/the-checkout"
+
+    def test_a_path_in_the_checkout_is_relative_and_any_other_under_the_home_has_a_tilde(self):
+        said = run_common.portable(f"single_run.py: {self.root}/llm-dlc/loops/x-setup.md has no `## Setup record` section "
+                                   f"(the brief is {self.HOME}/code/briefs/x.md)", self.root)
+        self.assertEqual(said, "single_run.py: llm-dlc/loops/x-setup.md has no `## Setup record` section (the brief is ~/code/briefs/x.md)")
+        # A sibling checkout whose name begins as this one's is not this one, and the checkout itself is a place under the home.
+        self.assertEqual(run_common.portable(f"{self.root}-other/a and {self.root}", self.root), "~/code/the-checkout-other/a and ~/code/the-checkout")
+        self.assertEqual(run_common.portable(f"`{self.root}/a/b`, ({self.root}/c)", self.root), "`a/b`, (c)")
+        # An address stays an address, and a client's folder for a project is the redactor's `-home-user`.
+        self.assertEqual(run_common.portable(f"file://{self.root}/mirror/ and file://{self.HOME}/.cache/m/", self.root),
+                         "file://~/code/the-checkout/mirror/ and file://~/.cache/m/")
+        self.assertEqual(run_common.portable(f"{self.HOME}/.claude/projects/-home-made-up-reader-code-x/s.jsonl"),
+                         "~/.claude/projects/-home-user-code-x/s.jsonl")
+        self.assertEqual(run_common.portable("llm-dlc/loops/x.md is relative already, and /opt/jdk is nobody's home", self.root),
+                         "llm-dlc/loops/x.md is relative already, and /opt/jdk is nobody's home")
+
+    def test_every_text_of_a_nested_record_is_made_portable_and_nothing_else_is_touched(self):
+        record = {"blocker": {"why": f"{self.root}/a.json is unreadable", "retries": 2, "held": None},
+                  "changed": [f"{self.root}/llm-dlc/loops/b.md", f"{self.HOME}/briefs/b.md"], f"{self.HOME}/a-key": True}
+        self.assertEqual(run_common.portable_value(record, self.root),
+                         {"blocker": {"why": "a.json is unreadable", "retries": 2, "held": None},
+                          "changed": ["llm-dlc/loops/b.md", "~/briefs/b.md"], f"{self.HOME}/a-key": True})
+        for literal, _ in run_common.home_forms():
+            self.assertNotIn(literal, json.dumps(run_common.portable_value(record["blocker"], self.root)))
+
+
 if __name__ == "__main__":
     unittest.main()

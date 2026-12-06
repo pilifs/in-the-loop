@@ -503,6 +503,9 @@ def marker(entry, root, kind):
 def event(root, entry, action, stage, run, **fields):
     import immutable
     # A single generation may park on several distinct readiness operations.
+    import run_common
+    # An event is committed with its case: a blocker's words name files relative to the checkout, or with `~`.
+    fields = run_common.portable_value(fields, root)
     payload = {"schema": "proof-line-event/v1", "case": entry["project"], "generation": entry["generation"],
                "toolRevision": entry["toolRevision"], "profile": entry.get("profile", []), "producer": run,
                "stage": stage, "action": action, **fields}

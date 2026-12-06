@@ -1172,6 +1172,22 @@ def rel(path) -> str:
     return path.relative_to(ROOT.resolve()).as_posix() if path.is_relative_to(ROOT.resolve()) else str(path)
 
 
+def portable(value):
+    """A record's value (text, list or mapping, nested) with this machine's home written `~`, and the dashed form a
+    client gives a project's folder written `-home-user`: the two forms, and the replacements, of the redactor
+    (llm-dlc/tools/sync.py, personal_literals) and of the queue's records (llm-dlc/tools/run_common.py, portable).
+    A setup record is published with the repository; until 2026-12-06 its "Resolved from" line named the local
+    mirror by a `file://` address under the user's home."""
+    if isinstance(value, str):
+        home = str(Path.home())
+        return value.replace(home, "~").replace(re.sub(r"[^A-Za-z0-9]", "-", home), "-home-user")
+    if isinstance(value, dict):
+        return {k: portable(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [portable(v) for v in value]
+    return value
+
+
 def pin_manifest(request: dict, request_path: str) -> dict:
     """The manifest of a setup's first jobs (jobs/batch.py): the pin job, and a released-input job for each case
     that names candidate releases. They read mirrors and files this machine holds, with no network, unless a
@@ -2374,13 +2390,17 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
     withheld = [{**row, **({"why": one_line(readiness.without_queries(str(row["why"])))} if row.get("why") else {}),
                  **({"asked": readiness.shown(row["asked"])} if row.get("asked") else {})} for row in withheld]
     flagged = unprofiled(request, view, lock)
-    return {"schema": RECORD, "batch": request["batch"], "request": request_path, "folder": folder, "askedBy": one_line(request.get("askedBy") or "") or None,
+    # The record is committed and copied into the brief: it names what is under the user's home with `~` (a local
+    # mirror in `resolveFrom`, a receipt's reason that quotes one, a kept tree). The request and the receipts, which
+    # the tools read to find those files, are not touched.
+    return portable({
+            "schema": RECORD, "batch": request["batch"], "request": request_path, "folder": folder, "askedBy": one_line(request.get("askedBy") or "") or None,
             "lock": {"path": f"{folder}/input-lock.json", "state": (lock or {}).get("state"), "entries": len((lock or {}).get("entries") or [])},
             "resolveFrom": request.get("resolveFrom") or [],
             "asked": asked, "ready": ready, "withheld": withheld, "judgments": judgments, "rely": {"may": may, "mayNot": may_not},
             # The plan's tasks, each with how the setup accounts for it; `complete` is False while one is neither ready nor mapped.
             **({"plan": {"complete": not incomplete(accounted), "tasks": accounted}} if accounted else {}),
-            **({"unprofiled": flagged} if flagged else {})}
+            **({"unprofiled": flagged} if flagged else {})})
 
 
 def render(document: dict) -> str:

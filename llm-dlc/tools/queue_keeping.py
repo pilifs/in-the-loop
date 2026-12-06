@@ -88,7 +88,9 @@ def collect(run: Run) -> dict | None:
             if said.get("integrityFailures"):
                 return {"collected": [], "attention": said["integrityFailures"]}
             return None  # every result here was collected before and is committed: nothing new to commit
-        title, body = said["commit"]["summary"], said["commit"]["body"]
+        # The pipeline's own words, which may quote a job's title or a path of this machine: `sync.py commit` refuses a
+        # message that names the home directory, and a collection must not fail on one.
+        title, body = (run_common.portable(said["commit"][part], root) for part in ("summary", "body"))
         hooks = [h for h in said.get("hooks") or [] if h.get("exitCode")]
         paths = pipeline(root, "commit-paths").stdout.split()
         c = subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "sync.py"), "commit", "--only", *paths,

@@ -12,27 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-06T09:53:53.484Z",
-  "duration_seconds": 337702,
+  "ended": "2026-12-06T10:05:53.893Z",
+  "duration_seconds": 338423,
   "stats": {
-    "turns": 167,
-    "api_calls": 3648,
-    "tool_calls": 3908,
+    "turns": 170,
+    "api_calls": 3683,
+    "tool_calls": 3941,
     "tool_errors": 47,
     "compactions": 28,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 258453,
-      "output_tokens": 5235872,
-      "cache_read_input_tokens": 1089797166,
-      "cache_creation_input_tokens": 14057897
+      "input_tokens": 258529,
+      "output_tokens": 5258055,
+      "cache_read_input_tokens": 1094930823,
+      "cache_creation_input_tokens": 14124403
     }
   },
   "tools": {
-    "Bash": 3297,
-    "Read": 288,
+    "Bash": 3328,
+    "Read": 289,
     "Edit": 121,
-    "Write": 120,
+    "Write": 121,
     "Agent": 50,
     "SendMessage": 14,
     "ToolSearch": 11,
@@ -131,6 +131,7 @@
     "~/.cache/in-the-loop/redact-by-default/commits/c1.sh",
     "~/.cache/in-the-loop/redact-by-default/vf-new.md",
     "~/.cache/in-the-loop/round-workflow-fixes/commits/slice1.sh",
+    "~/.cache/in-the-loop/round-workflow-fixes/commits/slice2.sh",
     "~/.cache/in-the-loop/round-workflow-fixes/scratch/replays.py",
     "~/.cache/in-the-loop/round-workflow-fixes/tmp/docs1.py",
     "~/.cache/in-the-loop/run-lessons/commit-1.sh",
@@ -574,24 +575,24 @@
     {
       "index": 28,
       "started": "2026-12-06T09:45:35.219Z",
-      "ended": "2026-12-06T09:53:53.484Z",
-      "turns": 3,
-      "api_calls": 29,
+      "ended": "2026-12-06T10:05:53.893Z",
+      "turns": 6,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 62,
-        "output_tokens": 16684,
-        "cache_read_input_tokens": 2539361,
-        "cache_creation_input_tokens": 100056
+        "input_tokens": 138,
+        "output_tokens": 38867,
+        "cache_read_input_tokens": 7673018,
+        "cache_creation_input_tokens": 166562
       },
-      "peak_context_tokens": 111895
+      "peak_context_tokens": 178401
     }
   ],
   "log": {
-    "sha256": "b5765951485451616cce570178d50c7ef808582957a586890522e28b6b867a67",
-    "bytes": 111193232,
-    "lines": 40043,
-    "gzip_bytes": 19606225,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/b5765951485451616cce570178d50c7ef808582957a586890522e28b6b867a67.jsonl.gz"
+    "sha256": "9e8644b754468e6d64c5cd638fd492ef5107d365ce9af80731e1817b9dfa024e",
+    "bytes": 111811501,
+    "lines": 40392,
+    "gzip_bytes": 19689667,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/9e8644b754468e6d64c5cd638fd492ef5107d365ce9af80731e1817b9dfa024e.jsonl.gz"
   },
   "subagents": [
     {
@@ -1114,24 +1115,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 112,
-        "tool_calls": 121,
+        "api_calls": 117,
+        "tool_calls": 125,
         "tool_errors": 3,
         "compactions": 1,
         "peak_context_tokens": 563752,
         "usage": {
-          "input_tokens": 226,
-          "output_tokens": 186705,
-          "cache_read_input_tokens": 40007064,
-          "cache_creation_input_tokens": 563490
+          "input_tokens": 236,
+          "output_tokens": 190122,
+          "cache_read_input_tokens": 40451093,
+          "cache_creation_input_tokens": 569999
         }
       },
       "log": {
-        "sha256": "093fc529566224b70388a52924d6957af6881acb2e93efe9903270c5914c0ee5",
-        "bytes": 2083248,
-        "lines": 363,
-        "gzip_bytes": 421321,
-        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/093fc529566224b70388a52924d6957af6881acb2e93efe9903270c5914c0ee5.jsonl.gz"
+        "sha256": "5f6b66a3ad2ef14ddd9ea14b2d4144761897e97014cec1603f6ce2c9026c7af0",
+        "bytes": 2124525,
+        "lines": 377,
+        "gzip_bytes": 427187,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/5f6b66a3ad2ef14ddd9ea14b2d4144761897e97014cec1603f6ce2c9026c7af0.jsonl.gz"
       }
     },
     {
@@ -2585,6 +2586,14 @@
       "summary": "Fix the queue's turn, hold, seal and member rules after live rounds",
       "body": "First slice of the brief llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md: the eight items that live in the queue's core. Each is a failure of the first live delegated rounds (2026-12-05 and 12-06), found again in the records on this machine before it was fixed.\n\nThe turn (items 5, 6). A round's seal no longer ends its family's turn: the brief is returned to, and only a 'families next KEY' asked beforehand moves the turn at a seal. A family is counted as passed over only when the turn goes to a family behind it in the queue's order, so waiting behind a round of the active family is no pass (the live counts had reached 7 and the limit had been raised to 100 by hand). A brief set with holdAfter=yes keeps the turn from the moment it has begun, whatever becomes of its round: at 02:37 the stuck-round rule had moved the turn past such a brief. That rule now waits for a look at the members as they stand, and a round's last progress is the last time any member moved, not the last change of the outcome counts (the 02:37 judgment read a mark ten hours old with eleven member lines after it). When the rule does move the turn, the report names what it started. New: 'families park KEY --until landed:NAME|word' and 'families unpark KEY'; a parked family takes no turn, its entries can still be moved, and a park for an entry lifts itself when that entry is done.\n\nSealed rounds (items 4, 9). A member that a sealed round recorded as set aside stays with that round's record: a landing's recheck neither rewrites its handoff nor returns nor starts it, and 'release' refuses it and says a reassessment goes through a new round. A handoff that a declared view names with its digest is not written again while that view is out (staged or out), by a recheck or by a release. 'hold NAME --policy provider-filter-stop --reason TEXT' records a filter stop as a blocker of kind policy; the round's seal counts the member as held-by-policy in a section of its own, the brief's restart message says so and that no reassessment of the same material is declared, and neither a landing nor a release lifts it.\n\nFinding a review, and landing what ended (items 3, 7). An observed membership finds its reported review by what identifies it (the pull request, both revisions, the assessment key) among the reviews on the landed line when the commit or path it names is not there (the Kafka refusal came from a commit that a history rewrite had taken off the line); a miss says what was looked for and what is there. The watcher's wait polled the dispatcher only when a case stood first in the whole queue, which a waiting parent brief always stands before, so a phase that ended inside a round waited until something else moved (37 minutes for Jackson's generation, over nine hours for Kafka's setup): it now asks by the active family's scope. 'brief_queue.py watch' blocks until something a watcher acts on happens (a phase ended, a round sealed, a hold or a moved turn), and 'rounds' says 'ended AT, not landed for N min'.\n\nWho works a member (items 11, 12). A parent's family declares settings for its members' phases ('families set KEY members.PHASE.FIELD=VALUE': client, model, effort for generate and domain, model and effort for setup); a round's declaration may set them for the round or for one position; a released member takes kind defaults, then the family's, then the declaration's, frozen into its membership, shown by 'rounds' and 'list', and the dispatcher refuses to start a phase on any other settings. A domain phase's 'session' may say 'family' or name a kept proving session: such members are delivered to one session of one client in one workspace, one turn at a time (work for a busy session waits in its inbox), each case keeps its own record and is labelled assisted, and a blind member may not share a session. A policy hold on a case that shares a session closes that session: the next case starts a new one from the case records, and the stopped case is still neither retried nor rerouted. New module llm-dlc/tools/proving.py. Not built, and said so in ARCHITECTURE.md: the parent's own session as a proving session, messaging a session while it runs, batching several cases into one turn.\n\nVerified: llm-dlc/tools/test_round_handoff.py has 81 tests (25 new or rewritten for these rules), all passing; each of 39 single fixes was taken out in turn and its named test seen to fail; 'test_costs.py run --changed' passed. Read-only replays on copies of this machine's queue records, with before and after: the Kafka review is found; the 07:15 landing leaves Reactor's round 2 entry set aside and round 3's pinned handoff unwritten; at the 05:56 seal the turn stays with the library where the old code gave it to another family; the filter-stopped member of round 1 reads as held by policy. Nothing ran live, and no case of a round was run again. The specification (Families and rounds), ARCHITECTURE.md, the operating notes, the delegation guide and the watcher's queue page say the new rules.",
       "log_sha256": "b5765951485451616cce570178d50c7ef808582957a586890522e28b6b867a67"
+    },
+    {
+      "change_id": "xukzsxstzowzkowvqxpllnmqztxknrwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name no home directory in the queue's records, and word cases plainly",
+      "body": "Second slice of the brief llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md: items 8 and 10.\n\nItem 8. The queue's records carried this machine's home directory as written: a failing command's words became a blocker, and the blocker was quoted into the queue's log, three commit messages, round 1's results and its summary; setup records quoted a local mirror's address. Now the tools write a path inside the checkout relative to its root and any other path under the home with a tilde (run_common.portable), at the source (what single_run.py prints of a problem) and at every place the queue writes a record: its log, its commit title and body, a blocker as it is set aside, a dispatcher event, a round's membership record and outcomes, the setup record jobs/setup.py composes, and the collect commit the watcher's wait makes. 'sync.py commit' refuses a message that names the home directory before any commit exists (exit 2), and 'check' reports as an error a new such line under llm-dlc/loops or in a setup's record, which is the answer a commit body already got through its trace; lines the published line holds are counted in one note and left for a person. A line the old code wrote into the log before this reaches a checkout is not to be edited: it stands once a checkpoint has published it, and the error says so. Nothing published was rewritten: the standing lines are listed in the results page for the user. The pipeline's own records (about 28,000 files) name the home by design and are not held to this; ARCHITECTURE.md says so under what is not built.\n\nItem 10. Two provider filter stops inside a round (Kafka 24425, Reactor 3707) have two open readings, how a case is presented and what its code is about, and neither can be tested: the policy allows no retry of the same material, and none was made. Built, because each holds under either reading: llm-dlc/tools/case_material.py, with 'keep --to FILE -- COMMAND' (a command's raw output goes to a file and one line with its digest is printed) and 'check FILE' (reads a prompt, a brief or a hint for a pasted raw listing, a name that says the looking and not the property, and work put as a search for a fault; advice, nothing is refused on it); the project prompt, the brief author's two texts and the delegation guide ask for property wording and for raw output in files; 'delegate' repeats the check for a round's hints; the bytecode helper has a usage text so a case need not read its source. The check names nothing in what the two stopped cases were given, nor in the case that ran unstopped, so it forecasts nothing, and the docs say so. A policy hold now records what the stopped session was given (its brief and hints by digest, size and the check's counts, no text), and the round's seal carries it, so later stops can be compared without trying anything. The pull-requests kind's defaults and the model routing the user chose are untouched.\n\nVerified: new tests in test_case_material.py (12), test_run_common.py, test_brief_queue.py, test_commit_only.py (a real jj repository), test_performance.py, test_round_handoff.py and jobs/test_setup.py; the worker that built this took out each of 37 single fixes and saw the named test fail; 'test_costs.py run --changed' passed on the combined tree. Read-only replay on this machine's records: the 53 lines of the queue's log that name the home name none when passed through the queue's own rule, round 1's receipt and summary name none, 28 of 35 stored setup records name it and none does when composed again, and 'check' on this line reports 0 errors. Not verified: no session was started on any text, so whether the wording changes what a provider's filter does is not known.",
+      "log_sha256": "9e8644b754468e6d64c5cd638fd492ef5107d365ce9af80731e1817b9dfa024e"
     }
   ],
   "logs": {
@@ -2623,12 +2632,6 @@
       "lines": 412,
       "gzip_bytes": 375680,
       "url": "https://terminalvalue.net/raw-traces/2dca147d-9441-4ae8-ae79-418de6a68614/07b631e2e7d6b691c6cafc77b18706aee84ebbe4b08d5be3e33045e70a6868c9.jsonl.gz"
-    },
-    "093fc529566224b70388a52924d6957af6881acb2e93efe9903270c5914c0ee5": {
-      "bytes": 2083248,
-      "lines": 363,
-      "gzip_bytes": 421321,
-      "url": null
     },
     "0beb4cc894e8a3a94a9465138565e2775061a27d12ee8bc1713e04d045bed525": {
       "bytes": 61061258,
@@ -2864,6 +2867,12 @@
       "gzip_bytes": 333723,
       "url": "https://terminalvalue.net/raw-traces/2dca147d-9441-4ae8-ae79-418de6a68614/5c678ac215e6da003f3622edbbad7ab39b4d41aada1ccb09fd822cfb42dbd9be.jsonl.gz"
     },
+    "5f6b66a3ad2ef14ddd9ea14b2d4144761897e97014cec1603f6ce2c9026c7af0": {
+      "bytes": 2124525,
+      "lines": 377,
+      "gzip_bytes": 427187,
+      "url": null
+    },
     "60a0f137134a56d6f82272bb1eaaeaaa8eb2eefbe3c08025653a06bf64a1a627": {
       "bytes": 1190165,
       "lines": 230,
@@ -3067,6 +3076,12 @@
       "lines": 32127,
       "gzip_bytes": 15003139,
       "url": "https://terminalvalue.net/raw-traces/2dca147d-9441-4ae8-ae79-418de6a68614/9dc38a617623803e5c4bafeb2542d8d9cb0d4a43757570fc159119f3f356d193.jsonl.gz"
+    },
+    "9e8644b754468e6d64c5cd638fd492ef5107d365ce9af80731e1817b9dfa024e": {
+      "bytes": 111811501,
+      "lines": 40392,
+      "gzip_bytes": 19689667,
+      "url": null
     },
     "9efd27e6bc04d827850441b8da4e8ffdd274c663b3c6ee9cb36ccd70342fffaa": {
       "bytes": 19848605,

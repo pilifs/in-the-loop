@@ -1848,7 +1848,9 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             return cmd_unhang(run, args.min_age, args.dry_run)
         return cmd_land(run)
     except Problem as e:
-        print(f"single_run.py: {e}", file=sys.stderr)
+        # Relative to the checkout, or with `~`: the queue copies these words into blockers, its log and commit
+        # messages, which are published (run_common.portable).
+        print(f"single_run.py: {run_common.portable(str(e), root)}", file=sys.stderr)
         return 1
 
 

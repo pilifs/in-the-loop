@@ -1778,5 +1778,92 @@ class TheHandover(unittest.TestCase):
                          "the defaults' client (claude here) unless another is named")
 
 
+
+class TheQueuesRecordsNameNoHome(unittest.TestCase):
+    """What the queue commits (its log, a blocker, an event, a commit's message) names files relative to the checkout
+    or with `~`, whatever a failing command printed: on 2026-12-05/06 a blocker quoted an absolute path into all four,
+    and `check` raised each commit message as an error that only a history rewrite settled."""
+
+    HOME = "/home/made-up-reader"
+
+    def setUp(self):
+        self.enterContext(mock.patch.object(Path, "home", classmethod(lambda cls: Path(self.HOME))))
+        self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.said = (f"single_run.py: {self.tmp}/llm-dlc/loops/pr-x-brief-setup.md has no `## Setup record` section; the "
+                     f"brief was read from {self.HOME}/code/briefs/pr-x.md")
+        self.clean = "single_run.py: llm-dlc/loops/pr-x-brief-setup.md has no `## Setup record` section; the brief was read from ~/code/briefs/pr-x.md"
+
+    def no_home(self, text: str) -> None:
+        self.assertNotIn(self.HOME, text)
+        self.assertNotIn(str(self.tmp), text)
+
+    def test_a_failing_run_tools_words_become_a_blocker_that_names_files_from_the_checkout(self):
+        def failing(args, root=None):
+            print(self.said, file=sys.stderr)
+            return 1
+        with mock.patch.object(brief_queue.single_run, "main", failing), self.assertRaises(brief_queue.Problem) as raised:
+            brief_queue.run_tool(self.tmp, "notes", "pr-x-brief-setup")
+        self.assertEqual(str(raised.exception), "single_run.py notes pr-x-brief-setup: " + self.clean)
+        # The run tool itself says a problem that way, to a person as to the queue.
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertEqual(brief_queue.single_run.main(["status", "made-up"], root=self.tmp), 1)
+        self.assertIn("single_run.py: no run made-up here (llm-dlc/loop-summaries/single-made-up)", err.getvalue())
+        self.no_home(err.getvalue())
+
+    def test_a_line_of_the_log_and_a_set_aside_entrys_blocker_and_event_name_no_home(self):
+        brief_queue.log(self.tmp, "notes", "pr-x", changed=[f"{self.tmp}/llm-dlc/loops/pr-x-brief.md", f"{self.HOME}/code/briefs/pr-x.md"])
+        entry = {"name": "pr-x-brief", "state": "setup", "project": "verification/projects/made/up/7/aaaa-bbbb", "generation": "7" * 64,
+                 "toolRevision": "tool"}
+        data, messages = {"entries": [entry]}, []
+        with mock.patch.object(brief_queue, "line", lambda root: "line-1"), mock.patch.object(brief_queue, "who", lambda: "a test"):
+            # A blocker as the queue's file held it before the rule, quoted again: each record it reaches is clean.
+            mark = brief_queue.set_aside(self.tmp, data, entry, {"kind": "step", "stage": "notes", "step": "notes", "why": self.said},
+                                         commit=lambda root, paths, title, body: messages.append((paths, title, body)))
+        self.assertEqual(mark["blocker"]["why"], self.clean)
+        self.assertEqual(data["deadLetter"][0]["deadLetter"]["blocker"]["why"], self.clean, "the queue's own file keeps it clean")
+        log = (self.tmp / brief_queue.LOG).read_text()
+        self.no_home(log)
+        first, second = [json.loads(line) for line in log.splitlines()]
+        self.assertEqual(first["changed"], ["llm-dlc/loops/pr-x-brief.md", "~/code/briefs/pr-x.md"])
+        self.assertEqual(second["blocker"]["why"], self.clean)
+        (paths, title, body), = messages
+        event = json.loads((self.tmp / paths[1]).read_text())
+        self.assertEqual((event["schema"], event["blocker"]["why"]), ("proof-line-event/v1", self.clean))
+        self.no_home(title + body)
+        self.assertIn(self.clean, body)
+        # An event written for any other step is held to the same, whatever its fields quote.
+        other = proof_line.event(self.tmp, entry, "refused", "domain", "pr-x-brief", operation="made-up", blocker={"why": self.said, "tried": [self.said]})
+        self.assertEqual(json.loads((self.tmp / other).read_text())["blocker"], {"why": self.clean, "tried": [self.clean]})
+
+    def test_the_queues_commit_gives_sync_a_message_that_names_no_home(self):
+        given = []
+
+        class Process:
+            stdout, stderr, returncode = io.StringIO("in the commit: llm-dlc/loops/queue.jsonl\n"), io.StringIO(""), 0
+
+            def __init__(self, command, **kwargs):
+                given.append(command)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def wait(self):
+                return 0
+        changes = iter([["llm-dlc/loops/queue.jsonl"], []])
+        with mock.patch.object(brief_queue, "changed", lambda root, paths: next(changes)), \
+                mock.patch.object(brief_queue.subprocess, "Popen", Process):
+            brief_queue.commit(self.tmp, ["llm-dlc/loops/queue.jsonl"], f"Set the blocked entry aside ({self.tmp}/x.md)",
+                               f"pr-x-brief is blocked at notes: {self.said}.")
+        (command,) = given
+        self.assertEqual(command[2:5], ["commit", "--only", "llm-dlc/loops/queue.jsonl"])
+        title, body = command[command.index("-m") + 1], command[-1]
+        self.assertEqual((title, body), ("Set the blocked entry aside (x.md)", f"pr-x-brief is blocked at notes: {self.clean}."))
+        self.no_home(" ".join(command[5:]))
+
+
 if __name__ == "__main__":
     unittest.main()

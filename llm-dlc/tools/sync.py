@@ -405,13 +405,28 @@ def rotating_literals() -> list[str]:
     return found
 
 
+def home_literals() -> list[tuple[str, str]]:
+    """This machine's home directory in the two forms a text holds it, each with what is written in its place: the
+    path (`~`) and the path with every other character a dash, as a client names a project's folder
+    (`-home-user`). The redactor's kind `home` is these two (personal_literals), and so are the forms a commit
+    message is refused for (home_named) and a line of the queue's records is an error for (record_home_lines);
+    run_common.portable and jobs/setup.py's portable write the same replacements."""
+    home = str(Path.home())
+    return [(home, "~"), (re.sub(r"[^A-Za-z0-9]", "-", home), "-home-user")]
+
+
+def home_named(text: str) -> int:
+    """How many times TEXT names this machine's home directory, in either form."""
+    return sum(text.count(literal) for literal, _ in home_literals())
+
+
 def personal_literals() -> tuple[list[tuple[str, str, int, str]], str]:
     """(literal, replacement, re flags, kind) for this machine: home path, hostname, emails,
     account identifiers, and the secrets of the local tools. Emails match case-insensitively.
     GitHub noreply addresses are public by design and are kept."""
     pairs: list[tuple[str, str, int, str]] = []
-    home, user = str(Path.home()), os.environ.get("USER") or Path.home().name
-    pairs += [(home, "~", 0, "home"), (re.sub(r"[^A-Za-z0-9]", "-", home), "-home-user", 0, "home")]
+    user = os.environ.get("USER") or Path.home().name
+    pairs += [(literal, shown, 0, "home") for literal, shown in home_literals()]
     pairs += [(h, "host", re.I, "hostname") for h in sorted(_hostnames())]  # sorted: two names of one length kept a set's order,
     emails = {_cmd("git", "config", "--get", "user.email"), _cmd(JJ, "config", "get", "user.email")}
     try:
@@ -5470,6 +5485,13 @@ def cmd_commit(args: list[str]) -> int:
     if message is None or only == []:
         print("usage: sync.py commit [--only PATH ...] -m SUMMARY [-m PARAGRAPH ...]", file=sys.stderr)
         return 2
+    if times := home_named(message):
+        # Before anything is described: the session's manifest copies a commit's message and is published, so the
+        # check after the commit raised this as an error that only a rewrite of the commit settled, three times on
+        # 2026-12-05/06 during a live run (the brief in-the-loop-round-workflow-fixes, item 8).
+        print(f"no commit was made: the message names this machine's home directory ({times} time(s)), and a commit's "
+              f"message is published with the session. {HOME_INSTEAD}, and give the command again", file=sys.stderr)
+        return 2
     made = beside(only, message) if only else None
     if made:
         if made["theirs"]:
@@ -6450,6 +6472,72 @@ def check_global_files(manifests: dict[str, dict], redact: Redactor, rendered: b
     return errors
 
 
+HOME_INSTEAD = "Write the path relative to the repository's root, or with `~` in place of the home directory"
+# What the queue writes and commits, and what is copied into it: its log, the rounds' records and results, the briefs
+# and their setup records, the results pages; and a setup's record where `jobs/setup.py record` keeps it. A line there
+# that names this machine's home is treated as a commit's message is: an error. The pipeline's own records (a job's
+# log, a readiness receipt, an attempt) name the files a step read where they were, by design, and so does a setup's
+# request, whose local mirror a resolution reads by its real address: none of them is held to this.
+QUEUE_RECORDS = ("llm-dlc/loops", ":(glob)verification/setups/*/setup-record.json", ":(glob)verification/setups/*/setup-record.md")
+RECORDS_SAID = "llm-dlc/loops, and each setup's setup-record"
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # git's tree with nothing in it: what a line with nothing published is compared with
+
+
+def record_home_lines() -> tuple[list[str], list[str]]:
+    """(errors, notes) for the queue's records (QUEUE_RECORDS) that name this machine's home directory.
+
+    An error for each file with such a line that the published line (`develop` on the remote, `main`) does not
+    hold: the same answer a commit's message gets, since both are published as written. The words a commit message
+    is refused for before the commit exists (cmd_commit) are an error here once they are in a committed file, and
+    a later commit that changes the line settles it: nothing is rewritten. A line the published line already holds
+    is standing: it is counted in a note and left for a person to decide, and a copy of it elsewhere in the records
+    (a setup record taken into its brief) is standing too. Says nothing where git or jj cannot be asked."""
+    literals = [literal for literal, _ in home_literals()]
+    asked = jj("log", "--no-graph", "-r", "heads(::@- & ::(remote_bookmarks(exact:develop) | trunk())) | @-",
+               "-T", 'if(self.contained_in("@-"), "tip ", "base ") ++ commit_id ++ "\\n"')
+    rows = [line.split() for line in asked.stdout.splitlines() if line.strip()] if not asked.returncode else []
+    tip = next((commit for kind, commit in rows if kind == "tip"), None)
+    if tip is None:
+        return [], []
+    # A line with nothing published below it (its only base is jj's root) is compared with an empty tree; a tip that
+    # is itself published has nothing new.
+    bases = [EMPTY_TREE if not commit.strip("0") else commit for kind, commit in rows if kind == "base"] or [tip]
+
+    def git(*args: str) -> str | None:
+        r = subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True, errors="replace")
+        return r.stdout if r.returncode in (0, 1) else None
+
+    standing: set[str] = set()
+    for base in bases:
+        held = EMPTY_TREE != base and git("grep", "-h", "-F", *[a for literal in literals for a in ("-e", literal)], base, "--", *QUEUE_RECORDS)
+        standing |= {line.strip() for line in (held or "").splitlines()}
+    new: dict[str, list[int]] | None = None
+    for base in bases:
+        diff = git("diff", "--no-ext-diff", "--no-color", "--no-renames", "-U0", base, tip, "--", *QUEUE_RECORDS)
+        if diff is None:
+            return [], []
+        found: dict[str, list[int]] = {}
+        path, at = None, 0
+        for line in diff.splitlines():
+            if line.startswith("+++ "):
+                path = line[6:] if line.startswith("+++ b/") else None
+            elif line.startswith("@@"):
+                at = int(re.match(r"@@ -\S+ \+(\d+)", line).group(1))
+            elif line.startswith("+") and path:
+                if any(literal in line for literal in literals) and line[1:].strip() not in standing:
+                    found.setdefault(path, []).append(at)
+                at += 1
+        # With several published heads below the line, a line is new only if it is new against each.
+        new = found if new is None else {p: sorted(set(rows) & set(found[p])) for p, rows in new.items() if set(rows) & set(found.get(p, []))}
+    errors = [f"{path} names this machine's home directory in {len(rows)} line(s) the published line does not hold "
+              f"(line {rows[0]}{' is the first' if len(rows) > 1 else ''}). {HOME_INSTEAD}: a commit that changes the line settles it (a line the queue wrote "
+              f"before this rule reached its checkout is not edited: it stands once a checkpoint has published it)"
+              for path, rows in sorted((new or {}).items())]
+    notes = [f"{len(standing)} different line(s) of the queue's records ({RECORDS_SAID}) on the published line name this "
+             f"machine's home directory: they stand as published, for a person to decide"] if standing else []
+    return errors, notes
+
+
 UNPUBLISHED_MANY = 100
 
 
@@ -6528,6 +6616,10 @@ def cmd_check(args: list[str] = (), redact: Redactor | None = None, notes_listed
                         + " ".join(sid for sid, _ in unsent))
     import delegation
     warnings += delegation.open_escalations(sys.modules[__name__])
+    with perf.phase("check: the queue's records"):
+        found_errors, found_notes = record_home_lines()
+    errors += found_errors
+    notes += found_notes
     over, large = records_budget()
     errors += over
     warnings += large + unpublished_commits()

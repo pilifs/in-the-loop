@@ -703,6 +703,27 @@ class WhoAPieceOfWorkIsFor(Campaign):
             self.assertIn(said, err)
         self.assertEqual(self.named(parent)["rounds"]["1"]["planSha256"], better["planSha256"])
 
+    def test_what_a_rounds_hints_hold_that_the_precautions_name_is_said_when_the_round_is_staged_and_it_is_staged_all_the_same(self):
+        # A hint is most of what a member's new session starts with (VF-061): a pasted listing in one is named in the
+        # answer of `delegate`, as advice, and nothing is refused for it.
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        hint, plain = "verification/projects/made/up/hints.md", "verification/projects/made/up/owner-rule.md"
+        listing = "# The pool\n\n" + "".join(f"      {n}: aload_0\n" for n in range(5))
+        (self.root / hint).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / hint).write_text(listing)
+        (self.root / plain).write_text("# One owner for each key\n\nRegister the public caller and its unchanged control.\n")
+        self.land("the project's hints", [hint, plain])
+        asset = lambda path: {"path": path, "sha256": hashlib.sha256((self.root / path).read_bytes()).hexdigest(), "role": "hint"}
+        views = {"assisted": {"mode": "assisted-assets", "snapshot": "c" * 40, "assets": [asset(hint), asset(plain)]}}
+        out = self.delegate(parent, "1", [position("groups", 41, members=[{"assessment": "owner-1", "view": "assisted"}])], views=views)
+        self.assertTrue(out["staged"])
+        (said,) = out["wording"]
+        self.assertTrue(said.startswith(f"{hint}:3: 5 lines of bytecode instructions: keep it in a file and name the file by its path and SHA-256"))
+        (self.root / hint).write_text("# The pool\n\nThe listing is `listings/Pool.javap.txt`, by its digest.\n")
+        views["assisted"]["assets"][0] = asset(hint)
+        self.assertNotIn("wording", self.delegate(parent, "1", [position("groups", 41, members=[{"assessment": "owner-1", "view": "assisted"}])], views=views))
+
     def test_two_arms_of_one_pull_request_are_two_assessments_with_their_own_entries_folders_and_workspaces(self):
         parent = self.product("campaign-brief.md")
         self.poll()
@@ -1865,6 +1886,11 @@ class ARoundThatDoesNotComeBackWhole(Campaign):
         outcome = next(m for m in receipt["members"] if m["slot"] == "beta--original")["outcome"]
         self.assertEqual((outcome["state"], outcome["policy"]), ("held-by-policy", "provider-filter-stop"))
         self.assertTrue(outcome["why"].startswith("held by policy after a provider filter stop: its domain run was stopped"))
+        # What its session was given is on record by digest, with what the wording checks name in it and no text:
+        # the stopped cases and the others can be compared on it, and the material is never tried again.
+        brief = self.named("pr-up-12-brief")["copy"]
+        self.assertEqual([(row["path"], row["sha256"], row["named"]) for row in outcome["given"]],
+                         [(brief, hashlib.sha256((self.root / brief).read_bytes()).hexdigest(), {})])
         summary = (self.root / state["summary"]).read_text()
         self.assertIn("**Held by policy.** Not blocked cases", summary)
         self.assertIn("neither retried nor rerouted", summary)
@@ -1878,6 +1904,35 @@ class ARoundThatDoesNotComeBackWhole(Campaign):
         code, text, _ = self.queue("list")
         self.assertIn("it is held by policy, and is neither retried nor rerouted", text)
         self.assertEqual(self.queue("hold", "pr-up-11", "--policy", "because")[0], 1, "a policy is one the queue knows, with what happened")
+
+    def test_a_blocker_that_an_older_queue_file_holds_with_an_absolute_path_reaches_the_rounds_results_naming_no_home(self):
+        # Round 1 of the concurrency library quoted a failing command's absolute path from the blocker into its
+        # results, its summary and the log (2026-12-05). A blocker is made portable where it is set aside; one that
+        # the queue's file already held as the command printed it is made so again on its way into the round's record.
+        said = (f"single_run.py notes pr-up-12-setup: single_run.py: {self.root}/llm-dlc/loops/pr-up-12-setup.md has no `## Setup record` "
+                f"section; {self.root}/llm-dlc/loops/pr-up-12.md names it")
+        put = brief_queue.dead_letter.put
+
+        def as_before_the_rule(root, data, entry, blocker, **more):
+            mark = put(root, data, entry, blocker, **more)
+            mark["blocker"] = {**mark["blocker"], "why": said}
+            return mark
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        self.delegate(parent, "1", [position("alpha", 11), position("beta", 12)])
+        self.refuse_step["pr-up-12", "brief"] = "the brief names no pull request of its list"
+        with mock.patch.object(brief_queue.dead_letter, "put", as_before_the_rule):
+            self.hand_off(parent)
+            self.drain()
+        self.assertEqual(self.named("pr-up-12")["deadLetter"]["blocker"]["why"], said, "the queue's file, as an older one holds it")
+        state = self.named(parent)["rounds"]["1"]
+        results, summary = (self.root / state["results"]).read_text(), (self.root / state["summary"]).read_text()
+        clean = "single_run.py: llm-dlc/loops/pr-up-12-setup.md has no `## Setup record` section; llm-dlc/loops/pr-up-12.md names it"
+        self.assertIn(clean, json.loads(results)["blockers"][0]["why"])
+        self.assertIn(clean, summary)
+        for text in (results, summary, (self.root / brief_queue.LOG).read_text()):
+            self.assertNotIn(str(self.root), text)
+
     def test_a_case_whose_landing_is_refused_returns_as_blocked_with_the_refusal_and_nothing_of_it_on_the_line(self):
         parent = self.product("campaign-brief.md")
         self.poll()

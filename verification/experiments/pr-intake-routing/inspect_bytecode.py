@@ -1,4 +1,21 @@
-"""Inspect registered class files without initializing the project or executing native code."""
+"""Inspect registered class files without initializing the project or executing native code.
+
+    python3 verification/experiments/pr-intake-routing/inspect_bytecode.py ASSESSMENT-FOLDER    (a job's step: VERIFY_JOB_ID is set)
+
+Reads the question registered in ASSESSMENT-FOLDER/bytecode-question.json: `id`, `url`, `assessment`, `revisions`,
+`routingSha256`, `originalLock`, `jdkReleaseSha256`, `setupTask`, `readiness`, `artifacts` (a side: `path` and
+`sha256` of the first provider), `classes`, `entry`, `descriptor`, `control` (`class`, `entry`, `descriptor`) and
+`method`, one of:
+- `bounded class-file inspection` (with `lengthMin`, `lengthMax`): whether, on the merged revision, every path of the
+  named method reaches its word read only with eight bytes left, for each array length and position in the bound,
+  with the unchanged delegation as the control on both revisions;
+- `monitor eligibility`: whether the registered callback's first operation is one the monitor models admit, with a
+  class whose entry and receiver they accept as the positive control.
+
+It checks the registration against the original setup's lock, receipt and artifacts first, and refuses a question
+that belongs to another assessment. What it finds, instruction rows included, goes to
+ASSESSMENT-FOLDER/inspections/JOB/result.json (`project-bytecode-observation/v1`); it prints one line: that file,
+its SHA-256 and the status. Nothing of a class is printed."""
 import argparse
 from collections import Counter
 from dataclasses import asdict
@@ -182,10 +199,19 @@ def main(directory):
         else:
             raise ValueError("unrecognized registered method")
     job = os.environ["VERIFY_JOB_ID"]
-    write(directory / "inspections" / job / "result.json",
+    result = directory / "inspections" / job / "result.json"
+    write(result,
           {"schema": "project-bytecode-observation/v1", "id": spec["id"], "job": job,
            "url": spec["url"], "assessment": spec["assessment"], "registrationSha256": digest(registration.read_bytes()),
            "revisions": spec["revisions"], "artifacts": spec["artifacts"], "readiness": spec["readiness"], **outcome})
+    print(summary(result, outcome))
+
+
+def summary(result, outcome):
+    """One line in place of what was found: the file, its digest, the status and how much it holds."""
+    held = (f"{len(outcome['methods'])} method(s), {sum(len(m['instructions']) for m in outcome['methods'])} instruction row(s)"
+            if "methods" in outcome else f"{len(outcome.get('sides') or {})} side(s)")
+    return f"{result.relative_to(ROOT) if result.is_relative_to(ROOT) else result} sha256 {digest(result.read_bytes())}: {outcome['status']}, {held}"
 
 
 if __name__ == "__main__":

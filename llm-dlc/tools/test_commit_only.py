@@ -5,6 +5,8 @@ The shared working copy with a merge in progress is in test_shared_working_copy.
 Run: python3 llm-dlc/tools/test_commit_only.py"""
 from __future__ import annotations
 
+import contextlib
+import io
 import os
 import subprocess
 import sys
@@ -169,6 +171,109 @@ class AFoldedCommitNamesTwoLogs(unittest.TestCase):
                 sync.link_commits(sid, m, current=False)
             self.assertNotIn("also_log_sha256", m["commits"][0])
             self.assertEqual(sync.commit_logs(m["commits"][0]), [first])
+
+
+
+class NoHomeInWhatIsPublishedAsWritten(unittest.TestCase):
+    """A commit's message and the queue's records are published as they were written. A message that names this
+    machine's home is refused before the commit exists, and a new line of the records that does is the same error
+    in `check`; what the published line already holds stands, for a person to decide. On CommitOnly's repository."""
+
+    HOME = "/home/made-up-reader"
+    jj, write, tearDown = CommitOnly.jj, CommitOnly.write, CommitOnly.tearDown
+
+    def setUp(self):
+        CommitOnly.setUp(self)
+        self.enterContext(mock.patch.object(Path, "home", classmethod(lambda cls: Path(self.HOME))))
+        self.enterContext(mock.patch.object(sync, "REPO", self.root))
+
+    def descriptions(self) -> str:
+        return self.jj("log", "--no-graph", "-r", "all()", "-T", 'description ++ "\\n"')
+
+    def test_a_message_that_names_this_machines_home_is_refused_before_any_commit_exists(self):
+        self.write("lib/a.txt", "two\n")
+        before = self.jj("log", "--no-graph", "-r", "all()", "-T", 'commit_id ++ "\\n"')
+        for args in (["-m", "Set the entry aside", "-m", f"single_run.py: {self.HOME}/code/the-checkout/llm-dlc/loops/x.md has no record"],
+                     ["--only", "lib", "-m", f"Record what {self.HOME}/.cache held"],
+                     ["-m", "Read the session", "-m", "It is in ~/.claude/projects/-home-made-up-reader-code-x"]):
+            err = io.StringIO()
+            with mock.patch.object(sync, "cmd_sync", side_effect=AssertionError("nothing is synced for a refused message")), \
+                    mock.patch.object(sync, "beside", side_effect=AssertionError("no commit is made beside the working copy for one")), \
+                    contextlib.redirect_stderr(err):
+                self.assertEqual(sync.cmd_commit(args), 2)
+            self.assertIn("no commit was made: the message names this machine's home directory (1 time(s))", err.getvalue())
+            self.assertIn("relative to the repository's root, or with `~`", err.getvalue())
+            self.assertNotIn(self.HOME, err.getvalue())
+        self.assertEqual(self.jj("log", "--no-graph", "-r", "all()", "-T", 'commit_id ++ "\\n"'), before, "no commit, and no description, was made")
+        self.assertNotIn("made-up-reader", self.descriptions())
+        self.assertEqual(self.jj("diff", "-r", "@", "--name-only").split(), ["lib/a.txt"])
+        # The same words as a record may carry them go through to the commit's own steps.
+        with mock.patch.object(sync, "beside", side_effect=KeyError("reached")), self.assertRaises(KeyError):
+            sync.cmd_commit(["--only", "lib", "-m", "Record what ~/.cache held, and llm-dlc/loops/x.md"])
+
+    def test_a_new_line_of_the_queues_records_that_names_the_home_is_an_error_and_a_published_one_stands(self):
+        blocked = '{"action": "dead-letter", "blocker": {"why": "%s/code/the-checkout/llm-dlc/loops/x-setup.md has no record"}}\n' % self.HOME
+        resolved = f"- Resolved from, in order: `file://{self.HOME}/.cache/mirror/`.\n"
+        self.write("llm-dlc/loops/queue.jsonl", '{"action": "add"}\n' + blocked)
+        self.write("llm-dlc/loops/x-setup.md", "# Setup\n\n" + resolved)
+        self.jj("commit", "-m", "what the published line holds")
+        self.jj("bookmark", "create", "main", "-r", "@-")
+        self.jj("config", "set", "--repo", 'revset-aliases."trunk()"', "main")
+        errors, notes = sync.record_home_lines()
+        self.assertEqual(errors, [])
+        self.assertEqual(len(notes), 1)
+        self.assertIn("2 different line(s) of the queue's records (llm-dlc/loops, and each setup's setup-record) on the published line name this machine's home", notes[0])
+        # After it: a tool quotes the standing blocker again (new), a setup record is taken into its brief (a copy of a
+        # standing line), a round's results quote the path (new), a line that names it with `~`, and a job's log
+        # outside the queue's records, which is the pipeline's own.
+        self.write("llm-dlc/loops/queue.jsonl", '{"action": "add"}\n' + blocked + '{"action": "next"}\n'
+                   + blocked.replace("dead-letter", "unblocked") + blocked.replace("dead-letter", "release"))
+        self.write("llm-dlc/loops/x.md", "# The brief\n\n## Setup record\n\n" + resolved + "- The mirror is ~/.cache/mirror.\n")
+        self.write("llm-dlc/loops/rounds/x/1/results/r.md", f"| a | blocked | {self.HOME}/code/the-checkout/y.md is gone |\n")
+        self.write("llm-dlc/loops/rounds/x/1/results/s.md", "A session's folder is -home-made-up-reader-code-x.\n")
+        self.write("verification/results/new/log.txt", f"javac {self.HOME}/.cache/jdk/bin/javac\n")
+        # A setup's record where `jobs/setup.py record` keeps it is held to it; the request beside it, whose mirror
+        # the resolution reads by its real address, is not.
+        self.write("verification/setups/made-up/setup-record.md", "# Setup record of made-up\n\n" + resolved.replace("mirror", "another-mirror"))
+        self.write("verification/setups/made-up/request.json", '{"resolveFrom": ["file://%s/.cache/mirror/"]}\n' % self.HOME)
+        self.jj("commit", "-m", "what the line added")
+        errors, notes = sync.record_home_lines()
+        self.assertIn("verification/setups/made-up/setup-record.md names this machine's home directory in 1 line(s)", errors.pop())
+        self.assertEqual(len(errors), 3, errors)
+        self.assertIn("llm-dlc/loops/queue.jsonl names this machine's home directory in 2 line(s) the published line does not hold "
+                      "(line 4 is the first). Write the path relative to the repository's root, or with `~`", errors[0])
+        self.assertIn("llm-dlc/loops/rounds/x/1/results/r.md names this machine's home directory in 1 line(s) the published line does not "
+                      "hold (line 1).", errors[1])
+        self.assertTrue(errors[2].startswith("llm-dlc/loops/rounds/x/1/results/s.md names"))
+        self.assertNotIn(self.HOME, "".join(errors + notes))
+        self.assertEqual(len(notes), 1)
+        # A later commit that changes the lines settles it; nothing is rewritten.
+        self.write("llm-dlc/loops/queue.jsonl", '{"action": "add"}\n' + blocked + '{"action": "next"}\n'
+                   + (blocked.replace("dead-letter", "unblocked") + blocked.replace("dead-letter", "release")).replace(self.HOME + "/code/the-checkout/", ""))
+        self.write("llm-dlc/loops/rounds/x/1/results/r.md", "| a | blocked | y.md is gone |\n")
+        self.write("llm-dlc/loops/rounds/x/1/results/s.md", "A session's folder is -home-user-code-x.\n")
+        self.write("verification/setups/made-up/setup-record.md", "# Setup record of made-up\n\n- Resolved from, in order: `file://~/.cache/another-mirror/`.\n")
+        self.jj("commit", "-m", "the lines, changed")
+        self.assertEqual(sync.record_home_lines()[0], [])
+        self.assertIn("what the line added", self.descriptions())
+
+    def test_on_a_line_with_nothing_published_every_such_line_is_new_and_one_that_is_published_whole_has_none(self):
+        self.write("llm-dlc/loops/queue.jsonl", '{"why": "%s/x"}\n' % self.HOME)
+        self.jj("commit", "-m", "a record")
+        (error,), notes = sync.record_home_lines()
+        self.assertIn("llm-dlc/loops/queue.jsonl names this machine's home directory in 1 line(s)", error)
+        self.assertEqual(notes, [])
+        self.jj("bookmark", "create", "main", "-r", "@-")
+        self.jj("config", "set", "--repo", 'revset-aliases."trunk()"', "main")
+        errors, notes = sync.record_home_lines()
+        self.assertEqual((errors, len(notes)), ([], 1))
+
+    def test_the_two_forms_are_the_redactors_own_and_the_run_tools_write_the_same_replacements(self):
+        import run_common
+        self.assertEqual(sync.home_literals(), [(self.HOME, "~"), ("-home-made-up-reader", "-home-user")])
+        self.assertEqual(run_common.home_forms(), sync.home_literals())
+        self.assertEqual(sync.home_named(f"{self.HOME}/a and {self.HOME}/b and -home-made-up-reader-x"), 3)
+        self.assertEqual(sync.home_named(run_common.portable(f"{self.HOME}/a and -home-made-up-reader-x")), 0)
 
 
 if __name__ == "__main__":

@@ -158,8 +158,13 @@ def delegate(q, root: Path, source: Path) -> dict:
                  f"The brief {name} declared its round {round_} ({len(declaration['positions'])} position(s), "
                  f"{len(rounds.memberships(declaration))} membership(s), plan {declaration['planSha256'][:12]}). It is staged: "
                  f"nothing of it is released until the brief's phase has landed with the declaration.")
+    # A hint is most of what a member's fresh session starts with: what case_material.py's checks name in the hints this
+    # round lists is repeated here for the parent to reword. Advice: the round is staged all the same.
+    import case_material
+    wording = case_material.declared(caller, declaration)
     return {**out, "parent": name, "family": family, "declaration": path,
             "positions": len(declaration["positions"]), "members": len(rounds.memberships(declaration)),
+            **({"wording": wording} if wording else {}),
             "next": (f"commit `{path}` with your work, say in your closing message that round {round_} now waits on the line, "
                      f"and end the turn. The watcher answers `await-round`; once your run has landed with this declaration "
                      f"the queue releases the round, and this brief is started again with its results. Don't wait for "
@@ -338,9 +343,9 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
                             bind(q, fresh, child, declaration, member, family)
                         except families.Problem as exc:
                             refused, child = {"why": str(exc)}, None
-        record = rounds.membership_record(declaration, member, child, family=family, outcome=refused, admitted={
+        record = q.recordable(root, rounds.membership_record(declaration, member, child, family=family, outcome=refused, admitted={
             "at": q.now(), "by": q.who(), "line": q.line(root), "epoch": (q.read(root).get("families") or {}).get("epoch"),
-            **({"settings": _settings(q, q.read(root), child)} if child else {})})
+            **({"settings": _settings(q, q.read(root), child)} if child else {})}))
         target = member_path(name, round_, member["slot"])
         immutable.publish(root / target, (json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True) + "\n").encode())
         written.append(str(target))
@@ -763,7 +768,7 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
             chain = carried.get(m["slot"]) or []
             # The entry that stands for the member now: the last of its chain that is not done, else the last.
             key, child = next(((k, e) for k, e in chain if e.get("state") != "done"), chain[-1] if chain else (None, None))
-            outcomes[m["slot"]] = rounds.outcome_of(records[m["slot"]], child, key, facts)
+            outcomes[m["slot"]] = q.recordable(root, rounds.outcome_of(records[m["slot"]], child, key, facts))
             if chain:
                 outcomes[m["slot"]]["effective"] = effective(q, root, [e for _, e in chain])
                 children.extend(e for _, e in chain)

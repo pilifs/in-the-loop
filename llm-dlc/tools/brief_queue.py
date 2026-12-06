@@ -589,11 +589,19 @@ def inbox_briefs(folder: Path) -> list[Path]:
     return sorted(folder.glob("*.md"), key=lambda p: (p.lstat().st_mtime, p.name))
 
 
+def recordable(root: Path, value):
+    """VALUE (a text, or a record's nested fields) as the queue commits it: a path inside the checkout relative to
+    it and any other path under the user's home with `~` (run_common.portable). Every text the queue takes from a
+    command's own words goes through here on its way into the log, a blocker, an event, a round's record or a
+    commit message, so that none of them names this machine's home."""
+    return run_common.portable_value(value, root)
+
+
 def log(root: Path, action: str, name: str | None, **fields) -> None:
     path = root / LOG
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a") as f:
-        f.write(json.dumps({"time": now(), "action": action, **({"name": name} if name else {}), "by": who(), **fields}) + "\n")
+        f.write(json.dumps({"time": now(), "action": action, **({"name": name} if name else {}), "by": who(), **recordable(root, fields)}) + "\n")
 
 
 def changed(root: Path, paths: list[str]) -> list[str]:
@@ -614,6 +622,9 @@ def commit(root: Path, paths: list[str], title: str, body: str) -> None:
     paths = changed(root, paths)
     if not paths:
         return
+    # `sync.py commit` refuses a message that names this machine's home, before any commit exists: the queue's own
+    # words never do, whatever a failing command printed into them.
+    title, body = recordable(root, title), recordable(root, body)
     r = subprocess.Popen([sys.executable, str(root / "llm-dlc/tools/sync.py"), "commit", "--only", *paths, "-m", title,
                           "-m", body], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     errors: list[str] = []
@@ -2152,7 +2163,7 @@ def run_tool(root: Path, *args: str) -> dict:
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         status = single_run.main([str(a) for a in args], root=root)
     if status != 0:
-        raise Problem(f"single_run.py {' '.join(map(str, args[:2]))}: {(err.getvalue() or out.getvalue()).strip()}")
+        raise Problem(recordable(root, f"single_run.py {' '.join(map(str, args[:2]))}: {(err.getvalue() or out.getvalue()).strip()}"))
     try:
         return json.loads(out.getvalue())
     except ValueError:
@@ -2835,6 +2846,7 @@ def set_aside(root: Path, data: dict, entry: dict, blocker: dict, report: dict |
     case's assembly folder (a Proof Workflow entry), the commit of both. The queue then moves on."""
     commit, log = commit or globals()["commit"], log or globals()["log"]
     at = now()
+    blocker = recordable(root, blocker)   # the queue's file keeps it, and every later record quotes it from there
     mark = dead_letter.put(root, data, entry, blocker, commit=line(root), at=at, hold=hold)
     held = dead_letter.held(root, entry)
     paths = [LOG]
@@ -3642,6 +3654,14 @@ def person_only(what: str) -> None:
                       f"what it would do)")
 
 
+def session_given(root: Path, entry: dict) -> list[dict]:
+    """What a case's session starts with, as files of the line: its brief (the queued copy) and the hints its view
+    lists."""
+    import case_material
+    hints = [a["path"] for a in (entry.get("view") or {}).get("assets") or [] if a.get("role") == "hint" and a.get("path")]
+    return case_material.given(root, [entry.get("copy") or f"{LOOPS}/{entry['name']}.md", *hints])
+
+
 def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str, policy: str | None = None) -> dict:
     """`hold NAME`: an entry of the dead-letter list stays there whatever the line does; an entry of the queue with
     no phase running goes there, held. `hold --batch ID --reason TEXT`: every dead-lettered entry of that submitted
@@ -3669,12 +3689,15 @@ def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str,
         if found is None:
             raise Problem(f"no brief {name} on the queue or in its dead-letter list")
         where, e = found
+        # What the stopped session was given, by digest and by what the wording checks name in it (case_material.py):
+        # the one thing a later reader may compare between the cases that were stopped and those that were not.
+        given = {"given": session_given(root, e)} if policy else {}
         if where == dead_letter.LIST and policy:
             # Said of an entry that is set aside already (the watcher held it before it knew why): its blocker is
             # the policy from here on, so that its round's seal says so.
             before_ = e[dead_letter.LIST]["blocker"]
             e[dead_letter.LIST]["blocker"] = {"kind": "policy", "policy": policy, "stage": before_.get("stage"), "step": before_.get("step"),
-                                              "why": reason, **({"run": before_["run"]} if before_.get("run") else {})}
+                                              "why": recordable(root, reason), **({"run": before_["run"]} if before_.get("run") else {}), **given}
             e[dead_letter.LIST]["hold"] = hold
             dead_letter.history(e, "held", hold["since"], by=hold["by"], reason=reason, policy=policy)
         elif where == dead_letter.LIST:
@@ -3692,7 +3715,7 @@ def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str,
                               f"stop it (`single_run.py stop {running[0]}`)")
             give_back(root, e)
             set_aside(root, data, e, {"kind": "policy" if policy else "person", **({"policy": policy} if policy else {}), "stage": e["state"],
-                                      "step": None, "why": reason or f"set aside by {hold['by']}"}, hold=hold, commit=lambda *a: None)
+                                      "step": None, "why": reason or f"set aside by {hold['by']}", **given}, hold=hold, commit=lambda *a: None)
     closed_session = None
     if policy == "provider-filter-stop":
         with locked(root) as data:

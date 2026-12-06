@@ -59,6 +59,15 @@ bears on each case, one fixture where it proposes one, and the sentence that ask
 rewords this keeps it in both texts, for the same reason as the rules. `test_earlier_work.py` reads the texts as
 `generate` renders them, and `brief_queue.py` counts how much of the lookup a landed brief names.
 
+**How a case is worded** was added on 2026-12-06 ([VF-061](../../verification/findings.md), the brief
+`in-the-loop-round-workflow-fixes`, item 10). A case's domain run is a session that starts with the brief and
+little else, and two such sessions were stopped by the provider's filter minutes into one case each. Why is not
+known, so both texts ask for what costs nothing under either reading: claims put as properties each revision should
+have, names for what they establish, and raw material (a diff, a listing of bytecode, bytes) linked or named by path
+and digest. [`case_material.py check`](../tools/case_material.py) reads a brief for the three, as advice; the same
+words are in the project prompt and in what a parent is told of its hints ([`project-proof.md`](../project-proof.md)),
+and `test_case_material.py` reads all of them as they are rendered.
+
 ## First text
 
 You are the BRIEF AUTHOR for the pull requests listed in {input}. Your instructions and the format of what you write are {handoff}: read it in full now, and follow it. Your instructions are that file, this text and the repository's CLAUDE.md. Notes other sessions left in a client's memory are background, not instructions.
@@ -91,6 +100,8 @@ Each case section follows four rules, beside what the handoff asks of it:
 - **The cheapest observation that shows the change.** Use a plain public call on the shipped API before a database, a message broker, a server or a child process: each of those has to be set up before anything can be verified. Use a heavier one only when the change can't be seen without it, and say why in the case's technical notes.
 - **A prediction for each defect that remains.** Where the landed code still looks wrong to you, or newly wrong where the parent was right, say so as a separate prediction: a claim row of its own with the role `Remaining defect`, and an observation of its own that says what each revision should do. The review heads with what these rows observe and each reaches the register's candidates, so predict only what the code gives you reason to: a case where you see none needs no such row.
 
+Word each case for a reader that starts with nothing else: the session that verifies it begins with this brief and little more. Say what the change is meant to establish, and put every claim as a property each revision should have, with the call that observes it: the parent side of an intent claim says the parent lacks the property, and a `Remaining defect` row names the property that is absent on both. Name a case's fixtures, files and assessments for what they establish. Link a diff, and name a class by its path and digest: the brief holds no pasted diff, no listing of bytecode and no run of bytes. `python3 llm-dlc/tools/case_material.py check {output}` reads the brief for these three; run it before you end a cycle, and reword what it lists unless the words are the project's own.
+
 Keep a short record in {record}. For each pull request of {input}, record one of three states: written, not yet, or inaccessible (with what is still supportable). Also note the questions you left open, and anything you checked at authoring time, with the input and the outcome. Write it so that a later cycle, which starts after a compaction, can carry on from it.
 
 Your work is research and writing only:
@@ -118,3 +129,5 @@ The four rules for each case section, as your first text gave them:
 - **The order, wherever the behaviour defines one.** When the code under change produces an order, state it and check it: no "either order" there, and no comparison as sets. An order stays open only where a contract you name leaves it unspecified.
 - **The cheapest observation that shows the change.** A plain public call on the shipped API before a database, a message broker, a server or a child process. A heavier one only when the change can't be seen without it, with the reason in the case's technical notes.
 - **A prediction for each defect that remains.** Where the landed code still looks wrong to you, or newly wrong where the parent was right, a claim row of its own with the role `Remaining defect`, and an observation of its own that says what each revision should do. None where the code gives you no reason for one.
+
+Word each case for a reader that starts with nothing else: every claim as a property each revision should have, with the call that observes it; fixtures, files and assessments named for what they establish; a diff linked and a class named by path and digest, with no pasted diff, listing of bytecode or run of bytes. `python3 llm-dlc/tools/case_material.py check {output}` lists what to reword.

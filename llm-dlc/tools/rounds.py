@@ -629,7 +629,8 @@ def outcome_of(member_record: dict, entry: dict | None, where: str | None, facts
         if blocker.get("kind") == "policy":
             said = POLICIES.get(blocker.get("policy")) or f"held by policy ({blocker.get('policy')})"
             return {"state": "held-by-policy", "entry": entry["name"], "policy": blocker.get("policy"), "stage": blocker.get("stage"),
-                    "why": f"{said}: {blocker.get('why') or 'no reason was given'}", "note": POLICY_NOTE}
+                    "why": f"{said}: {blocker.get('why') or 'no reason was given'}", "note": POLICY_NOTE,
+                    **({"given": blocker["given"]} if blocker.get("given") else {})}
         return {"state": "blocked", "entry": entry["name"], "blocker": blocker.get("kind"), "stage": blocker.get("stage"),
                 "why": blocker.get("why") or "set aside in the dead-letter list",
                 **({"held": mark["hold"]} if mark.get("hold") else {})}
