@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "8f032e72-8432-4049-bbcc-ca4be782dd29",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/pr-jac",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.337"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T04:45:06.226Z",
+  "ended": "2026-12-06T04:50:01.164Z",
+  "duration_seconds": 295,
+  "stats": {
+    "turns": 1,
+    "api_calls": 42,
+    "tool_calls": 43,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 142738,
+    "usage": {
+      "input_tokens": 84,
+      "output_tokens": 18696,
+      "cache_read_input_tokens": 4593990,
+      "cache_creation_input_tokens": 131015
+    }
+  },
+  "tools": {
+    "Bash": 41,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1825-0fd665985893-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-06T04:45:06.226Z",
+      "ended": "2026-12-06T04:50:01.164Z",
+      "turns": 1,
+      "api_calls": 42,
+      "usage": {
+        "input_tokens": 84,
+        "output_tokens": 18696,
+        "cache_read_input_tokens": 4593990,
+        "cache_creation_input_tokens": 131015
+      },
+      "peak_context_tokens": 142738
+    }
+  ],
+  "log": {
+    "sha256": "fd6661ee38be1d06a6fab418567100076351a4ec3a5ab026b3937a36d34b4809",
+    "bytes": 1253212,
+    "lines": 357,
+    "gzip_bytes": 270030,
+    "path": "llm-dlc/traces/8f032e72-8432-4049-bbcc-ca4be782dd29/logs/fd6661ee38be1d06a6fab418567100076351a4ec3a5ab026b3937a36d34b4809.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "rtwxppqqslxtxlwmsrzlzswoxtzxrqop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1825 pool-link-coverage-2 on the existing setup",
+      "body": "The brief, plan and comparison of assessment pool-link-coverage-2 name the existing setup request verification/setups/pr-jackson-core-1825-c5af6af50249 (case pr-1825, parent a32eb36d, fix c89e614a). It was kept with its pair and its offline receipts reused: caller-runtime (df090069cb9c, builds) serves the plan's route, compile, observation and checker roles, landed-tests (90334fd130f2, tests-run, 24 tests) its upstream-test role, and rebuilt-inputs (13771c05f14b) is the reconstructed jackson-base 3.3.1-SNAPSHOT parent. No build stage was missing, so no request change, pin or job was made.\n\nVerified read-only: the receipts' JAR digests (f24ef139 fix, 81dd264f parent, 283 entries each), the fastdoubleparser 2.0.1 runtime dependency and the JDK tree digest match the plan; project_evidence.handoff on this assessment's comparison passes with all three tasks; setup.py record reports the plan complete (both plan tasks ready) and rewrote the setup folder's record unchanged. The setup record section is in llm-dlc/loops/pr-jackson-core-1825-0fd665985893-brief-setup.md.",
+      "log_sha256": "fd6661ee38be1d06a6fab418567100076351a4ec3a5ab026b3937a36d34b4809"
+    }
+  ],
+  "logs": {
+    "fd6661ee38be1d06a6fab418567100076351a4ec3a5ab026b3937a36d34b4809": {
+      "bytes": 1253212,
+      "lines": 357,
+      "gzip_bytes": 270030,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-42afc590e78a8ca5f6"
+}
