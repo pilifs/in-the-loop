@@ -2400,8 +2400,11 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
     if name == "notes":
         run = entry["runs"]["setup"]
         source = str(Path(entry["source"]).expanduser())
+        # A setup that landed without its record: the queue has the tool write it, from the receipts (write_setup_record).
+        recovered = write_setup_record(root, entry, run) if entry.get("project") else []
         out = run_tool(root, "notes", run, "--to", source)
         project_files = []
+        refused = None    # why the proof stage would admit no claim on what was set up, where the handoff says so
         if directory := entry.get("project"):
             import project_evidence
             case = root / directory
@@ -2409,16 +2412,43 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             try:
                 setup = project_evidence.handoff(root, pair, project_evidence.job_setup.queue_view())
                 destination = case / "handoff.json"
+                refused = project_evidence.refusal(setup)
             except (OSError, ValueError, KeyError, project_evidence.job_setup.Problem) as exc:
-                setup = {"url": pair["url"], "setup": pair["setup"], "stoppedAt": "setup", "firstBlocker": str(exc)}
+                setup = {"url": pair["url"], "setup": pair["setup"], "stoppedAt": "setup", "firstBlocker": without_homes(root, exc)}
                 destination = case / "setup-stop.json"
-            project_evidence.write(destination, setup)
-            project_files.append(str(destination.relative_to(root)))
-        log(root, "notes", entry["name"], changed=out.get("changed", []))
+                refused = str(exc)
+            # A handoff that a view which is out names with its digest is not written again (pinned_by_views): a setup
+            # that lands a second time leaves it as the view's readers were given it, and the log says so.
+            kept = pinned_by_views(root, data).get(str(destination.relative_to(root))) if destination.is_file() else None
+            if not kept:
+                project_evidence.write(destination, setup)
+                project_files.append(str(destination.relative_to(root)))
+            # The handoff check runs here, where the setup lands, and a setup it refuses goes back to its agent while
+            # its jobs are fresh: the same run is continued once for it (proof_line.OWED_LIMIT), and its landing and
+            # this step come again. Reactor Core #3707's mismatch of 2026-12-06 was first said at domain-start, where
+            # the entry could only be set aside. A later assessment that reuses a request cannot change it, and is
+            # not sent back.
+            back = bool(refused and "setup-land" in (entry.get("done") or []) and (pair.get("setup") or {}).get("created")
+                        and proof_line.may_owe(entry, run, "handoff"))
+            refused = without_homes(root, refused) if refused else None
+        else:
+            back = False
+        log(root, "notes", entry["name"], changed=out.get("changed", []),
+            **({"recordWrittenBy": "brief_queue.py, with jobs/setup.py record", "record": recovered} if recovered else {}),
+            **({"setupReturned": {"run": run, "why": refused}} if back else {}),
+            **({"handoffKept": {"path": str(destination.relative_to(root)), "pinnedBy": kept}} if entry.get("project") and kept else {}))
         with following_landing(root, run) as timed, timed("commits", "setup-record"):
-            commit(root, [entry["copy"], LOG, *project_files], f"Put the setup record of {entry['name']} into its brief",
-                   f"The setup run {run} left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed "
-                   f"sections), and brief_queue.py put it into {entry['copy']} and {entry['source']}, for the domain agent.")
+            commit(root, [entry["copy"], LOG, *project_files, *recovered], f"Put the setup record of {entry['name']} into its brief",
+                   (f"The setup run {run} landed without a 'Setup record' section, so brief_queue.py had jobs/setup.py write it "
+                    f"from the request, the lock and the receipts ({', '.join(recovered)}), and put it" if recovered else
+                    f"The setup run {run} left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed "
+                    f"sections), and brief_queue.py put it") + f" into {entry['copy']} and {entry['source']}, for the domain agent."
+                   + (f" The handoff written from it is refused ({refused}): the setup run is continued for it." if back else ""))
+        if back:
+            proof_line.owe(entry, run, "handoff", refused)
+            entry["done"].remove("setup-land")
+            return {"project": entry["project"], "setupReturned": run,
+                    "next": f"the handoff written when {run} landed is refused ({refused}): the setup run is continued for it, and lands again"}
         return None
     if name == "checkpoint":
         # The publication and the checkpoint are a later step's work for the landing the entry's last run made: timed
@@ -2838,6 +2868,89 @@ def run_end(root: Path, name: str) -> dict:
     return {"status": loop.get("status"), "ended": loop.get("ended"), "stopAsked": asked, "legs": len(data.get("legs") or []),
             "signIn": ((needs.get("reason") or "the client's login no longer works") if needs.get("kind") == "sign-in" or loop.get("status") == single_run.SIGN_IN_STATUS else None),
             **({"signInNext": needs["next"]} if needs.get("next") else {})}
+
+
+def without_homes(root: Path, text, *folders) -> str:
+    """A text that goes into a record or a commit's message, with this checkout's folder (and FOLDERS, a run's
+    workspace) taken off the paths it names, and the user's home written `~`."""
+    said = str(text)
+    forms = {form for folder in (root, *folders) for form in (str(Path(folder).resolve()), str(folder))}
+    for form in sorted(forms, key=len, reverse=True):      # a workspace inside the checkout's folder before the folder itself
+        said = said.replace(form + "/", "")
+    return recordable(root, said)     # and whatever else of this machine it names, as every record of the queue's
+
+
+def setup_owes(root: Path, entry: dict, run_name: str) -> dict | None:
+    """What a setup phase that ended by itself has not left behind, read from the run's own checkout: {"kind", "why"},
+    or None when nothing is owed. `record`: its page has no `## Setup record` with every part (what `notes` would
+    refuse after the landing, single_run.record_state). `plan`: the record its own setup wrote says its plan is not
+    complete (a task the plan names is neither ready nor mapped, a runtime the plan pins is not the one prepared:
+    jobs/setup.py, `record`). The dispatcher then continues the run instead of landing it (proof_line.OWED_LIMIT).
+    A later assessment that reuses another's request is asked for its page alone: the request's record is not its own."""
+    data = single_run.Run(root, run_name).read()
+    setup = data.get("setup") or {}
+    if not setup.get("record"):
+        return None
+    folder = Path(data.get("folder") or root)
+    page = next((p for p in (folder / setup["record"], root / setup["record"]) if p.is_file()), None)
+    state, gaps = single_run.record_state(page.read_text()) if page else ("missing", [])
+    if state != "written":
+        said = {"missing": "has no `## Setup record` section, or an empty one", "gaps": "lacks, or has empty: " + "; ".join(gaps),
+                "free-form": "has the free-form notes of setups before 2026-11-28 and no `## Setup record`"}[state]
+        return {"kind": "record", "why": f"{setup['record']} {said}: `python3 jobs/setup.py record REQUEST --into {setup['record']}` writes it"}
+    if not entry.get("project"):
+        return None
+    named = json.loads((folder / entry["project"] / "comparison.json").read_bytes()).get("setup") or {}
+    if not named.get("created") or not named.get("request"):
+        return None
+    record = folder / Path(named["request"]).parent / "setup-record.json"
+    plan = (json.loads(record.read_bytes()).get("plan") or {}) if record.is_file() else {}
+    if plan.get("complete") is False:
+        import project_evidence
+        left = [*project_evidence.job_setup.incomplete(plan.get("tasks") or []), *(plan.get("runtime") or [])]
+        why = "; ".join(str(row.get("why")) for row in left if row.get("why")) or "its record says its plan is not complete"
+        return {"kind": "plan", "why": without_homes(root, why, folder)[:900]}
+    return None
+
+
+def write_setup_record(root: Path, entry: dict, run_name: str) -> list[str]:
+    """Have the setup's record written by the tool that writes it (`jobs/setup.py record`), where the setup run landed
+    without one: the files written, as paths in the checkout. The record is rendered from the request, the lock and
+    the receipts, by no model, so the queue can write it as well as the setup's agent can, and no brief that
+    delegated the case has to (Jackson Core #1825's parent rebuilt one from three passing receipts on 2026-12-06,
+    and the watcher wrote the next from this checkout). Nothing is judged here: a record that says the setup
+    incomplete is written all the same, and the handoff then says what it lacks."""
+    setup = single_run.Run(root, run_name).read().get("setup") or {}
+    if not setup.get("record"):
+        return []
+    page = root / setup["record"]
+    if single_run.record_state(page.read_text() if page.is_file() else "")[0] == "written":
+        return []
+    comparison = f"{entry['project']}/comparison.json"
+    try:
+        named = json.loads((root / comparison).read_bytes()).get("setup") or {}
+    except (OSError, ValueError):
+        return []
+    request = named.get("request")
+    if not request or not (root / request).is_file():
+        return []
+    plain = {k: v for k, v in os.environ.items() if k not in ("ITL_SETUP_COMPARISON", "ITL_SETUP_ROUTING_INDEX")}
+    # Read for this entry's own comparison (a later assessment reuses the first one's request), with the routing
+    # index the setup run was given.
+    mine = {**plain, "ITL_SETUP_COMPARISON": comparison,
+            **({"ITL_SETUP_ROUTING_INDEX": json.dumps(setup["routingIndex"])} if setup.get("routingIndex") else {})}
+    calls = [(mine, [request, "--into", setup["record"]])]
+    if not named.get("created") and not (root / Path(request).parent / "setup-record.json").is_file():
+        calls.insert(0, (plain, [request]))     # the request's own record, which the handoff reads and its own setup never wrote
+    wrote = []
+    for env, args in calls:
+        ran = subprocess.run([sys.executable, str(root / "jobs/setup.py"), "record", *args], cwd=root, env=env, capture_output=True, text=True,
+                             stdin=subprocess.DEVNULL)
+        try:
+            wrote += [path for path in json.loads(ran.stdout).get("record") or [] if path not in wrote]
+        except ValueError:
+            break       # the request cannot be read as it stands: the notes step says what the page lacks, as before
+    return wrote
 
 
 def set_aside(root: Path, data: dict, entry: dict, blocker: dict, report: dict | None = None, *, hold: dict | None = None,

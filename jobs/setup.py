@@ -64,6 +64,10 @@ The request's keys, each as `problems` holds it to:
                                        task of the case under that name (`expand` writes them), or is mapped
     cases[].serves[]                   {"planTask", "task", "by", "why"}: a task the plan names is served by another task of the case
                                        (`map` writes it); it counts where that task's receipt meets what the plan's role needs
+    cases[].planPins[]                 the runtimes the case's plan pins, as `expand` read them from its `environments`: {"role", "task",
+                                       "match": exact or compatible, "version", "feature", and "vendor", "treeSha256", "jdkId" where the
+                                       plan gives them}. A release pinned exactly is one of the case's tools (the template's `jdkExact`),
+                                       so the task that serves the role holds it; `record` says where a pin is not met
     cases[].released                   {"candidates": [{"coordinates", "sources", "jar"}], "revision": the side matched (fix), "against": the
                                        side its changed files are taken from (parent), "files": the files to match, where the request
                                        names them itself: the evidence then says so, and says how many the revision changed}
@@ -92,6 +96,14 @@ with its evidence. A candidate's file fetched from a repository is held to the `
 what it stages: one with none is `unverifiable` and never read, and one that is not what it says blocks the lock
 (`digest-mismatch`), as a signature that fails does. That is a released-input setup, not a build of the revision, and the record says which claims
 it can support.
+
+A request that **another assessment of the same comparison reuses** (its comparison record names the request and
+the case, `setup.created: false`) is read for that assessment: the case's `comparison` is then the assessment's own,
+so its plan is the plan beside it, and the routing index is the one its run was given, whatever name the same bytes
+were first filed under (`for_this_assessment`). Which assessment a command is run for is the worker's own case (the
+marker of its checkout), or `ITL_SETUP_COMPARISON` where the queue runs the command itself. The request on file is
+never rewritten with what it was read as, and `record` then writes the page it is given (`--into`) and leaves the
+request's own `setup-record.json` as its setup wrote it: a later assessment's phase may not land that folder.
 
 The **setup record** (`itl-setup-record/v1`, and the section `## Setup record` of a page) has five sections,
 always: what was asked; what is ready, at which level, by which receipt; what was withheld, and why; the judgment
@@ -171,10 +183,84 @@ def load(path) -> dict:
         request = json.loads(Path(path).read_text())
     except (OSError, ValueError) as e:
         raise Problem(f"{path}: not a setup request: {e}")
+    request = for_this_assessment(request, path)
     wrong = problems(request)
     if wrong:
         raise Problem(f"{path}: not a setup request:\n  " + "\n  ".join(wrong))
     return request
+
+
+# A request that a later assessment of its comparison reuses, by the request's path: {case: {"filed": the comparison
+# the request names, "for": the assessment's own}}. What `load` read the request as, and what is never written back.
+REUSED: dict[str, dict] = {}
+
+
+def invoking_comparison() -> str | None:
+    """The comparison a command is run for, as a path in the checkout: `ITL_SETUP_COMPARISON` where the queue runs
+    the command itself for one entry, else the case of the worker whose checkout this is (the marker a phase's start
+    writes, jobs/assembly_records.py). None for a session that is neither."""
+    named = os.environ.get("ITL_SETUP_COMPARISON")
+    if named:
+        return named if inside(named) else None
+    try:
+        import assembly_records
+        scope = assembly_records.worker(ROOT)
+    except (OSError, ValueError):
+        return None
+    case = scope.get("case") if isinstance(scope, dict) else None
+    return f"{case}/comparison.json" if isinstance(case, str) and inside(case) else None
+
+
+def for_this_assessment(request, path):
+    """REQUEST as the assessment this command is run for reads it. A later assessment of a comparison reuses the
+    first one's setup request (its comparison record names the request and the case, `setup.created: false`), and
+    the request's case names the first assessment's comparison, which a later assessment's narrowed checkout does not
+    hold (llm-dlc/tools/worker_view.py) and whose plan is not the later assessment's. Where the invoking comparison
+    names this request and one of its cases, that case's `comparison` is the invoking one: its plan is the plan in
+    force, and `problems` holds it to the same pull request and revisions as any comparison. Jackson Core #1825's
+    third assessment could not run `check`, `record` or `judge` on 2026-12-06 for want of this."""
+    own = invoking_comparison()
+    if not own or not isinstance(request, dict) or not isinstance(request.get("cases"), list):
+        return request
+    try:
+        named = json.loads((ROOT / own).read_text()).get("setup")
+    except (OSError, ValueError, AttributeError):
+        return request
+    if not isinstance(named, dict) or named.get("request") != rel(path):
+        return request
+    cases, read_as = [], {}
+    for case in request["cases"]:
+        if isinstance(case, dict) and case.get("case") == named.get("case") and isinstance(case.get("comparison"), str) and case["comparison"] != own:
+            read_as[case["case"]] = {"filed": case["comparison"], "for": own}
+            case = {**case, "comparison": own}
+        cases.append(case)
+    if not read_as:
+        return request
+    REUSED[rel(path)] = read_as
+    return {**request, "cases": cases}
+
+
+def reused(request: dict, path=None) -> dict:
+    """The cases of REQUEST that were read for another assessment than the one the request names: {case: {"filed",
+    "for"}}, empty for a request read as it is filed."""
+    found = {}
+    for where, cases in REUSED.items():
+        if path is not None and where != rel(path):
+            continue
+        for case in request.get("cases") or []:
+            if isinstance(case, dict) and case.get("case") in cases and case.get("comparison") == cases[case["case"]]["for"]:
+                found[case["case"]] = cases[case["case"]]
+    return found
+
+
+def as_filed(request: dict, path) -> dict:
+    """REQUEST as it is written to PATH: each case that was read for another assessment names the comparison the
+    request on file names. A command that edits a reused request changes what it was asked to, and nothing else."""
+    was = reused(request, path)
+    if not was:
+        return request
+    return {**request, "cases": [{**case, "comparison": was[case["case"]]["filed"]} if isinstance(case, dict) and case.get("case") in was else case
+                                 for case in request["cases"]]}
 
 
 def problems(request) -> list[str]:
@@ -1597,19 +1683,45 @@ def waiting_tasks(request: dict, lock: dict) -> list[dict]:
     return out
 
 
+def assessment_index(request: dict, decision: dict) -> dict:
+    """The routing index a request read for a later assessment (`reused`) is held to, where its run was given none:
+    that assessment's own copy of the frozen classification, which its generation kept beside its brief under
+    llm-dlc/loops/ (ENTRY-brief.routing.json, by the entry its comparison names). The index the request names is the
+    first brief's, which a later assessment's checkout does not hold; Jackson Core #1825's third brief had the same
+    bytes under its own name. With no such file the request's own index stands."""
+    for was in reused(request).values():
+        try:
+            entry = json.loads((ROOT / was["for"]).read_text()).get("entry")
+        except (OSError, ValueError, AttributeError):
+            continue
+        own = f"llm-dlc/loops/{entry}-brief.routing.json" if isinstance(entry, str) and re.fullmatch(r"[A-Za-z0-9._-]+", entry) else None
+        if own and (ROOT / own).is_file():
+            return {"path": own, "sha256": sha256((ROOT / own).read_bytes())}
+    return decision
+
+
 def routed_tasks(request):
     """A frozen aggregate disposition governs each case independently, including a mixed request."""
     decision = request.get("routingIndex")
     if context := os.environ.get("ITL_SETUP_ROUTING_INDEX"):
         bound = json.loads(context)
-        if decision and decision != bound:
+        # The index a run was given is the one that counts. A request may name it by another path where the bytes
+        # are the same (a later assessment's brief has its own copy of the frozen classification), and a request
+        # read for a later assessment (`reused`) is not that assessment's to have written: only a request of the
+        # run's own that names other bytes is an attempt to replace the index.
+        same = isinstance(decision, dict) and isinstance(bound, dict) and decision.get("sha256") and decision.get("sha256") == bound.get("sha256")
+        if decision and decision != bound and not same and not reused(request):
             raise Problem("the setup request attempts to replace its watcher's frozen routing index")
         decision = bound
+    elif decision and reused(request):
+        decision = assessment_index(request, decision)
     if not decision:
         return {}
     if not inside(decision["path"]):
         raise Problem("the routing index must be inside the checkout")
     source = (ROOT / decision["path"]).resolve()
+    if not source.is_file():
+        raise Problem(f"the setup request's routing index {decision['path']} is not in this checkout")
     if not source.is_relative_to(ROOT.resolve()) or hashlib.sha256(source.read_bytes()).hexdigest() != decision["sha256"]:
         raise Problem("the setup request's routing index has changed")
     data = json.loads(source.read_bytes())
@@ -2019,6 +2131,123 @@ def needed_by_every_claim(plan: dict) -> set[str]:
     return {"route"} | (every or set())
 
 
+def plan_pins(plan: dict | None) -> list[dict]:
+    """The runtimes a plan pins, one row a role: `environments.ROLE` with a `match` (`exact`: one release, as its
+    `release` file states it; `compatible`: a feature version) and a `version`. A role that selects another setup
+    (`environments.ROLE.setup`) is that setup's to serve, and is left out, as `plan_tasks` leaves it out. Until
+    2026-12-06 nothing a setup read said these: Reactor Core #3707's plan pinned its caller and its checker to
+    21.0.13+9-LTS, its setup built on JDK 8, and the proof stage's gate was the first to compare the two."""
+    environments = plan.get("environments") if isinstance(plan, dict) and isinstance(plan.get("environments"), dict) else {}
+    rows = []
+    for role, need in environments.items():
+        if not isinstance(need, dict) or need.get("setup") or need.get("match") not in ("exact", "compatible"):
+            continue
+        feature = re.match(r"(?:1\.)?(\d+)", need["version"]) if isinstance(need.get("version"), str) else None
+        if not feature:
+            continue
+        rows.append({"role": role, "task": need.get("task"), "match": need["match"], "version": need["version"], "feature": int(feature.group(1)),
+                     **{k: need[k] for k in ("vendor", "treeSha256", "jdkId") if need.get(k)}})
+    return rows
+
+
+def with_plan_pins(case: dict, plan: dict | None) -> dict:
+    """CASE carrying what its plan pins (`planPins`), and, where it uses the task template, each release the plan
+    pins exactly as a release of the template's (`jdkExact`): the template then makes that JDK one of the case's
+    tools, the lock pins its tree, and every task of the case holds it, so the handoff a setup's landing writes can
+    select it for the role (llm-dlc/tools/project_evidence.py). Raises where two exact pins, or a pin and the
+    case's own `jdkExact`, name two releases of one feature version: a case holds one."""
+    pins = plan_pins(plan)
+    if not pins:
+        return {k: v for k, v in case.items() if k != "planPins"}
+    carried = {**case, "planPins": pins}
+    said = case.get("template")
+    if said is None:
+        return carried
+    options = {"task": said} if isinstance(said, str) else dict(said)
+    before = {str(k): v for k, v in (options.get("jdkExact") or {}).items()}
+    exact = dict(before)
+    plain = lambda version: str(version).removesuffix("-LTS")          # noqa: E731  (as jobs/template.py compares a release)
+    for pin in pins:
+        if pin["match"] != "exact":
+            continue
+        feature = str(pin["feature"])
+        if feature in exact and plain(exact[feature]) != plain(pin["version"]):
+            raise Problem(f"case {case['case']}: its plan pins the role `{pin['role']}` to JDK {pin['version']} (exact), and the case already takes "
+                          f"{exact[feature]} for JDK {feature} (`jdkExact`, or another role's pin): one case holds one release of a feature version. "
+                          "Revise the plan (`project_plan.py revise`), or take the other release out of the case's template")
+        exact.setdefault(feature, pin["version"])
+    return {**carried, "template": {**options, "jdkExact": exact}} if exact != before else carried
+
+
+def release_falls_short(need: dict, entry: dict) -> str | None:
+    """Why the JDK of a lock's ENTRY is not the runtime NEED pins (a role of a plan), or None: the comparison the
+    proof stage's gate makes (project_environment.qualify), in the gate's own words."""
+    release = entry.get("release") or {}
+    actual = release.get("JAVA_RUNTIME_VERSION", release.get("JAVA_VERSION")) or ""
+    feature = actual.removeprefix("1.").split(".")[0].split("+")[0].split("-")[0]
+    met = actual == need["version"] if need["match"] == "exact" else feature == need["version"]
+    if not met or need.get("vendor", release.get("IMPLEMENTOR")) != release.get("IMPLEMENTOR"):
+        return f"needs {need['version']} ({need['match']}), prepared {actual} from {release.get('IMPLEMENTOR')}"
+    if need.get("treeSha256") and need["treeSha256"] != (entry.get("tree") or {}).get("sha256"):
+        return "the prepared JDK tree digest differs"
+    return None
+
+
+def runtime_stops(plan: dict, case: dict, lock: dict, ready: dict, serves) -> list[dict]:
+    """What a plan pins of a role's runtime that this setup has not prepared: one row a role, {"role", "task",
+    "needs", "why"}, empty when every pin is met. READY: the case's ready tasks by name, each with the lock
+    entries its operation holds (`lock`); SERVES: the mappings the setup recorded.
+
+    It reads the lock as the handoff and the gate will (project_evidence.handoff, project_environment.qualify), so
+    that a setup learns of a mismatch from `record`, while its agent is at work, and not from the gate. The JDK a
+    role runs on is: for the observation and the checker, the one the launcher's pin selects among the JDKs its
+    task holds (an exact pin: the one whose release it is, the build's own first), else the build's; for the
+    compiler and the upstream tests, the build's. A role whose task is not ready is the coverage's to report
+    (plan_coverage), not this function's."""
+    environments = plan.get("environments") if isinstance(plan.get("environments"), dict) else {}
+    pins = {pin["role"]: pin for pin in plan_pins(plan)}
+    if not pins:
+        return []
+    jdks = {e["id"]: e for e in lock.get("entries") or [] if e.get("kind") == "jdk"}
+    build_id = "tool:" + str(case.get("jdk") or "")
+    mapped = {m["planTask"]: m["task"] for m in serves or [] if isinstance(m, dict) and m.get("planTask")}
+    served = lambda name: name if name in ready else mapped.get(name, name)          # noqa: E731
+
+    def chosen(need: dict) -> str | None:
+        """The JDK an exact pin selects among those its task holds, as project_environment.exact_task_jdk does."""
+        held = (ready.get(served(need.get("task"))) or {}).get("lock") or []
+        fits = [ident for ident, entry in jdks.items() if ident in held and need.get("jdkId", ident) == ident
+                and not release_falls_short({**need, "match": "exact"}, entry)]
+        return build_id if build_id in fits else fits[0] if len(fits) == 1 else None
+
+    launcher = environments.get("observation") or environments.get("checker") or {}
+    launcher = launcher if isinstance(launcher, dict) else {}
+    selected = launcher.get("jdkId")
+    if not selected and launcher.get("match") == "exact" and isinstance(launcher.get("version"), str) and served(launcher.get("task")) in ready:
+        selected = chosen(launcher)
+    selected = selected or build_id
+    apart = selected != build_id and build_id in jdks                   # the handoff then names the build's JDK beside the launcher's
+    stops = []
+    for role, pin in pins.items():
+        if served(pin.get("task")) not in ready:
+            continue
+        ident = build_id if role in ("compile", "upstream-test") and apart else selected
+        entry = jdks.get(ident)
+        if entry is None:
+            continue                # a case whose lock pins no JDK for the role: the handoff says so itself ("setup must pin the installed JDK")
+        why = release_falls_short(pin, entry)
+        if why:
+            held = sorted(i.removeprefix("tool:") for i in (ready.get(served(pin.get("task"))) or {}).get("lock") or [] if i in jdks)
+            stops.append({"role": role, "task": served(pin.get("task")), "needs": {k: pin[k] for k in ("match", "version", "vendor", "treeSha256", "jdkId") if k in pin},
+                          "why": f"{role}: {why}. The plan pins the JDK this role runs on, and the task `{served(pin.get('task'))}` holds "
+                                 f"{', '.join(f'`{j}`' for j in held) or 'no JDK'}. " +
+                                 ("Make the pinned release one of the case's tools (`setup.py expand` takes an exact pin from the plan; then pin and run the task again), "
+                                  if pin["match"] == "exact" else
+                                  "Build on that feature version (the template's `jdk`), or have the plan pin the release exactly so that it is held beside the build's, ")
+                                 + "or revise the plan (`project_plan.py revise`)"})
+    return stops
+
+
 def inventories_in(receipt: dict) -> dict:
     """The receipt's record of the archives a task built, a side: the rows of `offline.outputs` that are an
     inventory (`artifacts-SIDE.json`), or one `deployment.json` that holds both."""
@@ -2209,7 +2438,7 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
     """The setup record: the five sections, from the request, the lock, the queue's view and the receipts.
     `unpinned`: why there is no lock to read, where the one on file cannot be used."""
     folder = folder_of(request)
-    asked, ready, withheld, may, may_not, accounted = [], [], [], [], [], []
+    asked, ready, withheld, may, may_not, accounted, unmet = [], [], [], [], [], [], []
     routes = routed_tasks(request)
     for case in request["cases"]:
         for task in case.get("tasks") or []:
@@ -2314,6 +2543,13 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                     mapping = row["mapping"]
                     may.append(f"{case['case']}: the plan's task `{row['planTask']}` ({', '.join(row['roles'])}) is served by `{row['task']}` (receipt `{row['key'][:12]}`), "
                                f"whose receipt meets what the plan's role needs: mapped by {mapping.get('by')}: {mapping.get('why')}")
+            # The runtimes the plan pins, each held against the JDK its role will run on (runtime_stops): a pin that
+            # is not met is withheld here, at the stage `plan`, and the setup is not complete.
+            held = {r["task"]: {**mine[r["task"]], "lock": r.get("lock") or []} for r in ready if r["case"] == case["case"] and r.get("key")}
+            for stop in runtime_stops(plan, case, lock, held, serves):
+                unmet.append({"case": case["case"], **stop})
+                withheld.append({"case": case["case"], "task": stop["task"], "stage": "plan", "outcome": "runtime-pin", "why": stop["why"]})
+                may_not.append(f"{case['case']}: {stop['why']}.")
         for entry in lock["entries"]:
             if entry["kind"] == "released-input":
                 chosen = entry["evidence"].get("chosen") or {}
@@ -2399,7 +2635,8 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
             "resolveFrom": request.get("resolveFrom") or [],
             "asked": asked, "ready": ready, "withheld": withheld, "judgments": judgments, "rely": {"may": may, "mayNot": may_not},
             # The plan's tasks, each with how the setup accounts for it; `complete` is False while one is neither ready nor mapped.
-            **({"plan": {"complete": not incomplete(accounted), "tasks": accounted}} if accounted else {}),
+            # `runtime`: the roles whose pinned JDK the setup has not prepared (runtime_stops); `complete` is False with one.
+            **({"plan": {"complete": not incomplete(accounted) and not unmet, "tasks": accounted, **({"runtime": unmet} if unmet else {})}} if accounted or unmet else {}),
             **({"unprofiled": flagged} if flagged else {})})
 
 
@@ -2574,8 +2811,13 @@ def _expand(args) -> int:
     request = load(path)
     folder, judgments = folder_of(request), read_judgments(request)
     tools = {t["id"]: t for t in request.get("tools") or []}
-    cases, wrote, added, waiting, plan_written, plan_kept, plan_left = [], [], [], [], [], [], []
+    cases, wrote, added, waiting, plan_written, plan_kept, plan_left, plan_pinned = [], [], [], [], [], [], [], []
     for case in request["cases"]:
+        # What the case's plan pins of its roles' runtimes is an input of the setup: the case carries it, and an
+        # exact release becomes one of the template's (with_plan_pins).
+        case = with_plan_pins(case, plan_of(case))
+        if case.get("planPins"):
+            plan_pinned.append({"case": case["case"], "pins": [{k: pin[k] for k in ("role", "task", "match", "version", "vendor") if pin.get(k)} for pin in case["planPins"]]})
         try:
             if template.options_of(case) is None:
                 # A case with tasks of its own: the template writes nothing for it, so what its plan names and it
@@ -2627,11 +2869,13 @@ def _expand(args) -> int:
     if wrong:
         raise Problem("expanded, the request is not one:\n  " + "\n  ".join(wrong))
     if changed != request:
-        write_json(path, changed)
+        write_json(path, as_filed(changed, path))
     print(json.dumps({"request": rel(path), "changed": changed != request, "specs": wrote, "toolsAdded": added, "waiting": waiting,
                       # The plan's tasks: those written as the template's step under the plan's name, those the case has
                       # as tasks of its own, and those nothing serves yet (a case without the template: `add` or `map`).
                       **({"planTasks": {"written": plan_written, "kept": plan_kept, "notWritten": plan_left}} if plan_written or plan_kept or plan_left else {}),
+                      # The runtimes each case's plan pins, which the case now carries (`planPins`; an exact one in its tools).
+                      **({"planPins": plan_pinned} if plan_pinned else {}),
                       "cases": [{"case": c["case"], "jdk": c.get("jdk"), "tools": c.get("tools"),
                                  "profile": next((t["describes"]["profile"] for t in c.get("tasks") or [] if t.get("name") == template.TASK), None)}
                                 for c in cases if c.get("template")],
@@ -2767,7 +3011,7 @@ def _fallback(args) -> int:
     if wrong:
         raise Problem("with the ladder's step the request is not one:\n  " + "\n  ".join(wrong))
     if changed != request:
-        write_json(path, changed)
+        write_json(path, as_filed(changed, path))
     numbers = []
     for call in calls:
         said = argparse.Namespace(request=str(path), by="python3 jobs/setup.py fallback (the built-in ladder for a SNAPSHOT parent that has gone)",
@@ -2820,7 +3064,7 @@ def _add(args) -> int:
     addition = {"case": args.case, "task": task, "previous": next((t for t in case.get("tasks", []) if t["name"] == task["name"]), None)}
     event = immutable.encoded(addition)
     immutable.publish(path.parent / "task-additions" / (immutable.digest(event) + ".json"), event)
-    write_json(path, changed)
+    write_json(path, as_filed(changed, path))
     print(json.dumps({"request": rel(path), "case": args.case, "task": task["name"], "next": [f"python3 jobs/setup.py tasks {rel(path)}"]}, indent=1))
     return 0
 
@@ -2864,7 +3108,7 @@ def _map(args) -> int:
         raise Problem("with that mapping the request is not one:\n  " + "\n  ".join(wrong))  # before anything is kept
     saved = path.parent / "task-mappings" / (mapping["event"] + ".json")
     immutable.publish(saved, event)
-    write_json(path, changed)
+    write_json(path, as_filed(changed, path))
     print(json.dumps({"request": rel(path), "case": args.case, "planTask": args.plan_task, "task": args.task, "roles": named[args.plan_task],
                       "event": rel(saved), "next": [f"python3 jobs/setup.py record {rel(path)}   (it reads the mapped task's receipt against the plan's role)"]}, indent=1))
     return 0
@@ -2889,7 +3133,7 @@ def _staged(args) -> int:
     if wrong:
         raise Problem("with that place the request is not one:\n  " + "\n  ".join(wrong))
     if changed != request:
-        write_json(path, changed)
+        write_json(path, as_filed(changed, path))
     print(json.dumps({"request": rel(path), "case": args.case, "task": args.task, "staged": place, "changed": changed != request,
                       "next": [f"python3 jobs/setup.py record {rel(path)}"]}, indent=1))
     return 0
@@ -2955,18 +3199,28 @@ def cmd_record(args) -> int:
             pass
     document = record(request, rel(args.request), lock, view, read_judgments(request), unpinned)
     folder = ROOT / folder_of(request)
-    write_json(folder / "setup-record.json", document)
     section = render(document)
-    (folder / "setup-record.md").write_text(f"# Setup record of {request['batch']}\n\n{section}")
-    wrote = [rel(folder / "setup-record.json"), rel(folder / "setup-record.md")]
+    # A request read for a later assessment (`for_this_assessment`): the record in the request's folder is its own
+    # setup's, written for the plan that setup answered to, and outside what a later assessment's phase may land.
+    # It is left as it is. What this assessment's plan is owed is in the page it asked for, and in what is printed.
+    later = reused(request, args.request)
+    wrote = []
+    if not later:
+        write_json(folder / "setup-record.json", document)
+        (folder / "setup-record.md").write_text(f"# Setup record of {request['batch']}\n\n{section}")
+        wrote = [rel(folder / "setup-record.json"), rel(folder / "setup-record.md")]
     if args.into:
         page = Path(args.into)
         page.write_text(into_page(page.read_text() if page.is_file() else f"# Setup of {request['batch']}\n", section))
         wrote.append(rel(page))
     print(json.dumps({"record": wrote, "asked": len(document["asked"]), "ready": len(document["ready"]), "withheld": len(document["withheld"]),
                       "judgments": len(document["judgments"]),
+                      **({"readFor": {case: {"comparison": was["for"], "requestNames": was["filed"]} for case, was in later.items()},
+                          "leftAsFiled": [rel(folder / "setup-record.json"), rel(folder / "setup-record.md")]} if later else {}),
                       **({"plan": {"complete": document["plan"]["complete"],
-                                   "tasks": [{k: r[k] for k in ("case", "planTask", "roles", "state", "task") if k in r} for r in document["plan"]["tasks"]]}}
+                                   "tasks": [{k: r[k] for k in ("case", "planTask", "roles", "state", "task") if k in r} for r in document["plan"]["tasks"]],
+                                   **({"runtime": [{k: r[k] for k in ("case", "role", "task", "needs")} for r in document["plan"]["runtime"]]}
+                                      if document["plan"].get("runtime") else {})}}
                          if document.get("plan") else {}),
                       # What readied a task and no build profile holds: flagged here and in the record until it is there.
                       **({"unprofiled": [{k: r[k] for k in ("case", "kind", "profile", "lacking")} for r in document["unprofiled"]]} if document.get("unprofiled") else {})},
@@ -2976,7 +3230,7 @@ def cmd_record(args) -> int:
               file=sys.stderr)
     # A task the plan names that is neither ready nor mapped: the record is written, says so under what was withheld,
     # and the command fails, so that the setup does not end as complete (its landing would be refused the same way).
-    left = incomplete((document.get("plan") or {}).get("tasks") or [])
+    left = [*incomplete((document.get("plan") or {}).get("tasks") or []), *((document.get("plan") or {}).get("runtime") or [])]
     for row in left:
         print(f"ERROR {row['case']}: the setup is not complete: {row['why']}", file=sys.stderr)
     return 1 if left else 0

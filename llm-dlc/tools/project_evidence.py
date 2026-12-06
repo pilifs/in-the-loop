@@ -494,6 +494,16 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
     return prepared
 
 
+def refusal(prepared):
+    """Why the proof stage would admit no claim on the setup handoff PREPARED, or None: the first reason of the
+    gate the handoff itself records (`roleAdmission`: project_environment.admission) when it leaves no claim
+    eligible. It is what proof_line.handoff refuses at the start of the domain phase, read where the setup lands."""
+    gate = (prepared or {}).get("roleAdmission") or {}
+    if gate.get("blocked") and not gate.get("eligible"):
+        return next(iter(gate["blocked"].values()))
+    return None
+
+
 def write_handoff(root, pair, view):
     """Write a comparison's setup handoff as a setup's landing does: `handoff.json` when the setup is verified and
     accounts for every task its plan names, else `setup-stop.json` with the first blocker. Returns the file written,

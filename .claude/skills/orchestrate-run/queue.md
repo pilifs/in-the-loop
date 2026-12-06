@@ -152,6 +152,11 @@ watcher's place reads `brief_queue.py status` and carries on.
   own records and the runner's:
   - a run that ended by itself, with none of its own jobs outstanding, is landed, and the next phase is admitted.
     No `next --finish` is needed for it;
+  - a setup that ended by itself without its `## Setup record`, or with a record that says its plan incomplete,
+    is continued in its session instead (`owed` in the report, `setup-continued` in the log), and so is one whose
+    handoff, written when it landed, the proof stage would refuse: once for each of the three, twice in all. Don't
+    continue such a setup yourself, and don't write its record: where it landed without one, the notes step has
+    `jobs/setup.py record` write it;
   - a run that stopped with jobs of its own still out is *waiting*: it holds no running slot and no session, its
     case stays open (the cap `inFlight`), and when its jobs are back it is continued in its session as soon as its
     stage has a running slot (`single_run.py jobs` and `start`, done for you). Such a continuation is a leg of

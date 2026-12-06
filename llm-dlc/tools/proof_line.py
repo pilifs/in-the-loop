@@ -559,6 +559,38 @@ def _untimed(root, run):
     yield lambda kind, name: contextlib.nullcontext()
 
 
+# A setup phase that ended by itself is not always done: its agent may have ended its turn before its last job was
+# collected, or with a record that says the setup is incomplete. Jackson Core #1825's setup ended at 16:15 on
+# 2026-12-05 one minute after its rebuild job had finished and before that job's result was collected; the next poll
+# found no job outstanding and none returned since, landed it, and the notes step then failed on an empty `## Setup
+# record`. What a setup owes when it ends is asked of the queue (`api.setup_owes`: its record, and its record's own
+# word on its plan), and the handoff a landing writes may send it back as well (brief_queue.step, `notes`). For each
+# the same run is continued, in its session, as it is when its jobs return. Never twice for one kind, and
+# OWED_LIMIT times at most: a setup that still owes after that lands as it is, and its entry is set aside with the
+# reason, as before.
+OWED_LIMIT = 2
+# The kinds, and for each the kinds after which it is not asked again: a handoff that refuses a setup whose record
+# already said its plan incomplete says nothing the agent was not continued for.
+OWED = {"record": (), "plan": (), "handoff": ("plan",)}
+
+
+def owed_of(entry, run):
+    """What RUN has been continued for, and what it is to be continued for next: {"run", "asked": [...], "pending"?}."""
+    owed = entry.get("owed") or {}
+    return owed if owed.get("run") == run else {"run": run, "asked": []}
+
+
+def may_owe(entry, run, kind):
+    """Whether the setup run RUN may be continued for something of KIND that it owes."""
+    asked = [a.get("kind") for a in owed_of(entry, run).get("asked") or []]
+    return kind in OWED and len(asked) < OWED_LIMIT and kind not in asked and not any(k in asked for k in OWED[kind])
+
+
+def owe(entry, run, kind, why):
+    """RUN is to be continued for what it owes: the dispatcher continues it when its stage has a running slot."""
+    entry["owed"] = {**owed_of(entry, run), "pending": {"kind": kind, "why": why}}
+
+
 def phase_of(root, entry, stage, run, end, jobs):
     """Where a phase stands whose run has stopped, from what the run and the runner recorded: (`ended` | `waiting`
     | `resume` | `attention`, why). END is how the run's last leg ended ({"status", "stopAsked", "signIn", "legs",
@@ -703,13 +735,28 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         # ended and the runner which jobs are a run's own, and the policy has the dispatcher land by itself.
         stands = None
         if policy.get("autoLand") and hasattr(api, "run_end") and hasattr(budget, "jobs"):
+            owes = getattr(api, "setup_owes", None)
+
             def stands(entry, stage, run):
                 try:
                     end = api.run_end(root, run)
                     jobs = budget.jobs(run, end.get("ended"))
                 except (OSError, ValueError, KeyError) as exc:
                     return "attention", f"{run} has stopped, and where it stands could not be read: {exc}"
-                return phase_of(root, entry, stage, run, end, jobs)
+                where, why = phase_of(root, entry, stage, run, end, jobs)
+                if where == "ended" and stage == "setup":
+                    # It ended by itself with nothing of its own outstanding. Is its setup written down, and does its
+                    # own record call it complete? If not, it is continued, not landed (OWED_LIMIT, above).
+                    if owed_of(entry, run).get("pending"):
+                        return "resume", None
+                    try:
+                        said = owes(root, entry, run) if owes else None
+                    except (OSError, ValueError, KeyError):
+                        said = None       # what cannot be read is not held against the run: it lands, and its notes step says what is missing
+                    if said and may_owe(entry, run, said["kind"]):
+                        owe(entry, run, said["kind"], said["why"])
+                        return "resume", None
+                return where, why
         waits = getattr(api, "generator_wait", None)
         work, boundaries = snapshot(root, entries, api.run_state, api.steps_of, settings, getattr(api, "now", lambda: ""),
                                     (lambda e: waits(root, e)) if waits else None, stands)
@@ -887,10 +934,21 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     # the watcher did by hand (`single_run.py jobs` and then `start`).
                     legs = budget.legs(run) if hasattr(budget, "legs") else len(entry.get("continued", []))
                     continuation = f"jobs-{legs}"
-                    saved = event(root, entry, "continue", kind, run, operation=continuation)
+                    # A setup that is continued for what it owes (`owe`): asked once it is continued, for whatever reason.
+                    owed = owed_of(entry, run)
+                    pending = owed.get("pending")
+                    saved = event(root, entry, "continue", kind, run, operation=continuation, **({"owed": pending} if pending else {}))
                     out = api.run_tool(root, "start", run)
-                    api.commit(root, [saved], "Record the continued project phase", f"{run} reads what its jobs returned.")
-                    entry.setdefault("continued", []).append({"run": run, "at": api.now(), "after": (entry.pop("waiting", None) or {}).get("why")})
+                    api.commit(root, [saved], "Record the continued project phase",
+                               f"{run} is continued for what its setup still owes ({pending['kind']}): {pending['why']}" if pending else
+                               f"{run} reads what its jobs returned.")
+                    if pending:
+                        entry["owed"] = {"run": run, "asked": [*(owed.get("asked") or []), {**pending, "legs": legs, "at": api.now()}]}
+                        report.setdefault("owed", {})[entry["name"]] = pending
+                        if hasattr(api, "log"):
+                            api.log(root, "setup-continued", entry["name"], run=run, owed=pending["kind"], why=pending["why"], leg=legs + 1)
+                    entry.setdefault("continued", []).append({"run": run, "at": api.now(),
+                                                              "after": (entry.pop("waiting", None) or {}).get("why") or (pending or {}).get("why")})
                 elif entry.get("resumeReady"):
                     key = entry["resumeReady"]
                     saved = event(root, entry, "resume-request", kind, run, operation=key, priorLegs=budget.legs(run))

@@ -928,6 +928,35 @@ exact names and nothing a setup read said so: three of twelve setups of one wave
 to the same check of the receipt; which names are a revision's is read from the frozen plan and the plan in
 force, not from what a revision's record says.
 
+**The runtimes a plan pins.** A plan may pin the JDK a role runs on: `environments.ROLE` with a `match` (`exact`:
+one release, as its `release` file states it; `compatible`: a feature version), a `version`, and optionally a
+`vendor`, a `treeSha256` or a `jdkId`. These are inputs of the setup. `expand` reads them into the request's case
+(`planPins`), and for a case that uses the task template it makes a release that is pinned exactly one of the
+template's (`jdkExact`), so the JDK is a tool of the case, the lock pins its tree and every task of the case holds
+it. Two releases of one feature version in one case are refused. `record` then holds each pin against the JDK the
+role will run on, read as the handoff and the gate read it (`setup.runtime_stops`): for the observation and the
+checker, the JDK the launcher's exact pin selects among those its task holds, else the build's; for the compiler
+and the upstream tests, the build's. A pin that is not met is withheld at the stage `plan` (`runtime-pin`), in the
+gate's own words, and `record` exits 1, as it does for a task the plan names that nothing serves. A role that
+another setup serves (`environments.ROLE.setup`) is that setup's, and a `compatible` pin on the launcher is met
+only by the build's own JDK: build on that feature version, or have the plan pin the release exactly. Until
+2026-12-06 nothing a setup read said these pins: Reactor Core #3707's plan pinned its caller and its checker to
+21.0.13+9-LTS, and the proof stage's gate was the first to compare that with the JDK 8 the handoff named.
+
+**A request that a later assessment reuses.** A reassessment of a comparison uses the first assessment's request
+and receipts (its comparison record names the request and the case, `setup.created: false`). The request's case
+names the first assessment's `comparison`, which is not the later one's plan, and which a later assessment's
+narrowed checkout does not hold. `setup.py` therefore reads the request for the assessment a command is run for
+(`for_this_assessment`): the worker's own case, from the marker of its checkout, or `ITL_SETUP_COMPARISON` where
+the queue runs the command itself. That comparison must name this request and one of its cases, and is held to
+the same pull request and revisions as any comparison. The case's plan is then the plan beside it. The routing
+index is the one the run was given; the same bytes under another name are the same index, and a run that was
+given none reads the later assessment's own copy beside its brief (`llm-dlc/loops/ENTRY-brief.routing.json`).
+`record` writes the page it is given (`--into`) and leaves the request's own `setup-record.json` as its setup
+wrote it, since a later assessment's phase may not land that folder, and a command that edits the request writes
+it with the comparison it names on file. Jackson Core #1825's third assessment could run neither `check` nor
+`record` nor `judge` from its view on 2026-12-06, and the watcher wrote its record from the default checkout.
+
 A mapping is a record of its own. `map` keeps it under its digest beside the request
 (`task-mappings/DIGEST.json`: the case, both names, who, why and when), and the request's entry names it
 (`event`). `record`, the handoff and the gate take a mapping only with that record: a `serves` entry typed into
@@ -1182,6 +1211,8 @@ Admission stops when the charges reach the cap, or when the phase that is next b
 `brief_queue.py next` admits independent ready phases up to capacity. The watcher also polls during `single_run.py wait`. Since 2026-12-04 a poll is all a wave needs (`autoLand=1`, the default): the dispatcher reads where each stopped phase stands from the run's own record and the runner's view of the jobs the run submitted (their `proof-producer` label).
 
 - A run that ended by itself with none of its jobs outstanding is landed, and what is next is admitted.
+- A **setup** that ended by itself is first asked what it owes ([`brief_queue.setup_owes`](../llm-dlc/tools/brief_queue.py), read from the run's own checkout): a record page with no `## Setup record` in all five parts (`record`), or the record its own setup wrote saying its plan is not complete (`plan`: a task the plan names that is neither ready nor mapped, a runtime the plan pins that is not the one prepared). A setup that owes is continued in its session, as one whose jobs are back is, and is not landed. The handoff that its landing writes can send it back the same way (`handoff`: the proof stage would admit no claim on what was set up, or the handoff could not be written): its landing and its notes step then come again. A run is continued once for each kind and twice in all (`proof_line.OWED_LIMIT`), and never for a handoff after it was continued for its plan. What it still owes after that lands as it is, and its entry is set aside with the reason, as before. The entry keeps what it was asked (`owed`), the log has a `setup-continued` line, and a later assessment that reuses another's request is asked for its page alone. Until 2026-12-06 such a setup was landed: Jackson Core #1825's turn ended a minute after its rebuild job had finished and before the result was collected, so no job was outstanding and none had returned since, and the notes step failed on an empty record.
+- Where a setup landed without its record all the same, the notes step has `jobs/setup.py record` write it (`brief_queue.write_setup_record`, read for the entry's own comparison). The record is rendered from the request, the lock and the receipts by no model, so neither the setup's agent nor a brief that delegated the case has to write one. A record that says the setup incomplete is written too, and the handoff says what is lacking.
 - A run that stopped with jobs of its own still moving (`waiting`, `deferred`, `queued`, `running`, `finished` and not collected) is **waiting**: it gives its session reservation back, holds no running slot of its stage and no place in `ahead`, and its jobs are counted through the runner's claims, as before. When they are back (collected) and it has not read them, the same run is continued in the same session, once its stage has a running slot, also when `maxStarts` or the cap is reached: a continuation counts against neither. A job that settles as blocked or held without ever having run makes the phase the watcher's (the next bullet). A continuation is a leg of the phase that was admitted: it is logged (`continuations`, and a row of the admission log marked `leg`), it is no start against `maxStarts`, and it adds no reservation, so a phase that waits on its jobs six times is one start and one reservation.
 - A run that did not end by itself (a status other than 0, a stop that was asked, a sign-in) is the watcher's, and holds no slot meanwhile. So is a run that ended with a job of its own that never ran and will not start as things are (`uncommitted`, `invalid`, `unschedulable`, `blocked`, `held`, with no attempt), and a run whose jobs could not be read: a view that says its queue is unavailable, or that lacks the line the run's workspace stands on, answers nothing about the run. `next --finish RUN GENERATION` lands any stopped phase as it is, as before, and `autoLand=0` brings back the wait for it.
 
