@@ -1,0 +1,906 @@
+{
+  "schema": "conditional-frame-transfer/v1",
+  "claim": "q8-local",
+  "status": "established",
+  "scope": "two compiled steps from the registered post-exchange entry, sequentially consistent",
+  "implementationSides": [
+    "fix"
+  ],
+  "callerWideProof": false,
+  "arbitraryJavaScheduleCount": null,
+  "job": "20261206-165826-pr-jackson-core-1825-review-7dc07aeb",
+  "sourceCommit": "ba2fc7c4cc99881b9237c2d3a2bbc52bb32fb77b",
+  "questionSha256": "20307435f9752dd8be3b46ae0fc3edc45551847d099fcc9aa95a1911d72fa697",
+  "planSha256": "138cf97c6f349c5aded9e26fff23aea259ce45974b9d591e7a5cbc6e4961be91",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "bindingsSha256": "b6e16e452a4e467cd4cd80c5b98a6a384bbf43b4cf64077a5bbb4f7736258bd8",
+  "model": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/result.json",
+    "sha256": "82c738f05a67b28fb4b3ca56344036a73b1eecfb6c8f9976cd633f885245750f"
+  },
+  "modelStates": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/states.txt",
+    "sha256": "d03c642319eaeb2dced08a4b55ca75a6f440c9d12d07027ec8055a7ea7c39cba"
+  },
+  "historical": {
+    "job": "20261206-071605-pr-jackson-core-1825-review-794919a7",
+    "source": "aefdd5ae4a2f6f8137d9aad46012f475da818d9b",
+    "observations": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+      "sha256": "be115a1cdeaecda253afb88457cc6430aac7a28364a10f26ab96b052afe3535d"
+    },
+    "changePlan": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/result.json",
+      "sha256": "67e98ac1863af9ae957b57f1a4c4b05ea1b5e98151c1d6d9508b480cf9e95a66"
+    }
+  },
+  "cases": [
+    {
+      "releaser": "left",
+      "replacement": "A",
+      "frames": [
+        {
+          "path": [],
+          "pcs": [
+            15,
+            18
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0
+          ],
+          "pcs": [
+            16,
+            18
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            1
+          ],
+          "pcs": [
+            15,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": {
+            "identity": "A",
+            "installation": "fresh"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            0,
+            1
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": {
+            "identity": "A",
+            "installation": "fresh"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": {
+            "identity": "A",
+            "installation": "fresh"
+          },
+          "peerResult": 1
+        }
+      ],
+      "permissionChecks": [
+        {
+          "selected": "detached",
+          "postExchangeEdge": [
+            891,
+            4,
+            1371
+          ],
+          "prefixes": [
+            {
+              "path": [],
+              "abstractState": 1371,
+              "event": "entry after exchange",
+              "label": null
+            },
+            {
+              "path": [
+                0
+              ],
+              "abstractState": 1371,
+              "event": "stutter",
+              "label": null
+            },
+            {
+              "path": [
+                1
+              ],
+              "abstractState": 1971,
+              "event": "link A",
+              "label": 8
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "abstractState": 1971,
+              "event": "stutter",
+              "label": null
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "abstractState": 1971,
+              "event": "link A",
+              "label": 8
+            }
+          ]
+        },
+        {
+          "selected": "fresh",
+          "postExchangeEdge": [
+            2088,
+            4,
+            1608
+          ],
+          "prefixes": [
+            {
+              "path": [],
+              "abstractState": 1608,
+              "event": "entry after exchange",
+              "label": null
+            },
+            {
+              "path": [
+                0
+              ],
+              "abstractState": 1608,
+              "event": "stutter",
+              "label": null
+            },
+            {
+              "path": [
+                1
+              ],
+              "abstractState": 1011,
+              "event": "select link A",
+              "label": 10
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "abstractState": 1011,
+              "event": "stutter",
+              "label": null
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "abstractState": 1011,
+              "event": "select link A",
+              "label": 10
+            }
+          ]
+        }
+      ],
+      "rejectedControls": {
+        "missing-peer": "missing enabled actor 1 at prefix ()",
+        "same-pool-mark": "prefix (1, 0): actor 0 locals[1].installation: expected detached, found fresh"
+      }
+    },
+    {
+      "releaser": "left",
+      "replacement": "B",
+      "frames": [
+        {
+          "path": [],
+          "pcs": [
+            15,
+            18
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0
+          ],
+          "pcs": [
+            16,
+            18
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            1
+          ],
+          "pcs": [
+            15,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": {
+            "identity": "B",
+            "installation": "fresh"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            0,
+            1
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": {
+            "identity": "B",
+            "installation": "fresh"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": {
+            "identity": "B",
+            "installation": "fresh"
+          },
+          "peerResult": 1
+        }
+      ],
+      "permissionChecks": [
+        {
+          "selected": "detached",
+          "postExchangeEdge": [
+            891,
+            4,
+            1371
+          ],
+          "prefixes": [
+            {
+              "path": [],
+              "abstractState": 1371,
+              "event": "entry after exchange",
+              "label": null
+            },
+            {
+              "path": [
+                0
+              ],
+              "abstractState": 1371,
+              "event": "stutter",
+              "label": null
+            },
+            {
+              "path": [
+                1
+              ],
+              "abstractState": 2571,
+              "event": "link B",
+              "label": 9
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "abstractState": 2571,
+              "event": "stutter",
+              "label": null
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "abstractState": 2571,
+              "event": "link B",
+              "label": 9
+            }
+          ]
+        },
+        {
+          "selected": "fresh",
+          "postExchangeEdge": [
+            2088,
+            4,
+            1608
+          ],
+          "prefixes": [
+            {
+              "path": [],
+              "abstractState": 1608,
+              "event": "entry after exchange",
+              "label": null
+            },
+            {
+              "path": [
+                0
+              ],
+              "abstractState": 1608,
+              "event": "stutter",
+              "label": null
+            },
+            {
+              "path": [
+                1
+              ],
+              "abstractState": 411,
+              "event": "select link B",
+              "label": 11
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "abstractState": 411,
+              "event": "stutter",
+              "label": null
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "abstractState": 411,
+              "event": "select link B",
+              "label": 11
+            }
+          ]
+        }
+      ],
+      "rejectedControls": {
+        "missing-peer": "missing enabled actor 1 at prefix ()"
+      }
+    },
+    {
+      "releaser": "right",
+      "replacement": "A",
+      "frames": [
+        {
+          "path": [],
+          "pcs": [
+            18,
+            15
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            1
+          ],
+          "pcs": [
+            18,
+            16
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0
+          ],
+          "pcs": [
+            21,
+            15
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": {
+            "identity": "A",
+            "installation": "fresh"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": {
+            "identity": "A",
+            "installation": "fresh"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            0,
+            1
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": {
+            "identity": "A",
+            "installation": "fresh"
+          },
+          "peerResult": 1
+        }
+      ],
+      "permissionChecks": [
+        {
+          "selected": "detached",
+          "postExchangeEdge": [
+            891,
+            12,
+            1467
+          ],
+          "prefixes": [
+            {
+              "path": [],
+              "abstractState": 1467,
+              "event": "entry after exchange",
+              "label": null
+            },
+            {
+              "path": [
+                0
+              ],
+              "abstractState": 2067,
+              "event": "link A",
+              "label": 0
+            },
+            {
+              "path": [
+                1
+              ],
+              "abstractState": 1467,
+              "event": "stutter",
+              "label": null
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "abstractState": 2067,
+              "event": "link A",
+              "label": 0
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "abstractState": 2067,
+              "event": "stutter",
+              "label": null
+            }
+          ]
+        },
+        {
+          "selected": "fresh",
+          "postExchangeEdge": [
+            2088,
+            12,
+            1512
+          ],
+          "prefixes": [
+            {
+              "path": [],
+              "abstractState": 1512,
+              "event": "entry after exchange",
+              "label": null
+            },
+            {
+              "path": [
+                0
+              ],
+              "abstractState": 915,
+              "event": "select link A",
+              "label": 2
+            },
+            {
+              "path": [
+                1
+              ],
+              "abstractState": 1512,
+              "event": "stutter",
+              "label": null
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "abstractState": 915,
+              "event": "select link A",
+              "label": 2
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "abstractState": 915,
+              "event": "stutter",
+              "label": null
+            }
+          ]
+        }
+      ],
+      "rejectedControls": {
+        "missing-peer": "missing enabled actor 0 at prefix ()",
+        "same-pool-mark": "prefix (0, 1): actor 1 locals[1].installation: expected detached, found fresh"
+      }
+    },
+    {
+      "releaser": "right",
+      "replacement": "B",
+      "frames": [
+        {
+          "path": [],
+          "pcs": [
+            18,
+            15
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            1
+          ],
+          "pcs": [
+            18,
+            16
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0
+          ],
+          "pcs": [
+            21,
+            15
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": {
+            "identity": "B",
+            "installation": "fresh"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": {
+            "identity": "B",
+            "installation": "fresh"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            0,
+            1
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "detached"
+          },
+          "cell": {
+            "identity": "B",
+            "installation": "fresh"
+          },
+          "peerResult": 1
+        }
+      ],
+      "permissionChecks": [
+        {
+          "selected": "detached",
+          "postExchangeEdge": [
+            891,
+            12,
+            1467
+          ],
+          "prefixes": [
+            {
+              "path": [],
+              "abstractState": 1467,
+              "event": "entry after exchange",
+              "label": null
+            },
+            {
+              "path": [
+                0
+              ],
+              "abstractState": 2667,
+              "event": "link B",
+              "label": 1
+            },
+            {
+              "path": [
+                1
+              ],
+              "abstractState": 1467,
+              "event": "stutter",
+              "label": null
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "abstractState": 2667,
+              "event": "link B",
+              "label": 1
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "abstractState": 2667,
+              "event": "stutter",
+              "label": null
+            }
+          ]
+        },
+        {
+          "selected": "fresh",
+          "postExchangeEdge": [
+            2088,
+            12,
+            1512
+          ],
+          "prefixes": [
+            {
+              "path": [],
+              "abstractState": 1512,
+              "event": "entry after exchange",
+              "label": null
+            },
+            {
+              "path": [
+                0
+              ],
+              "abstractState": 315,
+              "event": "select link B",
+              "label": 3
+            },
+            {
+              "path": [
+                1
+              ],
+              "abstractState": 1512,
+              "event": "stutter",
+              "label": null
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "abstractState": 315,
+              "event": "select link B",
+              "label": 3
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "abstractState": 315,
+              "event": "stutter",
+              "label": null
+            }
+          ]
+        }
+      ],
+      "rejectedControls": {
+        "missing-peer": "missing enabled actor 0 at prefix ()"
+      }
+    }
+  ],
+  "entry": "Initialized and safely published exact default receiver. One exchange has returned the original installation to a private operand stack. A second invocation has validated the non-null replacement and assembled its CAS operands. Both share the same array and receiver. No other writer during the two SC steps. Category-one frame slots, no aliases between frames; Java object aliases are retained.",
+  "firstOutside": {
+    "release": "PC 16 loads local 1",
+    "link": "PC 21 branches on CAS success"
+  },
+  "firstPublicEntryStop": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json",
+    "sha256": "7c7b4cf113905bd7a6762b3eadf3229c7248760087e1b28dea7cf8a785ae8166"
+  },
+  "open": [
+    "Public-entry derivation of both transfer frames, including receiver publication, operands, and the binding between the returned value and its specific successful installation. The preceding strict two-actor attempt stopped at java.lang.Thread.<init>()V.",
+    "Implementation correspondence for arbitrary histories, subsequent branch and callback dispatch, entry, normal or exceptional return, all admitted writers and memory-order effects outside the conditional two-frame relation.",
+    "Downstream repackaging of release-notes/VERSION and release-notes/CREDITS."
+  ]
+}
