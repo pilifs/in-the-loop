@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T08:35:19.769Z",
-  "duration_seconds": 1782473,
+  "ended": "2026-12-06T08:37:43.005Z",
+  "duration_seconds": 1782616,
   "stats": {
-    "turns": 3124,
-    "api_calls": 13275,
-    "tool_calls": 11612,
+    "turns": 3125,
+    "api_calls": 13279,
+    "tool_calls": 11615,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 33120,
-      "output_tokens": 5266815,
-      "cache_read_input_tokens": 4327850835,
-      "cache_creation_input_tokens": 18208442
+      "input_tokens": 33130,
+      "output_tokens": 5267876,
+      "cache_read_input_tokens": 4329078282,
+      "cache_creation_input_tokens": 18210538
     }
   },
   "tools": {
-    "Bash": 11121,
+    "Bash": 11124,
     "SendMessage": 242,
     "Edit": 78,
     "ToolSearch": 39,
@@ -520,24 +520,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T08:35:19.769Z",
-      "turns": 46,
-      "api_calls": 236,
+      "ended": "2026-12-06T08:37:43.005Z",
+      "turns": 47,
+      "api_calls": 240,
       "usage": {
-        "input_tokens": 574,
-        "output_tokens": 97598,
-        "cache_read_input_tokens": 49774534,
-        "cache_creation_input_tokens": 292728
+        "input_tokens": 584,
+        "output_tokens": 98659,
+        "cache_read_input_tokens": 51001981,
+        "cache_creation_input_tokens": 294824
       },
-      "peak_context_tokens": 306227
+      "peak_context_tokens": 308323
     }
   ],
   "log": {
-    "sha256": "ae0750f191df722ff3f6c326f86e49ac114df1f10e9cf9c1b351723ef05321fa",
-    "bytes": 202717727,
-    "lines": 118814,
-    "gzip_bytes": 31721131,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/ae0750f191df722ff3f6c326f86e49ac114df1f10e9cf9c1b351723ef05321fa.jsonl.gz"
+    "sha256": "d97b9f36a0b665ac4d803b3bb6bc45e12ba7711b22d8ed245be1d297c04e60d4",
+    "bytes": 202752489,
+    "lines": 118846,
+    "gzip_bytes": 31725561,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/d97b9f36a0b665ac4d803b3bb6bc45e12ba7711b22d8ed245be1d297c04e60d4.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -33660,6 +33660,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-071605-pr-jackson-core-1825-review-794919a7: passed: 1 passed step(s) in 1m51s, peak 879.2 MiB (estimated 7m00s, 6.0 GiB); 41 output file(s) changed Applied 41 output(s). Collected by the watcher of the pr-jackson-core-1825-c56f36d76d7b-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "ae0750f191df722ff3f6c326f86e49ac114df1f10e9cf9c1b351723ef05321fa"
+    },
+    {
+      "change_id": "myxzmrqtxyxlnvounlnsyrosuqmmqovo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record VF-122: case proof work starts fresh sessions, though most successes came from long ones",
+      "body": "At the user's request (2026-12-06), a finding to revisit later: round members' case phases start fresh sessions (forced by the dispatcher, and declared by round views unless they fork), while the user observes that most proof successes came from long-running sessions. It records the night's evidence (the library's long session progressed while fresh member sessions lost cases to workflow faults, re-read the basics, and took both filter stops), the options (fork a parent or proving session, one long session taking several cases in turn, fresh only where independence pays, settings per case through the fix brief's item 11), and the open question of transfer-10's own session. Nothing changes meanwhile.",
+      "log_sha256": "d97b9f36a0b665ac4d803b3bb6bc45e12ba7711b22d8ed245be1d297c04e60d4"
+    },
+    {
+      "change_id": "ytrkrtkzuxrvnonksnzlzytlsqltxsyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's VF-122 on fresh versus long-running proof sessions",
+      "body": "Brings in change myxzmrqtxyxl from advisor-notes, at the user's request: VF-122 in verification/findings.md (case phases start fresh sessions, while most proof successes came from long-running ones; the options are a fork, one long session taking several cases, or fresh sessions only where independence pays), deferred by the user to revisit later. Nothing changes meanwhile.",
+      "log_sha256": "d97b9f36a0b665ac4d803b3bb6bc45e12ba7711b22d8ed245be1d297c04e60d4"
     }
   ],
   "logs": {
@@ -44725,6 +44741,12 @@
       "gzip_bytes": 29419930,
       "url": null,
       "resealed": "b10c69e8f00ffa787baf500b0dfa5b4386f222fba879a33b108789d8ac0c2cf9"
+    },
+    "d97b9f36a0b665ac4d803b3bb6bc45e12ba7711b22d8ed245be1d297c04e60d4": {
+      "bytes": 202752489,
+      "lines": 118846,
+      "gzip_bytes": 31725561,
+      "url": null
     },
     "d98b813bf527e85f70af246d9b9673a3a5a883a115ec8ee7b2426bafe65a5010": {
       "bytes": 130092257,

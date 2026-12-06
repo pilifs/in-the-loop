@@ -18,6 +18,28 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-122: proof work for a case starts in a fresh session, though most proof successes came from long-running sessions
+
+- **Status**: open. The user deferred it on 2026-12-06, to revisit later. Nothing is changed meanwhile: concurrency transfer-10 keeps the settings the user gave it that day (Fable 5.2 at xhigh, `session=new`).
+- **Raised**: 2026-12-06 by the user, after the concurrency library's first three delegated rounds. Written up by the advisor session.
+- **The user's observation**: "The vast majority of our successes have been using a long running session for proofs, as opposed to spinning up a new one." A case's proof work could instead run in a fork of another session, or one longer-running session could take several cases' Proof Workflows in turn.
+- **Found**: how sessions are chosen today.
+  - **A brief's own run** continues one session across briefs by default (`session=previous` in `llm-dlc/loops/brief-kinds.json` for both kinds). The concurrency library ran in such a session (Codex `c3caedf3`). During the rounds it extended the native checker to VarHandle array exchange, recovered its members' setup faults, and modelled the protocol (657 TLC records, 656 transitions checked by an independent reader). It met no filter stop.
+  - **A round member's case phases** (generate, setup, domain) start fresh sessions. The dispatcher forces a fresh session for case phases, and a round's view declares `session: fresh` unless it is a `fork` view (`llm-dlc/tools/rounds.py`, `MODES`), which names the session it forks (`forkOf`) and must say why the inherited context is admissible.
+  - **After a filter stop**, the next Astra run starts in a fresh session (VF-046, the rule since 2026-11-24).
+- **What the fresh member sessions showed on 2026-12-05/06**:
+  - **The rounds' results:** round 1 returned 0 reports of 3, and round 2 returned 1 of 2. The losses were mostly workflow faults (`in-the-loop-round-workflow-fixes`).
+  - **Re-reading the basics:** each member's domain run spent its first minutes reading what a long session already knows (`llm-dlc/project-proof.md`, the operating notes, the README's procedure).
+  - **Filter stops:** both of the night's provider filter stops were fresh member sessions, 2 to 6 minutes in (VF-061). A short, new session holds nothing but the case, which may make it read like vulnerability research. That is a hypothesis.
+- **The options to weigh**:
+  1. **Fork.** Fork a parent's or a proving session for each case: rounds already support it. A fork carries the parent's history, including any flag the provider put on it (VF-046: a flagged session's fork was refused too). It also carries the parent's knowledge of the repair, so a fork is assisted, not independent.
+  2. **One long session.** One longer-running proof session takes several cases' Proof Workflows in turn, compacting between them, as a brief's run does across cycles. This keeps what the session has learned about the tools and methods. It loses the per-case independence that fresh sessions give. The user prefers advancing the product to evaluation rigour, so blinding and independent grading are not goals here.
+  3. **Fresh where it pays.** Keep fresh sessions only where a round needs an independent reading, and use 1 or 2 otherwise.
+  4. **Settings per case.** Whichever is chosen, a parent's member settings (`in-the-loop-round-workflow-fixes`, item 11) are the place to say it, per phase and per position.
+- **Also to settle**: whether transfer-10's own run should continue an existing proving session instead of `session=new`, and which session should be kept for later proving. The user wanted the Fable session transfer-10 starts kept as an optional alternative.
+- **Tracked in**: this entry. Related: VF-046, VF-061, VF-120, and the brief `in-the-loop-round-workflow-fixes`.
+- **Closes when**: the user has decided how case phases choose their sessions, and the queue does it.
+
 ### VF-121: every change to shared state should be queued, recorded and serialised; source grants, person commands and the trace trailer still are not
 
 - **Status**: open, for the next operations-focused product brief.
