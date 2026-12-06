@@ -1,0 +1,130 @@
+{
+  "exploration": {
+    "status": "established",
+    "generated": 3115,
+    "distinct": 657,
+    "remaining": 0,
+    "stateChecks": {
+      "empty-release": {
+        "matchingStates": 14,
+        "values": {
+          "slot": 0,
+          "inLeft": false
+        }
+      },
+      "same-pool-relink": {
+        "matchingStates": 3,
+        "values": {
+          "chosen": true,
+          "entries": 0
+        }
+      },
+      "distinct-pool-relink": {
+        "matchingStates": 3,
+        "values": {
+          "chosen": true,
+          "entries": 0
+        }
+      },
+      "spent-at-entry": {
+        "matchingStates": 22,
+        "values": {
+          "chosen": true,
+          "entries": 1
+        }
+      },
+      "exceptional-exit-after-spend": {
+        "matchingStates": 32,
+        "values": {
+          "left": 0,
+          "inLeft": false
+        }
+      },
+      "normal-exit-after-spend": {
+        "matchingStates": 32,
+        "values": {
+          "left": 0,
+          "inLeft": false
+        }
+      }
+    },
+    "invariants": [
+      "Types",
+      "Conservation",
+      "AtMostOnce"
+    ],
+    "successorCover": {
+      "profile": "one-slot-permission/v1",
+      "semanticStates": 160,
+      "enabledTransitions": 656,
+      "transitionsByAction": {
+        "link A": 104,
+        "link B": 104,
+        "select link A": 10,
+        "select link B": 10,
+        "exchange": 104,
+        "enter callback": 108,
+        "return": 108,
+        "throw": 108
+      },
+      "actors": 2,
+      "slots": 1,
+      "poolIdentities": 2,
+      "operationCountBound": null,
+      "scope": "abstract protocol",
+      "implementationSides": []
+    }
+  },
+  "rejected": {
+    "omitThrow": "state 1384, actor 0 throw: first missing coverage member 7",
+    "wrongPool": "wrong successor at state 891, actor 0 exchange",
+    "omitActor": "state 1488, actor 1 link A: first missing coverage member 8"
+  },
+  "abstractFaults": {
+    "copy": {
+      "firstConservationFailure": [
+        "0 select link A",
+        "0 exchange"
+      ],
+      "twoEntries": [
+        "0 select link A",
+        "0 exchange",
+        "0 enter callback",
+        "1 exchange",
+        "1 enter callback"
+      ],
+      "finalState": {
+        "slot": -1,
+        "left": -1,
+        "right": -1,
+        "inLeft": true,
+        "inRight": true,
+        "chosen": true,
+        "entries": 2
+      }
+    },
+    "replay": {
+      "firstConservationFailure": [
+        "0 select link A",
+        "0 exchange",
+        "0 enter callback",
+        "0 replay callback"
+      ],
+      "twoEntries": [
+        "0 select link A",
+        "0 exchange",
+        "0 enter callback",
+        "0 replay callback"
+      ],
+      "finalState": {
+        "slot": 0,
+        "left": -1,
+        "right": 0,
+        "inLeft": true,
+        "inRight": false,
+        "chosen": true,
+        "entries": 2
+      }
+    }
+  }
+}

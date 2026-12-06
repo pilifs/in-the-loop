@@ -1,0 +1,150 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed -493155797108862808 with 1 worker on 2 cores with 341MB heap and 64MB offheap memory [pid: 3147650] (Linux 7.0.0-43-generic amd64, Eclipse Adoptium 21.0.13 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /tmp/tmp2sygtfuh/SlotPermission.tla
+Parsing file /tmp/Integers.tla
+Parsing file /tmp/Naturals.tla
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module SlotPermission
+Starting... (2026-12-06 06:43:49)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 06:43:49.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 8.8E-14
+3115 states generated, 657 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 12.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 10 and the 95th percentile is 5).
+Finished in 00s at (2026-12-06 06:43:49)
+
+{
+  "exploration": {
+    "status": "established",
+    "generated": 3115,
+    "distinct": 657,
+    "remaining": 0,
+    "stateChecks": {
+      "empty-release": {
+        "matchingStates": 14,
+        "values": {
+          "slot": 0,
+          "inLeft": false
+        }
+      },
+      "same-pool-relink": {
+        "matchingStates": 3,
+        "values": {
+          "chosen": true,
+          "entries": 0
+        }
+      },
+      "distinct-pool-relink": {
+        "matchingStates": 3,
+        "values": {
+          "chosen": true,
+          "entries": 0
+        }
+      },
+      "spent-at-entry": {
+        "matchingStates": 22,
+        "values": {
+          "chosen": true,
+          "entries": 1
+        }
+      },
+      "exceptional-exit-after-spend": {
+        "matchingStates": 32,
+        "values": {
+          "left": 0,
+          "inLeft": false
+        }
+      },
+      "normal-exit-after-spend": {
+        "matchingStates": 32,
+        "values": {
+          "left": 0,
+          "inLeft": false
+        }
+      }
+    },
+    "invariants": [
+      "Types",
+      "Conservation",
+      "AtMostOnce"
+    ],
+    "successorCover": {
+      "profile": "one-slot-permission/v1",
+      "semanticStates": 160,
+      "enabledTransitions": 656,
+      "transitionsByAction": {
+        "link A": 104,
+        "link B": 104,
+        "select link A": 10,
+        "select link B": 10,
+        "exchange": 104,
+        "enter callback": 108,
+        "return": 108,
+        "throw": 108
+      },
+      "actors": 2,
+      "slots": 1,
+      "poolIdentities": 2,
+      "operationCountBound": null,
+      "scope": "abstract protocol",
+      "implementationSides": []
+    }
+  },
+  "rejected": {
+    "omitThrow": "state 1384, actor 0 throw: first missing coverage member 7",
+    "wrongPool": "wrong successor at state 891, actor 0 exchange",
+    "omitActor": "state 1488, actor 1 link A: first missing coverage member 8"
+  },
+  "abstractFaults": {
+    "copy": {
+      "firstConservationFailure": [
+        "0 select link A",
+        "0 exchange"
+      ],
+      "twoEntries": [
+        "0 select link A",
+        "0 exchange",
+        "0 enter callback",
+        "1 exchange",
+        "1 enter callback"
+      ],
+      "finalState": {
+        "slot": -1,
+        "left": -1,
+        "right": -1,
+        "inLeft": true,
+        "inRight": true,
+        "chosen": true,
+        "entries": 2
+      }
+    },
+    "replay": {
+      "firstConservationFailure": [
+        "0 select link A",
+        "0 exchange",
+        "0 enter callback",
+        "0 replay callback"
+      ],
+      "twoEntries": [
+        "0 select link A",
+        "0 exchange",
+        "0 enter callback",
+        "0 replay callback"
+      ],
+      "finalState": {
+        "slot": 0,
+        "left": -1,
+        "right": 0,
+        "inLeft": true,
+        "inRight": false,
+        "chosen": true,
+        "entries": 2
+      }
+    }
+  }
+}

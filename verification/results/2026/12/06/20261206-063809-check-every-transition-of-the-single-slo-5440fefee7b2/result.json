@@ -1,0 +1,371 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2",
+  "title": "Check every transition of the single-slot permission model",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.4s, peak 128.5 MiB (estimated 30.0s, 768.0 MiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2.json",
+    "sha256": "f20b808d3d63e14fd559d094d76277e30a4e81cfef901b982c6df28e2af6ddc8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2",
+      "title": "Check every transition of the single-slot permission model",
+      "description": "Run the registered abstract model of one slot and two actors through the project protocol worker with pinned TLC and Java 21. Reopen the state dump, check every labelled successor and every prefix, and falsify two deliberately broken model transitions. Record the independent same-pool, different-pool, empty and throwing controls. This job makes a model-only claim.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "protocol:tlc"
+        ]
+      },
+      "expected": "TLC finishes the entire registered model. The independent reader checks initial state, every enabled step and conservation. It rejects missing actor, missing throw and wrong identity. Both model faults spend one selected permission twice.",
+      "case": "concurrency-proof-library",
+      "submitted": {
+        "at": "2026-12-06T06:38:09+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-in-the-loop-concurrency-proof-library"
+      },
+      "requires": [
+        "java",
+        "tlc"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "768M",
+        "duration": "30s",
+        "memoryLimit": "1500M",
+        "timeout": "4m"
+      },
+      "steps": [
+        {
+          "name": "Check the model, its complete successor cover and its falsifiers",
+          "run": "python3 examples/650-reference-array-atomics/protocol/trial.py --run 79eecad4690406d00d4f4bec10bc0af36d56984d0a8b2953811335fddb069949",
+          "cwd": ".",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "examples/650-reference-array-atomics/protocol/model-runs"
+      ]
+    }
+  },
+  "sourceCommit": "90e85e79aa288433fc5ae612b1db3e5e953d0820",
+  "runnerRoles": {
+    "source": "90e85e79aa288433fc5ae612b1db3e5e953d0820",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "410435bacb34cc2b3cda0814264169c686ad20e7",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "410435bacb34cc2b3cda0814264169c686ad20e7",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-06T06:43:36+00:00",
+  "finishedAt": "2026-12-06T06:43:50+00:00",
+  "wallSeconds": 14.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3145557,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+      "commit": "410435bacb34cc2b3cda0814264169c686ad20e7",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 1572864000,
+    "timeoutSeconds": 240.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 805306368,
+    "durationSeconds": 30.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 134762496,
+    "wallSeconds": 1.4,
+    "cpuSeconds": 1.5,
+    "memoryOfEstimate": 0.17,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792432640,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check the model, its complete successor cover and its falsifiers",
+      "run": "python3 examples/650-reference-array-atomics/protocol/trial.py --run 79eecad4690406d00d4f4bec10bc0af36d56984d0a8b2953811335fddb069949",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 240.0,
+      "cancelled": false,
+      "wallSeconds": 1.404,
+      "cpuSeconds": 1.542,
+      "cpuThrottledSeconds": 0.055,
+      "peakMemoryBytes": 134762496,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-model-its-complete-s.log",
+        "lines": 150,
+        "bytes": 4082,
+        "sha256": "b23d8e88732a832ec9af1ac8cb735f078d4cadf794341a3f77f819616f8ddb99",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "        \"0 exchange\",",
+        "        \"0 enter callback\",",
+        "        \"1 exchange\",",
+        "        \"1 enter callback\"",
+        "      ],",
+        "      \"finalState\": {",
+        "        \"slot\": -1,",
+        "        \"left\": -1,",
+        "        \"right\": -1,",
+        "        \"inLeft\": true,",
+        "        \"inRight\": true,",
+        "        \"chosen\": true,",
+        "        \"entries\": 2",
+        "      }",
+        "    },",
+        "    \"replay\": {",
+        "      \"firstConservationFailure\": [",
+        "        \"0 select link A\",",
+        "        \"0 exchange\",",
+        "        \"0 enter callback\",",
+        "        \"0 replay callback\"",
+        "      ],",
+        "      \"twoEntries\": [",
+        "        \"0 select link A\",",
+        "        \"0 exchange\",",
+        "        \"0 enter callback\",",
+        "        \"0 replay callback\"",
+        "      ],",
+        "      \"finalState\": {",
+        "        \"slot\": 0,",
+        "        \"left\": -1,",
+        "        \"right\": 0,",
+        "        \"inLeft\": true,",
+        "        \"inRight\": false,",
+        "        \"chosen\": true,",
+        "        \"entries\": 2",
+        "      }",
+        "    }",
+        "  }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "examples/650-reference-array-atomics/protocol/model-runs/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/controls.json",
+      "change": "added",
+      "bytes": 2883,
+      "sha256": "9f85ebe9cf6493c981c97a4085cf51f0cbd91125f7f48c4563053f9e06c1c9fc",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/protocol/model-runs/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/result.json",
+      "change": "added",
+      "bytes": 2323,
+      "sha256": "0e218d3d973e41a413143561b973d034826790321c060d8b985d4c5d7d71b736",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/protocol/model-runs/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/states.txt",
+      "change": "added",
+      "bytes": 99339,
+      "sha256": "d03c642319eaeb2dced08a4b55ca75a6f440c9d12d07027ec8055a7ea7c39cba",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/protocol/model-runs/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/tlc-output.txt",
+      "change": "added",
+      "bytes": 1198,
+      "sha256": "1d6f4f618048c14f0fdacbadd2b42bf1645babb7eecba733aa436ed74f8281c1",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-06T06:44:27+00:00",
+    "applied": [
+      "examples/650-reference-array-atomics/protocol/model-runs/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/controls.json",
+      "examples/650-reference-array-atomics/protocol/model-runs/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/result.json",
+      "examples/650-reference-array-atomics/protocol/model-runs/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/states.txt",
+      "examples/650-reference-array-atomics/protocol/model-runs/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/tlc-output.txt"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "873dec8c7a8ee48d43b0004b44b634f79ace2211a0332c973324105f36d44b75",
+    "disk": {
+      "resultBytes": 139264,
+      "retainedBytes": 294912
+    }
+  },
+  "attempt": {
+    "id": "20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2.001.d01216",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/001-d01216",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 12.1,
+  "declared": [
+    {
+      "path": "examples/650-reference-array-atomics/protocol/model-runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2.001.d01216"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 327.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 1.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-06T06:43:36+00:00",
+      "seenAt": "2026-12-06T06:43:36+00:00",
+      "admittedAt": "2026-12-06T06:43:36+00:00",
+      "startedAt": "2026-12-06T06:43:36+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261206T064350Z-092279a3fd9ba897",
+      "outputs": "20261206T064350Z-126857c577dd078d",
+      "diff": "20261206T064350Z-1436139c5163a2e4"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 650363723776,
+    "peakBytes": 2945294336,
+    "endBytes": 2945294336,
+    "retainedBytes": 282624,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
