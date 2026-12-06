@@ -51,6 +51,13 @@ def plan(folder, example, target, task):
     if isinstance(result, Unsupported):
         return {**head, "executable": False, "notExecuted": result.describe(), "unsupported": interfaces.to_dict(result)}
     view = {**head, "executable": True, "notExecuted": None, **result.as_dict()}
+    if target.get("memoryOrderContract"):
+        from targets import memory_order
+        contract, seal = memory_order.contract(Path(folder), target)
+        questions = [q for q in contract["claims"] if q["bindingTask"] == task]
+        if questions:
+            view["memoryOrder"] = {"contract": target["memoryOrderContract"], "sha256": seal,
+                                   "domain": contract["domain"], "claims": questions}
     if spec := target.get("scheduleReduction"):
         from targets import schedule_reduction
         if reduction := schedule_reduction.evidence(Path(folder),result,spec):

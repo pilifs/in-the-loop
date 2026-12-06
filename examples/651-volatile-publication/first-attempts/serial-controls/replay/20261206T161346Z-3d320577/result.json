@@ -1,0 +1,210 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "66421e9a2d655773",
+    "format": 1,
+    "example": "651",
+    "statement": {
+      "approach": "target",
+      "task": "replay",
+      "kind": "replay",
+      "relation": "calibration",
+      "target": "litmus.Mailbox#serial(I)I",
+      "revisions": [
+        "original"
+      ],
+      "expected": "established",
+      "gaps": null,
+      "claim": {
+        "task": "replay",
+        "kind": "replay",
+        "relation": "calibration",
+        "target": "litmus.Mailbox#serial(I)I",
+        "file": null,
+        "sha256": null,
+        "property": null,
+        "claimKind": null,
+        "statement": null,
+        "assume": null,
+        "assert": null,
+        "throws": [],
+        "nullable": [],
+        "mayAlias": [],
+        "observations": [],
+        "assumptions": [],
+        "allowedChange": null,
+        "bounds": {},
+        "explicitBounds": {},
+        "defaultBounds": [],
+        "models": [],
+        "plan": null,
+        "contracts": null,
+        "gaps": null,
+        "parent": null,
+        "controls": [
+          {
+            "id": "driver",
+            "kind": "driver",
+            "path": "driver/litmus/ReadMailbox.java",
+            "sha256": "a4a4d5affecf8ee81ae341007fccfa37891c29bef33605cf0822df6ec2f66f79"
+          },
+          {
+            "id": "jvm-oracle",
+            "kind": "oracle",
+            "path": "controls/oracle.py",
+            "sha256": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25"
+          },
+          {
+            "id": "plain-flag",
+            "kind": "mutation",
+            "path": "controls/plain.patch",
+            "sha256": "2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4"
+          }
+        ],
+        "key": "d13012a370972095"
+      }
+    },
+    "scope": {},
+    "inputs": {
+      "patch": null,
+      "before": null,
+      "after": {
+        "sha256": "47e206d6bf5d8287f5d8100a99132262a6f487305f68ca66ab8a763e425e5dcf",
+        "files": 1
+      },
+      "dependencies": "pinned in target.dependencies"
+    },
+    "target": {
+      "task": "replay",
+      "sidecar": "d228af97abe6f78ce028a8160d4b5ad94ecbe81f3cccf94110f1e5183154054c",
+      "revisions": {
+        "original": "35b666eecb5a67dd2906bdda2829ab00a5f46225"
+      },
+      "dependencies": [
+        {
+          "revision": "original",
+          "position": 0,
+          "role": "driver",
+          "sha256": "880aeca2f71c276b7933ff5d5a77441ba2ee5a21d02dabdf11ce4c6fc1bb2958"
+        },
+        {
+          "revision": "original",
+          "position": 1,
+          "role": "original",
+          "sha256": "6421a93cdf09251a291fa98948a34abef76e591841ed4992359d18405e211373"
+        }
+      ],
+      "jdks": [
+        "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "openjdk version \"25.0.5\" 2026-10-20 LTS"
+      ],
+      "files": {
+        "controls/oracle.py": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25",
+        "controls/plain.patch": "2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4",
+        "driver/litmus/ReadMailbox.java": "a4a4d5affecf8ee81ae341007fccfa37891c29bef33605cf0822df6ec2f66f79"
+      },
+      "claimKey": "d13012a370972095"
+    }
+  },
+  "attempt": {
+    "id": "20261206T161346Z-3d320577",
+    "claim": "66421e9a2d655773",
+    "startedAt": "2026-12-06T16:13:46+00:00",
+    "seconds": 0.1,
+    "engine": null,
+    "options": [],
+    "tools": {
+      "java": "openjdk version \"21.0.13\" 2026-10-20 LTS; openjdk version \"25.0.5\" 2026-10-20 LTS"
+    },
+    "bytecode": {
+      "before": null,
+      "after": {
+        "sha256": "636d0de86937f5225ed62d2089e3ad025d43ab7010242a245375e82cfd7ecc9d",
+        "files": 1
+      }
+    },
+    "pipeline": null,
+    "execution": {
+      "status": "completed",
+      "exitCode": 0,
+      "reason": null
+    },
+    "stages": [
+      {
+        "name": "jvm-control original on JDK 21",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.064,
+        "stdout": "records/control-original-jdk21.stdout",
+        "stderr": "records/control-original-jdk21.stderr"
+      }
+    ],
+    "workspace": null
+  },
+  "conclusion": {
+    "claim": "66421e9a2d655773",
+    "attempt": "20261206T161346Z-3d320577",
+    "status": null,
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "label": "Replay: original holds the oracle, on every JDK named: as the None pair's kind expects",
+    "obligationKeys": {}
+  },
+  "evidence": {
+    "existingTests": null,
+    "before": null,
+    "after": {
+      "file": "target.json",
+      "startLine": 13,
+      "code": "\"original\": {"
+    },
+    "casesTotal": null,
+    "purityViolations": [],
+    "trustedCalls": [],
+    "sarif": null,
+    "output": "records/summary.txt",
+    "statement": null,
+    "counterexamples": [],
+    "replay": {
+      "by": "jvm",
+      "reproduced": true
+    },
+    "proof": "no proof: 1 concrete control runs of the driver on the oracle's inputs, read by controls/oracle.py",
+    "problem": null
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "records/execution.json",
+        "sha256": "5355b4e72a04f0cbcf4a4d7fd5e703c34ce47ccc7cd7c0ac1cafae857ebe45f5",
+        "bytes": 3096
+      },
+      {
+        "path": "records/summary.txt",
+        "sha256": "43a0a16218bbabf4f61741c24486de2a42cd04623b4efb6a347c94dfb8995abb",
+        "bytes": 182
+      },
+      {
+        "path": "records/streams.json",
+        "sha256": "a2e8c7a4e34876a682c509421c173cb8a6d643bbe804a858627954ea8c7baf10",
+        "bytes": 1039
+      },
+      {
+        "path": "records/control-original-jdk21.stdout",
+        "sha256": "d36f69c08815c490bd11b4fdf00fa1e7f551748cabf8c20cbb55a3c58e590c0a",
+        "bytes": 107
+      },
+      {
+        "path": "records/control-original-jdk21.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/controls.json",
+        "sha256": "d71a0a59fa96e8ad16c7efc9003ee69f2dfe46f52912c3cf968d78c1a57b9623",
+        "bytes": 3299
+      }
+    ]
+  }
+}

@@ -32884,6 +32884,108 @@
         },
         "handoff": "python3 examples/tools/targets/workflow_handoff.py handoff 650 TASK"
       }
+    },
+    {
+      "id": "651",
+      "path": "examples/651-volatile-publication",
+      "title": "What a volatile ready flag publishes to a second actor",
+      "summary": "Compare the values an initialized mailbox can return under sequential consistency and the Java memory model. Remove volatile and repeat with two plain stores and reads.",
+      "origin": "constructed",
+      "system": "Java memory model",
+      "symbol": "litmus.Mailbox#observe()I",
+      "approach": "B9",
+      "approaches": [
+        "B9"
+      ],
+      "tags": {
+        "domain": [
+          "jvm-internals"
+        ],
+        "defect": [
+          "race-condition"
+        ],
+        "technique": [
+          "external-target",
+          "own-checker"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "refactor",
+      "verdict": null,
+      "verdictLabel": "Volatile publication established, two Java-wide exclusions open",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The registered actors each call one original instance method on the same safely published receiver. The ordinary JVM drivers check serial orders. The memory-order route checks the complete shared-access orders for this fragment.",
+        "The two volatile-publication actor methods have identical code bytes in the plain-flag control. The declaration change preserves three SC histories and removes the happens-before guarantee for the payload. The store-buffer pair has six complete SC histories and keeps both-zero as a Java memory-model possibility."
+      ],
+      "source": null,
+      "target": {
+        "family": "volatile-publication",
+        "role": "control",
+        "case": "volatile-publication",
+        "tasks": [
+          "replay",
+          "mutant-replay",
+          "serial-values"
+        ],
+        "readiness": "executable",
+        "taskReadiness": {
+          "replay": "scaffolded",
+          "mutant-replay": "scaffolded",
+          "serial-values": "executable"
+        },
+        "expected": {
+          "replay": "established",
+          "mutant-replay": "established",
+          "serial-values": "established"
+        },
+        "claims": {
+          "serial-values": "established"
+        },
+        "receipts": {
+          "replay": {
+            "path": "receipts/replay/20261206T161504Z-03c71512/result.json",
+            "attempt": "20261206T161504Z-03c71512",
+            "execution": "completed",
+            "status": null,
+            "expectation": "yes",
+            "attempts": 1
+          },
+          "mutant-replay": {
+            "path": "receipts/mutant-replay/20261206T161505Z-af1fdb13/result.json",
+            "attempt": "20261206T161505Z-af1fdb13",
+            "execution": "completed",
+            "status": null,
+            "expectation": "yes",
+            "attempts": 1
+          },
+          "serial-values": {
+            "path": "receipts/serial-values/20261206T163243Z-19c20057/result.json",
+            "attempt": "20261206T163243Z-19c20057",
+            "execution": "completed",
+            "status": "established",
+            "expectation": "yes",
+            "attempts": 1
+          }
+        },
+        "staleReceipts": [],
+        "unreadable": [],
+        "gaps": [],
+        "gapIds": [],
+        "unevidencedGaps": [],
+        "predictedGaps": [],
+        "historical": {
+          "verdictLabel": "Volatile publication established, two Java-wide exclusions open",
+          "source": null,
+          "note": "the example's authored label, a historical report's or the case's own: context only; no receipt or claim status is derived from it"
+        },
+        "handoff": "python3 examples/tools/targets/workflow_handoff.py handoff 651 TASK"
+      }
     }
   ]
 }

@@ -1,0 +1,112 @@
+{
+  "task": "replay",
+  "records": [
+    {
+      "kind": "jvm-control",
+      "revision": "original",
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx512m",
+        "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+        "-Duser.language=en",
+        "-Duser.country=US",
+        "-Duser.timezone=UTC",
+        "-Djava.io.tmpdir=/home/filip/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1",
+        "-cp",
+        "driver.jar:original.jar",
+        "litmus.ReadMailbox",
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "status": "exited",
+      "exitCode": 0,
+      "seconds": 0.114,
+      "stdout": "controls/control-original-jdk21.stdout",
+      "stderr": "controls/control-original-jdk21.stderr",
+      "identities": {
+        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "jdkFeature": "21",
+        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "jdkRelease": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "commit": "fixture:original",
+        "classpath": [
+          {
+            "path": "driver.jar",
+            "sha256": "a6e9bdd61fac9bb8ca1f80d2f238180bb86e89c1e9af9b06541f484cb23fa0b0",
+            "role": "driver"
+          },
+          {
+            "path": "original.jar",
+            "sha256": "6421a93cdf09251a291fa98948a34abef76e591841ed4992359d18405e211373",
+            "role": "original"
+          }
+        ],
+        "driver": {
+          "control": "driver",
+          "main": "litmus.ReadMailbox"
+        },
+        "inputs": {
+          "from": "driver_args",
+          "oracle": "controls/oracle.py",
+          "oracleSha256": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25"
+        },
+        "environment": {
+          "LANG": "C.UTF-8",
+          "LC_ALL": "C.UTF-8",
+          "TZ": "UTC"
+        },
+        "flags": [
+          "-Xmx512m",
+          "-Dfile.encoding=UTF-8",
+          "-Dstdout.encoding=UTF-8",
+          "-Dstderr.encoding=UTF-8",
+          "-Duser.language=en",
+          "-Duser.country=US",
+          "-Duser.timezone=UTC",
+          "-Djava.io.tmpdir=/home/filip/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1"
+        ],
+        "replay": "original-jvm",
+        "executionId": "20261206T161504Z-03c71512",
+        "startedAt": "2026-12-06T16:15:04.015473+00:00"
+      },
+      "observations": [
+        {
+          "selector": 0,
+          "result": -1,
+          "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957"
+        },
+        {
+          "selector": 1,
+          "result": 42,
+          "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957"
+        },
+        {
+          "selector": 2,
+          "result": 1,
+          "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957"
+        },
+        {
+          "selector": 3,
+          "result": 10,
+          "classSha256": "9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957"
+        }
+      ],
+      "control": "driver",
+      "record": "controls/controls.json",
+      "reason": null,
+      "oracle": {
+        "problems": []
+      }
+    }
+  ]
+}

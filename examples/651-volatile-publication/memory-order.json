@@ -1,0 +1,57 @@
+{
+  "schema": "two-actor-field-order/v1",
+  "owner": "litmus/Mailbox",
+  "jdk": {
+    "runtimeVersion": "21.0.13+9-LTS",
+    "files": {
+      "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+      "bin/java": "9cad3f2620d3ef2ed10b26f922af7e773d54fdaa05f615d6d6df014f3fec4155",
+      "bin/javac": "2cc288a26beebc50ca7cd924847dffbfb38ef3314e105bba6d4ebce03a0bcb6b",
+      "lib/modules": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c"
+    }
+  },
+  "compileJdk": {
+    "runtimeVersion": "25.0.5+8-LTS",
+    "files": {
+      "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+      "bin/java": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
+      "bin/javac": "269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9",
+      "lib/modules": "f5463cffa81c51b3c13f57e2c23eacceab2b12e842069acf2facd5485f63bc85"
+    }
+  },
+  "domain": "One safely published, fresh, zero-initialized exact receiver. Two already-started actors each make one call. Only those calls access its fields. Return values are observed after both calls. No reflection, other writers, asynchronous exceptions or liveness claim.",
+  "javaRule": "JLS 17.4.4 and 17.4.5. A volatile write synchronizes with a subsequent read of that field. All conflicting ordinary accesses must be happens-before ordered in every SC execution to carry the SC result to Java.",
+  "controls": "Original JVM selectors 0 and 1 distinguish an unready read from a published payload. Selectors 2 and 3 reverse the serial store-buffer calls. Both deployments use the same independent oracle.",
+  "claims": [
+    {
+      "id": "publication", "revision": "original", "bindingTask": "replay",
+      "actors": ["publish()V", "observe()I"],
+      "fields": [["payload", "ready"], ["ready", "payload"]],
+      "statement": "Whenever the reader observes ready, it returns the publisher's 42. If it reads the initial flag it returns -1.",
+      "falsifier": "A ready read returns the initial payload, the compiled read order differs, a conflicting ordinary pair is unordered, or an enabled actor is missing.",
+      "expectedReturns": [[null, -1], [null, 42]], "expectedHappensBefore": [[null, -1], [null, 42]], "expectedJava": "established",
+      "serial": [{"first": 1, "selector": 0, "result": -1, "returns": [null, -1]}, {"first": 0, "selector": 1, "result": 42, "returns": [null, 42]}],
+      "control": "plain-flag"
+    },
+    {
+      "id": "plain-flag", "revision": "plain", "bindingTask": "mutant-replay",
+      "actors": ["publish()V", "observe()I"],
+      "fields": [["payload", "ready"], ["ready", "payload"]],
+      "statement": "The same SC returns occur after removing volatile from ready. The race-free argument must stop.",
+      "falsifier": "The Java conclusion survives removal of the shared volatile communication.",
+      "expectedReturns": [[null, -1], [null, 42]], "expectedHappensBefore": [[null, -1], [null, 0], [null, 42]], "expectedJava": "open",
+      "serial": [{"first": 1, "selector": 0, "result": -1, "returns": [null, -1]}, {"first": 0, "selector": 1, "result": 42, "returns": [null, 42]}],
+      "control": "publication"
+    },
+    {
+      "id": "store-buffer", "revision": "original", "bindingTask": "replay",
+      "actors": ["left()I", "right()I"],
+      "fields": [["x", "y"], ["y", "x"]],
+      "statement": "Two plain stores followed by reads of each other's fields exclude (0,0) under SC. Java permits that result for this litmus.",
+      "falsifier": "The checker either admits (0,0) as an SC order or qualifies its exclusion for Java.",
+      "expectedReturns": [[0, 1], [1, 0], [1, 1]], "expectedHappensBefore": [[0, 0], [0, 1], [1, 0], [1, 1]], "expectedJava": "open",
+      "serial": [{"first": 0, "selector": 2, "result": 1, "returns": [0, 1]}, {"first": 1, "selector": 3, "result": 10, "returns": [1, 0]}],
+      "control": "both original-JVM serial orders"
+    }
+  ]
+}

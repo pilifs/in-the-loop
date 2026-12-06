@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c",
+  "title": "Check volatile publication and the plain-field controls on example 651",
+  "description": "Compile each registered receiver, verify the ordinary JVM controls on the pinned runtime, enumerate both actors and validate each enabled prefix. Independently check possible read sources under every synchronization order, then rebuild and reread the entire result. The scope is one initialized receiver and one call per actor.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "B9"
+    ]
+  },
+  "links": {
+    "examples": [
+      "651"
+    ]
+  },
+  "expected": "The ready read returns the published payload under the Java visibility rules. Removing volatile leaves a race. Plain store-buffer accesses exclude two zero returns only under SC. The reader rejects a missing history, a duplicate, a changed actor and an omitted ordering edge.",
+  "case": "in-the-loop-concurrency-proof-library",
+  "submitted": {
+    "at": "2026-12-06T16:09:57+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-in-the-loop-concurrency-proof-library"
+  },
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "768M",
+    "duration": "30s",
+    "memoryLimit": "1500M",
+    "timeout": "4m"
+  },
+  "steps": [
+    {
+      "name": "Check the three registered field-order questions and their falsifiers",
+      "run": "python3 examples/tools/build.py 651 --memory-order",
+      "cwd": ".",
+      "phase": "proof"
+    },
+    {
+      "name": "Rebuild and verify the complete receipt against both original classes",
+      "run": "python3 examples/tools/build.py 651 --memory-order --check \"examples/651-volatile-publication/records/memory-order/$VERIFY_JOB_ID/result.json\"",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "examples/651-volatile-publication/records/memory-order"
+  ]
+}

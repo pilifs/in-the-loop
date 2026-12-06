@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../schema/job.schema.json",
+  "schema": "verification-job/v1",
+  "id": "20261206-161324-prove-the-original-mailbox-serial-contro-cdb4dd435cd6",
+  "title": "Prove the original mailbox serial controls on the numbered route",
+  "description": "On the original mailbox fixture, check the public serial adapter over its four registered selectors with the strict native engine. The two publisher orders and the two store-buffer orders have distinct named expected returns. This control supplies a single-thread claim alongside the separate two-actor memory-order job.",
+  "kind": "example",
+  "capabilities": [
+    "jvmcontract:prove",
+    "target:prove"
+  ],
+  "links": {
+    "examples": [
+      "651"
+    ]
+  },
+  "expected": "example 651 task serial-values gives its expected conclusion, established: build.py prints 'as expected' and exits 0",
+  "submitted": {
+    "at": "2026-12-06T16:13:24+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-in-the-loop-concurrency-proof-library"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "4m",
+    "timeout": "10m"
+  },
+  "steps": [
+    {
+      "name": "example 651 task serial-values (prove)",
+      "run": "python3 examples/tools/build.py 651 --task serial-values",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "examples/651-volatile-publication/receipts/serial-values"
+  ]
+}

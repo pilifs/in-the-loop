@@ -1,0 +1,207 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "ff13aa19288bf4f9",
+    "format": 1,
+    "example": "651",
+    "statement": {
+      "approach": "target",
+      "task": "mutant-replay",
+      "kind": "replay",
+      "relation": "calibration",
+      "target": "litmus.Mailbox#serial(I)I",
+      "revisions": [
+        "plain"
+      ],
+      "expected": "established",
+      "gaps": null,
+      "claim": {
+        "task": "mutant-replay",
+        "kind": "replay",
+        "relation": "calibration",
+        "target": "litmus.Mailbox#serial(I)I",
+        "file": null,
+        "sha256": null,
+        "property": null,
+        "claimKind": null,
+        "statement": null,
+        "assume": null,
+        "assert": null,
+        "throws": [],
+        "nullable": [],
+        "mayAlias": [],
+        "observations": [],
+        "assumptions": [],
+        "allowedChange": null,
+        "bounds": {},
+        "explicitBounds": {},
+        "defaultBounds": [],
+        "models": [],
+        "plan": null,
+        "contracts": null,
+        "gaps": null,
+        "parent": null,
+        "controls": [
+          {
+            "id": "driver",
+            "kind": "driver",
+            "path": "driver/litmus/ReadMailbox.java",
+            "sha256": "3fd2b6cd7c99401dfe3783e17d313216c69b24b4ca13adf27dbddfa7480fa870"
+          },
+          {
+            "id": "jvm-oracle",
+            "kind": "oracle",
+            "path": "controls/oracle.py",
+            "sha256": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25"
+          },
+          {
+            "id": "plain-flag",
+            "kind": "mutation",
+            "path": "controls/plain.patch",
+            "sha256": "2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4"
+          }
+        ],
+        "key": "1e0dc7cceea19b01"
+      }
+    },
+    "scope": {},
+    "inputs": {
+      "patch": null,
+      "before": null,
+      "after": null,
+      "dependencies": "pinned in target.dependencies"
+    },
+    "target": {
+      "task": "mutant-replay",
+      "sidecar": "d228af97abe6f78ce028a8160d4b5ad94ecbe81f3cccf94110f1e5183154054c",
+      "revisions": {
+        "plain": "35b666eecb5a67dd2906bdda2829ab00a5f46225"
+      },
+      "dependencies": [
+        {
+          "revision": "plain",
+          "position": 0,
+          "role": "driver",
+          "sha256": "a6e9bdd61fac9bb8ca1f80d2f238180bb86e89c1e9af9b06541f484cb23fa0b0"
+        },
+        {
+          "revision": "plain",
+          "position": 1,
+          "role": "original",
+          "sha256": "601ca2f809952b234817642984df1b38d3115d478777e2dd6d1df51e1841a724"
+        }
+      ],
+      "jdks": [
+        "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "openjdk version \"25.0.5\" 2026-10-20 LTS"
+      ],
+      "files": {
+        "controls/oracle.py": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25",
+        "controls/plain.patch": "2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4",
+        "driver/litmus/ReadMailbox.java": "3fd2b6cd7c99401dfe3783e17d313216c69b24b4ca13adf27dbddfa7480fa870"
+      },
+      "claimKey": "1e0dc7cceea19b01"
+    }
+  },
+  "attempt": {
+    "id": "20261206T161505Z-af1fdb13",
+    "claim": "ff13aa19288bf4f9",
+    "startedAt": "2026-12-06T16:15:05+00:00",
+    "seconds": 0.1,
+    "engine": null,
+    "options": [],
+    "tools": {
+      "java": "openjdk version \"21.0.13\" 2026-10-20 LTS; openjdk version \"25.0.5\" 2026-10-20 LTS"
+    },
+    "bytecode": {
+      "before": null,
+      "after": {
+        "sha256": "d58dcbf6fe88f8b7874a6141a4d9b0f9784bdc95b771da1387f20119cc4679c3",
+        "files": 1
+      }
+    },
+    "pipeline": null,
+    "execution": {
+      "status": "completed",
+      "exitCode": 0,
+      "reason": null
+    },
+    "stages": [
+      {
+        "name": "jvm-control plain on JDK 21",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.114,
+        "stdout": "records/control-plain-jdk21.stdout",
+        "stderr": "records/control-plain-jdk21.stderr"
+      }
+    ],
+    "workspace": null
+  },
+  "conclusion": {
+    "claim": "ff13aa19288bf4f9",
+    "attempt": "20261206T161505Z-af1fdb13",
+    "status": null,
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "label": "Replay: plain holds the oracle, on every JDK named: as the None pair's kind expects",
+    "obligationKeys": {}
+  },
+  "evidence": {
+    "existingTests": null,
+    "before": null,
+    "after": {
+      "file": "target.json",
+      "startLine": 16,
+      "code": "\"plain\": {"
+    },
+    "casesTotal": null,
+    "purityViolations": [],
+    "trustedCalls": [],
+    "sarif": null,
+    "output": "records/summary.txt",
+    "statement": null,
+    "counterexamples": [],
+    "replay": {
+      "by": "jvm",
+      "reproduced": true
+    },
+    "proof": "no proof: 1 concrete control runs of the driver on the oracle's inputs, read by controls/oracle.py",
+    "problem": null
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "records/execution.json",
+        "sha256": "10068c12c79bfe4a208bf909396d7e70a5535e294a37877e8690aed2415e3000",
+        "bytes": 3532
+      },
+      {
+        "path": "records/summary.txt",
+        "sha256": "bed4488a8278b4ad9ab9b7146bffa0eccac1f7a09d0d1a3a805071a7bdfcc05d",
+        "bytes": 176
+      },
+      {
+        "path": "records/streams.json",
+        "sha256": "b1d50caf1f41354e29cfea75e368bfea8f72eafe743b5614c169d79d75e761f1",
+        "bytes": 1021
+      },
+      {
+        "path": "records/control-plain-jdk21.stdout",
+        "sha256": "74f78be279adebbaca189772db02b3605cf380bae1a4a90acc523c28deb6bc29",
+        "bytes": 431
+      },
+      {
+        "path": "records/control-plain-jdk21.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/controls.json",
+        "sha256": "250935bfd205e0645dc6e844789e83174e960f27168ed93fa1cfa08d6821c981",
+        "bytes": 3746
+      }
+    ]
+  }
+}

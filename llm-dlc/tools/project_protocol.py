@@ -190,7 +190,13 @@ def attach(root, pair, review, view):
             raise project_pr.Problem("the model receipt belongs to another comparison or batch")
         attempt.update(status=record["status"], sourceCommit=record["sourceCommit"], receiptSha256=digest(source.raw),
                        wallSeconds=record.get("usage", {}).get("wallSeconds"))
-        out = directory / "model-runs" / job
+        # An assembly worker may publish only beneath its job-owned runs directory.
+        # Select by the collector's sealed output names so a local copy cannot qualify a run.
+        candidates = (directory / "model-runs" / job, directory / "runs" / job / "protocol")
+        completed = [path for path in candidates if (path / "result.json").relative_to(root).as_posix() in source.outputs]
+        if len(completed) > 1:
+            raise project_pr.Problem("the model job collected two execution records")
+        out = completed[0] if completed else candidates[0]
         prefix = out.relative_to(root).as_posix() + "/"
         for name in source.outputs:
             if name.startswith(prefix):

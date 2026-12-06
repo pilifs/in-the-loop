@@ -1,0 +1,107 @@
+{
+  "task": "mutant-replay",
+  "records": [
+    {
+      "kind": "jvm-control",
+      "revision": "plain",
+      "argv": [
+        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
+        "-Xmx512m",
+        "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+        "-Duser.language=en",
+        "-Duser.country=US",
+        "-Duser.timezone=UTC",
+        "-Djava.io.tmpdir=/home/filip/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1",
+        "-cp",
+        "driver.jar:plain.jar",
+        "litmus.ReadMailbox",
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "status": "exited",
+      "exitCode": 0,
+      "seconds": 0.064,
+      "stdout": "controls/control-plain-jdk21.stdout",
+      "stderr": "controls/control-plain-jdk21.stderr",
+      "identities": {
+        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "jdkFeature": "21",
+        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "jdkRelease": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "commit": "mutant:fixture:original+2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4",
+        "classpath": [
+          {
+            "path": "driver.jar",
+            "sha256": "880aeca2f71c276b7933ff5d5a77441ba2ee5a21d02dabdf11ce4c6fc1bb2958",
+            "role": "driver"
+          },
+          {
+            "path": "plain.jar",
+            "sha256": "601ca2f809952b234817642984df1b38d3115d478777e2dd6d1df51e1841a724",
+            "role": "original"
+          }
+        ],
+        "driver": {
+          "control": "driver",
+          "main": "litmus.ReadMailbox"
+        },
+        "inputs": {
+          "from": "driver_args",
+          "oracle": "controls/oracle.py",
+          "oracleSha256": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25"
+        },
+        "environment": {
+          "LANG": "C.UTF-8",
+          "LC_ALL": "C.UTF-8",
+          "TZ": "UTC"
+        },
+        "flags": [
+          "-Xmx512m",
+          "-Dfile.encoding=UTF-8",
+          "-Dstdout.encoding=UTF-8",
+          "-Dstderr.encoding=UTF-8",
+          "-Duser.language=en",
+          "-Duser.country=US",
+          "-Duser.timezone=UTC",
+          "-Djava.io.tmpdir=/home/filip/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1"
+        ],
+        "replay": "original-jvm"
+      },
+      "observations": [
+        {
+          "selector": 0,
+          "result": -1
+        },
+        {
+          "selector": 1,
+          "result": 42
+        },
+        {
+          "selector": 2,
+          "result": 1
+        },
+        {
+          "selector": 3,
+          "result": 10
+        }
+      ],
+      "control": "driver",
+      "directory": "/home/filip/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/examples-euk7r6up/targets/651/mutant-replay/20261206T161347Z-d185c83c",
+      "record": "controls/controls.json",
+      "reason": null,
+      "log": {
+        "cwd": "/home/filip/.cache/in-the-loop/agent-tmp/c3caedf3-7925-4cdf-aaa2-f3c5885dabb1/examples-euk7r6up/targets/651/mutant-replay/20261206T161347Z-d185c83c/prepare/plain"
+      }
+    }
+  ]
+}

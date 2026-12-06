@@ -1,14 +1,79 @@
 """A bounded protocol verdict requires TLC's completed graph and reached controls."""
+import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples/tools"))
 import project_pr
-from project_protocol import configuration, exploration, slot_permission
+from project_protocol import attach, configuration, digest, exploration, slot_permission
 
 
 class ProtocolEvidence(unittest.TestCase):
+    def test_only_one_collector_owned_directory_can_qualify_the_protocol(self):
+        job = "20261206-model"
+        pair = {"url": "https://github.com/example/project/pull/1", "before": "a" * 40, "after": "b" * 40,
+                "assessment": "protocol", "entry": "case", "routingSha256": "route"}
+        revisions = {"parent": pair["before"], "fix": pair["after"]}
+        req = {**pair, "schema": "project-protocol-question/v1", "method": "bounded protocol model", "id": "one",
+               "subjectId": "s", "parentQuestions": ["q"], "revisions": revisions, "implementationSides": [],
+               "domain": "one initial state", "statement": "ready", "control": "initial", "falsifier": "unready",
+               "limitation": "model", "batch": "batch", "row": "row", "module": "One.tla", "config": "One.cfg",
+               "toolSha256": "tool", "jdkReleaseSha256": "jdk", "invariants": ["Ready"],
+               "stateChecks": [{"id": "initial", "where": {"ready": True}, "expect": {"ready": True}}]}
+        config = "SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANTS Ready\n"
+        result_log = "Model checking completed. No error has been found.\n1 states generated, 1 distinct states found, 0 states left on queue."
+        states = "State 1:\n/\\ ready = TRUE\n"
+        traditional, assembly = f"model-runs/{job}", f"runs/{job}/protocol"
+        for places in ([traditional], [assembly], [], [traditional, assembly]):
+            with self.subTest(places=places), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                case = project_pr.folder(pair)
+                def put(path, data):
+                    path = root / path
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(data if isinstance(data, bytes) else json.dumps(data).encode())
+
+                req["arguments"] = configuration(req, config)
+                req["inputs"] = {}
+                for name, content in ((req["module"], b"module"), (req["config"], config.encode())):
+                    put(case / name, content)
+                    req["inputs"][str(case / name)] = digest(content)
+                put(case / "protocol-question.json", req)
+                put(case / "plan.json", {"claims": [{"id": "q", "subjectId": "s"}]})
+                put("verification/batches/batch.json", {"rows": {"row": {"current": job, "history": [{"job": job}]}}})
+                data = {k: req[k] for k in ("url", "assessment", "toolSha256", "jdkReleaseSha256", "arguments")}
+                data.update(job=job, registrationSha256=digest((root / case / "protocol-question.json").read_bytes()),
+                            exitCode=0, exploration=exploration(req, result_log, states, 0))
+                outputs = []
+                # Both directories exist locally, even when the collector vouched for neither.
+                for folder in (traditional, assembly):
+                    for name, raw in (("result.json", json.dumps(data).encode()), ("states.txt", states.encode()),
+                                      ("tlc-output.txt", result_log.encode())):
+                        path = case / folder / name
+                        put(path, raw)
+                        if folder in places:
+                            outputs.append({"path": str(path), "bytes": len(raw), "sha256": digest(raw)})
+                put(Path("verification/results/2026/12/06") / job / "result.json",
+                    {"id": job, "status": "passed", "sourceCommit": "c" * 40, "steps": [], "fulfillment": {"state": "fulfilled"},
+                     "job": {"spec": {"case": "case", "batch": {"id": "batch", "row": "row"}}}, "outputs": outputs})
+                review = {"revisions": revisions, "metrics": {"proofAdmissions": 0}}
+                view = {"jobs": [{"id": job, "state": "collected", "result": {"where": "here"}}]}
+                with patch("project_assessment.original_bytes", side_effect=lambda r, rev, path: (r / path).read_bytes()):
+                    if len(places) == 2:
+                        with self.assertRaisesRegex(project_pr.Problem, "two execution records"):
+                            attach(root, pair, review, view)
+                        continue
+                    attach(root, pair, review, view)
+                model = review["protocolModel"]
+                if places:
+                    self.assertEqual((model["status"], model["receipt"], model["implementationSides"]),
+                                     ("established", places[0] + "/result.json", []))
+                else:
+                    self.assertEqual((model["status"], model["firstOperation"]), ("open", "collect the model execution record"))
+
     def test_exhaustion_and_typed_reachability_are_independent_of_exit_status(self):
         output = "Model checking completed. No error has been found.\n4 states generated, 2 distinct states found, 0 states left on queue."
         dump = 'State 1:\n/\\ ready = FALSE\n/\\ value = 0\nState 2:\n/\\ ready = TRUE\n/\\ value = 1\n'

@@ -72,6 +72,8 @@ def check(target, folder, path="target.json"):
 def files(target):
     """Every path the sidecar names, with where it names it."""
     out = []
+    if "memoryOrderContract" in target:
+        out.append(("memoryOrderContract", target["memoryOrderContract"]))
     for i, task in enumerate(target.get("tasks", [])):
         if "claim" in task:
             out.append((f"tasks/{i}/claim", task["claim"]))

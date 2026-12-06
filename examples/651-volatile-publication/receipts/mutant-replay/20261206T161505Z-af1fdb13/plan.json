@@ -1,0 +1,182 @@
+{
+  "plan": {
+    "example": "651",
+    "task": "mutant-replay",
+    "kind": "replay",
+    "relation": "calibration",
+    "target": "litmus.Mailbox#serial(I)I",
+    "revisions": [
+      "plain"
+    ],
+    "claim": {
+      "task": "mutant-replay",
+      "kind": "replay",
+      "relation": "calibration",
+      "target": "litmus.Mailbox#serial(I)I",
+      "file": null,
+      "sha256": null,
+      "property": null,
+      "claimKind": null,
+      "statement": null,
+      "assume": null,
+      "assert": null,
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {},
+      "explicitBounds": {},
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": null,
+      "parent": null,
+      "controls": [
+        {
+          "id": "driver",
+          "kind": "driver",
+          "path": "driver/litmus/ReadMailbox.java",
+          "sha256": "3fd2b6cd7c99401dfe3783e17d313216c69b24b4ca13adf27dbddfa7480fa870"
+        },
+        {
+          "id": "jvm-oracle",
+          "kind": "oracle",
+          "path": "controls/oracle.py",
+          "sha256": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25"
+        },
+        {
+          "id": "plain-flag",
+          "kind": "mutation",
+          "path": "controls/plain.patch",
+          "sha256": "2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4"
+        }
+      ],
+      "key": "1e0dc7cceea19b01"
+    },
+    "prerequisites": [],
+    "artifacts": [
+      {
+        "revision": "plain",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "mutant": {
+          "base": {
+            "revision": "original",
+            "fixture": "original"
+          },
+          "patch": {
+            "path": "controls/plain.patch",
+            "sha256": "2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4"
+          },
+          "description": "Remove the volatile modifier from the ready field."
+        },
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "tools": {
+      "required": [
+        "java",
+        "javac",
+        "git",
+        "python3"
+      ],
+      "optional": []
+    },
+    "engine": null,
+    "gaps": null,
+    "expected": "established",
+    "outputs": {
+      "receipts": "receipts/mutant-replay"
+    },
+    "folder": "/home/filip/code/in-the-loop-foundation-domain-streams/examples/651-volatile-publication",
+    "network": false
+  },
+  "inputs": {
+    "example": "651",
+    "task": "mutant-replay",
+    "kind": "replay",
+    "relation": "calibration",
+    "target": "litmus.Mailbox#serial(I)I",
+    "revisions": [
+      "plain"
+    ],
+    "claim": {
+      "task": "mutant-replay",
+      "kind": "replay",
+      "relation": "calibration",
+      "target": "litmus.Mailbox#serial(I)I",
+      "file": null,
+      "sha256": null,
+      "property": null,
+      "claimKind": null,
+      "statement": null,
+      "assume": null,
+      "assert": null,
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {},
+      "explicitBounds": {},
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": null,
+      "parent": null,
+      "controls": [
+        {
+          "id": "driver",
+          "kind": "driver",
+          "path": "driver/litmus/ReadMailbox.java",
+          "sha256": "3fd2b6cd7c99401dfe3783e17d313216c69b24b4ca13adf27dbddfa7480fa870"
+        },
+        {
+          "id": "jvm-oracle",
+          "kind": "oracle",
+          "path": "controls/oracle.py",
+          "sha256": "26669852d8dab455b072b4c328a13db0ebdaeb4a31412e8c041be4bf4b817d25"
+        },
+        {
+          "id": "plain-flag",
+          "kind": "mutation",
+          "path": "controls/plain.patch",
+          "sha256": "2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4"
+        }
+      ],
+      "key": "1e0dc7cceea19b01"
+    },
+    "artifacts": [
+      {
+        "revision": "plain",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "mutant": {
+          "base": {
+            "revision": "original",
+            "fixture": "original"
+          },
+          "patch": {
+            "path": "controls/plain.patch",
+            "sha256": "2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4"
+          },
+          "description": "Remove the volatile modifier from the ready field."
+        },
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "adapters": []
+  },
+  "key": "ea68c7b604367d9ec15964f22e5c149a452e51f9374785fb2a24354d30812018"
+}

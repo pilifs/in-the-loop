@@ -1,0 +1,93 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261206T161347Z-d185c83c",
+  "task": "mutant-replay",
+  "claimKey": "d13012a370972095",
+  "revisions": [
+    "plain"
+  ],
+  "startedAt": "2026-12-06T16:13:47.858204+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 600
+  },
+  "strategy": {
+    "engine": null,
+    "gaps": null
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": null,
+  "sourceCommit": null,
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "stage": "artifacts-ready",
+      "elapsedSeconds": 1.2297
+    },
+    {
+      "stage": "controls-returned",
+      "elapsedSeconds": 1.3221
+    },
+    {
+      "stage": "receipt-published",
+      "elapsedSeconds": 1.4561
+    }
+  ],
+  "status": "completed",
+  "lastCompletedStage": "receipt-published",
+  "bindings": {
+    "plain": {
+      "revision": "mutant:fixture:original+2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4",
+      "target": {
+        "class": "litmus.Mailbox",
+        "method": "serial",
+        "descriptor": "(I)I",
+        "loadedFrom": "plain.jar",
+        "classSha256": "3ab4886e317c4f83d9992cb620d58d4574c8268b340dd71aeed483dcb8c720e2"
+      },
+      "jdk": {
+        "feature": "25",
+        "version": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "release": {
+          "JAVA_VERSION": "25.0.5",
+          "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "880aeca2f71c276b7933ff5d5a77441ba2ee5a21d02dabdf11ce4c6fc1bb2958",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from driver"
+        },
+        {
+          "path": "plain.jar",
+          "sha256": "601ca2f809952b234817642984df1b38d3115d478777e2dd6d1df51e1841a724",
+          "role": "original",
+          "coordinates": null,
+          "origin": "constructed: original with the patch controls/plain.patch (sha256 2c9bac3e52fcada4f200368265f1677566d33d5a8868f7470b90b663edd07aa4) applied, built by the fixture recipe"
+        }
+      ]
+    }
+  },
+  "bindingId": "d01e23cc6b9792193a31b3c3dd2208227c975389795fc2077e58254529c5ee49",
+  "receipt": "receipts/mutant-replay/20261206T161347Z-d185c83c/result.json",
+  "preparedClaim": "0bdf1417148b38f0",
+  "firstBlocker": null,
+  "missing": [],
+  "endedAt": "2026-12-06T16:13:49.314392+00:00"
+}

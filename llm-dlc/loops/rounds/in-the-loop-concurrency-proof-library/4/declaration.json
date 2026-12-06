@@ -1,0 +1,97 @@
+{
+ "schema": "round-declaration/v1",
+ "parent": "in-the-loop-concurrency-proof-library",
+ "round": "4",
+ "phase": 3,
+ "requires": [
+  {
+   "round": "3",
+   "state": "sealed"
+  }
+ ],
+ "decision": "On the repaired Jackson class, can the compiled local store and the enabled peer link preserve the installation returned by the exchange under an explicit two-frame precondition? Which precondition or original instruction first remains unproved from the public caller?",
+ "accepts": "parent",
+ "policy": {
+  "budget": "park"
+ },
+ "views": {
+  "line": {
+   "name": "line",
+   "mode": "ordinary",
+   "sha256": "486be0d120666e8d9bcfb841abb94c3cc89aa99f9ae6f578420080ec7e25b8eb"
+  },
+  "repaired-local-step": {
+   "name": "repaired-local-step",
+   "mode": "ordinary",
+   "assets": [
+    {
+     "path": "verification/experiments/concurrency-proof-library/round-4/jackson.md",
+     "sha256": "0c4c2875f9b144ab3dd4dd8296f248e4943fe9c5b9997cc8b20da4df9887c934",
+     "role": "hint"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model-readback.json",
+     "sha256": "d638440437c0dcb98a6fc6c89beb3ec98119c8035ed04c6d63fe9af1155926d0",
+     "role": "model-receipt"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/prefix-collector.json",
+     "sha256": "86e8ce2e69c08ae8543606c6894c013673e239ff9b9c0ca503c60cbcd8d75151",
+     "role": "prefix-receipt"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/review.json",
+     "sha256": "d1ce677adbb95d36682febee9e9544a16e45018ec3c192c3f5f04f67d2953b78",
+     "role": "sealed-review"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/review.md",
+     "sha256": "a9d5b42e38f568f04c17b75f958633d9b1e5e2eaedeb6dc5b12c2a8c34dbca86",
+     "role": "previous-report"
+    }
+   ],
+   "sha256": "1b2b55251a59a233d2b157d2d456d57f3de2a237bb5f0483a0a1c6aa0ee4cf0a"
+  }
+ },
+ "positions": [
+  {
+   "position": "jackson-recycler",
+   "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+   "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+   },
+   "workType": "shared-change",
+   "writes": [
+    "examples/tools/targets/frame_transfer.py",
+    "examples/tools/targets/test_frame_transfer.py"
+   ],
+   "after": [],
+   "members": [
+    {
+     "slot": "jackson-recycler--pool-link-coverage-4",
+     "assessment": "pool-link-coverage-4",
+     "arm": "repaired-stack-local",
+     "operation": "delegate",
+     "attempt": "reassessment",
+     "mode": "ordinary",
+     "session": "fresh",
+     "view": "repaired-local-step",
+     "of": {
+      "round": "3",
+      "slot": "jackson-recycler--pool-link-coverage-3"
+     },
+     "reason": "Round 3 bound measured histories after the store. The remaining obligation is universal over the registered pre-store frames, including a peer link to the same pool identity.",
+     "changedInputs": [
+      "The sealed finite original-JVM prefix comparison and its explicit pre-store residual",
+      "The ordinary publisher now qualifies the assembly model receipt",
+      "A conditional compiled-frame claim with shared checker and independent successor and identity controls"
+     ],
+     "repairInformed": true
+    }
+   ],
+   "note": "Use the previous assessment for the caller observations. Bind the local preservation argument on the repaired deployment and state its entry assumptions. Keep broader public-entry and memory-order obligations open wherever their own evidence stops."
+  }
+ ],
+ "planSha256": "773e78ceb0aa18283079e197eb932387f1478c5f50dd2f09da01e57ded50367b"
+}
