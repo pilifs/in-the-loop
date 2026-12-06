@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T07:13:40.217Z",
-  "duration_seconds": 1777574,
+  "ended": "2026-12-06T07:32:07.520Z",
+  "duration_seconds": 1778681,
   "stats": {
-    "turns": 3116,
-    "api_calls": 13200,
-    "tool_calls": 11540,
+    "turns": 3117,
+    "api_calls": 13204,
+    "tool_calls": 11544,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32944,
-      "output_tokens": 5234234,
-      "cache_read_input_tokens": 4307174921,
-      "cache_creation_input_tokens": 18147532
+      "input_tokens": 32954,
+      "output_tokens": 5237618,
+      "cache_read_input_tokens": 4308162517,
+      "cache_creation_input_tokens": 18152458
     }
   },
   "tools": {
-    "Bash": 11055,
+    "Bash": 11059,
     "SendMessage": 236,
     "Edit": 78,
     "ToolSearch": 39,
@@ -520,24 +520,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T07:13:40.217Z",
-      "turns": 38,
-      "api_calls": 161,
+      "ended": "2026-12-06T07:32:07.520Z",
+      "turns": 39,
+      "api_calls": 165,
       "usage": {
-        "input_tokens": 398,
-        "output_tokens": 65017,
-        "cache_read_input_tokens": 29098620,
-        "cache_creation_input_tokens": 231818
+        "input_tokens": 408,
+        "output_tokens": 68401,
+        "cache_read_input_tokens": 30086216,
+        "cache_creation_input_tokens": 236744
       },
-      "peak_context_tokens": 245317
+      "peak_context_tokens": 250243
     }
   ],
   "log": {
-    "sha256": "9120e3b718f39d9254f2e08bed819d44e857158056d2df4a25946f290ee47cd8",
-    "bytes": 201654151,
-    "lines": 118163,
-    "gzip_bytes": 31553262,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9120e3b718f39d9254f2e08bed819d44e857158056d2df4a25946f290ee47cd8.jsonl.gz"
+    "sha256": "1c4fab87989d91c08d6b82460ca6e3f1fffee7cd88ae68cbfb83b0d00f0d2905",
+    "bytes": 201706292,
+    "lines": 118193,
+    "gzip_bytes": 31560024,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/1c4fab87989d91c08d6b82460ca6e3f1fffee7cd88ae68cbfb83b0d00f0d2905.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -33444,6 +33444,14 @@
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-c56f36d76d7b-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "9120e3b718f39d9254f2e08bed819d44e857158056d2df4a25946f290ee47cd8"
+    },
+    {
+      "change_id": "qzxqlswyvyslppnsqkpvtmonlvyzospo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-reactor-core-3707-140bd9117d4d-brief in the dead-letter list",
+      "body": "pr-reactor-core-3707-140bd9117d4d-brief stays in the brief queue's dead-letter list whatever the line does: Filter stop: its domain run (Codex Astra 6.2, session e5811846) was stopped at 07:19 UTC on 2026-12-06 as possible cybersecurity risk; left unfinished by the settled policy (the user, 2026-11-27), no retry and no other model or client; recorded in VF-061. It had started after its round 2 had sealed, when a landing rewrote its handoff and released it; round 3 declares its reassessment separately.. `brief_queue.py release pr-reactor-core-3707-140bd9117d4d-brief` ends the hold.",
+      "log_sha256": "1c4fab87989d91c08d6b82460ca6e3f1fffee7cd88ae68cbfb83b0d00f0d2905"
     }
   ],
   "logs": {
@@ -35072,6 +35080,12 @@
       "lines": 99273,
       "gzip_bytes": 25989044,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1c4e9fb0da812245039cafa1107d6c87a9497012a79194f937f5f2c7b3379813.jsonl.gz"
+    },
+    "1c4fab87989d91c08d6b82460ca6e3f1fffee7cd88ae68cbfb83b0d00f0d2905": {
+      "bytes": 201706292,
+      "lines": 118193,
+      "gzip_bytes": 31560024,
+      "url": null
     },
     "1c98d63f69ab3ac87273d5bd198118ec0f4d8082f7907f39fb307ab18d253266": {
       "bytes": 170761062,
