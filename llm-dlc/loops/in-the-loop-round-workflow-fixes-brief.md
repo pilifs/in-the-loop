@@ -15,7 +15,7 @@ The plumbing cost hours more:
 - the queue's own records leaked the user's home path;
 - two Codex runs for single cases were stopped by the provider's cybersecurity filter.
 
-The watcher kept the user's order by hand, putting briefs in the dead-letter list to keep them out of turn. Concurrency transfer-10 and proof-follow-ups are held there until this brief lands, because transfer-10's ten delegated cases would meet the same faults.
+The watcher kept the user's order by hand, putting briefs in the dead-letter list to keep them out of turn. Concurrency transfer-10 and proof-follow-ups are held there. Transfer-10 waits for the library to finish, because it continues the finished library and its ten delegated cases would meet the same faults.
 
 After this brief:
 - a round fails only for reasons that belong to its cases;
@@ -98,14 +98,26 @@ Each fix is shown by replaying the failure on the records already on this machin
 10. **Prevention for single-case runs.** Both of the night's stops were fresh Codex Astra sessions, 2 to 6 minutes into a single case's domain run.
     - **What they were reading:** an upstream concurrency fix in a git mirror, alongside bytecode-inspection or class-path extraction helpers (`verification/experiments/pr-intake-routing/inspect_bytecode.py`, `jobs/classpath.py`).
     - **The contrast:** the parent session did similar bytecode and concurrency work for hours with no stop.
-    - **The hypothesis:** the difference is how a generated case brief and its domain prompt present the work. This is unproven.
+    - **The hypothesis:** the difference is how a case is presented. A case takes an upstream fix for a race in network or session code, reads the fix's diff, inspects the shipped bytecode, and builds a witness that the unfixed parent release misbehaves. The project prompt also asks it to register `Remaining defect` claims. Together that reads like vulnerability research on a published fix, though the purpose is verification. In a fresh session, it is all the conversation holds within minutes. This is unproven: 13 PR proof runs since 2026-11-27 had the same shape, and only these two concurrency cases were stopped.
 
-    Check the brief-generation template, the domain prompt and the assisted-assets instructions against VF-061's precautions:
+    Check what a case run is given against VF-061's precautions: the brief-generation template, the domain prompt (`domain-prompt-project.md`), the assisted-assets instructions, and the hint files a parent writes for its members (such as `verification/experiments/concurrency-proof-library/round-1/kafka.md`). The checks:
     - name files, steps and assessments for what they prove, not for the inspection they do;
     - keep raw bytecode, `javap` listings, diffs and hex in files, referred to by path and digest, rather than printed into the conversation;
-    - let the inspection helpers write their output to files and report a summary.
+    - let the inspection helpers write their output to files and report a summary;
+    - describe a parent-revision witness and a `Remaining defect` claim by the property each revision should have, not as reproducing or hunting a bug;
+    - give a parent's hint-writing the same guidance, since a parent agent writes its members' hints freely.
 
     Show it with a test over the prompts and briefs these templates produce, for Kafka #24425 and Reactor #3707 as written. Never send the stopped cases' material to a model to test this: the policy allows no retry of the same material.
+11. **A parent cannot choose its members' model** (2026-12-06). The user routed concurrency transfer-10's proofs to Fable at xhigh, to try avoiding the filter stops. The setting reaches only transfer-10's own run.
+    - **Why it stops there:** a released round member becomes an entry with the pull-requests kind's defaults (generation on Codex Astra ultra, domain on Codex Astra max), and `families set` takes only `projectShare`.
+    - **The workaround today:** the watcher runs `brief_queue.py set <member>-brief client=... model=... effort=...` by hand for each member, after its generate phase lands and before its domain starts. It works only because those come in separate `next` calls.
+    - **Changing the kind's defaults instead** would move every PR case.
+
+    The fix:
+    - a parent brief, or its family, declares settings for its members' phases (client, model, effort, per phase), and a released member takes them over the kind's defaults;
+    - a round's declaration may override them per position;
+    - the member's resolved settings show in `rounds` and `list`;
+    - a member is never started on settings other than those resolved, so a missed hand step cannot happen.
 
 ## Acceptance
 
@@ -120,7 +132,8 @@ Each fix gets the cheapest test that fails on today's code, tagged in `lib/tests
 - No commit message, queue record, round result or setup record carries an absolute home path.
 - Jackson's round 3 setup writes its record from its own narrowed view.
 - A filter-stopped member is reported as held by policy in its round's seal.
-- The generated case prompts follow the precautions in item 10.
+- The generated case prompts, and a parent's hint guidance, follow the precautions in item 10.
+- A stand-in parent with member settings for Fable releases a member whose generate and domain phases resolve to them, with no hand step.
 
 Report what each replay showed.
 
@@ -131,7 +144,8 @@ Report what each replay showed.
   - a job marked failed by a missing tool in its reporting step (backlog #20) goes there too;
   - the release writer's lock, retries and throughput go to `in-the-loop-promotion-log-throughput`;
   - storage goes to the two storage briefs.
-- **Don't re-run the rounds' cases, and don't release transfer-10 or proof-follow-ups.** The watcher releases both once this lands, in the user's order.
+- **Don't re-run the rounds' cases, and don't release transfer-10 or proof-follow-ups.** The watcher releases them in the user's order: transfer-10 after the library finishes, then proof-follow-ups.
+- **Don't change the pull-requests kind's defaults:** other PR cases stay where they are.
 - **Update `ARCHITECTURE.md` and `llm-dlc/specification.md`** (*Families and rounds*) wherever this changes what a hold, a park, a pass, a dead-letter recheck or a round's seal means.
 
 ## No setup phase
