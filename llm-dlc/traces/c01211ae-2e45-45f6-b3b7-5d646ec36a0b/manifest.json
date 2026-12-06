@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "c01211ae-2e45-45f6-b3b7-5d646ec36a0b",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/pr-jac",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.337"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T07:48:12.083Z",
+  "ended": "2026-12-06T07:53:12.310Z",
+  "duration_seconds": 300,
+  "stats": {
+    "turns": 1,
+    "api_calls": 36,
+    "tool_calls": 37,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 156091,
+    "usage": {
+      "input_tokens": 74,
+      "output_tokens": 22060,
+      "cache_read_input_tokens": 3686466,
+      "cache_creation_input_tokens": 144368
+    }
+  },
+  "tools": {
+    "Bash": 35,
+    "Skill": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1825-c56f36d76d7b-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-06T07:48:12.083Z",
+      "ended": "2026-12-06T07:53:12.310Z",
+      "turns": 1,
+      "api_calls": 36,
+      "usage": {
+        "input_tokens": 74,
+        "output_tokens": 22060,
+        "cache_read_input_tokens": 3686466,
+        "cache_creation_input_tokens": 144368
+      },
+      "peak_context_tokens": 156091
+    }
+  ],
+  "log": {
+    "sha256": "c6e6bfe8aded0cd5cabd77e1d03c32f67a52c183ab868e4a4ca12bf51c44ac91",
+    "bytes": 1138055,
+    "lines": 304,
+    "gzip_bytes": 227479,
+    "path": "llm-dlc/traces/c01211ae-2e45-45f6-b3b7-5d646ec36a0b/logs/c6e6bfe8aded0cd5cabd77e1d03c32f67a52c183ab868e4a4ca12bf51c44ac91.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "sxumznyqxrvvwwmsmqpyqpunkqnrmtyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1825 pool-link-coverage-3: reuse the existing receipts; record blocked by the view",
+      "body": "The brief names the existing setup request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json (case pr-1825). Its lock is pinned and its receipts are ready: landed-tests at tests-run (90334fd130f2, 24 tests), caller-runtime at builds with the runtime closure (df090069cb9c), rebuilt-inputs at builds (13771c05f14b). The registered plan of pool-link-coverage-3 names caller-runtime (route, compile, observation, checker) and landed-tests (upstream-test), and its environments match pool-link-coverage-2's exactly. setup.py's record function, run in memory with the case pointed at this assessment's comparison, finds the plan complete and nothing withheld. No job was submitted.\n\nThe Setup record section is not written yet. The shared request names a comparison and a routing file that this narrowed assisted-assets view keeps off the disk, so setup.py check, record and judge cannot load the request here, and the shared setup folder is outside what this phase may land. The page gives the command that writes the record in a checkout that is not narrowed, and the alternatives.",
+      "log_sha256": "c6e6bfe8aded0cd5cabd77e1d03c32f67a52c183ab868e4a4ca12bf51c44ac91"
+    }
+  ],
+  "logs": {
+    "c6e6bfe8aded0cd5cabd77e1d03c32f67a52c183ab868e4a4ca12bf51c44ac91": {
+      "bytes": 1138055,
+      "lines": 304,
+      "gzip_bytes": 227479,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-c240e30c02f1972d5b"
+}

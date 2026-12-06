@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-06T07:57:01.611Z",
-  "duration_seconds": 1624758,
+  "ended": "2026-12-06T07:57:23.039Z",
+  "duration_seconds": 1624780,
   "stats": {
     "turns": 590,
-    "api_calls": 6348,
-    "tool_calls": 5533,
+    "api_calls": 6350,
+    "tool_calls": 5535,
     "tool_errors": 44,
     "compactions": 21,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 114749,
-      "output_tokens": 4057302,
-      "cache_read_input_tokens": 2160054127,
-      "cache_creation_input_tokens": 12649765
+      "input_tokens": 114753,
+      "output_tokens": 4058368,
+      "cache_read_input_tokens": 2160379749,
+      "cache_creation_input_tokens": 12654659
     }
   },
   "tools": {
-    "Bash": 4944,
+    "Bash": 4946,
     "SendMessage": 220,
     "Edit": 109,
     "Read": 75,
@@ -445,24 +445,24 @@
     {
       "index": 21,
       "started": "2026-12-06T04:26:13.794Z",
-      "ended": "2026-12-06T07:57:01.611Z",
+      "ended": "2026-12-06T07:57:23.039Z",
       "turns": 3,
-      "api_calls": 38,
+      "api_calls": 40,
       "usage": {
-        "input_tokens": 96,
-        "output_tokens": 27582,
-        "cache_read_input_tokens": 4864877,
-        "cache_creation_input_tokens": 144998
+        "input_tokens": 100,
+        "output_tokens": 28648,
+        "cache_read_input_tokens": 5190499,
+        "cache_creation_input_tokens": 149892
       },
-      "peak_context_tokens": 160626
+      "peak_context_tokens": 165520
     }
   ],
   "log": {
-    "sha256": "c2bc7b078ee8437cfc4fc0fe5b4baea0e5d060ee927eb073b560f5e7e238e737",
-    "bytes": 111249958,
-    "lines": 53559,
-    "gzip_bytes": 18907307,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/c2bc7b078ee8437cfc4fc0fe5b4baea0e5d060ee927eb073b560f5e7e238e737.jsonl.gz"
+    "sha256": "c8556194f6fa8120377c4fc756ba2bf16439400cb4b6a4d15e9129875c818f98",
+    "bytes": 111264342,
+    "lines": 53566,
+    "gzip_bytes": 18909612,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/c8556194f6fa8120377c4fc756ba2bf16439400cb4b6a4d15e9129875c818f98.jsonl.gz"
   },
   "subagents": [
     {
@@ -30039,6 +30039,30 @@
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-c56f36d76d7b-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "c2bc7b078ee8437cfc4fc0fe5b4baea0e5d060ee927eb073b560f5e7e238e737"
+    },
+    {
+      "change_id": "yurlkonslumxqkpxrywupzpspynwxuvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Widen the round-workflow fix brief to what rounds 2 and 3 broke",
+      "body": "At the user's word (2026-12-06), in-the-loop-round-workflow-fixes-brief.md, queued after the concurrency library and not yet started, now covers ten faults instead of six. New: setup ignored plan.json's exact JDK 21 pins for Reactor Core #3707 and the mismatch surfaced only at domain-start; a landing's dead-letter recheck rewrote a sealed round's member handoff, started it outside any round and broke round 3's pinned view; a drained round's turn went to proof-follow-ups by familyPassLimit instead of back to its parent; the home path also stands in queue.jsonl and round results, which check passes; the parent had to repair setup faults itself; and prevention for the night's two provider filter stops, by checking the case brief template and domain prompt against VF-061's precautions without sending the stopped material to any model. The acceptance replays and the hand-off of transfer-10 and proof-follow-ups (both held until this lands) are updated to match.",
+      "log_sha256": "c8556194f6fa8120377c4fc756ba2bf16439400cb4b6a4d15e9129875c818f98"
+    },
+    {
+      "change_id": "sxumznyqxrvvwwmsmqpyqpunkqnrmtyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1825 pool-link-coverage-3: reuse the existing receipts; record blocked by the view",
+      "body": "The brief names the existing setup request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json (case pr-1825). Its lock is pinned and its receipts are ready: landed-tests at tests-run (90334fd130f2, 24 tests), caller-runtime at builds with the runtime closure (df090069cb9c), rebuilt-inputs at builds (13771c05f14b). The registered plan of pool-link-coverage-3 names caller-runtime (route, compile, observation, checker) and landed-tests (upstream-test), and its environments match pool-link-coverage-2's exactly. setup.py's record function, run in memory with the case pointed at this assessment's comparison, finds the plan complete and nothing withheld. No job was submitted.\n\nThe Setup record section is not written yet. The shared request names a comparison and a routing file that this narrowed assisted-assets view keeps off the disk, so setup.py check, record and judge cannot load the request here, and the shared setup folder is outside what this phase may land. The page gives the command that writes the record in a checkout that is not narrowed, and the alternatives.",
+      "log_sha256": "c8556194f6fa8120377c4fc756ba2bf16439400cb4b6a4d15e9129875c818f98"
+    },
+    {
+      "change_id": "yrlkmkonwmrmtzqotqpnwvmolwrzqtnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1825-c56f36d76d7b-brief-setup into the line",
+      "body": "The single-agent run pr-jackson-core-1825-c56f36d76d7b-brief-setup (session c01211ae-2e45-45f6-b3b7-5d646ec36a0b) worked in the workspace proof-line-c240e30c02f1972d5b while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "c8556194f6fa8120377c4fc756ba2bf16439400cb4b6a4d15e9129875c818f98"
     }
   ],
   "logs": {
@@ -34100,6 +34124,12 @@
       "lines": 30790,
       "gzip_bytes": 10568257,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/c832b3cceb3178450e918e25eaf7ef107d5e192e89007d4649ed95225f4f3a28.jsonl.gz"
+    },
+    "c8556194f6fa8120377c4fc756ba2bf16439400cb4b6a4d15e9129875c818f98": {
+      "bytes": 111264342,
+      "lines": 53566,
+      "gzip_bytes": 18909612,
+      "url": null
     },
     "c8840ce439db8587b378771be3a5667f586ec8865e9d5b46fb6ebd6e2202c345": {
       "bytes": 31927842,
