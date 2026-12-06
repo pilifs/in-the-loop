@@ -33124,6 +33124,14 @@
       "summary": "Merge the single-agent run pr-jackson-core-1825-0fd665985893-brief into the line",
       "body": "The single-agent run pr-jackson-core-1825-0fd665985893-brief (session 5aaddcee-537c-4239-86b7-87e9d666f609) worked in the workspace proof-line-42afc590e78a8ca5f6 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "b9361528e100cce05346d4f5442dbcf4a98b0594a023cda6385d6ea92e6563a4"
+    },
+    {
+      "change_id": "qvvypozylrolvlwppptzzounumztotvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-42afc590e78a8ca5f6 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/public/adapter/measure_pool.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "b9361528e100cce05346d4f5442dbcf4a98b0594a023cda6385d6ea92e6563a4"
     }
   ],
   "logs": {
