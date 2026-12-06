@@ -1,0 +1,112 @@
+{
+  "id": "pool-link-permission",
+  "subjectId": "subject-717b9bb83eab",
+  "method": "bounded protocol model",
+  "parentQuestions": [
+    "q1",
+    "q5",
+    "q8"
+  ],
+  "domain": "One initially empty pool slot, pool identities A and B and two non-reentrant actors. Each actor can hold at most one pending delivery. Each abstract action is sequentially consistent. Either actor can link, exchange, enter the callback it selected, then return or throw. The two exits are distinct actions. The finite state space covers every finite operation prefix.",
+  "statement": "Every successful installation supplies one permission for its pool. A release moves the selected permission from the slot to its actor. Entry at that pool spends it once, including when another actor installs the same pool before entry or the callback later throws. No finite prefix enters a callback twice for one installation.",
+  "control": "Compare every enabled actor/action and its resulting state against the independent successor relation. Require reachable examples of an empty exchange, same-pool and distinct-pool relinks while delivery is pending, first entry, normal exit and throwing exit. Challenge the checker with the missing-actor, missing-throw and wrong-pool controls and the copy and replay faults.",
+  "falsifier": "A selected installation with two callback entries, an entry delivered to the wrong pool, or a mismatch in conservation contradicts the model prediction. Record the first missing or extra labelled transition, wrong successor, accepted fault, failed reachability check or incomplete TLC exploration.",
+  "limitation": "The unbounded prefix length belongs to this finite abstract relation. A Java conclusion requires a correspondence receipt for every admitted original bytecode edge, including another actor acting after the PC 12 exchange and before PC 22 dispatch. Constructor publication, reentrant or arbitrary callbacks, further writers, weak-memory outcomes, fairness and liveness are outside the model.",
+  "implementationSides": [],
+  "registration": "protocol-question.json",
+  "registrationSha256": "603ec61f8a8d93e0c255f76ca7d8bf6b5321ef4e84a81a9caeebb51cd3a7b215",
+  "status": "established",
+  "attempts": [
+    {
+      "job": "20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "sourceCommit": "49309659a09df39eefd1235a9a13f1c2db7852c3",
+      "receiptSha256": "27f4bb861131f7a1dd911b8450aaffd9a588396d35b0a940673908e5ef1575e8",
+      "wallSeconds": 1.4,
+      "receipt": "runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/result.json"
+    }
+  ],
+  "generated": 3115,
+  "distinct": 657,
+  "remaining": 0,
+  "stateChecks": {
+    "empty-release": {
+      "matchingStates": 14,
+      "values": {
+        "slot": 0,
+        "inLeft": false
+      }
+    },
+    "same-pool-relink": {
+      "matchingStates": 3,
+      "values": {
+        "chosen": true,
+        "entries": 0
+      }
+    },
+    "distinct-pool-relink": {
+      "matchingStates": 3,
+      "values": {
+        "chosen": true,
+        "entries": 0
+      }
+    },
+    "spent-at-entry": {
+      "matchingStates": 22,
+      "values": {
+        "chosen": true,
+        "entries": 1
+      }
+    },
+    "exceptional-exit-after-spend": {
+      "matchingStates": 32,
+      "values": {
+        "left": 0,
+        "inLeft": false
+      }
+    },
+    "normal-exit-after-spend": {
+      "matchingStates": 32,
+      "values": {
+        "left": 0,
+        "inLeft": false
+      }
+    }
+  },
+  "invariants": [
+    "Types",
+    "Conservation",
+    "AtMostOnce"
+  ],
+  "successorCover": {
+    "profile": "one-slot-permission/v1",
+    "semanticStates": 160,
+    "enabledTransitions": 656,
+    "transitionsByAction": {
+      "link A": 104,
+      "link B": 104,
+      "select link A": 10,
+      "select link B": 10,
+      "exchange": 104,
+      "enter callback": 108,
+      "return": 108,
+      "throw": 108
+    },
+    "actors": 2,
+    "slots": 1,
+    "poolIdentities": 2,
+    "operationCountBound": null,
+    "scope": "abstract protocol",
+    "implementationSides": []
+  },
+  "receipt": "runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/result.json",
+  "job": "20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7",
+  "output": "runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/tlc-output.txt",
+  "states": "runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/states.txt",
+  "readerProposal": {
+    "id": "f73d82d862656277497a678515ca0e4ac8e732639a47e4f813c8e9cd04f7dd8d",
+    "path": "proposals/f73d82d862656277497a678515ca0e4ac8e732639a47e4f813c8e9cd04f7dd8d/proposal.json",
+    "sha256": "3ce10536cbbd2ca821f3221bbe42ca1d3afeb8aee8deab24ae4ec3e8a853b377"
+  }
+}

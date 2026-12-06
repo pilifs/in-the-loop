@@ -1,0 +1,227 @@
+{
+  "claim": "q8",
+  "side": "fix",
+  "entry": "PoolPrefix#twoReleases(I)Z",
+  "bounds": {
+    "unwind": 32,
+    "maxArrayLength": 96,
+    "seconds": 60
+  },
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/8c6c4c732687d809644113507ec96f3832fe4373/jvmcontract",
+    "prove",
+    "PoolPrefix#twoReleases(I)Z",
+    "--classes",
+    "/tmp/tmp1qvnq69o/schedule-classes",
+    "--classpath",
+    "/tmp/tmp1qvnq69o/classpath/fix/jackson-core-3.3.1-SNAPSHOT.jar:/tmp/tmp1qvnq69o/classpath/dependencies/fastdoubleparser-2.0.1.jar",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--assume",
+    "mode >= 0 && mode <= 1",
+    "--assert",
+    "result",
+    "--timeout",
+    "60",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--json"
+  ],
+  "classpath": [
+    {
+      "file": "fix/jackson-core-3.3.1-SNAPSHOT.jar",
+      "sha256": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+    },
+    {
+      "file": "dependencies/fastdoubleparser-2.0.1.jar",
+      "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+    }
+  ],
+  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+  "callerClasses": {
+    "PoolFixture$Pool.class": "e386dff3b53476edf548b1c50473696e83f385d0bb4ff3f0370b3082cf00a436",
+    "PoolFixture.class": "0c9e99486efa622d20b663a08fa6999cc07521c8f1d35cab8a2ca9d006f9ff94",
+    "PoolPrefix$Counting.class": "44efca88ef15f6a115618b37d8944fcfcc321cc838d868937fadc7dd0eba757a",
+    "PoolPrefix$Other.class": "0ffa08c597bfa540afdb32151d9d9e80a0fff54de7e932cb481deb7fd8f6404e",
+    "PoolPrefix.class": "303148729c9d4162dd6da9c3f9f84361b074fb54e656988baf506ce280c59c31",
+    "PoolSchedule.class": "5d658453af1e14403d4edc68cdc194db538237d1d8b695022bf046dcfd8998a0",
+    "PublicCaller.class": "01942982881bebeee0b1e8762059a1f9c7529aca391ed67ad68c9e77214ab438",
+    "ScheduledActors.class": "2731c4579c13b9c413cd99750a00b7453467e513de706384b50a4f19dc4219e5"
+  },
+  "jvmReadbacks": {
+    "0": "true",
+    "1": "true"
+  },
+  "exitCode": 1,
+  "verdicts": [
+    {
+      "wire_version": 1,
+      "verdict": "unverifiable",
+      "target": "PoolPrefix#twoReleases(I)Z",
+      "domain": "mode: int",
+      "assume": "mode >= 0 && mode <= 1",
+      "assert": "result",
+      "throws": [],
+      "throws_checked": [],
+      "counterexample": null,
+      "proof": null,
+      "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13 (java.lang.Thread.<init>() at PoolPrefix$Other.<init>:23). With --gaps assume it assumes instead that java.lang.Thread.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "statement": "/tmp/jvmcontract-property-1853-1796545502964238170-0/harness/PropertyHarness.java",
+      "findings": [
+        {
+          "rule_id": "unverifiable",
+          "message": "PoolPrefix#twoReleases(I)Z cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13 (java.lang.Thread.<init>() at PoolPrefix$Other.<init>:23). With --gaps assume it assumes instead that java.lang.Thread.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+          "uri": null,
+          "line": 35
+        }
+      ],
+      "output": "✗ PoolPrefix#twoReleases(I)Z cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13 (java.lang.Thread.<init>() at PoolPrefix$Other.<init>:23). With --gaps assume it assumes instead that java.lang.Thread.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
+      "work": "/tmp/jvmcontract-property-1853-1796545502964238170-0",
+      "search": {
+        "engine": "native",
+        "checker": "jvmcontract's own checker (CaDiCaL)",
+        "seconds": 0.008133826,
+        "properties": 1,
+        "unwind": 32,
+        "max_array_length": 96,
+        "stage": null,
+        "native": {
+          "paths": 4,
+          "merges": 0,
+          "solver_calls": 3,
+          "solving_seconds": 5.5435e-05,
+          "gates_evaluated": 94,
+          "evaluating_seconds": 5.219e-06,
+          "divisions": 0,
+          "divisions_built": 0,
+          "multiplications": 0,
+          "multiplications_built": 0,
+          "variables": 125,
+          "clauses": 307,
+          "seconds": 0.006544582,
+          "loading_seconds": 0.001907514,
+          "decoding_seconds": 8.5158e-05,
+          "encoding_seconds": 6.9281e-05,
+          "witness_seconds": 0.0
+        },
+        "gap_mode": "strict",
+        "gaps": [
+          {
+            "id": "jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13",
+            "kind": "jdk-constructor",
+            "call": "java.lang.Thread.<init>()",
+            "sites": [
+              "PoolPrefix$Other.<init>:23"
+            ],
+            "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
+            "treatment": "refused"
+          }
+        ],
+        "deadline_seconds": 60.0,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.007,
+            "ended": "no-verdict",
+            "ending": "no-verdict",
+            "phases": {
+              "loading": 0.002,
+              "lowering": 0.0,
+              "symbolic": 0.004,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 125,
+              "clauses": 307
+            }
+          }
+        ],
+        "phases": {
+          "seconds": 0.02,
+          "setup": 0.002,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.007,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.011
+        }
+      },
+      "stated": {
+        "kind": "property",
+        "domain": {
+          "parameters": [
+            {
+              "name": "mode",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            }
+          ],
+          "shared_arrays": false,
+          "text": "mode: int"
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "mode >= 0 && mode <= 1",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "observations": {
+          "result": "the result and the parameters, against result",
+          "exceptions": "none may be thrown"
+        },
+        "bounds": {
+          "unwind": 32,
+          "max_array_length": null,
+          "complete": false
+        },
+        "models": {
+          "used": true,
+          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+          "classes": 40,
+          "jdk": "21.0.13"
+        },
+        "checker": {
+          "engine": "native",
+          "name": "jvmcontract's own checker (CaDiCaL)",
+          "solver": "CaDiCaL 1.9.5 (bundled)",
+          "fallback": null,
+          "sat": {
+            "solver": "CaDiCaL",
+            "version": "1.9.5",
+            "source": "bundled by the Rust crate cadical 0.1.16",
+            "configuration": [
+              "CaDiCaL's default options",
+              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+              "the run's deadline through CaDiCaL's terminate callback",
+              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+            ]
+          }
+        },
+        "gap_mode": "strict",
+        "confirmation": null
+      }
+    }
+  ],
+  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PoolPrefix#twoReleases(I)Z\",\n    \"domain\": \"mode: int\",\n    \"assume\": \"mode >= 0 && mode <= 1\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13 (java.lang.Thread.<init>() at PoolPrefix$Other.<init>:23). With --gaps assume it assumes instead that java.lang.Thread.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\",\n    \"statement\": \"/tmp/jvmcontract-property-1853-1796545502964238170-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PoolPrefix#twoReleases(I)Z cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13 (java.lang.Thread.<init>() at PoolPrefix$Other.<init>:23). With --gaps assume it assumes instead that java.lang.Thread.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\",\n        \"uri\": null,\n        \"line\": 35\n      }\n    ],\n    \"output\": \"✗ PoolPrefix#twoReleases(I)Z cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13 (java.lang.Thread.<init>() at PoolPrefix$Other.<init>:23). With --gaps assume it assumes instead that java.lang.Thread.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\\n\",\n    \"work\": \"/tmp/jvmcontract-property-1853-1796545502964238170-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.008133826,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 4,\n        \"merges\": 0,\n        \"solver_calls\": 3,\n        \"solving_seconds\": 0.000055435,\n        \"gates_evaluated\": 94,\n        \"evaluating_seconds\": 5.219e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 125,\n        \"clauses\": 307,\n        \"seconds\": 0.006544582,\n        \"loading_seconds\": 0.001907514,\n        \"decoding_seconds\": 0.000085158,\n        \"encoding_seconds\": 0.000069281,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"gaps\": [\n        {\n          \"id\": \"jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13\",\n          \"kind\": \"jdk-constructor\",\n          \"call\": \"java.lang.Thread.<init>()\",\n          \"sites\": [\n            \"PoolPrefix$Other.<init>:23\"\n          ],\n          \"approximation\": \"constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments\",\n          \"treatment\": \"refused\"\n        }\n      ],\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.007,\n          \"ended\": \"no-verdict\",\n          \"ending\": \"no-verdict\",\n          \"phases\": {\n            \"loading\": 0.002,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.004,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 125,\n            \"clauses\": 307\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.02,\n        \"setup\": 0.002,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.007,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.011\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"mode\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"mode: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"mode >= 0 && mode <= 1\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
+  "stderr": "",
+  "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13 (java.lang.Thread.<init>() at PoolPrefix$Other.<init>:23). With --gaps assume it assumes instead that java.lang.Thread.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+}

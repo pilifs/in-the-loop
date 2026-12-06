@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7",
+  "title": "Check the Jackson pool-link permission model and its negative controls",
+  "description": "Run the frozen model of two actors and one selected installation. Reopen the complete labelled graph and reject dropped actor or throw edges, a wrong pool, copying and replay on the collected dump. The result concerns the registered abstract actions.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "protocol:tlc"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3"
+    ],
+    "proof-generation": [
+      "4b0c40e0e12217c9ef1ffc95434e1c828e0269ba654d37657c4339549dc00581"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1825-c56f36d76d7b-brief"
+    ],
+    "proof-family": [
+      "in-the-loop-concurrency-proof-library"
+    ]
+  },
+  "expected": "The complete TLC queue, independent successor cover and rejection or double-entry witnesses for all five controls.",
+  "case": "pr-jackson-core-1825-c56f36d76d7b",
+  "batch": {
+    "id": "pr-jackson-core-1825-c56f36d76d7b",
+    "row": "pool-link-permission-model",
+    "work": "3e588eb76d6bf5ea796e562b7d40babdde81d7a7eea05f0c58262e27b4f442f1"
+  },
+  "submitted": {
+    "at": "2026-12-06T07:16:05.525964+00:00"
+  },
+  "requires": [
+    "java",
+    "tlc"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "768M",
+    "duration": "30s",
+    "memoryLimit": "1500M",
+    "timeout": "4m"
+  },
+  "steps": [
+    {
+      "name": "Check all abstract successors and exercise the registered faults",
+      "run": "python3 verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model_controls.py 603ec61f8a8d93e0c255f76ca7d8bf6b5321ef4e84a81a9caeebb51cd3a7b215",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs"
+  ]
+}

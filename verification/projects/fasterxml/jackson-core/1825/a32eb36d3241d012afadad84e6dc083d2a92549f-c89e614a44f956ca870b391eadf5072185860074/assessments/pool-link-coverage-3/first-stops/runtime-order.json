@@ -1,0 +1,32 @@
+{
+  "command": "brief_queue.py project-job",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "assessment": "pool-link-coverage-3",
+  "operation": "project_evidence.ordered_inputs attempts to look up jars[side] with side equal to receipt",
+  "diagnostic": "KeyError: 'receipt'",
+  "requested": {
+    "cache": "prepared",
+    "jdk": "21.0.13.0+9-tem",
+    "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+    "deployments": {
+      "pins": {
+        "classpath": {
+          "receipt": {
+            "module": "."
+          }
+        },
+        "providers": {
+          "tools.jackson.core.util.BufferRecycler": 0
+        },
+        "parameterNames": true
+      }
+    },
+    "sha256": {}
+  },
+  "receiptKey": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3",
+  "resolution": "Materialize the root module order using project_worker.scoped with this task and its original JAR inventory. The emitted launch order equals public/runtime.json."
+}
