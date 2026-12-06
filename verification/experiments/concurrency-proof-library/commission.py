@@ -141,28 +141,35 @@ def rerun(number, folder, target, prior, out, trial):
     return decisions, numbered
 
 
+def verified_collection(record):
+    """Reopen one original collector and each file its output inventory names."""
+    result_file = ROOT / record["receipt"]
+    raw = gzip.decompress((ROOT / record["archivedReceipt"]).read_bytes())
+    if hashlib.sha256(raw).hexdigest() != record["receiptSha256"]:
+        raise ValueError(f"{record['job']} collector receipt differs")
+    if result_file.is_file() and result_file.read_bytes() != raw:
+        raise ValueError(f"{record['job']} archived and published receipts disagree")
+    result = json.loads(raw)
+    inventory = {item["path"]: item["sha256"] for item in result["outputs"]}
+    if ((result["id"], result["status"], result["sourceCommit"]) !=
+            (record["job"], record["status"], record["source"]) or inventory != record["outputs"]):
+        raise ValueError(f"{record['job']} job or output inventory differs")
+    files = {}
+    for name, expected in inventory.items():
+        path = ROOT / record.get("retained", {}).get(name, name)
+        if digest(path) != expected:
+            raise ValueError(f"{name} differs from its collector")
+        files[name] = path
+    return result, files
+
+
 def read_results():
     """Read the immutable receipt index and reproduce the counts without launching a checker."""
     records = read(HERE / "commissioning-receipts.json")["jobs"]
     batches = {}
     for record in records:
-        result_file = ROOT / record["receipt"]
-        raw = gzip.decompress((ROOT / record["archivedReceipt"]).read_bytes())
-        if hashlib.sha256(raw).hexdigest() != record["receiptSha256"]:
-            raise ValueError(f"{record['job']} collector receipt differs")
-        if result_file.is_file() and result_file.read_bytes() != raw:
-            raise ValueError(f"{record['job']} archived and published receipts disagree")
-        result = json.loads(raw)
-        inventory = {item["path"]: item["sha256"] for item in result["outputs"]}
-        if ((result["id"], result["status"], result["sourceCommit"]) !=
-                (record["job"], record["status"], record["source"]) or inventory != record["outputs"]):
-            raise ValueError(f"{record['job']} job or output inventory differs")
-        files = {}
-        for name, expected in inventory.items():
-            path = ROOT / record.get("retained", {}).get(name, name)
-            if digest(path) != expected:
-                raise ValueError(f"{name} differs from its collector")
-            files[name] = path
+        result, files = verified_collection(record)
+        inventory = record["outputs"]
         row = {"status": result["status"], "job": result["id"], "stepSeconds": result["steps"][0]["wallSeconds"]}
         batches.setdefault(record["batch"], {})[record["example"]] = row
         if result["status"] != "passed":
@@ -186,9 +193,113 @@ def read_results():
     return batches
 
 
+def read_atomics():
+    """Recover the native decisions and independent JVM observations from each numbered attempt."""
+    rows = []
+    for entry in read(HERE / "round-2/atomic-jobs.json")["jobs"]:
+        job, files = verified_collection(entry)
+        tasks = {}
+        for name, path in files.items():
+            if path.name != "result.json" or "/receipts/" not in name:
+                continue
+            receipt = read(path)
+            claim = receipt["claim"]["statement"]["claim"]
+            task, attempt = claim["task"], receipt["attempt"]["id"]
+            prefix = Path(name).parent
+            journal = prefix.parent / "executions" / attempt
+            raw, = read(files[(journal / "checker.json").as_posix()])["outcomes"]
+            execution = read(files[(journal / "attempt.json").as_posix()])
+            checker = execution["checker"]
+            decision = receipt["conclusion"]
+            verdicts = {"verified": "established", "violation": "refuted", "unverifiable": "unresolved"}
+            if (task in tasks or prefix.name != attempt or execution["claimKey"] != claim["key"]
+                    or receipt["attempt"]["pipeline"]["jobId"] != job["id"]
+                    or checker["commit"] != job["sourceCommit"] or checker["libTree"] != job["jvmcontract"]["libTree"]
+                    or raw["stated"]["checker"]["engine"] != "native" or raw["stated"]["gap_mode"] != "strict"
+                    or (raw["assume"], raw["assert"]) != (claim["assume"], claim["assert"])
+                    or verdicts[raw["verdict"]] != decision["status"]):
+                raise ValueError(f"{name}: the raw native result or claim binding differs")
+            controls = read(files[(prefix / "records/controls.json").as_posix()])["records"]
+            measured = {}
+            for control in controls:
+                observations = control["observations"]
+                if (control["status"] != "exited" or control["exitCode"] != 0 or control["revision"] in measured
+                        or any(type(r.get("input")) is not int or type(r.get("result")) is not int for r in observations)
+                        or [r["input"] for r in observations] != list(range(14))):
+                    raise ValueError(f"{name}: incomplete original JVM control")
+                measured[control["revision"]] = [r["result"] for r in observations]
+            if set(measured) != set(receipt["claim"]["target"]["revisions"]):
+                raise ValueError(f"{name}: the independent JVM did not run every declared revision")
+            tasks[task] = {"status": decision["status"], "expectation": decision["expectation"],
+                           "vacuous": decision["vacuous"], "claimKey": claim["key"], "firstStop": raw.get("problem"),
+                           "replay": receipt["evidence"].get("replay"), "jvmValues": measured,
+                           "jdkRelease": checker["jdkRelease"],
+                           "entryClasses": {rev: binding["classSha256"] for rev, binding in checker["entryBindings"].items()},
+                           "classpath": {rev: [a["sha256"] for a in jars] for rev, jars in checker["classpath"].items()}}
+            if raw.get("counterexample"):
+                candidate = raw["counterexample"]
+                tasks[task]["witness"] = {"inputs": candidate["inputs"], "outcome": candidate["outcome"]}
+            if claim.get("expectedRefusal") and decision["expectation"] == "yes" and raw.get("problem") != claim["expectedRefusal"]:
+                raise ValueError(f"{name}: matched a different refusal")
+        rows.append({"job": job["id"], "source": job["sourceCommit"], "status": job["status"], "tasks": tasks,
+                     "steps": [{"name": s["name"], "status": s["status"], "exit": s["exitCode"],
+                                "seconds": s["wallSeconds"]} for s in job["steps"]],
+                     "peakBytes": job["usage"]["peakMemoryBytes"]})
+    return rows
+
+
+def replay_atomics():
+    """Requalify the sealed outputs and replay the solver's typed wrong-array input in a fresh JVM."""
+    opening, measured = read_atomics()
+    before = opening["tasks"]["cells"]
+    tasks = measured["tasks"]
+    expected = {"cells": "established", "wrong-array": "refuted", "weak": "unresolved"}
+    if (before["status"] != "unresolved" or "MethodHandles.arrayElementVarHandle" not in before["firstStop"]
+            or {name: row["status"] for name, row in tasks.items()} != expected
+            or any(row["expectation"] != "yes" or row["vacuous"] for row in tasks.values())
+            or before["claimKey"] != tasks["cells"]["claimKey"] or before["claimKey"] != tasks["wrong-array"]["claimKey"]):
+        raise ValueError("the sealed opening or one of the registered native outcomes differs")
+    original = before["jvmValues"]["original"]
+    changed = tasks["wrong-array"]["jvmValues"]["redirected"]
+    differences = [(i, a, b) for i, (a, b) in enumerate(zip(original, changed, strict=True)) if a != b]
+    candidate = tasks["wrong-array"]["witness"]
+    if (any(before[key] != tasks["cells"][key] for key in ("entryClasses", "classpath", "jdkRelease"))
+            or tasks["cells"]["jvmValues"]["original"] != original or differences != [(4, 201, 12)]
+            or candidate != {"inputs": [{"name": "code", "type": "int", "value": 4}], "outcome": "12"}
+            or tasks["wrong-array"]["replay"] != {"by": "jvm", "reproduced": True}):
+        raise ValueError("the original JVM observation or typed native witness differs")
+    with tempfile.TemporaryDirectory() as work:
+        inputs = Path(work) / "inputs.json"
+        inputs.write_text(json.dumps({"inputs": candidate["inputs"]}))
+        replay = subprocess.run([sys.executable, str(BUILD), "650", "--task", "wrong-array",
+                                 "--replay-witness", str(inputs)], cwd=ROOT, capture_output=True, text=True, check=True)
+        review = json.loads(replay.stdout)
+    folder = ROOT / "examples/650-reference-array-atomics"
+    path = folder / review["path"]
+    packet = read(path)
+    side = packet["sides"]["redirected"]
+    if (review["status"] != "witness-reproduced" or packet["reproduced"] is not True
+            or packet["claimKey"] != tasks["wrong-array"]["claimKey"] or packet["inputs"] != candidate["inputs"]
+            or packet["observations"] != ["result", "exception"] or side["values"] != [12, None]
+            or packet["jdkRelease"] != tasks["wrong-array"]["jdkRelease"]
+            or side["entryClassSha256"] != tasks["wrong-array"]["entryClasses"]["redirected"]
+            or side["classpath"] != tasks["wrong-array"]["classpath"]["redirected"]
+            or side["admitted"] is not True or side["satisfies"] is not False):
+        raise ValueError("fresh original JVM did not reproduce the typed wrong-array witness")
+    return {"measurements": [opening, measured], "differentSelectors": differences,
+            "freshWitness": {"path": path.relative_to(ROOT).as_posix(), "sha256": digest(path), "values": side["values"],
+                             "inputs": packet["inputs"], "entryClassSha256": side["entryClassSha256"]}}
+
+
 def main():
     if sys.argv[1:] == ["--read-results"]:
         print(json.dumps(read_results(), indent=2))
+        return
+    if sys.argv[1:] == ["--read-atomics"]:
+        print(json.dumps(read_atomics(), indent=2))
+        return
+    if sys.argv[1:] == ["--replay-atomics"]:
+        print(json.dumps(replay_atomics(), indent=2))
         return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trial", choices=("baseline", "baseline-repeat", "qualified", "qualified-repeat"))

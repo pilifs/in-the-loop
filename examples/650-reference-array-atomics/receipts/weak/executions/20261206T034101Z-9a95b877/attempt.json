@@ -1,0 +1,312 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261206T034101Z-9a95b877",
+  "task": "weak",
+  "claimKey": "01732d4cca733388",
+  "revisions": [
+    "original"
+  ],
+  "startedAt": "2026-12-06T03:41:01.633179+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 600
+  },
+  "strategy": {
+    "engine": "native",
+    "gaps": "strict"
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f",
+  "sourceCommit": "69aeb5027ec965b0992033574313e639ed469f59",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "stage": "artifacts-ready",
+      "elapsedSeconds": 0.9352
+    },
+    {
+      "stage": "controls-returned",
+      "elapsedSeconds": 1.0005
+    },
+    {
+      "stage": "invocation-bound",
+      "elapsedSeconds": 1.0401
+    },
+    {
+      "stage": "checker-returned",
+      "elapsedSeconds": 1.0716
+    },
+    {
+      "stage": "receipt-published",
+      "elapsedSeconds": 1.1595
+    }
+  ],
+  "status": "completed",
+  "lastCompletedStage": "receipt-published",
+  "bindings": {
+    "original": {
+      "revision": "fixture:original",
+      "target": {
+        "class": "arrayops.Cells",
+        "method": "weakControl",
+        "descriptor": "(I)Z",
+        "loadedFrom": "original.jar",
+        "classSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63"
+      },
+      "jdk": {
+        "feature": "25",
+        "version": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "release": {
+          "JAVA_VERSION": "25.0.5",
+          "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "1076c5acfaa9c5bb58b43c5b53f1cfe20a24508816f71406d31586032722fe87",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from driver"
+        },
+        {
+          "path": "original.jar",
+          "sha256": "dd7fff5e3986072fc8b28fc631298686bf52a6c219abd96479bc74477b37fe65",
+          "role": "original",
+          "coordinates": null,
+          "origin": "built from original by the fixture recipe"
+        }
+      ]
+    }
+  },
+  "bindingId": "9bdf62e2893c48d3c83376789eefbd67895fc4d5cfa757076fbe4247be72c141",
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/2e772f19dec4d0393d35803909fb19dec854a11d/jvmcontract",
+    "prove",
+    "arrayops.Cells#weakControl(int)",
+    "--classes",
+    "prepare/original/original.jar",
+    "--assume",
+    "index >= 0 && index < 2",
+    "--assert",
+    "result == true",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--unwind",
+    "12",
+    "--max-array-length",
+    "4",
+    "--timeout",
+    "600",
+    "--work",
+    "verifier/work",
+    "--report",
+    "verifier/report",
+    "--json"
+  ],
+  "checker": {
+    "jvmcontract": "2058142e02b1e895de0929245f76aaf695ede6b75fcba0daa601026ceb6b7994",
+    "commit": "69aeb5027ec965b0992033574313e639ed469f59",
+    "libTree": "2e772f19dec4d0393d35803909fb19dec854a11d",
+    "command": "prove",
+    "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+    "jdkFeature": "21",
+    "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "jdkRelease": {
+      "JAVA_VERSION": "21.0.13",
+      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+      "OS_ARCH": "x86_64"
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "bounds": {
+      "unwind": 12,
+      "maxArrayLength": 4
+    },
+    "timeout": 600,
+    "scope": {
+      "label": "constructed-fixture",
+      "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
+      "method": "arrayops.Cells#weakControl(I)Z",
+      "revisions": {
+        "original": {
+          "commit": "fixture:original",
+          "loadedFrom": "original.jar",
+          "classSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63",
+          "origin": "built from original by the fixture recipe",
+          "parameters": {
+            "names": [
+              "index"
+            ],
+            "recordedIn": "MethodParameters"
+          }
+        }
+      },
+      "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
+      "models": [],
+      "assumptions": []
+    },
+    "classpath": {
+      "original": [
+        {
+          "path": "original.jar",
+          "sha256": "dd7fff5e3986072fc8b28fc631298686bf52a6c219abd96479bc74477b37fe65",
+          "role": "original"
+        }
+      ]
+    },
+    "checkedEntry": "arrayops.Cells#weakControl(I)Z",
+    "entryBindings": {
+      "original": {
+        "entry": "arrayops.Cells#weakControl(I)Z",
+        "classSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63",
+        "loadedFrom": "original.jar",
+        "subject": "arrayops.Cells#weakControl(I)Z",
+        "subjectClassSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63"
+      }
+    },
+    "recipe": {
+      "kind": "direct-method",
+      "command": "prove",
+      "subject": "arrayops.Cells#weakControl(I)Z",
+      "checkedEntry": "arrayops.Cells#weakControl(I)Z",
+      "arguments": [
+        {
+          "field": "assume",
+          "flag": "--assume",
+          "value": "index >= 0 && index < 2"
+        },
+        {
+          "field": "assert",
+          "flag": "--assert",
+          "value": "result == true"
+        },
+        {
+          "field": "engine",
+          "flag": "--engine",
+          "value": "native"
+        },
+        {
+          "field": "gaps",
+          "flag": "--gaps",
+          "value": "strict"
+        },
+        {
+          "field": "bounds.unwind",
+          "flag": "--unwind",
+          "value": "12"
+        },
+        {
+          "field": "bounds.maxArrayLength",
+          "flag": "--max-array-length",
+          "value": "4"
+        }
+      ],
+      "checkerDefaults": {
+        "observations": {
+          "values": [
+            "result",
+            "exception"
+          ],
+          "evidence": "stated.observations"
+        },
+        "nullable": {
+          "values": [],
+          "evidence": "stated.domain"
+        },
+        "mayAlias": {
+          "values": [],
+          "evidence": "stated.domain"
+        }
+      },
+      "preparation": "Bind each original class and the ordered classpath of its revision by digest."
+    },
+    "commits": {
+      "original": "fixture:original"
+    },
+    "environment": {
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "TZ": "UTC",
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "JVMCONTRACT_JBMC_MEMORY_MB": "6656",
+      "JVMCONTRACT_JAVA_OPTS": "-Xmx4300m",
+      "JVMCONTRACT_JAR_RELEASE": "21"
+    },
+    "cwd": "the attempt directory",
+    "probe": {
+      "original": {
+        "argv": [
+          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/2e772f19dec4d0393d35803909fb19dec854a11d/jvmcontract",
+          "gaps",
+          "--target",
+          "arrayops.Cells#weakControl(int)",
+          "--classes",
+          "prepare/original/original.jar",
+          "--json"
+        ],
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.016,
+        "stdout": "verifier/probe-original.stdout",
+        "stderr": "verifier/probe-original.stderr",
+        "gaps": [
+          {
+            "id": "jdk-primitive-method:java.lang.invoke.VarHandle.weakCompareAndSet([Ljava/lang/Object;ILjava/lang/Void;Larrayops/Cells$Marker;)Z@jdk-21.0.13",
+            "kind": "jdk-primitive-method",
+            "call": "java.lang.invoke.VarHandle.weakCompareAndSet(java.lang.Object[], int, java.lang.Void, arrayops.Cells$Marker)",
+            "sites": [
+              "arrayops.Cells.weakControl:78"
+            ]
+          },
+          {
+            "id": "jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13",
+            "kind": "jdk-static-method",
+            "call": "java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class)",
+            "sites": [
+              "arrayops.Cells.<clinit>:7"
+            ]
+          }
+        ]
+      }
+    },
+    "usage": {
+      "cpuSeconds": 0.021,
+      "peakRssBytes": 86077440,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    }
+  },
+  "budgetExhausted": false,
+  "usage": {
+    "cpuSeconds": 0.021,
+    "peakRssBytes": 86077440,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+  },
+  "checkerEvidence": "checker.json",
+  "checkerStatus": "exited",
+  "checkerSeconds": 0.031,
+  "missing": [
+    "eligible conclusion"
+  ],
+  "receipt": "receipts/weak/20261206T034101Z-9a95b877/result.json",
+  "preparedClaim": "5774c8b5ad3bdf7b",
+  "firstBlocker": "outside the fragment: unsupported reference-array VarHandle access weakCompareAndSet([Ljava/lang/Object;ILjava/lang/Void;Larrayops/Cells$Marker;)Z at arrayops/Cells.weakControl bytecode 18",
+  "endedAt": "2026-12-06T03:41:02.792746+00:00"
+}

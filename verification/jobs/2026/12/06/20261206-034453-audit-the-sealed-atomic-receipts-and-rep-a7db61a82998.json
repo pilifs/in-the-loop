@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998",
+  "title": "Audit the sealed atomic receipts and replay their Java witness",
+  "description": "Recover the completed numbered tasks from the earlier job whose last reporting command was unavailable. Use Python to reopen both original collector receipts, every SHA-bound output, the exact weak-CAS refusal and the fourteen independent JVM observations. Replay the original typed wrong-array witness on a freshly compiled JVM target. Retain the failed job and both measured proof results.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "target:replay"
+    ]
+  },
+  "expected": "Both immutable collections match their recorded hashes. The fixed checker establishes the original fourteen selectors, refutes only the wrong-array selector, and refuses exactly the registered weak access. A fresh JVM returns 12 normally at selector four.",
+  "case": "concurrency-proof-library",
+  "submitted": {
+    "at": "2026-12-06T03:44:53+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-in-the-loop-concurrency-proof-library"
+  },
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "1G",
+    "duration": "30s",
+    "memoryLimit": "2G",
+    "timeout": "4m"
+  },
+  "steps": [
+    {
+      "name": "Check sealed evidence and replay the received witness",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py --replay-atomics > verification/experiments/concurrency-proof-library/round-2/qualified.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/concurrency-proof-library/round-2/qualified.json",
+    "examples/650-reference-array-atomics/receipts/wrong-array/executions"
+  ]
+}

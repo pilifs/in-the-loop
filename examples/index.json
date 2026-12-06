@@ -32818,12 +32818,12 @@
           "wrong-array",
           "weak"
         ],
-        "readiness": "scaffolded",
+        "readiness": "executable",
         "taskReadiness": {
           "replay": "scaffolded",
-          "cells": "scaffolded",
-          "wrong-array": "scaffolded",
-          "weak": "scaffolded"
+          "cells": "executable",
+          "wrong-array": "executable",
+          "weak": "executable"
         },
         "expected": {
           "replay": null,
@@ -32832,9 +32832,9 @@
           "weak": "unresolved"
         },
         "claims": {
-          "cells": null,
-          "wrong-array": null,
-          "weak": null
+          "cells": "established",
+          "wrong-array": "refuted",
+          "weak": "unresolved"
         },
         "receipts": {
           "replay": {
@@ -32842,6 +32842,30 @@
             "attempt": "20261206T030109Z-ec99ffb2",
             "execution": "completed",
             "status": null,
+            "expectation": "yes",
+            "attempts": 1
+          },
+          "cells": {
+            "path": "receipts/cells/20261206T034058Z-a490d12e/result.json",
+            "attempt": "20261206T034058Z-a490d12e",
+            "execution": "completed",
+            "status": "established",
+            "expectation": "yes",
+            "attempts": 2
+          },
+          "wrong-array": {
+            "path": "receipts/wrong-array/20261206T034059Z-f2204e4b/result.json",
+            "attempt": "20261206T034059Z-f2204e4b",
+            "execution": "completed",
+            "status": "refuted",
+            "expectation": "yes",
+            "attempts": 1
+          },
+          "weak": {
+            "path": "receipts/weak/20261206T034101Z-9a95b877/result.json",
+            "attempt": "20261206T034101Z-9a95b877",
+            "execution": "completed",
+            "status": "unresolved",
             "expectation": "yes",
             "attempts": 1
           }
