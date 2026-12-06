@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T13:26:12.716Z",
-  "duration_seconds": 1799926,
+  "ended": "2026-12-06T13:29:20.772Z",
+  "duration_seconds": 1800114,
   "stats": {
     "turns": 3144,
-    "api_calls": 13425,
-    "tool_calls": 11747,
+    "api_calls": 13428,
+    "tool_calls": 11750,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 33484,
-      "output_tokens": 5333827,
-      "cache_read_input_tokens": 4382496285,
-      "cache_creation_input_tokens": 18331559
+      "input_tokens": 33490,
+      "output_tokens": 5335136,
+      "cache_read_input_tokens": 4383790247,
+      "cache_creation_input_tokens": 18334679
     }
   },
   "tools": {
-    "Bash": 11242,
+    "Bash": 11245,
     "SendMessage": 254,
     "Edit": 78,
     "ToolSearch": 39,
@@ -521,24 +521,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T13:26:12.716Z",
+      "ended": "2026-12-06T13:29:20.772Z",
       "turns": 66,
-      "api_calls": 386,
+      "api_calls": 389,
       "usage": {
-        "input_tokens": 938,
-        "output_tokens": 164610,
-        "cache_read_input_tokens": 104419984,
-        "cache_creation_input_tokens": 415845
+        "input_tokens": 944,
+        "output_tokens": 165919,
+        "cache_read_input_tokens": 105713946,
+        "cache_creation_input_tokens": 418965
       },
-      "peak_context_tokens": 430168
+      "peak_context_tokens": 433288
     }
   ],
   "log": {
-    "sha256": "3c545d7cc47255e7ab03615d33d02aff1798f936f9a53bbdcb0c327546ccb367",
-    "bytes": 205113540,
-    "lines": 120159,
-    "gzip_bytes": 32143551,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3c545d7cc47255e7ab03615d33d02aff1798f936f9a53bbdcb0c327546ccb367.jsonl.gz"
+    "sha256": "52bde71f6e154bb65005bb5e9eee883dd22fa35d5a01e9bfe6a708ffc4fb0624",
+    "bytes": 205166010,
+    "lines": 120187,
+    "gzip_bytes": 32150829,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/52bde71f6e154bb65005bb5e9eee883dd22fa35d5a01e9bfe6a708ffc4fb0624.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -34125,6 +34125,14 @@
       "summary": "Park the family proof-follow-ups",
       "body": "`brief_queue.py families park`: the family proof-follow-ups is given no turn until `families unpark` says so. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's order (2026-12-06): released after the concurrency library finishes (transfer-10 first, then proof-follow-ups); parked instead of held in the dead-letter list.",
       "log_sha256": "3c545d7cc47255e7ab03615d33d02aff1798f936f9a53bbdcb0c327546ccb367"
+    },
+    {
+      "change_id": "vmnnonztuulnrtslnukzywwzsnqmsxzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release in-the-loop-concurrency-transfer-10 from its hold in the dead-letter list",
+      "body": "`brief_queue.py release in-the-loop-concurrency-transfer-10`: it returns to the brief queue at its place, at the line's bac06d9fc87a.",
+      "log_sha256": "52bde71f6e154bb65005bb5e9eee883dd22fa35d5a01e9bfe6a708ffc4fb0624"
     }
   ],
   "logs": {
@@ -38484,6 +38492,12 @@
       "bytes": 200983673,
       "lines": 117768,
       "gzip_bytes": 31444762,
+      "url": null
+    },
+    "52bde71f6e154bb65005bb5e9eee883dd22fa35d5a01e9bfe6a708ffc4fb0624": {
+      "bytes": 205166010,
+      "lines": 120187,
+      "gzip_bytes": 32150829,
       "url": null
     },
     "52beefa1941b5ee79172c541af2efac34a990155fe889ccdf4aa956be6ea92ef": {
