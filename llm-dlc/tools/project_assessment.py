@@ -266,7 +266,39 @@ def collect(root, pair, plan, routing, view):
                         "maintainerQuestions": len(plan.get("questions", []))}}
 
 
-def render(review):
+def protocol_lines(review):
+    """Render the abstract result alongside the implementation claims that motivated it."""
+    model = review.get("protocolModel")
+    if not model:
+        return []
+    lines = ["", f"**Bounded protocol model — {model['status']}.** {model['statement']}", "", model["domain"], "",
+             model["limitation"], "", f"[Model registration]({model['registration']})"]
+    if model.get("status") == "established":
+        lines += ["", f"TLC checked {len(model['invariants'])} invariants across {model['distinct']} distinct states "
+                  f"and reached all {len(model['stateChecks'])} registered controls. "
+                  f"[TLC output]({model['output']}) · [Complete state dump]({model['states']})"]
+        if cover := model.get("successorCover"):
+            lines += ["", f"The independent reader checked {cover['enabledTransitions']} enabled steps across "
+                      f"{cover['semanticStates']} protocol states. The per-link entry bound holds for every finite prefix "
+                      f"with {cover['actors']} actors, one slot and {cover['poolIdentities']} pool identities. "
+                      "The model permits any number of operations. Compiled interference and memory ordering require separate evidence."]
+    elif model.get("firstOperation"):
+        lines += ["", "First stop — " + model["firstOperation"]]
+    if agreement := model.get("originalReadbacks"):
+        lines += ["", f"Original JVM comparison — {agreement['status']}. {agreement['scope']} "
+                  f"[Registered projection]({agreement['registration']})"]
+        if agreement.get("receipt"):
+            lines.append(f"[Original JVM readbacks]({agreement['receipt']})")
+        if agreement.get("firstOperation"):
+            lines.append("First stop — " + agreement["firstOperation"])
+    for attempt in model["attempts"]:
+        if attempt.get("firstBlocker"):
+            source = f" [Collector receipt]({attempt['receipt']})" if attempt.get("receipt") else ""
+            lines += ["", f"Job `{attempt['job']}` · {attempt['firstBlocker']}{source}"]
+    return lines
+
+
+def render(review, directory=Path(".")):
     """A reassessment's page. Its first lines say what it found wrong, and word its own question as the comparison
     it is (review_findings.py)."""
     import review_findings
@@ -280,28 +312,9 @@ def render(review):
     if review.get("changedExecutableMethods",{}).get("basis") == "complete pinned source difference":
         lines += ["", "The complete source difference has zero executable method edits. [Pinned blobs](routing.json)"]
     import project_review
-    if conditions := project_review.setup_conditions(review):      # what the setup this assessment rests on turned off, edited or rebuilt
+    if conditions := project_review.setup_conditions(review, directory):      # what the setup this assessment rests on turned off, edited or rebuilt
         lines += ["", *conditions[:-1]]
-    if model := review.get("protocolModel"):
-        lines += ["", f"**Bounded protocol model — {model['status']}.** {model['statement']}", "", model["domain"], "",
-                  model["limitation"], "", f"[Model registration]({model['registration']})"]
-        if model.get("status") == "established":
-            lines += ["", f"TLC checked {len(model['invariants'])} invariants across {model['distinct']} distinct states "
-                      f"and reached all {len(model['stateChecks'])} registered controls. "
-                      f"[TLC output]({model['output']}) · [Complete state dump]({model['states']})"]
-        elif model.get("firstOperation"):
-            lines += ["", "First stop — " + model["firstOperation"]]
-        if agreement := model.get("originalReadbacks"):
-            lines += ["", f"Original JVM comparison — {agreement['status']}. {agreement['scope']} "
-                      f"[Registered projection]({agreement['registration']})"]
-            if agreement.get("receipt"):
-                lines.append(f"[Original JVM readbacks]({agreement['receipt']})")
-            if agreement.get("firstOperation"):
-                lines.append("First stop — " + agreement["firstOperation"])
-        for attempt in model["attempts"]:
-            if attempt.get("firstBlocker"):
-                source = f" [Collector receipt]({attempt['receipt']})" if attempt.get("receipt") else ""
-                lines += ["", f"Job `{attempt['job']}` · {attempt['firstBlocker']}{source}"]
+    lines += protocol_lines(review)
     if inspection := review.get("bytecodeInspection"):
         lines += ["", f"**{inspection['method'].capitalize()} — {inspection['status']}.** {inspection['statement']}",
                   "", inspection["domain"], "", f"Independent control — {inspection['control']['statement']}"]
