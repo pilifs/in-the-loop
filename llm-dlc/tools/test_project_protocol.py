@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples/tools"))
 import project_pr
-from project_protocol import configuration, exploration
+from project_protocol import configuration, exploration, slot_permission
 
 
 class ProtocolEvidence(unittest.TestCase):
@@ -30,6 +30,28 @@ class ProtocolEvidence(unittest.TestCase):
         for changed in (text.replace("Counted", ""), text + "CONSTRAINT Limit\n", text.replace("Spec\n", "Other\n")):
             with self.subTest(changed=changed), self.assertRaises(project_pr.Problem):
                 configuration(req, changed)
+
+    def test_completed_queue_without_the_permission_successors_stays_open(self):
+        root = slot_permission.State()
+        row = dict(root._asdict(), previous=-1, action=-1)
+        dump = "State 1:\n" + "".join(f"/\\ {k} = {str(v).upper()}\n" for k, v in row.items())
+        log = "Model checking completed. No error has been found.\n1 states generated, 1 distinct states found, 0 states left on queue."
+        req = {"invariants": ["AtMostOnce"], "stateChecks": [{"id": "initial", "where": {"slot": 0}, "expect": {"entries": 0}}]}
+        self.assertEqual(exploration(req, log, dump, 0)["status"], "established")
+        with self.assertRaisesRegex(project_pr.Problem, "missing coverage member"):
+            exploration({**req, "successorCover": slot_permission.PROFILE}, log, dump, 0)
+        with self.assertRaisesRegex(project_pr.Problem, "unknown protocol successor cover"):
+            exploration({**req, "successorCover": "other"}, log, dump, 0)
+        with self.assertRaisesRegex(ValueError, "outside its registered domains"):
+            slot_permission.check([{**row, "left": True}])
+        marked = slot_permission.successors(root)[2]
+        pending = slot_permission.successors(marked)[4]
+        entered = slot_permission.successors(pending)[5]
+        self.assertTrue(all(s.conserved() for s in (root, marked, pending, entered)))
+        exits = slot_permission.successors(entered)
+        self.assertEqual(exits[6], exits[7])
+        self.assertFalse(pending._replace(slot=marked.slot).conserved())
+        self.assertFalse(entered._replace(entries=2).conserved())
 
 
 if __name__ == "__main__":

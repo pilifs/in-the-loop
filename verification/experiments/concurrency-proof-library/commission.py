@@ -193,6 +193,104 @@ def read_results():
     return batches
 
 
+def read_round_two():
+    """Reopen the sealed transfer, both numbered attempts and the setup that stopped before execution."""
+    sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
+    import project_environment
+    import rounds
+
+    folder = ROOT / "llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/2"
+    seal = "4c72542080ba9d42c719001c4cac47bf5d72e964a349cec02c6b162d50361512"
+    report = read(folder / "results" / (seal + ".json"))
+    plan = read(folder / "declaration.json")
+    outcomes = {m["slot"]: m["outcome"] for m in report["members"]}
+    if (rounds.digest({k: v for k, v in plan.items() if k != "planSha256"}) != plan["planSha256"]
+            or rounds.seal_of(plan, outcomes) != seal or report["sealSha256"] != seal):
+        raise ValueError("round two differs from the declared plan and sealed outcomes")
+    jackson, reactor = report["members"]
+    evidence = jackson["outcome"]["evidence"]
+    review_file = ROOT / evidence["review"]
+    if digest(review_file) != evidence["reviewSha256"]:
+        raise ValueError("the landed Jackson review differs from its seal")
+    review = read(review_file)
+    attempts = []
+    for job in review["attempts"]:
+        result = ROOT / "verification/results/2026/12/06" / job["job"] / "result.json"
+        if digest(result) != job["receiptSha256"]:
+            raise ValueError(f"{job['job']}: collector differs from the landed review")
+        collected = read(result)
+        for item in collected["outputs"]:
+            if digest(ROOT / item["path"]) != item["sha256"]:
+                raise ValueError(f"{item['path']} differs from the original collector")
+        attempts.append({"job": job["job"], "status": collected["status"], "outputs": len(collected["outputs"])})
+    claims = {c["id"]: c for c in review["claims"]}
+    formal = claims["q7"]["sides"]["fix"]
+    numbered = read(review_file.parent / formal["receipt"])
+    bindings = read(review_file.parent / "runs" / attempts[-1]["job"] / "site-bindings.json")
+    first, = (review_file.parent / "runs" / attempts[0]["job"]).glob("receipts/q7-fix/executions/*/attempt.json")
+    case = ROOT / reactor["case"]
+    gate = project_environment.admission(ROOT, read(case / "comparison.json"), read(case / "plan.json"), read(case / "handoff.json"))
+    if gate["eligible"] or gate["roleStops"].get("observation") != reactor["outcome"]["why"]:
+        raise ValueError("the sealed Reactor handoff no longer reproduces its recorded stop")
+    return {"seal": seal, "jobs": attempts, "firstNumberedStop": read(first)["refusal"],
+            "serial": {k: {side: v["observation"] for side, v in c["sides"].items()}
+                       for k, c in claims.items() if c.get("paired", {}).get("status") == "established"},
+            "strict": {**{k: formal[k] for k in ("checkedEntry", "engine", "assume", "assert", "bounds", "jdk")},
+                       "status": numbered["conclusion"]["status"], "vacuous": numbered["conclusion"]["vacuous"]},
+            "jvmSlot": bindings["jvmReadback"], "reactor": {"eligible": gate["eligible"], "blocked": gate["blocked"]}}
+
+
+def reactor_setup():
+    """Recompose the launch environment in memory from the original setup jobs."""
+    sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
+    import project_environment
+    import project_evidence
+
+    frozen = ROOT / "llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/2"
+    receipt = read(frozen / "results/4c72542080ba9d42c719001c4cac47bf5d72e964a349cec02c6b162d50361512.json")
+    member, = (m for m in receipt["members"] if m["position"] == "reactor-current-connection")
+    case = ROOT / member["case"]
+    pair, plan = read(case / "comparison.json"), read(case / "plan.json")
+    first = read(case / "handoff.json")
+    bound = project_evidence.handoff(ROOT, pair, project_evidence.job_setup.queue_view())
+    gate = project_environment.admission(ROOT, pair, plan, bound)
+    if (gate["blocked"] or gate["eligible"] != [q["id"] for q in plan["claims"]]
+            or bound["lockSha256"] != first["lockSha256"] or bound["buildJdk"] != first["jdk"]):
+        raise ValueError("the registered roles did not resolve on the original setup")
+    return {"roundSeal": receipt["sealSha256"], "slot": member["slot"], "revisions": bound["revisions"],
+            "firstHandoffSha256": digest(case / "handoff.json"), "firstStop": member["outcome"]["why"],
+            "inputLockSha256": bound["lockSha256"], "buildJdk": bound["buildJdk"], "launcher": bound["jdk"],
+            "eligible": gate["eligible"], "roles": gate["prepared"],
+            "scope": "Environment admission on the original receipts. The project caller and checker have not run."}
+
+
+def read_permission():
+    """Validate the collector and independently check the published model graph without starting TLC."""
+    sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "examples/tools")]
+    import project_protocol
+
+    job, outputs = verified_collection(read(HERE / "round-3/permission-job.json"))
+    folder = ROOT / "examples/650-reference-array-atomics/protocol"
+    registration = folder / "protocol-question.json"
+    req = read(registration)
+    by_name = {p.name: p for p in outputs.values()}
+    summary = read(by_name["result.json"])
+    invoked = f"python3 {(folder / 'trial.py').relative_to(ROOT)} --run {digest(registration)}"
+    if ([step["run"] for step in job["job"]["spec"]["steps"]] != [invoked]
+            or summary["job"] != job["id"] or summary["registrationSha256"] != digest(registration)
+            or summary["arguments"] != project_protocol.configuration(req, (folder / req["config"]).read_text())
+            or any(summary[k] != req[k] for k in ("assessment", "url", "toolSha256", "jdkReleaseSha256"))
+            or any(digest(ROOT / name) != sha for name, sha in req["inputs"].items())):
+        raise ValueError("the registered model, toolchain or recorded job differs")
+    exploration = project_protocol.exploration(req, by_name["tlc-output.txt"].read_text(), by_name["states.txt"].read_text(),
+                                               summary["exitCode"])
+    controls = read(by_name["controls.json"])
+    if exploration != summary["exploration"] or exploration != controls["exploration"]:
+        raise ValueError("the independent successor cover differs from the original collector")
+    return {"job": job["id"], "status": job["status"], "seconds": job["steps"][0]["wallSeconds"],
+            "peakBytes": job["usage"]["peakMemoryBytes"], **controls}
+
+
 def read_atomics():
     """Recover the native decisions and independent JVM observations from each numbered attempt."""
     index = read(HERE / "round-2/atomic-jobs.json")
@@ -307,6 +405,15 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--read-permission"]:
+        print(json.dumps(read_permission(), indent=2))
+        return
+    if sys.argv[1:] == ["--check-transfer-setup"]:
+        print(json.dumps(reactor_setup(), indent=2))
+        return
+    if sys.argv[1:] == ["--read-round-2"]:
+        print(json.dumps(read_round_two(), indent=2))
+        return
     if sys.argv[1:] == ["--read-results"]:
         print(json.dumps(read_results(), indent=2))
         return

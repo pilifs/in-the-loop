@@ -53,6 +53,15 @@ class SetupConditions(unittest.TestCase):
         page = project_review.render({**base, **review(EDITED)})
         self.assertIn("**Setup conditions**", page)
         self.assertIn("- `landed-tests` at the fix: the build ran on a tree that differs from the pin: settings.gradle changed before the build", page)
+        directory = Path("verification/projects/example/repo/7/p-f/assessments/check")
+        model = {"status": "established", "statement": "one entry per link", "domain": "two actors",
+                 "limitation": "abstract steps", "registration": "protocol-question.json", "invariants": ["AtMostOnce"],
+                 "distinct": 3, "stateChecks": {}, "states": "states.txt", "output": "tlc.txt", "attempts": [],
+                 "successorCover": {"enabledTransitions": 8, "semanticStates": 3, "actors": 2, "poolIdentities": 2}}
+        page = project_review.render({**base, **review(EDITED), "protocolModel": model}, directory)
+        self.assertIn("../" * 7 + "readiness/receipts/abc.json", page)
+        self.assertIn("8 enabled steps across 3 protocol states", page)
+        self.assertIn("every finite prefix with 2 actors", page)
         self.assertNotIn("**Setup conditions**", project_review.render({**base, **review()}))
 
 

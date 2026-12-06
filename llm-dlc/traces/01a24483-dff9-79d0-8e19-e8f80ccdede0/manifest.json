@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a24483-dff9-79d0-8e19-e8f80ccdede0",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": null,
   "client": {
@@ -62,104 +62,104 @@
   "commits": [
     {
       "change_id": "qlyxulpoyokrqnvvmxontkrkqnwolwtm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c5bb133f444d85e1da303f9ed15fa70c071b19fe",
+      "immutable": true,
       "summary": "Set up reactor-core #3707: request, template expansion and pin job (verification pending)",
       "body": "The setup request for pr-reactor-core-3707-140bd9117d4d now names the real bare mirror, the routing index, a Gradle door resolving from the local S-batch mirror first, and the task template with reactor-core's runtime closure, Gradle on JDK 8, the exact Temurin 21.0.13+9 and FluxReplayTest as the test class. expand wrote landed-tests (tests-run) and the plan's caller-runtime (builds). Judgment calls J1-J5 record why. The pin job is batch pr-reactor-core-3707-140bd9117d4d-pin; setup.py check accepted the request.",
       "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
     },
     {
-      "change_id": "kuxvxsulvuzovvnowunkkzyqxqksszuk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Lock reactor-core #3707's inputs and queue its two readiness tasks (verification pending)",
-      "body": "The pin job 20261206-041255-pr-reactor-core-3707-pin-d8312cca passed. setup.py lock composed the input lock (pinned, 8 entries, no problems). It holds the mirror, both revisions, four Temurin JDKs and Gradle 8.6 by checksum. The landing's signature is by a key the batch does not hold, so both pins rest on their commit ids. setup.py tasks wrote one readiness operation per task. The jobs are 20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627 (tests-run, FluxReplayTest at both pins) and 20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534 (builds, with the runtime closure for the plan's caller-runtime). Both are in batch pr-reactor-core-3707-140bd9117d4d.",
-      "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
-    },
-    {
-      "change_id": "svlrwvkkunnrztvzmllqwvpmmpxwqtpo",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Queue reactor-core #3707's two readiness jobs and their operations (verification pending)",
-      "body": "The previous commit held the input lock, the tasks manifest and batch pr-reactor-core-3707-140bd9117d4d, but left out the job files and the readiness operations: this workspace is sparse, and only a plain commit adopts files written outside its view. This commit adds them. The jobs are 20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627 (tests-run, operation 7db7251c…, FluxReplayTest at both pins) and 20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534 (builds, operation 6c252c2e…, the runtime closure for the plan's caller-runtime).",
-      "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
-    },
-    {
       "change_id": "tzwnwnmnsmsxvlztvnkwqkxxzkxnlnpx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cbd55799c03b6c462fc0cd09847b2da97ae61129",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261206-052742-resolve-6c252c2eee5d-pr-3707-the-plan-s: passed: 1 passed step(s) in 8m57s, peak 4.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261206-052742-resolve-7db7251cca12-pr-3707-build-the-j: passed: 1 passed step(s) in 8m57s, peak 4.3 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-reactor-core-3707-140bd9117d4d-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
     },
     {
       "change_id": "uvqptwqrwxqlsqspyxzrnqnxtnrkkryk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e4ebf4efedb1eb96e61dc8a8ef61473234d9e9fe",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534: passed: 2 passed step(s) in 3m04s, peak 2.4 GiB (estimated 1h00m, 6.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the pr-reactor-core-3707-140bd9117d4d-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
     },
     {
       "change_id": "mylxmsvkuxworqzlqurouvsmpzunnruk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fd7b109c968a1faa11fdf71b72ed170507e8619f",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627: passed: 3 passed step(s) in 4m33s, peak 2.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the pr-reactor-core-3707-140bd9117d4d-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
     },
     {
+      "change_id": "kuxvxsulvuzovvnowunkkzyqxqksszuk",
+      "commit_id": "3dd5c8d6403637d6ccb06f1872b44c7654af9a5b",
+      "immutable": true,
+      "summary": "Lock reactor-core #3707's inputs and queue its two readiness tasks (verification pending)",
+      "body": "The pin job 20261206-041255-pr-reactor-core-3707-pin-d8312cca passed. setup.py lock composed the input lock (pinned, 8 entries, no problems). It holds the mirror, both revisions, four Temurin JDKs and Gradle 8.6 by checksum. The landing's signature is by a key the batch does not hold, so both pins rest on their commit ids. setup.py tasks wrote one readiness operation per task. The jobs are 20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627 (tests-run, FluxReplayTest at both pins) and 20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534 (builds, with the runtime closure for the plan's caller-runtime). Both are in batch pr-reactor-core-3707-140bd9117d4d.",
+      "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
+    },
+    {
+      "change_id": "svlrwvkkunnrztvzmllqwvpmmpxwqtpo",
+      "commit_id": "6c7c6b2a0e4a94f4d2d99b2cabfbb7455581ffb2",
+      "immutable": true,
+      "summary": "Queue reactor-core #3707's two readiness jobs and their operations (verification pending)",
+      "body": "The previous commit held the input lock, the tasks manifest and batch pr-reactor-core-3707-140bd9117d4d, but left out the job files and the readiness operations: this workspace is sparse, and only a plain commit adopts files written outside its view. This commit adds them. The jobs are 20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627 (tests-run, operation 7db7251c…, FluxReplayTest at both pins) and 20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534 (builds, operation 6c252c2e…, the runtime closure for the plan's caller-runtime).",
+      "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
+    },
+    {
       "change_id": "tuuttlupuuotytylslqxtuplqllkmzou",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "101038012ff0d95e8c7eceeffdda1080772fc770",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-reactor-core-3707-140bd9117d4d-brief-setup into the line",
       "body": "The single-agent run pr-reactor-core-3707-140bd9117d4d-brief-setup (session 0edfd7e0-f25b-4c2b-9f1b-f6d5a4cc7d6e) worked in the workspace proof-line-5c083852556d86d3a3 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
     },
     {
       "change_id": "lzypyvyuvwztsukyozmprxsxqquloynn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a041fed9d55a4aa7ba5cc428fb82a83b005dd223",
+      "immutable": true,
       "summary": "Complete reactor-core #3707's setup: both tasks ready, record written",
       "body": "Both readiness resolutions and both jobs of batch pr-reactor-core-3707-140bd9117d4d passed. landed-tests is ready at tests-run by receipt 7db7251cca12 (FluxReplayTest, 110 tests executed offline at parent 18a2b151 and landing b4a31a57); the plan's caller-runtime (route, observation, checker) is ready at builds by receipt 6c252c2eee5d, keeping each side's reactor-core jar, its runtime closure (reactive-streams 1.0.4) and inventories. Neither receipt fetched from a source outside the request. Judgment J6 records that these receipts suffice for R1-R5 and F1 and that the domain agent takes the jars from the receipt with jobs/classpath.py: the jobs' rebuilt jars differ from the proved ones only in META-INF/MANIFEST.MF, which bnd stamps with a build time. setup.py record wrote setup-record.json/.md and the setup page's Setup record section, exiting 0 with the plan complete (2 asked, 2 ready, 0 withheld, 6 judgments).",
       "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
     },
     {
       "change_id": "nwlspqzuvmytuwttlnrlnzwokzkrszvk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "58bd8801ddc7fb8012cfa5b57c4704362a558b8f",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-reactor-core-3707-140bd9117d4d-brief-setup finished its pinned setup phase.",
       "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
     },
     {
       "change_id": "vvoqzmxvttnkpmrwporvvzxoyyzvyxzw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fd65a1960bf80f4c5bcca5aef50965f6113be558",
+      "immutable": true,
       "summary": "Put the setup record of pr-reactor-core-3707-140bd9117d4d-brief into its brief",
       "body": "The setup run pr-reactor-core-3707-140bd9117d4d-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a/assessments/frozen-atomic-transfer-1/pr-reactor-core-3707-140bd9117d4d-brief.md and ~/code/in-the-loop/verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a/assessments/frozen-atomic-transfer-1/pr-reactor-core-3707-140bd9117d4d-brief.md, for the domain agent.",
       "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
     },
     {
       "change_id": "smtsuzxtpqzrulnwkylnrpwpqtszrtwz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3ac75659ea9aac22eec402ed6aeb2fcef7d33009",
+      "immutable": true,
       "summary": "Set the blocked entry pr-reactor-core-3707-140bd9117d4d-brief aside",
       "body": "pr-reactor-core-3707-140bd9117d4d-brief is blocked at domain-start: observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
       "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
     },
     {
       "change_id": "zozrtwyzmsrymtpylkuznpyzpvyuqlqt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7841477b6b02a763631dc4b529da31829b028e93",
+      "immutable": true,
       "summary": "Seal round 2 of in-the-loop-concurrency-proof-library",
       "body": "Every membership of round 2 of the brief in-the-loop-concurrency-proof-library has a landed report or a recorded disposition (1 blocked, 1 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/2/results/4c72542080ba9d42c719001c4cac47bf5d72e964a349cec02c6b162d50361512.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/2/results/4c72542080ba9d42c719001c4cac47bf5d72e964a349cec02c6b162d50361512.md is what the brief's next phase is given.",
       "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"
     },
     {
       "change_id": "ssnsqykklzwrnlnvpvwkussrxlmqmlqm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "59f3d67e01b92ab15ccd8061a057b663d07cbedb",
+      "immutable": true,
       "summary": "Plan release proofs for XXH32 and its public checksum view",
       "body": "Use Commons Codec's exact-stripe repair to qualify the bytecode method, then test it on a warm lz4-java factory and the public checksum view. The brief adds a real old-file compatibility control for the proposed upstream change and a release and branch-tip confirmation for Jackson's decimal-to-long regressions. It accounts for the remaining proof and review leads and names the inputs, proof boundaries and stopping conditions for one run.\n\nChecked the release sources, historical receipts, current PR and release metadata, selector counts and 69 distinct immutable link targets across the brief and generation record. The changed-test selector selected no executable tests. All runtime and proof results remain for the setup and execution phases.",
       "log_sha256": "d0f7147a680672d484a232118075b0c5643a190d8d0e98ddb5a80e15605cce4b"

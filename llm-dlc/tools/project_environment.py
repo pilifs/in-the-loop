@@ -8,6 +8,28 @@ from project_evidence import digest, job_setup, load, original_jars, pinned_runt
 ROLES = ("compile", "upstream-test", "observation", "checker")
 
 
+def exact_task_jdk(requirement, build_id, entries, held):
+    """Resolve an exact launcher among the installed JDK trees of this task."""
+    if requirement.get("match") != "exact":
+        return None
+    candidates = []
+    for jdk in entries:
+        ident = jdk["id"]
+        if jdk["kind"] != "jdk" or ident not in held or requirement.get("jdkId", ident) != ident:
+            continue
+        release = jdk["release"]
+        if (release.get("JAVA_RUNTIME_VERSION", release.get("JAVA_VERSION")) == requirement["version"]
+                and requirement.get("vendor", release.get("IMPLEMENTOR")) == release.get("IMPLEMENTOR")
+                and requirement.get("treeSha256", jdk["tree"]["sha256"]) == jdk["tree"]["sha256"]):
+            candidates.append(ident)
+    if build_id in candidates:
+        return build_id
+    if len(candidates) > 1:
+        raise project_pr.Problem(f"{requirement['task']}: multiple pinned JDKs match {requirement['version']}: "
+                                 f"{', '.join(sorted(candidates))}. Select a jdkId or treeSha256.")
+    return next(iter(candidates), None)
+
+
 def qualify(root, pair, plan, handoff, *, runtime=None):
     requirements = plan.get("environments", {})
     if not isinstance(requirements, dict) or set(requirements) - set(ROLES):
@@ -19,13 +41,13 @@ def qualify(root, pair, plan, handoff, *, runtime=None):
             raise project_pr.Problem(f"{role}: the task belongs to a different original deployment")
         if required.get("setup") and required["setup"] != prepared.get("setup"):
             raise project_pr.Problem(f"{role}: the selected readiness source differs")
-        selected = prepared["jdk"]
+        selected = prepared.get("buildJdk", prepared["jdk"]) if role in ("compile", "upstream-test") else prepared["jdk"]
         path = within(root, prepared["lock"])
         if digest(path.read_bytes()) != prepared["lockSha256"]:
             raise project_pr.Problem("the input lock changed after setup")
         lock = load(path)
         jdk = next((x for x in lock["entries"] if x["id"] == selected["id"] and x["kind"] == "jdk"), {})
-        if jdk.get("tree", {}).get("sha256") != selected["treeSha256"]:
+        if jdk.get("tree", {}).get("sha256") != selected["treeSha256"] or jdk.get("path") != selected.get("path"):
             raise project_pr.Problem(f"{role}: the selected JDK differs from its pinned tree")
         release = jdk["release"]
         actual = release.get("JAVA_RUNTIME_VERSION", release["JAVA_VERSION"])
@@ -42,6 +64,13 @@ def qualify(root, pair, plan, handoff, *, runtime=None):
         if required.get("jdkId") and (selected["id"] != required["jdkId"] or
                                       selected["id"] not in task.get("lockedTools", [])):
             raise project_pr.Problem(f"{role}: the readiness task did not include the selected toolchain")
+        if "buildJdk" in prepared and role in ("observation", "checker"):
+            path = within(root, task["receipt"])
+            receipt = load(path) if path.is_file() else {}
+            if (receipt.get("key") != task["receiptKey"] or selected["id"] not in receipt.get("lock", {}).get("entries", [])
+                    or not any(r.get("verified") is True and r.get("path") == jdk["path"] and r.get("sha256") == selected["treeSha256"]
+                               for r in receipt.get("reads", []) if isinstance(r, dict))):
+                raise project_pr.Problem(f"{role}: the task receipt did not verify the selected JDK tree")
         if artifacts := required.get("artifacts"):
             originals = original_jars(prepared, task)
             if set(artifacts) != {"parent", "fix"}:
@@ -203,7 +232,8 @@ def runtime_setup(root, pair, primary, requirement):
     """Nominate an exact existing observation setup; the ordinary setup handoff authenticates it."""
     if requirement.get("match") != "exact":
         return None
-    for record in sorted((root/"verification/setups").glob("*/setup-record.json")):
+    primary_record = within(root, primary["request"]).with_name("setup-record.json")
+    for record in sorted((root/"verification/setups").glob("*/setup-record.json"), key=lambda p: (p != primary_record, p)):
         request_file = record.with_name("request.json")
         lock_file = record.with_name("input-lock.json")
         if not request_file.is_file() or not lock_file.is_file():
@@ -215,16 +245,14 @@ def runtime_setup(root, pair, primary, requirement):
         if not candidates:
             continue
         candidate = candidates[0]
-        task = next((t for t in load(record).get("ready", []) if
-                     t["case"] == candidate["case"] and t["task"] == requirement["task"]), None)
-        selected_id = requirement.get("jdkId") or "tool:" + candidate.get("jdk", "")
-        if not task or requirement.get("jdkId") and selected_id not in task.get("lock", []):
+        ready = {t["task"]: t for t in load(record).get("ready", []) if t["case"] == candidate["case"]}
+        name = requirement["task"]
+        if name not in ready:
+            name = next((m["task"] for m in candidate.get("serves", []) if m["planTask"] == name), name)
+        if name not in ready:
             continue
-        selected = next((t for t in load(lock_file)["entries"] if t["id"] == selected_id and t["kind"] == "jdk"), {})
-        release = selected.get("release", {})
-        if (release.get("JAVA_RUNTIME_VERSION") == requirement["version"] and
-                requirement.get("vendor",release.get("IMPLEMENTOR")) == release.get("IMPLEMENTOR") and
-                requirement.get("treeSha256",selected.get("tree",{}).get("sha256")) == selected.get("tree",{}).get("sha256")):
+        build_id = "tool:" + candidate.get("jdk", "")
+        if exact_task_jdk(requirement, build_id, load(lock_file)["entries"], ready[name].get("lock", [build_id])):
             if str(request_file.relative_to(root)) == primary["request"]:
                 return primary
             return {"request":str(request_file.relative_to(root)),"record":str(record.relative_to(root)),

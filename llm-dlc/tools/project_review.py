@@ -561,7 +561,7 @@ def collect(root, pair, view):
             "questions": plan.get("questions", []), "priorWork": plan.get("priorWork")}
 
 
-def setup_conditions(review):
+def setup_conditions(review, directory=Path(".")):
     """The lines a review says of the setup it rests on, in the review itself: where the setup turned the project's own
     verification off, edited its build files, or built against an input that is a reconstruction. Until 2026-12-03
     only the setup record said them (guided-java-pr-calibration-10 J11, J13), and a reader of the review saw none."""
@@ -577,7 +577,8 @@ def setup_conditions(review):
         seen.add(key)
         where = "" if sides in ([], ["both"]) else f" at the {' and the '.join(sides)}"
         by = f" ({', '.join(condition['by'])})" if condition.get("by") else ""
-        lines.append(f"- `{task['task']}`{where}: {condition['what']}{by}. [Setup receipt](" + str(task.get("receipt")) + ")")
+        receipt = f" [Setup receipt]({relative(task['receipt'], directory)})" if task.get("receipt") else ""
+        lines.append(f"- `{task['task']}`{where}: {condition['what']}{by}.{receipt}")
     return [*lines, ""]
 
 
@@ -612,7 +613,7 @@ def plan_revisions(review):
     return [*lines, ""]
 
 
-def render(review):
+def render(review, directory=Path(".")):
     """The review's page. Its first lines, after the summary, say what the review found wrong (review_findings.py):
     what the change altered that the review registered as a defect, what the fix side did that no prediction
     expected, what the pull request left in place; then the pull request's own question, worded as the comparison
@@ -621,7 +622,7 @@ def render(review):
     same first lines from review_findings.with_first_lines, which changes nothing else of it."""
     if review.get("reuse"):
         import project_assessment
-        return project_assessment.render(review) + "".join(f"\n{line}" for line in plan_revisions(review))
+        return project_assessment.render(review, directory) + "".join(f"\n{line}" for line in plan_revisions(review))
     if review.get("sourceEvidence"):
         rendered = project_routing.render_source(review)
         if stop := review.get("firstPublicationStop"):
@@ -659,7 +660,10 @@ def render(review):
                     path = next((s["admissionReceipt"] for s in claim["sides"].values() if s.get("admissionReceipt")), "handoff.json")
                     lines.append(f"- `{claim['id']}` · {blocked[claim['id']]}. [Admission decision]({path})")
             lines.append("")
-    lines += setup_conditions(review)
+    lines += setup_conditions(review, directory)
+    from project_assessment import protocol_lines
+    if model := protocol_lines(review):
+        lines += [*model, ""]
     lines += setup_mappings(review)
     lines += plan_revisions(review)
     if review.get("questions"):
@@ -953,6 +957,13 @@ def publish_current(root, pair, view):
         if (directory/"handoff.json").is_file() and plan.get("environments"):
             import project_environment
             review["environmentAdmission"] = project_environment.admission(root,pair,plan,load(directory/"handoff.json"))
+        if pair.get("assessment") and (directory / "protocol-question.json").is_file():
+            from project_protocol import attach
+            allowed = review.get("environmentAdmission", {}).get("eligible", [])
+            route = plan["route"]
+            review["metrics"]["proofAdmissions"] = int(bool(allowed) and (
+                route["kind"] == "numbered-target" or (route.get("formalAttempt") or {}).get("claim") in allowed))
+            attach(root, pair, review, view)
         review["limitation"] = next(iter(plan.get("limitations", [])),
                                    next((q["firstOperation"] for q in review["qualifiedQuestions"] if q["firstOperation"]),
                                         "The evidence covers the registered inputs and environments."))
@@ -974,5 +985,5 @@ def publish_current(root, pair, view):
 
     review["findings"] = review_findings.findings(review)
     write(directory / "review.json", review)
-    atomic_text(directory / "review.md", render(review))
+    atomic_text(directory / "review.md", render(review, directory.relative_to(root)))
     return review

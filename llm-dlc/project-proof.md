@@ -182,6 +182,12 @@ JDK tree digest and a map of original artifact names to SHA-256 per side. The do
 check those requirements before dispatch. An upstream test run with another Java update cannot qualify an exact
 observation environment.
 
+For an exact observation build the handoff first considers the case's build JDK, then the matching
+installed trees in the named task's input lock. A single match supplies the caller and checker launcher.
+If more than one alternative matches, register `jdkId` or `treeSha256` to identify it. A separate
+`buildJdk` in the handoff identifies the toolchain used to build the original artifacts. Each runtime
+role that uses the alternate launcher needs its verified tree in that task's readiness receipt.
+
 For a public comparison, set `route.runtimeSha256` to the SHA-256 of the registered `public/runtime.json` bytes. Admission checks the pin before scheduling. The worker and publisher check the JDK, ordered classpaths, provider indices, launch options and dependency identities on both sides. A rebuilt project JAR needs an attestation from its registered setup digest to the executed digest on the same side. Every public caller requires its observation role, and every numbered target requires both the checker and observation roles, including when a claim lists fewer roles.
 
 For a public comparison with an optional strict attempt, declare `requiresRoles` on the independent JVM questions.
@@ -209,6 +215,8 @@ Guava’s `cold-start-1` assessment reruns both original targets with cold appli
 A reassessment can check a bounded protocol under explicitly registered atomic transitions. Its `protocol-question.json` names the model, configuration, invariants and states that must be reached. The publisher reopens the TLC output and checks those observations against the complete scalar state dump. An optional `model-readbacks.json` compares chosen scalar values with existing two-revision JVM observations. The rollup counts protocol results separately and the implementation questions retain their own verdicts. [Kafka registration](../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/protocol-question.json)
 
 **What a phase may put on the line is declared once.** `jobs/assembly_records.py` holds the declaration: `PHASE_FILES`, the files each phase keeps for a brief (the generate phase its brief, the generation's record, the `.routing.json` and the `.earlier-work.json` beside it; the setup phase its record), and `PHASE_RULES`, everything else a phase may land (the comparison's own folder, its setup's folder, its jobs, batches and readiness operations, its reserved examples, proposals for the allow list). The landing of a phase's workspace checks every changed file against those rows and refuses the whole landing for one outside them. The prompts read the same rows: `single_run.py generate` and `setup` fill the file names into their templates from `PHASE_FILES` (the templates spell no file name out), and every phase is told the whole list in its first text and its continue message when it starts (`outputs_text`). A file a phase should save is added to the declaration, and then reaches the prompt and the landing together. Until 2026-12-04 the generate prompt named the two files beside the brief in its own words and the landing had a list of its own without them, so every generate land of the first live wave was refused. A change to anything outside the list (shared code, a shared page) is kept as a patch under the comparison's `proposals/`, as before.
+
+For the two-actor ownership model, a protocol registration can set `successorCover` to `one-slot-permission/v1` and pin both the permission checker and its coverage library in `inputs`. The model records a predecessor and action on each step. The publisher verifies the complete labelled relation and the invariant at every reachable prefix. The resulting `operationCountBound: null` applies to the abstract model. [Model and registration](../examples/650-reference-array-atomics/protocol/protocol-question.json)
 
 For a generated URL-list brief, its `.routing.json` sibling covers each input position in order.
 The watcher verifies the handoff before queuing setup. An all-source aggregate can finish at that boundary.

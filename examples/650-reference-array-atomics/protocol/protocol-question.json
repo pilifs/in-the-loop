@@ -1,0 +1,114 @@
+{
+  "schema": "slot-permission-commission/v1",
+  "url": "https://github.com/pilifs/in-the-loop",
+  "assessment": "example-650-slot-permission",
+  "method": "bounded protocol model",
+  "implementationSides": [],
+  "domain": "One initially empty slot, two pool identities and two non-reentrant actors. Each actor has at most one outstanding release. Interleaving is sequentially consistent at each abstract action. A callback entry spends a permission even if it later throws. Every finite operation prefix is included.",
+  "statement": "At most one callback enters for each successful link, including repeated installation of the same pool.",
+  "control": "An empty release leaves the slot empty. Relinking while delivery is pending can install the same or a different pool. A throwing exit and a normal exit have separate labels even when they reach the same state.",
+  "falsifier": "Copying a permission instead of transferring it or replaying an entered callback permits two entries for one selected installation. An omitted exceptional exit, missing actor or wrong-pool successor must fail independent coverage.",
+  "limitation": "The operation-count bound is removed only for this abstract relation. Java bytecode correspondence, construction, reentrant callback code, memory-ordering, liveness and further actors require separate evidence.",
+  "successorCover": "one-slot-permission/v1",
+  "module": "SlotPermission.tla",
+  "config": "SlotPermission.cfg",
+  "invariants": [
+    "Types",
+    "Conservation",
+    "AtMostOnce"
+  ],
+  "stateChecks": [
+    {
+      "id": "empty-release",
+      "where": {
+        "action": 4,
+        "left": 0
+      },
+      "expect": {
+        "slot": 0,
+        "inLeft": false
+      }
+    },
+    {
+      "id": "same-pool-relink",
+      "where": {
+        "slot": 1,
+        "left": -1,
+        "inLeft": false
+      },
+      "expect": {
+        "chosen": true,
+        "entries": 0
+      }
+    },
+    {
+      "id": "distinct-pool-relink",
+      "where": {
+        "slot": 2,
+        "left": -1,
+        "inLeft": false
+      },
+      "expect": {
+        "chosen": true,
+        "entries": 0
+      }
+    },
+    {
+      "id": "spent-at-entry",
+      "where": {
+        "left": -1,
+        "inLeft": true
+      },
+      "expect": {
+        "chosen": true,
+        "entries": 1
+      }
+    },
+    {
+      "id": "exceptional-exit-after-spend",
+      "where": {
+        "action": 7,
+        "entries": 1
+      },
+      "expect": {
+        "left": 0,
+        "inLeft": false
+      }
+    },
+    {
+      "id": "normal-exit-after-spend",
+      "where": {
+        "action": 6,
+        "entries": 1
+      },
+      "expect": {
+        "left": 0,
+        "inLeft": false
+      }
+    }
+  ],
+  "toolSha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+  "arguments": [
+    "-workers",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "metadata",
+    "-dump",
+    "reachable.txt",
+    "-config",
+    "SlotPermission.cfg",
+    "SlotPermission.tla"
+  ],
+  "inputs": {
+    "examples/650-reference-array-atomics/protocol/SlotPermission.tla": "69fd98e926e1abf34aef21784763e75336fa6a47b1cf3b1dd769fbedd2f2a691",
+    "examples/650-reference-array-atomics/protocol/SlotPermission.cfg": "361dcb08f41473bb1d6a2cd3d8bc6479522fc7f90b4be8b1932844b93b136157",
+    "examples/650-reference-array-atomics/protocol/trial.py": "89b0649893e74f51b567ec79e258e8ca66606b7a1c75f1766b873196c22db7a8",
+    "lib/python/slot_permission.py": "6d3f60a6decf5103c340391f6e2c225268f47fe54d071c22e8f5089e628184b8",
+    "lib/python/proof_coverage.py": "7fd2cab205d611697847d4512f43ed2f4ddbb1c7ad0dbf169400e962522139df",
+    "llm-dlc/tools/project_protocol.py": "1a5e061b442bb324d7e00c98bfbdf4a958cb0bae4bcae011140466990fdc8384",
+    "verification/experiments/pr-intake-routing/protocol_model.py": "f9918909d8cf311036ff653cc72db2b4bd549c7279c807f843dbf1994c760f1a"
+  }
+}

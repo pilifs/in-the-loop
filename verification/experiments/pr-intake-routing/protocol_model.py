@@ -12,7 +12,7 @@ from project_evidence import digest, load, within, write
 from project_protocol import configuration, exploration
 
 
-def main(directory, seal):
+def main(directory, seal, *, jdk=None):
     registration = directory / "protocol-question.json"
     if digest(registration.read_bytes()) != seal:
         raise ValueError("the submitted protocol question changed")
@@ -26,8 +26,10 @@ def main(directory, seal):
         for name, sha in req["inputs"].items():
             if digest(within(ROOT, name).read_bytes()) != sha:
                 raise ValueError("registered model input differs: " + name)
-        handoff = load(directory.parents[1] / "handoff.json")
-        jdk = Path(handoff["jdk"]["path"]).expanduser()
+        if jdk is None:
+            handoff_path = directory / "handoff.json"
+            handoff = load(handoff_path if handoff_path.is_file() else directory.parents[1] / "handoff.json")
+            jdk = Path(handoff["jdk"]["path"]).expanduser()
         jar = Path(os.environ.get("TLA2TOOLS_JAR") or "~/tools/tla2tools.jar").expanduser()
         result.update(toolSha256=digest(jar.read_bytes()), jdkReleaseSha256=digest((jdk / "release").read_bytes()))
         if result["toolSha256"] != req["toolSha256"] or result["jdkReleaseSha256"] != req["jdkReleaseSha256"]:
