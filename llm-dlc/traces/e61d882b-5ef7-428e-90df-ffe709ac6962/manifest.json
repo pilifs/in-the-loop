@@ -29895,6 +29895,14 @@
       "summary": "Merge the single-agent run proof-follow-ups-generate into the line",
       "body": "The single-agent run proof-follow-ups-generate (session baac7a09-6315-4bb0-8cd4-6830bbf00aaa) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "e0b2ba5dec4f765141441a14bd1a3334b84c864f0e707ae0309865f3b0ddd6b7"
+    },
+    {
+      "change_id": "rpmwnowxqlprxomxvmtrsmqtrzxpkyzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold proof-follow-ups in the dead-letter list",
+      "body": "proof-follow-ups stays in the brief queue's dead-letter list whatever the line does: Started out of the user's order: the pass limit gave it the turn when the concurrency library's round 2 drained. The user's order (2026-12-06) is the concurrency library, in-the-loop-round-workflow-fixes, in-the-loop-concurrency-transfer-10, then proof-follow-ups. Its generated brief is landed (ssnsqykk); release it after transfer-10.. `brief_queue.py release proof-follow-ups` ends the hold.",
+      "log_sha256": "e0b2ba5dec4f765141441a14bd1a3334b84c864f0e707ae0309865f3b0ddd6b7"
     }
   ],
   "logs": {

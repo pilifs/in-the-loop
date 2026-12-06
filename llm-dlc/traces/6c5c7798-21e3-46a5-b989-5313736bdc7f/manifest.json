@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T06:14:25.286Z",
-  "duration_seconds": 1774019,
+  "ended": "2026-12-06T06:17:29.005Z",
+  "duration_seconds": 1774202,
   "stats": {
     "turns": 3110,
-    "api_calls": 13179,
-    "tool_calls": 11523,
+    "api_calls": 13180,
+    "tool_calls": 11524,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32890,
-      "output_tokens": 5227581,
-      "cache_read_input_tokens": 4302187579,
-      "cache_creation_input_tokens": 18133783
+      "input_tokens": 32892,
+      "output_tokens": 5227958,
+      "cache_read_input_tokens": 4302419145,
+      "cache_creation_input_tokens": 18134393
     }
   },
   "tools": {
-    "Bash": 11038,
+    "Bash": 11039,
     "SendMessage": 236,
     "Edit": 78,
     "ToolSearch": 39,
@@ -520,24 +520,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T06:14:25.286Z",
+      "ended": "2026-12-06T06:17:29.005Z",
       "turns": 32,
-      "api_calls": 140,
+      "api_calls": 141,
       "usage": {
-        "input_tokens": 344,
-        "output_tokens": 58364,
-        "cache_read_input_tokens": 24111278,
-        "cache_creation_input_tokens": 218069
+        "input_tokens": 346,
+        "output_tokens": 58741,
+        "cache_read_input_tokens": 24342844,
+        "cache_creation_input_tokens": 218679
       },
-      "peak_context_tokens": 231568
+      "peak_context_tokens": 232178
     }
   ],
   "log": {
-    "sha256": "94b5e2911eb8a4387def946d8b2b6349e9c10acd0a3c27672db98c1751fb1765",
-    "bytes": 201334814,
-    "lines": 117984,
-    "gzip_bytes": 31497456,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/94b5e2911eb8a4387def946d8b2b6349e9c10acd0a3c27672db98c1751fb1765.jsonl.gz"
+    "sha256": "4b0ad65de5cd13d8b1665ecc681ec512c84614016209b28f4f71064f2a28909e",
+    "bytes": 201432321,
+    "lines": 117996,
+    "gzip_bytes": 31525995,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4b0ad65de5cd13d8b1665ecc681ec512c84614016209b28f4f71064f2a28909e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -33292,6 +33292,14 @@
       "summary": "Merge the single-agent run proof-follow-ups-generate into the line",
       "body": "The single-agent run proof-follow-ups-generate (session baac7a09-6315-4bb0-8cd4-6830bbf00aaa) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "94b5e2911eb8a4387def946d8b2b6349e9c10acd0a3c27672db98c1751fb1765"
+    },
+    {
+      "change_id": "rpmwnowxqlprxomxvmtrsmqtrzxpkyzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold proof-follow-ups in the dead-letter list",
+      "body": "proof-follow-ups stays in the brief queue's dead-letter list whatever the line does: Started out of the user's order: the pass limit gave it the turn when the concurrency library's round 2 drained. The user's order (2026-12-06) is the concurrency library, in-the-loop-round-workflow-fixes, in-the-loop-concurrency-transfer-10, then proof-follow-ups. Its generated brief is landed (ssnsqykk); release it after transfer-10.. `brief_queue.py release proof-follow-ups` ends the hold.",
+      "log_sha256": "4b0ad65de5cd13d8b1665ecc681ec512c84614016209b28f4f71064f2a28909e"
     }
   ],
   "logs": {
@@ -37180,6 +37188,12 @@
       "lines": 29020,
       "gzip_bytes": 9308565,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4af21dc61f19fd147259900e494095548f115a5304d7728f19fc3cb70a0eb9e4.jsonl.gz"
+    },
+    "4b0ad65de5cd13d8b1665ecc681ec512c84614016209b28f4f71064f2a28909e": {
+      "bytes": 201432321,
+      "lines": 117996,
+      "gzip_bytes": 31525995,
+      "url": null
     },
     "4b28973259a56065d104e8c394a6de16536ee4a7b7d870b0a69bc2844b77d2ca": {
       "bytes": 155123546,
