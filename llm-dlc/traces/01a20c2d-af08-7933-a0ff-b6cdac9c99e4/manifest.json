@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-06T06:33:58.388Z",
-  "duration_seconds": 1038188,
+  "ended": "2026-12-06T06:43:11.538Z",
+  "duration_seconds": 1038741,
   "stats": {
     "turns": 84,
-    "api_calls": 13226,
-    "tool_calls": 31629,
-    "tool_errors": 672,
+    "api_calls": 13263,
+    "tool_calls": 31702,
+    "tool_errors": 675,
     "compactions": 56,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 18516353,
-      "output_tokens": 7751531,
-      "cache_read_input_tokens": 3685062016,
+      "input_tokens": 18542051,
+      "output_tokens": 7769563,
+      "cache_read_input_tokens": 3694505216,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 16893,
-    "exec": 12634,
-    "apply_patch": 1712,
+    "Bash": 16922,
+    "exec": 12671,
+    "apply_patch": 1719,
     "wait": 200,
     "sleep": 126,
     "send_message": 43,
@@ -179,6 +179,7 @@
     "examples/650-reference-array-atomics/original/arrayops/Cells.java",
     "examples/650-reference-array-atomics/protocol/SlotPermission.cfg",
     "examples/650-reference-array-atomics/protocol/SlotPermission.tla",
+    "examples/650-reference-array-atomics/protocol/trial.py",
     "examples/650-reference-array-atomics/target.json",
     "examples/schema/example.schema.json",
     "examples/schema/result.schema.json",
@@ -494,6 +495,7 @@
     "llm-dlc/tools/test_project_protocol.py",
     "llm-dlc/tools/test_project_routing.py",
     "llm-dlc/tools/test_proof_line.py",
+    "llm-dlc/tools/test_setup_conditions.py",
     "llm-dlc/tools/trace_publication.py",
     "llm-dlc/tools/watch.py",
     "verification/batches/pr-commons-io-879-0f0080995bae-proof.json",
@@ -1789,24 +1791,24 @@
     {
       "index": 56,
       "started": "2026-12-06T04:03:46.611Z",
-      "ended": "2026-12-06T06:33:58.388Z",
+      "ended": "2026-12-06T06:43:11.538Z",
       "turns": 2,
-      "api_calls": 57,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 191952,
-        "output_tokens": 39435,
-        "cache_read_input_tokens": 9417984,
+        "input_tokens": 217650,
+        "output_tokens": 57467,
+        "cache_read_input_tokens": 18861184,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 233476
+      "peak_context_tokens": 273323
     }
   ],
   "log": {
-    "sha256": "ee672576dbd9de855a74b6b4df913cc2dd08666d8e290f09b0202c833385d6f1",
-    "bytes": 219157984,
-    "lines": 103525,
-    "gzip_bytes": 40187546,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/ee672576dbd9de855a74b6b4df913cc2dd08666d8e290f09b0202c833385d6f1.jsonl.gz"
+    "sha256": "b4dce96e24ef0662c5453cab66c9662fc6fccadb4801f74ea1c19abd9cc5e64f",
+    "bytes": 219640730,
+    "lines": 103791,
+    "gzip_bytes": 40262346,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/b4dce96e24ef0662c5453cab66c9662fc6fccadb4801f74ea1c19abd9cc5e64f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8276,6 +8278,14 @@
       "summary": "Resolve the caller JDK from its verified readiness inputs",
       "body": "An exact observation build can select a unique JDK verified for its own task. Keep the build JDK for compile and upstream tests, authenticate the alternate tree for each executing role, and require an explicit selection when two alternatives match. The original Reactor receipts now admit all six questions in a read-only preflight on Temurin 21, with Gradle still built on Java 8. The frozen handoff continues to reproduce its six stops.\n\nRebuilt the preflight from the original lock and collector receipts. Controls withheld an absent JDK, wrong vendor, ambiguous trees and a changed verification digest. All 56 selected suites and the tier lint passed.",
       "log_sha256": "ee672576dbd9de855a74b6b4df913cc2dd08666d8e290f09b0202c833385d6f1"
+    },
+    {
+      "change_id": "mmntzyyswovwqnlywmkoqssqrlqtnnyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check per-link permission successors (verification pending)",
+      "body": "Register a two-actor abstract slot with two pool identities and an arbitrary distinguished installation. The project protocol reader reconstructs each enabled labelled edge from TLC's dump, checks the exact successor and conservation at every prefix, and distinguishes normal and throwing callback exits even when they reach the same state. Model fault trials copy a permission or replay a callback. The Java refinement and memory-model obligations remain separate.\n\nThe TLC parser accepted the registered module. The example validator passed the four original numbered plans, the tool hashes and six reachability controls checked out, the tier lint passed, and all 56 selected checks passed, including Cargo. Job 20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2 collects the state dump and independently checks the original and its fault controls.",
+      "log_sha256": "b4dce96e24ef0662c5453cab66c9662fc6fccadb4801f74ea1c19abd9cc5e64f"
     }
   ],
   "logs": {
@@ -9880,6 +9890,12 @@
       "lines": 55529,
       "gzip_bytes": 20408136,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/b4b9df396653d6e7fe6c8774ccd84248aea2966ce30cb68b86f12c5d6e953ebf.jsonl.gz"
+    },
+    "b4dce96e24ef0662c5453cab66c9662fc6fccadb4801f74ea1c19abd9cc5e64f": {
+      "bytes": 219640730,
+      "lines": 103791,
+      "gzip_bytes": 40262346,
+      "url": null
     },
     "b54588742897e3a463eb611d2a6983efc00d0cdb6ee8e53e55be37d9968493a4": {
       "bytes": 142342973,

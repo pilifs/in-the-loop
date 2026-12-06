@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2",
+  "title": "Check every transition of the single-slot permission model",
+  "description": "Run the registered abstract model of one slot and two actors through the project protocol worker with pinned TLC and Java 21. Reopen the state dump, check every labelled successor and every prefix, and falsify two deliberately broken model transitions. Record the independent same-pool, different-pool, empty and throwing controls. This job makes a model-only claim.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "protocol:tlc"
+    ]
+  },
+  "expected": "TLC finishes the entire registered model. The independent reader checks initial state, every enabled step and conservation. It rejects missing actor, missing throw and wrong identity. Both model faults spend one selected permission twice.",
+  "case": "concurrency-proof-library",
+  "submitted": {
+    "at": "2026-12-06T06:38:09+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-in-the-loop-concurrency-proof-library"
+  },
+  "requires": [
+    "java",
+    "tlc"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "768M",
+    "duration": "30s",
+    "memoryLimit": "1500M",
+    "timeout": "4m"
+  },
+  "steps": [
+    {
+      "name": "Check the model, its complete successor cover and its falsifiers",
+      "run": "python3 examples/650-reference-array-atomics/protocol/trial.py --run 79eecad4690406d00d4f4bec10bc0af36d56984d0a8b2953811335fddb069949",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "examples/650-reference-array-atomics/protocol/model-runs"
+  ]
+}

@@ -1,11 +1,16 @@
 """Qualify a bounded TLC exploration independently of claims about the implementation."""
 import json
 import re
+import sys
 from pathlib import Path
 
 import project_pr
 from project_evidence import JobOutput, digest, load, within
 import immutable
+
+LIBRARY = Path(__file__).resolve().parents[2] / "lib/python"
+sys.path.insert(0, str(LIBRARY))
+import slot_permission
 
 
 def configuration(req, config_text):
@@ -17,6 +22,12 @@ def configuration(req, config_text):
     if (tokens != ["SPECIFICATION", "Spec", "CHECK_DEADLOCK", "FALSE", "INVARIANTS", *req["invariants"]]
             or not req["invariants"] or len(set(req["invariants"])) != len(req["invariants"])):
         raise project_pr.Problem("the TLC configuration differs from the registered finite safety check")
+    if "successorCover" in req:
+        if req["successorCover"] != slot_permission.PROFILE:
+            raise project_pr.Problem("unknown protocol successor cover")
+        for name in ("slot_permission.py", "proof_coverage.py"):
+            if req.get("inputs", {}).get("lib/python/" + name) != digest((LIBRARY / name).read_bytes()):
+                raise project_pr.Problem(f"the registered successor checker differs: {name}")
     return ["-workers", "1", "-fp", "0", "-metadir", "metadata", "-dump", "reachable.txt", "-config", config, module]
 
 
@@ -51,6 +62,8 @@ def exploration(spec, output, dump, code):
     trace = re.findall(r"^State \d+: <[^\n]+>", output, re.M)
     execution, verdict = build.tlc_conclusion(code, output, None, "Model checking completed. No error has been found." in output, violated, trace)
     if verdict == "violation" and violated and violated[1] in spec["invariants"]:
+        if "successorCover" in spec:
+            raise project_pr.Problem("TLC found a violation before completing the registered successor cover")
         return {"status": "refuted", "violated": violated[1], "traceStates": len(trace)}
     if verdict != "verified" or code != 0:
         raise project_pr.Problem(execution.get("reason") or "TLC did not complete the registered safety check")
@@ -68,8 +81,16 @@ def exploration(spec, output, dump, code):
                 or not population or not all(matches(state, probe["expect"]) for state in population)):
             raise project_pr.Problem("the registered state observation is missing or contradicted: " + probe["id"])
         observations[probe["id"]] = {"matchingStates": len(population), "values": {k: population[0][k] for k in probe["expect"]}}
-    return {"status": "established", "generated": generated, "distinct": distinct, "remaining": remaining,
-            "stateChecks": observations, "invariants": spec["invariants"]}
+    result = {"status": "established", "generated": generated, "distinct": distinct, "remaining": remaining,
+              "stateChecks": observations, "invariants": spec["invariants"]}
+    if "successorCover" in spec:
+        if spec["successorCover"] != slot_permission.PROFILE:
+            raise project_pr.Problem("unknown protocol successor cover")
+        try:
+            result["successorCover"] = slot_permission.check(states)
+        except ValueError as exc:
+            raise project_pr.Problem(str(exc)) from exc
+    return result
 
 
 def original_readbacks(root, directory, req, check, source, view):
