@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T12:32:08.089Z",
-  "duration_seconds": 1796681,
+  "ended": "2026-12-06T12:36:36.829Z",
+  "duration_seconds": 1796950,
   "stats": {
     "turns": 3142,
-    "api_calls": 13373,
-    "tool_calls": 11697,
+    "api_calls": 13376,
+    "tool_calls": 11700,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 33370,
-      "output_tokens": 5311978,
-      "cache_read_input_tokens": 4361384030,
-      "cache_creation_input_tokens": 18285566
+      "input_tokens": 33376,
+      "output_tokens": 5313271,
+      "cache_read_input_tokens": 4362536469,
+      "cache_creation_input_tokens": 18286950
     }
   },
   "tools": {
-    "Bash": 11197,
+    "Bash": 11200,
     "SendMessage": 250,
     "Edit": 78,
     "ToolSearch": 39,
@@ -520,24 +520,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T12:32:08.089Z",
+      "ended": "2026-12-06T12:36:36.829Z",
       "turns": 64,
-      "api_calls": 334,
+      "api_calls": 337,
       "usage": {
-        "input_tokens": 824,
-        "output_tokens": 142761,
-        "cache_read_input_tokens": 83307729,
-        "cache_creation_input_tokens": 369852
+        "input_tokens": 830,
+        "output_tokens": 144054,
+        "cache_read_input_tokens": 84460168,
+        "cache_creation_input_tokens": 371236
       },
-      "peak_context_tokens": 383781
+      "peak_context_tokens": 385165
     }
   ],
   "log": {
-    "sha256": "f40621e75fb81e7bb7afe9c876a958e90742719dc7037073ac9610d0e8999e72",
-    "bytes": 204035737,
-    "lines": 119699,
-    "gzip_bytes": 31911022,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f40621e75fb81e7bb7afe9c876a958e90742719dc7037073ac9610d0e8999e72.jsonl.gz"
+    "sha256": "63784e39e189cf6a684a1434b76e51faa20b2ccda1e510e540e45cb2d9f9ffe8",
+    "bytes": 204125709,
+    "lines": 119720,
+    "gzip_bytes": 31934399,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/63784e39e189cf6a684a1434b76e51faa20b2ccda1e510e540e45cb2d9f9ffe8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -33972,6 +33972,22 @@
       "summary": "Number the findings the landing brought",
       "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-round-workflow-fixes is VF-123. The ids were rewritten in 2 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
       "log_sha256": "f40621e75fb81e7bb7afe9c876a958e90742719dc7037073ac9610d0e8999e72"
+    },
+    {
+      "change_id": "nvsnqqrvzonokpzlrvssqozynqwtprky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the brief that starts a family's proving session as a compacted fork of its parent",
+      "body": "At the user's word (2026-12-06), before the concurrency library resumes: a family's proving session (members.domain.session=parent-fork) starts as a fork of the parent brief's own session, compacted before its first case, for Claude Code and Codex (codex exec fork), with the cases on the parent's client; its life is configurable (forkLife=round, the default, or brief); a fork case uses the full checkout instead of a narrowed view; a committed proving-notes file carries what compaction loses. The parent session is never written to by a case and is what persists. Kind product, no setup; acceptance with stand-in clients and a read-only replay of the fork sources. The user's decisions are in the brief: per-round default, fork wins over views, both clients now, cases follow the parent's client, and transfer-10's parent moves to Fable 5.2 xhigh.",
+      "log_sha256": "63784e39e189cf6a684a1434b76e51faa20b2ccda1e510e540e45cb2d9f9ffe8"
+    },
+    {
+      "change_id": "qzskptyuvtupurvtoxqzlomvsssxsxrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's forked-proving-sessions brief",
+      "body": "Brings in change nvsnqqrvzono from advisor-notes, at the user's word: llm-dlc/loops/in-the-loop-forked-proving-sessions-brief.md, byte-identical to the user's source, a small product brief that starts a family's proving session as a compacted fork of the parent's session. It is queued ahead of the concurrency library and starts only at the user's word.",
+      "log_sha256": "63784e39e189cf6a684a1434b76e51faa20b2ccda1e510e540e45cb2d9f9ffe8"
     }
   ],
   "logs": {
@@ -39222,6 +39238,12 @@
       "lines": 59812,
       "gzip_bytes": 16354952,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/6354f8e8feaacd420635ade990a94115a60b08ac0188f72e3ca4b2302379182d.jsonl.gz"
+    },
+    "63784e39e189cf6a684a1434b76e51faa20b2ccda1e510e540e45cb2d9f9ffe8": {
+      "bytes": 204125709,
+      "lines": 119720,
+      "gzip_bytes": 31934399,
+      "url": null
     },
     "63f1df0fc2102a986688b874a2e1df62e38680ed57885fcf5d44349d016dcde5": {
       "bytes": 44510054,
