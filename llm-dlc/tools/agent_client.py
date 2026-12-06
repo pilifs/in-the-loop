@@ -14,6 +14,19 @@ stderr, never into that stream.
     agent_client.py compact --client codex --session ID [--cwd DIR]
         compact the session's thread now (the loops do this between cycles). A `/compact` sent as a turn's text
         is only text to Codex, so this asks its app server (`thread/compact/start`) and waits for the end.
+    agent_client.py fork --client codex --session NEW --of PARENT --of-cwd FOLDER [--cwd DIR] [--model MODEL]
+                         [--effort LEVEL] [--compact] [--timeout S]
+        start the session NEW as a copy of the session PARENT, whose binding is in FOLDER: the app server's
+        `thread/fork` of PARENT's thread, which sends no text, and with --compact the compaction of the copy in the
+        same connection, so that the copy is compacted before its first text. With --model and --effort the copy
+        is made with the run's model and effort and the settings every turn is given (the checkout's CLAUDE.md as
+        its instructions): without them the app server makes it under the machine's defaults, whatever PARENT ran
+        on. PARENT's thread and binding are only read, and the result says whether the log of PARENT's thread is
+        as it was (`fork.parentLog`), and what the compaction cost or why that is not known (`fork.cost`). Exits 0
+        when forked (and compacted when asked), 1 when the fork failed, FORK_NOT_COMPACTED (3) when the fork
+        stands and its compaction did not end well or was cut off, and 2, as every command here, when it is
+        refused before the client is asked: PARENT has no binding there or is not Codex's, or NEW has a thread
+        already.
     agent_client.py exists --client codex --session ID [--cwd DIR]     exit 0 when the session has a thread
     agent_client.py binding --session ID [--cwd DIR]                   the session's binding, as JSON
     agent_client.py resolve --client CLIENT MODEL                      the model that client runs for MODEL
@@ -35,6 +48,8 @@ the session that started the loop when there was one. A resumed turn names that 
 reports another thread is ended as an error and changes nothing. Each attempt keeps Codex's own events as they
 came, its stderr and its last message under `agent-sessions/attempts/SESSION/`, named by number, time and
 process, so two workers starting in the same second do not share a file and a turn that died leaves what it said.
+A session that began as a fork of another (`fork`) is bound before its first turn, with `forkOf`: the session, the
+thread and the folder it was copied from, and when. The binding of the session it was copied from is never written.
 
 **Identity at the boundary.** A Codex started from a Claude Code session would inherit that session's variables
 (CLAUDE_CODE_SESSION_ID, CLAUDECODE), and its commits and jobs would be credited to the watcher. They are
@@ -86,6 +101,25 @@ CODEX_APPS_OFF = ("connector_openai_chatgpt_pets", "connector_openai_hotline", "
 # What every Codex turn is started with, whatever the machine's own config says.
 CODEX_CONFIG = (f'project_doc_fallback_filenames=["{INSTRUCTIONS}"]',
                 *(f"apps.{app}.enabled=false" for app in CODEX_APPS_OFF))
+
+
+def effort_setting(effort: str) -> str:
+    """The effort as every Codex turn is given it: a setting on the command line, KEY=VALUE with the value in TOML."""
+    return f'model_reasoning_effort="{effort}"'
+
+
+def settings_object(settings) -> dict:
+    """Settings written as the command line takes them (KEY=VALUE, the value in TOML: CODEX_CONFIG, effort_setting)
+    as the app server takes them in a request's `config`: each key with the value itself. One list says what a
+    session is given, whichever door it is started through."""
+    import tomllib
+    out = {}
+    for setting in settings:
+        key, _, value = setting.partition("=")
+        out[key.strip()] = tomllib.loads(f"value = {value}")["value"]
+    return out
+
+
 # A parent session's identity, which a child of another client must not carry (see the docstring).
 PARENT_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOINT", "CODEX_THREAD_ID", "CODEX_SESSION_ID")
 
@@ -356,7 +390,7 @@ def tokens(value: str | int | None) -> int | None:
 def codex_argv(model: str, effort: str, last: Path, thread: str | None, cwd: Path, sandbox: str, prompt: str,
                compact_at: int | None = None) -> list[str]:
     argv = [os.environ.get("AGENT_CLIENT_CODEX") or "codex", "exec", *(["resume"] if thread else []), "--json",
-            "--skip-git-repo-check", "-m", model, "-c", f'model_reasoning_effort="{effort}"']
+            "--skip-git-repo-check", "-m", model, "-c", effort_setting(effort)]
     # A run's own compaction point (single_run.py --compact-at), over the machine's config.toml: given with every
     # turn, since `exec resume` keeps no setting of the turn before.
     if compact_at:
@@ -682,49 +716,48 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
     return 0
 
 
-# -- compaction, through the app server
+# -- compaction and forking, through the app server
 
-def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
-    bound = binding(session, cwd)
-    if not bound or bound.get("client") != "codex":
-        raise Problem(f"session {session} has no Codex thread here to compact")
-    thread = bound["thread"]
-    turn = Turn(session, cwd, attempt_path(session, cwd, int(bound.get("attempts") or 0)).with_suffix(".compact.jsonl"))
-    turn.thread = thread
-    env, _ = child_env()
-    try:
-        server = subprocess.Popen([os.environ.get("AGENT_CLIENT_CODEX") or "codex", "app-server"], cwd=cwd, env=env,
-                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                  stderr=open(turn.attempt.with_suffix(".stderr"), "w"))
-    except OSError as e:
-        raise Problem(f"could not start the app server: {e.strerror}")
-    raw = open(turn.attempt, "w")
-    until = time.monotonic() + timeout
+class AppServer:
+    """One connection to Codex's app server, for what `exec` has no command for: compacting a thread now, and forking
+    one without sending it a text. Every line the server writes is kept in RAW as it came, and its standard error
+    beside it. TIMEOUT is for the whole dialogue. The requests keep the ids 1 (the connection), 2 (the thread: resumed
+    or forked) and 3 (the compaction), and an error answered to one of them ends the wait for whatever was read for."""
 
-    pending = [b""]  # what was read past the last whole line: select() sees the pipe, not a reader's buffer
+    def __init__(self, cwd: Path, raw: Path, timeout: float):
+        env, _ = child_env()
+        try:
+            self.server = subprocess.Popen([os.environ.get("AGENT_CLIENT_CODEX") or "codex", "app-server"], cwd=cwd, env=env,
+                                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                           stderr=open(raw.with_suffix(".stderr"), "w"))
+        except OSError as e:
+            raise Problem(f"could not start the app server: {e.strerror}")
+        self.raw = open(raw, "w")
+        self.until = time.monotonic() + timeout
+        self.pending = b""  # what was read past the last whole line: select() sees the pipe, not a reader's buffer
 
-    def send(message: dict) -> None:
-        server.stdin.write((json.dumps(message) + "\n").encode())
-        server.stdin.flush()
+    def send(self, message: dict) -> None:
+        self.server.stdin.write((json.dumps(message) + "\n").encode())
+        self.server.stdin.flush()
 
-    def read(match) -> dict | None:
-        fd = server.stdout.fileno()
-        while time.monotonic() < until:
-            if b"\n" not in pending[0]:
+    def read(self, match) -> dict | None:
+        fd = self.server.stdout.fileno()
+        while time.monotonic() < self.until:
+            if b"\n" not in self.pending:
                 ready, _, _ = select.select([fd], [], [], 1)
                 if not ready:
-                    if server.poll() is not None:
+                    if self.server.poll() is not None:
                         return None
                     continue
                 chunk = os.read(fd, 65536)
                 if not chunk:
                     return None
-                pending[0] += chunk
+                self.pending += chunk
                 continue
-            data, _, pending[0] = pending[0].partition(b"\n")
+            data, _, self.pending = self.pending.partition(b"\n")
             line = data.decode(errors="replace")
-            raw.write(line + "\n")
-            raw.flush()
+            self.raw.write(line + "\n")
+            self.raw.flush()
             try:
                 message = json.loads(line)
             except ValueError:
@@ -733,36 +766,61 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
                 return message
         return None
 
-    problem = None
+    def connect(self) -> str | None:
+        """Start the connection. What went wrong, or None."""
+        self.send({"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "in-the-loop", "title": "in-the-loop loop runner", "version": "1"}}})
+        if not (m := self.read(lambda m: m.get("id") == 1)) or "error" in m:
+            return f"the app server did not start a connection ({(m or {}).get('error') or 'no answer'})"
+        self.send({"method": "initialized"})
+        return None
+
+    def ask(self, method: str, params: dict) -> dict | None:
+        """The answer to the connection's one request about its thread (id 2), or None when none came in time."""
+        self.send({"id": 2, "method": method, "params": params})
+        return self.read(lambda m: m.get("id") == 2)
+
+    def compact(self, thread: str) -> str | None:
+        """Compact THREAD, which this connection has resumed or forked, and wait for the end. What went wrong, or None."""
+        self.send({"id": 3, "method": "thread/compact/start", "params": {"threadId": thread}})
+        done = lambda m: (m.get("method") == "item/completed" and ((m.get("params") or {}).get("item") or {}).get("type") == "contextCompaction") \
+            or m.get("method") == "thread/compacted" \
+            or (m.get("method") == "turn/completed" and ((m.get("params") or {}).get("turn") or {}).get("status") != "completed")
+        m = self.read(done)
+        if not m or "error" in m:
+            return f"the compaction was not confirmed ({(m or {}).get('error') or 'no answer in time'})"
+        if m.get("method") == "turn/completed":
+            return f"the compaction's turn ended {m['params']['turn'].get('status')}: {m['params']['turn'].get('error')}"
+        self.read(lambda m: m.get("method") == "turn/completed")  # let it settle before the server goes
+        return None
+
+    def close(self) -> None:
+        self.raw.close()
+        try:
+            self.server.stdin.close()
+            self.server.terminate()
+            self.server.wait(10)
+        except (OSError, subprocess.TimeoutExpired):
+            self.server.kill()
+
+
+def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
+    bound = binding(session, cwd)
+    if not bound or bound.get("client") != "codex":
+        raise Problem(f"session {session} has no Codex thread here to compact")
+    thread = bound["thread"]
+    turn = Turn(session, cwd, attempt_path(session, cwd, int(bound.get("attempts") or 0)).with_suffix(".compact.jsonl"))
+    turn.thread = thread
+    server = AppServer(cwd, turn.attempt, timeout)
     try:
-        send({"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "in-the-loop", "title": "in-the-loop loop runner", "version": "1"}}})
-        if not (m := read(lambda m: m.get("id") == 1)) or "error" in m:
-            problem = f"the app server did not start a connection ({(m or {}).get('error') or 'no answer'})"
+        problem = server.connect()
         if not problem:
-            send({"method": "initialized"})
-            send({"id": 2, "method": "thread/resume", "params": {"threadId": thread, "cwd": str(cwd), "excludeTurns": True}})
-            if not (m := read(lambda m: m.get("id") == 2)) or "error" in m:
+            m = server.ask("thread/resume", {"threadId": thread, "cwd": str(cwd), "excludeTurns": True})
+            if not m or "error" in m:
                 problem = f"thread {thread} could not be resumed ({(m or {}).get('error') or 'no answer'})"
         if not problem:
-            send({"id": 3, "method": "thread/compact/start", "params": {"threadId": thread}})
-            done = lambda m: (m.get("method") == "item/completed" and ((m.get("params") or {}).get("item") or {}).get("type") == "contextCompaction") \
-                or m.get("method") == "thread/compacted" \
-                or (m.get("method") == "turn/completed" and ((m.get("params") or {}).get("turn") or {}).get("status") != "completed")
-            m = read(done)
-            if not m or "error" in m:
-                problem = f"the compaction was not confirmed ({(m or {}).get('error') or 'no answer in time'})"
-            elif m.get("method") == "turn/completed":
-                problem = f"the compaction's turn ended {m['params']['turn'].get('status')}: {m['params']['turn'].get('error')}"
-            else:
-                read(lambda m: m.get("method") == "turn/completed")  # let it settle before the server goes
+            problem = server.compact(thread)
     finally:
-        raw.close()
-        try:
-            server.stdin.close()
-            server.terminate()
-            server.wait(10)
-        except (OSError, subprocess.TimeoutExpired):
-            server.kill()
+        server.close()
     emit({"type": "system", "subtype": "init", "session_id": session, "client": "codex", "thread_id": thread})
     if problem:
         emit(turn.result("error_during_execution", problem))
@@ -771,6 +829,165 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
     bind(session, cwd, compacted=now())
     emit({"type": "system", "subtype": "compact_boundary", "session_id": session, "compact_metadata": {"trigger": "manual"}})
     emit(turn.result("success", "compacted"))
+    return 0
+
+
+FORK_NOT_COMPACTED = 3  # `fork --compact`: the fork stands, bound, and its compaction did not end well
+
+
+def log_state(thread: str) -> tuple[int, int, int] | None:
+    """The log of a thread as it stands, without a byte of it read: its size, its time and which file it is. None when
+    there is none."""
+    path = rollout_of(thread)
+    try:
+        found = path.stat() if path else None
+    except OSError:
+        found = None
+    return (found.st_size, found.st_mtime_ns, found.st_ino) if found else None
+
+
+def refers_to_history(path: Path | None) -> bool:
+    """Whether a forked thread's log holds its history by reference: its first line, the thread's own description,
+    names a `history_base` (the thread it was forked from and how far into that thread's log its history goes), as
+    CLI 0.174 writes a fork (probed 2026-12-06 on made-up threads: the fork's log held lines of its own and no line
+    of the thread it was forked from). A log without one may hold a copy of that thread's calls."""
+    if path is None:
+        return False
+    try:
+        with open(path, errors="replace") as f:
+            first = json.loads(f.readline())
+    except (OSError, ValueError):
+        return False
+    return isinstance(first, dict) and first.get("type") == "session_meta" and bool((first.get("payload") or {}).get("history_base"))
+
+
+def cmd_fork(session: str, of: str, of_cwd: Path, cwd: Path, compact: bool, timeout: float, model: str | None = None,
+             effort: str | None = None) -> int:
+    """Start SESSION, in CWD, as a copy of the session OF, whose binding is in OF_CWD, and with COMPACT compact the
+    copy before anything is sent to it. `codex exec fork` always sends a text, so the copy is made by the app server's
+    `thread/fork`, which sends none, and compacted in the same connection. OF's thread is forked by its id and its
+    binding is only read: nothing of the session a family's cases start from is written by a case (the user,
+    2026-12-06). A fork that succeeded is bound and stays bound when its compaction fails or is cut off: the copy is
+    there, and the run's own record says what it is still owed (single_run.py, forkOwes).
+
+    MODEL and EFFORT are the run's: the request carries them, with the settings every turn is given (CODEX_CONFIG), so
+    that the copy and its compaction run as the run's turns will. Without them the app server makes the copy under the
+    machine's defaults, whatever OF's thread ran on (probed 2026-12-06, CLI 0.174: a thread kept on Astra at xhigh came
+    back from a plain fork on the config's default model with no effort and no instructions).
+
+    The log of OF's thread is looked at before and after, by its size, time and file alone: a fork is not known to
+    write it, and a thread kept by an older client might be converted by one. The result says which
+    (`fork.parentLog`), and a log that changed is said in plain words. It fails nothing: the copy stands."""
+    if of == session:
+        raise Problem(f"session {session} cannot start as a fork of itself")
+    source = binding(of, of_cwd)
+    if not source:
+        raise Problem(f"session {of} has no Codex thread in {of_cwd} to fork ({state_dir(of_cwd) / (of + '.json')} is not there, or "
+                      f"names no thread)")
+    if source.get("client") != "codex":
+        raise Problem(f"session {of} is bound to {source.get('client')}: a fork is made on the parent's own client")
+    if binding(session, cwd):
+        raise Problem(f"session {session} has a thread already ({binding(session, cwd)['thread']}): a fork starts a session that "
+                      f"has none, and one that exists is continued")
+    if effort is not None and effort not in EFFORTS:
+        raise Problem(f"{effort!r} is not an effort ({', '.join(EFFORTS)})")
+    model = resolve("codex", model) if model else None
+    parent = source["thread"]
+    asked = {"threadId": parent, "cwd": str(cwd), "excludeTurns": True, **({"model": model} if model else {}),
+             **({"config": settings_object((effort_setting(effort), *CODEX_CONFIG))} if effort else {})}
+    attempt = attempt_path(session, cwd, 0).with_suffix(".fork.jsonl")
+    began = time.monotonic()
+    parent_log = log_state(parent)
+    server = AppServer(cwd, attempt, timeout)
+    problem = failed = thread = since = None
+    try:
+        try:
+            problem = server.connect()
+            m = None if problem else server.ask("thread/fork", asked)
+        except OSError as e:
+            problem, m = f"the app server was gone before it answered ({e.strerror or e})", None
+        if not problem:
+            answered = ((m or {}).get("result") or {}).get("thread") or {}
+            if not m or "error" in m:
+                problem = f"thread {parent} could not be forked ({(m or {}).get('error') or 'no answer'})"
+            elif not answered.get("id"):
+                problem = f"the app server's answer to the fork of thread {parent} names no new thread"
+            elif answered["id"] == parent:
+                problem = (f"the app server answered the fork of thread {parent} with that same thread: nothing was copied, and a "
+                           f"turn of session {session} would be written into session {of}")
+            elif answered.get("forkedFromId") and answered["forkedFromId"] != parent:
+                problem = (f"the app server forked thread {answered['forkedFromId']}, and session {of} is bound to {parent}: the "
+                           f"new thread {answered['id']} is not a copy of it")
+        if problem:
+            failed = "fork"
+        else:
+            thread = answered["id"]
+            bind(session, cwd, client="codex", thread=thread, folder=str(cwd), workspace=str(root_of(cwd)), attempts=0,
+                 started=now(), forkOf={"session": of, "thread": parent, "folder": str(of_cwd), "at": now()},
+                 **({"model": model} if model else {}), **({"effort": effort} if effort else {}))
+            if compact:
+                since = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())
+                try:
+                    problem = server.compact(thread)
+                except OSError as e:
+                    # The fork stands and is bound: a server that went away between its answer and the compaction (a
+                    # broken pipe at the next request) is a compaction that did not end well, not a fork that failed.
+                    problem = f"the app server was gone before the compaction was asked or ended ({e.strerror or e})"
+                failed = "compaction" if problem else None
+    finally:
+        server.close()
+    # Whether the fork wrote the log of the thread it copied: nothing here asks it to, and nothing is failed for it.
+    after = log_state(parent)
+    parent_state = "not found" if parent_log is None and after is None else "unchanged" if after == parent_log else "changed"
+    wrote = (f"the fork wrote to the log of the session it copied (session {of}, thread {parent}): its size, its time or the "
+             f"file itself is not what it was before the fork") if parent_state == "changed" else None
+    # What the copy's compaction cost, as a turn's cost is counted (priced_turn: the calls its log holds since the
+    # compaction was asked), where the log holds the copy's own calls alone. A log that may hold a copy of the calls of
+    # the thread it was forked from, written when the copy was, would have them counted as this compaction's: there
+    # the cost stays unknown, which is not nought, and the result says why.
+    cost, basis = None, "no model was called: the copy was not compacted"
+    if since and not failed:
+        log = rollout_of(thread)
+        if log is None:
+            basis = "unknown: the copy has no log to count its compaction's calls from"
+        elif not refers_to_history(log):
+            basis = ("unknown: the copy's log names no history_base, so it may hold the calls of the thread it was forked from, "
+                     "and they are not this compaction's")
+        else:
+            cost = priced_turn(log, since)
+            basis = ("the calls in the copy's log since its compaction was asked: the log refers to the history it was forked "
+                     "from (history_base) and holds none of that thread's calls" if cost is not None
+                     else "unknown: the copy's log holds no call since its compaction was asked that could be priced")
+    elif since:
+        basis = "unknown: the compaction did not end well"
+
+    def result(subtype: str, text: str) -> dict:
+        return {"type": "result", "subtype": subtype, "is_error": subtype != "success", "result": text + (f"; {wrote}" if wrote else ""),
+                "session_id": session, "num_turns": 0, "duration_ms": int((time.monotonic() - began) * 1000),
+                "total_cost_usd": cost, "turn_cost_usd": cost, "usage": None, "client": "codex", "thread_id": thread,
+                "attempt": str(attempt), **({"model": model} if model else {}),
+                "fork": {"of": of, "ofThread": parent, "thread": thread, "compacted": bool(compact and not failed) if thread else None,
+                         "failed": failed, "parentLog": parent_state, "cost": basis,
+                         **({"asked": {k: asked[k] for k in ("model", "config") if k in asked}} if thread else {})}}
+
+    emit({"type": "system", "subtype": "init", "session_id": session, "client": "codex", "thread_id": thread, "fork_of": of})
+    if wrote:
+        print(f"agent_client.py: {wrote}", file=sys.stderr)
+    if failed == "fork":
+        emit(result("error_during_execution", problem))
+        print(f"agent_client.py: the fork of session {of} failed: {problem} (see {attempt})", file=sys.stderr)
+        return 1
+    if failed:
+        problem = f"the fork stands (thread {thread}), and its compaction did not end well: {problem}"
+        emit(result("error_during_execution", problem))
+        print(f"agent_client.py: {problem} (see {attempt})", file=sys.stderr)
+        return FORK_NOT_COMPACTED
+    if not compact:
+        emit(result("success", "forked"))
+        return 0
+    bind(session, cwd, compacted=now())
+    emit({"type": "system", "subtype": "compact_boundary", "session_id": session, "compact_metadata": {"trigger": "manual"}})
+    emit(result("success", "forked and compacted"))
     return 0
 
 
@@ -904,6 +1121,14 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("compact")
     common(c)
     c.add_argument("--timeout", type=float, default=900)
+    f = sub.add_parser("fork", help="start a session as a copy of another, on that session's own client")
+    common(f)
+    f.add_argument("--of", required=True, help="the session to copy")
+    f.add_argument("--of-cwd", required=True, help="the folder whose record binds that session to its thread")
+    f.add_argument("--model", help="the run's model: the copy is made with it, not with the machine's default")
+    f.add_argument("--effort", help="the run's effort, given with the settings every turn is given")
+    f.add_argument("--compact", action="store_true", help="compact the copy before anything is sent to it")
+    f.add_argument("--timeout", type=float, default=900)
     common(sub.add_parser("exists"))
     common(sub.add_parser("binding"), client=False)
     common(sub.add_parser("thread"), client=False)
@@ -952,6 +1177,10 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if binding(a.session, cwd) else 1
         if a.command == "compact":
             return cmd_compact(a.session, cwd, a.timeout)
+        if a.command == "fork":
+            if not SESSION.fullmatch(a.of):
+                raise Problem(f"not a session id: {a.of}")
+            return cmd_fork(a.session, a.of, Path(a.of_cwd).resolve(), cwd, a.compact, a.timeout, a.model, a.effort)
         prompt = sys.stdin.read() if a.prompt == "-" else a.prompt
         return cmd_run(a.session, a.model, a.effort, cwd, a.sandbox, prompt, tokens(a.compact_at))
     except Problem as e:

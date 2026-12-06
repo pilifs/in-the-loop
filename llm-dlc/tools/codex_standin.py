@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """A stand-in for the `codex` client, for the tests of agent_client.py and of the loops that use it: it speaks
 what Codex CLI 0.169 spoke on 2026-11-18 (`exec --json` events, `exec resume`, `exec fork`, `queue`, the app server's
-`thread/compact/start`, `debug prompt-input`) and calls no model. Tests point AGENT_CLIENT_CODEX at this file.
+`thread/compact/start`, `debug prompt-input`), and of CLI 0.174 the app server's `thread/fork`, and calls no model.
+Tests point AGENT_CLIENT_CODEX at this file.
 
     CODEX_STANDIN_STATE   a folder for its threads and its call count
-    CODEX_STANDIN_LOG     a file that gets one JSON line per call: argv, cwd, and the parent identity it was given
+    CODEX_STANDIN_LOG     a file that gets one JSON line per call: argv, cwd, and the parent identity it was given;
+                          and, in the order they came, one line per request the app server was sent, with `method`
+                          and `thread` in place of `argv`, so that a test reads what was asked first (a fork, its
+                          compaction, the first text); a `thread/fork` line also has the `model` and the `config` it
+                          was asked with
     CODEX_STANDIN_MODES   what each `exec` call does, in order, comma-separated (the last again when used up):
                           ok        an answer and a command
                           commit    writes work.txt and commits it with jj, then answers
@@ -23,11 +28,27 @@ what Codex CLI 0.169 spoke on 2026-11-18 (`exec --json` events, `exec resume`, `
                           hang      starts a turn and waits to be stopped
                           mismatch  on a resume, reports another thread than the one asked for
                           compacts  the thread compacts itself in the middle of the turn (with CODEX_HOME: a line in its log)
-    CODEX_STANDIN_COMPACT `fail` makes the app server refuse a compaction
+    CODEX_STANDIN_COMPACT `fail` makes the app server refuse a compaction; `fail-once` the first one it is asked for
+                          in this state folder, and no later one; `signed-out-once` refuses the first one because the
+                          login has run out; `hang` leaves `hanging` in the state folder and waits to be stopped
+    CODEX_STANDIN_FORK    what the app server answers a `thread/fork` with, in place of a new thread that starts from
+                          the one asked for and leaves it as it was (its own state file, `thread-NEW.forked-from`,
+                          and with CODEX_HOME a log of its own, which refers to the history it was forked from as
+                          CLI 0.174's does (`history_base`: the thread and how far into its log) and holds no line of it):
+                          fail      it refuses
+                          same      it answers the very thread it was asked to fork
+                          stranger  it answers a new thread, forked from another thread than the one asked for
+                          then-dies it answers as it should, and is gone before anything else can be asked of it
+                          copies-history  the new thread's log names no `history_base` and holds a copy of the lines
+                                    of the thread it was forked from, written now (a client that copies a history)
+                          writes-parent  it also writes a line into the log of the thread it was asked to fork
     CODEX_HOME            with it, a thread's log is started there as Codex names one (sessions/Y/M/D/rollout-*-THREAD.jsonl)
     CODEX_STANDIN_USAGE   "IN,OUT": with CODEX_HOME, each turn that ends well writes one model call of that many tokens
                           into the thread's log, under the model the turn was given, as Codex records a call's usage:
                           the turn then has a price (agent_client.priced_turn)
+    CODEX_STANDIN_COMPACT_USAGE  "IN,OUT": with CODEX_HOME, each compaction the app server makes writes one model call of
+                          that many tokens into the thread's log, under the model the thread was forked with: the
+                          compaction of a fork's copy then has a price
     CODEX_STANDIN_PROMPT  a file whose text `debug prompt-input` renders (the folder's CLAUDE.md without one)
 """
 import json
@@ -59,6 +80,22 @@ def log(argv):
                                 "tmp": os.environ.get("TMPDIR"),
                                 "run": sorted(k for k in os.environ if k.startswith(("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "PROVE_LOOP_"))
                                               or k == "LOOP_CONDUCTOR")}) + "\n")
+
+
+def log_method(method, thread, **more):
+    """One request the app server was sent, in the same file and order as the calls."""
+    if os.environ.get("CODEX_STANDIN_LOG"):
+        with open(os.environ["CODEX_STANDIN_LOG"], "a") as f:
+            f.write(json.dumps({"method": method, "thread": thread, "cwd": os.getcwd(), **more}) + "\n")
+
+
+def log_of(thread):
+    """Where a thread's log is kept, with CODEX_HOME; None without."""
+    if not os.environ.get("CODEX_HOME"):
+        return None
+    day = Path(os.environ["CODEX_HOME"]) / "sessions" / "2026" / "01" / "01"
+    day.mkdir(parents=True, exist_ok=True)
+    return day / f"rollout-2026-01-01T00-00-00-{thread}.jsonl"
 
 
 def parse(argv):
@@ -193,9 +230,43 @@ def app_server():
             m = json.loads(line)
         except ValueError:
             continue
-        method, mid = m.get("method"), m.get("id")
+        method, mid, params = m.get("method"), m.get("id"), m.get("params") or {}
+        log_method(method, params.get("threadId"), **({k: params.get(k) for k in ("model", "config")} if method == "thread/fork" else {}))
         if method == "initialize":
             say({"id": mid, "result": {"userAgent": "stand-in"}})
+        elif method == "thread/fork":
+            # A new thread that starts from another, with no turn: the one it starts from is left as it was.
+            parent, how = m["params"]["threadId"], os.environ.get("CODEX_STANDIN_FORK")
+            if how == "fail":
+                say({"id": mid, "error": {"code": -32000, "message": "forking is not available"}})
+            elif not (state / f"thread-{parent}").exists():
+                say({"id": mid, "error": {"code": -32600, "message": f"no thread {parent}"}})
+            elif how == "same":
+                say({"id": mid, "result": {"thread": {"id": parent, "forkedFromId": None, "turns": []}}})
+            else:
+                thread = str(uuid.uuid4())
+                (state / f"thread-{thread}").write_text((state / f"thread-{parent}").read_text())  # it has the turns of its source
+                (state / f"thread-{thread}.forked-from").write_text(parent + "\n")
+                (state / f"thread-{thread}.model").write_text(params.get("model") or "stand-in")
+                if log_of(thread):
+                    stamp = time.strftime("%Y-%m-%dT%H:%M:%S.999Z", time.gmtime())
+                    theirs = log_of(parent).read_text().splitlines() if log_of(parent).exists() else []
+                    meta = {"id": thread, "forked_from_id": parent, "cwd": params.get("cwd") or os.getcwd(), "cli_version": "stand-in"}
+                    if how != "copies-history":  # as CLI 0.174 writes a fork: its history is a reference, not a copy
+                        meta["history_base"] = {"thread_id": parent, "end_ordinal_exclusive": len(theirs),
+                                                "end_byte_offset": log_of(parent).stat().st_size if theirs else 0}
+                    with open(log_of(thread), "a") as f:
+                        f.write(json.dumps({"timestamp": stamp, "type": "session_meta", "payload": meta}) + "\n")
+                        for line in theirs if how == "copies-history" else []:
+                            f.write(json.dumps({**json.loads(line), "timestamp": stamp}) + "\n")
+                    if how == "writes-parent":
+                        with open(log_of(parent), "a") as f:
+                            f.write(json.dumps({"timestamp": stamp, "type": "event_msg", "payload": {"type": "made-up: a fork wrote here"}}) + "\n")
+                say({"id": mid, "result": {"thread": {"id": thread, "forkedFromId": str(uuid.uuid4()) if how == "stranger" else parent,
+                                                      "ephemeral": False, "turns": []},
+                                           "cwd": params.get("cwd") or os.getcwd(), "model": params.get("model") or "stand-in"}})
+                if how == "then-dies":
+                    return 1
         elif method == "thread/resume":
             thread = m["params"]["threadId"]
             if not (state / f"thread-{thread}").exists():
@@ -204,13 +275,35 @@ def app_server():
                 say({"id": mid, "result": {"thread": {"id": thread}}})
         elif method == "thread/compact/start":
             thread = m["params"]["threadId"]
-            if os.environ.get("CODEX_STANDIN_COMPACT") == "fail":
+            refused = state / "compaction-refused"
+            if os.environ.get("CODEX_STANDIN_COMPACT") == "fail" or (os.environ.get("CODEX_STANDIN_COMPACT") == "fail-once" and not refused.exists()):
+                refused.write_text(thread + "\n")
                 say({"id": mid, "error": {"code": -32000, "message": "compaction is not available"}})
                 continue
+            if os.environ.get("CODEX_STANDIN_COMPACT") == "signed-out-once" and not (state / "signed-out").exists():
+                (state / "signed-out").write_text(thread + "\n")
+                say({"id": mid, "error": {"code": -32000, "message": SIGNED_OUT}})
+                continue
+            if os.environ.get("CODEX_STANDIN_COMPACT") == "hang":  # a compaction that is cut off from outside
+                (state / "hanging").write_text(thread + "\n")
+                time.sleep(600)
+                return 1
             say({"id": mid, "result": {}})
             say({"method": "item/started", "params": {"item": {"type": "contextCompaction", "id": "c1"}, "threadId": thread}})
             with open(state / "compacted", "a") as f:
                 f.write(thread + "\n")
+            if os.environ.get("CODEX_STANDIN_COMPACT_USAGE") and log_of(thread):
+                # The compaction's own model call, as the thread's log records one: the model, then the call's usage.
+                # Asked for by a setting of its own: a turn is priced from the second it began in, and with every
+                # compaction writing a call, a cycle that began in the second its compaction ended took that call
+                # for its own (a test of a cycle's cost failed so, one run in two, 2026-12-06).
+                read, written = (int(x) for x in os.environ["CODEX_STANDIN_COMPACT_USAGE"].split(","))
+                stamp = time.strftime("%Y-%m-%dT%H:%M:%S.999Z", time.gmtime())
+                model = state / f"thread-{thread}.model"
+                with open(log_of(thread), "a") as f:
+                    f.write(json.dumps({"timestamp": stamp, "type": "turn_context", "payload": {"model": model.read_text() if model.exists() else "stand-in"}}) + "\n")
+                    f.write(json.dumps({"timestamp": stamp, "type": "token_usage_record", "payload": {
+                        "response_id": f"standin-compaction-{thread}", "usage": {"input_tokens": read, "output_tokens": written}}}) + "\n")
             say({"method": "item/completed", "params": {"item": {"type": "contextCompaction", "id": "c1"}, "threadId": thread}})
             say({"method": "turn/completed", "params": {"threadId": thread, "turn": {"status": "completed", "error": None}}})
     return 0

@@ -101,6 +101,15 @@ if work:
 projects.mkdir(parents=True, exist_ok=True)
 with open(projects / (session + ".jsonl"), "a") as f:
     f.write("{}\n")
+signed_out = Path(os.environ["STANDIN_LOG"] + ".signed-out")
+if prompt == "/compact" and os.environ.get("STANDIN_COMPACT") == "signed-out-once" and not signed_out.exists():
+    # The first compaction asked for is answered as on 2026-12-04, when the client's login had run out; no later one is.
+    signed_out.write_text("once\n")
+    with open(log, "a") as f:
+        f.write(json.dumps(call) + "\n")
+    emit({"type": "result", "subtype": "success", "is_error": True, "num_turns": 1, "duration_ms": 1, "total_cost_usd": 0, "session_id": session,
+          "result": "Failed to authenticate: this login reached its time limit and cannot be renewed"})
+    sys.exit(1)
 # what the session's shell sees of the run that started it
 call["run"] = sorted(k for k in os.environ if k.startswith(("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "PROVE_LOOP_"))
                      or k == "LOOP_CONDUCTOR")
@@ -429,14 +438,302 @@ class SingleRunTest(unittest.TestCase):
         self.assertFalse((project / f"{PARENT}.jsonl").exists(), "the parent's copy is removed after the one turn")
         self.assertIn(f"was forked from session {PARENT}", self.record())
 
+    @cost("tool")
+    def test_a_fork_asked_to_compact_first_compacts_its_copy_before_the_first_text_and_a_later_leg_does_neither_again(self):
+        # The user, 2026-12-06: a family's proving session starts as a fork of the session its cases come from,
+        # compacted before its first case. Until then --compact-first was refused for a fork.
+        parent = self.config / "projects/-somewhere-else" / f"{PARENT}.jsonl"
+        parent.write_text(json.dumps(a_call(input_tokens=12, cache_read_input_tokens=580_000, output_tokens=1_679)) + "\n")
+        before = (parent.read_bytes(), parent.stat().st_mtime_ns, parent.stat().st_ino)
+        started = self.start("--prompt", PROMPT, "--continue", CONTINUE, "--fork", PARENT, "--compact-first", "--cycles", 1)
+        session = started["session"]
+        self.assertEqual((started["forkOf"], started["newSession"]), (PARENT, True))
+        self.assertIn(f"the fork's copy of session {PARENT} is compacted straight after the fork, before the run's first text", started["compactFirst"])
+        self.assertIn(f"session {PARENT} itself is not touched", started["compactFirst"])
+        self.assertEqual(self.wait(kind="ended")["event"]["status"], 0)
+        # In this order and with nothing between: the fork, the compaction of the copy, the run's first text.
+        fork, compact, first = [c["args"] for c in self.calls()[:3]]
+        self.assertEqual(("--fork-session" in fork, fork[fork.index("--resume") + 1], fork[fork.index("--session-id") + 1]), (True, PARENT, session))
+        self.assertEqual((compact[compact.index("-p") + 1], compact[compact.index("--resume") + 1], "--fork-session" in compact),
+                         ("/compact", session, False), "the copy is compacted, by its own id, and never the session it was made from")
+        self.assertEqual((first[first.index("-p") + 1], first[first.index("--resume") + 1]), (PROMPT, session))
+        self.assertEqual(self.prompts()[1:4], ["/compact", PROMPT, "/compact"])
+        self.assertEqual(sum("--fork-session" in c["args"] for c in self.calls()), 1)
+        self.assertEqual([c["args"][c["args"].index("--resume") + 1] for c in self.calls()[1:]], [session] * (len(self.calls()) - 1))
+        # The session forked is as it was, byte for byte and never written, and no copy of it is left where the fork runs.
+        self.assertEqual((parent.read_bytes(), parent.stat().st_mtime_ns, parent.stat().st_ino), before)
+        project = single_run.run_common.transcript(self.root, session).parent
+        self.assertEqual(sorted(p.name for p in project.iterdir()), [f"{session}.jsonl"])
+        # The record and the event say it in a fork's own words, so that a reader tells it from a handover's compaction.
+        told = [e for e in conductor.read_events(self.run_dir()) if e.get("type") == "compaction"]
+        self.assertEqual([(e["when"], e["of"], e["forkOf"], e["session"], e["ok"], e.get("needsVerdict")) for e in told],
+                         [("before-first-cycle", "fork", PARENT, session, "yes", None)])
+        text = self.record()
+        self.assertIn(f"Session {session} was forked from session {PARENT}.", text)
+        self.assertRegex(text, rf"- before cycle 1, \S+ \S+: the copy of session {PARENT} that this session began as was compacted before "
+                               rf"the run's first text; session {PARENT} itself was not touched")
+        self.assertNotIn("near its compaction point", text.split("## Commits")[1])
+        run = json.loads((self.run_dir() / "watch.json").read_text())
+        self.assertEqual((run["fork"], run["compactFirst"], run["forkCompact"], run["legs"][0]["compactFirst"]), (PARENT, True, True, True))
+        self.assertEqual(run["forkOwes"], {"compaction": False, "firstText": False}, "compacted, and its first text answered: nothing is owed")
+        # A later leg of the run continues the fork: it is not forked again, and its first text follows no compaction.
+        self.log.unlink()
+        again = self.start("--cycles", 1)
+        self.assertEqual((again["session"], again["forkOf"], "compactFirst" in again), (session, None, False))
+        self.assertEqual(self.wait(kind="ended")["event"]["status"], 0)
+        self.assertEqual(self.prompts()[:2], [CONTINUE, "/compact"])
+        self.assertEqual([("--fork-session" in c["args"], c["args"][c["args"].index("--resume") + 1]) for c in self.calls()],
+                         [(False, session)] * len(self.calls()))
+        self.assertEqual((parent.read_bytes(), parent.stat().st_mtime_ns, parent.stat().st_ino), before)
+
+    @cost("tool")
+    def test_a_codex_run_forks_its_parents_thread_compacts_the_copy_then_takes_its_first_text_and_the_parent_is_as_it_was(self):
+        # The parent: a Codex run of this checkout, which leaves the binding of its session to its thread here.
+        codex = self.codex(CODEX_STANDIN_MODES="commit", CODEX_HOME=str(self.tmp / "codex-home"))
+        parent = self.start("--prompt", "The parent's own work.", "--client", "codex", "--cycles", 1, name="parent", **codex)["session"]
+        self.assertEqual(self.wait("parent", kind="ended")["event"]["status"], 0)
+        binding = self.root / "llm-dlc/loop-summaries/agent-sessions" / f"{parent}.json"
+        thread = json.loads(binding.read_text())["thread"]
+        theirs = [binding, self.tmp / "codex" / f"thread-{thread}",
+                  self.tmp / "codex-home/sessions/2026/01/01" / f"rollout-2026-01-01T00-00-00-{thread}.jsonl"]
+        before = [(p.read_bytes(), p.stat().st_mtime_ns, p.stat().st_ino) for p in theirs]
+        compacted = (self.tmp / "codex" / "compacted").read_text().split()
+        since = len(self.codex_logged())
+        # The fork: a run in a workspace of its own, as a family's proving session is, whose parent is bound elsewhere.
+        self.assertEqual(single_run.fork_source(self.root, "codex", parent), self.root)
+        started = self.start("--prompt", PROMPT, "--continue", CONTINUE, "--client", "codex", "--fork", parent, "--compact-first",
+                             "--workspace", "apart", "--cycles", 1, name="forked", **codex)
+        folder = self.tmp / "checkout-apart"
+        session = started["session"]
+        self.assertEqual((started["forkOf"], started["forkFolder"], started["folder"]), (parent, str(self.root), str(folder)))
+        self.assertIn("its thread and its binding are only read", started["compactFirst"])
+        self.assertEqual(self.wait("forked", kind="ended")["event"]["status"], 0)
+        mine = json.loads((folder / "llm-dlc/loop-summaries/agent-sessions" / f"{session}.json").read_text())
+        self.assertNotEqual(mine["thread"], thread)
+        self.assertEqual((mine["forkOf"]["session"], mine["forkOf"]["thread"], mine["forkOf"]["folder"]), (parent, thread, str(self.root)))
+        # In this order and with nothing between: the fork of the parent's thread, the compaction of the copy, and
+        # the run's first text, which goes to the copy.
+        order = self.codex_order(since)
+        self.assertEqual(order[:3], [("thread/fork", thread), ("thread/compact/start", mine["thread"]), ("exec", mine["thread"], PROMPT)])
+        # The copy was asked for with the run's model and effort and what every turn is given, not left to the machine's
+        # defaults: its compaction runs before any turn could say so.
+        (asked,) = [entry for entry in self.codex_logged()[since:] if entry.get("method") == "thread/fork"]
+        self.assertEqual((asked["model"], asked["config"]["model_reasoning_effort"], asked["config"]["project_doc_fallback_filenames"]),
+                         ("gpt-6.2-astra", "high", ["CLAUDE.md"]))
+        self.assertEqual([step[0] for step in order].count("thread/fork"), 1)
+        self.assertNotIn(thread, [step[1] for step in order[1:]], "nothing after the fork names the parent's thread")
+        self.assertEqual((self.tmp / "codex" / "compacted").read_text().split()[:len(compacted) + 1], [*compacted, mine["thread"]])
+        # The parent's binding, its thread and its thread's log are as they were, byte for byte, and were not written.
+        self.assertEqual([(p.read_bytes(), p.stat().st_mtime_ns, p.stat().st_ino) for p in theirs], before)
+        self.assertEqual(self.calls(), [], "and Claude Code ran no turn")
+        told = [e for e in conductor.read_events(self.run_dir("forked")) if e.get("type") == "compaction"]
+        self.assertEqual([(e["when"], e["of"], e["forkOf"], e["session"], e["ok"]) for e in told], [("before-first-cycle", "fork", parent, session, "yes")])
+        text = self.record("forked", folder=folder)
+        self.assertIn(f"Session {session} was forked from session {parent}.", text)
+        self.assertEqual(loop_stats.record_session(text), mine["thread"], "the record names the copy's thread, under which its trace is")
+        self.assertRegex(text, rf"- before cycle 1, \S+ \S+: the copy of session {parent} that this session began as was compacted before "
+                               rf"the run's first text; session {parent} itself was not touched")
+        run = json.loads((self.run_dir("forked") / "watch.json").read_text())
+        self.assertEqual((run["fork"], run["forkFolder"], run["compactFirst"], run["forkCompact"]), (parent, str(self.root), True, True))
+        # A later leg of the run resumes the copy: no fork, and no compaction before its text.
+        since = len(self.codex_logged())
+        again = self.start("--cycles", 1, name="forked", **codex)
+        self.assertEqual((again["session"], "compactFirst" in again), (session, False))
+        self.assertEqual(self.wait("forked", kind="ended")["event"]["status"], 0)
+        order = self.codex_order(since)
+        self.assertEqual(order[0], ("exec", mine["thread"], CONTINUE))
+        self.assertNotIn("thread/fork", [step[0] for step in order])
+        self.assertEqual([(p.read_bytes(), p.stat().st_mtime_ns, p.stat().st_ino) for p in theirs], before)
+
+    @cost("tool")
+    def test_a_fork_that_failed_is_made_by_the_next_leg_and_its_copy_is_compacted_then_as_asked_at_the_start(self):
+        # --compact-first is a leg's own for a session that is continued. For a fork it belongs to the fork: a leg that
+        # ended before the copy was made leaves the next leg to make it, and the copy is compacted before any text.
+        codex = self.codex(CODEX_STANDIN_MODES="commit")
+        parent = self.start("--prompt", "The parent's own work.", "--client", "codex", "--cycles", 1, name="parent", **codex)["session"]
+        self.assertEqual(self.wait("parent", kind="ended")["event"]["status"], 0)
+        thread = json.loads((self.root / "llm-dlc/loop-summaries/agent-sessions" / f"{parent}.json").read_text())["thread"]
+        since = len(self.codex_logged())
+        started = self.start("--prompt", PROMPT, "--continue", CONTINUE, "--client", "codex", "--fork", parent, "--compact-first",
+                             "--cycles", 1, name="forked", **{**codex, "CODEX_STANDIN_FORK": "fail"})
+        ended = self.wait("forked", kind="ended")
+        self.assertEqual(ended["event"]["status"], 1)
+        self.assertRegex(self.record("forked"), rf"Stopped \S+ \S+: the fork of session {parent} failed\.")
+        self.assertEqual(self.codex_order(since), [("thread/fork", thread)], "no text was sent to anything")
+        self.assertFalse(single_run.has_session(self.root, "codex", started["session"]))
+        since = len(self.codex_logged())
+        # Neither --compact-first nor a text this time, as a queue restarts a run: the copy is still owed the run's
+        # first text, which says which checkout is its own, and does not begin on the continue message.
+        again = self.start("--cycles", 1, name="forked", **codex)
+        self.assertEqual(again["firstCycleTakes"], "the prompt")
+        self.assertIn(f"the fork's copy of session {parent} is compacted straight after the fork", again["compactFirst"])
+        self.assertEqual(self.wait("forked", kind="ended")["event"]["status"], 0)
+        copy = json.loads((self.root / "llm-dlc/loop-summaries/agent-sessions" / f"{started['session']}.json").read_text())["thread"]
+        self.assertEqual(self.codex_order(since)[:3], [("thread/fork", thread), ("thread/compact/start", copy), ("exec", copy, PROMPT)])
+        run = json.loads((self.run_dir("forked") / "watch.json").read_text())
+        self.assertEqual([leg.get("compactFirst") for leg in run["legs"]], [True, True])
+
+    def owes(self, name="thing"):
+        return json.loads((self.run_dir(name) / "watch.json").read_text()).get("forkOwes")
+
+    def codex_session(self, session="0e0e0e0e-1111-4222-8333-444455556666", thread="0a0a0a0a-1111-4222-8333-444455556666"):
+        """A Codex session of this checkout, bound to a thread of the stand-in's, with no run made for it: what a fork
+        starts from. Returns the session and the thread."""
+        sessions = self.root / "llm-dlc/loop-summaries/agent-sessions"
+        sessions.mkdir(parents=True, exist_ok=True)
+        (sessions / f"{session}.json").write_text(json.dumps({"client": "codex", "thread": thread, "session": session}))
+        (self.tmp / "codex").mkdir(exist_ok=True)
+        (self.tmp / "codex" / f"thread-{thread}").write_text("1")
+        return session, thread
+
+    @cost("tool")
+    def test_a_login_lost_at_the_copys_compaction_leaves_the_next_leg_to_compact_the_copy_and_give_it_the_first_text(self):
+        # Reviewed 2026-12-06: what a fork's copy was still owed was read off whether the session existed. The copy
+        # exists from the fork on, so a leg that ended at its compaction was followed by one that sent the copy the
+        # continue message, uncompacted, and the run's first text, which says which checkout is the copy's, never came.
+        started = self.start("--prompt", PROMPT, "--continue", CONTINUE, "--fork", PARENT, "--compact-first", "--cycles", 1,
+                             STANDIN_COMPACT="signed-out-once", ITL_NOTIFY="off")
+        session = started["session"]
+        self.assertEqual(self.wait(kind="ended")["event"]["status"], single_run.SIGN_IN_STATUS)
+        self.assertEqual(self.prompts()[1:], ["/compact"], "the fork, and the compaction that found the login gone: no text")
+        self.assertTrue(single_run.has_session(self.root, "claude", session), "the copy stands")
+        self.assertEqual(self.owes(), {"compaction": True, "firstText": True})
+        # Signed in again, the run is started as its record says to: with no text and no flag.
+        self.log.unlink()
+        again = self.start("--cycles", 1)
+        self.assertEqual((again["session"], again["firstCycleTakes"]), (session, "the prompt"))
+        self.assertIn(f"the copy of session {PARENT} that an earlier leg made is compacted before the run's first text", again["compactFirst"])
+        self.assertEqual(self.wait(kind="ended")["event"]["status"], 0)
+        self.assertEqual(self.prompts()[:3], ["/compact", PROMPT, "/compact"], "the copy is compacted, then given the first text")
+        self.assertNotIn(CONTINUE, self.prompts())
+        self.assertEqual([("--fork-session" in c["args"], c["args"][c["args"].index("--resume") + 1]) for c in self.calls()],
+                         [(False, session)] * len(self.calls()), "the copy is not made again")
+        told = [e for e in conductor.read_events(self.run_dir()) if e.get("type") in ("compaction", "first-text")]
+        self.assertEqual([(e["type"], e.get("of"), e["forkOf"], e["session"], e.get("ok")) for e in told],
+                         [("compaction", "fork", PARENT, session, "yes"), ("first-text", None, PARENT, session, None)])
+        self.assertRegex(self.record(), rf"- before cycle 1, \S+ \S+: the copy of session {PARENT} that this session began as was compacted "
+                                        rf"before the run's first text")
+        self.assertEqual(self.owes(), {"compaction": False, "firstText": False})
+        # With its first cycle answered the run goes on as any run does: the continue message, and no compaction first.
+        self.log.unlink()
+        later = self.start("--cycles", 1)
+        self.assertEqual((later["firstCycleTakes"], "compactFirst" in later), ("the continue message", False))
+        self.assertEqual(self.wait(kind="ended")["event"]["status"], 0)
+        self.assertEqual(self.prompts()[:2], [CONTINUE, "/compact"])
+        self.assertEqual([e for e in conductor.read_events(self.run_dir()) if e.get("type") in ("compaction", "first-text")], [])
+
+    @cost("tool")
+    def test_a_codex_login_lost_at_the_copys_compaction_leaves_the_next_leg_to_compact_the_copy_and_give_it_the_first_text(self):
+        parent, thread = self.codex_session()
+        codex = self.codex(CODEX_STANDIN_MODES="commit")
+        started = self.start("--prompt", PROMPT, "--continue", CONTINUE, "--client", "codex", "--fork", parent, "--compact-first",
+                             "--cycles", 1, name="forked", ITL_NOTIFY="off", **{**codex, "CODEX_STANDIN_COMPACT": "signed-out-once"})
+        self.assertEqual(self.wait("forked", kind="ended")["event"]["status"], single_run.SIGN_IN_STATUS)
+        copy = json.loads((self.root / "llm-dlc/loop-summaries/agent-sessions" / f"{started['session']}.json").read_text())["thread"]
+        self.assertEqual(self.codex_order(), [("thread/fork", thread), ("thread/compact/start", copy)], "the copy is made and bound; no text")
+        self.assertEqual(self.owes("forked"), {"compaction": True, "firstText": True})
+        since = len(self.codex_logged())
+        again = self.start("--cycles", 1, name="forked", **codex)
+        self.assertEqual(again["firstCycleTakes"], "the prompt")
+        self.assertIn("that an earlier leg made is compacted before the run's first text", again["compactFirst"])
+        self.assertEqual(self.wait("forked", kind="ended")["event"]["status"], 0)
+        # The copy stands, so it is not forked again: it is compacted by the loop's own compaction, and then given the
+        # run's first text, never the continue message first.
+        self.assertEqual(self.codex_order(since)[:3], [("thread/resume", copy), ("thread/compact/start", copy), ("exec", copy, PROMPT)])
+        self.assertNotIn(("exec", copy, CONTINUE), self.codex_order())
+        self.assertEqual(self.owes("forked"), {"compaction": False, "firstText": False})
+        self.assertEqual([leg["first"] for leg in json.loads((self.run_dir("forked") / "watch.json").read_text())["legs"]], ["the prompt"] * 2)
+
+    @cost("tool")
+    def test_a_run_interrupted_during_its_forks_compaction_ends_as_interrupted_and_the_next_leg_does_what_is_left(self):
+        parent, thread = self.codex_session()
+        codex = self.codex(CODEX_STANDIN_MODES="commit")
+        started = self.start("--prompt", PROMPT, "--continue", CONTINUE, "--client", "codex", "--fork", parent, "--compact-first",
+                             "--cycles", 1, name="forked", **{**codex, "CODEX_STANDIN_COMPACT": "hang"})
+        until = time.time() + 40
+        while time.time() < until and not (self.tmp / "codex" / "hanging").exists():
+            time.sleep(0.05)
+        self.assertTrue((self.tmp / "codex" / "hanging").exists(), "the copy's compaction is under way")
+        self.tool("stop", "forked", "--now")
+        # Before 2026-12-06 the loop's trap named a cycle that had no number yet: `cycle: unbound variable`, status 1,
+        # and a record with no last line.
+        self.assertEqual(self.wait("forked", kind="ended")["event"]["status"], 130)
+        self.assertNotIn("unbound variable", (self.run_dir("forked") / "loop.log").read_text())
+        self.assertRegex(self.record("forked").strip().splitlines()[-1], r"^Interrupted \S+ \S+ before cycle 1\.$")
+        copy = json.loads((self.root / "llm-dlc/loop-summaries/agent-sessions" / f"{started['session']}.json").read_text())["thread"]
+        self.assertEqual(self.owes("forked"), {"compaction": True, "firstText": True})
+        since = len(self.codex_logged())
+        again = self.start("--cycles", 1, name="forked", **codex)
+        self.assertEqual(again["firstCycleTakes"], "the prompt")
+        self.assertEqual(self.wait("forked", kind="ended")["event"]["status"], 0)
+        self.assertEqual(self.codex_order(since)[:3], [("thread/resume", copy), ("thread/compact/start", copy), ("exec", copy, PROMPT)])
+        self.assertEqual(self.owes("forked"), {"compaction": False, "firstText": False})
+
+    @cost("tool")
+    def test_a_fork_is_made_on_the_parents_own_client_and_a_codex_fork_needs_the_parents_binding_in_a_workspace(self):
+        codex, other = "0c0c0c0c-1111-4222-8333-444455556666", "0d0d0d0d-1111-4222-8333-444455556666"
+        # A Codex session of another workspace of this repository: its binding is found there, and nowhere for another id.
+        self.jj("workspace", "add", "--name", "beside", str(self.tmp / "checkout-beside"))
+        sessions = self.tmp / "checkout-beside/llm-dlc/loop-summaries/agent-sessions"
+        sessions.mkdir(parents=True)
+        (sessions / f"{codex}.json").write_text(json.dumps({"client": "codex", "thread": "a-made-up-thread", "session": codex}))
+        self.assertEqual(single_run.fork_source(self.root, "codex", codex), self.tmp / "checkout-beside")
+        self.assertIsNone(single_run.fork_source(self.root, "codex", other))
+        self.assertIsNone(single_run.fork_source(self.root, "claude", codex), "found for the other client alone: no source")
+        log = single_run.run_common.transcript(self.root, other)
+        log.parent.mkdir(parents=True)
+        log.write_text("{}\n")
+        self.assertEqual(single_run.fork_source(self.root, "claude", other), self.root)
+        for args, why in (
+                # each refusal in its own words: no binding anywhere, and a session that is the other client's
+                (("--client", "codex", "--fork", other.replace("d", "e")), "no Codex session 0e0e0e0e-1111-4222-8333-444455556666 to fork: no "
+                                                                         "workspace of this repository has a binding of it"),
+                (("--client", "codex", "--fork", PARENT), "is a Claude Code conversation, and a Codex session cannot start as a fork of one: "
+                                                          "a fork is made on the parent's own client"),
+                (("--fork", codex), "is a Codex session, and a Claude Code session cannot start as a fork of one: a fork is made on the "
+                                    "parent's own client"),
+                (("--compact-first",), "this run starts a new session, which has nothing to compact (give --session ID or --fork ID"),
+                (("--client", "codex", "--compact-first"), "this run starts a new session, which has nothing to compact")):
+            # The stand-in throughout: a Codex start that gets past these refusals asks the client whether it is given
+            # the checkout's instructions, and no test asks this machine's own Codex anything.
+            with mock.patch.dict(os.environ, self.codex()):
+                status, _, err = self.tool("start", "thing", "--prompt", PROMPT, "--memory", "none", *args, ok=False)
+            self.assertEqual(status, 1, args)
+            self.assertIn(why, err, args)
+        self.assertFalse(self.run_dir().exists())
+        self.assertEqual(self.calls(), [])
+        self.assertEqual([argv[0] for argv in self.codex_argv()], ["debug"], "the one check of the instructions, and no turn")
+
     def codex(self, **more):
         self.codex_log = self.tmp / "codex.jsonl"
         return {"AGENT_CLIENT_CODEX": str(TOOLS / "codex_standin.py"), "CODEX_STANDIN_STATE": str(self.tmp / "codex"),
                 "CODEX_STANDIN_LOG": str(self.codex_log), **more}
 
+    def codex_logged(self, log=None):
+        """The stand-in's log: how it was called (`argv`) and, between those, what its app server was asked (`method`)."""
+        return [json.loads(line) for line in (log or self.codex_log).read_text().splitlines()]
+
+    def codex_argv(self, log=None):
+        return [entry["argv"] for entry in self.codex_logged(log) if "argv" in entry]
+
     def codex_calls(self):
-        """What the stand-in was run for, the check of the instructions before the run (`debug prompt-input`) left out."""
-        return [json.loads(line)["argv"][0] for line in self.codex_log.read_text().splitlines() if json.loads(line)["argv"][0] != "debug"]
+        """What the stand-in was run for, the check of the instructions before the run (`debug prompt-input`) left out.
+        It reads the log by itself: test_sign_in.py takes this method alone for a fixture of its own."""
+        calls = [json.loads(line).get("argv") for line in self.codex_log.read_text().splitlines()]
+        return [argv[0] for argv in calls if argv and argv[0] != "debug"]
+
+    def codex_order(self, since=0):
+        """What Codex was asked, in order, from the log's line SINCE on: each turn as (`exec`, the thread it resumed or
+        None, its text), and each request to the app server as (its method, the thread it named). The check of the
+        instructions, the app server's start and the opening of its connection are left out."""
+        order = []
+        for entry in self.codex_logged()[since:]:
+            if entry.get("method") not in (None, "initialize", "initialized"):
+                order.append((entry["method"], entry["thread"]))
+            elif entry.get("argv", [None])[0] == "exec":
+                argv = entry["argv"]
+                order.append(("exec", argv[-2] if argv[1] == "resume" else None, argv[-1]))
+        return order
 
     @cost("tool")
     def test_a_working_copy_another_session_left_stale_after_a_turn_is_recovered_and_the_run_goes_on(self):
@@ -702,7 +999,7 @@ class SingleRunTest(unittest.TestCase):
         self.assertIn(f"report of turn 2 (commit); it was told: {CONTINUE}", second["cycle"]["report"])
         self.tool("answer", "thing", "stop", "--reason", "The thing works.")
         self.assertEqual(self.wait(kind="ended")["kind"], "ended")
-        calls = [json.loads(line) for line in codex_log.read_text().splitlines()]
+        calls = [entry for entry in self.codex_logged(codex_log) if "argv" in entry]
         # before anything of the run: the check that Codex is given the checkout's instructions in the agent's folder
         self.assertEqual(calls[0]["argv"][:2], ["debug", "prompt-input"])
         calls = calls[1:]
@@ -831,8 +1128,7 @@ class SingleRunTest(unittest.TestCase):
             self.wait("gen")
             self.tool("answer", "gen", "stop", "--reason", "The brief is complete.")
             self.wait("gen", kind="ended")
-        work = [json.loads(line)["argv"] for line in self.codex_log.read_text().splitlines()]
-        work = [argv for argv in work if argv[0] == "exec"]
+        work = [argv for argv in self.codex_argv() if argv[0] == "exec"]
         self.assertIn('model_reasoning_effort="ultra"', work[0])
         self.assertIn("model_auto_compact_token_limit=600000", work[0])
         first = work[0][-1]
@@ -868,8 +1164,7 @@ class SingleRunTest(unittest.TestCase):
             self.wait("plan")
             self.tool("answer", "plan", "stop", "--reason", "The brief is complete.")
             self.wait("plan", kind="ended")
-        work = [json.loads(line)["argv"] for line in self.codex_log.read_text().splitlines()]
-        first = [argv for argv in work if argv[0] == "exec"][0][-1]
+        first = [argv for argv in self.codex_argv() if argv[0] == "exec"][0][-1]
         self.assertTrue(first.startswith("You are the PLANNER for the handoff in `notes/handoff.md`."), first[:90])
         for named in ("`llm-dlc/loops/product-planning-handoff.md`", "`llm-dlc/loops/handoff-brief.md`",
                       "`llm-dlc/loops/handoff-brief-generation.md`", "The brief is complete"):

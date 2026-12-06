@@ -334,8 +334,12 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
 - **A cycle is a context window.** The loop is `feature-loop.sh single-agent`: the text, the agent's turn, the
   watcher's verdict, a compact. The session is new (Fable 5.2 at high effort, under a loop's memory cap), or
   continues one (`--session`), or starts as a fork of one, such as the conversation that planned the work
-  (`--fork`). Within a turn the session compacts itself at 600k tokens, and a compaction with no commit since the
-  cycle began is put to the watcher.
+  (`--fork`). A fork is a copy made on the client of the session it copies, which carries on untouched, and with
+  `--compact-first` the copy is compacted straight after the fork, before the run's first text. The run's record
+  keeps what the copy is still owed (`forkOwes`: its compaction, the first text) until a first cycle has ended
+  with a result, so a leg that ended before that (a login that ran out, an interrupt) is followed by one that
+  does what is left and does not begin on the continue message. Within a turn the session compacts itself at
+  600k tokens, and a compaction with no commit since the cycle began is put to the watcher.
 - **After each cycle the watcher decides** (`single_run.py wait NAME`, then `answer NAME continue|stop --reason
   ...`): it is given the agent's report, the cycle's commits, what was left uncommitted and the queue, and
   judges them against the outcome. A cycle with no commit does not stop the loop by rule: it is the watcher's to read (the outcome reached, a question, or stuck). The loop waits 15 minutes for
@@ -460,7 +464,15 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   the turn as an error. Each attempt keeps Codex's own events, its stderr and its last message beside it
   (`agent-sessions/attempts/SESSION/`), so a turn that died leaves what it said. A session keeps its client, and a
   Codex session cannot start as a fork of a Claude Code conversation: both clients start from the written
-  handoff, the brief.
+  handoff, the brief. It can start as a fork of a Codex session that a workspace of the repository has a binding
+  of (`single_run.py start --client codex --fork ID`): `agent_client.py fork` asks the app server for a copy of
+  that session's thread (`thread/fork`, which sends no text, where `codex exec fork` always sends one), binds the
+  new session to the copy with what it was copied from (`forkOf`), and with `--compact` compacts the copy in the
+  same connection. The request carries the run's model and effort and the settings every turn is given
+  (`--model`, `--effort`): asked with a thread and a folder alone, the app server makes the copy under the
+  machine's defaults, whatever the copied session ran on. The thread and the binding of the session copied are
+  only read, and the result says whether the copied thread's log is as it was (`fork.parentLog`), which the
+  loop's log and the run's record repeat when it is not.
 - **Compaction is an operation, not a text.** Between cycles the loop compacts the session. `/compact` sent to
   Codex would only be text, so `agent_client.py compact` asks Codex's app server (`thread/compact/start`) and
   waits for the end. Codex's own automatic compaction keeps its own threshold (the model's default: the loop's
