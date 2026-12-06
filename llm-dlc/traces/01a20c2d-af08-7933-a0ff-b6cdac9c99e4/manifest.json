@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-06T04:07:15.777Z",
-  "duration_seconds": 1029385,
+  "ended": "2026-12-06T06:25:20.195Z",
+  "duration_seconds": 1037669,
   "stats": {
-    "turns": 83,
-    "api_calls": 13179,
-    "tool_calls": 31478,
-    "tool_errors": 668,
+    "turns": 84,
+    "api_calls": 13200,
+    "tool_calls": 31561,
+    "tool_errors": 670,
     "compactions": 56,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 18389284,
-      "output_tokens": 7719080,
-      "cache_read_input_tokens": 3676240128,
+      "input_tokens": 18485665,
+      "output_tokens": 7733746,
+      "cache_read_input_tokens": 3679493248,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 16799,
-    "exec": 12587,
-    "apply_patch": 1702,
+    "Bash": 16859,
+    "exec": 12608,
+    "apply_patch": 1704,
     "wait": 200,
     "sleep": 126,
     "send_message": 43,
@@ -1785,24 +1785,24 @@
     {
       "index": 56,
       "started": "2026-12-06T04:03:46.611Z",
-      "ended": "2026-12-06T04:07:15.777Z",
-      "turns": 1,
-      "api_calls": 10,
+      "ended": "2026-12-06T06:25:20.195Z",
+      "turns": 2,
+      "api_calls": 31,
       "usage": {
-        "input_tokens": 64883,
-        "output_tokens": 6984,
-        "cache_read_input_tokens": 596096,
+        "input_tokens": 161264,
+        "output_tokens": 21650,
+        "cache_read_input_tokens": 3849216,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 81334
+      "peak_context_tokens": 192057
     }
   ],
   "log": {
-    "sha256": "201dc4010163b1074e5e2fb4d78db523a2f5654762082dd8c160be8555af76b5",
-    "bytes": 217555828,
-    "lines": 103102,
-    "gzip_bytes": 39826919,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/201dc4010163b1074e5e2fb4d78db523a2f5654762082dd8c160be8555af76b5.jsonl.gz"
+    "sha256": "a6af77fe7ea31ed300b6e08dcb9fc69301d0c5c0c63ac3622eb2235706df49dd",
+    "bytes": 218711636,
+    "lines": 103307,
+    "gzip_bytes": 40107345,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/a6af77fe7ea31ed300b6e08dcb9fc69301d0c5c0c63ac3622eb2235706df49dd.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8256,6 +8256,14 @@
       "summary": "Seal the atomic replay and stage concurrency round two",
       "body": "The recovery job passed in 3.206 seconds, reopened all 57 earlier outputs, and replayed the original typed selector on the same ordered classpath, class bytes and JDK. A 66-file clean export reproduced the measurements and refused an altered witness. All 22 affected suites and the four-task example validator passed.\n\nRound 2 stages the assisted Jackson reassessment with the recovered readiness evidence and the first disclosed Reactor transfer on shared revision b28303259936. The two comparisons, 26 asset digests, worker inputs, original round seal and declaration digest feb3ee99679d were validated. The Kafka hold and the upstream concurrency and memory-model obligations stay open. The watcher handoff is await-round.",
       "log_sha256": "b8ff5902b3bb7e90d58605c7d3167e536f236335a602d28b60bc313a25842fef"
+    },
+    {
+      "change_id": "ywzknvntlywrxszmnpuotskpmvylvmrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read back both sealed concurrency transfer outcomes",
+      "body": "Jackson’s first repaired linked release is proved on the original class. Six serial histories ran on both pins and retained the null-argument exception difference. Another actor after the exchange, including before callback entry, still lacks an exhaustive successor check. Reactor stopped at the Java 8/21 observation handoff before it ran a caller.\n\nThe offline reader recomputed the round seal and landed review digest, checked all 19 and 31 outputs of both Jackson jobs and replayed the original six Reactor admission stops. All 32 local links resolved. The changed-test selector found no default-tier tests for the report and reader.",
+      "log_sha256": "a6af77fe7ea31ed300b6e08dcb9fc69301d0c5c0c63ac3622eb2235706df49dd"
     }
   ],
   "logs": {
@@ -8504,12 +8512,6 @@
       "lines": 39557,
       "gzip_bytes": 14362201,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/201140fc885374d35369111d30899b813f5d91e11935c8bc0cea822a1a3529e1.jsonl.gz"
-    },
-    "201dc4010163b1074e5e2fb4d78db523a2f5654762082dd8c160be8555af76b5": {
-      "bytes": 217555828,
-      "lines": 103102,
-      "gzip_bytes": 39826919,
-      "url": null
     },
     "2161ce8b68985f75848749d3b22059679a2359e55b3f481deac1507356d313fb": {
       "bytes": 33855933,
@@ -9740,6 +9742,12 @@
       "lines": 56212,
       "gzip_bytes": 20662246,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/a626aa186a674cd0a340b7eb70a14566c2c2381245339bbd0afd3bee7406674c.jsonl.gz"
+    },
+    "a6af77fe7ea31ed300b6e08dcb9fc69301d0c5c0c63ac3622eb2235706df49dd": {
+      "bytes": 218711636,
+      "lines": 103307,
+      "gzip_bytes": 40107345,
+      "url": null
     },
     "a7ae49f0d8b5182eceefbaf9ce364c72ce9eae8f422e0911857535fabc1bb38f": {
       "bytes": 122137284,
