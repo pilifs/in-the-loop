@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T12:37:44.613Z",
-  "duration_seconds": 1797018,
+  "ended": "2026-12-06T12:38:36.772Z",
+  "duration_seconds": 1797070,
   "stats": {
     "turns": 3142,
-    "api_calls": 13378,
-    "tool_calls": 11702,
+    "api_calls": 13379,
+    "tool_calls": 11703,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 33380,
-      "output_tokens": 5313807,
-      "cache_read_input_tokens": 4363307471,
-      "cache_creation_input_tokens": 18288175
+      "input_tokens": 33382,
+      "output_tokens": 5314097,
+      "cache_read_input_tokens": 4363693859,
+      "cache_creation_input_tokens": 18288529
     }
   },
   "tools": {
-    "Bash": 11202,
+    "Bash": 11203,
     "SendMessage": 250,
     "Edit": 78,
     "ToolSearch": 39,
@@ -520,24 +520,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T12:37:44.613Z",
+      "ended": "2026-12-06T12:38:36.772Z",
       "turns": 64,
-      "api_calls": 339,
+      "api_calls": 340,
       "usage": {
-        "input_tokens": 834,
-        "output_tokens": 144590,
-        "cache_read_input_tokens": 85231170,
-        "cache_creation_input_tokens": 372461
+        "input_tokens": 836,
+        "output_tokens": 144880,
+        "cache_read_input_tokens": 85617558,
+        "cache_creation_input_tokens": 372815
       },
-      "peak_context_tokens": 386390
+      "peak_context_tokens": 386744
     }
   ],
   "log": {
-    "sha256": "5d56cac544d3d762c77ffdba2cba6d73e71092ab846ecf9c105e60eadd8b4339",
-    "bytes": 204179070,
-    "lines": 119737,
-    "gzip_bytes": 31947022,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5d56cac544d3d762c77ffdba2cba6d73e71092ab846ecf9c105e60eadd8b4339.jsonl.gz"
+    "sha256": "0a20adab3ff8ade29eb79a5d86e3500c3e9dc24b564a5182a2f118595c83db9b",
+    "bytes": 204192510,
+    "lines": 119741,
+    "gzip_bytes": 31949293,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0a20adab3ff8ade29eb79a5d86e3500c3e9dc24b564a5182a2f118595c83db9b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -33996,6 +33996,14 @@
       "summary": "Queue the brief in-the-loop-forked-proving-sessions",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-forked-proving-sessions-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-forked-proving-sessions-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), before in-the-loop-concurrency-proof-library, with its own settings {\"kind\": \"product\", \"setup\": \"none\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\"}.",
       "log_sha256": "5d56cac544d3d762c77ffdba2cba6d73e71092ab846ecf9c105e60eadd8b4339"
+    },
+    {
+      "change_id": "ukxnoxntkkztklwmounrlryqzqtrrsrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family in-the-loop-concurrency-proof-library",
+      "body": "`brief_queue.py families park`: the family in-the-loop-concurrency-proof-library is given no turn until `families unpark` says so. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's hold (2026-12-06): the forked-proving-sessions brief runs first, at the user's word; the library resumes only when the user says so after it lands.",
+      "log_sha256": "0a20adab3ff8ade29eb79a5d86e3500c3e9dc24b564a5182a2f118595c83db9b"
     }
   ],
   "logs": {
@@ -34638,6 +34646,12 @@
       "lines": 39454,
       "gzip_bytes": 11624981,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/09cf71f74a4eeb3bcfbdaf14c695947312a8ec442fd200db25cf88211e82f631.jsonl.gz"
+    },
+    "0a20adab3ff8ade29eb79a5d86e3500c3e9dc24b564a5182a2f118595c83db9b": {
+      "bytes": 204192510,
+      "lines": 119741,
+      "gzip_bytes": 31949293,
+      "url": null
     },
     "0a2c03b39a064c883afba6104f7a847c659876238ee892705f7b36178f862080": {
       "bytes": 126387360,
