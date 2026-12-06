@@ -1,0 +1,55 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-core-1825-e23fc43d478d-proof",
+  "created": "2026-12-06T16:58:26.063990+00:00",
+  "title": "Review https://github.com/fasterxml/jackson-core/pull/1825 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Preserve the detached Jackson installation across a peer link",
+        "description": "On the original Jackson Core #1825 builds, requalify five previously measured two-sided change-plan histories by collector digest. Bind the repaired local store and the peer CAS to the registered Jackson and JDK instructions. Check the symbolic frames against independently specified successors, the collected permission edges and two falsifiers.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-jackson-core-1825-e23fc43d478d",
+        "labels": {
+          "capability": [
+            "target:change-plan",
+            "public:jvm",
+            "conditional-frame-transfer"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "3G",
+          "duration": "2m",
+          "timeout": "8m"
+        },
+        "steps": [
+          {
+            "name": "Qualify the installation retained across a private store and a concurrent peer link",
+            "phase": "proof",
+            "run": "python3 verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/detached_installation.py 20307435f9752dd8be3b46ae0fc3edc45551847d099fcc9aa95a1911d72fa697"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/runs"
+        ],
+        "expected": "The exact original class and JDK bindings, the earlier paired JVM receipts, full registered two-step successor and installation checks, two rejected fault controls and the separate public startup stop."
+      }
+    }
+  ]
+}

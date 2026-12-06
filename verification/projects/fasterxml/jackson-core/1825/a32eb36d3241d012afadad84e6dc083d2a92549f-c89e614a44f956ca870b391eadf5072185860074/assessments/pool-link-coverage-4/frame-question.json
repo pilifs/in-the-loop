@@ -1,0 +1,157 @@
+{
+  "schema": "compiled-pool-link-transfer/v1",
+  "question": "q8-local",
+  "subject": "subject-717b9bb83eab",
+  "plan": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/plan.json",
+    "sha256": "138cf97c6f349c5aded9e26fff23aea259ce45974b9d591e7a5cbc6e4961be91"
+  },
+  "handoff": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/handoff.json",
+    "sha256": "629ef957fd2b6f2f25420fc7fec8c0c17e18e05b219e2299f84c29e59fe175f4"
+  },
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "implementationSides": [
+    "fix"
+  ],
+  "roles": {
+    "compile": "caller-runtime",
+    "observation": "caller-runtime",
+    "checker": "caller-runtime",
+    "upstream-test": "landed-tests"
+  },
+  "method": "conditional symbolic instruction transfer with independent labelled successor and permission checks",
+  "owner": "tools/jackson/core/util/BufferRecycler",
+  "release": {
+    "method": "releaseToPool",
+    "descriptor": "()V",
+    "exchange": 12,
+    "store": 15,
+    "exit": 16
+  },
+  "link": {
+    "method": "withPool",
+    "descriptor": "(Ltools/jackson/core/util/RecyclerPool;)Ltools/jackson/core/util/BufferRecycler;",
+    "cas": 18,
+    "exit": 21
+  },
+  "array": {
+    "kind": "[Ljava/lang/Object;",
+    "length": 73,
+    "index": 32
+  },
+  "entry": "Initialized and safely published exact default receiver. One exchange has returned the original installation to a private operand stack. A second invocation has validated the non-null replacement and assembled its CAS operands. Both share the same array and receiver. No other writer during the two SC steps. Category-one frame slots, no aliases between frames; Java object aliases are retained.",
+  "rolesToExchange": [
+    "left",
+    "right"
+  ],
+  "poolIdentity": [
+    "same",
+    "distinct"
+  ],
+  "selectedInstallation": [
+    "detached",
+    "fresh"
+  ],
+  "prefixes": [
+    [],
+    [
+      "store"
+    ],
+    [
+      "install"
+    ],
+    [
+      "store",
+      "install"
+    ],
+    [
+      "install",
+      "store"
+    ]
+  ],
+  "expected": {
+    "store": "pop the old reference and its installation into release local 1; stutter in the permission model",
+    "install": "set just the empty cell to the peer reference with a fresh installation; push JVM boolean true and take the peer link edge",
+    "terminal": "L owns the detached installation in local 1, the slot owns the fresh installation, no callback entry"
+  },
+  "control": "q4",
+  "independentControls": [
+    "q3",
+    "q4"
+  ],
+  "falsifiers": {
+    "same-pool-mark": "In the peer-first terminal assign the peer installation to the saved reference. Require first differing mark at release local 1 with the same erased Java state.",
+    "missing-peer": "Omit the peer-first outgoing edge and its descendants. Require a missing peer successor at the root with the store-first terminal intact."
+  },
+  "exclusions": [
+    "Public-entry derivation of both transfer frames, including receiver publication, operands, and the binding between the returned value and its specific successful installation. The preceding strict two-actor attempt stopped at java.lang.Thread.<init>()V.",
+    "Implementation correspondence for arbitrary histories, subsequent branch and callback dispatch, entry, normal or exceptional return, all admitted writers and memory-order effects outside the conditional two-frame relation.",
+    "Downstream repackaging of release-notes/VERSION and release-notes/CREDITS."
+  ],
+  "historicalCollections": {
+    "20261206-071605-pr-jackson-core-1825-review-794919a7": {
+      "manifest": {
+        "path": "verification/assembly/attempts/20261206-071605-pr-jackson-core-1825-review-794919a7/20261206-071605-pr-jackson-core-1825-review-794919a7.001.892f8e/manifest.json",
+        "sha256": "d64d88fa86de0094c8a5a5e1289dcc64b83ecf8bafde75c44e9985538cb07221"
+      },
+      "receipt": {
+        "path": "verification/assembly/attempts/20261206-071605-pr-jackson-core-1825-review-794919a7/20261206-071605-pr-jackson-core-1825-review-794919a7.001.892f8e/receipt.json",
+        "sha256": "28c5f364238f8ad8e3570b626faf1d2c48987d8b7802b2dce6abbcf984ac2229"
+      }
+    },
+    "20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7": {
+      "manifest": {
+        "path": "verification/assembly/attempts/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7.001.52b164/manifest.json",
+        "sha256": "cd89038d186373f261734b9d48d67dd1da1694a2b58d166c6ff6e94cae84ccc5"
+      },
+      "receipt": {
+        "path": "verification/assembly/attempts/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7.001.52b164/receipt.json",
+        "sha256": "8f2f32920843445adb546456822f823e5e09d641a29e1a2d358536cba69b2df7"
+      }
+    },
+    "20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8": {
+      "manifest": {
+        "path": "verification/assembly/attempts/20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8/20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8.001.b8016d/manifest.json",
+        "sha256": "537e283be2a66e3df8085561b01d391be4927661b25844ab6d35a1499027f327"
+      },
+      "receipt": {
+        "path": "verification/assembly/attempts/20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8/20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8.001.b8016d/receipt.json",
+        "sha256": "cb419e61ffb7c989517f315704d832610dde3a99686208abf472772aa44f76a5"
+      }
+    }
+  },
+  "proofInputs": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/pool_frames.py",
+      "sha256": "1d89eefc9e9168263dfc4d8c193791c129386e579b7b37b8a18982e5c7460e68"
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/detached_installation.py",
+      "sha256": "83b11185c4cc52998b2419d05536a89990990167eb0e6c7d52c64796b1410bc9"
+    },
+    {
+      "path": "examples/tools/targets/frame_transfer.py",
+      "sha256": "09af724fbd0dcc1d8a6cdb55d2d23889b6bf5f20b1328f777b868140422e59fb"
+    },
+    {
+      "path": "examples/tools/targets/change_inventory.py",
+      "sha256": "ed5d0e64e74ad7399ec854dc9cfa88f0a53baed50544a4e82c92461d24f7d903"
+    },
+    {
+      "path": "examples/tools/targets/runtime_jar.py",
+      "sha256": "3583c96043401fdb1efcac3f0141fb4794ff7e7aa6ff00197daaa47a6443bdcd"
+    },
+    {
+      "path": "lib/python/slot_permission.py",
+      "sha256": "6d3f60a6decf5103c340391f6e2c225268f47fe54d071c22e8f5089e628184b8"
+    },
+    {
+      "path": "llm-dlc/tools/project_protocol.py",
+      "sha256": "3ce10536cbbd2ca821f3221bbe42ca1d3afeb8aee8deab24ae4ec3e8a853b377"
+    }
+  ]
+}
