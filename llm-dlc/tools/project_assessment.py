@@ -536,11 +536,15 @@ def subject_evidence(directory, routing, review):
         refs = [q.get("freshObservation", {}).get("receipt"), q.get("pairedReceipt")]
         refs.extend(s.get("receipt") or s.get("admissionReceipt") for s in q["sides"].values())
         refs.extend(f.get("receipt") for f in q["formal"].values())
+        conditional = {}
+        if q.get("conditionalScope"):
+            conditional = {k: q[k] for k in ("conditionalScope", "entryConditions", "publicEntry")}
+            refs.append(q["publicEntry"]["receipt"])
         add(subject, {"kind": "registered question", "id": q["id"], "role": q["role"],
                       "method": q["evidenceClass"], "verdict": q["verdict"],
                       "sides": {side: data["outcome"] for side, data in q["sides"].items()},
                       "strict": {side: data["status"] for side, data in q["formal"].items()},
-                      "receipts": list(dict.fromkeys(r for r in refs if r))})
+                      "receipts": list(dict.fromkeys(r for r in refs if r)), **conditional})
     published = {q["id"] for q in questions}
     for q in plan["claims"]:
         if q["id"] not in published:

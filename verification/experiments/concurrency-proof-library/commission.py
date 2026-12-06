@@ -318,6 +318,84 @@ def original_input(name, expected, commit):
     return hashlib.sha256(original_bytes(ROOT, commit, Path(name))).hexdigest() == expected
 
 
+def read_round_four():
+    """Republish the sealed conditional proof in a disposable tree using the normal writer."""
+    report = sealed_round("4", "ee44f0ab4600f6d7206c22ad761d1460f1310aa0ad223cd8053ca9890665f746")
+    sys.path.insert(0, str(ROOT / "examples/tools"))
+    from project_assessment import original_bytes, rollup
+    from project_evidence import JobOutput, within
+    import project_review
+
+    member, = report["members"]
+    evidence = member["outcome"]["evidence"]
+    case = Path(evidence["review"]).parent
+    directory = ROOT / case
+    frozen = original_bytes(ROOT, evidence["commit"], case / "review.json")
+    if (hashlib.sha256(frozen).hexdigest() != evidence["reviewSha256"]
+            or frozen != (directory / "review.json").read_bytes()):
+        raise ValueError("the sealed first publication differs from the round")
+    prior = json.loads(frozen)
+    attempt, = prior["attempts"]
+    job = attempt["job"]
+    collector = JobOutput(ROOT, job)
+    if hashlib.sha256(collector.raw).hexdigest() != attempt["receiptSha256"]:
+        raise ValueError("the frame collector differs from the sealed attempt")
+    for name in collector.outputs:
+        collector.output(name)
+    expected = json.loads(original_bytes(ROOT, evidence["commit"], case / "frame-readback.json"))
+    claim = expected["claim"]
+    original = next(q for q in prior["qualifiedQuestions"] if q["id"] == claim)
+    if original["verdict"] != "open" or expected["job"] != job:
+        raise ValueError("the original reporting stop or supplemental attempt differs")
+    pair = read(directory / "comparison.json")
+    plan = read(directory / "plan.json")
+    handoff = read(directory / "handoff.json")
+    with tempfile.TemporaryDirectory() as tmp:
+        scratch = Path(tmp)
+        # The writer owns its output paths. Give it private copies of the comparison,
+        # input lock, task receipts, registered deployment evidence and the original job.
+        paths = [case.parents[1], Path(handoff["lock"]).parent, collector.directory,
+                 Path("verification/batches") / (pair["entry"] + "-proof.json")]
+        paths += [Path(t["receipt"]) for t in handoff["tasks"]]
+        paths += [Path(v["path"]) for v in plan["registration"]["deployment"].values()
+                  if isinstance(v, dict) and "path" in v and "sha256" in v]
+        for path in paths:
+            source = within(ROOT, str(path))
+            dest = scratch / path
+            if dest.exists():
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if source.is_dir():
+                shutil.copytree(source, dest)
+            else:
+                shutil.copyfile(source, dest)
+        view = {"jobs": [{"id": job, "state": "collected", "result": {"where": "here"}}]}
+        published = project_review.publish(scratch, pair, view)
+        checked = published["conditionalFrameTransfer"]
+        qualified = next(q for q in published["qualifiedQuestions"] if q["id"] == claim)
+        finite = [q for q in published["qualifiedQuestions"] if q["id"] != claim]
+        markdown = (scratch / case / "review.md").read_text()
+        summary = rollup(scratch, [{"position": 1, "case": str(case), "url": pair["url"]}])
+        by_subject = summary["positions"][0]["subjectEvidence"]["subjects"]
+        indexed, = (row for subject in by_subject for row in subject["evidence"] if row["id"] == claim)
+        if (read(scratch / case / "review.json") != published or checked != expected
+                or qualified["verdict"] != "established" or qualified["formal"] or qualified["pairedFormal"]
+                or published["pairedProductProofs"] != prior["pairedProductProofs"]
+                or any(summary["strictProductProofs"].values()) or indexed["publicEntry"] != checked["publicEntry"]
+                or indexed["entryConditions"] != checked["entry"] or indexed["strict"]
+                or any(q["sides"] != old["sides"] or q["verdict"] != old["verdict"]
+                       for q, old in zip(finite, [q for q in prior["qualifiedQuestions"] if q["id"] != claim], strict=True))
+                or checked["receipt"] not in markdown or checked["publicEntry"]["receipt"] not in markdown):
+            raise ValueError("the ordinary publication differs from the independent readback or the prior caller claims")
+    return {"seal": report["sealSha256"], "reviews": report["denominator"]["byOutcome"], "job": job,
+            "collectorSha256": attempt["receiptSha256"], "outputs": len(collector.outputs), "usage": collector.receipt["usage"],
+            "originalAggregate": original["verdict"], "currentAggregate": qualified["verdict"],
+            "historicalCallerQuestions": len(finite), "pairedStrictProofs": published["pairedProductProofs"],
+            "coverage": checked["coverage"], "entry": checked["entry"], "firstOutside": checked["firstOutside"],
+            "publicEntry": checked["publicEntry"], "wholeCaller": checked["wholeCaller"],
+            "javaScheduleDenominator": checked["javaScheduleDenominator"]}
+
+
 def read_round_three():
     """Check both dispositions and replay the collected, fixed-side prefix projections without running Java or TLC."""
     report = sealed_round("3", "c69fc957c6844e1717cac5b8bce243ec674ae5d681e0714b5d0c8742a208c1d8")
@@ -621,6 +699,9 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--read-round-4"]:
+        print(json.dumps(read_round_four(), indent=2))
+        return
     if sys.argv[1:] == ["--read-field-order"]:
         print(json.dumps(read_field_order(), indent=2))
         return

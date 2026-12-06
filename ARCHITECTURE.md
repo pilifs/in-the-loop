@@ -186,6 +186,8 @@ No agent moves `main`, pushes a tag or promotes. `sync.py release --dry-run`, `s
 
 ## Which record answers which question
 
+For a conditional two-frame proof, the case owns the entry assumptions, public controls and exact compiled sites. The shared frame executor owns the store and strong reference-array CAS semantics. The project publisher requalifies the collected labelled prefixes against the model and binds the class, JDK accessors and unchanged controls before attaching `conditionalFrameTransfer` to the review. The qualified question names the implementation side. The public-entry operation, its evidence and the unknown Java schedule denominator travel with that narrower verdict. [Frame semantics](examples/tools/targets/frame_transfer.py) · [Publication and evidence checks](llm-dlc/tools/project_frame_transfer.py)
+
 A blocked reassessment keeps its first publication stop inside the assessment directory. A later delivery can qualify that position while the rest of its input list proceeds. The review publisher uses the same collector lock for successful publication and for recording a blocker. [Assessment lookup and resumption](llm-dlc/project-proof.md#classify-and-reassess-a-pinned-change)
 
 When an explicitly selected historical comparison lives on another checkout, intake restores missing caller, plan and batch inputs from the named commit. Reassessment qualifies each original claim against its own pinned subject. A changed subject or evidence method reopens its question. [Evidence reuse](llm-dlc/tools/project_assessment.py)
