@@ -1,0 +1,155 @@
+{
+  "schema": "project-protocol-question/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "assessment": "pool-link-coverage-3",
+  "routingSha256": "956d6d794c7684c9b2460e05f0e5527b551b95e78b6349eedf32bd8f8a7e06e4",
+  "subjectId": "subject-717b9bb83eab",
+  "id": "pool-link-permission",
+  "method": "bounded protocol model",
+  "parentQuestions": [
+    "q1",
+    "q5",
+    "q8"
+  ],
+  "implementationSides": [],
+  "domain": "One initially empty pool slot, pool identities A and B and two non-reentrant actors. Each actor can hold at most one pending delivery. Each abstract action is sequentially consistent. Either actor can link, exchange, enter the callback it selected, then return or throw. The two exits are distinct actions. The finite state space covers every finite operation prefix.",
+  "statement": "Every successful installation supplies one permission for its pool. A release moves the selected permission from the slot to its actor. Entry at that pool spends it once, including when another actor installs the same pool before entry or the callback later throws. No finite prefix enters a callback twice for one installation.",
+  "basis": "Choose any one successful installation. Its negative token identifies that installation and its absolute value identifies the pool. The sum of its copies in the slot, in pending actor locals and in callback entries must equal one once chosen and zero before. Later links can install the same pool with a different token.",
+  "control": "Compare every enabled actor/action and its resulting state against the independent successor relation. Require reachable examples of an empty exchange, same-pool and distinct-pool relinks while delivery is pending, first entry, normal exit and throwing exit. Challenge the checker with the missing-actor, missing-throw and wrong-pool controls and the copy and replay faults.",
+  "falsifier": "A selected installation with two callback entries, an entry delivered to the wrong pool, or a mismatch in conservation contradicts the model prediction. Record the first missing or extra labelled transition, wrong successor, accepted fault, failed reachability check or incomplete TLC exploration.",
+  "limitation": "The unbounded prefix length belongs to this finite abstract relation. A Java conclusion requires a correspondence receipt for every admitted original bytecode edge, including another actor acting after the PC 12 exchange and before PC 22 dispatch. Constructor publication, reentrant or arbitrary callbacks, further writers, weak-memory outcomes, fairness and liveness are outside the model.",
+  "successorCover": "one-slot-permission/v1",
+  "module": "SlotPermission.tla",
+  "config": "SlotPermission.cfg",
+  "invariants": [
+    "Types",
+    "Conservation",
+    "AtMostOnce"
+  ],
+  "stateChecks": [
+    {
+      "id": "empty-release",
+      "where": {
+        "action": 4,
+        "left": 0
+      },
+      "expect": {
+        "slot": 0,
+        "inLeft": false
+      }
+    },
+    {
+      "id": "same-pool-relink",
+      "where": {
+        "slot": 1,
+        "left": -1,
+        "inLeft": false
+      },
+      "expect": {
+        "chosen": true,
+        "entries": 0
+      }
+    },
+    {
+      "id": "distinct-pool-relink",
+      "where": {
+        "slot": 2,
+        "left": -1,
+        "inLeft": false
+      },
+      "expect": {
+        "chosen": true,
+        "entries": 0
+      }
+    },
+    {
+      "id": "spent-at-entry",
+      "where": {
+        "left": -1,
+        "inLeft": true
+      },
+      "expect": {
+        "chosen": true,
+        "entries": 1
+      }
+    },
+    {
+      "id": "exceptional-exit-after-spend",
+      "where": {
+        "action": 7,
+        "entries": 1
+      },
+      "expect": {
+        "left": 0,
+        "inLeft": false
+      }
+    },
+    {
+      "id": "normal-exit-after-spend",
+      "where": {
+        "action": 6,
+        "entries": 1
+      },
+      "expect": {
+        "left": 0,
+        "inLeft": false
+      }
+    }
+  ],
+  "arguments": [
+    "-workers",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "metadata",
+    "-dump",
+    "reachable.txt",
+    "-config",
+    "SlotPermission.cfg",
+    "SlotPermission.tla"
+  ],
+  "toolSha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+  "modelJdk": {
+    "setupRequest": "verification/setups/pr-jackson-core-1825-c5af6af50249/request.json",
+    "lock": "verification/setups/pr-jackson-core-1825-c5af6af50249/input-lock.json",
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "version": "21.0.13+9-LTS",
+    "vendor": "Eclipse Adoptium",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "negativeControls": {
+    "source": "examples/650-reference-array-atomics/protocol/trial.py",
+    "entry": "check_controls(rows) on this assessment’s scalar state dump",
+    "requiredRejections": {
+      "omitThrow": "omit a throwing exit with the same destination as a normal exit",
+      "omitActor": "drop the second actor’s successors",
+      "wrongPool": "substitute the other pool in the exchange result"
+    },
+    "requiredCounterexamples": {
+      "copy": "retain the selected installation in the slot after transfer to a local",
+      "replay": "allow a second entry for the same selected installation"
+    },
+    "evidence": "Preserve the rejected actor/action and first differing successor, plus a conservation-failure and double-entry history for each abstract fault.",
+    "priorReceipt": "examples/650-reference-array-atomics/protocol/model-runs/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/controls.json"
+  },
+  "javaReadbacks": "Collect ordinary public owner, argument and pool-link readbacks on the repaired deployment along with independent empty, second-receiver and adjacent byte-slot controls. The Java plan separately checks the association between the release local and the successful installation. Keep the original runtime evidence beside the model receipt.",
+  "batch": "pr-jackson-core-1825-c56f36d76d7b",
+  "row": "pool-link-permission-model",
+  "inputs": {
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/SlotPermission.tla": "69fd98e926e1abf34aef21784763e75336fa6a47b1cf3b1dd769fbedd2f2a691",
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/SlotPermission.cfg": "361dcb08f41473bb1d6a2cd3d8bc6479522fc7f90b4be8b1932844b93b136157",
+    "lib/python/slot_permission.py": "6d3f60a6decf5103c340391f6e2c225268f47fe54d071c22e8f5089e628184b8",
+    "lib/python/proof_coverage.py": "7fd2cab205d611697847d4512f43ed2f4ddbb1c7ad0dbf169400e962522139df",
+    "llm-dlc/tools/project_protocol.py": "1a5e061b442bb324d7e00c98bfbdf4a958cb0bae4bcae011140466990fdc8384",
+    "verification/experiments/pr-intake-routing/protocol_model.py": "f9918909d8cf311036ff653cc72db2b4bd549c7279c807f843dbf1994c760f1a",
+    "examples/650-reference-array-atomics/protocol/trial.py": "89b0649893e74f51b567ec79e258e8ca66606b7a1c75f1766b873196c22db7a8",
+    "examples/650-reference-array-atomics/protocol/model-runs/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/controls.json": "9f85ebe9cf6493c981c97a4085cf51f0cbd91125f7f48c4563053f9e06c1c9fc",
+    "verification/setups/pr-jackson-core-1825-c5af6af50249/input-lock.json": "7b80e7138e8d789372ea84d2154fcd154f094b7cd214e3c7f7ea60306a7c4c89"
+  }
+}

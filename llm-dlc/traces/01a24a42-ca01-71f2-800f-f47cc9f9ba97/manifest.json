@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a24a42-ca01-71f2-800f-f47cc9f9ba97",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-06T07:30:20.809Z",
+  "ended": "2026-12-06T07:37:52.602Z",
+  "duration_seconds": 452,
+  "stats": {
+    "turns": 0,
+    "api_calls": 14,
+    "tool_calls": 40,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 81493,
+    "usage": {
+      "input_tokens": 34494,
+      "output_tokens": 3156,
+      "cache_read_input_tokens": 802304,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 21,
+    "exec": 12,
+    "send_message": 4,
+    "spawn_agent": 3
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-06T07:30:20.809Z",
+      "ended": "2026-12-06T07:37:52.602Z",
+      "turns": 0,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 34494,
+        "output_tokens": 3156,
+        "cache_read_input_tokens": 802304,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 81493
+    }
+  ],
+  "log": {
+    "sha256": "2d99b8e0ba924d75ff7688200432a4cbb9fe23bb11439fe1ba05b35cc2d93d79",
+    "bytes": 660328,
+    "lines": 142,
+    "gzip_bytes": 152847,
+    "path": "llm-dlc/traces/01a24a42-ca01-71f2-800f-f47cc9f9ba97/logs/2d99b8e0ba924d75ff7688200432a4cbb9fe23bb11439fe1ba05b35cc2d93d79.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lwqzmsunzqmoqxolmrzuvswvplsnrxuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the pending pool callback in Jackson Core #1825",
+      "body": "Specify which pool receives a recycler when another actor relinks it between the atomic exchange and callback entry. Register the schedule reversal, same-pool reinstallation, independent owner and storage readbacks, and the observed exception-precedence difference. Bind the abstract protocol and its successor controls separately from the proposed original-Java refinement.\n\nChecked that both Git trees cover the complete submission, reopened the earlier setup and proof receipts, validated the registered plans and input digests, and checked the brief against its case and reuse requirements. The four selected repository test files passed all 149 tests.",
+      "log_sha256": "2d99b8e0ba924d75ff7688200432a4cbb9fe23bb11439fe1ba05b35cc2d93d79"
+    }
+  ],
+  "logs": {
+    "2d99b8e0ba924d75ff7688200432a4cbb9fe23bb11439fe1ba05b35cc2d93d79": {
+      "bytes": 660328,
+      "lines": 142,
+      "gzip_bytes": 152847,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-c240e30c02f1972d5b"
+}

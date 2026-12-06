@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "open",
+  "status": "ended",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-06T07:25:30.414Z",
-  "duration_seconds": 1622867,
+  "ended": "2026-12-06T07:34:00.743Z",
+  "duration_seconds": 1623377,
   "stats": {
     "turns": 588,
-    "api_calls": 6333,
-    "tool_calls": 5520,
+    "api_calls": 6335,
+    "tool_calls": 5521,
     "tool_errors": 44,
     "compactions": 21,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 114713,
-      "output_tokens": 4040515,
-      "cache_read_input_tokens": 2157884007,
-      "cache_creation_input_tokens": 12620437
+      "input_tokens": 114719,
+      "output_tokens": 4042219,
+      "cache_read_input_tokens": 2158147584,
+      "cache_creation_input_tokens": 12622569
     }
   },
   "tools": {
-    "Bash": 4932,
+    "Bash": 4933,
     "SendMessage": 220,
     "Edit": 109,
     "Read": 75,
@@ -445,24 +445,24 @@
     {
       "index": 21,
       "started": "2026-12-06T04:26:13.794Z",
-      "ended": "2026-12-06T07:25:30.414Z",
+      "ended": "2026-12-06T07:34:00.743Z",
       "turns": 1,
-      "api_calls": 23,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 60,
-        "output_tokens": 10795,
-        "cache_read_input_tokens": 2694757,
-        "cache_creation_input_tokens": 115670
+        "input_tokens": 66,
+        "output_tokens": 12499,
+        "cache_read_input_tokens": 2958334,
+        "cache_creation_input_tokens": 117802
       },
-      "peak_context_tokens": 131298
+      "peak_context_tokens": 133430
     }
   ],
   "log": {
-    "sha256": "be575ae8a8108506adb8b4d0c71bf1d157844fe6dd91424a942889f22667770c",
-    "bytes": 110925166,
-    "lines": 53422,
-    "gzip_bytes": 18857032,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/be575ae8a8108506adb8b4d0c71bf1d157844fe6dd91424a942889f22667770c.jsonl.gz"
+    "sha256": "d2041070d0035a3b4b8b61b240c21c09e8cab13fd8953f6c21ad04665b8bf532",
+    "bytes": 110950184,
+    "lines": 53435,
+    "gzip_bytes": 18860769,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/d2041070d0035a3b4b8b61b240c21c09e8cab13fd8953f6c21ad04665b8bf532.jsonl.gz"
   },
   "subagents": [
     {
@@ -30015,6 +30015,22 @@
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-c56f36d76d7b-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "be575ae8a8108506adb8b4d0c71bf1d157844fe6dd91424a942889f22667770c"
+    },
+    {
+      "change_id": "qzxqlswyvyslppnsqkpvtmonlvyzospo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-reactor-core-3707-140bd9117d4d-brief in the dead-letter list",
+      "body": "pr-reactor-core-3707-140bd9117d4d-brief stays in the brief queue's dead-letter list whatever the line does: Filter stop: its domain run (Codex Astra 6.2, session e5811846) was stopped at 07:19 UTC on 2026-12-06 as possible cybersecurity risk; left unfinished by the settled policy (the user, 2026-11-27), no retry and no other model or client; recorded in VF-061. It had started after its round 2 had sealed, when a landing rewrote its handoff and released it; round 3 declares its reassessment separately.. `brief_queue.py release pr-reactor-core-3707-140bd9117d4d-brief` ends the hold.",
+      "log_sha256": "d2041070d0035a3b4b8b61b240c21c09e8cab13fd8953f6c21ad04665b8bf532"
+    },
+    {
+      "change_id": "ztzxmxkzupxqtpzssnlptyvqoytsptnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the second filter stop of the night in VF-061",
+      "body": "Reactor Core #3707's round 2 domain run (Codex Astra 6.2, session e5811846) was stopped as possible cybersecurity risk at 07:19 UTC after 51 steps, with no commit. It had started after its round sealed, when a landing rewrote the entry's handoff and released it. Left unfinished with no retry and no other model or client; the entry is held.",
+      "log_sha256": "d2041070d0035a3b4b8b61b240c21c09e8cab13fd8953f6c21ad04665b8bf532"
     }
   ],
   "logs": {
@@ -34295,6 +34311,12 @@
       "lines": 30689,
       "gzip_bytes": 10547911,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/d1e8dca0a8a5e3aae38fa453ad6d5a2a8e0a50faa1c47fe6437072779eeba594.jsonl.gz"
+    },
+    "d2041070d0035a3b4b8b61b240c21c09e8cab13fd8953f6c21ad04665b8bf532": {
+      "bytes": 110950184,
+      "lines": 53435,
+      "gzip_bytes": 18860769,
+      "url": null
     },
     "d234e4b6fea9e1156d6892ebb78074b8f4d9090cc69791af0c9e0b9ca238a301": {
       "bytes": 98751755,
