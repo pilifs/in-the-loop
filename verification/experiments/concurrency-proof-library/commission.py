@@ -318,6 +318,66 @@ def original_input(name, expected, commit):
     return hashlib.sha256(original_bytes(ROOT, commit, Path(name))).hexdigest() == expected
 
 
+def exchange_fixture(destination, *, replay):
+    """Commission the compiled mailbox frame interval or recheck its retained class and JVM outputs."""
+    sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "examples/tools"), str(ROOT / "jobs")]
+    import case_helpers
+    import immutable
+    from targets import frame_transfer, memory_order, runtime_jdk
+
+    first = read(HERE / "round-5/exchange-first.json")
+    inputs = {}
+    for key in ("registration", "toolchainRegistration"):
+        record = first[key]
+        path = ROOT / record["path"]
+        if digest(path) != record["sha256"]:
+            raise ValueError("changed fixture registration: " + record["path"])
+        inputs[key] = read(path)
+    spec = inputs["registration"]
+    folder = (ROOT / first["registration"]["path"]).parent
+    java = folder / spec["fixture"]
+    if digest(java) != spec["sourceSha256"]:
+        raise ValueError("the fixture source differs from its registration")
+    roles = {key: inputs["toolchainRegistration"][key] for key in ("compileJdk", "jdk")}
+    class_file = destination / "ExchangeMailbox.class.gz"
+    stdout = destination / "jvm.txt"
+    if replay:
+        data = gzip.decompress(class_file.read_bytes())
+        observed = stdout.read_bytes()
+    else:
+        compiler = Path(runtime_jdk.build_home())
+        observer = Path(runtime_jdk.home(21))
+        if roles != {"compileJdk": memory_order.jdk_identity(compiler), "jdk": memory_order.jdk_identity(observer)}:
+            raise ValueError("the fixture compiler or observation JVM differs from its pinned role")
+        with tempfile.TemporaryDirectory() as work:
+            subprocess.run([str(compiler / "bin/javac"), "-g:none", "--release", "21", "-d", work, str(java)], check=True)
+            data = (Path(work) / "ExchangeMailbox.class").read_bytes()
+            observed = subprocess.check_output([str(observer / "bin/java"), "-cp", work, "ExchangeMailbox"])
+    class_sha = hashlib.sha256(data).hexdigest()
+    if (class_sha != first["java"]["compiledClassSha256"]
+            or observed.decode().splitlines() != ["class=" + class_sha, *spec["serialRows"], spec["castFailure"]]):
+        raise ValueError("the loaded class, serial controls or exceptional JVM update differs")
+    oracle = case_helpers.load(folder / "exchange_oracle.py")
+    verified = oracle.check(data, spec)
+    result = {"registrationSha256": first["registration"]["sha256"], "classSha256": class_sha,
+              "sharedSemanticsSha256": digest(Path(frame_transfer.__file__)), "oracleSha256": digest(folder / "exchange_oracle.py"),
+              "jdkRoles": roles, "jvmSha256": hashlib.sha256(observed).hexdigest(), "castControl": spec["castFailure"],
+              **verified}
+    raw = immutable.encoded(result)
+    receipt = destination / "result.json"
+    if replay:
+        if receipt.read_bytes() != raw:
+            raise ValueError("the rebuilt prefix checks differ from the recorded result")
+    else:
+        immutable.publish(class_file, gzip.compress(data, mtime=0))
+        immutable.publish(stdout, observed)
+        immutable.publish(receipt, raw)
+    cases = result["cases"]
+    return {"classSha256": class_sha, "cases": len(cases), "serialRows": len(verified["serialRows"]),
+            **{key: sum(row[key] for row in cases) for key in ("completeOrders", "prefixes", "edges")},
+            "negativeControls": sum(len(row["rejectedControls"]) for row in cases), "castControl": spec["castFailure"]}
+
+
 def read_round_four():
     """Republish the sealed conditional proof in a disposable tree using the normal writer."""
     report = sealed_round("4", "ee44f0ab4600f6d7206c22ad761d1460f1310aa0ad223cd8053ca9890665f746")
@@ -699,6 +759,9 @@ def replay_atomics():
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] in ("--exchange-fixture", "--read-exchange-fixture"):
+        print(json.dumps(exchange_fixture(Path(sys.argv[2]), replay=sys.argv[1] == "--read-exchange-fixture"), indent=2))
+        return
     if sys.argv[1:] == ["--read-round-4"]:
         print(json.dumps(read_round_four(), indent=2))
         return

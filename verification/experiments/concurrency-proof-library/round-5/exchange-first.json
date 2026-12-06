@@ -1,0 +1,28 @@
+{
+  "evidence": "first fixture read on the original shared executor",
+  "implementation": {
+    "path": "examples/tools/targets/frame_transfer.py",
+    "sha256": "09af724fbd0dcc1d8a6cdb55d2d23889b6bf5f20b1328f777b868140422e59fb",
+    "source": "b78ebbe834a7460fe318680b5499fa18e49d62a5"
+  },
+  "registration": {
+    "path": "examples/650-reference-array-atomics/controls/exchange-frames.json",
+    "sha256": "f61fce93abe8a974cdc827729d40382f73c1c0270fa732a4ee583e1ee856cbf8"
+  },
+  "java": {
+    "sourceSha256": "45b70ec4cf3870752d2cbf414c0de1c1f972592af8c1df22229d0fef141d2a22",
+    "compiledClassSha256": "ff30fecf52e654f19d00959a8a8f85d2fd078d157c478c724812b75dfa6dac34",
+    "compile": "Temurin 25.0.5+8, javac -g:none --release 21",
+    "observation": "Temurin 21.0.13+9",
+    "matchedSerialRows": 8,
+    "incompatibleResult": "cast-failure cleared=true"
+  },
+  "toolchainRegistration": {
+    "path": "examples/651-volatile-publication/memory-order.json",
+    "sha256": "544d98cb65d644dbe9558255e37b591ba3c7db8ae89c4313910377665b9fb8be",
+    "compile": "compileJdk",
+    "observation": "jdk"
+  },
+  "firstStop": "unsupported frame transfer at take PC 6",
+  "claimScope": "One synthetic exchange instruction. Both serial JVM orders ran before the first transfer check."
+}

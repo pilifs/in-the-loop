@@ -4,6 +4,8 @@ One thread uses a handle created from `Object[].class` to read, compare or excha
 
 [Numbered tasks](target.json) · [Independent JVM table](controls/oracle.py)
 
+The two-actor mailbox fixture starts at the operands of a clearing exchange and a peer offer. Its independent equations check both actor assignments, empty and occupied cells, and a replacement with the same or a different identity. Eight JVM serial orders and a failing return cast give independent controls. The original executor stopped at the exchange at PC 6. [Conditional registration](controls/exchange-frames.json) · [Original JVM fixture](controls/ExchangeMailbox.java) · [First read](../../verification/experiments/concurrency-proof-library/round-5/exchange-first.json)
+
 The separate one-slot model permits arbitrary operation counts for two non-reentrant actors. Its independent successor reader checked 160 states and 656 enabled steps, including a normal exit and a throwing exit that return to the same state. Copying the permission or replaying a callback refuted the property in the corresponding abstract control. [Registration and model domain](protocol/protocol-question.json) · [Checked results](protocol/model-runs/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/controls.json)
 
 The original JVM recorded all fourteen expected values. Redirecting the exchange to the other array changed selector 4 from 201 to 12. The first attempt stopped before starting the JVM because the driver received an empty argument list. Its complete record is retained alongside the campaign. [First driver attempt](../../verification/experiments/concurrency-proof-library/runs/atomic-driver-first/replay/20261206T025922Z-600d102b/result.json)

@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-06T19:01:00.097Z",
-  "duration_seconds": 1083009,
+  "ended": "2026-12-06T19:08:03.120Z",
+  "duration_seconds": 1083432,
   "stats": {
     "turns": 88,
-    "api_calls": 13763,
-    "tool_calls": 32760,
-    "tool_errors": 707,
+    "api_calls": 13789,
+    "tool_calls": 32822,
+    "tool_errors": 708,
     "compactions": 58,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 19342207,
-      "output_tokens": 8014699,
-      "cache_read_input_tokens": 3836275840,
+      "input_tokens": 19352880,
+      "output_tokens": 8029417,
+      "cache_read_input_tokens": 3843535360,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 17420,
-    "exec": 13067,
-    "apply_patch": 1785,
+    "Bash": 17445,
+    "exec": 13093,
+    "apply_patch": 1796,
     "wait": 298,
     "sleep": 126,
     "send_message": 43,
@@ -174,6 +174,7 @@
     "examples/650-reference-array-atomics/claims/weak.json",
     "examples/650-reference-array-atomics/controls/ExchangeMailbox.java",
     "examples/650-reference-array-atomics/controls/exchange-frames.json",
+    "examples/650-reference-array-atomics/controls/exchange_oracle.py",
     "examples/650-reference-array-atomics/controls/oracle.py",
     "examples/650-reference-array-atomics/controls/wrong-array.patch",
     "examples/650-reference-array-atomics/driver/arrayops/ReadCells.java",
@@ -253,6 +254,7 @@
     "examples/tools/targets/test_acceptance.py",
     "examples/tools/targets/test_change_plan.py",
     "examples/tools/targets/test_field_order.py",
+    "examples/tools/targets/test_frame_transfer.py",
     "examples/tools/targets/test_monitor_coverage.py",
     "examples/tools/targets/test_observer_generation.py",
     "examples/tools/targets/test_observer_review.py",
@@ -549,6 +551,8 @@
     "verification/experiments/concurrency-proof-library/round-3/jackson.md",
     "verification/experiments/concurrency-proof-library/round-3/reactor.md",
     "verification/experiments/concurrency-proof-library/round-4/jackson.md",
+    "verification/experiments/concurrency-proof-library/round-5/exchange-first.json",
+    "verification/experiments/concurrency-proof-library/round-5/jackson.md",
     "verification/experiments/concurrency-proof-library/utf8_cover.py",
     "verification/experiments/guided-java-pr-calibration-10/evaluate.py",
     "verification/experiments/guided-java-pr-calibration-10/measure.py",
@@ -1844,24 +1848,24 @@
     {
       "index": 58,
       "started": "2026-12-06T16:50:13.907Z",
-      "ended": "2026-12-06T19:01:00.097Z",
+      "ended": "2026-12-06T19:08:03.120Z",
       "turns": 2,
-      "api_calls": 94,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 409470,
-        "output_tokens": 61970,
-        "cache_read_input_tokens": 17732096,
+        "input_tokens": 420143,
+        "output_tokens": 76688,
+        "cache_read_input_tokens": 24991616,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 266696
+      "peak_context_tokens": 288452
     }
   ],
   "log": {
-    "sha256": "27b0472a363fda49766707674c9bfb6c6c8f9d2cfccf1966a2e5f6ec4e9a573f",
-    "bytes": 227321522,
-    "lines": 107772,
-    "gzip_bytes": 41759360,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/27b0472a363fda49766707674c9bfb6c6c8f9d2cfccf1966a2e5f6ec4e9a573f.jsonl.gz"
+    "sha256": "8f2eb909f56c52524e0f16663847f8743ca5dc66d9f0b6c09a02a22d56f97acc",
+    "bytes": 227586374,
+    "lines": 107992,
+    "gzip_bytes": 41802533,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/8f2eb909f56c52524e0f16663847f8743ca5dc66d9f0b6c09a02a22d56f97acc.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8515,6 +8519,14 @@
       "summary": "Qualify the repaired Jackson two-frame result in project reviews",
       "body": "The sealed aggregate reported Q8-local open. Apply the fork’s digest-checked publisher proposal and verify its model, typed prefixes, JDK accessors, role bindings and independent controls. The normal Markdown, JSON and subject index recover the conditional proof on the repaired side and retain the separate startup blocker and strict-proof counts.\n\nA temporary publication replayed all 14 collector outputs and matched the independent readback across eight marked cases, 16 orders, 40 prefixes and 32 edges. Five finite caller questions kept their outcomes. Malformed actor IDs, omitted edges, a substituted installation, missing controls and weakened binding were refused. All 60 affected suites, test-tier lint and 608 local evidence links passed.",
       "log_sha256": "27b0472a363fda49766707674c9bfb6c6c8f9d2cfccf1966a2e5f6ec4e9a573f"
+    },
+    {
+      "change_id": "mllysuqmwuoxxwkxyspksvtmoulozsus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind a clearing exchange to its returned mark (verification pending)",
+      "body": "Extend the shared two-frame executor to contiguous original instructions, one clearing reference exchange and one installing CAS. The old slot supplies the returned mark. An occupied offer fails, a fresh mark must differ from existing marks, and a narrowed return has an explicit identity and loader premise. The registered mailbox uses an independent prefix oracle and original JVM controls. Its first engine attempt stopped at the exchange after all eight serial observations and the throwing-cast control matched.\n\nSix affected suites, cost lint, the four numbered plans and example 650 validation passed. The genuine round-four review still requalifies. Job 20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48 checks and independently reopens the compiled fixture and its complete actor-labelled prefixes. The next Jackson hint asks only for the repaired compiled relation on its original deployment.",
+      "log_sha256": "8f2eb909f56c52524e0f16663847f8743ca5dc66d9f0b6c09a02a22d56f97acc"
     }
   ],
   "logs": {
@@ -9801,6 +9813,12 @@
       "lines": 53420,
       "gzip_bytes": 19722379,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/8cbdf23a8a7e98d2ba15097cad3efe1800c24b49f4f8b140d5302a928452a7b3.jsonl.gz"
+    },
+    "8f2eb909f56c52524e0f16663847f8743ca5dc66d9f0b6c09a02a22d56f97acc": {
+      "bytes": 227586374,
+      "lines": 107992,
+      "gzip_bytes": 41802533,
+      "url": null
     },
     "8f60f5e8439a2ede058e291471774ca78e597bc1782674ae28269696a696c054": {
       "bytes": 78646995,
