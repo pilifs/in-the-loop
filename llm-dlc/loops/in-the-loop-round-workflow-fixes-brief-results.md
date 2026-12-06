@@ -19,7 +19,7 @@ The brief's outcome: "a round fails only for reasons that belong to its cases; t
 | `vnnvlklx` | the first reviewer's findings: holds, parks, seals, pins and the watch |
 | `sztslpsn` | the other two reviewers' findings: members and proving sessions; setup, records and case material |
 
-Each was committed after `test_costs.py run --changed` passed (the last one: 77 of 77 test files), with `check` at 0 errors. What is left is in [VF-NEW-round-workflow-fixes](../../verification/findings.md).
+Each was committed after `test_costs.py run --changed` passed (the last one: 77 of 77 test files), with `check` at 0 errors. What is left is in [VF-123](../../verification/findings.md).
 
 ## What each replay showed
 
