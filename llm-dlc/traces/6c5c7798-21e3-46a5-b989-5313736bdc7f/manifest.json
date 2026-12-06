@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T02:34:58.175Z",
-  "duration_seconds": 1760851,
+  "ended": "2026-12-06T02:38:56.443Z",
+  "duration_seconds": 1761090,
   "stats": {
-    "turns": 3070,
-    "api_calls": 12987,
-    "tool_calls": 11355,
-    "tool_errors": 113,
+    "turns": 3071,
+    "api_calls": 12993,
+    "tool_calls": 11361,
+    "tool_errors": 114,
     "compactions": 29,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32422,
-      "output_tokens": 5138386,
-      "cache_read_input_tokens": 4255029489,
-      "cache_creation_input_tokens": 17864379
+      "input_tokens": 32436,
+      "output_tokens": 5144406,
+      "cache_read_input_tokens": 4257535100,
+      "cache_creation_input_tokens": 17871439
     }
   },
   "tools": {
-    "Bash": 10877,
+    "Bash": 10883,
     "SendMessage": 230,
     "Edit": 78,
     "ToolSearch": 39,
@@ -506,24 +506,24 @@
     {
       "index": 29,
       "started": "2026-12-05T13:27:32.083Z",
-      "ended": "2026-12-06T02:34:58.175Z",
-      "turns": 33,
-      "api_calls": 267,
+      "ended": "2026-12-06T02:38:56.443Z",
+      "turns": 34,
+      "api_calls": 273,
       "usage": {
-        "input_tokens": 618,
-        "output_tokens": 133814,
-        "cache_read_input_tokens": 70961472,
-        "cache_creation_input_tokens": 1033551
+        "input_tokens": 632,
+        "output_tokens": 139834,
+        "cache_read_input_tokens": 73467083,
+        "cache_creation_input_tokens": 1040611
       },
-      "peak_context_tokens": 415226
+      "peak_context_tokens": 422286
     }
   ],
   "log": {
-    "sha256": "7842eeed49d28e608595d3baff5af729e09d5f3efbafd93cc7f19e78ca9b7c19",
-    "bytes": 197740597,
-    "lines": 116184,
-    "gzip_bytes": 30821510,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7842eeed49d28e608595d3baff5af729e09d5f3efbafd93cc7f19e78ca9b7c19.jsonl.gz"
+    "sha256": "a7ec3ebd050e88b4cdf88e1373da4aacfef17b359cc3b0b439410b4c1288a1de",
+    "bytes": 197828183,
+    "lines": 116245,
+    "gzip_bytes": 30831798,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a7ec3ebd050e88b4cdf88e1373da4aacfef17b359cc3b0b439410b4c1288a1de.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -32614,6 +32614,38 @@
       "summary": "Hold pr-kafka-24425-8bb0dfe85a66-brief in the dead-letter list",
       "body": "pr-kafka-24425-8bb0dfe85a66-brief stays in the brief queue's dead-letter list whatever the line does: Filter stop: the domain run (Codex Astra 6.2 max, session 441a91bf) was stopped at 02:30 UTC on 2026-12-06 as possible cybersecurity risk, while reading the case's bytecode-inspection helpers and the fix's disconnect history; by the settled policy (the user, 2026-11-27) the case is left unfinished, with no retry of the same material and no other model or client. Recorded in VF-061.. `brief_queue.py release pr-kafka-24425-8bb0dfe85a66-brief` ends the hold.",
       "log_sha256": "7842eeed49d28e608595d3baff5af729e09d5f3efbafd93cc7f19e78ca9b7c19"
+    },
+    {
+      "change_id": "qpznyknpqzktpmpnlrtvovvwxptutwsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-jackson-core-1825-c5af6af50249-brief aside",
+      "body": "pr-jackson-core-1825-c5af6af50249-brief is blocked at notes: single_run.py notes pr-jackson-core-1825-c5af6af50249-brief-setup: single_run.py: llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md has no `## Setup record` section, or an empty one: continue the setup run, whose texts ask for it (`python3 jobs/setup.py record REQUEST --into llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief-setup.md` writes it). It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "127833cdc20751e789b520bacb6e3ed1d3d28a2b389b05ee63538b8e13c5433a"
+    },
+    {
+      "change_id": "lyqrqxvymwpzpukxrunkntumumrytkky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal round 1 of in-the-loop-concurrency-proof-library",
+      "body": "Every membership of round 1 of the brief in-the-loop-concurrency-proof-library has a landed report or a recorded disposition (2 blocked, 1 refused). The results receipt llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/1/results/db8daaec8f9a931e14111b5d9e3abb470ee41fc3871881c4e8bb12c5397a95dd.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/1/results/db8daaec8f9a931e14111b5d9e3abb470ee41fc3871881c4e8bb12c5397a95dd.md is what the brief's next phase is given.",
+      "log_sha256": "1a49076e2cfe51ce9e879fab9f6dae5eeb65f646bcb58427ee65e7b1a2571fa9"
+    },
+    {
+      "change_id": "oxpkvttrymxlulxyzovvusumszyvrwlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "1a49076e2cfe51ce9e879fab9f6dae5eeb65f646bcb58427ee65e7b1a2571fa9"
+    },
+    {
+      "change_id": "lsnntutoxksymupymspqtloxskrwwyou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take an absolute home path out of the queue's second set-aside commit for Jackson #1825",
+      "body": "The queue set pr-jackson-core-1825-c5af6af50249-brief aside again with a message quoting single_run.py's notes blocker, which names the setup notes file by its absolute path; the commit (qpznyknp, not pushed) is reworded with the path relative to the checkout, LLM-Trace lines unchanged, and this commit regenerates the manifests.",
+      "log_sha256": "a7ec3ebd050e88b4cdf88e1373da4aacfef17b359cc3b0b439410b4c1288a1de"
     }
   ],
   "logs": {
@@ -33833,6 +33865,12 @@
       "gzip_bytes": 26464605,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/125b0ee5cf8ad6e6db2f839a6755b933890710a68e9a0261fb58730ea6d7df7b.jsonl.gz"
     },
+    "127833cdc20751e789b520bacb6e3ed1d3d28a2b389b05ee63538b8e13c5433a": {
+      "bytes": 197776958,
+      "lines": 116201,
+      "gzip_bytes": 30825272,
+      "url": null
+    },
     "12bd496b1ed89d0f143d5e8f86ce5f54bc8b13d288bbf00dbdccb90ef33883df": {
       "bytes": 167362745,
       "lines": 98794,
@@ -34145,6 +34183,12 @@
       "lines": 20168,
       "gzip_bytes": 7217890,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1a358629a4a1a477514bcb99a50695c2be0bdf7fe69787b237fcea4850e1e3a1.jsonl.gz"
+    },
+    "1a49076e2cfe51ce9e879fab9f6dae5eeb65f646bcb58427ee65e7b1a2571fa9": {
+      "bytes": 197781188,
+      "lines": 116205,
+      "gzip_bytes": 30826164,
+      "url": null
     },
     "1ab3b157b6f2cf72c0828a042d89f3d7da9a0f1bb0d1cc1f642674396bf6119e": {
       "bytes": 171192754,
@@ -40963,6 +41007,12 @@
       "lines": 17777,
       "gzip_bytes": 6645896,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a7d2a7fc1e90b03a1a133cdb5c4b782126995bb75a89fecc5cf4eb6232e6990e.jsonl.gz"
+    },
+    "a7ec3ebd050e88b4cdf88e1373da4aacfef17b359cc3b0b439410b4c1288a1de": {
+      "bytes": 197828183,
+      "lines": 116245,
+      "gzip_bytes": 30831798,
+      "url": null
     },
     "a80a2880a655eda1c13c7b0c2252f576007a2a8af549e4e1218d8db521d153d9": {
       "bytes": 121458009,
