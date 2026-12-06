@@ -1,0 +1,50 @@
+{
+  "schema": "compiled-exchange-store-control/v1",
+  "fixture": "ExchangeMailbox.java",
+  "sourceSha256": "45b70ec4cf3870752d2cbf414c0de1c1f972592af8c1df22229d0fef141d2a22",
+  "domain": "Two initialized invocations on one exact Object[] under sequential consistency. One clears cell 1 and stores the returned reference. One attempts a strong null-to-reference CAS on the same cell. Neither calls user code during the interval.",
+  "methods": {
+    "release": {
+      "name": "take",
+      "descriptor": "([Ljava/lang/Object;)Ljava/lang/String;"
+    },
+    "offer": {
+      "name": "offer",
+      "descriptor": "([Ljava/lang/Object;Ljava/lang/Object;)Z"
+    }
+  },
+  "entry": {
+    "receiver": "the same safely published three-element Object[]",
+    "occupied": [
+      false,
+      true
+    ],
+    "replacement": [
+      "A",
+      "B"
+    ],
+    "releaser": [
+      0,
+      1
+    ],
+    "cast": "Every non-null returned identity in the admitted ordinary cases is an instance of java.lang.String on the original JVM. A separate Integer case checks the exceptional boundary."
+  },
+  "claim": "The release saves the installation present at exchange. The peer receives true and creates a new installation exactly when it finds the cell empty. Guard elements and private frame prefixes are preserved.",
+  "serialControl": "Run both serial orders on the original JVM. The fields are occupied, update identity, offer first, returned identity, accepted, final identity and guard preservation.",
+  "serialRows": [
+    "false A false - true A true",
+    "false A true A true - true",
+    "false B false - true B true",
+    "false B true B true - true",
+    "true A false A true A true",
+    "true A true A false - true",
+    "true B false A true B true",
+    "true B true A false - true"
+  ],
+  "castFailure": "cast-failure cleared=true",
+  "falsifiers": [
+    "Assign the replacement installation to an identically named saved reference.",
+    "Remove the peer-first path, including when CAS returns false.",
+    "Change the array or index, omit the narrowed return binding, or admit an incompatible return identity."
+  ]
+}

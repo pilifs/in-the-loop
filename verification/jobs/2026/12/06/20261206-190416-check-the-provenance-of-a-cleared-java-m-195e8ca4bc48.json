@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48",
+  "title": "Check the provenance of a cleared Java mailbox reference",
+  "description": "On the registered example 650 control, bind the original clearing exchange, adjacent store and strong installing CAS to compiled bytes. Compare every enabled prefix against independent frame equations for both actor assignments, empty and occupied cells, and identical or distinct replacements. Check both serial orders and a throwing narrowed return on the pinned JVM. Reopen the retained class and complete receipt in a second process.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "B9"
+    ]
+  },
+  "links": {
+    "examples": [
+      "650"
+    ]
+  },
+  "expected": "The saved reference carries the installation present at exchange. An offer before the exchange can fail on an occupied cell or supply the value on an empty one. All eight serial controls and the exceptional JVM update match. Wrong marks and dropped peer steps are rejected.",
+  "case": "in-the-loop-concurrency-proof-library",
+  "submitted": {
+    "at": "2026-12-06T19:04:16+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-in-the-loop-concurrency-proof-library"
+  },
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "512M",
+    "duration": "15s",
+    "memoryLimit": "1G",
+    "timeout": "2m"
+  },
+  "steps": [
+    {
+      "name": "Compile the mailbox and check every registered prefix and JVM control",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py --exchange-fixture \"examples/650-reference-array-atomics/records/exchange-frames/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "phase": "proof"
+    },
+    {
+      "name": "Reopen the collected class, original observations and every prefix",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py --read-exchange-fixture \"examples/650-reference-array-atomics/records/exchange-frames/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "examples/650-reference-array-atomics/records/exchange-frames"
+  ]
+}

@@ -1,0 +1,112 @@
+{
+ "schema": "round-declaration/v1",
+ "parent": "in-the-loop-concurrency-proof-library",
+ "round": "5",
+ "phase": 4,
+ "requires": [
+  {
+   "round": "4",
+   "state": "sealed"
+  }
+ ],
+ "decision": "On repaired Jackson, does the clearing exchange return the installation actually in its cell in every admitted order with the peer CAS and local store, including an empty cell, a failed offer and the same pool reinstalled? What remains assumed about the actual return cast and the path from the public caller?",
+ "accepts": "parent",
+ "policy": {
+  "budget": "park"
+ },
+ "views": {
+  "line": {
+   "name": "line",
+   "mode": "ordinary",
+   "sha256": "486be0d120666e8d9bcfb841abb94c3cc89aa99f9ae6f578420080ec7e25b8eb"
+  },
+  "repaired-exchange": {
+   "name": "repaired-exchange",
+   "mode": "ordinary",
+   "assets": [
+    {
+     "path": "examples/650-reference-array-atomics/controls/exchange-frames.json",
+     "sha256": "f61fce93abe8a974cdc827729d40382f73c1c0270fa732a4ee583e1ee856cbf8",
+     "role": "fixture-domain"
+    },
+    {
+     "path": "examples/tools/targets/frame_transfer.py",
+     "sha256": "ed6d1dc22186ef5716507b3add30d1325a2fff9aa26dda020701386430946645",
+     "role": "frozen-executor"
+    },
+    {
+     "path": "verification/experiments/concurrency-proof-library/round-5/exchange-job.json",
+     "sha256": "c6e48e83a75c820d6fcc7e34e3adcf5b4c3ed6ce52cd38999ced4909e6e3659f",
+     "role": "fixture-collector"
+    },
+    {
+     "path": "verification/experiments/concurrency-proof-library/round-5/jackson.md",
+     "sha256": "eead2ca88f1eb32f6d0b67e7831ac56b2b4fc3051c20368624bcec7b26881b26",
+     "role": "hint"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/frame-question.json",
+     "sha256": "20307435f9752dd8be3b46ae0fc3edc45551847d099fcc9aa95a1911d72fa697",
+     "role": "predecessor-domain"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/frame-readback.json",
+     "sha256": "e667375c2f097756af9f23ef714f4785293838156ef5a1c3171585f5df5488b9",
+     "role": "conditional-result"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/review.json",
+     "sha256": "8d6a7e554b0b7e2634bf36fa2b70181eb6905a54283a582bb6d590de790a01dd",
+     "role": "sealed-review"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/runs/20261206-165826-pr-jackson-core-1825-review-7dc07aeb/original-bindings.json",
+     "sha256": "b6e16e452a4e467cd4cd80c5b98a6a384bbf43b4cf64077a5bbb4f7736258bd8",
+     "role": "original-instructions"
+    }
+   ],
+   "sha256": "f596e297eb6672b7ac1c8eb1dc012cc3fd835bc18136e1ec89ad4ca13411701c"
+  }
+ },
+ "positions": [
+  {
+   "position": "jackson-recycler",
+   "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+   "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+   },
+   "workType": "shared-change",
+   "writes": [
+    "llm-dlc/tools/project_frame_transfer.py",
+    "llm-dlc/tools/test_project_frame_transfer.py"
+   ],
+   "after": [],
+   "members": [
+    {
+     "slot": "jackson-recycler--pool-link-coverage-5",
+     "assessment": "pool-link-coverage-5",
+     "arm": "fixed-exchange-origin",
+     "operation": "delegate",
+     "attempt": "reassessment",
+     "mode": "ordinary",
+     "session": "fresh",
+     "view": "repaired-exchange",
+     "of": {
+      "round": "4",
+      "slot": "jackson-recycler--pool-link-coverage-4"
+     },
+     "reason": "Round 4 assumed that the exchange had returned the old installation to the releasing frame. Start before the exchange to check which installation reaches that frame, including a failed CAS and an initially empty cell.",
+     "changedInputs": [
+      "Sealed Q8-local and its original store, peer CAS and JDK binding",
+      "Frozen shared clearing-exchange semantics with a narrowed return premise and contiguous method intervals",
+      "Passed compiled mailbox collector, independently checked serial controls, failed return-cast observation, missing-edge and same-reference mark controls"
+     ],
+     "repairInformed": true
+    }
+   ],
+   "note": "Use the original parent observations as historical evidence. Run the new compiled interval on the repaired deployment. Keep Java startup, weak memory, arbitrary histories and the instructions past the exits open until separately checked. The shared executor is frozen. The case may extend the project receipt reader and its tests for the new registered interval."
+  }
+ ],
+ "planSha256": "efb647289067b0a15b8527cde0142b0a8b08e19ae3e8ea27bc50e118bfd40ca3"
+}

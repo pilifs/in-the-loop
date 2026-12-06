@@ -901,9 +901,13 @@ def _without(member: dict) -> str:
 
 # ---------------------------------------------------------------------------------------------- bringing a record up to the records
 
-def _family_lines(records: _Records, state: dict, members: list[dict] | None) -> list[str]:
+def _family_lines(records: _Records, state: dict, members: list[dict] | None, previous: str) -> list[str]:
     family = records.family
     lines = [f"- **Family** `{family}`. This page is `{path_of(family)}`; new entries and stories follow `{TEMPLATE}`."]
+    # A seed or an offline refresh has no live queue to update its last published session listing.
+    # A queue with an explicitly empty proving table can clear the listing.
+    if "proving" not in records.data:
+        lines.extend(line for line in previous.splitlines() if line.startswith("- **Proving session of `"))
     keys = sorted(key for key, rec in (records.data.get("proving") or {}).items()
                   if isinstance(rec, dict) and (rec.get("family") or key.rsplit("/", 1)[0]) == family)
     for key in keys:
@@ -1006,7 +1010,7 @@ def bring(root: Path, data: dict, family: str, *, home: Path | None = None, text
     if family_span:
         family_state = {**family_state, **({"entries": listed} if listed else {})}
         try:
-            lines = _family_lines(records, family_state, members)
+            lines = _family_lines(records, family_state, members, text[family_span[0]:family_span[1]])
         except Exception as exc:  # noqa: BLE001
             lines = [f"- **Family** `{family}`: its records could not be read ({type(exc).__name__})."]
         text = _put(text, FAMILY_BLOCK, lines, family_state)
@@ -1875,7 +1879,8 @@ def seed(root, family: str, parent: str, rounds, held=(), *, text: str | None = 
     span = _block(text, FAMILY_BLOCK)
     if span is None:
         raise Problem(f"the family's own block of {path_of(family)} is damaged: `<!-- facts {FAMILY_BLOCK} -->` to `<!-- /facts {FAMILY_BLOCK} -->`")
-    family_state = {**_state_of(text[span[0]:span[1]]), "seed": {"parent": parent, "rounds": rounds, **({"held": [str(h) for h in held]} if held else {})}}
+    previous = text[span[0]:span[1]]
+    family_state = {**_state_of(previous), "seed": {"parent": parent, "rounds": rounds, **({"held": [str(h) for h in held]} if held else {})}}
     listed = {k: v for k, v in (family_state.get("entries") or {}).items() if isinstance(v, dict)} if isinstance(family_state.get("entries"), dict) else {}
     for session in _named(text):
         listed.setdefault(session, {})
@@ -1906,7 +1911,7 @@ def seed(root, family: str, parent: str, rounds, held=(), *, text: str | None = 
         text = _put(text, session, lines, state)
         listed[session] = _kept(state)
     family_state = {**family_state, **({"entries": listed} if listed else {})}
-    return _put(text, FAMILY_BLOCK, _family_lines(_Records(root, root, {}, family), family_state, members), family_state)
+    return _put(text, FAMILY_BLOCK, _family_lines(_Records(root, root, {}, family), family_state, members, previous), family_state)
 
 
 # ---------------------------------------------------------------------------------------------- the command line

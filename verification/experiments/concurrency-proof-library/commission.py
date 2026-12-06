@@ -318,6 +318,156 @@ def original_input(name, expected, commit):
     return hashlib.sha256(original_bytes(ROOT, commit, Path(name))).hexdigest() == expected
 
 
+def exchange_fixture(destination, *, replay):
+    """Commission the compiled mailbox frame interval or recheck its retained class and JVM outputs."""
+    sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "examples/tools"), str(ROOT / "jobs")]
+    import case_helpers
+    import immutable
+    from targets import frame_transfer
+
+    first = read(HERE / "round-5/exchange-first.json")
+    inputs = {}
+    for key in ("registration", "toolchainRegistration"):
+        record = first[key]
+        path = ROOT / record["path"]
+        if digest(path) != record["sha256"]:
+            raise ValueError("changed fixture registration: " + record["path"])
+        inputs[key] = read(path)
+    spec = inputs["registration"]
+    folder = (ROOT / first["registration"]["path"]).parent
+    java = folder / spec["fixture"]
+    if digest(java) != spec["sourceSha256"]:
+        raise ValueError("the fixture source differs from its registration")
+    roles = {key: inputs["toolchainRegistration"][key] for key in ("compileJdk", "jdk")}
+    class_file = destination / "ExchangeMailbox.class.gz"
+    stdout = destination / "jvm.txt"
+    if replay:
+        data = gzip.decompress(class_file.read_bytes())
+        observed = stdout.read_bytes()
+    else:
+        from targets import memory_order, runtime_jdk
+        compiler = Path(runtime_jdk.build_home())
+        observer = Path(runtime_jdk.home(21))
+        if roles != {"compileJdk": memory_order.jdk_identity(compiler), "jdk": memory_order.jdk_identity(observer)}:
+            raise ValueError("the fixture compiler or observation JVM differs from its pinned role")
+        with tempfile.TemporaryDirectory() as work:
+            subprocess.run([str(compiler / "bin/javac"), "-g:none", "--release", "21", "-d", work, str(java)], check=True)
+            data = (Path(work) / "ExchangeMailbox.class").read_bytes()
+            observed = subprocess.check_output([str(observer / "bin/java"), "-cp", work, "ExchangeMailbox"])
+    class_sha = hashlib.sha256(data).hexdigest()
+    if (class_sha != first["java"]["compiledClassSha256"]
+            or observed.decode().splitlines() != ["class=" + class_sha, *spec["serialRows"], spec["castFailure"]]):
+        raise ValueError("the loaded class, serial controls or exceptional JVM update differs")
+    oracle = case_helpers.load(folder / "exchange_oracle.py")
+    verified = oracle.check(data, spec)
+    result = {"registrationSha256": first["registration"]["sha256"], "classSha256": class_sha,
+              "sharedSemanticsSha256": digest(Path(frame_transfer.__file__)), "oracleSha256": digest(folder / "exchange_oracle.py"),
+              "jdkRoles": roles, "jvmSha256": hashlib.sha256(observed).hexdigest(), "castControl": spec["castFailure"],
+              **verified}
+    raw = immutable.encoded(result)
+    receipt = destination / "result.json"
+    if replay:
+        if receipt.read_bytes() != raw:
+            raise ValueError("the rebuilt prefix checks differ from the recorded result")
+    else:
+        immutable.publish(class_file, gzip.compress(data, mtime=0))
+        immutable.publish(stdout, observed)
+        immutable.publish(receipt, raw)
+    cases = result["cases"]
+    return {"classSha256": class_sha, "cases": len(cases), "serialRows": len(verified["serialRows"]),
+            **{key: sum(row[key] for row in cases) for key in ("completeOrders", "prefixes", "edges")},
+            "negativeControls": sum(len(row["rejectedControls"]) for row in cases), "castControl": spec["castFailure"]}
+
+
+def read_exchange():
+    receipt, files = verified_collection(read(HERE / "round-5/exchange-job.json"))
+    folder = ROOT / "examples/650-reference-array-atomics/records/exchange-frames" / receipt["id"]
+    expected = {folder / name for name in ("result.json", "ExchangeMailbox.class.gz", "jvm.txt")}
+    if (set(files.values()) != expected or receipt["status"] != "passed" or receipt["fulfillment"]["state"] != "fulfilled"
+            or [step["status"] for step in receipt["steps"]] != ["passed", "passed"]):
+        raise ValueError("the mailbox run lacks a complete commissioning and replay")
+    return {"job": receipt["id"], "source": receipt["sourceCommit"], "outputs": len(files),
+            "usage": receipt["usage"], **exchange_fixture(folder, replay=True)}
+
+
+def read_round_four():
+    """Republish the sealed conditional proof in a disposable tree using the normal writer."""
+    report = sealed_round("4", "ee44f0ab4600f6d7206c22ad761d1460f1310aa0ad223cd8053ca9890665f746")
+    sys.path.insert(0, str(ROOT / "examples/tools"))
+    from project_assessment import original_bytes, rollup
+    from project_evidence import JobOutput, within
+    import project_review
+
+    member, = report["members"]
+    evidence = member["outcome"]["evidence"]
+    case = Path(evidence["review"]).parent
+    directory = ROOT / case
+    frozen = original_bytes(ROOT, evidence["commit"], case / "review.json")
+    if (hashlib.sha256(frozen).hexdigest() != evidence["reviewSha256"]
+            or frozen != (directory / "review.json").read_bytes()):
+        raise ValueError("the sealed first publication differs from the round")
+    prior = json.loads(frozen)
+    attempt, = prior["attempts"]
+    job = attempt["job"]
+    collector = JobOutput(ROOT, job)
+    if hashlib.sha256(collector.raw).hexdigest() != attempt["receiptSha256"]:
+        raise ValueError("the frame collector differs from the sealed attempt")
+    for name in collector.outputs:
+        collector.output(name)
+    expected = json.loads(original_bytes(ROOT, evidence["commit"], case / "frame-readback.json"))
+    claim = expected["claim"]
+    original = next(q for q in prior["qualifiedQuestions"] if q["id"] == claim)
+    if original["verdict"] != "open" or expected["job"] != job:
+        raise ValueError("the original reporting stop or supplemental attempt differs")
+    pair = read(directory / "comparison.json")
+    plan = read(directory / "plan.json")
+    handoff = read(directory / "handoff.json")
+    with tempfile.TemporaryDirectory() as tmp:
+        scratch = Path(tmp)
+        # The writer owns its output paths. Give it private copies of the comparison,
+        # input lock, task receipts, registered deployment evidence and the original job.
+        paths = [case.parents[1], Path(handoff["lock"]).parent, collector.directory,
+                 Path("verification/batches") / (pair["entry"] + "-proof.json")]
+        paths += [Path(t["receipt"]) for t in handoff["tasks"]]
+        paths += [Path(v["path"]) for v in plan["registration"]["deployment"].values()
+                  if isinstance(v, dict) and "path" in v and "sha256" in v]
+        for path in paths:
+            source = within(ROOT, str(path))
+            dest = scratch / path
+            if dest.exists():
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if source.is_dir():
+                shutil.copytree(source, dest)
+            else:
+                shutil.copyfile(source, dest)
+        view = {"jobs": [{"id": job, "state": "collected", "result": {"where": "here"}}]}
+        published = project_review.publish(scratch, pair, view)
+        checked = published["conditionalFrameTransfer"]
+        qualified = next(q for q in published["qualifiedQuestions"] if q["id"] == claim)
+        finite = [q for q in published["qualifiedQuestions"] if q["id"] != claim]
+        markdown = (scratch / case / "review.md").read_text()
+        summary = rollup(scratch, [{"position": 1, "case": str(case), "url": pair["url"]}])
+        by_subject = summary["positions"][0]["subjectEvidence"]["subjects"]
+        indexed, = (row for subject in by_subject for row in subject["evidence"] if row["id"] == claim)
+        if (read(scratch / case / "review.json") != published or checked != expected
+                or qualified["verdict"] != "established" or qualified["formal"] or qualified["pairedFormal"]
+                or published["pairedProductProofs"] != prior["pairedProductProofs"]
+                or any(summary["strictProductProofs"].values()) or indexed["publicEntry"] != checked["publicEntry"]
+                or indexed["entryConditions"] != checked["entry"] or indexed["strict"]
+                or any(q["sides"] != old["sides"] or q["verdict"] != old["verdict"]
+                       for q, old in zip(finite, [q for q in prior["qualifiedQuestions"] if q["id"] != claim], strict=True))
+                or checked["receipt"] not in markdown or checked["publicEntry"]["receipt"] not in markdown):
+            raise ValueError("the ordinary publication differs from the independent readback or the prior caller claims")
+    return {"seal": report["sealSha256"], "reviews": report["denominator"]["byOutcome"], "job": job,
+            "collectorSha256": attempt["receiptSha256"], "outputs": len(collector.outputs), "usage": collector.receipt["usage"],
+            "originalAggregate": original["verdict"], "currentAggregate": qualified["verdict"],
+            "historicalCallerQuestions": len(finite), "pairedStrictProofs": published["pairedProductProofs"],
+            "coverage": checked["coverage"], "entry": checked["entry"], "firstOutside": checked["firstOutside"],
+            "publicEntry": checked["publicEntry"], "wholeCaller": checked["wholeCaller"],
+            "javaScheduleDenominator": checked["javaScheduleDenominator"]}
+
+
 def read_round_three():
     """Check both dispositions and replay the collected, fixed-side prefix projections without running Java or TLC."""
     report = sealed_round("3", "c69fc957c6844e1717cac5b8bce243ec674ae5d681e0714b5d0c8742a208c1d8")
@@ -621,6 +771,15 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--read-exchange"]:
+        print(json.dumps(read_exchange(), indent=2))
+        return
+    if len(sys.argv) == 3 and sys.argv[1] in ("--exchange-fixture", "--read-exchange-fixture"):
+        print(json.dumps(exchange_fixture(Path(sys.argv[2]), replay=sys.argv[1] == "--read-exchange-fixture"), indent=2))
+        return
+    if sys.argv[1:] == ["--read-round-4"]:
+        print(json.dumps(read_round_four(), indent=2))
+        return
     if sys.argv[1:] == ["--read-field-order"]:
         print(json.dumps(read_field_order(), indent=2))
         return

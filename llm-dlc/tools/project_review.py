@@ -664,6 +664,9 @@ def render(review, directory=Path(".")):
     from project_assessment import protocol_lines
     if model := protocol_lines(review):
         lines += [*model, ""]
+    if transfer := review.get("conditionalFrameTransfer"):
+        from project_frame_transfer import render as frame_lines
+        lines += frame_lines(transfer)
     lines += setup_mappings(review)
     lines += plan_revisions(review)
     if review.get("questions"):
@@ -972,6 +975,9 @@ def publish_current(root, pair, view):
     # (review_candidates.py): these are the record's own copy, for a reader of the record alone.
     from project_consumer import attach as attach_consumer
     attach_consumer(root, pair, review, view)
+    if plan.get("route", {}).get("frameQuestion") and review.get("qualifiedQuestions"):
+        from project_frame_transfer import attach as attach_frame_transfer
+        attach_frame_transfer(root, pair, review, view)
     if pair.get("routingSha256"):
         prior = load(directory / "review.json") if (directory / "review.json").is_file() else {}
         if prior.get("planSha256") == review["planSha256"] and prior.get("assessment") == review["assessment"]:

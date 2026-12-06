@@ -1361,6 +1361,13 @@ class TheSeed(unittest.TestCase):
     def test_seeding_again_and_refreshing_change_nothing_and_keep_the_parents_text(self):
         text = self.seed()
         self.assertEqual(self.seed(text), text)
+        queue = {"proving": {f"{FAMILY}/codex": {"family": FAMILY, "workspace": "case-worker"}}}
+        live, _ = fork_record.bring(self.root, queue, FAMILY, text=text)
+        self.assertIn("in the workspace `case-worker`", facts(live, "family"))
+        self.assertEqual(self.seed(live), live)
+        self.assertEqual(fork_record.bring(self.root, {}, FAMILY, text=live)[0], live)
+        cleared, _ = fork_record.bring(self.root, {"proving": {}}, FAMILY, text=live)
+        self.assertEqual(cleared, text)
         write(self.root / fork_record.path_of(FAMILY), text)
         self.assertIsNone(fork_record.refresh(self.root, {}, FAMILY))
         self.assertEqual(fork_record.check(self.root, {}, FAMILY)["problems"], [])
