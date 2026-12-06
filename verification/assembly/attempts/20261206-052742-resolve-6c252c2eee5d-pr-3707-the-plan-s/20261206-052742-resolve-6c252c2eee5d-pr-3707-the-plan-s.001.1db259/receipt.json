@@ -1,0 +1,458 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-052742-resolve-6c252c2eee5d-pr-3707-the-plan-s",
+  "title": "Resolve readiness 6c252c2eee5d: pr-3707: the plan's task caller-runtime (route, observation, checker): the task template's step on the same spec, at the level builds",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 8m57s, peak 4.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-052742-resolve-6c252c2eee5d-pr-3707-the-plan-s.json",
+    "sha256": "a7e4cbb036d0eda8a5b39041686e23737d35bd51b5b2a7a232c45a50c9bdd4be",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-052742-resolve-6c252c2eee5d-pr-3707-the-plan-s",
+      "title": "Resolve readiness 6c252c2eee5d: pr-3707: the plan's task caller-runtime (route, observation, checker): the task template's step on the same spec, at the level builds",
+      "description": "Makes the operation in verification/readiness/6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b"
+        ],
+        "proof-line": [
+          "verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a/assessments/frozen-atomic-transfer-1"
+        ],
+        "proof-generation": [
+          "b13408b8749bc635402c4b3cad81f6bcf760f3aa093afd5ff3e4571f528fb318"
+        ],
+        "proof-producer": [
+          "pr-reactor-core-3707-140bd9117d4d-brief-setup"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-proof-library"
+        ],
+        "proof-operation": [
+          "6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534"
+        ],
+        "paths": [
+          "verification/readiness/6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "pr-3707",
+      "submitted": {
+        "at": "2026-12-06T05:27:42+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the pr-jackson-core-1825-0fd665985893-brief run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "4e30e02304c7bb0bb7f56e01a669ec1711cdc23e"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b.json --receipt verification/readiness/receipts/6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "4e30e02304c7bb0bb7f56e01a669ec1711cdc23e",
+  "runnerRoles": {
+    "source": "4e30e02304c7bb0bb7f56e01a669ec1711cdc23e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "048f56836d0739528e1a9125f49d67d31d3dfc0a",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "048f56836d0739528e1a9125f49d67d31d3dfc0a",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-06T05:29:13+00:00",
+  "finishedAt": "2026-12-06T05:38:26+00:00",
+  "wallSeconds": 553.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2304256,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+      "commit": "048f56836d0739528e1a9125f49d67d31d3dfc0a",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 4412555264,
+    "wallSeconds": 537.8,
+    "cpuSeconds": 823.3,
+    "memoryOfEstimate": 0.68,
+    "durationOfEstimate": 0.15
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792432640,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b.json --receipt verification/readiness/receipts/6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 537.753,
+      "cpuSeconds": 823.339,
+      "cpuThrottledSeconds": 26.437,
+      "peakMemoryBytes": 4412555264,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 150,
+        "sha256": "902805e5a61d4f2ecd951ae106459edef010fbca5decdcdd29d53ef19e05a3a6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 6c252c2eee5d: ready after 1 fetch run(s) and 1 round(s), 485 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b.json",
+      "change": "added",
+      "bytes": 905824,
+      "sha256": "b87f3e52a56aaaab9f4624d984c65ac75c596ab288338f48313ecc1b251ac493",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261206-052742-resolve-6c252c2eee5d-pr-3707-the-plan-s.001.1db259",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-052742-resolve-6c252c2eee5d-pr-3707-the-plan-s/001-1db259",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.7,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-052742-resolve-6c252c2eee5d-pr-3707-the-plan-s.001.1db259"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 91.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 553.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 537.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 823.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 537.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-06T05:27:42+00:00",
+      "announcedAt": "2026-12-06T05:28:13+00:00",
+      "seenAt": "2026-12-06T05:29:13+00:00",
+      "admittedAt": "2026-12-06T05:29:13+00:00",
+      "startedAt": "2026-12-06T05:29:13+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 31.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 60.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 91.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "builds",
+        "rounds": 1,
+        "fetch": {
+          "files": 485,
+          "bytes": 294107968,
+          "seconds": 138.375,
+          "reused": 342,
+          "reusedBytes": 73715573,
+          "outside": {
+            "files": 143,
+            "bytes": 220392395
+          },
+          "doorAsked": {
+            "questions": 940,
+            "outside": 445
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://services.gradle.org/distributions/gradle-8.6-bin.zip",
+              "to": "https://github.com/gradle/gradle-distributions/releases/download/v8.6.0/gradle-8.6-bin.zip",
+              "code": 307
+            },
+            {
+              "from": "https://github.com/gradle/gradle-distributions/releases/download/v8.6.0/gradle-8.6-bin.zip",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/30b914b2-256d-49b6-a68b-acaee9259642?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/johnrengelman/shadow/8.1.1/shadow-8.1.1.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.github.johnrengelman/shadow/8.1.1/32ee797fc843237c4ce5c49e5f4152c58a0894afce0a0e92636e6a2d4fc98c35/shadow-8.1.1.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/johnrengelman/shadow/8.1.1/shadow-8.1.1.module",
+              "to": "https://plugins-artifacts.gradle.org/com.github.johnrengelman/shadow/8.1.1/9d0f3b4aaa67898723eaf6c5e9cd273878f9574ddacd64aa370243620ce02e4a/shadow-8.1.1.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-jvm/4.0.2/asciidoctor-gradle-jvm-4.0.2.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-jvm/4.0.2/c6aaec5721d5e3f0651850a9cc3cda7bfbb81eab5cc5671ca0b9226509d1eb61/asciidoctor-gradle-jvm-4.0.2.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-jvm/4.0.2/asciidoctor-gradle-jvm-4.0.2.module",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-jvm/4.0.2/eed979c914d2d62093dfe6b4c3057e2a01d4bc0fa88d890ce61608345133df23/asciidoctor-gradle-jvm-4.0.2.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-jvm-pdf/4.0.2/asciidoctor-gradle-jvm-pdf-4.0.2.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-jvm-pdf/4.0.2/fdef0209302853bddd2088633be5052e74757c3e0d8d9e18ec9c7cda36be6bfe/asciidoctor-gradle-jvm-pdf-4.0.2.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-jvm-pdf/4.0.2/asciidoctor-gradle-jvm-pdf-4.0.2.module",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-jvm-pdf/4.0.2/81ce99d4bc6e63974cd8c3861908404abc6591c4af16e80819a10e9ad939d2d9/asciidoctor-gradle-jvm-pdf-4.0.2.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/gradle/japicmp-gradle-plugin/0.4.3/japicmp-gradle-plugin-0.4.3.pom",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.gradle/japicmp-gradle-plugin/0.4.3/f10046e19fbee452a749d3d319debb459e24d6e20818511b0165bb3ad1ca3e8e/japicmp-gradle-plugin-0.4.3.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/gradle/japicmp-gradle-plugin/0.4.3/japicmp-gradle-plugin-0.4.3.module",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.gradle/japicmp-gradle-plugin/0.4.3/8f87c8b2915cb395ab437cfe9f29ea7fb33ab86ad0c9d9490872af856f947e30/japicmp-gradle-plugin-0.4.3.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-base/4.0.2/asciidoctor-gradle-base-4.0.2.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-base/4.0.2/117f6a8b091ae5a3ed0b8e81b50fcfb1a885630ac932e69fce9a469f5568c668/asciidoctor-gradle-base-4.0.2.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-base/4.0.2/asciidoctor-gradle-base-4.0.2.module",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-base/4.0.2/382f047b8e2aa4ac8bc7a984ce487b757cbc21b19a45dda8b0b2fc0e96aa0534/asciidoctor-gradle-base-4.0.2.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/github/johnrengelman/shadow/8.1.1/shadow-8.1.1.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.github.johnrengelman/shadow/8.1.1/084197555590a53bb21b59508a3330559f536ddb448eafd1ec675f5462036fcf/shadow-8.1.1.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-jvm-pdf/4.0.2/asciidoctor-gradle-jvm-pdf-4.0.2.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-jvm-pdf/4.0.2/60852b749b51387f6bea033536b17bd93e16dbd1baff93f2bef1241a93296d5d/asciidoctor-gradle-jvm-pdf-4.0.2.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-jvm/4.0.2/asciidoctor-gradle-jvm-4.0.2.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-jvm/4.0.2/836267bb69b39ab011c9dea4a33caa4526b3656eb1bd7e4b9e809fb8a179f460/asciidoctor-gradle-jvm-4.0.2.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/me/champeau/gradle/japicmp-gradle-plugin/0.4.3/japicmp-gradle-plugin-0.4.3.jar",
+              "to": "https://plugins-artifacts.gradle.org/me.champeau.gradle/japicmp-gradle-plugin/0.4.3/8dcc2358e4ec312c355a5bf1ad706dcd9bb7e05dc74c030f7cfabadc299736d6/japicmp-gradle-plugin-0.4.3.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-base/4.0.2/asciidoctor-gradle-base-4.0.2.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-base/4.0.2/9e6cd8a7d5b660f4892ffa2e3311ab881d165ff9c8f3842b3915ce7c87603bfd/asciidoctor-gradle-base-4.0.2.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/jsr166/1.0.0.RELEASE/jsr166-1.0.0.RELEASE.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/jsr166/1.0.0.RELEASE/jsr166-1.0.0.RELEASE.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/jsr166/1.0.0.RELEASE/jsr166-1.0.0.RELEASE.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/jsr166/1.0.0.RELEASE/jsr166-1.0.0.RELEASE.jar",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": "e8eac4fd5b989259db669692b91c062d37ab8f6319581834cccd80d91b8a58b4",
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261206T053826Z-0253746142a68405",
+      "outputs": "20261206T053826Z-058480b5e2c7e163",
+      "diff": "20261206T053826Z-0983613bc8276dd1"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 654875557888,
+    "peakBytes": 4845793280,
+    "endBytes": 4498710528,
+    "retainedBytes": 1884160,
+    "samples": 35,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
