@@ -1,0 +1,46 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-core-1825-c56f36d76d7b",
+  "title": "Check the Jackson pool-link permission model and its negative controls",
+  "created": "2026-12-06T07:16:05.525964+00:00",
+  "template": {},
+  "rows": [
+    {
+      "row": "pool-link-permission-model",
+      "override": {
+        "case": "pr-jackson-core-1825-c56f36d76d7b",
+        "title": "Check the Jackson pool-link permission model and its negative controls",
+        "description": "Run the frozen model of two actors and one selected installation. Reopen the complete labelled graph and reject dropped actor or throw edges, a wrong pool, copying and replay on the collected dump. The result concerns the registered abstract actions.",
+        "purpose": "verify",
+        "workload": "generic",
+        "labels": {
+          "capability": [
+            "protocol:tlc"
+          ]
+        },
+        "requires": [
+          "java",
+          "tlc"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "768M",
+          "duration": "30s",
+          "memoryLimit": "1500M",
+          "timeout": "4m"
+        },
+        "steps": [
+          {
+            "name": "Check all abstract successors and exercise the registered faults",
+            "run": "python3 verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model_controls.py 603ec61f8a8d93e0c255f76ca7d8bf6b5321ef4e84a81a9caeebb51cd3a7b215",
+            "phase": "proof"
+          }
+        ],
+        "outputs": [
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs"
+        ],
+        "expected": "The complete TLC queue, independent successor cover and rejection or double-entry witnesses for all five controls."
+      }
+    }
+  ]
+}
