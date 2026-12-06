@@ -7,7 +7,7 @@ The independent oracle described each prefix directly. Selecting each installati
 ## Major snags
 
 - The frozen plan named landed tests in prose but its environment map stopped at the checker. A plan revision and a handoff refresh bound the separate test role before measurement. This took one refresh, about eight seconds, and no setup job. See the first snapshot `d5c179e3fa9a`, searchable by “Bind the landed-test role”.
-- The standard publisher's aggregate kept Q8-local open even though the worker recorded the conditional success. I reopened the collector's outputs, checked the complete prefix and mark projections, and tested a publisher proposal against that same receipt. This cost a separate receipt check and four small mutation controls, with no repeat of the JVM histories or the proof job. See the publication snapshot under “Publish the Jackson detached-installation review”, searchable by “Uninstalled publisher proposal”.
+- The standard publisher's aggregate kept Q8-local open even though the worker recorded the conditional success. I reopened the collector's outputs, checked the complete prefix and mark projections, and tested a publisher proposal against that same receipt. This cost a separate receipt check and four small mutation controls, with no repeat of the JVM histories or the proof job. See the publication snapshot `fb27817f3884` under “Publish the Jackson detached-installation review”, searchable by “Uninstalled publisher proposal”.
 
 ## What to reuse
 
