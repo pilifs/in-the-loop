@@ -1,0 +1,69 @@
+{
+  "schema": "itl-case-task/v1",
+  "case": "t6-junit-6261",
+  "repository": "junit-team/junit-framework",
+  "mirror": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+  "revisions": {
+    "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+    "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+  },
+  "tool": "gradle",
+  "jdk": "jdk-25.0.5-8-LTS",
+  "jdks": [
+    {
+      "id": "jdk-17.0.21-9",
+      "feature": 17,
+      "version": "17.0.21+9",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "feature": 21,
+      "version": "21.0.13+9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "jdk-24.0.2-12",
+      "feature": 24,
+      "version": "24.0.2+12",
+      "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "feature": 25,
+      "version": "25.0.5+8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  ],
+  "settings": [
+    {
+      "id": "no-retries-no-test-selection",
+      "set": {
+        "gradleFlags": [
+          "-Ptesting.retries=0",
+          "-Pjunit.develocity.predictiveTestSelection.enabled=false"
+        ]
+      },
+      "reason": "A setup counts the tests that ran: JUnit's build retries failing tests and lets Develocity choose which tests to run, and neither is wanted where the landed classes are named.",
+      "seenAt": [
+        "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441"
+      ],
+      "judgment": "the java-pr-fast-follow setup's case_task.sh (2026-12-01; no numbered judgment call)"
+    },
+    {
+      "id": "isolated-projects-off",
+      "set": {
+        "gradleFlags": [
+          "-Dorg.gradle.isolated-projects=false"
+        ]
+      },
+      "reason": "JUnit's gradle.properties turns Isolated Projects on, which Gradle refuses with the configuration cache off, and a step runs with it off.",
+      "seenAt": [
+        "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441"
+      ],
+      "judgment": "java-pr-fast-follow J17 (its `isolatedProjects` note)"
+    }
+  ],
+  "viewEnv": "CT10_VIEW",
+  "runtime": true
+}

@@ -1,0 +1,39 @@
+[
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "One request for the whole batch: ten template cases (landed-tests), one per PR of the brief's cohort, each with both pins (parent and fix) as the brief's comparison links give them, and runtime: true on every case.",
+    "why": "The brief asks for original callers that reach the changed code, replays on original Java and a production module's own bytecode for every case; the runtime closure (sibling jars at the same pin and the resolved runtime scope, by digest) is what lets the domain agent take a caller's class path from a receipt rather than listing it by hand. No case has a comparison or plan yet: the brief leaves creating them to the domain run, so no plan task names are prepared beyond the template's.",
+    "at": "2026-12-06T02:40:20+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Resolve from this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal, and Central's snapshot repository, behind each case's build-tool door.",
+    "why": "Five builds are Gradle (plugins from the portal, libraries from Central) and the rest Maven; Central's snapshot repository is on the runner's list and is where a SNAPSHOT parent or BOM a pin may name (Vert.x master builds against its own snapshot BOM line) would be served. No other repository is known to be needed yet; a withheld receipt naming another source is judged then.",
+    "at": "2026-12-06T02:40:20+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Five sources (pulsar, hadoop, vert.x, flink, ratis) have no mirror on this machine and the five that do are shallow and lack most pins: pinNetwork fetch lets the pin job clone or fetch each from its GitHub URL. github.com/eclipse-vertx is not on the machine's list; it is named anyway as Vert.x's own repository, so its fetch is warned and the source proposed for the user.",
+    "why": "Nine of the ten URLs are under GitHub organisations the user allowed (apache, ReactiveX, junit-team, resilience4j); Vert.x's canonical repository is eclipse-vertx/vert.x and no mirror or other source holds PR #6112's pins. Adding the source to the list is the user's (python3 jobs/pipeline.py sources allow https://github.com/eclipse-vertx/).",
+    "at": "2026-12-06T02:40:20+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Run the landed-tests build on JDK 21 (template option jdk: 21) rather than the template's Gradle default of 25.",
+    "why": "The two earlier setups of this repository (pr-resilience4j-2507, pr-resilience4j-2510) found the build names no toolchain, sets sourceCompatibility/targetCompatibility 21 and its CI sets up JDK 21; building on 21 links the bulkhead jar against the class library a Java 21 observer uses. The pin job's tree is checked again at expand; if 7e3ab525 names a toolchain this call is superseded.",
+    "case": "x4-resilience4j-2506",
+    "at": "2026-12-06T02:40:20+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Signatures are checked against the keys the S-batch setup retained (~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys, which holds GitHub's web-flow key); no key is looked up.",
+    "why": "Merge commits made on GitHub's web interface are signed by web-flow; other committers' keys are not retained, so their commits are pinned by id alone and recorded as not checked, which does not block.",
+    "at": "2026-12-06T02:40:20+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "The pin job is estimated at 2 CPUs, 3G and 60 minutes (pinResources) instead of the default 1 CPU, 1G, 5 minutes.",
+    "why": "It clones five full mirrors this machine lacks, three of them large histories (apache/hadoop, apache/flink, apache/pulsar), and fetches the pins into five shallow mirrors; git's index-pack on those packs takes more than 1G and far more than five minutes.",
+    "at": "2026-12-06T02:40:34+00:00"
+  }
+]
