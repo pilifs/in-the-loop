@@ -33396,6 +33396,14 @@
       "summary": "Write the setup handoff of a blocked entry again",
       "body": "An entry of the brief queue's dead-letter list waits on its setup's handoff. After a landing the handoff is written again from the setup's record as the line has it (a task added, a mapping recorded, a plan revised), and the domain gate is asked again.",
       "log_sha256": "9120e3b718f39d9254f2e08bed819d44e857158056d2df4a25946f290ee47cd8"
+    },
+    {
+      "change_id": "vsswylqlyutqytpynwqtxkrmuxvwmyon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return pr-reactor-core-3707-140bd9117d4d-brief from the dead-letter list",
+      "body": "The landed line at 8aa1b7bb7614 no longer holds what blocked pr-reactor-core-3707-140bd9117d4d-brief at domain-start (observation: needs 21.0.13+9-LTS (exact), prepared 1.8.0_512 from Eclipse Adoptium): it is back in the brief queue at its place, with its records, and nothing of it that landed is run again.",
+      "log_sha256": "9120e3b718f39d9254f2e08bed819d44e857158056d2df4a25946f290ee47cd8"
     }
   ],
   "logs": {
