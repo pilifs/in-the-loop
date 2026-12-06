@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a24031-ef36-7ef1-be53-0794475ff829` (open) |
+| Session | `01a24031-ef36-7ef1-be53-0794475ff829` (ended) |
 | When | 2026-12-04 08:46 UTC to 2026-12-04 08:46 UTC (0 min) |
 | Models | `codex-auto-review` |
 | Client | codex 0.172.0 |
@@ -20,11 +20,19 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Write the jsoup 2615 verification brief and claim plan
 
-change `ysxqttlskksv` · [log `ea45f6803da2`](https://terminalvalue.net/raw-traces/01a24031-ef36-7ef1-be53-0794475ff829/ea45f6803da28091158fbd806092b3e217baa6faa6c9deb2c0209a682ae08f3e.jsonl.gz)
+[`a2643d50407f`](https://github.com/pilifs/in-the-loop/commit/a2643d50407f636fb04a88751a4a48de15decd2d) · [log `ea45f6803da2`](https://terminalvalue.net/raw-traces/01a24031-ef36-7ef1-be53-0794475ff829/ea45f6803da28091158fbd806092b3e217baa6faa6c9deb2c0209a682ae08f3e.jsonl.gz)
 
 Register twelve public observations on the parent and landed jsoup JARs. The cases distinguish template EOF recovery, fragment form nesting and DOM membership from form ownership. Two predictions test remaining ownership defects against the HTML rules.
 
 Checked the submitted and landed tree identities, complete four-file routing, earlier fixture provenance and pinned upstream assertions. The plan validator accepted all twelve rows, the four-rule check found one reversal and two remaining-defect rows, and the changed-test selector found no applicable tests. Runtime observations belong to the verification stage.
+
+### Request the setup of jsoup #2615 and pin its inputs (verification pending)
+
+[`18d6ea2bc625`](https://github.com/pilifs/in-the-loop/commit/18d6ea2bc625bc4977cd2fe92ca80ad4e22c0917) · [log `ea45f6803da2`](https://terminalvalue.net/raw-traces/01a24031-ef36-7ef1-be53-0794475ff829/ea45f6803da28091158fbd806092b3e217baa6faa6c9deb2c0209a682ae08f3e.jsonl.gz)
+
+The setup request for the brief pr-jsoup-2615-cc9e90192da1 now asks for the landed-tests task template with runtime: true at tests-run (each pin's original jsoup 1.24.1-SNAPSHOT JAR, its ordered runtime scope, the JVM identity, and the landed HtmlParserTest classes run), on Temurin 21.0.13+9 and Maven 3.10.0, resolving from this machine's S-batch mirror then Maven Central. It binds the brief's frozen routing index by SHA-256 and names the shipped-runtime subject. The generated request's mirror path did not exist; it now names the jsoup.git mirror that holds both pins. Judgment calls J1-J3 record these choices. Checked with jobs/setup.py check.
+
+Pin job: 20261203-224225-pr-jsoup-2615-cc9e90-pin-f03c183c (batch pr-jsoup-2615-cc9e90192da1-pin).
 
 ## Conversation
 

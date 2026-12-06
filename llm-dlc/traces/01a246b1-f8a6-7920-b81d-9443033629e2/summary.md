@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a246b1-f8a6-7920-b81d-9443033629e2` (open) |
+| Session | `01a246b1-f8a6-7920-b81d-9443033629e2` (ended) |
 | When | 2026-12-05 14:53 UTC to 2026-12-05 15:02 UTC (9 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.172.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the Jackson recycler pool-link verification brief
 
-change `ukrpykmopxku` · [log `85c6367fd44e`](https://terminalvalue.net/raw-traces/01a246b1-f8a6-7920-b81d-9443033629e2/85c6367fd44e5f44306184c51bc84db723c98afd35ab41834843deac25e34c6c.jsonl.gz)
+[`e673ab10e806`](https://github.com/pilifs/in-the-loop/commit/e673ab10e8069203fd8e402b828017cd2becfe7d) · [log `85c6367fd44e`](https://terminalvalue.net/raw-traces/01a246b1-f8a6-7920-b81d-9443033629e2/85c6367fd44e5f44306184c51bc84db723c98afd35ab41834843deac25e34c6c.jsonl.gz)
 
 Freeze the four-file comparison and nine predictions for Jackson Core #1825. The brief distinguishes callback entry from completion, reverses the competing releases, and records the linked-null exception precedence as a compatibility candidate. The assessment registers the original public caller, schedule controls and the separate bounded and arbitrary-history obligations.
 

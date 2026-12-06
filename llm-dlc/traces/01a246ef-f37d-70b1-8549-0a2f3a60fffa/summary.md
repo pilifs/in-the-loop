@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a246ef-f37d-70b1-8549-0a2f3a60fffa` (open) |
+| Session | `01a246ef-f37d-70b1-8549-0a2f3a60fffa` (ended) |
 | When | 2026-12-05 16:01 UTC to 2026-12-05 16:10 UTC (9 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.172.0 |
@@ -25,6 +25,42 @@ change `myptooyyzzwq` · [log `aedceef32305`](https://terminalvalue.net/raw-trac
 Freeze seven public disconnect histories for Kafka #24425. The brief distinguishes the original owner from its replacement, follows partition accounting through callback return and retry, and registers predictions for a stranded session and repeated empty-group notifications.
 
 Checked all six landed blobs against the pull request, confirmed callback offsets in both retained server class files, and validated the routing, plan, links and claim rows. The four selected repository test files passed all 111 tests. The next setup handoff must bind the current input lock.
+
+### Merge the advisor's staging of the proof storage briefs and the promotion log throughput brief
+
+change `lzyoktyznsll` · [log `aedceef32305`](https://terminalvalue.net/raw-traces/01a246ef-f37d-70b1-8549-0a2f3a60fffa/aedceef32305a4b5caa4f4059984ce804b6aee737bd432619e038ea1b49dd8a2.jsonl.gz)
+
+Brings in two changes from advisor-notes, at the user's word: xktutulsqkwr stages the user's proof storage lifecycle brief and its two parts (on today's drive under a configured data root; with the 4 TB drive attached), and mnkwzrlzzzzm stages the promotion log throughput brief with the section the user asked for on three adjacent fixes the live release showed. Each staged copy was checked byte for byte against the user's source. The advisor's trace manifest, conflicted three ways, was taken from its later commit. Parts 1 and 2 are queued before Kafka, the throughput brief at the end; the lifecycle brief is staged only as the split's source.
+
+### Queue the brief in-the-loop-proof-storage-current-drive
+
+change `poozpkznzwlk` · [log `aedceef32305`](https://terminalvalue.net/raw-traces/01a246ef-f37d-70b1-8549-0a2f3a60fffa/aedceef32305a4b5caa4f4059984ce804b6aee737bd432619e038ea1b49dd8a2.jsonl.gz)
+
+The brief ~/code/scripts/analysis/in-the-loop-proof-storage-current-drive-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-proof-storage-current-drive-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), before apache-kafka-30-pr-project-affinity, with its own settings {"kind": "product", "setup": "none", "client": "claude", "model": "claude-fable-5-2", "effort": "high", "session": "2dca147d-9441-4ae8-ae79-418de6a68614"}.
+
+### Queue the brief in-the-loop-proof-storage-two-drives
+
+change `rouotusnpkyp` · [log `aedceef32305`](https://terminalvalue.net/raw-traces/01a246ef-f37d-70b1-8549-0a2f3a60fffa/aedceef32305a4b5caa4f4059984ce804b6aee737bd432619e038ea1b49dd8a2.jsonl.gz)
+
+The brief ~/code/scripts/analysis/in-the-loop-proof-storage-two-drives-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after in-the-loop-proof-storage-current-drive, with its own settings {"kind": "product", "setup": "none", "client": "claude", "model": "claude-fable-5-2", "effort": "high", "session": "2dca147d-9441-4ae8-ae79-418de6a68614"}.
+
+### Queue the brief in-the-loop-promotion-log-throughput
+
+change `nywywnrltqpk` · [log `aedceef32305`](https://terminalvalue.net/raw-traces/01a246ef-f37d-70b1-8549-0a2f3a60fffa/aedceef32305a4b5caa4f4059984ce804b6aee737bd432619e038ea1b49dd8a2.jsonl.gz)
+
+The brief ~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-promotion-log-throughput-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end, with its own settings {"kind": "product", "setup": "none", "client": "claude", "model": "claude-fable-5-2", "effort": "high", "session": "2dca147d-9441-4ae8-ae79-418de6a68614"}.
+
+### Record verification results for 1 job(s)
+
+change `mxzxppxwvzqp` · [log `aedceef32305`](https://terminalvalue.net/raw-traces/01a246ef-f37d-70b1-8549-0a2f3a60fffa/aedceef32305a4b5caa4f4059984ce804b6aee737bd432619e038ea1b49dd8a2.jsonl.gz)
+
+Outputs applied for 1 of the 1 job(s). 20261205-143930-pr-jackson-core-1825-pin-3781aa57: passed: 1 passed step(s) in 1.4s, peak 393.3 MiB (estimated 5m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-kafka-24425-8bb0dfe85a66-generate run, which keeps the queue while the run is under way.
+
+### Record the continued project phase
+
+change `uqnunqnwolpv` · [log `aedceef32305`](https://terminalvalue.net/raw-traces/01a246ef-f37d-70b1-8549-0a2f3a60fffa/aedceef32305a4b5caa4f4059984ce804b6aee737bd432619e038ea1b49dd8a2.jsonl.gz)
+
+pr-jackson-core-1825-c5af6af50249-brief-setup reads what its jobs returned.
 
 ## Conversation
 

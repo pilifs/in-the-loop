@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a2403e-7d52-7cd2-8e16-b043aaf33586` (open) |
+| Session | `01a2403e-7d52-7cd2-8e16-b043aaf33586` (ended) |
 | When | 2026-12-04 08:49 UTC to 2026-12-04 08:49 UTC |
 | Models | ? |
 | Client | codex 0.172.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Request the setup of jsoup #2615 and pin its inputs (verification pending)
 
-change `qyzunrrqolyv` · [log `03484b5a44fc`](https://terminalvalue.net/raw-traces/01a2403e-7d52-7cd2-8e16-b043aaf33586/03484b5a44fc0c713fd5123e632f3cedb36d467f38b61944d4c8cb045253ec76.jsonl.gz)
+[`18d6ea2bc625`](https://github.com/pilifs/in-the-loop/commit/18d6ea2bc625bc4977cd2fe92ca80ad4e22c0917) · [log `03484b5a44fc`](https://terminalvalue.net/raw-traces/01a2403e-7d52-7cd2-8e16-b043aaf33586/03484b5a44fc0c713fd5123e632f3cedb36d467f38b61944d4c8cb045253ec76.jsonl.gz)
 
 The setup request for the brief pr-jsoup-2615-cc9e90192da1 now asks for the landed-tests task template with runtime: true at tests-run (each pin's original jsoup 1.24.1-SNAPSHOT JAR, its ordered runtime scope, the JVM identity, and the landed HtmlParserTest classes run), on Temurin 21.0.13+9 and Maven 3.10.0, resolving from this machine's S-batch mirror then Maven Central. It binds the brief's frozen routing index by SHA-256 and names the shipped-runtime subject. The generated request's mirror path did not exist; it now names the jsoup.git mirror that holds both pins. Judgment calls J1-J3 record these choices. Checked with jobs/setup.py check.
 

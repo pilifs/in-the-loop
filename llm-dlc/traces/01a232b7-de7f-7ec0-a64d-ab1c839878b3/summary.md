@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register ten Java intake comparisons (verification pending)
 
-change `vqsxkxssnuxs` · [log `3f59c8afb2db`](https://terminalvalue.net/raw-traces/01a232b7-de7f-7ec0-a64d-ab1c839878b3/3f59c8afb2db3fab47fe13d7a170a318ea73a94c27a47cbea66d7d44e66cfd63.jsonl.gz)
+[`e353ae38ad43`](https://github.com/pilifs/in-the-loop/commit/e353ae38ad43decf4b746c5b1f7774ff6f387a4f) · [log `3f59c8afb2db`](https://terminalvalue.net/raw-traces/01a232b7-de7f-7ec0-a64d-ab1c839878b3/3f59c8afb2db3fab47fe13d7a170a318ea73a94c27a47cbea66d7d44e66cfd63.jsonl.gz)
 
 Bind all 47 questions and ten wider obligations to the original input lock, verify the ten Git parent pairs and recover nine offline test handoffs. The workflow-only change has both original YAML documents in scope. All 37 affected suites passed.
 
@@ -28,7 +28,7 @@ Jobs 9d2f6e57, f738bc80, ac065c92 and 259e369c prepare the callers' missing modu
 
 ### Freeze Java intake callers and queue five pairs (verification pending)
 
-change `oqumpvnkktov` · [log `042feca06354`](https://terminalvalue.net/raw-traces/01a232b7-de7f-7ec0-a64d-ab1c839878b3/042feca06354cf3677f7ba09ac933d0eb4b443e7f01dc341e5de4a4eed559f8d.jsonl.gz)
+[`1338ecbc6c3f`](https://github.com/pilifs/in-the-loop/commit/1338ecbc6c3f7318c2977e686a41448a0744eb37) · [log `042feca06354`](https://terminalvalue.net/raw-traces/01a232b7-de7f-7ec0-a64d-ab1c839878b3/042feca06354cf3677f7ba09ac933d0eb4b443e7f01dc341e5de4a4eed559f8d.jsonl.gz)
 
 Freeze the caller histories and predicted readbacks for all ten cases. Jobs 71842406, 6c823b05, ae690092, ca77531d and 00dbb9af exercise Lucene, the two Android Guava builders, JRE hashing and Kafka's workflow documents on both pins. Five callers compiled and the affected selector passed 31 suites.
 
@@ -36,7 +36,7 @@ The JDK preparation ran java and javac at 17.0.10+7 and checked the publisher's 
 
 ### Keep original runtime bytes and first intake reviews (verification pending)
 
-change `wtzkpszmquqs` · [log `fcecbf389dc8`](https://terminalvalue.net/raw-traces/01a232b7-de7f-7ec0-a64d-ab1c839878b3/fcecbf389dc8f5cacb105dd486cfc4dd4e2ba99ffe728d5e102d6d6c18cb3e84.jsonl.gz)
+[`b9d424ee1770`](https://github.com/pilifs/in-the-loop/commit/b9d424ee17708aae0f0c8c57d1477a2b496dd9c1) · [log `fcecbf389dc8`](https://terminalvalue.net/raw-traces/01a232b7-de7f-7ec0-a64d-ab1c839878b3/fcecbf389dc8f5cacb105dd486cfc4dd4e2ba99ffe728d5e102d6d6c18cb3e84.jsonl.gz)
 
 Publish the first five paired reviews. They established 23 caller questions. The Guava map-suite job 73f7bbd8 tests real generated leaves and an unchanged ordered-map control. Register the bounded root-cause predicate alongside the fresh-loader caller, sharing the strict checker path with the original-JVM worker. All 76 affected suites passed. The caller compiles on the separately pinned 17.0.10+7 JDK.
 
@@ -44,7 +44,7 @@ The Kafka runtime handoffs stopped when independently built Gradle archives had 
 
 ### Queue the remaining Java intake histories (verification pending)
 
-change `xzmqlwwnqxzy` · [log `0cf4238c0e39`](https://terminalvalue.net/raw-traces/01a232b7-de7f-7ec0-a64d-ab1c839878b3/0cf4238c0e39eac4c928ae67b6aeff83c6756c57e99932f8d9d6c0fb2776d148.jsonl.gz)
+[`3f31252124ad`](https://github.com/pilifs/in-the-loop/commit/3f31252124ad9fbf2d9c5ee9f4ff5c2c6db910d8) · [log `0cf4238c0e39`](https://terminalvalue.net/raw-traces/01a232b7-de7f-7ec0-a64d-ab1c839878b3/0cf4238c0e39eac4c928ae67b6aeff83c6756c57e99932f8d9d6c0fb2776d148.jsonl.gz)
 
 The ten cases have compiled public callers. Queue f2ea1a11, cad6bb89 and fdb40e95 on the three original Kafka runtime pairs, and b45128db on the separately pinned JDK 17.0.10+7. The retained Kafka archives matched all 1,765 entries of their six primary module comparisons. All 38 affected suites passed.
 
@@ -52,7 +52,7 @@ The first Guava map-suite job stopped at its class-origin check on the independe
 
 ### Refine Kafka metadata and Guava chain proofs (verification pending)
 
-change `rurlnoowwxlt` · [log `24de0bc4a37d`](https://terminalvalue.net/raw-traces/01a232b7-de7f-7ec0-a64d-ab1c839878b3/24de0bc4a37d9f7a75757aad743ca396723aa29c532e69866f6b3135d31df6d1.jsonl.gz)
+[`81c47ee7d8da`](https://github.com/pilifs/in-the-loop/commit/81c47ee7d8dabd2698a05b358bade48c30677fef) · [log `24de0bc4a37d`](https://terminalvalue.net/raw-traces/01a232b7-de7f-7ec0-a64d-ab1c839878b3/24de0bc4a37d9f7a75757aad743ca396723aa29c532e69866f6b3135d31df6d1.jsonl.gz)
 
 The first Kafka conversion caller reached an immutable rack list that Kafka sorts while hashing. Job db81b3e7 constructs the upstream KRaft image from real metadata records for the six original questions. A separate question keeps the earlier immutable-image behavior and checks the actual exception frames.
 
@@ -60,7 +60,7 @@ The Guava setup used OpenJDK 17.0.10+7. Its first qualified caller confirmed the
 
 ### Publish ten revision-bound Java intake reviews
 
-change `mrwrosyqvzuy` · [log `0680b8e8ed38`](https://terminalvalue.net/raw-traces/01a232b7-de7f-7ec0-a64d-ab1c839878b3/0680b8e8ed38d9153f4eba94341a7a9f2bc0ed638f30f3a548691c97ae1e01b1.jsonl.gz)
+[`2306caf76801`](https://github.com/pilifs/in-the-loop/commit/2306caf76801050f79e15cfd01c91b87db3a4941) · [log `0680b8e8ed38`](https://terminalvalue.net/raw-traces/01a232b7-de7f-7ec0-a64d-ab1c839878b3/0680b8e8ed38d9153f4eba94341a7a9f2bc0ed638f30f3a548691c97ae1e01b1.jsonl.gz)
 
 Establish 43 of the brief's 47 questions and five separately registered finite histories. All ten unchanged controls passed. Four Kafka lifecycle questions and the broader API obligations remain open. The bounded native root-cause check stops at Class.forName on the parent and returns a verified candidate on landed. Both original JVMs return the terminal object at all nine registered chain lengths.
 

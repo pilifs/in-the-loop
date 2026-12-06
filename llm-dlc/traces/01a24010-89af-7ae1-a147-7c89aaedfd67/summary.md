@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a24010-89af-7ae1-a147-7c89aaedfd67` (open) |
+| Session | `01a24010-89af-7ae1-a147-7c89aaedfd67` (ended) |
 | When | 2026-12-04 07:59 UTC to 2026-12-04 08:08 UTC (8 min) |
 | Models | `gpt-6.2-astra` |
 | Client | codex 0.172.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Write the verification brief for jsoup name normalization
 
-change `vmxtlvsorktm` · [log `52a16206ce61`](https://terminalvalue.net/raw-traces/01a24010-89af-7ae1-a147-7c89aaedfd67/52a16206ce612ef7ca8cc4bc66e1461832e6fe3c882f41cc5f7da9059900f928.jsonl.gz)
+[`82df1efd3bee`](https://github.com/pilifs/in-the-loop/commit/82df1efd3bee7580ff0ebffcd81a4bbae184766a) · [log `52a16206ce61`](https://terminalvalue.net/raw-traces/01a24010-89af-7ae1-a147-7c89aaedfd67/52a16206ce612ef7ca8cc4bc66e1461832e6fe3c882f41cc5f7da9059900f928.jsonl.gz)
 
 Register eleven public API observations and two build observations for jsoup #2595. The attribute-order reversal tests which value survives on each pin. Separate predictions cover selector round trips and exact Unicode value matching. The build observations cover the japicmp baseline and its packaged candidate.
 

@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Load the registered Guava preparation by source path (verification pending)
 
-change `zkxqopuzouqu` · [log `ed48d8efd0a3`](https://terminalvalue.net/raw-traces/01a2331d-c209-75a3-a6e6-4fd26d0baf5e/ed48d8efd0a3a307332935d907132bf14ee8bef80f1d03cbc84018ec5fb49407.jsonl.gz)
+[`dfb40800011f`](https://github.com/pilifs/in-the-loop/commit/dfb40800011f75aa7280cb78265e9d50eb2ad148) · [log `ed48d8efd0a3`](https://terminalvalue.net/raw-traces/01a2331d-c209-75a3-a6e6-4fd26d0baf5e/ed48d8efd0a3a307332935d907132bf14ee8bef80f1d03cbc84018ec5fb49407.jsonl.gz)
 
 The first target job 0aba2d51 stopped during its import of the project preparation helper, before either checker ran. Its original collector receipt remains in the batch history. The replacement identifies the worker by SHA-256, loads the exact comparison preparation module, and retains the target journal if the route stops during preparation.
 
@@ -28,7 +28,7 @@ Both frozen task plans resolve with the registered bounds. A clean import select
 
 ### Compile fixture controls for their oldest registered JVM (verification pending)
 
-change `mlltnokwlqvn` · [log `9fa40cf653f5`](https://terminalvalue.net/raw-traces/01a2331d-c209-75a3-a6e6-4fd26d0baf5e/9fa40cf653f582e9d3bdd4f1ab6dfb87f1f87d12f6b98ba43a989284fba06d8e.jsonl.gz)
+[`9aa658697c07`](https://github.com/pilifs/in-the-loop/commit/9aa658697c07b388d01e1f3e8a85d400ba9d7666) · [log `9fa40cf653f5`](https://terminalvalue.net/raw-traces/01a2331d-c209-75a3-a6e6-4fd26d0baf5e/9fa40cf653f582e9d3bdd4f1ab6dfb87f1f87d12f6b98ba43a989284fba06d8e.jsonl.gz)
 
 The original Java 17 Guava target retained the preparation journal showing that javac-driver requested release 21. When a fixture specifies its original compiler, prepare its support classes for the oldest declared observation JVM up to the usual fixture release. The original caller continues to use its own exact compiler and flags.
 
@@ -36,7 +36,7 @@ Five lock tests passed, including Java 17 and 25 control selections. A synthetic
 
 ### Measure both Guava class origins inside the original JVMs (verification pending)
 
-change `yyozzuuzsptl` · [log `1320eb27dde0`](https://terminalvalue.net/raw-traces/01a2331d-c209-75a3-a6e6-4fd26d0baf5e/1320eb27dde0da62c9046fda9fe219d3523997c8a567281f5482139c258cb985.jsonl.gz)
+[`fa92a6d53c27`](https://github.com/pilifs/in-the-loop/commit/fa92a6d53c2723f8cff5e638411cd0dee71545e3) · [log `1320eb27dde0`](https://terminalvalue.net/raw-traces/01a2331d-c209-75a3-a6e6-4fd26d0baf5e/1320eb27dde0da62c9046fda9fe219d3523997c8a567281f5482139c258cb985.jsonl.gz)
 
 The next preparation reached classpath selection and refused a multiple-provider declaration on this single-provider deployment. The independent control now reads the SHA-256 of the actual code source of each loaded class. Each target keeps its journal, and a preparation refusal on one side allows the other side to run.
 
@@ -44,7 +44,7 @@ The new control compiles with both exact upstream JARs on the pinned JDK. Both n
 
 ### Accept revision-bound project names on target receipts (verification pending)
 
-change `szyztxxkrquv` · [log `f2c3c5ecaa93`](https://terminalvalue.net/raw-traces/01a2331d-c209-75a3-a6e6-4fd26d0baf5e/f2c3c5ecaa9328af1eee8c48d784bd411b868cc99b5d8b885efb61f181ebd01a.jsonl.gz)
+[`9df04faf41e7`](https://github.com/pilifs/in-the-loop/commit/9df04faf41e7171ad1d67c3f7b653156fc6add95) · [log `f2c3c5ecaa93`](https://terminalvalue.net/raw-traces/01a2331d-c209-75a3-a6e6-4fd26d0baf5e/f2c3c5ecaa9328af1eee8c48d784bd411b868cc99b5d8b885efb61f181ebd01a.jsonl.gz)
 
 Both Guava checkers returned, but the receipt schema rejected the case-owned target’s comparison identity. Permit the established comparison run-name format on target claims and keep the three-digit rule for ordinary examples. The case verifies its identity against the exact PR and both Git revisions before preparation.
 
@@ -52,7 +52,7 @@ Validated an authentic target claim with its project name, rejected a partial na
 
 ### Publish the reopened Java intake with original tests and qualified Guava evidence
 
-change `skpoxnvrvrpq` · [log `9149b65cd652`](https://terminalvalue.net/raw-traces/01a2331d-c209-75a3-a6e6-4fd26d0baf5e/9149b65cd652c57a1576c63eb7470672ed4f62bc0198a26b7a0e9e062f801ffb.jsonl.gz)
+[`0748dbb1e957`](https://github.com/pilifs/in-the-loop/commit/0748dbb1e95745fee0714d1af8881701b558cbb8) · [log `9149b65cd652`](https://terminalvalue.net/raw-traces/01a2331d-c209-75a3-a6e6-4fd26d0baf5e/9149b65cd652c57a1576c63eb7470672ed4f62bc0198a26b7a0e9e062f801ffb.jsonl.gz)
 
 On the ten original comparison pairs, 43 of 47 caller questions are established and four Kafka ownership or notification questions remain open. The reviews retain the full registered domains, controls, falsifiers and first missing observation on all 15 outstanding obligations. Recovered 21 collector-sealed upstream test summaries, four named landed Kafka regression outcomes and each target preparation failure. The upstream test transplants remain separate from caller conclusions.
 

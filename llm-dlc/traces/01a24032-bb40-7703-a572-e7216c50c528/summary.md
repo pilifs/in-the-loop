@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Write the jsoup 2615 verification brief and claim plan
 
-change `ysxqttlskksv` · [log `803e34d95f67`](https://terminalvalue.net/raw-traces/01a24032-bb40-7703-a572-e7216c50c528/803e34d95f675c87baf4026eb26ff22e25d54420fe7cbf51aace7ea42eecd9cf.jsonl.gz)
+[`a2643d50407f`](https://github.com/pilifs/in-the-loop/commit/a2643d50407f636fb04a88751a4a48de15decd2d) · [log `803e34d95f67`](https://terminalvalue.net/raw-traces/01a24032-bb40-7703-a572-e7216c50c528/803e34d95f675c87baf4026eb26ff22e25d54420fe7cbf51aace7ea42eecd9cf.jsonl.gz)
 
 Register twelve public observations on the parent and landed jsoup JARs. The cases distinguish template EOF recovery, fragment form nesting and DOM membership from form ownership. Two predictions test remaining ownership defects against the HTML rules.
 

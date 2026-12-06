@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| Session | `01a2404c-6532-7092-b0df-26f4aaba0143` (open) |
+| Session | `01a2404c-6532-7092-b0df-26f4aaba0143` (ended) |
 | When | 2026-12-04 09:11 UTC to 2026-12-04 09:11 UTC (0 min) |
 | Models | `codex-auto-review` |
 | Client | codex 0.172.0 |
@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Register the Resilience4j bulkhead configuration copy brief
 
-change `qpllptturvlx` · [log `06cac60f5b59`](https://terminalvalue.net/raw-traces/01a2404c-6532-7092-b0df-26f4aaba0143/06cac60f5b59878458f8d5468d71c8ea4d94d95197573458d14c118a951c5c63.jsonl.gz)
+[`85d4360076c0`](https://github.com/pilifs/in-the-loop/commit/85d4360076c098fcba2bc5a6ea4bfee1daa8ad85) · [log `06cac60f5b59`](https://terminalvalue.net/raw-traces/01a2404c-6532-7092-b0df-26f4aaba0143/06cac60f5b59878458f8d5468d71c8ea4d94d95197573458d14c118a951c5c63.jsonl.gz)
 
 Freeze seven public-call predictions for PR #2507. They cover base and sibling isolation, propagator order and identity, recovery after an invalid override, and a possible duplicate registration when a builder is reused. Record the source-only test scope and the outstanding Java 21 setup inputs.
 

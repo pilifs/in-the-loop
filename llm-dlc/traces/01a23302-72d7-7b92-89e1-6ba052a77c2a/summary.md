@@ -20,7 +20,7 @@ The commits this session made, oldest first, with the message the agent wrote fo
 
 ### Bind Guava's recorded candidate to a target (verification pending)
 
-change `rowmtnztovms` · [log `adf38b1c06f7`](https://terminalvalue.net/raw-traces/01a23302-72d7-7b92-89e1-6ba052a77c2a/adf38b1c06f7cfbb0aae385ed8f8c3f035eb5747792082a721a0aa5af1e69717.jsonl.gz)
+[`28444f8620c3`](https://github.com/pilifs/in-the-loop/commit/28444f8620c3d602a969ebbcfcdef4c4e8f01a1b) · [log `adf38b1c06f7`](https://terminalvalue.net/raw-traces/01a23302-72d7-7b92-89e1-6ba052a77c2a/adf38b1c06f7cfbb0aae385ed8f8c3f035eb5747792082a721a0aa5af1e69717.jsonl.gz)
 
 Job 0aba2d51 checks the already registered bounded root-cause predicate through the standard target route. It uses the same two original JARs, OpenJDK 17.0.10+7, caller class hashes, strict engine, unwind 32 and array bound 96. Its independent driver checks the original single-node control and every chain length in a fresh JVM.
 
