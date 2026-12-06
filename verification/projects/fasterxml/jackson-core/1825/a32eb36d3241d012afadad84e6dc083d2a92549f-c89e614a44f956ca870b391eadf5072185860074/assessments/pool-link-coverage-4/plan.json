@@ -1,0 +1,531 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "assessment": "pool-link-coverage-4",
+  "routingSha256": "956d6d794c7684c9b2460e05f0e5527b551b95e78b6349eedf32bd8f8a7e06e4",
+  "brief": "llm-dlc/loops/pr-jackson-core-1825-e23fc43d478d-brief.md",
+  "setupRequest": "verification/setups/pr-jackson-core-1825-c5af6af50249/request.json",
+  "summary": "Can a release keep the installation it removed while a peer links the same recycler before the release stores the returned reference?",
+  "entry": "A caller creates an exact BufferRecycler, links it to recording pool A with withPool(A), and calls releaseToPool(). A second actor can call withPool(A) or withPool(B). Each pool records the releasePooled receiver, the identical recycler argument and its linked state. The second release drains the intervening installation.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/public",
+    "module": ".",
+    "provider": "tools.jackson.core.util.BufferRecycler",
+    "setupTask": "caller-runtime",
+    "qualification": "Read q1 through q5 from their original paired JVM receipts. Bind q8-local separately to the repaired defining class and qualified reference-handle contract. The historical public caller supplies the context. Only the two-frame preservation question needs new evidence."
+  },
+  "environments": {
+    "compile": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-21.0.13-9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jackson-core-3.3.1-SNAPSHOT.jar": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+        },
+        "fix": {
+          "jackson-core-3.3.1-SNAPSHOT.jar": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+        }
+      }
+    },
+    "observation": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-21.0.13-9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jackson-core-3.3.1-SNAPSHOT.jar": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+        },
+        "fix": {
+          "jackson-core-3.3.1-SNAPSHOT.jar": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+        }
+      }
+    },
+    "checker": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-21.0.13-9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jackson-core-3.3.1-SNAPSHOT.jar": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+        },
+        "fix": {
+          "jackson-core-3.3.1-SNAPSHOT.jar": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+        }
+      }
+    }
+  },
+  "subjects": [
+    {
+      "subjectId": "subject-54c12695335f",
+      "subject": "unresolved",
+      "consumer": "unknown",
+      "method": "unknown",
+      "decision": "open",
+      "minimumInput": "complete pinned source or packaging evidence"
+    },
+    {
+      "subjectId": "subject-717b9bb83eab",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "method": "controlled-schedule",
+      "decision": "build-proof",
+      "minimumInput": "original implementation and a registered concurrency invariant"
+    },
+    {
+      "subjectId": "subject-ce32392dd550",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs"
+    }
+  ],
+  "auditRequested": false,
+  "routingCorrection": {
+    "schema": "project-routing-correction/v1",
+    "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+    "revisions": {
+      "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+      "fix": "c89e614a44f956ca870b391eadf5072185860074"
+    },
+    "supersedes": "956d6d794c7684c9b2460e05f0e5527b551b95e78b6349eedf32bd8f8a7e06e4",
+    "by": "Round 4 brief author, carrying the round 3 documentation proposal forward",
+    "reason": "VERSION and CREDITS describe #1824 for 3.3.1. The fixed tree's CLAUDE.md lines 71–74 names release maintainers' use of both files. Each original JAR inventory in caller-runtime has 283 members, with neither path nor the same-side note bytes under another name. Downstream repackaging is unknown.",
+    "rows": [
+      {
+        "id": "subject-54c12695335f",
+        "subject": "documentation",
+        "consumer": "release maintainers and readers of 3.3.1 release notes",
+        "question": "What change and attribution do readers of the 3.3.1 notes receive?",
+        "basis": {
+          "side": "fix",
+          "path": "release-notes/VERSION",
+          "blob": "4675db75673e3b150c2d41dd2f16fd152a1aeb5d"
+        }
+      }
+    ],
+    "predecessorProposal": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/plan.json",
+      "sha256": "19c1917356ce3f29375677297a1f2a69880a0ac13c26c210e36b093e891b15e8"
+    }
+  },
+  "registration": {
+    "round": {
+      "path": "llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/4/declaration.json",
+      "sha256": "a1cea5e4eb6a209b2b1f1922d7a0669246d6d72f44f314deec0dec5dacba1444"
+    },
+    "scope": {
+      "path": "verification/experiments/concurrency-proof-library/round-4/jackson.md",
+      "sha256": "0c4c2875f9b144ab3dd4dd8296f248e4943fe9c5b9997cc8b20da4df9887c934"
+    },
+    "predecessor": {
+      "assessment": "pool-link-coverage-3",
+      "review": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/review.json",
+        "sha256": "d1ce677adbb95d36682febee9e9544a16e45018ec3c192c3f5f04f67d2953b78"
+      },
+      "report": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/review.md",
+        "sha256": "a9d5b42e38f568f04c17b75f958633d9b1e5e2eaedeb6dc5b12c2a8c34dbca86"
+      },
+      "plan": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/plan.json",
+        "sha256": "19c1917356ce3f29375677297a1f2a69880a0ac13c26c210e36b093e891b15e8"
+      },
+      "question": "q8",
+      "openEdge": "The peer can perform a successful link after the exchange returns and before the releasing actor stores its returned reference. The preceding JVM schedules sampled the saved local after the store."
+    },
+    "deployment": {
+      "setup": "pr-1825",
+      "source": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/original-deployment.json",
+        "sha256": "8bd46b5ea8fc1fbc8f80dd242080c6fa62cd6d7383fa6a460f79a3d6fbac2f1c"
+      },
+      "readinessSha256": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3",
+      "inputLockSha256": "7b80e7138e8d789372ea84d2154fcd154f094b7cd214e3c7f7ea60306a7c4c89",
+      "buildCondition": "Original 3.3.1-SNAPSHOT Jackson sources at both pins used jackson-base and jackson-bom reconstructed from FasterXML/jackson-bom at 7643214f68f5708e847c9ec8132b1dfb5cb50e6c.",
+      "launchOrder": {
+        "fix": [
+          {
+            "file": "fix/jackson-core-3.3.1-SNAPSHOT.jar",
+            "role": "original",
+            "sha256": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+          },
+          {
+            "file": "dependencies/fastdoubleparser-2.0.1.jar",
+            "role": "dependency",
+            "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+          }
+        ],
+        "parent": [
+          {
+            "file": "parent/jackson-core-3.3.1-SNAPSHOT.jar",
+            "role": "original",
+            "sha256": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+          },
+          {
+            "file": "dependencies/fastdoubleparser-2.0.1.jar",
+            "role": "dependency",
+            "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+          }
+        ]
+      },
+      "jdk": {
+        "id": "tool:jdk-21.0.13-9-LTS",
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      "classPath": "tools/jackson/core/util/BufferRecycler.class",
+      "classSha256": {
+        "parent": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+        "fix": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5"
+      },
+      "instructionSites": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/sites.json",
+        "sha256": "377c780c2b9b65d67af476bf787ba97661dd5f448a2bd3cbc1717ecc1e3bccd7"
+      },
+      "fixListing": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/BufferRecycler-fix.javap",
+        "sha256": "5554dd614164fe4037e0b6a90260f2fded6825dd456542181afee70456e62857"
+      },
+      "qualifiedBindings": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/runs/20261206-041120-pr-jackson-core-1825-review-f4f464eb/site-bindings.json",
+        "sha256": "c1fce6f1d6d9b06818481e7adc70d265f5d00979c15650242809b4ec463e2bd2"
+      },
+      "qualifiedExchange": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/runs/20261206-041120-pr-jackson-core-1825-review-f4f464eb/receipts/q7-fix/20261206T052030Z-52b66455/result.json",
+        "sha256": "b25e20f02c91e7d33e63b19974bdc19a60e0330cf57fadfc19f452b0e49785e4"
+      },
+      "atomicContract": {
+        "path": "verification/experiments/concurrency-proof-library/round-2/signatures.json",
+        "sha256": "a794a37456bba7edfd8323c7cf56d70457ee5335a4dd0d7efe0afa221fcb37d3"
+      },
+      "atomicContractScope": "For the pinned Temurin 21 Object[] element VarHandle, bind getAndSetReference at accessor PC 57 and compareAndSetReference at accessor PC 67. The native qualification covers the specified single-thread operations. The local claim composes one indivisible peer CAS under sequential consistency.",
+      "publicClasspathTemplate": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/public/runtime.json",
+        "sha256": "3d70116768614b1413fb20632ccb289a9f01f036624255abd91a1e449a3839b5"
+      }
+    },
+    "finiteCallerEvidence": {
+      "sides": [
+        "parent",
+        "fix"
+      ],
+      "observations": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+        "sha256": "be115a1cdeaecda253afb88457cc6430aac7a28364a10f26ab96b052afe3535d"
+      },
+      "execution": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/execution.json",
+        "sha256": "fbd44b0cd79bc022489664eb57b74a28271e596bce3ea0f5363a5b7ff6bf8f7a"
+      },
+      "pairedComparisons": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/result.json",
+        "sha256": "67e98ac1863af9ae957b57f1a4c4b05ea1b5e98151c1d6d9508b480cf9e95a66"
+      },
+      "scheduleIndex": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/schedules/index.json",
+        "sha256": "0fe344d6ee9543f4ddbb19dc6476fe3fdc2d498528e376cee4e21a0a00421586"
+      },
+      "prefixCollector": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/prefix-collector.json",
+        "sha256": "86e8ce2e69c08ae8543606c6894c013673e239ff9b9c0ca503c60cbcd8d75151"
+      },
+      "markedPrefixes": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-original-prefix-read-7e57e2c8/prefixes.json",
+        "sha256": "312ecf421e1ba997294172c3415cc916c7c4f1cbe6940a2dcb84046b91bbf174"
+      },
+      "scope": "Twenty repaired JVM schedules selecting each installation in turn yielded 40 marked histories, 59 of 160 abstract states, and 98 of 656 labelled abstract transitions. The number of possible Java interleavings remains unknown."
+    },
+    "abstractModel": {
+      "registration": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/protocol-question.json",
+        "sha256": "603ec61f8a8d93e0c255f76ca7d8bf6b5321ef4e84a81a9caeebb51cd3a7b215"
+      },
+      "readback": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model-readback.json",
+        "sha256": "d638440437c0dcb98a6fc6c89beb3ec98119c8035ed04c6d63fe9af1155926d0"
+      },
+      "assemblyReceipt": {
+        "path": "verification/assembly/attempts/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7.001.52b164/receipt.json",
+        "sha256": "8f2f32920843445adb546456822f823e5e09d641a29e1a2d358536cba69b2df7"
+      },
+      "assemblyManifest": {
+        "path": "verification/assembly/attempts/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7.001.52b164/manifest.json",
+        "sha256": "cd89038d186373f261734b9d48d67dd1da1694a2b58d166c6ff6e94cae84ccc5"
+      },
+      "result": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/result.json",
+        "sha256": "82c738f05a67b28fb4b3ca56344036a73b1eecfb6c8f9976cd633f885245750f"
+      },
+      "assemblyOutput": {
+        "path": "verification/assembly/attempts/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7.001.52b164/outputs/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/result.json",
+        "sha256": "82c738f05a67b28fb4b3ca56344036a73b1eecfb6c8f9976cd633f885245750f"
+      },
+      "states": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/states.txt",
+        "sha256": "d03c642319eaeb2dced08a4b55ca75a6f440c9d12d07027ec8055a7ea7c39cba"
+      },
+      "controls": {
+        "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/controls.json",
+        "sha256": "299574c52f00e8e64b18e8a4b0bd83ba4589f6558f3064654ec18ddfe130bdae"
+      },
+      "scope": "The ordinary project publisher can qualify the collected assembly model. Use its 160 semantic states and 656 enabled labelled transitions as the abstract oracle. Its scope is the one-slot, two-actor sequentially consistent model with one selected installation and at most one pending delivery per actor.",
+      "implementationSides": []
+    },
+    "wholeCallerStop": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json",
+      "sha256": "7c7b4cf113905bd7a6762b3eadf3229c7248760087e1b28dea7cf8a785ae8166"
+    }
+  },
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "controlled-schedule",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "q3",
+      "domain": "After L has saved A in its release, let R finish r.withPool(B), then let L finish its release. R drains r once after both finish.",
+      "statement": "Parent under this schedule: R gets exactly IllegalStateException, L enters A(r,false), drain silent. Fix: R gets r, L enters A(r,true), R's drain enters B(r,false). Both finish unlinked.",
+      "basis": "An occupied link rejects replacement. The owner's callback belongs to the installation captured by the release. The fix removes A when it captures A, so B can already be installed at A's entry.",
+      "falsifier": "On the fixed schedule R is rejected, L enters B, A observes false, the drain misses B, or any identity, order or final state differs.",
+      "expected": {
+        "parent": {
+          "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+        },
+        "fix": {
+          "return": "link=r|L:A(r,true)|drain=B(r,false)|end=false"
+        }
+      },
+      "historicalComparison": {
+        "assessment": "pool-link-coverage-3",
+        "claim": "q1",
+        "source": "registration.finiteCallerEvidence.observations",
+        "pairedReceipt": {
+          "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/5e365e3620ec6abf3b7a1b480c74184e0a201e87da2a6271a39a5b153ba0de57.json",
+          "sha256": "e3e4c3087e835c3a768c01c23837f7c27c35286f58ecf8a064d871a4a8907c1c"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Reverse only the order of the same two actions: L finishes its release before R tries r.withPool(B). Keep the initial link, actors, arguments, callbacks, samples and final drain.",
+      "statement": "Both: L enters A(r,false) and returns normally. R receives r from the link. Its drain enters B(r,false), returns normally and leaves r unlinked.",
+      "basis": "The old installation completed before the second link. Each pool can now observe the receiver on its own release. A caller can realize this order by waiting for L to return.",
+      "falsifier": "B is rejected, either callback sees a live link, either pool receives the wrong recycler, or the log differs from A then B.",
+      "expected": {
+        "parent": {
+          "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+        },
+        "fix": {
+          "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+        }
+      },
+      "historicalComparison": {
+        "assessment": "pool-link-coverage-3",
+        "claim": "q2",
+        "source": "registration.finiteCallerEvidence.observations",
+        "pairedReceipt": {
+          "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/fc6d17334dd17a94a4c2d07a112faac09f39cb078fb9b2b2bcea9597e8c8b205.json",
+          "sha256": "29b385c6c87754438e435aeb6a341e7321fb8036529237cb566ce06665f61726"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "On fresh r sample the empty state and release. Link A, try a distinct non-null B while A is still linked, catch, release, then release once more.",
+      "statement": "Both: false and zero entries across the empty release. The link returns r. B raises exactly IllegalStateException with (true,0) at catch. The next release enters A(r,false) once. The last release is silent and r ends unlinked.",
+      "basis": "The public owner contract gives a fresh recycler no delivery. The rejected attempt creates no second owner. The eventual callback independently identifies the retained owner.",
+      "falsifier": "An early entry, B receiving r, loss of A, a second delivery, a different exception or a linked final read.",
+      "expected": {
+        "parent": {
+          "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+        },
+        "fix": {
+          "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+        }
+      },
+      "historicalComparison": {
+        "assessment": "pool-link-coverage-3",
+        "claim": "q3",
+        "source": "registration.finiteCallerEvidence.observations",
+        "pairedReceipt": {
+          "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/54a39a8813697c67b2a717d050c5156c3d0017003be3e894f59979200689bb79.json",
+          "sha256": "e02dfea5ca89891b8c894f9ab77f799cb41b72062c3d33f371f94096baf1df00"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Link r to A. Park m = r.allocByteBuffer(0) using r.releaseByteBuffer(0,m). Link a second exact recycler s to B. Release r, read both links and allocate byte lane 0 again. Release r once more, then release s.",
+      "statement": "Both: first A(r,false), then r unlinked, s linked, zero entries at B and readback identical to m. Releasing r again adds nothing. Only then B(s,false). Both end unlinked.",
+      "basis": "Each allocation owns its own pool cell. Public buffer readback independently identifies the adjacent live array element, and releasing s identifies its owner.",
+      "falsifier": "A wrong owner, callback argument, linked bit, count or order, or a different marker array.",
+      "expected": {
+        "parent": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        },
+        "fix": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        }
+      },
+      "historicalComparison": {
+        "assessment": "pool-link-coverage-3",
+        "claim": "q4",
+        "source": "registration.finiteCallerEvidence.observations",
+        "pairedReceipt": {
+          "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/431ce53454f35167589e38c990cb4a6cdd08eef93919729563c2f70cc768735e.json",
+          "sha256": "b90eee4c1b23f2c502b2b6b3d4ddb1d6b1aabbd6eadf92f303901b95a73929f9"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "controlled-schedule",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "q4",
+      "domain": "Use Q1's schedule and change the second link argument from B to the identical A. Mark the first successful installation. Keep both named pool objects, actor identities and drain.",
+      "statement": "Parent: R gets IllegalStateException, L enters A(r,false) for installation 1, drain silent. Fix: R gets r. L enters A(r,true) for installation 1, then R enters A(r,false) for installation 2. End unlinked.",
+      "basis": "Reinstalling an identical pool creates a fresh right to one callback. The release actor's saved value and the intervening successful installation distinguish the two in the original instruction trace.",
+      "falsifier": "An incorrect public sequence, or a checked trace attributing L's entry to installation 2, losing installation 2, or spending installation 1 twice even with the expected public log.",
+      "expected": {
+        "parent": {
+          "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+        },
+        "fix": {
+          "return": "link=r|L:A(r,true)|drain=A(r,false)|end=false"
+        }
+      },
+      "historicalComparison": {
+        "assessment": "pool-link-coverage-3",
+        "claim": "q5",
+        "source": "registration.finiteCallerEvidence.observations",
+        "pairedReceipt": {
+          "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/05f82ab31e168084af0f484b9a81b7d0c82dbbf2616548e46704aa8b0aad0c68.json",
+          "sha256": "36ddc4e3ef535bfb4def0d77e5542482dbd8242547158e672b99dbce289fe0e2"
+        }
+      }
+    },
+    {
+      "id": "q8-local",
+      "briefId": "Q8-local",
+      "role": "Formal obligation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "conditional two-frame transfer on original class instructions",
+      "implementationSides": [
+        "fix"
+      ],
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "q4",
+      "domain": "Every admitted pair of well-typed invocation frames on the repaired deployment satisfying the entry conditions below, for either actor as releaser and each admitted pool-identity relation. Each actor takes one specified action. Compare the enabled one-step successors from the initial pair and the remaining step from each successor.",
+      "statement": "Once the exchange has returned installation i to the releasing frame, the store transfers the same reference and i to local 1. A peer linking the same receiver with fresh installation j can run either before or after the store. In either order the slot then owns j and the release owns i, even when both pool references are identical. The parent uses a separate load and clear. Its paired public observations supply historical evidence only.",
+      "basis": "JVMS astore_1 removes a reference from the current frame's operand stack and writes it to that frame's local 1. The qualified Object[] reference CAS replaces the expected null in the shared cell and returns true. Compare the original-instruction successors against these independently specified effects and the collected protocol relation.",
+      "falsifier": "A successor loses, copies or substitutes either installation, changes an unrelated frame value or cell, observes the wrong CAS result, changes the abstract state on the local store, or contains a missing, extra or incorrect enabled step. Acceptance of either synthetic fault defeats qualification.",
+      "entryConditions": [
+        "Safe publication and initialization of the exact default receiver r, the same r._slots Object[] of length 73 and its pool element at index 32. The Object[] element handle is initialized. The only admitted heap writer is the peer CAS on this element. Non-reentrant actors L and R run on separate invocation frames with the atomic events sequentially consistent.",
+        "L is in releaseToPool after the successful exchange at PC 12 returned A from installation i and emptied the cell. At PC 15 the typed returned reference A is still on its private operand stack, and local 1 does not yet carry i. Both frames have local 0 equal to r.",
+        "R is in the concrete BufferRecycler-returning withPool method before PC 18 with the correct handle, array, index, expected null and update P on its operand stack. P is either identical to A or a distinct non-null B. No intervening writer occupies the slot. This successful CAS creates a fresh installation j, distinct from i even when P is A.",
+        "Installation marks are proof metadata. Identify them by the successful install event. Track each possible selected installation and preserve all frame components outside the specified stack, local, PC and CAS result changes, modulo consistently renaming opaque identities."
+      ],
+      "instructionRelation": [
+        "L steps from PC 15 to 16, consuming A from its operand stack and writing A with mark i to its local 1. The peer frame, shared heap and abstract pending permission stay unchanged. This is an abstract stutter.",
+        "R steps from PC 18 to 21, consuming the operands of the qualified CAS, setting only the selected cell to P with mark j and pushing true. This is the abstract successful link by R. L retains i at its current private location. The peer branch at PC 21 lies past the boundary.",
+        "Enumerate every admitted labelled successor independently at each pair, including L then R and R then L. Retain the intermediate frames as well as the endpoint. The release at PC 16 and the peer at PC 21 have reached the endpoint after both steps."
+      ],
+      "requiredControls": [
+        {
+          "id": "same-pool-mark",
+          "input": "With P identical to A, replace i in the saved release value with the peer's j while preserving both pool and receiver identities, PCs, boolean and public projection.",
+          "required": "Reject the wrong-installation successor at the first differing mark."
+        },
+        {
+          "id": "missing-peer",
+          "input": "Remove R's enabled PC 18 link successor from an otherwise correct two-choice entry relation.",
+          "required": "Reject the incomplete successor set even though all retained edges preserve the invariant."
+        }
+      ],
+      "qualification": "Use shared frame-transfer and enabled-successor semantics. Keep the Jackson bytecode bindings, entry conditions, selected marks and synthetic controls with this case. Report the admitted frame domain, coverage by actor, identity relation, ordering and selected installation, independent successor comparison and both rejected faults. Point to the receipt and first unbound instruction or entry precondition on any gap.",
+      "excluded": "Establishing both input frames from constructor or unbounded callers, further Java history, dispatch and callback return or throw, arbitrary callbacks, weak memory and liveness require separate arguments."
+    }
+  ],
+  "knownCompatibilityQuestion": {
+    "predecessor": "pool-link-coverage-3/q6",
+    "pairedReceipt": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/c9e492f8364bec5b262700c7b37d04306bd4ef46419fbbacecff2d802898dd9d.json",
+      "sha256": "0e8d7d68ffb16d68ac9b732bb4e35ab784cf752b0c63ede6057e6f6f14d5e465"
+    },
+    "candidate": "RC-064735ddb9",
+    "maintainerQuestion": "RC-53d7a4ff54",
+    "observation": "An already-linked receiver given withPool(null) enters a duplicate-binding handler for IllegalStateException on the parent and an outer NullPointerException handler on the fix. Each preserves the current link and subsequently delivers the receiver to A once.",
+    "status": "Exception precedence awaits the maintainer's decision. The recorded candidate and question remain with their original assessment."
+  },
+  "openInputs": [
+    "Public-entry derivation of both transfer frames, including receiver publication, operands, and the binding between the returned value and its specific successful installation. The preceding strict two-actor attempt stopped at java.lang.Thread.<init>()V.",
+    "Implementation correspondence for arbitrary histories, subsequent branch and callback dispatch, entry, normal or exceptional return, all admitted writers and memory-order effects outside the conditional two-frame relation.",
+    "Downstream repackaging of release-notes/VERSION and release-notes/CREDITS."
+  ],
+  "limitations": [
+    "Q8-local starts after a successful exchange has returned in two specified frames. Its conclusion concerns two compiled steps on the repaired deployment."
+  ],
+  "questions": [],
+  "priorWork": "The paired Q1–Q5 caller observations come from pool-link-coverage-3, job source aefdd5ae4a2f6f8137d9aad46012f475da818d9b. Its recording pool adapts the EW-1 ordered recorder from #1695 and the argument-identity check from #1693. The two-frame claim takes the collected permission model and the one-release exchange qualification at the paths and digests in this plan. [Caller and fixture provenance](../pool-link-coverage-3/evidence-notes.md) · [Original receipt bindings](plan.json)"
+}
