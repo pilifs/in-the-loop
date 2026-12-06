@@ -1,0 +1,382 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c",
+  "title": "Check volatile publication and the plain-field controls on example 651",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 6.2s, peak 111.9 MiB (estimated 30.0s, 768.0 MiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c.json",
+    "sha256": "44e64ab07586a260bd5e801287b091070d351acf476866c56f31d3226ea11e8e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c",
+      "title": "Check volatile publication and the plain-field controls on example 651",
+      "description": "Compile each registered receiver, verify the ordinary JVM controls on the pinned runtime, enumerate both actors and validate each enabled prefix. Independently check possible read sources under every synchronization order, then rebuild and reread the entire result. The scope is one initialized receiver and one call per actor.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "B9"
+        ]
+      },
+      "links": {
+        "examples": [
+          "651"
+        ]
+      },
+      "expected": "The ready read returns the published payload under the Java visibility rules. Removing volatile leaves a race. Plain store-buffer accesses exclude two zero returns only under SC. The reader rejects a missing history, a duplicate, a changed actor and an omitted ordering edge.",
+      "case": "in-the-loop-concurrency-proof-library",
+      "submitted": {
+        "at": "2026-12-06T16:09:57+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-in-the-loop-concurrency-proof-library"
+      },
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "768M",
+        "duration": "30s",
+        "memoryLimit": "1500M",
+        "timeout": "4m"
+      },
+      "steps": [
+        {
+          "name": "Check the three registered field-order questions and their falsifiers",
+          "run": "python3 examples/tools/build.py 651 --memory-order",
+          "cwd": ".",
+          "phase": "proof"
+        },
+        {
+          "name": "Rebuild and verify the complete receipt against both original classes",
+          "run": "python3 examples/tools/build.py 651 --memory-order --check \"examples/651-volatile-publication/records/memory-order/$VERIFY_JOB_ID/result.json\"",
+          "cwd": ".",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "examples/651-volatile-publication/records/memory-order"
+      ]
+    }
+  },
+  "sourceCommit": "9e4b0c42cf1fb85a2add4791f48731bff07e8478",
+  "runnerRoles": {
+    "source": "9e4b0c42cf1fb85a2add4791f48731bff07e8478",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "80dea8f126a916d209aac58e8479985cfa6f9fe6",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "80dea8f126a916d209aac58e8479985cfa6f9fe6",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-06T16:29:12+00:00",
+  "finishedAt": "2026-12-06T16:29:32+00:00",
+  "wallSeconds": 20.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3072306,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "80dea8f126a916d209aac58e8479985cfa6f9fe6",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 1572864000,
+    "timeoutSeconds": 240.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 805306368,
+    "durationSeconds": 30.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 117370880,
+    "wallSeconds": 6.2,
+    "cpuSeconds": 9.8,
+    "memoryOfEstimate": 0.15,
+    "durationOfEstimate": 0.21
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check the three registered field-order questions and their falsifiers",
+      "run": "python3 examples/tools/build.py 651 --memory-order",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 240.0,
+      "cancelled": false,
+      "wallSeconds": 3.209,
+      "cpuSeconds": 4.987,
+      "cpuThrottledSeconds": 0.071,
+      "peakMemoryBytes": 117370880,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-three-registered-fie.log",
+        "lines": 3,
+        "bytes": 226,
+        "sha256": "54fba504312f5ce7901f774dba82f944a4bbd883d44c6f4be28c5d4478e9f0bc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "publication: 3 SC histories, returns [[None, -1], [None, 42]], Java established",
+        "plain-flag: 3 SC histories, returns [[None, -1], [None, 42]], Java open",
+        "store-buffer: 6 SC histories, returns [[0, 1], [1, 0], [1, 1]], Java open"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    },
+    {
+      "index": 2,
+      "name": "Rebuild and verify the complete receipt against both original classes",
+      "run": "python3 examples/tools/build.py 651 --memory-order --check \"examples/651-volatile-publication/records/memory-order/$VERIFY_JOB_ID/result.json\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 240.0,
+      "cancelled": false,
+      "wallSeconds": 3.009,
+      "cpuSeconds": 4.81,
+      "cpuThrottledSeconds": 0.092,
+      "peakMemoryBytes": 100810752,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-rebuild-and-verify-the-complet.log",
+        "lines": 3,
+        "bytes": 226,
+        "sha256": "54fba504312f5ce7901f774dba82f944a4bbd883d44c6f4be28c5d4478e9f0bc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "publication: 3 SC histories, returns [[None, -1], [None, 42]], Java established",
+        "plain-flag: 3 SC histories, returns [[None, -1], [None, 42]], Java open",
+        "store-buffer: 6 SC histories, returns [[0, 1], [1, 0], [1, 1]], Java open"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "examples/651-volatile-publication/records/memory-order/20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c/classes/3ab4886e317c4f83d9992cb620d58d4574c8268b340dd71aeed483dcb8c720e2.class.gz",
+      "change": "added",
+      "bytes": 609,
+      "sha256": "83e09005c01db5f597f06753b7bb0f407eea1124d374a3245e4985ab57c286d5",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/records/memory-order/20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c/classes/9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957.class.gz",
+      "change": "added",
+      "bytes": 610,
+      "sha256": "381f393ac62411104b167f741014a958d8b0e9688da3e9db0b2b54a18b1dba1d",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/651-volatile-publication/records/memory-order/20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c/result.json",
+      "change": "added",
+      "bytes": 32351,
+      "sha256": "f227ccd569334d9089a1e5b1d38d2ceea0316d867d72d648a1f290469cecad50",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-06T16:30:07+00:00",
+    "applied": [
+      "examples/651-volatile-publication/records/memory-order/20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c/classes/3ab4886e317c4f83d9992cb620d58d4574c8268b340dd71aeed483dcb8c720e2.class.gz",
+      "examples/651-volatile-publication/records/memory-order/20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c/classes/9257c45616272a5b5597803067531e7e1b17ea9fee02f1adb94d3a564ccf9957.class.gz",
+      "examples/651-volatile-publication/records/memory-order/20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "a0d8e5067feaef00690aaaa34eb317ea4ee8f58c236d544bef754621f760e02e",
+    "disk": {
+      "resultBytes": 69632,
+      "retainedBytes": 159744
+    }
+  },
+  "attempt": {
+    "id": "20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c.001.1b4d75",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c/001-1b4d75",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.7,
+  "declared": [
+    {
+      "path": "examples/651-volatile-publication/records/memory-order",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261206-160957-check-volatile-publication-and-the-plain-947daa2fae4c.001.1b4d75"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1155.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 20.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.2,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 9.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 6.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-06T16:09:57+00:00",
+      "announcedAt": "2026-12-06T16:29:19+00:00",
+      "seenAt": "2026-12-06T16:29:12+00:00",
+      "admittedAt": "2026-12-06T16:29:12+00:00",
+      "startedAt": "2026-12-06T16:29:12+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 1162.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1155.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261206T162932Z-62682019906138b0",
+      "outputs": "20261206T162932Z-6526772f54392873",
+      "diff": "20261206T162932Z-669940b1661b557b"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 629216235520,
+    "peakBytes": 2952208384,
+    "endBytes": 2952208384,
+    "retainedBytes": 147456,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
