@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T13:29:20.772Z",
-  "duration_seconds": 1800114,
+  "ended": "2026-12-06T13:30:37.784Z",
+  "duration_seconds": 1800191,
   "stats": {
     "turns": 3144,
-    "api_calls": 13428,
-    "tool_calls": 11750,
+    "api_calls": 13429,
+    "tool_calls": 11751,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 33490,
-      "output_tokens": 5335136,
-      "cache_read_input_tokens": 4383790247,
-      "cache_creation_input_tokens": 18334679
+      "input_tokens": 33492,
+      "output_tokens": 5335693,
+      "cache_read_input_tokens": 4384223533,
+      "cache_creation_input_tokens": 18335310
     }
   },
   "tools": {
-    "Bash": 11245,
+    "Bash": 11246,
     "SendMessage": 254,
     "Edit": 78,
     "ToolSearch": 39,
@@ -521,24 +521,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T13:29:20.772Z",
+      "ended": "2026-12-06T13:30:37.784Z",
       "turns": 66,
-      "api_calls": 389,
+      "api_calls": 390,
       "usage": {
-        "input_tokens": 944,
-        "output_tokens": 165919,
-        "cache_read_input_tokens": 105713946,
-        "cache_creation_input_tokens": 418965
+        "input_tokens": 946,
+        "output_tokens": 166476,
+        "cache_read_input_tokens": 106147232,
+        "cache_creation_input_tokens": 419596
       },
-      "peak_context_tokens": 433288
+      "peak_context_tokens": 433919
     }
   ],
   "log": {
-    "sha256": "52bde71f6e154bb65005bb5e9eee883dd22fa35d5a01e9bfe6a708ffc4fb0624",
-    "bytes": 205166010,
-    "lines": 120187,
-    "gzip_bytes": 32150829,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/52bde71f6e154bb65005bb5e9eee883dd22fa35d5a01e9bfe6a708ffc4fb0624.jsonl.gz"
+    "sha256": "2fc6eb0b1fa3f946d180f5bddee6594be0cd78921e38785a06a30a82d21945eb",
+    "bytes": 205183937,
+    "lines": 120199,
+    "gzip_bytes": 32153994,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2fc6eb0b1fa3f946d180f5bddee6594be0cd78921e38785a06a30a82d21945eb.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -34141,6 +34141,14 @@
       "summary": "Release proof-follow-ups from its hold in the dead-letter list",
       "body": "`brief_queue.py release proof-follow-ups`: it returns to the brief queue at its place, at the line's 4e1a46479b9c.",
       "log_sha256": "52bde71f6e154bb65005bb5e9eee883dd22fa35d5a01e9bfe6a708ffc4fb0624"
+    },
+    {
+      "change_id": "lotptkptzsutsmwzntyltowwzxmytkkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-concurrency-transfer-10 on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-concurrency-transfer-10`: {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "2fc6eb0b1fa3f946d180f5bddee6594be0cd78921e38785a06a30a82d21945eb"
     }
   ],
   "logs": {
@@ -36692,6 +36700,12 @@
       "lines": 96413,
       "gzip_bytes": 25128073,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2fb6349dc0a28a4e349da78a1c8a2ccb8385fb0e47113e7ef31e9c6c3b4c6671.jsonl.gz"
+    },
+    "2fc6eb0b1fa3f946d180f5bddee6594be0cd78921e38785a06a30a82d21945eb": {
+      "bytes": 205183937,
+      "lines": 120199,
+      "gzip_bytes": 32153994,
+      "url": null
     },
     "2fccb7ae338b37b585b6ddb59c6339c558e5881f63d97d141d506d202f163084": {
       "bytes": 144106505,
