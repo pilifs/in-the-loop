@@ -1,0 +1,5 @@
+# Reactor Core #3707 · first transfer of the frozen operation set
+
+Use the shared checker at the declared snapshot on this disclosed comparison. Its new reference-array factory admits strong CAS, exchange and volatile read on an exact `Object[]` in one executing thread. A field updater has different coordinates and requires its own binding. Record the first result even if the checker stops there. Any repair requires another named assessment.
+
+Register an ordinary serial public caller and a control for cleanup of its current connection on the pinned JVM. For the merged caller, ask which original field operation the frozen strict checker reaches and whether it admits that operation's receiver, mode and descriptor. Record the class digest, program counter, runtime owner, caller observation and first refusal. Use the existing historical report for earlier concurrency behavior and retain any broader ordering or interference obligation. The first transfer measures the shipped repaired entry and its serial control. Its result is a statement about those exact inputs and this frozen library.

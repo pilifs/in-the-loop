@@ -533,6 +533,24 @@ def unreadable_reason(plan, v, outcomes):
     return None if decoded.ok else decoded.reason
 
 
+def matches_registered_refusal(claim, outcomes):
+    """A predicted open operation matches one original strict result on the frozen predicate."""
+    from accept import same_target
+
+    if len(outcomes) != 1:
+        return False
+    raw = outcomes[0]
+    stated = raw.get("stated")
+    if not isinstance(stated, dict) or not isinstance(stated.get("checker"), dict):
+        return False
+    entry = (claim.get("adapter") or {}).get("entry", claim["target"])
+    return (same_target(raw.get("target") or "", entry)
+            and raw.get("verdict") == "unverifiable" and raw.get("problem") == claim["expectedRefusal"]
+            and raw.get("assert") == claim["assert"] and raw.get("assume") == claim["assume"]
+            and (raw.get("throws_checked") or raw.get("throws") or []) == claim["throws"]
+            and stated.get("gap_mode") == "strict" and stated["checker"].get("engine") == "native")
+
+
 def verifier_outcome(plan, bound, records):
     """The flat fields of a proof attempt, from its one verifier record (the module's docstring)."""
     import checker_output as wire
@@ -673,7 +691,10 @@ def verifier_outcome(plan, bound, records):
     if execution["status"] != "completed" or verdict is None:
         expectation, label = "not-evaluable", wire.no_verdict_label(execution)
     else:
-        expectation = "yes" if status == plan.expected and not vacuous else "no"
+        matches = status == plan.expected and not vacuous
+        if plan.claim.get("expectedRefusal"):
+            matches = matches and matches_registered_refusal(plan.claim, outcomes)
+        expectation = "yes" if matches else "no"
         label = wire.VERDICT_LABEL[verdict] + (", vacuously: no input in the domain reaches the calls" if vacuous else "")
     fields.update({"verdict": verdict, "verdictLabel": label, "execution": execution, "expectation": expectation})
     if fields["problem"] is None and execution["status"] != "completed":

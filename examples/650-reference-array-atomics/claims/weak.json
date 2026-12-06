@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schema/target-claim.schema.json",
+  "schema": "example-target-claim/v1",
+  "kind": "property",
+  "property": "weak-as-strong",
+  "statement": "A weak comparison always succeeds on the initial null slot. The strict checker must leave this stronger prediction open at the weak operation.",
+  "assume": "index >= 0 && index < 2",
+  "assert": "result == true",
+  "expectedRefusal": "outside the fragment: unsupported reference-array VarHandle access weakCompareAndSet([Ljava/lang/Object;ILjava/lang/Void;Larrayops/Cells$Marker;)Z at arrayops/Cells.weakControl bytecode 18",
+  "observations": [
+    "result",
+    "exception"
+  ],
+  "bounds": {
+    "unwind": 12,
+    "maxArrayLength": 4
+  }
+}

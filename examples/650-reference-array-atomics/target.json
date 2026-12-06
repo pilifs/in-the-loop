@@ -1,0 +1,108 @@
+{
+  "$schema": "../schema/target.schema.json",
+  "schema": "example-target/v1",
+  "identity": {
+    "case": "reference-array-atomics",
+    "family": "reference-array-atomics",
+    "role": "control",
+    "sourceConfidence": "reproduced"
+  },
+  "history": {
+    "repository": "https://github.com/pilifs/in-the-loop",
+    "revisions": {
+      "original": {
+        "fixture": "original"
+      },
+      "redirected": {
+        "mutant": {
+          "base": "original",
+          "patch": "controls/wrong-array.patch",
+          "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989",
+          "description": "Exchange on the other array at the same index."
+        }
+      }
+    },
+    "pairs": [
+      {
+        "name": "wrong-array",
+        "kind": "mutation",
+        "before": "original",
+        "after": "redirected"
+      }
+    ]
+  },
+  "preparation": {
+    "route": "fixture",
+    "jdks": [
+      "21"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "replay",
+      "kind": "replay",
+      "relation": "calibration",
+      "pair": "wrong-array",
+      "target": "arrayops.Cells#observe(I)I"
+    },
+    {
+      "id": "cells",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "original",
+      "target": "arrayops.Cells#observe(I)I",
+      "claim": "claims/cells.json",
+      "engine": "native",
+      "gaps": "strict",
+      "requires": [
+        "replay"
+      ],
+      "expected": "established"
+    },
+    {
+      "id": "wrong-array",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "redirected",
+      "target": "arrayops.Cells#observe(I)I",
+      "claim": "claims/cells.json",
+      "engine": "native",
+      "gaps": "strict",
+      "requires": [
+        "replay"
+      ],
+      "expected": "refuted"
+    },
+    {
+      "id": "weak",
+      "kind": "prove",
+      "relation": "calibration",
+      "revision": "original",
+      "target": "arrayops.Cells#weakControl(I)Z",
+      "claim": "claims/weak.json",
+      "engine": "native",
+      "gaps": "strict",
+      "requires": [
+        "replay"
+      ],
+      "expected": "unresolved"
+    }
+  ],
+  "controls": [
+    {
+      "id": "driver",
+      "kind": "driver",
+      "path": "driver/arrayops/ReadCells.java"
+    },
+    {
+      "id": "jvm-oracle",
+      "kind": "oracle",
+      "path": "controls/oracle.py"
+    },
+    {
+      "id": "wrong-array",
+      "kind": "mutation",
+      "path": "controls/wrong-array.patch"
+    }
+  ]
+}

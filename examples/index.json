@@ -32768,6 +32768,121 @@
         },
         "handoff": "python3 examples/tools/targets/workflow_handoff.py handoff 649 TASK"
       }
+    },
+    {
+      "id": "650",
+      "path": "examples/650-reference-array-atomics",
+      "title": "Identity and exceptions at a reference-array atomic access",
+      "summary": "Observe the previous reference, the selected array and index, and heap effects when a signature-polymorphic return cast throws.",
+      "origin": "constructed",
+      "system": "JDK reference-array VarHandle",
+      "symbol": "arrayops.Cells#observe(I)I",
+      "approach": "B9",
+      "approaches": [
+        "B9"
+      ],
+      "tags": {
+        "domain": [
+          "jvm-internals",
+          "array-utilities"
+        ],
+        "defect": [
+          "aliasing"
+        ],
+        "technique": [
+          "external-target",
+          "own-checker"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "refactor",
+      "verdict": null,
+      "verdictLabel": "Registered single-thread reference-array observations",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The same-index wrong-array control changes selector 4 from 201 to 12. One thread invokes the compiled methods. Cross-thread ordering and callback behavior are separate obligations."
+      ],
+      "source": null,
+      "target": {
+        "family": "reference-array-atomics",
+        "role": "control",
+        "case": "reference-array-atomics",
+        "tasks": [
+          "replay",
+          "cells",
+          "wrong-array",
+          "weak"
+        ],
+        "readiness": "executable",
+        "taskReadiness": {
+          "replay": "scaffolded",
+          "cells": "executable",
+          "wrong-array": "executable",
+          "weak": "executable"
+        },
+        "expected": {
+          "replay": null,
+          "cells": "established",
+          "wrong-array": "refuted",
+          "weak": "unresolved"
+        },
+        "claims": {
+          "cells": "established",
+          "wrong-array": "refuted",
+          "weak": "unresolved"
+        },
+        "receipts": {
+          "replay": {
+            "path": "receipts/replay/20261206T030109Z-ec99ffb2/result.json",
+            "attempt": "20261206T030109Z-ec99ffb2",
+            "execution": "completed",
+            "status": null,
+            "expectation": "yes",
+            "attempts": 1
+          },
+          "cells": {
+            "path": "receipts/cells/20261206T034058Z-a490d12e/result.json",
+            "attempt": "20261206T034058Z-a490d12e",
+            "execution": "completed",
+            "status": "established",
+            "expectation": "yes",
+            "attempts": 2
+          },
+          "wrong-array": {
+            "path": "receipts/wrong-array/20261206T034059Z-f2204e4b/result.json",
+            "attempt": "20261206T034059Z-f2204e4b",
+            "execution": "completed",
+            "status": "refuted",
+            "expectation": "yes",
+            "attempts": 1
+          },
+          "weak": {
+            "path": "receipts/weak/20261206T034101Z-9a95b877/result.json",
+            "attempt": "20261206T034101Z-9a95b877",
+            "execution": "completed",
+            "status": "unresolved",
+            "expectation": "yes",
+            "attempts": 1
+          }
+        },
+        "staleReceipts": [],
+        "unreadable": [],
+        "gaps": [],
+        "gapIds": [],
+        "unevidencedGaps": [],
+        "predictedGaps": [],
+        "historical": {
+          "verdictLabel": "Registered single-thread reference-array observations",
+          "source": null,
+          "note": "the example's authored label, a historical report's or the case's own: context only; no receipt or claim status is derived from it"
+        },
+        "handoff": "python3 examples/tools/targets/workflow_handoff.py handoff 650 TASK"
+      }
     }
   ]
 }

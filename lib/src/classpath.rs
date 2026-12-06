@@ -431,6 +431,7 @@ pub struct ClassPath {
     soft_queue_image: std::cell::OnceCell<bool>,
     generic_interface_image: std::cell::OnceCell<bool>,
     byte_array_view_image: std::cell::OnceCell<bool>,
+    reference_array_handle_image: std::cell::OnceCell<bool>,
     wildcard_type_image: std::cell::OnceCell<bool>,
     method_return_image: std::cell::OnceCell<bool>,
     explicit_utc: std::cell::OnceCell<bool>,
@@ -462,7 +463,7 @@ impl ClassPath {
     /// An empty class path with no JDK. Add entries with [`add`](Self::add) and a JDK with
     /// [`with_default_jdk`](Self::with_default_jdk).
     pub fn new() -> ClassPath {
-        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
+        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
     }
 
     pub(crate) fn with_previous(mut self, previous: Option<std::sync::Arc<crate::relocate::Previous>>) -> Self {
@@ -1500,6 +1501,17 @@ impl ClassPath {
             ];
         *self.byte_array_view_image.get_or_init(|| names.iter().all(|name| !self.is_application(name))
             && self.matches_jdk_classes(&names, &["c3e8ff6b32aa29978abfaefd40f227bfbe05c5060014744eed6d7fc1f6482ef9"])) // Temurin 21.0.13
+    }
+
+    /// Factory, reference-array accessors, type and bounds checks on the admitted Temurin 21.0.13 image.
+    pub(crate) fn reference_array_handle_image(&self) -> bool {
+        let names = ["java/lang/invoke/MethodHandles", "java/lang/invoke/VarHandles", "java/lang/invoke/VarHandle",
+            "java/lang/invoke/VarHandleReferences$Array", "java/lang/invoke/VarForm", "java/lang/invoke/VarHandleGuards",
+            "java/lang/invoke/MethodHandle", "java/lang/invoke/MethodType", "java/lang/Object", "java/lang/Class",
+            "java/util/Objects", "jdk/internal/util/Preconditions", "jdk/internal/misc/Unsafe",
+            "java/lang/NullPointerException", "java/lang/ArrayIndexOutOfBoundsException", "java/lang/ClassCastException"];
+        *self.reference_array_handle_image.get_or_init(|| names.iter().all(|name| !self.is_application(name))
+            && self.matches_jdk_classes(&names, &["f261f57ac928404643052ad39233e1f4ecdf49fd02a6a24a816a17163073fc39"]))
     }
 
     /// OpenJDK's wildcard objects expose clones of their reified upper and lower bounds.

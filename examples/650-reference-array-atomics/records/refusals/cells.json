@@ -1,0 +1,36 @@
+{
+  "schema": "example-target-refusal/v1",
+  "task": "cells",
+  "claimKey": "fa78923cc0c3cd6a",
+  "refusal": {
+    "stage": "verifier",
+    "text": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+  },
+  "observed": {
+    "job": "20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d",
+    "collector": "9df61b8b47e335e999bd1917e4779efd4a1fdf7c",
+    "source": "bd3a9bdeb727dce3ea95bc071f1d90dc8bc3e137",
+    "receipt": "receipts/cells/20261206T031802Z-454db186/result.json",
+    "receiptSha256": "aa0cb05719321268665870f7b082e23081a67becf6ece4db988a6fb3f6a5afe1"
+  },
+  "closed": {
+    "job": "20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f",
+    "collector": "79e0fe2da6b890fd48834d6196867746e3571326",
+    "source": "69aeb5027ec965b0992033574313e639ed469f59",
+    "receipt": "receipts/cells/20261206T034058Z-a490d12e/result.json",
+    "receiptSha256": "8ce47ba4123c93e608611910f1cd954b11111bb5039824e6a2510ad53d830425",
+    "status": "established",
+    "step": "Check the registered numbered claims",
+    "stepStatus": "passed",
+    "jobStatus": "failed",
+    "jobStop": "The final reporting step could not find rg. The collector kept all numbered outputs.",
+    "independentAudit": {
+      "job": "20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998",
+      "status": "passed",
+      "collector": "37fe27a8f260e7169d8b72ec8a4b25529dbdac10",
+      "report": "verification/experiments/concurrency-proof-library/round-2/qualified.json",
+      "witness": "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T035159Z-3cf93241/replay.json",
+      "witnessSha256": "2f0a7db6d42c1d9b03c92bca5611ccc87c8e2a4ef90a1caf6a37b43fa6792044"
+    }
+  }
+}

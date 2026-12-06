@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f",
+  "title": "Qualify reference-array handles on the pinned JDK and reject weak CAS",
+  "description": "Run three frozen numbered tasks on the native checker built from this job’s source. Check all fourteen registered single-thread outputs, refute the same-index wrong-array mutation, and require the unresolved weak-CAS claim to name that exact access. Retain the full target receipts and original JVM observations.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "target:replay"
+    ]
+  },
+  "expected": "Original established, changed array refuted, weak comparison unresolved at weakCompareAndSet on the original compiled method.",
+  "case": "concurrency-proof-library",
+  "submitted": {
+    "at": "2026-12-06T03:11:37+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-in-the-loop-concurrency-proof-library"
+  },
+  "requires": [
+    "jvmcontract",
+    "javac",
+    "java"
+  ],
+  "resources": {
+    "cpus": 3.0,
+    "memory": "5G",
+    "duration": "5m",
+    "memoryLimit": "7G",
+    "timeout": "25m"
+  },
+  "steps": [
+    {
+      "name": "Check the registered numbered claims",
+      "run": "python3 examples/tools/build.py 650 --tasks cells,wrong-array,weak",
+      "cwd": "."
+    },
+    {
+      "name": "Locate the weak operation in the raw checker record",
+      "run": "rg -F \"unsupported reference-array VarHandle access weakCompareAndSet\" examples/650-reference-array-atomics/receipts/weak/*/records/verifier-output.txt",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "examples/650-reference-array-atomics/receipts/cells",
+    "examples/650-reference-array-atomics/receipts/wrong-array",
+    "examples/650-reference-array-atomics/receipts/weak"
+  ]
+}

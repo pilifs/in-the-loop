@@ -1,0 +1,184 @@
+{
+  "plan": {
+    "example": "650",
+    "task": "weak",
+    "kind": "prove",
+    "relation": "calibration",
+    "target": "arrayops.Cells#weakControl(I)Z",
+    "revisions": [
+      "original"
+    ],
+    "claim": {
+      "task": "weak",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "arrayops.Cells#weakControl(I)Z",
+      "file": "claims/weak.json",
+      "sha256": "cbf70bb40e9734e63e4cc42527f2c67babd218b993ed3fb20b0ca48afd68c8cf",
+      "property": "weak-as-strong",
+      "claimKind": "property",
+      "statement": "A weak comparison always succeeds on the initial null slot. The strict checker must leave this stronger prediction open at the weak operation.",
+      "assume": "index >= 0 && index < 2",
+      "assert": "result == true",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 12,
+        "maxArrayLength": 4
+      },
+      "explicitBounds": {
+        "unwind": 12,
+        "maxArrayLength": 4
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "driver",
+          "kind": "driver",
+          "path": "driver/arrayops/ReadCells.java",
+          "sha256": "0ff79b6ed401989e5256339c2326e481527b7b8aeca09a1d71e4e67659960a28"
+        },
+        {
+          "id": "jvm-oracle",
+          "kind": "oracle",
+          "path": "controls/oracle.py",
+          "sha256": "da4136b47488824e60c8158f420630f7ab0a24d8304e5f13cb038fbe9c44751c"
+        },
+        {
+          "id": "wrong-array",
+          "kind": "mutation",
+          "path": "controls/wrong-array.patch",
+          "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989"
+        }
+      ],
+      "expectedRefusal": "outside the fragment: unsupported reference-array VarHandle access weakCompareAndSet([Ljava/lang/Object;ILjava/lang/Void;Larrayops/Cells$Marker;)Z at arrayops/Cells.weakControl bytecode 18",
+      "key": "01732d4cca733388"
+    },
+    "prerequisites": [
+      "replay"
+    ],
+    "artifacts": [
+      {
+        "revision": "original",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "original",
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "tools": {
+      "required": [
+        "java",
+        "javac",
+        "python3",
+        "jvmcontract"
+      ],
+      "optional": []
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "expected": "unresolved",
+    "outputs": {
+      "receipts": "receipts/weak"
+    },
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f/001-723c1c/work/examples/650-reference-array-atomics",
+    "network": false
+  },
+  "inputs": {
+    "example": "650",
+    "task": "weak",
+    "kind": "prove",
+    "relation": "calibration",
+    "target": "arrayops.Cells#weakControl(I)Z",
+    "revisions": [
+      "original"
+    ],
+    "claim": {
+      "task": "weak",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "arrayops.Cells#weakControl(I)Z",
+      "file": "claims/weak.json",
+      "sha256": "cbf70bb40e9734e63e4cc42527f2c67babd218b993ed3fb20b0ca48afd68c8cf",
+      "property": "weak-as-strong",
+      "claimKind": "property",
+      "statement": "A weak comparison always succeeds on the initial null slot. The strict checker must leave this stronger prediction open at the weak operation.",
+      "assume": "index >= 0 && index < 2",
+      "assert": "result == true",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 12,
+        "maxArrayLength": 4
+      },
+      "explicitBounds": {
+        "unwind": 12,
+        "maxArrayLength": 4
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "driver",
+          "kind": "driver",
+          "path": "driver/arrayops/ReadCells.java",
+          "sha256": "0ff79b6ed401989e5256339c2326e481527b7b8aeca09a1d71e4e67659960a28"
+        },
+        {
+          "id": "jvm-oracle",
+          "kind": "oracle",
+          "path": "controls/oracle.py",
+          "sha256": "da4136b47488824e60c8158f420630f7ab0a24d8304e5f13cb038fbe9c44751c"
+        },
+        {
+          "id": "wrong-array",
+          "kind": "mutation",
+          "path": "controls/wrong-array.patch",
+          "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989"
+        }
+      ],
+      "expectedRefusal": "outside the fragment: unsupported reference-array VarHandle access weakCompareAndSet([Ljava/lang/Object;ILjava/lang/Void;Larrayops/Cells$Marker;)Z at arrayops/Cells.weakControl bytecode 18",
+      "key": "01732d4cca733388"
+    },
+    "artifacts": [
+      {
+        "revision": "original",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "original",
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "adapters": []
+  },
+  "key": "12dd48b4ed4d383dd0a9d5617cfac7e3405582b8705df11069f527373df9e725"
+}

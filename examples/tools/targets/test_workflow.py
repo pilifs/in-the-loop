@@ -23,7 +23,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
-from targets import interfaces, route, sidecar, workflow  # noqa: E402
+from targets import interfaces, route, sidecar, workflow, workflow_ingest  # noqa: E402
 from test_interfaces import plan  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -778,6 +778,35 @@ class IngestTest(Fixture):
         self.assertEqual(self.receipt(refusal)["conclusion"]["expectation"], "yes", "a refusal is unresolved, as expected")
         vacuous = self.ingest("fixed-security", (self.verifier([outcome("verified", vacuous="no input reaches the call")], 0, revision="after"),))
         self.assertEqual(self.receipt(vacuous)["conclusion"]["expectation"], "no", "a vacuous proof isn't the expected one")
+
+    def test_frozen_refusal_identifies_one_exact_native_operation(self):
+        claim_file = self.folder / "claims/regex-probe.json"
+        saved = json.loads(claim_file.read_text())
+        wanted = "java.util.regex.Pattern#compile is outside the checker"
+        first_key = self.planned("regex-probe").claim["key"]
+        claim_file.write_text(json.dumps({**saved, "expectedRefusal": wanted}))
+        registered = self.planned("regex-probe").claim
+        self.assertNotEqual(registered["key"], first_key)
+        stated = {"kind": "property", "domain": {"parameters": [], "shared_arrays": False, "text": "fixture"},
+                  "assumptions": [], "observations": {"result": saved["assert"], "exceptions": "none may be thrown"},
+                  "bounds": {"unwind": 8, "max_array_length": 4, "complete": False},
+                  "models": {"used": False, "digest": None, "classes": 0, "jdk": "21"},
+                  "gap_mode": "strict", "confirmation": None,
+                  "checker": {"engine": "native", "name": "fixture", "solver": None, "fallback": None}}
+        matching = outcome("unverifiable", problem=wanted, target="fixture.RegexGate#allowed(java.lang.String)",
+                           **{"assert": saved["assert"], "stated": stated})
+        self.assertFalse(workflow_ingest.matches_registered_refusal(registered, [matching, matching]))
+        for change in [{"problem": "another operation mentioned " + wanted}, {"assert": "true"}, {"assume": "false"},
+                       {"target": "other.Subject#method(I)Z"}, {"throws": ["java.lang.IllegalArgumentException"]},
+                       {"stated": {**stated, "gap_mode": "assume"}}, {"stated": {**stated, "checker": {"engine": "jbmc"}}},
+                       {"stated": "unreadable"}, {"stated": {**stated, "checker": None}}]:
+            self.assertFalse(workflow_ingest.matches_registered_refusal(registered, [{**matching, **change}]))
+        record = self.verifier([matching], 1, revision="after")
+        result = self.receipt(self.ingest("regex-probe", (record,)))
+        self.assertEqual((result["conclusion"]["status"], result["conclusion"]["expectation"]), ("unresolved", "yes"))
+        other = {**matching, "problem": "the caller stopped before its registered operation"}
+        record = self.verifier([other], 1, revision="after")
+        self.assertEqual(self.receipt(self.ingest("regex-probe", (record,)))["conclusion"]["expectation"], "no")
 
     def witness(self, code=97, classes="after", previous=False, replay=None):
         """A refuted property's counterexample as jvmcontract's --json gives it (105's job, reduced to the fixture)."""

@@ -1,0 +1,84 @@
+{
+  "scope": "Strict native execution on one thread, exact Object[] storage, concrete or bounded symbolic index; class-only exceptional observations.",
+  "jdk": "Temurin 21.0.13+9",
+  "factory": "java/lang/invoke/MethodHandles.arrayElementVarHandle:(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;",
+  "factoryMirror": "[Ljava/lang/Object;",
+  "invocation": "invokevirtual java/lang/invoke/VarHandle",
+  "declaringAccessorClass": "java/lang/invoke/VarHandleReferences$Array",
+  "accessModes": [
+    {
+      "mode": "compareAndSet",
+      "coordinateDescriptor": "[Ljava/lang/Object;I",
+      "valueTypes": [
+        "reference",
+        "reference"
+      ],
+      "resultType": "boolean",
+      "bootstrapDescriptor": "(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z",
+      "intrinsicOwner": "jdk/internal/misc/Unsafe",
+      "intrinsic": "compareAndSetReference",
+      "intrinsicDescriptor": "(Ljava/lang/Object;JLjava/lang/Object;Ljava/lang/Object;)Z",
+      "pc": 67
+    },
+    {
+      "mode": "getAndSet",
+      "coordinateDescriptor": "[Ljava/lang/Object;I",
+      "valueTypes": [
+        "reference"
+      ],
+      "resultType": "reference",
+      "bootstrapDescriptor": "(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;)Ljava/lang/Object;",
+      "intrinsicOwner": "jdk/internal/misc/Unsafe",
+      "intrinsic": "getAndSetReference",
+      "intrinsicDescriptor": "(Ljava/lang/Object;JLjava/lang/Object;)Ljava/lang/Object;",
+      "pc": 57
+    },
+    {
+      "mode": "getVolatile",
+      "coordinateDescriptor": "[Ljava/lang/Object;I",
+      "valueTypes": [],
+      "resultType": "reference",
+      "bootstrapDescriptor": "(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;I)Ljava/lang/Object;",
+      "intrinsicOwner": "jdk/internal/misc/Unsafe",
+      "intrinsic": "getReferenceVolatile",
+      "intrinsicDescriptor": "(Ljava/lang/Object;J)Ljava/lang/Object;",
+      "pc": 45
+    }
+  ],
+  "bootstrapClasses": [
+    "java/lang/invoke/MethodHandles",
+    "java/lang/invoke/VarHandles",
+    "java/lang/invoke/VarHandle",
+    "java/lang/invoke/VarHandleReferences$Array",
+    "java/lang/invoke/VarForm",
+    "java/lang/invoke/VarHandleGuards",
+    "java/lang/invoke/MethodHandle",
+    "java/lang/invoke/MethodType",
+    "java/lang/Object",
+    "java/lang/Class",
+    "java/util/Objects",
+    "jdk/internal/util/Preconditions",
+    "jdk/internal/misc/Unsafe",
+    "java/lang/NullPointerException",
+    "java/lang/ArrayIndexOutOfBoundsException",
+    "java/lang/ClassCastException"
+  ],
+  "bootstrapClassesSha256": "f261f57ac928404643052ad39233e1f4ecdf49fd02a6a24a816a17163073fc39",
+  "implementationSha256": {
+    "lib/src/classpath.rs": "46899c5106e1e5972deaacb03fa55348d981a3c8dbc5346b5d68e538663f5b90",
+    "lib/src/bmc/mod.rs": "65ec108215d2df2832d13347051323daa7b4c2bd3f65909808c26e8b3c4e026b",
+    "lib/src/bmc/reference_handles.rs": "5b2a22be56d0511b099ed0ebfdca4a0e6f26cddf49561015497412860a888b3e",
+    "lib/src/bmc/byte_views.rs": "b9c83b9efec92b75a198b5bf4d9a191d25f9a7bf442fde231efd42d4f35ce2a1",
+    "lib/src/bmc/ties.rs": "ce9226369cd45d21cee38efb2c335fe3f1af14f19e9a44c5218dfbf607fd689c",
+    "examples/schema/target-claim.schema.json": "d143183ab6d2af78693f10d15cd5199f641aabc3d4e81b3900ce68862893d400",
+    "examples/tools/targets/workflow.py": "44bf8b5c04981b050dd9444fc8b5045689578a73bb93862fe7fb7345541644ac",
+    "examples/tools/targets/workflow_ingest.py": "4710502aca16ff937c40974ab994140c89fc562b922886c31a8b1dae02901d8a"
+  },
+  "open": [
+    "weak and other unsupported access modes",
+    "field updaters and other factories",
+    "multi-actor schedules",
+    "Java memory-model ordering",
+    "unbounded histories and callbacks"
+  ]
+}

@@ -1,0 +1,368 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "concurrency-transfer-10",
+  "created": "2026-12-06T02:39:56+00:00",
+  "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+  "askedBy": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "60m"
+  },
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "sources": [
+    {
+      "name": "commons-pool",
+      "url": "https://github.com/apache/commons-pool.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-pool.git"
+    },
+    {
+      "name": "pulsar",
+      "url": "https://github.com/apache/pulsar.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/pulsar.git"
+    },
+    {
+      "name": "RxJava",
+      "url": "https://github.com/ReactiveX/RxJava.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/RxJava.git"
+    },
+    {
+      "name": "hadoop",
+      "url": "https://github.com/apache/hadoop.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/hadoop.git"
+    },
+    {
+      "name": "vert.x",
+      "url": "https://github.com/eclipse-vertx/vert.x.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/vert.x.git"
+    },
+    {
+      "name": "junit-framework",
+      "url": "https://github.com/junit-team/junit-framework.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/junit-framework.git"
+    },
+    {
+      "name": "flink",
+      "url": "https://github.com/apache/flink.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/flink.git"
+    },
+    {
+      "name": "lucene",
+      "url": "https://github.com/apache/lucene.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/lucene.git"
+    },
+    {
+      "name": "ratis",
+      "url": "https://github.com/apache/ratis.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/ratis.git"
+    },
+    {
+      "name": "resilience4j",
+      "url": "https://github.com/resilience4j/resilience4j.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/resilience4j.git"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal, and Central's snapshot repository for a SNAPSHOT parent or BOM a pin may name), and each build tool distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "CT10_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "t1-commons-pool-452",
+      "source": "commons-pool",
+      "pullRequest": "https://github.com/apache/commons-pool/pull/452",
+      "revisions": {
+        "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+        "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "t2-pulsar-25988",
+      "source": "pulsar",
+      "pullRequest": "https://github.com/apache/pulsar/pull/25988",
+      "revisions": {
+        "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+        "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "t3-rxjava-8405",
+      "source": "RxJava",
+      "pullRequest": "https://github.com/ReactiveX/RxJava/pull/8405",
+      "revisions": {
+        "parent": "f5ba79bb54c689918fed2345d5ba865a46b07ed4",
+        "fix": "18a771be5b165cd99535cba511d4296016171299"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "t4-hadoop-8518",
+      "source": "hadoop",
+      "pullRequest": "https://github.com/apache/hadoop/pull/8518",
+      "revisions": {
+        "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+        "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "t5-vertx-6112",
+      "source": "vert.x",
+      "pullRequest": "https://github.com/eclipse-vertx/vert.x/pull/6112",
+      "revisions": {
+        "parent": "bbcaea29509111af4e830d6f0635a40f24582312",
+        "fix": "064ee057242bae94eb9268b26045055a7ad179de"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "t6-junit-6261",
+      "source": "junit-framework",
+      "pullRequest": "https://github.com/junit-team/junit-framework/pull/6261",
+      "revisions": {
+        "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+        "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "jdk-24.0.2-12",
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "t6-junit-6261: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t6-junit-6261.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t6-junit-6261.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/concurrency-transfer-10/cases/t6-junit-6261.json",
+              "sha256": "d1fd5328fa6e0c47049622a6065da2cd892a023593d09721123ac0be6b8d1ad2"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "junit-team/junit-framework",
+              "settings": [
+                "no-retries-no-test-selection",
+                "isolated-projects-off"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t6-junit-6261.json fix verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t6-junit-6261.json parent verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t6-junit-6261.json transplant verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests/tests-fix.json",
+              "verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests/artifacts-fix.json",
+              "verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests/tests-parent.json",
+              "verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests/artifacts-parent.json",
+              "verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "x1-flink-29386",
+      "source": "flink",
+      "pullRequest": "https://github.com/apache/flink/pull/29386",
+      "revisions": {
+        "parent": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b",
+        "fix": "f63fac7fed3ca011ee0c58958695a0af7697f832"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "x2-lucene-15590",
+      "source": "lucene",
+      "pullRequest": "https://github.com/apache/lucene/pull/15590",
+      "revisions": {
+        "parent": "f523b6f890f7143895eaa9b106c4863c5d4a2cc6",
+        "fix": "3b8a0cdbcc6edacfd3ce1305f74c6540183d1ea8"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "x3-ratis-1617",
+      "source": "ratis",
+      "pullRequest": "https://github.com/apache/ratis/pull/1617",
+      "revisions": {
+        "parent": "456f1ea49c39d2e0eda4358d50bec38b996b1e12",
+        "fix": "68d21674cc35df1078467ad19fe0975baa55b8cd"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "x4-resilience4j-2506",
+      "source": "resilience4j",
+      "pullRequest": "https://github.com/resilience4j/resilience4j/pull/2506",
+      "revisions": {
+        "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+        "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true,
+        "jdk": 21
+      }
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "jdk-24.0.2-12",
+      "kind": "jdk",
+      "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "gradle-9.9.0",
+      "kind": "gradle-distribution",
+      "version": "9.9.0",
+      "wrapperOf": {
+        "source": "junit-framework",
+        "revision": "12f007f531867169baefe4483b7d7e5dd15acc77"
+      },
+      "as": "downloads/gradle-9.9.0-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-pr-links-o01-o20/dl/gradle/gradle-9.9.0-bin.zip.sha256"
+    }
+  ]
+}
