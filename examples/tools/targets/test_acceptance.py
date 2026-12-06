@@ -359,8 +359,16 @@ class A6ReceiptIntegrityOnTheReceipts(unittest.TestCase):
                     # A strict refusal must correspond to the task's observed prediction, its closed
                     # packet or an immutable historical measurement on that exact checker and claim.
                     self.assertNotEqual(kind, "replay")
-                    self.assertEqual(c["expectation"], "no")
                     journal = directory.parent / "executions" / doc["attempt"]["id"]
+                    registered = doc["claim"]["statement"]["claim"].get("expectedRefusal")
+                    if registered and c["expectation"] == "yes":
+                        [raw] = json.loads((journal / "checker.json").read_text())["outcomes"]
+                        self.assertEqual((raw["verdict"], raw["problem"], e["problem"]),
+                                         ("unverifiable", registered, registered))
+                        self.assertEqual(doc["attempt"]["engine"], "native")
+                        self.assertEqual(raw["stated"]["gap_mode"], "strict")
+                        continue
+                    self.assertEqual(c["expectation"], "no")
                     if (journal / "attempt.json").is_file():
                         run = json.loads((journal / "attempt.json").read_text())
                         if run.get("budgetExhausted"):

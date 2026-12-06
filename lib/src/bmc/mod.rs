@@ -135,6 +135,7 @@ mod floating;
 mod trig;
 pub mod gaps;
 mod byte_views;
+mod reference_handles;
 pub mod bytes;
 pub mod locale;
 mod loops;
@@ -675,8 +676,14 @@ enum Val {
     C(Rc<Choice>),
     /// A reference from a qualified JVM snapshot whose referent is unavailable. Only transport is executable.
     Unobserved(Rc<str>),
-    /// Only exact plain accesses observe a view. It supplies no Java object identity.
+    /// A bound factory product. Only its admitted access modes can observe it.
+    Handle(ArrayHandle),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ArrayHandle {
     ByteView(byte_views::ByteView),
+    ObjectElements,
 }
 
 impl Val {
@@ -1104,7 +1111,7 @@ fn join_key(path: &Path, loops: bool) -> JoinKey {
 fn choose(b: &mut Blaster, g: Lit, x: &Val, y: &Val) -> Option<Val> {
     if matches!((x, y), (Val::Unobserved(a), Val::Unobserved(c)) if a == c) { return Some(x.clone()); }
     match (x, y) {
-        (Val::ByteView(a), Val::ByteView(c)) if a == c => Some(x.clone()),
+        (Val::Handle(a), Val::Handle(c)) if a == c => Some(x.clone()),
         (Val::I(p), Val::I(q)) => Some(Val::I(if p == q { p.clone() } else { b.ite_bits(g, p, q) })),
         (Val::J(p), Val::J(q)) => Some(Val::J(if p == q { p.clone() } else { b.ite_bits(g, p, q) })),
         (Val::R(p), Val::R(q)) if p == q => Some(x.clone()),
@@ -1149,7 +1156,7 @@ fn substitute(path: &mut Path, choice: &Rc<Choice>, target: Option<usize>) {
 fn mergeable(a: &Val, b: &Val) -> bool {
     matches!((a, b), (Val::I(_), Val::I(_)) | (Val::J(_), Val::J(_)) | (Val::R(_) | Val::C(_), Val::R(_) | Val::C(_)))
         || matches!((a, b), (Val::Unobserved(x), Val::Unobserved(y)) if x == y)
-        || matches!((a, b), (Val::ByteView(x), Val::ByteView(y)) if x == y)
+        || matches!((a, b), (Val::Handle(x), Val::Handle(y)) if x == y)
 }
 
 /// Whether two paths at the same join point have states of one shape, so that they can be merged slot by slot and
@@ -2970,16 +2977,22 @@ impl<'a> Engine<'a> {
     }
 
     fn branch_throw_or(&mut self, path: &mut Path, c: Lit, exception: &str, go_on: impl FnOnce(&mut Self, &mut Path)) -> Step {
+        self.branch_exception_or(path, c, exception, Self::raise, go_on)
+    }
+
+    fn branch_exception_or(&mut self, path: &mut Path, c: Lit, exception: &str,
+                           throw: fn(&mut Self, &mut Path, &str) -> Step,
+                           go_on: impl FnOnce(&mut Self, &mut Path)) -> Step {
         match self.sides(path, c)? {
             Sides::Both { then_models, else_models } => {
                 let mut twin = self.split(path, c, then_models, else_models, false);
                 go_on(self, &mut twin);
                 self.pending.push(twin);
-                self.raise(path, exception)
+                throw(self, path, exception)
             }
             Sides::Then => {
                 path.cond.push(c);
-                self.raise(path, exception)
+                throw(self, path, exception)
             }
             Sides::Else => {
                 path.cond.push(-c);
@@ -2990,14 +3003,14 @@ impl<'a> Engine<'a> {
                 let mut twin = self.split_undecided(path, c, true);
                 go_on(self, &mut twin);
                 self.pending.push(twin);
-                self.raise(path, exception)
+                throw(self, path, exception)
             }
             Sides::Undecided { model_takes_then: false } => {
                 // The throwing side cannot wait undecided: whether the exception leaves the harness is judged as
                 // it is thrown.
                 let twin = self.split_undecided(path, c, false);
                 if let Some(mut twin) = self.settle(twin)? {
-                    self.raise(&mut twin, exception)?;
+                    throw(self, &mut twin, exception)?;
                     self.pending.push(twin);
                 }
                 go_on(self, path);
@@ -3168,7 +3181,7 @@ impl<'a> Engine<'a> {
                 }
                 let value = match self.pop(path)? {
                     Val::I(b) | Val::J(b) => b,
-                    Val::R(_) | Val::C(_) | Val::Unobserved(_) | Val::ByteView(_) => return unsupported("arrays of references"),
+                    Val::R(_) | Val::C(_) | Val::Unobserved(_) | Val::Handle(_) => return unsupported("arrays of references"),
                 };
                 let index = self.pop_int(path)?;
                 let o = match self.pop_array(path) {
@@ -5528,6 +5541,11 @@ impl<'a> Engine<'a> {
             }
         }
         let args = self.pop_args(path, descriptor.params.len())?;
+        if member.owner == byte_views::HANDLES && member.name == "arrayElementVarHandle"
+            && member.descriptor == "(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;" && !member.interface
+            && self.gap_mode == GapMode::Strict && self.contracts.is_empty() && self.cp.reference_array_handle_image() {
+            return self.reference_array_handle(path, &args);
+        }
         if member.owner == byte_views::HANDLES && member.name == "byteArrayViewVarHandle" && member.descriptor == byte_views::FACTORY
             && self.gap_mode == GapMode::Strict && self.contracts.is_empty() && self.cp.byte_array_view_image() {
             return self.byte_view_factory(path, &args);
@@ -5799,8 +5817,11 @@ impl<'a> Engine<'a> {
             let top = path.frames.last().expect("a frame");
             return unsupported(format!("a call of {}.{} in {}.{} with fewer values on the stack than it takes", member.owner.replace('/', "."), member.name, top.class.name.replace('/', "."), top.method));
         };
-        if let Val::ByteView(view) = path.frames.last().expect("a frame").stack[receiver_at] {
-            return self.byte_view_access(path, view, member, receiver_at, special);
+        if let Val::Handle(handle) = path.frames.last().expect("a frame").stack[receiver_at] {
+            return match handle {
+                ArrayHandle::ByteView(view) => self.byte_view_access(path, view, member, receiver_at, special),
+                ArrayHandle::ObjectElements => self.reference_array_access(path, member, &descriptor, receiver_at, special),
+            };
         }
         // A lambda's object, called by its interface's method: the method it stands for runs ([`Lambda`]).
         if let Val::R(Some(o)) = path.frames.last().expect("a frame").stack[receiver_at] {
@@ -6706,7 +6727,7 @@ impl<'a> Engine<'a> {
         }
         let bits = |v: &Val| match v {
             Val::I(b) | Val::J(b) => Some(b.clone()),
-            Val::R(_) | Val::C(_) | Val::Unobserved(_) | Val::ByteView(_) => None,
+            Val::R(_) | Val::C(_) | Val::Unobserved(_) | Val::Handle(_) => None,
         };
         let a: Vec<Bits> = match args.iter().map(bits).collect::<Option<Vec<_>>>() {
             Some(a) => a,

@@ -292,6 +292,9 @@ def source_claim(folder, target, task, controls):
     explicit = {**claimed, **task.get("bounds", {})}
     bounds.update(explicit)
     stated = stated or {}
+    if "expectedRefusal" in stated and (kind, task.get("engine"), task.get("gaps"), task.get("expected")) != (
+            "prove", "native", "strict", "unresolved"):
+        raise ClaimError("expectedRefusal needs a strict native property with an unresolved expectation")
     claim = {
         "task": task["id"], "kind": kind, "relation": task["relation"], "target": task["target"],
         "file": task.get("claim"), "sha256": file_sha256(inside(folder, task["claim"])) if "claim" in task else None,
@@ -308,7 +311,7 @@ def source_claim(folder, target, task, controls):
         "gaps": task.get("gaps"), "parent": task.get("parent"),
         "controls": [{"id": c["id"], "kind": c["kind"], **hashed(folder, c["path"])} for c in controls],
     }
-    for field in ("boundEnvironment", "adapter", "namedModels", "observedInitializers", "observedInitializerOrder", "observedRuntime", "startupPremises"):
+    for field in ("boundEnvironment", "adapter", "namedModels", "observedInitializers", "observedInitializerOrder", "observedRuntime", "startupPremises", "expectedRefusal"):
         if field in stated:
             claim[field] = stated[field]
     claim["key"] = claim_key(claim)
@@ -330,7 +333,7 @@ def claim_key(claim):
         body["models"] = sorted(m["sha256"] for m in claim["models"])
         body["plan"] = claim["plan"] and claim["plan"]["sha256"]
         body["contracts"] = claim["contracts"] and claim["contracts"]["sha256"]
-        for field in ("boundEnvironment", "adapter", "namedModels", "observedInitializers", "observedInitializerOrder", "observedRuntime", "startupPremises"):
+        for field in ("boundEnvironment", "adapter", "namedModels", "observedInitializers", "observedInitializerOrder", "observedRuntime", "startupPremises", "expectedRefusal"):
             if field in claim:
                 body[field] = claim[field]
     return canonical_digest({"format": CLAIM_VERSION, **body})[:16]

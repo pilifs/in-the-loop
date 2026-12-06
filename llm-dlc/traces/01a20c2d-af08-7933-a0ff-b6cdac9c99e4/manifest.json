@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-06T03:14:02.704Z",
-  "duration_seconds": 1026192,
+  "ended": "2026-12-06T03:37:12.938Z",
+  "duration_seconds": 1027582,
   "stats": {
     "turns": 82,
-    "api_calls": 12995,
-    "tool_calls": 31064,
-    "tool_errors": 661,
+    "api_calls": 13081,
+    "tool_calls": 31280,
+    "tool_errors": 666,
     "compactions": 55,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 18221674,
-      "output_tokens": 7623039,
-      "cache_read_input_tokens": 3612055040,
+      "input_tokens": 18290061,
+      "output_tokens": 7666922,
+      "cache_read_input_tokens": 3639987968,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 16583,
-    "exec": 12418,
-    "apply_patch": 1685,
-    "wait": 189,
+    "Bash": 16701,
+    "exec": 12501,
+    "apply_patch": 1697,
+    "wait": 192,
     "sleep": 125,
     "send_message": 43,
     "send_message_to_user_async": 8,
@@ -240,8 +240,10 @@
     "examples/tools/targets/test_recipes.py",
     "examples/tools/targets/test_runtime.py",
     "examples/tools/targets/test_upgrade_review.py",
+    "examples/tools/targets/test_workflow.py",
     "examples/tools/targets/upgrade_replay.py",
     "examples/tools/targets/workflow.py",
+    "examples/tools/targets/workflow_ingest.py",
     "examples/tools/test_build.py",
     "examples/tools/validate_example.py",
     "jobs/README.md",
@@ -1769,24 +1771,24 @@
     {
       "index": 55,
       "started": "2026-12-05T14:33:09.315Z",
-      "ended": "2026-12-06T03:14:02.704Z",
+      "ended": "2026-12-06T03:37:12.938Z",
       "turns": 2,
-      "api_calls": 89,
+      "api_calls": 175,
       "usage": {
-        "input_tokens": 322165,
-        "output_tokens": 47466,
-        "cache_read_input_tokens": 16389120,
+        "input_tokens": 390552,
+        "output_tokens": 91349,
+        "cache_read_input_tokens": 44322048,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 267926
+      "peak_context_tokens": 371464
     }
   ],
   "log": {
-    "sha256": "8914ee69566919c9ba7bf015db0e27321b56dfd36b4e777089ed31fb633850d5",
-    "bytes": 214976827,
-    "lines": 101671,
-    "gzip_bytes": 39380395,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/8914ee69566919c9ba7bf015db0e27321b56dfd36b4e777089ed31fb633850d5.jsonl.gz"
+    "sha256": "d3f15de7d9b33b374a6f194b39c364367e3a05bef3b6baef2279760e28549c3a",
+    "bytes": 216141151,
+    "lines": 102357,
+    "gzip_bytes": 39572834,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/d3f15de7d9b33b374a6f194b39c364367e3a05bef3b6baef2279760e28549c3a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8184,6 +8186,14 @@
       "summary": "Register reference-array caller controls (verification pending)",
       "body": "Freeze fourteen single-thread reference-array observations, their strong-CAS, exchange and volatile-read property, a weak-CAS refusal, and a same-index wrong-array mutation before changing the engine. The original JVM matched all fourteen expectations and only selector 4 changed on the mutation, from 201 to 12. Preserve the first failed driver invocation separately. The receipt-integrity test now reconstructs a patched fixture identity from its base and patch digest.\n\nExample 650 passed all four offline plans, its original-JVM replay, corpus integrity checks and router validation. Job 20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d captures the first strict checker stop on the original engine and frozen caller.",
       "log_sha256": "8914ee69566919c9ba7bf015db0e27321b56dfd36b4e777089ed31fb633850d5"
+    },
+    {
+      "change_id": "xtnlqvtpzmvyynvzysuttmvppuzrqsvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind strict reference-array VarHandle operations (verification pending)",
+      "body": "The one-thread native checker recognizes the Object[] factory and the precise strong comparison, exchange and volatile-read descriptors on sixteen bound Temurin classes. It preserves array and reference identity, checks bounds before writes, and keeps the committed exchange when a narrowed return cast throws. The numbered control freezes the exact weak-access diagnostic, method and offset. A changed predicate, earlier stop or another checker misses that expectation. The shared implementation and transfer scopes are frozen before inspecting Reactor.\n\nAll 103 selected checks passed, including 59 Rust test binaries. A capped probe proved the fourteen-selector caller, and the distinct weak probe stopped at bytecode 18. Corpus tests and a regression for changed refusal evidence passed. Job 20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f repeats the positive, wrong-array and weak controls through the standard numbered route.",
+      "log_sha256": "d3f15de7d9b33b374a6f194b39c364367e3a05bef3b6baef2279760e28549c3a"
     }
   ],
   "logs": {
@@ -10070,6 +10080,12 @@
       "lines": 81451,
       "gzip_bytes": 30638645,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/d3da96a292ce9c2c51d6b88cb8105266cb5957dd89f29abc12692166e2f0f730.jsonl.gz"
+    },
+    "d3f15de7d9b33b374a6f194b39c364367e3a05bef3b6baef2279760e28549c3a": {
+      "bytes": 216141151,
+      "lines": 102357,
+      "gzip_bytes": 39572834,
+      "url": null
     },
     "d41bc1cf81a75782ee86b0b2e332d96685e65057cbaf7af1ea90b10a5e9d81e0": {
       "bytes": 178095251,

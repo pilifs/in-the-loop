@@ -30,7 +30,7 @@ impl Engine<'_> {
             (false, true) => false,
             _ => return unsupported("byte-array view order is not a bound ByteOrder singleton"),
         };
-        self.push(path, Val::ByteView(ByteView { component: *component, little }));
+        self.push(path, Val::Handle(ArrayHandle::ByteView(ByteView { component: *component, little })));
         self.advance(path);
         Ok(None)
     }

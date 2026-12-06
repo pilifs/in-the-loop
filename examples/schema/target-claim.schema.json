@@ -17,6 +17,7 @@
     "statement": { "description": "The claim in words, as a reader checks it against the oracle and the advisory.", "type": "string", "minLength": 1 },
     "assume": { "description": "The inputs the claim is about, a Java boolean expression over the parameters (`--assume`). Absent: every input. A security domain is never narrowed to get a result.", "type": "string", "minLength": 1 },
     "assert": { "description": "For a property: a Java boolean expression over the parameters and `result` (`--assert`).", "type": "string", "minLength": 1 },
+    "expectedRefusal": { "description": "For a strict native property expected to stay unresolved, the exact diagnostic of its single registered checker outcome.", "type": "string", "pattern": "\\S" },
     "throws": { "description": "For a property: the exceptional behaviour, `<exception class> when <condition>` (`--throws`), in order.", "type": "array", "items": { "type": "string", "minLength": 1 } },
     "nullable": { "description": "Parameters that may be null (`--nullable`).", "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
     "mayAlias": { "description": "Parameter pairs that may be one object, `a,b` (`--may-alias`).", "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*,[A-Za-z_$][A-Za-z0-9_$]*$" } },
