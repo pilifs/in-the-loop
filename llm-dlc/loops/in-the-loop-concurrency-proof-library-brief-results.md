@@ -104,3 +104,5 @@ The reader rejected an omitted throw at state 1384, a changed pool on an exchang
 ## Stopping point
 
 The fixture coverage gate, the repaired serial Jackson exchange and the arbitrary-operation-count model invariant are established. Carrying the invariant to Java requires a checked relation between each reachable compiled action and its abstract step, including interference before callback entry. Bounded upstream schedules, Java memory-model ordering and the held Kafka correspondence remain open.
+
+Round 3 stages two assisted reassessments on the original revisions. Jackson `pool-link-coverage-3` asks which pending-delivery successor the repaired bytecode can justify against the checked model. Reactor `frozen-atomic-transfer-2` asks which field operation the merged serial caller reaches using the corrected JDK handoff and the frozen checker. Each membership names the sealed attempt it follows. The watcher's handoff is `await-round`. [Round 3 declaration](rounds/in-the-loop-concurrency-proof-library/3/declaration.json)
