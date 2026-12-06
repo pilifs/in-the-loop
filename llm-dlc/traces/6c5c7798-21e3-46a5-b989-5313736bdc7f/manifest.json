@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T17:31:08.531Z",
-  "duration_seconds": 1814622,
+  "ended": "2026-12-06T18:05:22.146Z",
+  "duration_seconds": 1816675,
   "stats": {
-    "turns": 3167,
-    "api_calls": 13552,
-    "tool_calls": 11861,
+    "turns": 3170,
+    "api_calls": 13573,
+    "tool_calls": 11880,
     "tool_errors": 118,
     "compactions": 31,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 33788,
-      "output_tokens": 5389355,
-      "cache_read_input_tokens": 4413638635,
-      "cache_creation_input_tokens": 18548008
+      "input_tokens": 33836,
+      "output_tokens": 5397482,
+      "cache_read_input_tokens": 4417912018,
+      "cache_creation_input_tokens": 18565787
     }
   },
   "tools": {
-    "Bash": 11349,
-    "SendMessage": 261,
+    "Bash": 11367,
+    "SendMessage": 262,
     "Edit": 78,
     "ToolSearch": 39,
     "Read": 33,
@@ -535,24 +535,24 @@
     {
       "index": 31,
       "started": "2026-12-06T14:27:51.680Z",
-      "ended": "2026-12-06T17:31:08.531Z",
-      "turns": 20,
-      "api_calls": 90,
+      "ended": "2026-12-06T18:05:22.146Z",
+      "turns": 23,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 220,
-        "output_tokens": 36481,
-        "cache_read_input_tokens": 14573211,
-        "cache_creation_input_tokens": 179619
+        "input_tokens": 268,
+        "output_tokens": 44608,
+        "cache_read_input_tokens": 18846594,
+        "cache_creation_input_tokens": 197398
       },
-      "peak_context_tokens": 195445
+      "peak_context_tokens": 213224
     }
   ],
   "log": {
-    "sha256": "9a91ae3f23b2845c48fb96c28a116bf22657143ccd8a9923005bb221e53bcb6b",
-    "bytes": 208245416,
-    "lines": 121424,
-    "gzip_bytes": 32803648,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9a91ae3f23b2845c48fb96c28a116bf22657143ccd8a9923005bb221e53bcb6b.jsonl.gz"
+    "sha256": "2bf1aab5a11998ee21e144356d637205566c2c0621f1a70346854f90e25d9034",
+    "bytes": 208463010,
+    "lines": 121584,
+    "gzip_bytes": 32828858,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2bf1aab5a11998ee21e144356d637205566c2c0621f1a70346854f90e25d9034.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -34533,6 +34533,14 @@
       "log_sha256": "b9d261c64f3408e603ff386676beed4789b2feaaf629061a29c3ace4abfe52e3"
     },
     {
+      "change_id": "mptmvoomtolvqwtxxnyxpxnnmyuoqmxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Jackson Core #1825 pool-link-coverage-4 from the existing request",
+      "body": "The setup phase of llm-dlc/loops/pr-jackson-core-1825-e23fc43d478d-brief.md reuses the project setup request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json (case pr-1825, parent a32eb36d, fix c89e614a) and its offline receipts, as the brief, its plan and its comparison (setup.created: false) name. The plan names one task, caller-runtime, for the route and the compile, observation and checker roles, pinned to Temurin 21.0.13+9-LTS; it is ready at builds with the runtime closure (receipt df090069cb9c), beside landed-tests at tests-run (90334fd130f2, 24 tests) and rebuilt-inputs (13771c05f14b, a reconstruction of the 3.3.1-SNAPSHOT parent). expand changed nothing and found no plan task the request lacks; the routing file has the request's routingIndex digest. The Setup record section was written by jobs/setup.py record --into (plan complete, 3 ready, nothing withheld). No job submitted, nothing in the shared setup folder changed.",
+      "log_sha256": "2bf1aab5a11998ee21e144356d637205566c2c0621f1a70346854f90e25d9034"
+    },
+    {
       "change_id": "mtntwuxrytymxmkulqqoxuvotlkpzulm",
       "commit_id": null,
       "immutable": false,
@@ -34563,6 +34571,14 @@
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-e23fc43d478d-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "9a91ae3f23b2845c48fb96c28a116bf22657143ccd8a9923005bb221e53bcb6b"
+    },
+    {
+      "change_id": "kqtluwnpqpvwnpxtzkkuptzttuuxvulz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261206-165826-pr-jackson-core-1825-review-7dc07aeb: passed: 1 passed step(s) in 53.7s, peak 952.5 MiB (estimated 2m00s, 3.0 GiB); 14 output file(s) changed Applied 14 output(s). Collected by the watcher of the pr-jackson-core-1825-e23fc43d478d-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "2bf1aab5a11998ee21e144356d637205566c2c0621f1a70346854f90e25d9034"
     }
   ],
   "logs": {
@@ -36960,6 +36976,12 @@
       "lines": 112614,
       "gzip_bytes": 29545790,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2be5d26d74a5b3daeb037b12e1d123983b8ccd87796edc9c1f0333af30ffda6b.jsonl.gz"
+    },
+    "2bf1aab5a11998ee21e144356d637205566c2c0621f1a70346854f90e25d9034": {
+      "bytes": 208463010,
+      "lines": 121584,
+      "gzip_bytes": 32828858,
+      "url": null
     },
     "2bf791009dd20ce6a3bf664bdfb7c686f882ae6c854fd87af25ed9f520bc1bd2": {
       "bytes": 89532646,
