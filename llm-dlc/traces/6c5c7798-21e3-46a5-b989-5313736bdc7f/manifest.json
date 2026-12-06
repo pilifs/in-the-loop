@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T13:32:25.864Z",
-  "duration_seconds": 1800299,
+  "ended": "2026-12-06T13:33:18.849Z",
+  "duration_seconds": 1800352,
   "stats": {
     "turns": 3144,
-    "api_calls": 13432,
-    "tool_calls": 11754,
+    "api_calls": 13434,
+    "tool_calls": 11755,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 33498,
-      "output_tokens": 5337061,
-      "cache_read_input_tokens": 4385528075,
-      "cache_creation_input_tokens": 18337698
+      "input_tokens": 33502,
+      "output_tokens": 5337508,
+      "cache_read_input_tokens": 4386401229,
+      "cache_creation_input_tokens": 18338600
     }
   },
   "tools": {
-    "Bash": 11249,
+    "Bash": 11250,
     "SendMessage": 254,
     "Edit": 78,
     "ToolSearch": 39,
@@ -521,24 +521,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T13:32:25.864Z",
+      "ended": "2026-12-06T13:33:18.849Z",
       "turns": 66,
-      "api_calls": 393,
+      "api_calls": 395,
       "usage": {
-        "input_tokens": 952,
-        "output_tokens": 167844,
-        "cache_read_input_tokens": 107451774,
-        "cache_creation_input_tokens": 421984
+        "input_tokens": 956,
+        "output_tokens": 168291,
+        "cache_read_input_tokens": 108324928,
+        "cache_creation_input_tokens": 422886
       },
-      "peak_context_tokens": 436307
+      "peak_context_tokens": 437209
     }
   ],
   "log": {
-    "sha256": "3a6f4a0cabeb33332d3c23434610d4059684f6964ff5b90fb405809d14a8ce85",
-    "bytes": 205253133,
-    "lines": 120230,
-    "gzip_bytes": 32166799,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3a6f4a0cabeb33332d3c23434610d4059684f6964ff5b90fb405809d14a8ce85.jsonl.gz"
+    "sha256": "74a20fc289aeb279f7c0cd50a3d8bf6613961250b168a754944a28f70a79a32a",
+    "bytes": 205310533,
+    "lines": 120249,
+    "gzip_bytes": 32180411,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/74a20fc289aeb279f7c0cd50a3d8bf6613961250b168a754944a28f70a79a32a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -34040,139 +34040,147 @@
     },
     {
       "change_id": "zskxwkoukppvxtplmovtxxoumsmxnwoq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2d44357ff067bdcbc820d4076dd2b54dc2c17269",
+      "immutable": true,
       "summary": "Record what a retry of the two cases stopped on 2026-12-06 needs, in VF-061",
       "body": "At the user's word (2026-12-06), before the two filter-stopped entries (Kafka #24425 callback-ownership-1, Reactor Core #3707 frozen-atomic-transfer-1) are removed from the dead-letter list as a special case: verification/vf-061/ holds, for each, the round, slot and plan digest, assessment folder, generation, view and asset digests, run times, steps and cost, full session ids and Codex threads, workspace, run record, and the queue entry as it stood (home directory written as ~). The six uncommitted files of the plan revision the Kafka run was writing (left untouched by the watcher in workspace proof-line-184837f2ef06b194d9, change pnxkxorr) are copied with their original bytes and listed by SHA-256. VF-061 gains a pointer to it, and a note that transfer-10's cases are now parent forks on Fable xhigh rather than fresh sessions. The user expects to retry the two cases after tuning against false flags or after applying for Daybreak access; the no-fallback policy is unchanged and neither stopped session is continued or forked. Read-only from published records; no transcript read.",
       "log_sha256": "7cfd9e94b9d13d466ce9c8be0abc2d378579c99afea64d2677a549f37d1f52e1"
     },
     {
       "change_id": "nsmzxsqxuqqqwlmoyxnyxtklwpxplkmv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7662c058f0a05ccd3216d5e7b33a1306c13750a2",
+      "immutable": true,
       "summary": "Say in the specification that the release writer's trial has run",
       "body": "At the user's word (2026-12-06), llm-dlc/specification.md's promotion section is brought in line with ARCHITECTURE.md (ztwltlop): the user made the first promotion with sync.py release on 2026-12-05 (0d3841859eb3 from 472c73dab0c1) and considers the trial run, so promotions are made with this writer; the earlier writer (sync.py promote) stays in the code until it is retired and its readers keep working for the promotions it made; the alpha tag name stays until that retirement, which is not built; and the tag ruleset the user set on 2026-12-05 is recorded. CLAUDE.md's promotion bullet is the user's and is proposed to them separately.",
       "log_sha256": "7cfd9e94b9d13d466ce9c8be0abc2d378579c99afea64d2677a549f37d1f52e1"
     },
     {
       "change_id": "zzwtsxlnlkkooxzwvooyozuvxxmqzlok",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7df6302aa46c64fae6882a0413afdffb761a7050",
+      "immutable": true,
       "summary": "Merge the advisor's VF-061 retry record and the specification's promotion wording",
       "body": "Brings in two changes from advisor-notes at the user's word: zskxwkoukppv, verification/vf-061/ with what a retry of the two cases stopped on 2026-12-06 needs (per-case details, full session ids and Codex threads, both queue entries as they stood, Kafka's six uncommitted plan-revision files with their SHA-256) and two lines in VF-061; and nsmzxsqxuqqq, the specification's promotion section saying the release writer's trial has run and the earlier writer stays until it is retired.",
       "log_sha256": "7cfd9e94b9d13d466ce9c8be0abc2d378579c99afea64d2677a549f37d1f52e1"
     },
     {
       "change_id": "ntyykmzvvtukvwvzulyoyplpstmprsom",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ddf5d6fcd8a3bffdc4713100e2692bba6f077b00",
+      "immutable": true,
       "summary": "Apply the user's CLAUDE.md changes after the round-workflow fixes",
       "body": "At the user's word (2026-12-06): the two lines the round-workflow fix brief proposed (write paths relative to the repository or with ~, which sync.py commit and check now enforce; keep raw listings in proof work in files named by path and SHA-256 with case_material.py), and the user's sentence that the release writer's trial has run, so promotions are made with sync.py release while the earlier writer stays until it is retired. Nothing else in CLAUDE.md changed.",
       "log_sha256": "0f01096e97c2869c7a0a604a7bb8b683ce65aaa42e5e5b595de196510502a30a"
     },
     {
       "change_id": "ktonulolrmwqwmwzlmmyurnrypkulvmu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7c43c485debb6761de9192f68f74275bfe0c721f",
+      "immutable": true,
       "summary": "Withdraw one project generation",
       "body": "pr-jackson-core-1825-c5af6af50249-brief is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are, and `brief_queue.py reopen` returns a withdrawn generation with them.",
       "log_sha256": "48f7ba43538e21c0a02780ceee2d94aedba2e6a87165c8149c509149b4d5f2ac"
     },
     {
       "change_id": "yokvtrwnzrvourkrpmwzoupsuynxkwuq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d18d1af27c47e36147e5e84cc4ede07059886902",
+      "immutable": true,
       "summary": "Withdraw one project generation",
       "body": "pr-kafka-24425-8bb0dfe85a66-brief is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are, and `brief_queue.py reopen` returns a withdrawn generation with them.",
       "log_sha256": "d16f7a8b9b5f322e6e47702d44ba8ae106ff1719f976f13788619aba8dbddd52"
     },
     {
       "change_id": "koylwkqkpnkoypxzpnqovvxkowolkmwu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4b3394aadbdc319646c4c335e7b714fbee34fdaa",
+      "immutable": true,
       "summary": "Withdraw one project generation",
       "body": "pr-reactor-core-3707-140bd9117d4d-brief is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are, and `brief_queue.py reopen` returns a withdrawn generation with them.",
       "log_sha256": "d16f7a8b9b5f322e6e47702d44ba8ae106ff1719f976f13788619aba8dbddd52"
     },
     {
       "change_id": "ysytotoqozloxqtzvsqxzlnrsnyzptvk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ecf61e90eae1863b119438675fbb9b695e4d5296",
+      "immutable": true,
       "summary": "Release pr-junit-framework-6307-9d98b7524908-brief from its hold in the dead-letter list",
       "body": "`brief_queue.py release pr-junit-framework-6307-9d98b7524908-brief`: it stays in the list (Identify this file's consumer from the pinned packaging or a built artifact.).",
       "log_sha256": "6842814e912d847cd63f0dabc9dfc6633ef92abb9518faa8473d0df11f56f806"
     },
     {
       "change_id": "zxmmxwrxlownouqrqwsqprtyssrmnzqn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "54cc1761d7dbf2cb790578c413ecf4c0205fc28d",
+      "immutable": true,
       "summary": "Release pr-junit-framework-6307-9d98b7524908-brief from its hold in the dead-letter list",
       "body": "`brief_queue.py release pr-junit-framework-6307-9d98b7524908-brief`: it stays in the list (Identify this file's consumer from the pinned packaging or a built artifact.).",
       "log_sha256": "cc0ac6bc9e9446a1b00eb264aea86ba0691e04654c43368f92c7145a8d7a1fc1"
     },
     {
       "change_id": "nwoqpypsutpoqytxzxwrmwkmnpmolqyn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7e200f47dd6c4bbc646948fca0467f66698ec27d",
+      "immutable": true,
       "summary": "Park the family in-the-loop-concurrency-transfer-10",
       "body": "`brief_queue.py families park`: the family in-the-loop-concurrency-transfer-10 is given no turn until `families unpark` says so. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's order (2026-12-06): released after the concurrency library finishes (transfer-10 first, then proof-follow-ups); parked instead of held in the dead-letter list.",
       "log_sha256": "3c545d7cc47255e7ab03615d33d02aff1798f936f9a53bbdcb0c327546ccb367"
     },
     {
       "change_id": "trxwuqvruyqxyumlqsnrrwpupuptlxty",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bac06d9fc87acc4a99b047ab93f849cd5aae76e6",
+      "immutable": true,
       "summary": "Park the family proof-follow-ups",
       "body": "`brief_queue.py families park`: the family proof-follow-ups is given no turn until `families unpark` says so. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's order (2026-12-06): released after the concurrency library finishes (transfer-10 first, then proof-follow-ups); parked instead of held in the dead-letter list.",
       "log_sha256": "3c545d7cc47255e7ab03615d33d02aff1798f936f9a53bbdcb0c327546ccb367"
     },
     {
       "change_id": "vmnnonztuulnrtslnukzywwzsnqmsxzx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4e1a46479b9c3286cfb9fe1931d8afeca9774f6f",
+      "immutable": true,
       "summary": "Release in-the-loop-concurrency-transfer-10 from its hold in the dead-letter list",
       "body": "`brief_queue.py release in-the-loop-concurrency-transfer-10`: it returns to the brief queue at its place, at the line's bac06d9fc87a.",
       "log_sha256": "52bde71f6e154bb65005bb5e9eee883dd22fa35d5a01e9bfe6a708ffc4fb0624"
     },
     {
       "change_id": "upomyuxnlosoryksrlluprqnsmstvwnp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "63b28c02e27ba5605ff604ea2b85429fbd902a1e",
+      "immutable": true,
       "summary": "Release proof-follow-ups from its hold in the dead-letter list",
       "body": "`brief_queue.py release proof-follow-ups`: it returns to the brief queue at its place, at the line's 4e1a46479b9c.",
       "log_sha256": "52bde71f6e154bb65005bb5e9eee883dd22fa35d5a01e9bfe6a708ffc4fb0624"
     },
     {
       "change_id": "lotptkptzsutsmwzntyltowwzxmytkkp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d62505734ecf6cefbd7a86e2d628cf45dea328a1",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-concurrency-transfer-10 on the brief queue",
       "body": "`brief_queue.py set in-the-loop-concurrency-transfer-10`: {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "2fc6eb0b1fa3f946d180f5bddee6594be0cd78921e38785a06a30a82d21945eb"
     },
     {
       "change_id": "txyzzyxvyqmwystxmlwsukrmpzrnuwks",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "70e0600bc5e58bddb7b0af90767a8cf21bf100fa",
+      "immutable": true,
       "summary": "Name brief_queue.py reopen as the way back for the two stopped cases",
       "body": "The watcher removed both entries at 13:25 UTC with brief_queue.py remove, which withdraws a project generation and keeps its records; brief_queue.py reopen returns it. The VF-061 retry record now says so, beside the other route (a new case in a later round of the library).",
       "log_sha256": "4395087db82239dee08d8f3f19c13bf8516086f86b0e9aaab0ade5a3707b4ff0"
     },
     {
       "change_id": "wlnlzkwzvqrsqyvvvrzwtzsrtmuxxqol",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f3b73e005da3cf5668aeaaa3944b390f0474f1d9",
+      "immutable": true,
       "summary": "Merge the advisor's note on reopening the two stopped cases",
       "body": "Brings in change txyzzyxvyqmw from advisor-notes: one sentence in verification/vf-061/README.md naming brief_queue.py reopen as the way back to the two removed generations when the user retries them.",
       "log_sha256": "4395087db82239dee08d8f3f19c13bf8516086f86b0e9aaab0ade5a3707b4ff0"
     },
     {
       "change_id": "ozwnknqzonumplmtnqvlvrptpnstyznk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8f79b614cbd9521e0c2804e5a9a9ab1789a2292e",
+      "immutable": true,
       "summary": "Ask for the next turn for the family in-the-loop-forked-proving-sessions",
       "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
       "log_sha256": "3a6f4a0cabeb33332d3c23434610d4059684f6964ff5b90fb405809d14a8ce85"
+    },
+    {
+      "change_id": "utruwkymztzrmvokmlyqkrzvkwnpuspu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "74a20fc289aeb279f7c0cd50a3d8bf6613961250b168a754944a28f70a79a32a"
     }
   ],
   "logs": {
@@ -40267,6 +40275,12 @@
       "lines": 38475,
       "gzip_bytes": 11444410,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/745100c79e3a05e2baa7643bed02118472436e73efd399249fe4291f86a19fed.jsonl.gz"
+    },
+    "74a20fc289aeb279f7c0cd50a3d8bf6613961250b168a754944a28f70a79a32a": {
+      "bytes": 205310533,
+      "lines": 120249,
+      "gzip_bytes": 32180411,
+      "url": null
     },
     "74a380a5ed7805f7702b8a5dc94f70fb5926898f1757e6779a0ded3a90d17d06": {
       "bytes": 133633106,
