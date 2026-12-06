@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-06T07:01:31.902Z",
-  "duration_seconds": 1621428,
+  "ended": "2026-12-06T07:25:30.414Z",
+  "duration_seconds": 1622867,
   "stats": {
     "turns": 588,
-    "api_calls": 6330,
-    "tool_calls": 5518,
+    "api_calls": 6333,
+    "tool_calls": 5520,
     "tool_errors": 44,
     "compactions": 21,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 114705,
-      "output_tokens": 4039564,
-      "cache_read_input_tokens": 2157494604,
-      "cache_creation_input_tokens": 12618044
+      "input_tokens": 114713,
+      "output_tokens": 4040515,
+      "cache_read_input_tokens": 2157884007,
+      "cache_creation_input_tokens": 12620437
     }
   },
   "tools": {
-    "Bash": 4930,
+    "Bash": 4932,
     "SendMessage": 220,
     "Edit": 109,
     "Read": 75,
@@ -445,24 +445,24 @@
     {
       "index": 21,
       "started": "2026-12-06T04:26:13.794Z",
-      "ended": "2026-12-06T07:01:31.902Z",
+      "ended": "2026-12-06T07:25:30.414Z",
       "turns": 1,
-      "api_calls": 20,
+      "api_calls": 23,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 9844,
-        "cache_read_input_tokens": 2305354,
-        "cache_creation_input_tokens": 113277
+        "input_tokens": 60,
+        "output_tokens": 10795,
+        "cache_read_input_tokens": 2694757,
+        "cache_creation_input_tokens": 115670
       },
-      "peak_context_tokens": 128905
+      "peak_context_tokens": 131298
     }
   ],
   "log": {
-    "sha256": "d096e4dfce5846890ba8f0014d39ce222730b6078094fdd94544f363af27e178",
-    "bytes": 110894615,
-    "lines": 53397,
-    "gzip_bytes": 18852852,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/d096e4dfce5846890ba8f0014d39ce222730b6078094fdd94544f363af27e178.jsonl.gz"
+    "sha256": "be575ae8a8108506adb8b4d0c71bf1d157844fe6dd91424a942889f22667770c",
+    "bytes": 110925166,
+    "lines": 53422,
+    "gzip_bytes": 18857032,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/be575ae8a8108506adb8b4d0c71bf1d157844fe6dd91424a942889f22667770c.jsonl.gz"
   },
   "subagents": [
     {
@@ -29983,6 +29983,38 @@
       "summary": "Queue a brief to be generated from 1 pull requests: pr-jackson-core-1825-c56f36d76d7b",
       "body": "The list of pull requests ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/pr-jackson-core-1825-c56f36d76d7b-urls.md is copied unchanged to verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/pr-jackson-core-1825-c56f36d76d7b-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-jackson-core-1825-c56f36d76d7b-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "d096e4dfce5846890ba8f0014d39ce222730b6078094fdd94544f363af27e178"
+    },
+    {
+      "change_id": "sqkrrwqnmmwyxvuqoqlvkovpmtqxwsqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "be575ae8a8108506adb8b4d0c71bf1d157844fe6dd91424a942889f22667770c"
+    },
+    {
+      "change_id": "stzwoqzqkkmzrwvlxoqlwynoppqpuolq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release round 3 of in-the-loop-concurrency-proof-library",
+      "body": "Each membership of round 3 of the brief in-the-loop-concurrency-proof-library (plan 77ba344f7932) has its record under llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/3/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
+      "log_sha256": "be575ae8a8108506adb8b4d0c71bf1d157844fe6dd91424a942889f22667770c"
+    },
+    {
+      "change_id": "rnksuqwotkqrrkvrvotulrvpponkktzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-reactor-core-3707-140bd9117d4d-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "be575ae8a8108506adb8b4d0c71bf1d157844fe6dd91424a942889f22667770c"
+    },
+    {
+      "change_id": "ktmklpvvolyuvnvkmkuvuktusunokuyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-c56f36d76d7b-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "be575ae8a8108506adb8b4d0c71bf1d157844fe6dd91424a942889f22667770c"
     }
   ],
   "logs": {
@@ -33818,6 +33850,12 @@
       "lines": 49867,
       "gzip_bytes": 17203714,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/bdad4f24f1bd7a622c82d887881fa9db1c225205e42751baf8df8a125cc2cfd2.jsonl.gz"
+    },
+    "be575ae8a8108506adb8b4d0c71bf1d157844fe6dd91424a942889f22667770c": {
+      "bytes": 110925166,
+      "lines": 53422,
+      "gzip_bytes": 18857032,
+      "url": null
     },
     "bea50ef4fc053a1546bb60b8e07d1a82651a65a6adc481c81ec7f45ebfd76085": {
       "bytes": 102880461,
