@@ -1,0 +1,142 @@
+{
+ "accepts": "parent",
+ "blockers": [],
+ "costs": {
+  "executions": [
+   {
+    "actualUsd": 5.054056,
+    "basis": "the run's turns",
+    "for": "pr-jackson-core-1825-e23fc43d478d",
+    "phase": "generate",
+    "run": "pr-jackson-core-1825-e23fc43d478d-generate",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 1.650357,
+    "basis": "the run's turns",
+    "for": "pr-jackson-core-1825-e23fc43d478d-brief",
+    "phase": "setup",
+    "run": "pr-jackson-core-1825-e23fc43d478d-brief-setup",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 12.720495,
+    "basis": "the run's turns",
+    "for": "pr-jackson-core-1825-e23fc43d478d-brief",
+    "phase": "domain",
+    "run": "pr-jackson-core-1825-e23fc43d478d-brief",
+    "turns": 4,
+    "unknownTurns": 1
+   }
+  ],
+  "note": "each execution once, by its run; a turn that reported no cost and an execution with no cost record are counted and not priced",
+  "totals": {
+   "actualUsd": 19.424908,
+   "estimatedUsd": 0.0,
+   "executions": 3,
+   "referenced": 0,
+   "reservedUsd": 0.0,
+   "starts": 3,
+   "turns": 10,
+   "unknownTurns": 1,
+   "unpricedExecutions": 0
+  }
+ },
+ "decision": "On the repaired Jackson class, can the compiled local store and the enabled peer link preserve the installation returned by the exchange under an explicit two-frame precondition? Which precondition or original instruction first remains unproved from the public caller?",
+ "denominator": {
+  "byOutcome": {
+   "reported": 1
+  },
+  "members": 1,
+  "positions": 1
+ },
+ "exposures": [],
+ "family": "in-the-loop-concurrency-proof-library",
+ "line": "b78ebbe834a7460fe318680b5499fa18e49d62a5",
+ "members": [
+  {
+   "arm": "repaired-stack-local",
+   "assessment": "pool-link-coverage-4",
+   "attempt": "reassessment",
+   "case": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4",
+   "entry": "pr-jackson-core-1825-e23fc43d478d",
+   "forkLife": "round",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "fork": {
+      "at": "2026-12-06T17:50:08Z",
+      "life": "round",
+      "of": "c3caedf3-7925-4cdf-aaa2-f3c5885dabb1",
+      "session": "f2d420a9-49cd-4193-81a1-867953f1d29d"
+     },
+     "generation": "6770ccd743e202d115e251dd647dd576dfd355ce7a31f502fbcd5d0b33cf60f5",
+     "landed": {
+      "pr-jackson-core-1825-e23fc43d478d-brief": "lzrknztv Merge the single-agent run pr-jackson-core-1825-e23fc43d478d-brief into the line",
+      "pr-jackson-core-1825-e23fc43d478d-brief-setup": "mtntwuxr Merge the single-agent run pr-jackson-core-1825-e23fc43d478d-brief-setup into the line"
+     },
+     "mode": "ordinary",
+     "requestedMode": "ordinary",
+     "runs": {
+      "domain": {
+       "client": "codex",
+       "forkOf": "c3caedf3-7925-4cdf-aaa2-f3c5885dabb1",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-jackson-core-1825-e23fc43d478d-brief",
+       "session": "f2d420a9-49cd-4193-81a1-867953f1d29d"
+      },
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-jackson-core-1825-e23fc43d478d-generate",
+       "session": "b10c21a7-45cd-4b3d-8cce-220adad19929"
+      },
+      "setup": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-opus-5-5",
+       "run": "pr-jackson-core-1825-e23fc43d478d-brief-setup",
+       "session": "5e0886d5-d87f-4105-ba8b-fa1627b42009"
+      }
+     },
+     "toolRevision": "3baf0c39cc37fe09a1ee1ef9ea49ce9155fe4e7c",
+     "viewSha256": "1b2b55251a59a233d2b157d2d456d57f3de2a237bb5f0483a0a1c6aa0ee4cf0a"
+    },
+    "entry": "pr-jackson-core-1825-e23fc43d478d-brief",
+    "evidence": {
+     "commit": "b78ebbe834a7460fe318680b5499fa18e49d62a5",
+     "review": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/review.json",
+     "reviewSha256": "8d6a7e554b0b7e2634bf36fa2b70181eb6905a54283a582bb6d590de790a01dd"
+    },
+    "note": "reported; a reported review may still hold open proof obligations",
+    "state": "reported"
+   },
+   "position": "jackson-recycler",
+   "provingSession": "in-the-loop-concurrency-proof-library/codex",
+   "requested": {
+    "mode": "ordinary",
+    "session": "fresh",
+    "view": "repaired-local-step"
+   },
+   "slot": "jackson-recycler--pool-link-coverage-4",
+   "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+   "workType": "shared-change"
+  }
+ ],
+ "pairs": [],
+ "parent": "in-the-loop-concurrency-proof-library",
+ "planSha256": "773e78ceb0aa18283079e197eb932387f1478c5f50dd2f09da01e57ded50367b",
+ "round": "4",
+ "schema": "round-results/v1",
+ "sealSha256": "ee44f0ab4600f6d7206c22ad761d1460f1310aa0ad223cd8053ca9890665f746",
+ "sealedAt": "2026-12-06T18:32:38Z",
+ "waited": {
+  "since": "2026-12-06T16:58:08Z",
+  "until": "2026-12-06T18:32:38Z"
+ }
+}
