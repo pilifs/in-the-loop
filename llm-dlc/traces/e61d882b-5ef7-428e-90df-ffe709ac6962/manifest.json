@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-06T08:33:24.902Z",
-  "duration_seconds": 1626941,
+  "ended": "2026-12-06T08:33:54.452Z",
+  "duration_seconds": 1626971,
   "stats": {
     "turns": 593,
-    "api_calls": 6401,
-    "tool_calls": 5585,
+    "api_calls": 6404,
+    "tool_calls": 5588,
     "tool_errors": 45,
     "compactions": 21,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 114873,
-      "output_tokens": 4098061,
-      "cache_read_input_tokens": 2170378307,
-      "cache_creation_input_tokens": 12719631
+      "input_tokens": 114879,
+      "output_tokens": 4100343,
+      "cache_read_input_tokens": 2171072186,
+      "cache_creation_input_tokens": 12721864
     }
   },
   "tools": {
-    "Bash": 4989,
+    "Bash": 4992,
     "SendMessage": 225,
     "Edit": 109,
     "Read": 75,
@@ -446,24 +446,24 @@
     {
       "index": 21,
       "started": "2026-12-06T04:26:13.794Z",
-      "ended": "2026-12-06T08:33:24.902Z",
+      "ended": "2026-12-06T08:33:54.452Z",
       "turns": 6,
-      "api_calls": 91,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 220,
-        "output_tokens": 68341,
-        "cache_read_input_tokens": 15189057,
-        "cache_creation_input_tokens": 214864
+        "input_tokens": 226,
+        "output_tokens": 70623,
+        "cache_read_input_tokens": 15882936,
+        "cache_creation_input_tokens": 217097
       },
-      "peak_context_tokens": 230494
+      "peak_context_tokens": 232725
     }
   ],
   "log": {
-    "sha256": "b2266289ab84766665771f7b338bad25492e0ab551c0648097456943bf6638f2",
-    "bytes": 112025686,
-    "lines": 54034,
-    "gzip_bytes": 19016823,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/b2266289ab84766665771f7b338bad25492e0ab551c0648097456943bf6638f2.jsonl.gz"
+    "sha256": "702a9938ebb05a0900b7354d368b176f6868837ecccefd25c25d26b96fba7c05",
+    "bytes": 112055099,
+    "lines": 54053,
+    "gzip_bytes": 19021934,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/702a9938ebb05a0900b7354d368b176f6868837ecccefd25c25d26b96fba7c05.jsonl.gz"
   },
   "subagents": [
     {
@@ -30176,6 +30176,22 @@
       "summary": "Move in-the-loop-proof-storage-two-drives on the brief queue",
       "body": "in-the-loop-proof-storage-two-drives (queued) is moved after in-the-loop-promotion-log-throughput on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "b2266289ab84766665771f7b338bad25492e0ab551c0648097456943bf6638f2"
+    },
+    {
+      "change_id": "myxzmrqtxyxlnvounlnsyrosuqmmqovo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record VF-122: case proof work starts fresh sessions, though most successes came from long ones",
+      "body": "At the user's request (2026-12-06), a finding to revisit later: round members' case phases start fresh sessions (forced by the dispatcher, and declared by round views unless they fork), while the user observes that most proof successes came from long-running sessions. It records the night's evidence (the library's long session progressed while fresh member sessions lost cases to workflow faults, re-read the basics, and took both filter stops), the options (fork a parent or proving session, one long session taking several cases in turn, fresh only where independence pays, settings per case through the fix brief's item 11), and the open question of transfer-10's own session. Nothing changes meanwhile.",
+      "log_sha256": "702a9938ebb05a0900b7354d368b176f6868837ecccefd25c25d26b96fba7c05"
+    },
+    {
+      "change_id": "rlkznvtwkyypwstkkvxknolowuqvmwmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move apache-kafka-30-pr-project-affinity on the brief queue",
+      "body": "apache-kafka-30-pr-project-affinity (queued) is moved after in-the-loop-proof-storage-two-drives on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "702a9938ebb05a0900b7354d368b176f6868837ecccefd25c25d26b96fba7c05"
     }
   ],
   "logs": {
@@ -32453,6 +32469,12 @@
       "bytes": 110725994,
       "lines": 53274,
       "gzip_bytes": 18832218,
+      "url": null
+    },
+    "702a9938ebb05a0900b7354d368b176f6868837ecccefd25c25d26b96fba7c05": {
+      "bytes": 112055099,
+      "lines": 54053,
+      "gzip_bytes": 19021934,
       "url": null
     },
     "7032dc319e3048de09df14ab220da56adc62d190eefb16a88fd588a5849e935f": {
