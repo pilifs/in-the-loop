@@ -14,6 +14,7 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import immutable
 
 import families
+import proving
 import rounds
 
 STAGES = ("generate", "setup", "domain")
@@ -687,9 +688,14 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
             else:
                 target["finished"] = [run, token]
             acknowledge = parked = resume = None
-        def settings(e):
-            return {**api.effective(data, e), "workspace": "proof-line-" + digest(e["project"])[:18], "cycles": "1",
-                    "session": "new", "generateSession": "new", "memory": str(policy["sessionGiB"]) + "G"}
+        def settings(e, stage=None):
+            s = {**api.effective(data, e), "workspace": "proof-line-" + digest(e["project"])[:18], "cycles": "1",
+                 "session": "new", "generateSession": "new", "memory": str(policy["sessionGiB"]) + "G"}
+            if stage == "domain" and (key := proving.key_of(e)):
+                # A turn of a proving session (proving.py): in the session's own workspace, continuing its session,
+                # or starting the key's first one (and the first after a provider's flag closed the one before).
+                s.update(workspace=proving.workspace(key), session=proving.session_for(data, key) or "new")
+            return s
         # Where a phase stands whose run has stopped, read from its records: only when the queue can read how a run
         # ended and the runner which jobs are a run's own, and the policy has the dispatcher land by itself.
         stands = None
@@ -716,6 +722,9 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     e["scopeHeld"] = held
                 else:
                     e.pop("scopeHeld", None)
+            if row["due"] == "domain-start" and not row["why"] and proving.key_of(e):
+                # Its proving session has one turn at a time: it waits in the session's inbox, and holds nobody up.
+                row["why"] = proving.busy(data, e)
             if row["waiting"] or row["attention"]:
                 # No agent is at work for it: it gives its session reservation back, once, and keeps its case open.
                 key = "waiting" if row["waiting"] else "attention"
@@ -892,8 +901,18 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     # Project sessions are exclusive. A product brief resumes its own last session.
                     from copy import deepcopy
                     remembered = deepcopy(remembered)
+                    starts_with = settings(entry, kind)
+                    if differs := rounds.settings_differ((entry.get("member") or {}).get("settings"), kind, starts_with):
+                        # Never on other settings than its membership resolved: a hand step that was missed, or one
+                        # that was made, does not decide who works a member (`brief_queue.py set` on a member says so).
+                        raise ValueError(f"{entry['name']} would start its {kind} phase on other settings than its membership "
+                                         f"resolved ({'; '.join(differs)}): nothing is started. `brief_queue.py rounds` shows "
+                                         f"the resolved settings")
                     try:
-                        out = api.step(root, data, entry, settings(entry), row["due"], False) or {}
+                        out = api.step(root, data, entry, starts_with, row["due"], False) or {}
+                        if kind == "domain" and (key := proving.key_of(entry)):
+                            proving.began(data, key, entry, run, out.get("session") or (None if starts_with["session"] == "new" else starts_with["session"]),
+                                          client=starts_with.get("client"), family=families.key_of(entry), at=clock())
                     finally:
                         for key, value in remembered.items():
                             if value is None:

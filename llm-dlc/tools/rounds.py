@@ -65,11 +65,70 @@ LINE_VIEW = "line"   # the line as it stands: what every submission saw until 20
 # What a member's outcome may be. `reported` needs the landed review of the very same question; it may still hold
 # open proof obligations. The others are terminal dispositions with their own evidence and reason; `pending` is not
 # terminal, and a round with a pending member is not sealed.
-TERMINAL = ("reported", "observed", "blocked", "withdrawn", "refused", "budget-stopped")
+TERMINAL = ("reported", "observed", "blocked", "withdrawn", "refused", "budget-stopped", "held-by-policy")
+# A member set aside by a policy, not by a blocker a fix can lift (`brief_queue.py hold NAME --policy KIND`): its
+# outcome is `held-by-policy`, and the seal and the brief's restart say so in these words. Until 2026-12-06 such a
+# member read as `blocked`, and a brief could take a provider's filter stop for a case to repair and declare again.
+POLICIES = {"provider-filter-stop": "held by policy after a provider filter stop"}
+POLICY_NOTE = ("the case is neither retried nor rerouted to another model or client (the user's policy; VF-061): replace the "
+               "position, or work without it")
+
+
+# What a parent may settle for the phases of its members (since 2026-12-06; until then a released member had its
+# kind's defaults, and the watcher changed each one by hand between two of its phases): who works the phase, with
+# which model and effort, and for the domain phase in which session (proving.py). A family's own settings say it for
+# every member of the family (`brief_queue.py families set KEY members.PHASE.FIELD=VALUE`), a round's declaration for
+# its round (`settings`), and a position for itself. The setup phase's client is the setup tool's own.
+PHASE_FIELDS = {"generate": ("client", "model", "effort"), "setup": ("model", "effort"), "domain": ("client", "model", "effort", "session")}
+SETTING_KEYS = {("generate", "client"): "generateClient", ("generate", "model"): "generate", ("generate", "effort"): "generateEffort",
+                ("setup", "model"): "setup", ("setup", "effort"): "setupEffort",
+                ("domain", "client"): "client", ("domain", "model"): "model", ("domain", "effort"): "effort"}
+CLIENTS = ("claude", "codex")
+SESSION_KEY = re.compile(r"[a-z0-9][a-z0-9-]{0,47}/(?:" + "|".join(CLIENTS) + ")")
 
 
 class Problem(ValueError):
     pass
+
+
+def checked_settings(value, what: str) -> dict:
+    """Member settings in their one form, {PHASE: {FIELD: VALUE}}, or Problem saying what is wrong with them."""
+    if value is None:
+        return {}
+    said = "; ".join(f"{phase}: {', '.join(fields)}" for phase, fields in PHASE_FIELDS.items())
+    if not isinstance(value, dict):
+        raise Problem(f"{what}: `settings` is a table of phases, each with its fields ({said})")
+    out = {}
+    for phase, fields in value.items():
+        if phase not in PHASE_FIELDS or not isinstance(fields, dict):
+            raise Problem(f"{what}: `settings` has the phases {', '.join(PHASE_FIELDS)}, each a table of its fields ({said}), not {phase!r}")
+        for field, given in fields.items():
+            if field not in PHASE_FIELDS[phase]:
+                raise Problem(f"{what}: the {phase} phase has the settings {', '.join(PHASE_FIELDS[phase])}, not {field!r}")
+            if not isinstance(given, str) or not given.strip():
+                raise Problem(f"{what}: {phase}.{field} is a text, not {given!r}")
+            if field == "client" and given not in CLIENTS:
+                raise Problem(f"{what}: {phase}.client is one of {', '.join(CLIENTS)}, not {given!r}")
+            if field == "session" and given not in ("fresh", "family") and not SESSION_KEY.fullmatch(given):
+                raise Problem(f"{what}: domain.session is `fresh` (a session of the case's own), `family` (the family's proving "
+                              f"session for the phase's client) or a proving session's key (FAMILY/CLIENT), not {given!r}")
+            out.setdefault(phase, {})[field] = given.strip()
+    return out
+
+
+def merged_settings(*tables) -> dict:
+    """Member settings laid over one another, the later table's fields over the earlier one's."""
+    out = {}
+    for table in tables:
+        for phase, fields in (table or {}).items():
+            out.setdefault(phase, {}).update(fields)
+    return {phase: fields for phase, fields in out.items() if fields}
+
+
+def settings_differ(resolved: dict | None, stage: str, s: dict) -> list[str]:
+    """Where the settings S a phase is about to start with differ from what its membership resolved for the stage."""
+    return [f"{stage}.{field}: {s.get(SETTING_KEYS[stage, field])!r}, resolved {want!r}" for field, want in ((resolved or {}).get(stage) or {}).items()
+            if (stage, field) in SETTING_KEYS and s.get(SETTING_KEYS[stage, field]) != want]
 
 
 def digest(value) -> str:
@@ -178,7 +237,7 @@ def normalized(document) -> dict:
     if document.get("schema") not in (None, DECLARATION):
         raise Problem(f"a round's declaration has the schema {DECLARATION}, not {document.get('schema')!r}")
     unknown = set(document) - {"schema", "parent", "family", "round", "phase", "amends", "requires", "decision", "accepts", "policy",
-                               "views", "positions", "planSha256", "exclusive"}
+                               "views", "positions", "planSha256", "exclusive", "settings"}
     if unknown:
         raise Problem(f"a round's declaration has no field {', '.join(sorted(unknown))}")
     parent, round_ = document.get("parent"), _round_id(document.get("round"))
@@ -218,6 +277,7 @@ def normalized(document) -> dict:
         raise Problem("`policy` may say what becomes of the positions that no longer fit the budget: {\"budget\": \"park\"} (they "
                       "wait, with the family; the default) or {\"budget\": \"seal\"} (they are recorded as budget-stopped and "
                       "the round returns)")
+    round_settings = checked_settings(document.get("settings"), "the round")
     rows = document.get("positions")
     if not isinstance(rows, list) or not rows:
         raise Problem("`positions` lists the round's positions, in order: a round is finite and has at least one")
@@ -225,7 +285,7 @@ def normalized(document) -> dict:
     for i, row in enumerate(rows, 1):
         if not isinstance(row, dict):
             raise Problem(f"position {i} is a table")
-        unknown = set(row) - {"position", "case", "url", "revisions", "workType", "writes", "after", "members", "producer", "note"}
+        unknown = set(row) - {"position", "case", "url", "revisions", "workType", "writes", "after", "members", "producer", "note", "settings"}
         if unknown:
             raise Problem(f"position {i} has no field {', '.join(sorted(unknown))}")
         key = row.get("position")
@@ -326,11 +386,17 @@ def normalized(document) -> dict:
             slots.add(member["slot"])
             questions.add((url, assessment))
             out.append(member)
+        own_settings = checked_settings(row.get("settings"), f"position {key}")
+        shared = merged_settings(round_settings, own_settings).get("domain", {}).get("session", "fresh")
+        if shared != "fresh" and any(m["mode"] == "blind" for m in out):
+            raise Problem(f"position {key}: a case that shares a proving session (`domain.session: {shared}`) is assisted, and is "
+                          f"labelled so: it cannot be `blind`. A blind member works in a session of its own")
         if len(out) > 1 and any(m["assessment"] is None for m in out) and any(views[m["view"]]["mode"] != "ordinary" for m in out):
             raise Problem(f"position {key}: two arms under declared views each have an assessment key of their own. An arm with "
                           f"none works in the pair's own folder, so the other works inside the other's folder and cannot be hidden from it")
         positions.append({"position": key, "url": url, **({"revisions": {"parent": pins["parent"], "fix": pins["fix"]}} if pins else {}),
                           "workType": work, "writes": writes, "after": list(dict.fromkeys(after)), "members": out,
+                          **({"settings": own_settings} if own_settings else {}),
                           **({"note": str(row["note"])} if row.get("note") else {})})
     names = {p["position"] for p in positions}
     for p in positions:
@@ -368,6 +434,7 @@ def normalized(document) -> dict:
            "views": {name: view for name, view in sorted(views.items()) if name == LINE_VIEW or any(
                m["view"] == name for p in positions for m in p["members"])},
            **({"exclusive": {"through": _round_id(exclusive["through"])}} if exclusive else {}),
+           **({"settings": round_settings} if round_settings else {}),
            "positions": positions}
     if out.get("amends") == round_:
         raise Problem("a round cannot amend itself: an amendment is a round of its own")
@@ -385,13 +452,15 @@ def normalized(document) -> dict:
 def memberships(declaration: dict) -> list[dict]:
     """Every membership of a declaration, in the declared order: one row a slot."""
     return [{"position": p["position"], "url": p["url"], "revisions": p.get("revisions"), "workType": p["workType"],
-             "writes": p["writes"], "after": p["after"], **m} for p in declaration["positions"] for m in p["members"]]
+             "writes": p["writes"], "after": p["after"],
+             **({"settings": both} if (both := merged_settings(declaration.get("settings"), p.get("settings"))) else {}), **m}
+            for p in declaration["positions"] for m in p["members"]]
 
 
 def differs(old: dict, new: dict) -> list[str]:
     """Where two declarations of one round differ, in words: for the refusal of a changed sealed manifest."""
     out = []
-    for key in ("parent", "family", "phase", "amends", "requires", "decision", "accepts", "policy", "exclusive"):
+    for key in ("parent", "family", "phase", "amends", "requires", "decision", "accepts", "policy", "exclusive", "settings"):
         if old.get(key) != new.get(key):
             out.append(f"`{key}`")
     a, b = {m["slot"]: m for m in memberships(old)}, {m["slot"]: m for m in memberships(new)}
@@ -511,7 +580,10 @@ def membership_record(declaration: dict, member: dict, entry: dict | None, *, fa
             "pinned": member.get("revisions"), "assessment": member["assessment"], "arm": member["arm"],
             "attempt": member["attempt"], **({k: member[k] for k in ("of", "reason", "changedInputs", "repairInformed") if k in member}),
             # A rerun that knows of a repair is an assisted one, whatever its view is called, and is never read as a blind arm.
-            **({"label": "assisted"} if member.get("repairInformed") else {}),
+            # So is a case that shares a proving session: the session knows the cases it worked before.
+            **({"label": "assisted"} if member.get("repairInformed") or ((entry or {}).get("member") or {}).get("proving") else {}),
+            **({"provingSession": entry["member"]["proving"]} if ((entry or {}).get("member") or {}).get("proving") else {}),
+            **({"settings": member["settings"]} if member.get("settings") else {}),
             "operation": member["operation"], "workType": member["workType"], "writes": member["writes"], "after": member["after"],
             "requested": {"mode": member["mode"], "session": member["session"], "view": member["view"], "viewSha256": view["sha256"]},
             "view": view, "entry": entry.get("name") if entry else None, "case": entry.get("project") if entry else None,
@@ -532,7 +604,9 @@ def outcome_of(member_record: dict, entry: dict | None, where: str | None, facts
         seen = facts.observed(member_record)
         if seen:
             return {"state": "observed", "evidence": seen, "note": "a landed review taken as an input: nothing ran for this round"}
-        return {"state": "refused", "why": "the review it observes is not on the landed line as named, reported for this question"}
+        looked = getattr(facts, "missing", None)
+        return {"state": "refused", "why": (looked(member_record) if looked else None)
+                or "the review it observes is not on the landed line as named, reported for this question"}
     if entry is None:
         return {"state": "pending", "why": "no queue entry is bound to it yet: its release has not finished"}
     if stop := facts.stopped(entry):
@@ -552,6 +626,10 @@ def outcome_of(member_record: dict, entry: dict | None, where: str | None, facts
     if where == "deadLetter":
         mark = entry.get("deadLetter") or {}
         blocker = mark.get("blocker") or {}
+        if blocker.get("kind") == "policy":
+            said = POLICIES.get(blocker.get("policy")) or f"held by policy ({blocker.get('policy')})"
+            return {"state": "held-by-policy", "entry": entry["name"], "policy": blocker.get("policy"), "stage": blocker.get("stage"),
+                    "why": f"{said}: {blocker.get('why') or 'no reason was given'}", "note": POLICY_NOTE}
         return {"state": "blocked", "entry": entry["name"], "blocker": blocker.get("kind"), "stage": blocker.get("stage"),
                 "why": blocker.get("why") or "set aside in the dead-letter list",
                 **({"held": mark["hold"]} if mark.get("hold") else {})}
@@ -612,6 +690,7 @@ def results(declaration: dict, records: dict[str, dict], outcomes: dict[str, dic
                      "attempt": m["attempt"], "operation": m["operation"], "workType": m["workType"],
                      "requested": {"mode": m["mode"], "session": m["session"], "view": m["view"]},
                      "entry": (records.get(m["slot"]) or {}).get("entry"), "case": (records.get(m["slot"]) or {}).get("case"),
+                     **{k: records[m["slot"]][k] for k in ("label", "provingSession") if (records.get(m["slot"]) or {}).get(k)},
                      "outcome": o, **({"exposures": exposures[m["slot"]]} if exposures.get(m["slot"]) else {})})
     counts = {}
     for row in rows:
@@ -648,9 +727,14 @@ def summary_text(receipt: dict, receipt_path: str) -> str:
     if receipt["pairs"]:
         lines += ["", "**Pairs.** " + "; ".join(
             f"{p['position']}: " + ("paired" if p["paired"] else "unpaired (" + "; ".join(p["unpaired"]) + ")") for p in receipt["pairs"])]
-    if receipt["blockers"]:
+    policy_held = [b for b in receipt["blockers"] if b["state"] == "held-by-policy"]
+    if policy_held:
+        lines += ["", f"**Held by policy.** Not blocked cases: nothing repairs or returns them. Here {POLICY_NOTE}:"]
+        lines += [f"- {b['slot']} ({b['url']}): {b.get('why')}" for b in policy_held]
+    blocked = [b for b in receipt["blockers"] if b["state"] != "held-by-policy"]
+    if blocked:
         lines += ["", "**Blockers returned to you.** These positions stay in the denominator with their own evidence and reason:"]
-        lines += [f"- {b['slot']} ({b['url']}): {b['state']}" + (f", {b['why']}" if b.get("why") else "") for b in receipt["blockers"]]
+        lines += [f"- {b['slot']} ({b['url']}): {b['state']}" + (f", {b['why']}" if b.get("why") else "") for b in blocked]
     if receipt["exposures"]:
         lines += ["", "**Exposures.** What a worker saw, or could be shown to have reached, beyond its declared view:"]
         lines += [f"- {x['slot']}: {x['route']} ({x['kind']}): {x['what']}" for x in receipt["exposures"]]

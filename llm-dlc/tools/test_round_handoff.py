@@ -54,6 +54,8 @@ class Campaign(Agents):
         self.line_files, self.line_n = {}, 0      # the landed line: what each landing and each commit put on it
         self.prompts, self.case_steps, self.peak = {}, [], {"running": 0, "parents": 0}
         self.reported_already, self.refuse_step, self.job_out, self.job_back = {}, {}, {}, {}
+        self.bad_handoff = set()                  # entries whose setup leaves a handoff the domain gate refuses
+        self.case_starts = []                     # what each phase of a case was started with, as the dispatcher gave it
         self.spend = {}                           # run -> cents its turns reported
         # Views (worker_view.py): what each case run was given to hide, the made-up log of its session, and the line as
         # it stood at a commit a view names as its snapshot.
@@ -128,6 +130,8 @@ class Campaign(Agents):
                   mock.patch.object(worker_view, "blobs", lambda root, commit, prefix: listing(
                       self.line_files if commit == "HEAD" else self.snapshots.get(commit, {}), prefix)),
                   mock.patch.object(brief_queue, "landed_is_file", lambda root, path: path in self.line_files),
+                  mock.patch.object(brief_queue, "landed_reviews", lambda root, pull: sorted(
+                      f for f in self.line_files if f.startswith(f"verification/projects/made/up/{pull.rsplit('/', 1)[1]}/") and f.endswith("/review.json"))),
                   mock.patch.object(proof_line, "HostBudget", lambda root: self.budget),
                   mock.patch.object(proof_line, "run_spent", lambda root, run: self.spent(run)),
                   mock.patch.dict(os.environ, {"VERIFY_REPO_STORE": ""})):
@@ -241,6 +245,11 @@ class Campaign(Agents):
             stage = due.split("-")[0]
             run = e["name"] if stage == "domain" else f"{e['name']}-{stage}"
             began, session = self.tick(), f"{len(self.case_steps):08x}-0000-4000-8000-00000000cafe"
+            continued = stage == "domain" and s.get("session") not in (None, "new", "previous")
+            session = s["session"] if continued else session   # a turn of a session that is there (proving.py), or a new one
+            who = {"generate": ("generateClient", "generate", "generateEffort"), "setup": (None, "setup", "setupEffort"), "domain": ("client", "model", "effort")}[stage]
+            self.case_starts.append({"run": run, "stage": stage, "with": tuple(s.get(k) if k else None for k in who), "session": session,
+                                     "fresh": not continued, "workspace": s.get("workspace")})
             narrowed = {}
             if given := os.environ.get("ITL_PROOF_VIEW"):   # single_run.py makes the checkout hold only the view here
                 self.views_given[run] = given
@@ -258,13 +267,14 @@ class Campaign(Agents):
                 self.transcript(session).write_text("".join(json.dumps(row) + "\n" for row in self.case_logs.get(run, [{"type": "user"}])))
             e["runs"][stage], e["state"] = run, stage
             self.note_running()
-            return {"started": run}
+            return {"started": run, "session": session}
         if due.endswith("-land"):
             data["landings"] = {"n": brief_queue.dead_letter.landings(data) + 1, "commit": f"line-{self.line_n + 1}", "at": brief_queue.now()}
             self.land(f"{e['name']} {due}", [e["project"]])
         if due == "brief":
             child = self.case_entry(e["project"], e["name"] + "-brief", False, "", None)
             child["generatedBy"] = e["name"]
+            child["settings"] = brief_queue.generated_settings(e)   # as the real step does: its list's own, but the generation's
             brief_queue.placed(data["entries"], child, "after", e["name"])
             e["queued"] = child["name"]
         if due == "notes":
@@ -272,7 +282,8 @@ class Campaign(Agents):
             pair = json.loads((folder / "comparison.json").read_bytes())
             (folder / "handoff.json").write_text(json.dumps({
                 "url": pair["url"], "revisions": {"parent": PARENT_PIN, "fix": FIX_PIN}, "lock": str((folder / "lock").relative_to(self.root)),
-                "lockSha256": immutable.digest(b"pins"), "tasks": [{"jobStatus": "passed", "receiptKey": "key", "jobReceiptSha256": "receipt"}]}))
+                "lockSha256": immutable.digest(b"pins"),
+                "tasks": [{"jobStatus": "failed" if e["name"] in self.bad_handoff else "passed", "receiptKey": "key", "jobReceiptSha256": "receipt"}]}))
         if due == "checkpoint" and e.get("generatedBy"):
             pair = json.loads((folder / "comparison.json").read_bytes())
             (folder / "review.json").write_text(json.dumps({
@@ -335,6 +346,18 @@ class Campaign(Agents):
 
     def gate(self) -> dict | None:
         return family_gate.read(brief_queue.gate_file(self.root))
+
+    def fable(self, parent: str, *more: str) -> None:
+        """The family's members are worked by Fable at xhigh, generation and proof (the user's routing of 2026-12-06)."""
+        code, _, err = self.queue("families", "set", parent, *[f"members.{phase}.{field}={value}" for phase in ("generate", "domain")
+                                                                for field, value in zip(("client", "model", "effort"), FABLE)], *more)
+        self.assertEqual(code, 0, err)
+
+    def began(self, run: str) -> dict:
+        return next(row for row in self.case_starts if row["run"] == run)
+
+
+FABLE = ("claude", "claude-fable-5-2", "xhigh")
 
 
 def position(name: str, number: int, **more) -> dict:
@@ -765,6 +788,10 @@ class WhoAPieceOfWorkIsFor(Campaign):
         self.drain()
         receipt = json.loads((self.root / self.named(third)["rounds"]["1"]["results"]).read_text())
         self.assertEqual(receipt["denominator"]["byOutcome"], {"refused": 1})
+        why = receipt["members"][0]["outcome"]["why"]
+        self.assertIn(f"is a reported review of {url(62)} under the assessment original. Looked for: the review as named", why)
+        self.assertIn("There: no review of this pull request", why)
+        self.assertIn(why, (self.root / self.named(third)["rounds"]["1"]["summary"]).read_text())
 
     def test_a_repeat_of_a_sealed_attempt_is_a_reassessment_that_names_it_and_never_a_first_attempt_under_a_new_key(self):
         parent = self.product("campaign-brief.md")
@@ -861,9 +888,41 @@ class WhoAPieceOfWorkIsFor(Campaign):
         record = lambda **more: {"url": url(61), "assessment": None, "origin": {"review": review, "commit": "c" * 40}, **more}
         self.assertEqual(facts.observed(record())["review"], review)
         self.assertEqual(facts.observed(record(pinned={"parent": PARENT_PIN, "fix": FIX_PIN}))["revisions"], {"parent": PARENT_PIN, "fix": FIX_PIN})
-        for other in (record(url=url(62)), record(assessment="second"), record(pinned={"parent": PARENT_PIN, "fix": "d" * 40}),
-                      record(origin={"review": review, "commit": "e" * 40})):
+        for other in (record(url=url(62)), record(assessment="second"), record(pinned={"parent": PARENT_PIN, "fix": "d" * 40})):
             self.assertIsNone(facts.observed(other), other)
+        # What was looked for and what is there, when nothing matches (until 2026-12-06: "not on the landed line as named").
+        why = facts.missing(record(assessment="second", pinned={"parent": PARENT_PIN, "fix": FIX_PIN}))
+        self.assertIn(f"is a reported review of {url(61)} at {PARENT_PIN[:12]}..{FIX_PIN[:12]} under the assessment second", why)
+        self.assertIn(f"There: {review} (reported, assessment original, {PARENT_PIN[:12]}..{FIX_PIN[:12]})", why)
+        self.assertIn(f"There: {review} (reported, of {url(61)}, assessment original", facts.missing(record(url=url(62))))
+        self.assertIn("no review of this pull request", facts.missing(record(url=url(62), origin={"review": "verification/projects/made/up/62/x/review.json", "commit": "c" * 40})))
+
+    def test_an_observed_review_is_found_by_what_identifies_it_when_the_commit_or_the_path_it_names_is_not_on_the_line(self):
+        """Kafka #24425 on 2026-12-05 (kafka-owner--protocol-1): the member named the review's path at a commit that a
+        rewrite of the line's history had replaced since. The review was on the line, reported for that very question,
+        and the member was refused."""
+        maker, other = self.standalone(61), self.standalone(63)
+        self.drain()
+        review = self.case_folder(61, None) + "/review.json"
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        gone = "e" * 40   # no commit of the landed line (the fixture's line knows `c...c` and its own)
+        self.delegate(parent, "1", [position("seen", 61, revisions={"parent": PARENT_PIN, "fix": FIX_PIN},
+                                             members=[{"operation": "observe", "review": review, "commit": gone}]),
+                                    position("elsewhere", 63, members=[{"operation": "observe", "review": "verification/projects/made/up/63/old-name/review.json", "commit": gone}])])
+        before = len(self.case_steps)
+        self.hand_off(parent)
+        self.drain()
+        receipt = json.loads((self.root / self.named(parent)["rounds"]["1"]["results"]).read_text())
+        seen, moved = receipt["members"]
+        self.assertEqual((seen["outcome"]["state"], seen["outcome"]["evidence"]["review"], seen["outcome"]["evidence"]["revisions"]),
+                         ("observed", review, {"parent": PARENT_PIN, "fix": FIX_PIN}))
+        self.assertIn("a commit that is not on the landed line", seen["outcome"]["evidence"]["foundBy"])
+        self.assertTrue(seen["outcome"]["evidence"]["commit"].startswith("line-"), "it is read at the landed line's own commit")
+        # The second names a path that never held the review: it is found where it is, by the same identity.
+        self.assertEqual((moved["outcome"]["state"], moved["outcome"]["evidence"]["review"]), ("observed", self.case_folder(63, None) + "/review.json"))
+        self.assertEqual((self.named(maker + "-brief")["state"], self.named(other + "-brief")["state"], len(self.case_steps)), ("done", "done", before),
+                         "nothing ran for either")
 
     def test_a_declaration_says_exactly_what_is_wrong_with_it(self):
         base = lambda **more: {"parent": "p", "round": "1", "decision": "d", "positions": [{"position": "a", "url": "made/up#1"}], **more}
@@ -915,7 +974,7 @@ class OneFamilyAtATime(Campaign):
     def turns(self) -> list[str]:
         return [row["family"] for row in self.data()["families"]["history"]]
 
-    def test_business_as_usual_and_a_second_brief_wait_and_the_next_turn_goes_by_the_queues_order(self):
+    def test_a_drained_round_gives_the_turn_back_to_its_brief_and_the_next_turn_goes_by_the_queues_order(self):
         one = self.product("campaign-brief.md")
         first, second = self.standalone(21), self.standalone(22)
         two = self.add("other-brief.md", "kind=product")["name"]
@@ -926,50 +985,71 @@ class OneFamilyAtATime(Campaign):
         self.hand_off(one)
         self.assertEqual(self.running(), ["pr-up-11-generate"], "the round's case runs; business as usual stays parked")
         self.drain()
-        # The round drained: the next turn went to the family that stands first in the queue's order and is ready,
-        # business as usual, for the entries it had then; after it the brief returned, before the second brief.
-        self.assertEqual(self.turns()[:3], [one, families.BAU, one])
-        self.assertEqual((self.named(first + "-brief")["state"], self.named(second + "-brief")["state"]), ("done", "done"))
-        self.assertTrue(single_run.Run(self.root, one).running())
-        self.assertEqual(self.named(two)["runs"], {}, "at most one product brief at work")
-        self.assertEqual(self.gate()["active"], one)
+        # The round drained: the brief that declared it is the one that can use its results, and is returned to in the
+        # same turn. Business as usual and the second brief are ready, and wait for the brief ahead of them.
+        self.assertEqual((self.turns(), single_run.Run(self.root, one).running()), ([one], True))
+        self.assertEqual((self.named(first)["runs"], self.named(second)["runs"], self.named(two)["runs"]), ({}, {}, {}))
+        self.assertEqual((self.gate()["active"], self.data()["families"].get("passedOver")), (one, {}), "waiting behind a round is not being passed over")
         self.hand_off(one, "stop")
-        self.assertEqual((self.turns(), single_run.Run(self.root, two).running()), ([one, families.BAU, one, two], True))
+        self.drain()
+        # The brief is done: the next turns go by the queue's order, business as usual and then the second brief.
+        self.assertEqual((self.turns(), single_run.Run(self.root, two).running()), ([one, families.BAU, two], True))
+        self.assertEqual((self.named(first + "-brief")["state"], self.named(second + "-brief")["state"]), ("done", "done"))
         self.assertEqual(self.peak["parents"], 1)
         self.assertTrue(all(len(names) <= 1 for names in self.peak["families"]), self.peak["families"])
-        logged = [(row["from"], row["to"]) for row in self.logged("family")]
-        self.assertEqual(logged, [(one, families.BAU)], "a turn that was a choice between ready families is in the log, with why; "
-                         "one that only follows the queue's order is on its entries' start lines")
-        self.assertIn("stands first in the queue's order", self.logged("family")[0]["why"])
+        self.assertEqual(self.logged("family"), [], "a turn that only follows the queue's order is on its entries' start lines")
         starts = [(row["name"], row["family"], row["turn"]) for row in self.logged("start")]
         self.assertEqual([s[:2] for s in starts], [(one, one), (one, one), (two, two)], "each start names the family and the turn it was admitted in")
 
-    def test_an_exclusive_span_keeps_other_briefs_out_between_two_rounds_and_business_as_usual_goes_on(self):
+    def test_the_seal_of_a_round_gives_the_turn_to_its_brief_however_often_the_families_behind_it_waited(self):
+        """2026-12-06 05:56: the `next` that sealed round 2 of the concurrency library gave the turn to proof-follow-ups,
+        which had been "passed over" four times with a limit of three, and its generation ran out of the user's order;
+        five more families stood at the limit. Those counts were of every switch ahead of them."""
+        self.policy(familyPassLimit=3)
+        one = self.product("campaign-brief.md")
+        alone = self.standalone(21)
+        two = self.add("other-brief.md", "kind=product")["name"]
+        self.poll()
+        self.delegate(one, "1", [position("alpha", 11)])
+        self.hand_off(one)
+        with brief_queue.locked(self.root) as data:   # the counts as the rule before had left them that morning
+            data["families"]["passed"] = {two: 4, families.BAU: 5}
+        self.drain()
+        rec = self.data()["families"]
+        self.assertEqual((self.turns(), single_run.Run(self.root, one).running(), self.named(two)["runs"], self.named(alone)["runs"]),
+                         ([one], True, {}, {}), "the library was the only family that could act on the seal")
+        self.assertEqual((rec.get("passed"), rec.get("passedOver")), (None, {}), "counts made of switches ahead of a family are dropped")
+        self.assertEqual([row["round"] for row in self.logged("settled")], ["1"])
+
+    def test_an_exclusive_span_keeps_other_briefs_out_between_two_rounds_and_business_as_usual_may_be_asked_for(self):
         one = self.product("campaign-brief.md")
         two = self.add("other-brief.md", "kind=product")["name"]
         alone = self.standalone(21)
         self.poll()
         self.delegate(one, "1", [position("alpha", 11)], exclusive={"through": "2"})
         self.hand_off(one)
+        # Between the two rounds no other brief may be asked for; business as usual may, and takes its turn at the seal.
+        code, _, err = self.queue("families", "next", two)
+        self.assertEqual(code, 1)
+        self.assertIn("is kept from a turn by the exclusive span", err)
+        self.assertEqual(self.queue("families", "next", families.BAU)[0], 0)
         self.drain()
-        # Round 1 has drained. The brief that stands next in the queue's order is kept out; business as usual is not.
         self.assertEqual((self.turns(), self.named(two)["runs"], self.named(alone + "-brief")["state"]), ([one, families.BAU, one], {}, "done"))
-        self.assertIn(f"kept out by {two}: the exclusive span of {one}", self.logged("family")[0]["why"])
+        self.assertIn(f"is sealed, and {families.BAU} was asked for", self.logged("family")[0]["why"])
+        self.assertIn(f"kept out: {two} (the exclusive span of {one})", self.logged("family")[0]["why"])
         code, seen, _ = self.queue("families", "--json")
         self.assertEqual([(sp["parent"], sp["from"], sp["through"]) for sp in seen["spans"]], [(one, "1", "2")])
         self.assertIn(f"no other family with a brief of its own is given a turn between its rounds 1 and 2",
                       next(row for row in seen["families"] if row["family"] == two)["parked"])
         code, text, _ = self.queue("families")
         self.assertIn(f"exclusive span: the exclusive span of {one}", text)
-        code, _, err = self.queue("families", "next", two)
-        self.assertEqual(code, 1)
-        self.assertIn("is kept from a turn by the exclusive span", err)
-        # Round 2 is sealed: the span is over, and the next turn goes by the queue's order again.
+        # Round 2 is sealed: the span is over, and the second brief may be asked for again.
         self.delegate(one, "2", [position("beta", 12)])
         self.hand_off(one)
         self.drain()
-        self.assertEqual((self.turns(), single_run.Run(self.root, two).running(), self.queue("families", "--json")[1]["spans"]),
-                         ([one, families.BAU, one, two], True, []))
+        self.assertEqual((self.turns(), single_run.Run(self.root, one).running(), self.queue("families", "--json")[1]["spans"]),
+                         ([one, families.BAU, one], True, []))
+        self.assertEqual(self.queue("families", "next", two)[0], 0)
 
     def test_moving_a_brief_before_business_as_usual_gives_it_the_turn_first(self):
         one = self.product("campaign-brief.md")
@@ -987,6 +1067,7 @@ class OneFamilyAtATime(Campaign):
         self.poll()
         self.delegate(one, "1", [position("alpha", 11)])
         self.hand_off(one)
+        self.assertEqual(self.queue("families", "next", families.BAU)[0], 0)   # its turn comes at the round's seal
         late = None
 
         def later(*_):
@@ -1029,8 +1110,8 @@ class OneFamilyAtATime(Campaign):
         # turn up is then asked again, its case goes on, its round comes back, and so does the brief.
         single_run.Run(self.root, run).update(loop={"pid": os.getpid(), "started": self.tick()})
         self.drain()
-        self.assertEqual((self.turns(), self.named(alone + "-brief")["state"]), ([one, families.BAU, one, one], "done"),
-                         "the turn it gave up, business as usual's, the rest of its round, and its next evaluation")
+        self.assertEqual((self.turns(), self.named(alone + "-brief")["state"]), ([one, families.BAU, one], "done"),
+                         "the turn it gave up, business as usual's, and the rest of its round with the evaluation that follows it")
         self.assertTrue(single_run.Run(self.root, one).running())
         self.assertEqual(self.named(one)["rounds"]["1"]["state"], "sealed")
 
@@ -1097,12 +1178,14 @@ class OneFamilyAtATime(Campaign):
         code, _, err = self.queue("next", "--finish", run, generation)
         self.assertEqual(code, 0, err)
         self.drain()
-        # From there its turn was an ordinary one: its round drained, and the brief that waited got the next turn first.
-        self.assertEqual((self.named(one)["rounds"]["1"]["state"], self.turns()[3:], single_run.Run(self.root, two).running()), ("sealed", [two], True))
+        # From there its turn was an ordinary one: its round drained and the brief was returned to, and the brief that
+        # waited behind it has the turn when it is done.
+        self.assertEqual((self.named(one)["rounds"]["1"]["state"], self.turns()[3:], single_run.Run(self.root, one).running(), self.named(two)["runs"]),
+                         ("sealed", [], True, {}))
         self.assertFalse(any("holds" in row for row in self.queue("families", "--json")[1]["families"]))
-        self.hand_off(two, "stop")
+        self.hand_off(one, "stop")
         self.drain()
-        self.assertTrue(single_run.Run(self.root, one).running())
+        self.assertTrue(single_run.Run(self.root, two).running())
 
     def test_the_word_an_active_family_waits_for_is_taken_in_the_call_that_would_have_parked_it(self):
         one = self.product("campaign-brief.md")
@@ -1155,12 +1238,8 @@ class OneFamilyAtATime(Campaign):
         self.poll(finished=True)
         self.assertIsNone(self.named(one).get("problem"), "the handoff went through: what failed before is not a problem any more")
         self.drain()
-        # Its round drained and the brief behind it has its turn; the return is due and ready, and is made when that turn ends.
-        self.assertEqual((self.turns(), families.stand(self.root, self.data(), self.named(one), brief_queue), families.ready(self.root, self.data(), one, brief_queue)),
-                         ([one, two], "startable", True))
-        self.hand_off(two, "stop")
-        self.drain()
-        self.assertEqual((single_run.Run(self.root, one).running(), self.turns()), (True, [one, two, one]))
+        # Its round drained, and the return was made in the same turn: nothing of the failed handoff stood in its way.
+        self.assertEqual((single_run.Run(self.root, one).running(), self.turns(), self.named(two)["runs"]), (True, [one], {}))
         # Only the return's own failure is for a person: a problem of an earlier step is not (it would never be cleared).
         settled = {"awaiting": {"round": "1", "settled": {"sealSha256": "0" * 64}}}
         self.assertEqual([families.stand(self.root, {}, {**settled, "problem": said}, brief_queue) for said in ("checkpoint: no declaration", "domain-start: no prompt")],
@@ -1268,14 +1347,219 @@ class OneFamilyAtATime(Campaign):
                 self.poll()
             self.assertEqual((families.active(self.data()), self.named(alone)["runs"]), (one, {}), "a moment between a handoff and its release is no reason")
             with mock.patch.object(families, "STALL_SECONDS", 0):
-                self.poll()
+                out = self.poll()
             data = self.data()
             self.assertEqual(families.active(data), families.BAU)
-            self.assertIn("awaiting: round 1 of campaign is out, nothing of it can start", data["families"]["blocked"][one]["why"])
+            # The switch says so, and names what it started.
+            self.assertEqual((out["families"][-1]["to"], out["families"][-1]["started"]), (families.BAU, [alone + "-generate"]))
+            self.assertIn(f"Started for {families.BAU} in this call: {alone}-generate", out["forTheUser"][-1])
+            self.assertIn("the stuck-round rule moved the turn", self.logged("family")[-1]["why"])
+            self.assertIn("awaiting: the stuck-round rule moved the turn: round 1 of campaign is out, nothing of it can start",
+                          data["families"]["blocked"][one]["why"])
         self.drain()   # its release works again: the round's case is in the queue, and the family is ready for its next turn
         self.assertEqual(self.named(one)["rounds"]["1"]["state"], "sealed")
 
-    def test_a_ready_family_that_was_passed_over_as_often_as_the_limit_goes_first(self):
+
+    def test_a_round_whose_last_member_was_just_set_aside_is_sealed_and_not_judged_stuck(self):
+        """2026-12-06 02:36: the two members that were left of round 1 were set aside in one `next`. The round's last
+        progress on record was ten hours old (its cases' landings had not counted), so the same `next` judged the round
+        stuck, gave the turn to the brief behind the library and started that brief's setup, eighteen seconds before
+        it sealed the round."""
+        one = self.product("campaign-brief.md")
+        two = self.add("other-brief.md", "kind=product")["name"]
+        self.poll()
+        self.delegate(one, "1", [position("alpha", 11)])
+        self.refuse_step["pr-up-11", "brief"] = "the brief names no pull request of its list"
+        self.hand_off(one)
+        self.end("pr-up-11-generate")
+        with mock.patch.object(families, "STALL_SECONDS", 0):
+            out = self.poll()   # lands the generation, sets the case aside: the round's one member has its disposition
+            self.assertEqual(([row["name"] for row in out["deadLettered"]], families.active(self.data()), self.named(two)["runs"]),
+                             (["pr-up-11"], one, {}), "a look at the round as it stands now is due before it is judged")
+            # That night the member was set aside by a `next` that took no other step, so the rule was asked in the
+            # same call, on what the look before had seen. Asked here in the same way: nothing is at work, nothing can
+            # start, the progress on record is as old as can be, and the round is still not stuck.
+            data = self.data()
+            self.assertFalse(round_handoff.looked_at(brief_queue, data, self.named(one)))
+            self.assertIsNone(families.blocked(self.root, data, brief_queue, {"started": 0, "steps": 0}))
+            self.drain()
+        self.assertEqual((self.named(one)["rounds"]["1"]["state"], single_run.Run(self.root, one).running(), self.named(two)["runs"],
+                          [row["to"] for row in self.logged("family")]), ("sealed", True, {}, []))
+
+    def test_a_rounds_last_progress_is_the_last_time_a_member_of_it_moved(self):
+        """2026-12-06: `rounds` read "last progress 04:14" after four phase landings, since only a change of the outcomes'
+        counts was progress."""
+        one = self.product("campaign-brief.md")
+        self.poll()
+        self.delegate(one, "1", [position("alpha", 11)])
+        clock = (f"2026-12-06T{4 + n // 60:02d}:{n % 60:02d}:00Z" for n in range(1200))
+        with mock.patch.object(brief_queue, "now", lambda: next(clock)):
+            self.hand_off(one)
+            seen = [self.named(one)["awaiting"].get("lastProgress")]
+            for _ in range(2):   # the generation lands and the setup starts, the setup lands: no outcome has changed
+                for run in self.running():
+                    self.end(run)
+                self.poll()
+                seen.append(self.named(one)["awaiting"]["lastProgress"])
+            self.assertEqual(self.named(one)["awaiting"]["progress"]["byOutcome"], {"pending": 1})
+            self.assertEqual(len(set(seen)), 3, seen)
+            self.poll()   # this look sees what the poll before it started, after its own look
+            quiet = self.named(one)["awaiting"]["lastProgress"]
+            self.poll()
+            self.poll()
+            self.assertEqual(self.named(one)["awaiting"]["lastProgress"], quiet, "a poll in which nothing moved is no progress")
+
+    def test_a_phase_that_has_ended_and_is_not_landed_says_for_how_long(self):
+        """2026-12-05: Jackson's generation ended at 15:08 and Kafka #24425's setup at 16:48, and each sat for over an
+        hour: nothing said that a run had ended and was not landed."""
+        one = self.product("campaign-brief.md")
+        self.poll()
+        self.delegate(one, "1", [position("alpha", 11), position("beta", 12)])
+        self.hand_off(one)
+        self.job_out["pr-up-11-generate"] = ["job-1"]
+        self.end("pr-up-11-generate")              # ended with a job of its own out: it waits, and is not landed
+        self.end("pr-up-12-generate", status=1)    # did not end well: the watcher's to read
+        self.poll()
+        code, rows, _ = self.queue("rounds", one, "--json")
+        by_slot = {pos["slot"]: pos for pos in rows[0]["awaiting"]["positions"]}
+        waits, stopped = by_slot["alpha--original"]["ended"], by_slot["beta--original"]["ended"]
+        self.assertEqual((waits["run"], stopped["run"], isinstance(waits["minutes"], int)), ("pr-up-11-generate", "pr-up-12-generate", True))
+        self.assertIn("waiting for 1 job(s) of its own", waits["why"])
+        self.assertIn("did not end well", stopped["why"])
+        code, text, _ = self.queue("rounds", one)
+        self.assertRegex(text, r"alpha--original .*; ended \S+, not landed for \d+ min \(waiting for 1 job")
+        self.assertEqual([(row["entry"], row["stage"]) for row in round_handoff.unlanded(brief_queue, self.root, self.data())],
+                         [("pr-up-11", "generate-land"), ("pr-up-12", "generate-land")])
+
+
+    def test_a_phase_that_ends_while_its_round_is_out_is_landed_by_the_watchers_wait_and_by_a_watch_on_the_queue(self):
+        """While a round is out its brief stands first in the queue and holds no run. The watcher's wait polled the
+        dispatcher only when a Proof Workflow entry stood first, so no look landed a phase of the round."""
+        import queue_keeping
+        one = self.product("campaign-brief.md")
+        self.poll()
+        self.delegate(one, "1", [position("alpha", 11), position("beta", 12)])
+        self.hand_off(one)
+        watched = single_run.Run(self.root, "pr-up-12-generate")
+        watched.update(workspace="proof-line-made-up", verification="on")
+        self.end("pr-up-11-generate")   # one phase ends by itself while the watcher waits on the other
+        with mock.patch.object(queue_keeping, "collect", lambda run: None), mock.patch.object(queue_keeping, "queue", lambda root: None), \
+                mock.patch.object(queue_keeping, "transfer_cases", lambda run: None):
+            said = queue_keeping.tend(watched)
+        self.assertIn(("pr-up-11", "generate-land"), self.case_steps, "the look landed it")
+        self.assertEqual((said["kind"], [row["run"] for row in said["startedRuns"]]), ("assembly", ["pr-up-11-brief-setup"]))
+        # A watch on the queue itself: for a watcher with no run of its own to wait on.
+        self.end("pr-up-12-generate", status=1)
+        self.job_out["pr-up-11-brief-setup"] = ["job-7"]
+        self.end("pr-up-11-brief-setup")
+        code, seen = brief_queue.cmd_watch(self.root, timeout=0)
+        flagged = {row["entry"]: row for row in seen["flags"]["unlanded"]}
+        self.assertEqual((code, seen["kind"], sorted(flagged)), (0, "queue", ["pr-up-11-brief", "pr-up-12"]))
+        self.assertIn("waiting for 1 job(s) of its own", flagged["pr-up-11-brief"]["why"])
+        self.assertIn("did not end well", flagged["pr-up-12"]["why"])
+        self.assertEqual(brief_queue.cmd_watch(self.root, timeout=0), (3, {"kind": "nothing", "note": "nothing yet: watch again"}),
+                         "what stands is said once")
+        # The job is back: the next look continues the phase by itself and says so; when it ends, a look lands it.
+        self.job_out.pop("pr-up-11-brief-setup")
+        self.job_back["pr-up-11-brief-setup"] = ["job-7"]
+        code, seen = brief_queue.cmd_watch(self.root, timeout=0)
+        self.assertEqual((code, [(row["run"], row.get("continued")) for row in seen["startedRuns"]]), (0, [("pr-up-11-brief-setup", "jobs-1")]))
+        self.job_back.pop("pr-up-11-brief-setup")
+        self.end("pr-up-11-brief-setup")
+        code, seen = brief_queue.cmd_watch(self.root, timeout=0)
+        self.assertIn("pr-up-11-brief setup-land", seen["steps"])
+    def test_a_brief_that_holds_the_queue_after_it_keeps_the_turn_whatever_becomes_of_its_round(self):
+        """2026-12-06 02:37: the user had set `holdAfter` on the concurrency library so that nothing new would start
+        before a drive was installed. The queue judged the library's round stuck, gave the turn to the brief behind
+        it, and started that brief's setup."""
+        one = self.product("campaign-brief.md")
+        two = self.add("other-brief.md", "kind=product")["name"]
+        alone = self.standalone(21)
+        self.poll()
+        self.assertEqual(self.queue("set", one, "holdAfter=yes")[0], 0)
+        self.delegate(one, "1", [position("alpha", 11)])
+        self.hand_off(one)
+        self.end("pr-up-11-generate", status=1)   # the round's one case takes a person: the family cannot go on
+        with mock.patch.object(families, "STALL_SECONDS", 0):
+            out = self.poll()
+            for _ in range(3):
+                self.poll()
+        rec = self.data()["families"]
+        self.assertEqual((rec["active"], rec["kept"]["by"], self.named(two)["runs"], self.named(alone)["runs"], self.logged("family")),
+                         (one, one, {}, {}, []), "nothing of another family started")
+        self.assertIn(f"{one} cannot go on (person: pr-up-11)", rec["kept"]["instead"])
+        code, seen, _ = self.queue("families", "--json")
+        self.assertIn("holds the queue once it is done (holdAfter=yes)", seen["families"][0]["keeps"])
+        code, _, err = self.queue("families", "next", two)
+        self.assertEqual(code, 1)
+        self.assertIn("holds the queue once it is done (holdAfter=yes)", err)
+        # The person continues the run: the round comes back, the brief ends, and the queue then holds itself.
+        single_run.Run(self.root, "pr-up-11-generate").update(loop={"pid": os.getpid(), "started": self.tick()})
+        self.drain()
+        self.assertTrue(single_run.Run(self.root, one).running())
+        self.assertIsNone(self.data()["families"].get("kept"))
+        done = self.hand_off(one, "stop")
+        self.drain()
+        self.assertEqual((done["heldAfter"], bool(self.data().get("hold")), self.named(two)["runs"], self.named(alone)["runs"]), (one, True, {}, {}))
+        self.assertEqual(self.queue("resume")[0], 0)
+        self.drain()
+        self.assertTrue(single_run.Run(self.root, two).running(), "the hold is lifted: the next turn goes by the queue's order")
+
+    def test_a_hold_a_person_sets_starts_nothing_in_any_family_and_lands_what_finishes(self):
+        one = self.product("campaign-brief.md")
+        alone = self.standalone(21)
+        self.poll()
+        self.delegate(one, "1", [position("alpha", 11), position("beta", 12)])
+        self.hand_off(one)
+        self.assertEqual(self.queue("hold", "--reason", "a drive is installed")[0], 0)
+        started = len(self.started) + len([s for s in self.case_steps if s[1].endswith("-start")])
+        self.drain()
+        steps = [s for s in self.case_steps if s[1].endswith("-start")]
+        self.assertEqual(sorted(s for s in self.case_steps if s[1].endswith("-land")), [("pr-up-11", "generate-land"), ("pr-up-12", "generate-land")],
+                         "what was under way finished and landed")
+        self.assertEqual((len(self.started) + len(steps), self.named(alone)["runs"], families.active(self.data())), (started, {}, one),
+                         "no case of the round, no other family and no brief began anything")
+        code, text, _ = self.queue("families")
+        self.assertIn("the queue is held", text)
+        self.assertEqual(self.queue("resume")[0], 0)
+        self.drain()
+        self.assertEqual(self.named(one)["rounds"]["1"]["state"], "sealed")
+
+    def test_a_family_is_parked_until_an_entry_is_done_or_a_word_and_its_entries_move_meanwhile(self):
+        """How turn order is changed without the dead-letter list, which is for blocked work: on 2026-12-06 the watcher
+        kept transfer-10 and proof-follow-ups out of turn by setting them aside there, where `move` refuses an entry."""
+        one = self.product("campaign-brief.md")
+        two = self.add("other-brief.md", "kind=product")["name"]
+        three = self.add("more-brief.md", "kind=product")["name"]
+        code, _, err = self.queue("families", "park", two, "--until", f"landed:{one}", "--reason", "it continues the library")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.queue("families", "park", three, "--until", "word")[0], 0)
+        for bad, said in ((("families", "park", two, "--until", "soon"), "landed:NAME"), (("families", "park", two, "--until", f"landed:{two}"), "its own entry"),
+                          (("families", "park", "nobody", "--until", "word"), "no family nobody"), (("families", "next", two), "cannot be asked for")):
+            code, _, err = self.queue(*bad)
+            self.assertEqual(code, 1, bad)
+            self.assertIn(said, err)
+        self.poll()
+        self.assertEqual(self.queue("move", three, "--before", two)[0], 0, "a parked family's entry is in the queue, and moves")
+        self.assertEqual([e["name"] for e in self.data()["entries"]], [one, three, two])
+        code, text, _ = self.queue("families")
+        self.assertIn(f"it is parked until {one} is done", text)
+        self.assertIn("it is parked until a person's or the watcher's word", text)
+        done = self.hand_off(one, "stop")
+        self.drain()
+        # The library is done: the park that waited for it is lifted by itself, and the other stands until its word.
+        self.assertEqual((single_run.Run(self.root, two).running(), self.named(three)["runs"], sorted(self.data()["families"]["parks"])), (True, {}, [three]))
+        lifted = [row for row in self.logged("family-unparked")]
+        self.assertEqual([(row["family"], row["why"]) for row in lifted], [(two, f"{one} is done")])
+        self.hand_off(two, "stop")
+        self.drain()
+        self.assertEqual((self.named(three)["runs"], families.active(self.data())), ({}, None), "every family that is left is parked: nothing starts")
+        self.assertEqual(self.queue("families", "unpark", three, "--reason", "its turn")[0], 0)
+        self.drain()
+        self.assertTrue(single_run.Run(self.root, three).running())
+        self.assertEqual([row["action"] for row in self.logged("family-parked", "family-unparked")],
+                         ["family-parked", "family-parked", "family-unparked", "family-unparked"])
+    def test_a_family_is_passed_over_when_one_behind_it_takes_the_turn_and_at_the_limit_it_goes_first(self):
         self.policy(familyPassLimit=1)
         one = self.product("campaign-brief.md")
         self.standalone(21)
@@ -1283,12 +1567,19 @@ class OneFamilyAtATime(Campaign):
         self.poll()
         self.delegate(one, "1", [position("alpha", 11)])
         self.hand_off(one)
+        self.assertEqual(self.queue("families", "next", two)[0], 0)
         self.drain()
-        # The round drained and business as usual took its turn, passing the second brief over once. By the queue's
-        # order the first brief's return would be next; passed over as often as the limit says, the second goes first.
-        self.assertEqual((self.turns(), single_run.Run(self.root, two).running(), single_run.Run(self.root, one).running()),
-                         ([one, families.BAU, two], True, False))
-        self.assertIn("passed over 2 times (familyPassLimit 1)", self.data()["families"]["turn"]["why"])
+        # At the seal the turn went to the brief that was asked for, which stands behind business as usual: that is
+        # being passed over. The first brief's own wait is not: nothing behind it went before it by the queue's choice.
+        self.assertEqual((self.turns(), single_run.Run(self.root, two).running(), self.data()["families"]["passedOver"]),
+                         ([one, two], True, {families.BAU: 1}))
+        self.hand_off(two, "stop")
+        self.drain()
+        # By the queue's order the first brief's return would be next; passed over as often as the limit says, business
+        # as usual goes first, and the brief is returned to after it.
+        self.assertEqual(self.turns(), [one, two, families.BAU, one])
+        self.assertIn("passed over 1 times (familyPassLimit 1)", self.data()["families"]["history"][2]["why"])
+        self.assertTrue(single_run.Run(self.root, one).running())
 
     def test_a_family_that_waits_only_for_its_own_jobs_gives_its_turn_up_when_the_policy_says_so(self):
         self.policy(familyYield="jobs")
@@ -1458,17 +1749,135 @@ class ARoundThatDoesNotComeBackWhole(Campaign):
         self.assertEqual((blocker["slot"], blocker["state"], blocker["blocker"]), ("beta--original", "blocked", "step"))
         self.assertIn("names no pull request", blocker["why"])
         self.assertTrue(single_run.Run(self.root, parent).running(), "the evaluator is given the exact blocker, with the sibling's review")
-        # The seal stands: the case's later recovery does not rewrite the round, and the brief is not returned to again.
+        # The seal stands: the member stays with the round's record. It is not released, and a landing asks nothing of
+        # it again, so the round is not rewritten and the brief is not returned to a second time.
         del self.refuse_step["pr-up-12", "brief"]
         code, _, err = self.queue("release", "pr-up-12")
-        self.assertEqual(code, 0, err)
+        self.assertEqual(code, 1)
+        self.assertIn("round 1 of campaign is sealed with this member set aside", err)
+        self.assertIn("reassessed only through a new round", err)
         before = (self.root / state["results"]).read_bytes()
         self.end(parent)
         self.drain()
+        self.assertEqual([e["name"] for e in self.data()["deadLetter"]], ["pr-up-12"])
         self.assertEqual(((self.root / state["results"]).read_bytes(), sorted(p.name for p in (self.root / state["results"]).parent.glob("*.json"))),
                          (before, [Path(state["results"]).name]))
         self.assertEqual(sum(1 for c, run, _ in self.started if c == "start" and run == parent), 2)
+        # A landing asks the dead-letter list again. What blocked this member is gone, and it is not returned: the
+        # brief repeats the case, if it wants it, as a reassessment in a round of its own.
+        asked, steps = len(self.logged("unblocked")), len(self.case_steps)   # it was tried again while its round was out
+        self.delegate(parent, "2", [position("gamma", 13)])
+        self.hand_off(parent)
+        self.drain()
+        self.assertEqual(([e["name"] for e in self.data()["deadLetter"]], len(self.logged("unblocked")), ("pr-up-12", "brief") in self.case_steps[steps:]),
+                         (["pr-up-12"], asked, False))
 
+
+    def test_a_landing_neither_returns_nor_starts_a_member_of_a_sealed_round_and_rewrites_no_handoff_for_it(self):
+        """2026-12-06 07:15: the `next` that landed the library asked the dead-letter list again. It wrote the handoff of
+        Reactor's round 2 entry anew, returned the entry and started its domain run, though round 2 had sealed with it
+        blocked, and the handoff it rewrote was the one round 3's view had pinned an hour before."""
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        self.delegate(parent, "1", [position("alpha", 11), position("beta", 12)])
+        self.bad_handoff.add("pr-up-12-brief")
+        self.hand_off(parent)
+        self.drain()
+        state = self.named(parent)["rounds"]["1"]
+        receipt = json.loads((self.root / state["results"]).read_text())
+        self.assertEqual((receipt["denominator"]["byOutcome"], receipt["blockers"][0]["blocker"]), ({"blocked": 1, "reported": 1}, "handoff"))
+        handoff = self.root / self.case_folder(12, None) / "handoff.json"
+        pinned = handoff.read_bytes()
+        rewrites = []
+
+        def refresh(root, entries):   # as the landing of 07:15 did: the handoff written again, and now one the gate takes
+            rewrites.extend(e["name"] for e in entries)
+            for e in entries:
+                handoff.write_text(handoff.read_text().replace('"failed"', '"passed"'))
+            return [str(handoff.relative_to(self.root)) for _ in entries]
+        with mock.patch.object(brief_queue, "refresh_handoffs", refresh):
+            self.delegate(parent, "2", [position("gamma", 13)])
+            self.hand_off(parent)      # a landing: the dead-letter list is asked again
+            self.drain()
+        self.assertEqual((rewrites, handoff.read_bytes() == pinned), ([], True))
+        self.assertEqual([e["name"] for e in self.data()["deadLetter"]], ["pr-up-12-brief"], "it stays with round 1's record")
+        self.assertNotIn(("pr-up-12-brief", "domain-start"), self.case_steps)
+        self.assertEqual(self.logged("unblocked"), [])
+        code, listed, _ = self.queue("list", "--json")
+        held = next(row for row in listed["deadLetter"] if row["name"] == "pr-up-12-brief")["held"]
+        self.assertEqual((held["scope"], held["round"], held["parent"]), ("round", "1", parent))
+        self.assertEqual(json.loads((self.root / state["results"]).read_text()), receipt, "a sealed first attempt is not rewritten")
+        # And were its blocker gone by other means (a repaired handoff landed with someone else's work), the list would
+        # still not return it: nothing the line lands reopens a sealed round's member.
+        with brief_queue.locked(self.root) as data:
+            entry = data["deadLetter"][0]
+            handoff.write_text(handoff.read_text().replace('"failed"', '"passed"'))
+            self.assertIsNone(brief_queue.dead_letter.still_blocked(self.root, entry, brief_queue, "line-99"))
+            self.assertEqual(brief_queue.dead_letter.recheck(self.root, data, brief_queue, "line-99", brief_queue.now(), landings=99), [])
+            self.assertEqual([e["name"] for e in data["deadLetter"]], ["pr-up-12-brief"])
+
+    def test_a_handoff_a_view_that_is_out_names_with_its_digest_is_not_written_again(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        case = self.case_folder(12, None)
+        (self.root / case).mkdir(parents=True)
+        (self.root / case / "handoff.json").write_text("{}")
+        digest = hashlib.sha256(b"{}").hexdigest()
+        self.delegate(parent, "1", [position("alpha", 11, members=[{"assessment": "second", "view": "repaired"}])],
+                      views={"repaired": {"mode": "assisted-assets", "snapshot": "c" * 40, "assets": [{"path": case + "/handoff.json", "sha256": digest}]}})
+        with brief_queue.locked(self.root) as data:   # an entry of another family that waits on that very handoff
+            waiting = self.case_entry(case, "pr-up-12-brief", False, url(12), None)
+            data["entries"].append(waiting)
+            brief_queue.dead_letter.put(self.root, data, waiting, {"kind": "handoff", "stage": "domain", "step": "domain-start", "why": "its setup served no task"},
+                                        commit="line-0", at=brief_queue.now())
+            data["landings"] = {"n": 5}
+            self.assertIn("the view repaired of round 1 of campaign (staged)", brief_queue.pinned_by_views(self.root, data)[case + "/handoff.json"])
+            asked, report = [], {}
+            brief_queue.recheck(self.root, data, report, refresh=lambda root, entries: asked.extend(e["name"] for e in entries) or [])
+        self.assertEqual((asked, report["handoffsKept"][0]["entry"], report["handoffsKept"][0]["path"]), ([], "pr-up-12-brief", case + "/handoff.json"))
+        code, _, err = self.queue("release", "pr-up-12-brief")
+        self.assertEqual(code, 1)
+        self.assertIn("is not written again while that view is out", err)
+
+    def test_a_member_a_providers_filter_stopped_is_sealed_as_held_by_policy_and_its_brief_is_told_so(self):
+        """2026-12-06 02:30 (kafka-owner--callback-ownership-1): the member's domain run was stopped by the provider's
+        filter. By the user's policy the case is recorded, held, and neither retried nor rerouted. Round 1's seal
+        listed it among the blocked cases, which a brief repairs and declares again."""
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        self.delegate(parent, "1", [position("alpha", 11), position("beta", 12)])
+        self.hand_off(parent)
+        for _ in range(40):
+            self.poll()
+            under_way = self.running()
+            if "pr-up-12-brief" in under_way:
+                break
+            for run in under_way:
+                self.end(run)
+        self.end("pr-up-12-brief", status=1)   # the provider ended its turn: the run did not end by itself
+        code, held, err = self.queue("hold", "pr-up-12-brief", "--policy", "provider-filter-stop",
+                                     "--reason", "its domain run was stopped by the provider's filter after 110 steps")
+        self.assertEqual((code, held["hold"]["policy"]), (0, "provider-filter-stop"), err)
+        self.drain()
+        state = self.named(parent)["rounds"]["1"]
+        receipt = json.loads((self.root / state["results"]).read_text())
+        self.assertEqual(receipt["denominator"]["byOutcome"], {"held-by-policy": 1, "reported": 1})
+        outcome = next(m for m in receipt["members"] if m["slot"] == "beta--original")["outcome"]
+        self.assertEqual((outcome["state"], outcome["policy"]), ("held-by-policy", "provider-filter-stop"))
+        self.assertTrue(outcome["why"].startswith("held by policy after a provider filter stop: its domain run was stopped"))
+        summary = (self.root / state["summary"]).read_text()
+        self.assertIn("**Held by policy.** Not blocked cases", summary)
+        self.assertIn("neither retried nor rerouted", summary)
+        self.assertNotIn("**Blockers returned to you.**", summary, "it is not listed as a blocked case")
+        told = self.prompts[parent][-1]
+        self.assertIn("1 of its memberships is held by policy after a provider filter stop", told)
+        self.assertIn("a reassessment of the same material is not declared", told)
+        code, _, err = self.queue("release", "pr-up-12-brief")
+        self.assertEqual(code, 1)
+        self.assertIn("held by policy after a provider filter stop", err)
+        code, text, _ = self.queue("list")
+        self.assertIn("it is held by policy, and is neither retried nor rerouted", text)
+        self.assertEqual(self.queue("hold", "pr-up-11", "--policy", "because")[0], 1, "a policy is one the queue knows, with what happened")
     def test_a_case_whose_landing_is_refused_returns_as_blocked_with_the_refusal_and_nothing_of_it_on_the_line(self):
         parent = self.product("campaign-brief.md")
         self.poll()
@@ -1797,3 +2206,206 @@ class HistoryReadAsAFamily(Campaign):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WhoWorksAMember(Campaign):
+    """What a released member is started with (item 11 of in-the-loop-round-workflow-fixes): on 2026-12-06 the user
+    routed concurrency transfer-10's proofs to Fable at xhigh, and the setting reached the brief's own run alone; each
+    member had its kind's defaults until the watcher ran `set` on it by hand between two of its phases."""
+
+    def test_a_released_member_takes_its_familys_settings_its_rounds_and_its_positions_with_no_hand_step(self):
+        parent = self.product("campaign-brief.md")
+        alone = self.standalone(21)
+        self.poll()
+        self.fable(parent)
+        self.delegate(parent, "1", [position("alpha", 11), position("beta", 12, settings={"domain": {"effort": "max"}})],
+                      settings={"setup": {"effort": "low"}})
+        self.hand_off(parent)
+        self.drain()
+        self.assertEqual((self.began("pr-up-11-generate")["with"], self.began("pr-up-11-brief")["with"]), (FABLE, FABLE))
+        self.assertEqual((self.began("pr-up-12-generate")["with"], self.began("pr-up-12-brief")["with"]), (FABLE, (*FABLE[:2], "max")),
+                         "a position's own setting stands over the family's")
+        self.assertEqual({self.began(run)["with"][2] for run in ("pr-up-11-brief-setup", "pr-up-12-brief-setup")}, {"low"}, "the round's own")
+        self.assertEqual([c for c in self.commits if "Change the settings of pr-up" in c[1]], [], "no `set` was run on a member")
+        self.assertEqual(self.named(parent)["rounds"]["1"]["state"], "sealed")
+        member = self.named("pr-up-12-brief")["member"]
+        self.assertEqual((member["settings"]["domain"], member["settingsFrom"]["domain"]["effort"], member["settingsFrom"]["domain"]["model"]),
+                         ({"client": "claude", "model": "claude-fable-5-2", "effort": "max", "session": "fresh"}, "the round's declaration",
+                          f"the family {parent}"))
+        record = json.loads((self.root / round_handoff.member_path(parent, "1", "beta--original")).read_text())
+        self.assertEqual((record["settings"], record["admitted"]["settings"]["domain"]["effort"], record["admitted"]["settings"]["generate"]["generate"]),
+                         ({"setup": {"effort": "low"}, "domain": {"effort": "max"}}, "max", "claude-fable-5-2"))
+        code, listed, _ = self.queue("list", "--json")
+        self.assertEqual(next(row for row in listed["queue"] if row["name"] == "pr-up-12-brief")["member"]["settings"]["domain"]["effort"], "max")
+        # The pull-requests kind's own defaults are where they were: a case submitted by itself is started with them.
+        self.hand_off(parent, "stop")
+        self.drain()
+        self.assertNotEqual(self.began(alone + "-generate")["with"], FABLE)
+        self.assertEqual(self.began(alone + "-brief")["with"], self.began(alone + "-brief")["with"])
+
+    def test_the_resolved_settings_show_while_the_round_is_out_and_a_member_never_starts_on_others(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        self.fable(parent)
+        self.delegate(parent, "1", [position("alpha", 11)])
+        self.hand_off(parent)
+        code, rows, _ = self.queue("rounds", parent, "--json")
+        self.assertEqual(rows[0]["awaiting"]["positions"][0]["settings"]["generate"], dict(zip(("client", "model", "effort"), FABLE)))
+        self.assertIn("generate claude claude-fable-5-2 xhigh", self.queue("rounds", parent)[1])
+        for _ in range(8):   # to the point where its domain phase is next
+            for run in self.running():
+                self.end(run)
+            self.poll()
+            if any(e["name"] == "pr-up-11-brief" and "setup-start" in e["done"] for e in self.data()["entries"]):
+                break
+        with brief_queue.locked(self.root) as data:   # a change nothing records: a default that moved under it, an edit by hand
+            next(e for e in data["entries"] if e["name"] == "pr-up-11-brief")["settings"]["model"] = "another-model"
+        for run in self.running():
+            self.end(run)
+        said = (self.poll().get("blocked") or {}).get("pr-up-11-brief")   # its setup lands, and its domain phase is due
+        self.assertIn("would start its domain phase on other settings than its membership resolved (domain.model: 'another-model', resolved 'claude-fable-5-2')",
+                      str(said))
+        self.assertNotIn(("pr-up-11-brief", "domain-start"), self.case_steps)
+        # `set` is the change that is on record: the member's resolved settings follow it, and say who made it.
+        code, _, err = self.queue("set", "pr-up-11-brief", "model=another-model", "effort=low")
+        self.assertEqual(code, 0, err)
+        member = self.named("pr-up-11-brief")["member"]
+        self.assertEqual((member["settings"]["domain"]["model"], member["settings"]["domain"]["effort"]), ("another-model", "low"))
+        self.assertIn("`set` by", member["settingsFrom"]["domain"]["effort"])
+        self.drain()
+        self.assertEqual(self.began("pr-up-11-brief")["with"], ("claude", "another-model", "low"))
+
+    def test_member_settings_say_exactly_what_is_wrong_with_them(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        for bad, said in (({"proof": {"model": "m"}}, "has the phases generate, setup, domain"), ({"setup": {"client": "codex"}}, "the setup phase has the settings model, effort"),
+                          ({"domain": {"client": "someone"}}, "domain.client is one of claude, codex"), ({"domain": {"session": "previous"}}, "domain.session is `fresh`"),
+                          ({"domain": {"model": ""}}, "domain.model is a text")):
+            code, _, err = self.queue("delegate", self.declaration(parent, "1", [position("alpha", 11)], settings=bad))
+            self.assertEqual(code, 1, bad)
+            self.assertIn(said, err)
+        code, _, err = self.queue("delegate", self.declaration(parent, "1", [position("alpha", 11, settings={"domain": {"session": "family"}},
+                                                                                           members=[{"view": "v", "assessment": "a"}])],
+                                                                 views={"v": {"mode": "blind", "snapshot": "c" * 40, "assets": []}}))
+        self.assertEqual(code, 1)
+        self.assertIn("is assisted, and is labelled so: it cannot be `blind`", err)
+        for bad, said in ((("families", "set", parent, "members.domain.client=someone"), "domain.client is one of"),
+                          (("families", "set", parent, "members.setup.client=codex"), "the setup phase has the settings"),
+                          (("families", "set", parent, "members.domain=codex"), "members.PHASE.FIELD=VALUE")):
+            code, _, err = self.queue(*bad)
+            self.assertEqual(code, 1, bad)
+            self.assertIn(said, err)
+        self.fable(parent, "members.setup.effort=low")
+        self.assertEqual(self.queue("families", "set", parent, "members.setup.effort=")[0], 0)
+        self.assertEqual(sorted(self.data()["families"]["settings"][parent]["members"]), ["domain", "generate"], "an empty value takes a setting back")
+        plain = rounds.normalized({"parent": parent, "round": "1", "decision": "d", "positions": [position("alpha", 11)]})
+        self.assertNotIn("settings", plain, "a declaration that names none has the digest it always had")
+
+
+class OneProvingSessionForAFamilysCases(Campaign):
+    """Item 12 (VF-122): the proof (domain) runs of a family's cases go to one long proving session for each client,
+    one turn at a time, each case with its own record."""
+
+    def proving_runs(self) -> list[str]:
+        return [run for e in self.data()["entries"] if (e.get("member") or {}).get("proving") and "domain-start" in e["done"]
+                for run in [e["runs"].get("domain")] if run and single_run.Run(self.root, run).running()]
+
+    def work(self, stop_at=None, limit: int = 80):
+        """Drain as the watcher's wait does, checking at each poll that a proving session has one turn at a time."""
+        most, waited = 0, []
+        for _ in range(limit):
+            report = self.poll()
+            waited += [why for why in (report.get("blocked") or {}).values() if "waits in the inbox of the proving session" in str(why)]
+            most = max(most, len(self.proving_runs()))
+            if stop_at and (found := stop_at()):
+                return most, waited, found
+            under_way = self.running()
+            for run in under_way:
+                self.end(run)
+            if not under_way and not report.get("startedRuns") and not report.get("steps") and not report.get("released") \
+                    and not report.get("settledRounds") and "started" not in report:
+                return most, waited, None
+        self.fail("the queue did not come to rest")
+
+    def test_two_members_whose_domain_phases_name_one_session_are_its_turns_one_after_the_other(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        self.fable(parent, "members.domain.session=family")
+        self.delegate(parent, "1", [position("alpha", 11), position("beta", 12)])
+        self.hand_off(parent)
+        most, waited, _ = self.work()
+        key = f"{parent}/claude"
+        first, second = [row for row in self.case_starts if row["stage"] == "domain"]
+        self.assertEqual((most, bool(waited)), (1, True), "never two turns of the session at once: the second case waited in its inbox")
+        self.assertIn(f"waits in the inbox of the proving session {key}", waited[0])
+        self.assertEqual((first["fresh"], second["fresh"], second["session"], second["workspace"], first["workspace"].startswith("proof-line-proving-")),
+                         (True, False, first["session"], first["workspace"], True), "the second case started no session: it is the next turn of the first one's")
+        self.assertEqual(len({row["workspace"] for row in self.case_starts if row["stage"] != "domain"}), 2, "generation and setup stay each case's own")
+        self.assertEqual({first["with"], second["with"]}, {FABLE})
+        # Each case keeps its own record: its own run, its own review, its own row of the round's one receipt.
+        state = self.named(parent)["rounds"]["1"]
+        receipt = json.loads((self.root / state["results"]).read_text())
+        self.assertEqual((receipt["denominator"]["byOutcome"], [m["outcome"]["effective"]["runs"]["domain"]["run"] for m in receipt["members"]],
+                          [(m["label"], m["provingSession"]) for m in receipt["members"]]),
+                         ({"reported": 2}, ["pr-up-11-brief", "pr-up-12-brief"], [("assisted", key)] * 2))
+        self.assertEqual({m["outcome"]["effective"]["runs"]["domain"]["session"] for m in receipt["members"]}, {first["session"]})
+        self.assertEqual([m["outcome"]["evidence"]["review"] for m in receipt["members"]],
+                         [self.case_folder(11, None) + "/review.json", self.case_folder(12, None) + "/review.json"])
+        code, listed, _ = self.queue("list", "--json")
+        session = listed["provingSessions"][0]
+        self.assertEqual((session["key"], session["session"], session["turns"], len(session["cases"]), session["inbox"]), (key, first["session"], 2, 2, []))
+        record = json.loads((self.root / round_handoff.member_path(parent, "1", "beta--original")).read_text())
+        self.assertEqual((record["label"], record["provingSession"], record["admitted"]["settings"]["domain"]["session"]), ("assisted", key, key))
+
+    def test_a_flag_closes_the_session_and_the_cases_that_wait_go_on_in_a_new_one_from_their_own_records(self):
+        """A flagged session is not continued (VF-046). The stopped case is held by policy, with no retry and no other
+        model; the session's other cases are not held with it."""
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        self.fable(parent, "members.domain.session=family")
+        self.delegate(parent, "1", [position("alpha", 11), position("beta", 12)])
+        self.hand_off(parent)
+        _, _, stopped = self.work(stop_at=lambda: next(iter(self.proving_runs()), None))
+        other = "pr-up-12-brief" if stopped == "pr-up-11-brief" else "pr-up-11-brief"
+        self.end(stopped, status=1)
+        code, held, err = self.queue("hold", stopped, "--policy", "provider-filter-stop", "--reason", "its turn was stopped by the provider's filter")
+        self.assertEqual(code, 0, err)
+        key = f"{parent}/claude"
+        flagged = self.began(stopped)["session"]
+        self.assertEqual((held["provingSessionClosed"]["key"], held["provingSessionClosed"]["session"]), (key, flagged))
+        most, _, _ = self.work()
+        after = self.began(other)
+        self.assertEqual((most, after["fresh"], after["session"] != flagged, after["workspace"]), (1, True, True, self.began(stopped)["workspace"]),
+                         "the case that waited began a new session, with nothing of the flagged one")
+        rec = self.data()["proving"][key]
+        self.assertEqual((rec["session"], [(r["from"], r["to"]) for r in rec["replaced"]], rec["flags"][0]["entry"]),
+                         (after["session"], [(flagged, after["session"])], stopped))
+        self.assertIn("the provider flagged the session", rec["replaced"][0]["why"])
+        receipt = json.loads((self.root / self.named(parent)["rounds"]["1"]["results"]).read_text())
+        self.assertEqual(receipt["denominator"]["byOutcome"], {"held-by-policy": 1, "reported": 1})
+        self.assertEqual([row["action"] for row in self.logged("proving-session-closed")], ["proving-session-closed"])
+
+    def test_a_later_family_goes_on_in_a_session_that_was_kept_by_its_key_and_a_key_nobody_keeps_is_refused(self):
+        one = self.product("campaign-brief.md")
+        self.poll()
+        self.fable(one, "members.domain.session=family")
+        self.delegate(one, "1", [position("alpha", 11)])
+        self.hand_off(one)
+        self.work()
+        kept = self.began("pr-up-11-brief")["session"]
+        self.hand_off(one, "stop")
+        two = self.add("other-brief.md", "kind=product")["name"]
+        self.poll()
+        self.fable(two)
+        self.delegate(two, "1", [position("beta", 12, settings={"domain": {"session": f"{one}/claude"}}),
+                                 position("gamma", 13, settings={"domain": {"session": "nobody/claude"}}),
+                                 position("delta", 14, settings={"domain": {"session": f"{one}/claude", "client": "codex"}})])
+        self.hand_off(two)
+        self.work()
+        self.assertEqual((self.began("pr-up-12-brief")["session"], self.began("pr-up-12-brief")["fresh"]), (kept, False))
+        receipt = json.loads((self.root / self.named(two)["rounds"]["1"]["results"]).read_text())
+        why = {m["slot"]: m["outcome"].get("why", "") for m in receipt["members"]}
+        self.assertEqual(receipt["denominator"]["byOutcome"], {"refused": 2, "reported": 1})
+        self.assertIn("no proving session nobody/claude is on record", why["gamma--original"])
+        self.assertIn("a session is continued by the client that keeps it", why["delta--original"])
+

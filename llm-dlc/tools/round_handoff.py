@@ -29,9 +29,11 @@ import contextlib
 import hashlib
 import json
 import sys
+import time
 from pathlib import Path
 
 import families
+import proving
 import rounds
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
@@ -412,8 +414,33 @@ def _settings(q, data: dict, child: dict) -> dict:
     """What each phase of a case is started with: its kind's settings, with the dispatcher's own in place of them
     where it overrides (proof_line.admit: every phase of a case starts a session of its own, whatever the kind's
     session policy says for a brief)."""
-    s = {**q.effective(data, child), "session": "new", "generateSession": "new"}
+    s = {**q.effective(data, child), "session": proving.key_of(child) or "new", "generateSession": "new"}
     return {phase: {k: s.get(k) for k in keys} for phase, keys in q.PHASE_KEYS.items()}
+
+
+def member_settings(q, data: dict, child: dict, family: str, member: dict) -> tuple[dict, dict]:
+    """What each phase of a member is started with, and for each field where it came from: the kind's defaults, under
+    the family's settings for its members (`families set KEY members.PHASE.FIELD=VALUE`), under the round's
+    declaration, under the position's own. Resolved once, when the round is released: the member's entry is given
+    every one of them as its own setting, so nothing that changes afterwards (a kind's default) changes a released
+    member, and no hand step between two of its phases is needed."""
+    base = q.effective(data, child)
+    of_family = (families.settings(data, family).get("members") or {})
+    declared = member.get("settings") or {}
+    table, origin = {}, {}
+    for phase, fields in rounds.PHASE_FIELDS.items():
+        for field in fields:
+            if (declared.get(phase) or {}).get(field) is not None:
+                value, where = declared[phase][field], "the round's declaration"
+            elif (of_family.get(phase) or {}).get(field) is not None:
+                value, where = of_family[phase][field], f"the family {family}"
+            elif field == "session":
+                value, where = "fresh", "the default: a session of its own"
+            else:
+                value, where = base.get(rounds.SETTING_KEYS[phase, field]), "its kind's settings"
+            table.setdefault(phase, {})[field] = value
+            origin.setdefault(phase, {})[field] = where
+    return table, origin
 
 
 def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: str) -> None:
@@ -427,9 +454,29 @@ def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: st
         raise families.Problem(f"its question is being worked already, by {child['name']} ({child.get('state')}), outside this round: a "
                                f"fresh attempt has an assessment key of its own, and a review that exists is taken with an "
                                f"`observe` member")
+    table, origin = member_settings(q, data, child, family, member)
+    session = table["domain"]["session"]
+    key = None
+    if session != "fresh":
+        key = f"{family}/{table['domain']['client']}" if session == "family" else session
+        if key.rsplit("/", 1)[1] != table["domain"]["client"]:
+            raise families.Problem(f"its domain phase is worked by {table['domain']['client']}, and the proving session {key} is "
+                                   f"{key.rsplit('/', 1)[1]}'s: a session is continued by the client that keeps it")
+        if session != "family" and key not in proving.record(data):
+            raise families.Problem(f"no proving session {key} is on record ({', '.join(sorted(proving.record(data))) or 'none is'}): "
+                                   f"`family` names this family's own, which is started with its first case")
     child["member"] = {"parent": parent, "family": family, "round": round_, "slot": member["slot"], "position": member["position"],
                        "assessment": member["assessment"], "arm": member["arm"], "attempt": member["attempt"],
-                       "planSha256": declaration["planSha256"], "record": str(member_path(parent, round_, member["slot"]))}
+                       "planSha256": declaration["planSha256"], "record": str(member_path(parent, round_, member["slot"])),
+                       "settings": table, "settingsFrom": origin,
+                       **({"proving": key, "label": "assisted"} if key else {})}
+    # Every resolved field is the entry's own setting from here on (and the generated brief's, which takes its list's).
+    own = child.setdefault("settings", {})
+    for (phase, field), name in rounds.SETTING_KEYS.items():
+        if table[phase][field] is not None:
+            own[name] = table[phase][field]
+    if child.get("auto"):
+        child["auto"] = [k for k in child["auto"] if k not in rounds.SETTING_KEYS.values()]
     families.assign(child, family, method="inherited", by=q.who(), at=q.now(), parent=parent)
     child["work"] = {"type": member["workType"], "writes": list(member["writes"]),
                      "after": [rounds.slot_of(a, m["assessment"]) for p in declaration["positions"] if p["position"] in member["after"]
@@ -475,23 +522,96 @@ class Facts:
         return {"review": path, "reviewSha256": sha, "commit": self.landed.commit} if same else None
 
     def observed(self, record: dict):
-        origin = record.get("origin") or {}
-        if not origin.get("commit") or not self.q.landed_holds(self.root, origin["commit"]):
-            return None
-        review, sha = self._review(origin["review"], origin["commit"])
-        if not isinstance(review, dict) or review.get("state") != "reported":
-            return None
-        named_ = self.q.review_identity(review) or {}
-        pins = record.get("pinned")
-        if named_.get("url") != record["url"] or (named_.get("assessment") or None) != record.get("assessment"):
-            return None
-        if pins and (named_.get("parent"), named_.get("landed")) != (pins["parent"], pins["fix"]):
-            return None
-        return {"review": origin["review"], "reviewSha256": sha, "commit": origin["commit"],
-                "revisions": {"parent": named_.get("parent"), "fix": named_.get("landed")}}
+        return self._observed(record)[0]
+
+    def missing(self, record: dict):
+        """Why no review answers an observed member: what was looked for, and what the landed line holds."""
+        return self._observed(record)[1]
+
+    def _observed(self, record: dict):
+        """The reported review an observed member takes, found by what identifies it: the pull request, both
+        revisions where the position pins them, and the assessment key. First as the member names it (its path, at
+        the commit it was read at), then on the landed line as it is: a commit a member names may have left the
+        line since (a rewrite of the line's history did that to Kafka #24425's review on 2026-12-05, and the member
+        was refused though the review was there). Returns (evidence, None) or (None, why)."""
+        key = json.dumps([record.get("url"), record.get("assessment"), record.get("origin"), record.get("pinned")], sort_keys=True)
+        if key in getattr(self, "_seen", {}):
+            return self._seen[key]
+        origin, pins, url, assessment = record.get("origin") or {}, record.get("pinned"), record["url"], record.get("assessment") or None
+
+        def read(path, commit=None):
+            review, sha = self._review(path, commit)
+            named_ = (self.q.review_identity(review) or {}) if isinstance(review, dict) else {}
+            fits = bool(isinstance(review, dict) and review.get("state") == "reported" and named_.get("url") == url
+                        and (named_.get("assessment") or None) == assessment
+                        and (not pins or (named_.get("parent"), named_.get("landed")) == (pins["parent"], pins["fix"])))
+            return review, sha, named_, fits
+
+        def evidence(path, sha, commit, named_, how=None):
+            return {"review": path, "reviewSha256": sha, "commit": commit,
+                    "revisions": {"parent": named_.get("parent"), "fix": named_.get("landed")}, **({"foundBy": how} if how else {})}
+
+        on_line = bool(origin.get("commit")) and self.q.landed_holds(self.root, origin["commit"])
+        out = None
+        if on_line and origin.get("review"):
+            _, sha, named_, fits = read(origin["review"], origin["commit"])
+            if fits:
+                out = (evidence(origin["review"], sha, origin["commit"], named_), None)
+        if out is None:
+            listed = getattr(self.q, "landed_reviews", None)
+            paths = list(dict.fromkeys([*([origin["review"]] if origin.get("review") else []), *(listed(self.root, url) if listed else [])]))
+            matches, there = [], []
+            for path in paths:
+                review, sha, named_, fits = read(path)
+                if not isinstance(review, dict):
+                    continue
+                there.append(f"{path} ({review.get('state') or 'no state'}, " + (f"of {named_.get('url')}, " if named_.get("url") != url else "")
+                             + f"assessment {named_.get('assessment') or 'original'}, "
+                               f"{str(named_.get('parent'))[:12]}..{str(named_.get('landed'))[:12]})")
+                if fits:
+                    matches.append((path, sha, named_))
+            wanted = (f"a reported review of {url}" + (f" at {pins['parent'][:12]}..{pins['fix'][:12]}" if pins else "")
+                      + f" under the assessment {assessment or 'original'}")
+            named_as = (f"{origin.get('review')} at {str(origin.get('commit'))[:12]}"
+                        + ("" if on_line else ", a commit that is not on the landed line"))
+            if len(matches) == 1:
+                path, sha, named_ = matches[0]
+                out = (evidence(path, sha, self.landed.commit, named_,
+                                f"its identity (the pull request, {'both revisions' if pins else 'its revisions as reported'} and the "
+                                f"assessment key), on the landed line as it is: the member names {named_as}"), None)
+            elif matches:
+                out = (None, f"{len(matches)} reviews on the landed line are {wanted} ({', '.join(m[0] for m in matches)}): the "
+                             f"position pins both revisions (`revisions`) to say which")
+            else:
+                out = (None, f"no review on the landed line ({str(self.landed.commit)[:12]}) is {wanted}. Looked for: the review as named "
+                             f"({named_as}), then every review of the pull request on the line. There: "
+                             + ("; ".join(there[:8]) + (f"; and {len(there) - 8} more" if len(there) > 8 else "") if there else
+                                "no review of this pull request"))
+        self.__dict__.setdefault("_seen", {})[key] = out
+        return out
 
     def stopped(self, entry: dict):
         return (entry.get("budgetStop") or {}).get("why")
+
+
+def members_state(q, data: dict, parent: str, round_: str) -> str:
+    """Where a round's members stand, in one digest: each one's entries with their state, the steps they have taken,
+    their runs, whether they wait, and what set them aside. It changes with every start, landing and disposition, so
+    a round's last progress is the last time this changed (until 2026-12-06 it was the last change of the outcomes'
+    counts, and a round whose cases landed phase after phase read as without progress for hours)."""
+    rows = []
+    for slot, chain in sorted(carriers(q, data, parent, round_).items()):
+        for key, e in chain:
+            rows.append([slot, key, e["name"], e.get("state"), list(e.get("done") or []), sorted((e.get("runs") or {}).items()),
+                         bool(e.get("waiting")), bool(e.get("attention")), ((e.get("deadLetter") or {}).get("blocker") or {}).get("why")])
+    return rounds.digest(rows)
+
+
+def looked_at(q, data: dict, entry: dict) -> bool:
+    """Whether the round ENTRY waits for has been looked at as its members stand now (settle). A round is not judged
+    stuck on what an earlier look saw: its members may have been set aside, or landed, since."""
+    waits = entry.get("awaiting") or {}
+    return (waits.get("progress") or {}).get("membersState") == members_state(q, data, entry["name"], waits.get("round"))
 
 
 def records_of(root: Path, parent: str, round_: str) -> dict[str, dict]:
@@ -618,6 +738,16 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
         receipt = json.loads(existing[0].read_bytes())
         target = base / existing[0].name
     else:
+        # The look itself is on record, with the members as they stand, before anything can end it early (a
+        # release that has not finished, a declaration that cannot be read): whether a round is stuck is judged on
+        # what was seen now, and its last progress is the last time its members moved.
+        seen = members_state(q, data, name, round_)
+        if (entry["awaiting"].get("progress") or {}).get("membersState") != seen:
+            with q.locked(root) as fresh:
+                mine = named(q, fresh, name)
+                if mine and mine.get("awaiting"):
+                    mine["awaiting"].setdefault("progress", {}).update(membersState=seen, at=q.now())
+                    mine["awaiting"]["lastProgress"] = q.now()
         try:
             declaration = landed_declaration(q, root, entry, round_)
         except (q.Problem, rounds.Problem):
@@ -638,12 +768,14 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
                 outcomes[m["slot"]]["effective"] = effective(q, root, [e for _, e in chain])
                 children.extend(e for _, e in chain)
         pending = [slot for slot, o in outcomes.items() if o["state"] not in rounds.TERMINAL]
-        progress = {"pending": len(pending), "of": len(members), "byOutcome": _counted(outcomes), "at": q.now()}
+        progress = {"pending": len(pending), "of": len(members), "byOutcome": _counted(outcomes), "at": q.now(), "membersState": seen}
         with q.locked(root) as fresh:
             mine = named(q, fresh, name)
             if mine and mine.get("awaiting"):
                 before = mine["awaiting"].get("progress") or {}
-                if before.get("byOutcome") != progress["byOutcome"]:
+                if before.get("byOutcome") == progress["byOutcome"] and before.get("at"):
+                    progress["at"] = before["at"]   # nothing moved since the look above: its time stands
+                else:
                     mine["awaiting"]["lastProgress"] = progress["at"]
                 mine["awaiting"]["progress"] = {**progress, "pendingSlots": pending[:40]}
         if pending:
@@ -777,8 +909,12 @@ def resume_text(q, root: Path, entry: dict, cont: str, fresh: dict | None = None
     settled = waits["settled"]
     state = rounds.rounds_of(entry)[waits["round"]]
     counts = ", ".join(f"{n} {s}" for s, n in sorted(settled["byOutcome"].items()))
+    policy = settled["byOutcome"].get("held-by-policy")
+    said = (f" {policy} of its memberships {'is' if policy == 1 else 'are'} held by policy after a provider filter stop: "
+            f"{rounds.POLICY_NOTE}. Such a member is not a blocked case, and a reassessment of the same material is not declared."
+            if policy else "")
     text = (f"Round {waits['round']} of this brief is back: every membership of it has a landed report or a recorded disposition "
-            f"({counts}). Its results are in `{settled['summary']}`, and the receipt behind them is `{settled['results']}` (seal "
+            f"({counts}).{said} Its results are in `{settled['summary']}`, and the receipt behind them is `{settled['results']}` (seal "
             f"`{settled['sealSha256'][:12]}`). Read them first. You declared the round to decide this: {state.get('decision')}\n\n"
             f"This is phase {rounds.phase_number(entry)} of the brief. The round's first attempts are sealed: a repeat of one is "
             f"another assessment, declared as a `reassessment` that names it. When you declare the next round "
@@ -1061,7 +1197,10 @@ def status(q, root: Path, data: dict) -> list[dict]:
                     "view": view.get("name"), "mode": view.get("effective") or view.get("mode"),
                     "runs": {phase: run for _, e in chain for phase, run in (e.get("runs") or {}).items()},
                     "toolRevision": child.get("toolRevision"),
+                    **({"settings": member["settings"]} if member.get("settings") else {}),
+                    **({"provingSession": member["proving"], "label": member.get("label")} if member.get("proving") else {}),
                     **({"waitsFor": child["scopeHeld"]} if child.get("scopeHeld") else {}),
+                    **({"ended": ended} if (ended := ended_unlanded(q, root, child, due)) and key != "deadLetter" else {}),
                     **({"blocker": (child.get("deadLetter") or {}).get("blocker")} if key == "deadLetter" else {}),
                     **({"problem": child["problem"]} if child.get("problem") else {})})
             progress = waits.get("progress") or {}
@@ -1081,6 +1220,32 @@ def status(q, root: Path, data: dict) -> list[dict]:
                                f"the brief returns when every member has a landed report or a recorded disposition; "
                                f"`brief_queue.py rounds abandon {entry['name']} --reason TEXT` closes it without one")
         rows.append(row)
+    return rows
+
+
+def ended_unlanded(q, root: Path, entry: dict, due: str | None) -> dict | None:
+    """A phase whose run has ended and that is not landed: the run, when it ended, for how many minutes it has
+    waited, and what it waits for where the dispatcher has said (its own jobs, a person). None for any other entry."""
+    if not due or not due.endswith("-land"):
+        return None
+    run = (entry.get("runs") or {}).get(due.split("-")[0])
+    if not run or q.run_state(root, run) != "stopped":
+        return None
+    at = q.run_end(root, run).get("ended")
+    since = q.proof_line.stamp_epoch(at)
+    why = (entry.get("waiting") or entry.get("attention") or {}).get("why")
+    return {"run": run, "at": at, "minutes": int((time.time() - since) // 60) if since is not None else None, **({"why": why} if why else {})}
+
+
+def unlanded(q, root: Path, data: dict) -> list[dict]:
+    """Every phase in the queue whose run has ended and that is not landed, for whoever keeps the queue."""
+    rows = []
+    for entry in data.get("entries") or []:
+        if entry.get("state") in ("done", "removed"):
+            continue
+        due = next((n for n in q.steps_of(q.effective(data, entry)) if n not in entry.get("done", [])), None)
+        if ended := ended_unlanded(q, root, entry, due):
+            rows.append({"entry": entry["name"], "family": families.key_of(entry), "stage": due, **ended})
     return rows
 
 
