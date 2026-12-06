@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T07:32:07.520Z",
-  "duration_seconds": 1778681,
+  "ended": "2026-12-06T07:32:48.752Z",
+  "duration_seconds": 1778722,
   "stats": {
     "turns": 3117,
-    "api_calls": 13204,
-    "tool_calls": 11544,
+    "api_calls": 13205,
+    "tool_calls": 11545,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32954,
-      "output_tokens": 5237618,
-      "cache_read_input_tokens": 4308162517,
-      "cache_creation_input_tokens": 18152458
+      "input_tokens": 32956,
+      "output_tokens": 5237965,
+      "cache_read_input_tokens": 4308412758,
+      "cache_creation_input_tokens": 18153782
     }
   },
   "tools": {
-    "Bash": 11059,
+    "Bash": 11060,
     "SendMessage": 236,
     "Edit": 78,
     "ToolSearch": 39,
@@ -520,24 +520,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T07:32:07.520Z",
+      "ended": "2026-12-06T07:32:48.752Z",
       "turns": 39,
-      "api_calls": 165,
+      "api_calls": 166,
       "usage": {
-        "input_tokens": 408,
-        "output_tokens": 68401,
-        "cache_read_input_tokens": 30086216,
-        "cache_creation_input_tokens": 236744
+        "input_tokens": 410,
+        "output_tokens": 68748,
+        "cache_read_input_tokens": 30336457,
+        "cache_creation_input_tokens": 238068
       },
-      "peak_context_tokens": 250243
+      "peak_context_tokens": 251567
     }
   ],
   "log": {
-    "sha256": "1c4fab87989d91c08d6b82460ca6e3f1fffee7cd88ae68cbfb83b0d00f0d2905",
-    "bytes": 201706292,
-    "lines": 118193,
-    "gzip_bytes": 31560024,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/1c4fab87989d91c08d6b82460ca6e3f1fffee7cd88ae68cbfb83b0d00f0d2905.jsonl.gz"
+    "sha256": "ffbc27a364f2ebaa5dbb8c12fc646b8e7ee25229786605b6a05840360c671e90",
+    "bytes": 201730937,
+    "lines": 118205,
+    "gzip_bytes": 31564699,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/ffbc27a364f2ebaa5dbb8c12fc646b8e7ee25229786605b6a05840360c671e90.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -33452,6 +33452,14 @@
       "summary": "Hold pr-reactor-core-3707-140bd9117d4d-brief in the dead-letter list",
       "body": "pr-reactor-core-3707-140bd9117d4d-brief stays in the brief queue's dead-letter list whatever the line does: Filter stop: its domain run (Codex Astra 6.2, session e5811846) was stopped at 07:19 UTC on 2026-12-06 as possible cybersecurity risk; left unfinished by the settled policy (the user, 2026-11-27), no retry and no other model or client; recorded in VF-061. It had started after its round 2 had sealed, when a landing rewrote its handoff and released it; round 3 declares its reassessment separately.. `brief_queue.py release pr-reactor-core-3707-140bd9117d4d-brief` ends the hold.",
       "log_sha256": "1c4fab87989d91c08d6b82460ca6e3f1fffee7cd88ae68cbfb83b0d00f0d2905"
+    },
+    {
+      "change_id": "ztzxmxkzupxqtpzssnlptyvqoytsptnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the second filter stop of the night in VF-061",
+      "body": "Reactor Core #3707's round 2 domain run (Codex Astra 6.2, session e5811846) was stopped as possible cybersecurity risk at 07:19 UTC after 51 steps, with no commit. It had started after its round sealed, when a landing rewrote the entry's handoff and released it. Left unfinished with no retry and no other model or client; the entry is held.",
+      "log_sha256": "ffbc27a364f2ebaa5dbb8c12fc646b8e7ee25229786605b6a05840360c671e90"
     }
   ],
   "logs": {
@@ -46641,6 +46649,12 @@
       "lines": 6319,
       "gzip_bytes": 2452582,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ffa4616029208c8b940c02e4e5bc659c80328724dd3144d6fad0b88f4cca8452.jsonl.gz"
+    },
+    "ffbc27a364f2ebaa5dbb8c12fc646b8e7ee25229786605b6a05840360c671e90": {
+      "bytes": 201730937,
+      "lines": 118205,
+      "gzip_bytes": 31564699,
+      "url": null
     },
     "ffc8dcc0854928e21f00abf80319f0bb1f6ba950cfd8486a1e8f2a17d1862419": {
       "bytes": 191716617,
