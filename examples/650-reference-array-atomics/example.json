@@ -1,0 +1,38 @@
+{
+  "$schema": "../schema/example.schema.json",
+  "id": "650",
+  "title": "Identity and exceptions at a reference-array atomic access",
+  "summary": "Observe the previous reference, the selected array and index, and heap effects when a signature-polymorphic return cast throws.",
+  "origin": "constructed",
+  "categories": [
+    "functional"
+  ],
+  "tags": [
+    "jvm-internals",
+    "array-utilities",
+    "aliasing",
+    "external-target",
+    "own-checker"
+  ],
+  "severity": "medium",
+  "subject": {
+    "system": "JDK reference-array VarHandle",
+    "file": "original/arrayops/Cells.java",
+    "symbol": "arrayops.Cells#observe(I)I"
+  },
+  "approach": {
+    "id": "B9",
+    "name": "Regression verification",
+    "tool": "lib",
+    "engine": "native"
+  },
+  "change": {
+    "kind": "refactor",
+    "description": "Redirect one exchange at index zero to a distinct array."
+  },
+  "target": "target.json",
+  "verdictLabel": "Registered single-thread reference-array observations",
+  "notes": [
+    "The same-index wrong-array control changes selector 4 from 201 to 12. One thread invokes the compiled methods. Cross-thread ordering and callback behavior are separate obligations."
+  ]
+}

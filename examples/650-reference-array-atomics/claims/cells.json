@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schema/target-claim.schema.json",
+  "schema": "example-target-claim/v1",
+  "kind": "property",
+  "property": "reference-array-cells",
+  "statement": "Each of fourteen registered selectors returns the observed reference identities, cell values and exception class in the independent JVM table.",
+  "assume": "code >= 0 && code < 14",
+  "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
+  "observations": [
+    "result",
+    "exception"
+  ],
+  "bounds": {
+    "unwind": 12,
+    "maxArrayLength": 4
+  }
+}

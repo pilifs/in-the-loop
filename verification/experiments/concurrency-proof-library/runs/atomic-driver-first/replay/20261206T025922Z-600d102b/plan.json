@@ -1,0 +1,204 @@
+{
+  "plan": {
+    "example": "650",
+    "task": "replay",
+    "kind": "replay",
+    "relation": "calibration",
+    "target": "arrayops.Cells#observe(I)I",
+    "revisions": [
+      "original",
+      "redirected"
+    ],
+    "claim": {
+      "task": "replay",
+      "kind": "replay",
+      "relation": "calibration",
+      "target": "arrayops.Cells#observe(I)I",
+      "file": null,
+      "sha256": null,
+      "property": null,
+      "claimKind": null,
+      "statement": null,
+      "assume": null,
+      "assert": null,
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {},
+      "explicitBounds": {},
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": null,
+      "parent": null,
+      "controls": [
+        {
+          "id": "driver",
+          "kind": "driver",
+          "path": "driver/arrayops/ReadCells.java",
+          "sha256": "89f44f53dbe4f8bdeac6ef7af2d5bca7256ac460b63329db6c86d7e8521c698b"
+        },
+        {
+          "id": "jvm-oracle",
+          "kind": "oracle",
+          "path": "controls/oracle.py",
+          "sha256": "3829574b30bc122321bbc7492a7fbfba450528712770fefb30371deff2397a20"
+        },
+        {
+          "id": "wrong-array",
+          "kind": "mutation",
+          "path": "controls/wrong-array.patch",
+          "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989"
+        }
+      ],
+      "key": "1f54b9a2a67b5de8"
+    },
+    "prerequisites": [],
+    "artifacts": [
+      {
+        "revision": "original",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "original",
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      },
+      {
+        "revision": "redirected",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "mutant": {
+          "base": {
+            "revision": "original",
+            "fixture": "original"
+          },
+          "patch": {
+            "path": "controls/wrong-array.patch",
+            "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989"
+          },
+          "description": "Exchange on the other array at the same index."
+        },
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "tools": {
+      "required": [
+        "java",
+        "javac",
+        "git",
+        "python3"
+      ],
+      "optional": []
+    },
+    "engine": null,
+    "gaps": null,
+    "expected": null,
+    "outputs": {
+      "receipts": "receipts/replay"
+    },
+    "folder": "/home/filip/code/in-the-loop-foundation-domain-streams/examples/650-reference-array-atomics",
+    "network": false
+  },
+  "inputs": {
+    "example": "650",
+    "task": "replay",
+    "kind": "replay",
+    "relation": "calibration",
+    "target": "arrayops.Cells#observe(I)I",
+    "revisions": [
+      "original",
+      "redirected"
+    ],
+    "claim": {
+      "task": "replay",
+      "kind": "replay",
+      "relation": "calibration",
+      "target": "arrayops.Cells#observe(I)I",
+      "file": null,
+      "sha256": null,
+      "property": null,
+      "claimKind": null,
+      "statement": null,
+      "assume": null,
+      "assert": null,
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {},
+      "explicitBounds": {},
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": null,
+      "parent": null,
+      "controls": [
+        {
+          "id": "driver",
+          "kind": "driver",
+          "path": "driver/arrayops/ReadCells.java",
+          "sha256": "89f44f53dbe4f8bdeac6ef7af2d5bca7256ac460b63329db6c86d7e8521c698b"
+        },
+        {
+          "id": "jvm-oracle",
+          "kind": "oracle",
+          "path": "controls/oracle.py",
+          "sha256": "3829574b30bc122321bbc7492a7fbfba450528712770fefb30371deff2397a20"
+        },
+        {
+          "id": "wrong-array",
+          "kind": "mutation",
+          "path": "controls/wrong-array.patch",
+          "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989"
+        }
+      ],
+      "key": "1f54b9a2a67b5de8"
+    },
+    "artifacts": [
+      {
+        "revision": "original",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "original",
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      },
+      {
+        "revision": "redirected",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "mutant": {
+          "base": {
+            "revision": "original",
+            "fixture": "original"
+          },
+          "patch": {
+            "path": "controls/wrong-array.patch",
+            "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989"
+          },
+          "description": "Exchange on the other array at the same index."
+        },
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "adapters": []
+  },
+  "key": "17ff3f28fbe5d5f02975c55a1033b19889f39acc1b2568eaa301788a088aaf1f"
+}

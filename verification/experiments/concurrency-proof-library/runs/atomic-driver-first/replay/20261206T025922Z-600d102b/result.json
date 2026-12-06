@@ -1,0 +1,250 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "afbddef1e90fd0c8",
+    "format": 1,
+    "example": "650",
+    "statement": {
+      "approach": "target",
+      "task": "replay",
+      "kind": "replay",
+      "relation": "calibration",
+      "target": "arrayops.Cells#observe(I)I",
+      "revisions": [
+        "original",
+        "redirected"
+      ],
+      "expected": null,
+      "gaps": null,
+      "claim": {
+        "task": "replay",
+        "kind": "replay",
+        "relation": "calibration",
+        "target": "arrayops.Cells#observe(I)I",
+        "file": null,
+        "sha256": null,
+        "property": null,
+        "claimKind": null,
+        "statement": null,
+        "assume": null,
+        "assert": null,
+        "throws": [],
+        "nullable": [],
+        "mayAlias": [],
+        "observations": [],
+        "assumptions": [],
+        "allowedChange": null,
+        "bounds": {},
+        "explicitBounds": {},
+        "defaultBounds": [],
+        "models": [],
+        "plan": null,
+        "contracts": null,
+        "gaps": null,
+        "parent": null,
+        "controls": [
+          {
+            "id": "driver",
+            "kind": "driver",
+            "path": "driver/arrayops/ReadCells.java",
+            "sha256": "89f44f53dbe4f8bdeac6ef7af2d5bca7256ac460b63329db6c86d7e8521c698b"
+          },
+          {
+            "id": "jvm-oracle",
+            "kind": "oracle",
+            "path": "controls/oracle.py",
+            "sha256": "3829574b30bc122321bbc7492a7fbfba450528712770fefb30371deff2397a20"
+          },
+          {
+            "id": "wrong-array",
+            "kind": "mutation",
+            "path": "controls/wrong-array.patch",
+            "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989"
+          }
+        ],
+        "key": "1f54b9a2a67b5de8"
+      }
+    },
+    "scope": {},
+    "inputs": {
+      "patch": null,
+      "before": {
+        "sha256": "8db68f831be303f1ed8832679ada2ea3461aa1d7a812f26fbad64f4a672daef4",
+        "files": 1
+      },
+      "after": null,
+      "dependencies": "pinned in target.dependencies"
+    },
+    "target": {
+      "task": "replay",
+      "sidecar": "0d8fda3e7fb2f9d396320374933cb81556a35e14885884b6932ad10272358d61",
+      "revisions": {
+        "original": "d6e67966f443132cf1c178ccf6df123a064476b5",
+        "redirected": "d6e67966f443132cf1c178ccf6df123a064476b5"
+      },
+      "dependencies": [
+        {
+          "revision": "original",
+          "position": 0,
+          "role": "driver",
+          "sha256": "34dabf8210c680b44a6f36b2b961b5f76a0965de6a1bb3449bad520afc5590ac"
+        },
+        {
+          "revision": "original",
+          "position": 1,
+          "role": "original",
+          "sha256": "dd7fff5e3986072fc8b28fc631298686bf52a6c219abd96479bc74477b37fe65"
+        },
+        {
+          "revision": "redirected",
+          "position": 0,
+          "role": "driver",
+          "sha256": "34dabf8210c680b44a6f36b2b961b5f76a0965de6a1bb3449bad520afc5590ac"
+        },
+        {
+          "revision": "redirected",
+          "position": 1,
+          "role": "original",
+          "sha256": "dde1237680117c36bf889167e8f36252b506a573202651ac970b6befff1964a2"
+        }
+      ],
+      "jdks": [
+        "openjdk version \"25.0.5\" 2026-10-20 LTS"
+      ],
+      "files": {
+        "controls/oracle.py": "3829574b30bc122321bbc7492a7fbfba450528712770fefb30371deff2397a20",
+        "controls/wrong-array.patch": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989",
+        "driver/arrayops/ReadCells.java": "89f44f53dbe4f8bdeac6ef7af2d5bca7256ac460b63329db6c86d7e8521c698b"
+      },
+      "claimKey": "1f54b9a2a67b5de8"
+    }
+  },
+  "attempt": {
+    "id": "20261206T025922Z-600d102b",
+    "claim": "afbddef1e90fd0c8",
+    "startedAt": "2026-12-06T02:59:22+00:00",
+    "seconds": 0.0,
+    "engine": null,
+    "options": [],
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS"
+    },
+    "bytecode": {
+      "before": {
+        "sha256": "40c73f1f392c41a1f776998c9b2e4f72e5142725452a8f1466060cddc2d41836",
+        "files": 1
+      },
+      "after": {
+        "sha256": "46480dec5818e02b1d8b86fce7720701e612e5899a13a77f0e405eb3fb7edc3f",
+        "files": 1
+      }
+    },
+    "pipeline": null,
+    "execution": {
+      "status": "tool-error",
+      "exitCode": null,
+      "reason": "revision original: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list); revision redirected: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list); revision original has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced; revision redirected has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced"
+    },
+    "stages": [
+      {
+        "name": "jvm-control original",
+        "status": "not-started",
+        "exitCode": null,
+        "seconds": 0.0,
+        "stdout": "records/control-original-jdk21.stdout",
+        "stderr": "records/control-original-jdk21.stderr",
+        "reason": "the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list)"
+      },
+      {
+        "name": "jvm-control redirected",
+        "status": "not-started",
+        "exitCode": null,
+        "seconds": 0.0,
+        "stdout": "records/control-redirected-jdk21.stdout",
+        "stderr": "records/control-redirected-jdk21.stderr",
+        "reason": "the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list)"
+      }
+    ],
+    "workspace": null
+  },
+  "conclusion": {
+    "claim": "afbddef1e90fd0c8",
+    "attempt": "20261206T025922Z-600d102b",
+    "status": null,
+    "vacuous": false,
+    "expectation": "not-evaluable",
+    "obligations": [],
+    "label": "⚠ No verdict: revision original: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list); revision redirected: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list); revision original has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced; revision redirected has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced",
+    "obligationKeys": {}
+  },
+  "evidence": {
+    "existingTests": null,
+    "before": {
+      "file": "target.json",
+      "startLine": 13,
+      "code": "\"original\": {"
+    },
+    "after": {
+      "file": "target.json",
+      "startLine": 16,
+      "code": "\"redirected\": {"
+    },
+    "casesTotal": null,
+    "purityViolations": [],
+    "trustedCalls": [],
+    "sarif": null,
+    "output": "records/summary.txt",
+    "statement": null,
+    "counterexamples": [],
+    "replay": {
+      "by": "jvm",
+      "reproduced": false
+    },
+    "proof": "no proof: 0 concrete control runs of the driver on the oracle's inputs, read by controls/oracle.py",
+    "problem": "revision original: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list); revision redirected: the JVM did not start (not-started): the oracle controls/oracle.py gives no driver arguments: it defines neither driver_args() nor a non-empty PROBES list (driver_args is list); revision original has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced; revision redirected has no complete control on JDK 21: a one-sided or incomplete replay is not reproduced"
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "records/execution.json",
+        "sha256": "b954e3debc908695d22f9d9de9db15a175452a179b9f5414ae68c2453013875e",
+        "bytes": 1880
+      },
+      {
+        "path": "records/summary.txt",
+        "sha256": "032822338fd4e0c45a713fd80227196f78ab0ff23a7afb99f7885029bb733160",
+        "bytes": 1111
+      },
+      {
+        "path": "records/streams.json",
+        "sha256": "997b9222cf686a3973a5711dc055b01f30067bf1632862eb97ed33636a1f5ea4",
+        "bytes": 1715
+      },
+      {
+        "path": "records/control-original-jdk21.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/control-original-jdk21.stderr",
+        "sha256": "7a618097ad21ccb6180fab1308734dc073a7bbe8ae881c63224efb9429ab0c53",
+        "bytes": 162
+      },
+      {
+        "path": "records/controls.json",
+        "sha256": "c4cfde683eaeb07acbe34be34553e5457facb3c3cd26251ccbebc3de7076eb89",
+        "bytes": 1930
+      },
+      {
+        "path": "records/control-redirected-jdk21.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/control-redirected-jdk21.stderr",
+        "sha256": "7a618097ad21ccb6180fab1308734dc073a7bbe8ae881c63224efb9429ab0c53",
+        "bytes": 162
+      }
+    ]
+  }
+}

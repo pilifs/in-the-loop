@@ -90,11 +90,10 @@ def base_of(target, revision):
 
 
 def run_identity(target, revision):
-    """What a JVM record names as the revision it ran: its commit, or for a mutant `mutant:<base commit>+<patch
-    sha256>` (runtime binds a mutant's claim to its base and its patch)."""
+    """The base commit or fixture identity, plus the exact patch digest for a mutant."""
     r = target["history"]["revisions"][revision]
     if "mutant" in r:
-        base = target["history"]["revisions"][r["mutant"]["base"]]["commit"]
+        base = run_identity(target, r["mutant"]["base"])
         return f"mutant:{base}+{r['mutant']['sha256']}"
     return r["commit"] if "commit" in r else f"fixture:{r['fixture']}"
 

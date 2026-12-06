@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-06T02:58:53.751Z",
-  "duration_seconds": 1025283,
+  "ended": "2026-12-06T03:14:02.704Z",
+  "duration_seconds": 1026192,
   "stats": {
     "turns": 82,
-    "api_calls": 12945,
-    "tool_calls": 30917,
-    "tool_errors": 653,
+    "api_calls": 12995,
+    "tool_calls": 31064,
+    "tool_errors": 661,
     "compactions": 55,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 18167962,
-      "output_tokens": 7595066,
-      "cache_read_input_tokens": 3600147840,
+      "input_tokens": 18221674,
+      "output_tokens": 7623039,
+      "cache_read_input_tokens": 3612055040,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 16497,
-    "exec": 12367,
-    "apply_patch": 1675,
+    "Bash": 16583,
+    "exec": 12418,
+    "apply_patch": 1685,
     "wait": 189,
     "sleep": 125,
     "send_message": 43,
@@ -177,6 +177,7 @@
     "examples/650-reference-array-atomics/driver/arrayops/ReadCells.java",
     "examples/650-reference-array-atomics/example.json",
     "examples/650-reference-array-atomics/original/arrayops/Cells.java",
+    "examples/650-reference-array-atomics/target.json",
     "examples/schema/example.schema.json",
     "examples/schema/result.schema.json",
     "examples/schema/target-claim.schema.json",
@@ -230,6 +231,7 @@
     "examples/tools/targets/schedule_reduction.py",
     "examples/tools/targets/startup_facts.py",
     "examples/tools/targets/synchronized_map.py",
+    "examples/tools/targets/test_acceptance.py",
     "examples/tools/targets/test_change_plan.py",
     "examples/tools/targets/test_monitor_coverage.py",
     "examples/tools/targets/test_observer_generation.py",
@@ -393,8 +395,10 @@
     "lib/src/bmc/jar_resources.rs",
     "lib/src/bmc/mod.rs",
     "lib/src/bmc/observed.rs",
+    "lib/src/bmc/reference_handles.rs",
     "lib/src/bmc/reflection.rs",
     "lib/src/bmc/runtime.rs",
+    "lib/src/bmc/ties.rs",
     "lib/src/classpath.rs",
     "lib/src/closure.rs",
     "lib/src/digest.rs",
@@ -510,6 +514,8 @@
     "verification/experiments/concurrency-proof-library/commission.py",
     "verification/experiments/concurrency-proof-library/round-1/jackson.md",
     "verification/experiments/concurrency-proof-library/round-1/kafka.md",
+    "verification/experiments/concurrency-proof-library/round-2/jackson.md",
+    "verification/experiments/concurrency-proof-library/round-2/reactor.md",
     "verification/experiments/concurrency-proof-library/utf8_cover.py",
     "verification/experiments/guided-java-pr-calibration-10/evaluate.py",
     "verification/experiments/guided-java-pr-calibration-10/measure.py",
@@ -1763,24 +1769,24 @@
     {
       "index": 55,
       "started": "2026-12-05T14:33:09.315Z",
-      "ended": "2026-12-06T02:58:53.751Z",
+      "ended": "2026-12-06T03:14:02.704Z",
       "turns": 2,
-      "api_calls": 39,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 268453,
-        "output_tokens": 19493,
-        "cache_read_input_tokens": 4481920,
+        "input_tokens": 322165,
+        "output_tokens": 47466,
+        "cache_read_input_tokens": 16389120,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 193756
+      "peak_context_tokens": 267926
     }
   ],
   "log": {
-    "sha256": "2f5f92faef1d976e0ed026a9b48023844eca81fc746fadf2fdacda7aa780571c",
-    "bytes": 214252189,
-    "lines": 101245,
-    "gzip_bytes": 39255156,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/2f5f92faef1d976e0ed026a9b48023844eca81fc746fadf2fdacda7aa780571c.jsonl.gz"
+    "sha256": "8914ee69566919c9ba7bf015db0e27321b56dfd36b4e777089ed31fb633850d5",
+    "bytes": 214976827,
+    "lines": 101671,
+    "gzip_bytes": 39380395,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/8914ee69566919c9ba7bf015db0e27321b56dfd36b4e777089ed31fb633850d5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8170,6 +8176,14 @@
       "summary": "Recover the Jackson handoff after the sealed concurrency round",
       "body": "Round 1 qualified no compiled upstream edge. Preserve both blocked memberships, the refused observation and the Kafka hold. Jackson stopped before its setup handoff. Its four collected jobs now give a generated record with an offline runtime on each pin, the rebuilt parent POM and 24 executed tests.\n\nVerified the round seal from the original membership outcomes, checked all three readiness roles against the input lock, and ran all 15 selected suites successfully. The sealed first attempt remains available for comparison with a reassessment.",
       "log_sha256": "2f5f92faef1d976e0ed026a9b48023844eca81fc746fadf2fdacda7aa780571c"
+    },
+    {
+      "change_id": "vouulmutlvpomrmtoxtlrlwsmmlslwpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register reference-array caller controls (verification pending)",
+      "body": "Freeze fourteen single-thread reference-array observations, their strong-CAS, exchange and volatile-read property, a weak-CAS refusal, and a same-index wrong-array mutation before changing the engine. The original JVM matched all fourteen expectations and only selector 4 changed on the mutation, from 201 to 12. Preserve the first failed driver invocation separately. The receipt-integrity test now reconstructs a patched fixture identity from its base and patch digest.\n\nExample 650 passed all four offline plans, its original-JVM replay, corpus integrity checks and router validation. Job 20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d captures the first strict checker stop on the original engine and frozen caller.",
+      "log_sha256": "8914ee69566919c9ba7bf015db0e27321b56dfd36b4e777089ed31fb633850d5"
     }
   ],
   "logs": {
@@ -9354,6 +9368,12 @@
       "lines": 68987,
       "gzip_bytes": 25779568,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/88950fde9e31c92415d06782f476611c35b7571261bbf71b8355003b0a1fcbb8.jsonl.gz"
+    },
+    "8914ee69566919c9ba7bf015db0e27321b56dfd36b4e777089ed31fb633850d5": {
+      "bytes": 214976827,
+      "lines": 101671,
+      "gzip_bytes": 39380395,
+      "url": null
     },
     "8a071e4884f1ec779f2e28b5e0e842211a7fdc23cad4f890b643933736f3c4c0": {
       "bytes": 160228655,

@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d",
+  "title": "Measure the original strict reference-array checker on example 650",
+  "description": "Run the frozen fourteen-selector caller on the strict native checker before reference-array VarHandle support. The independent JVM checks the original and wrong-array mutation. Keep the raw numbered receipt so the first checker operation can be compared to the later result.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "target:replay"
+    ]
+  },
+  "expected": "The JVM answers are present and the strict proof is unresolved. Its receipt names the first stopped operation.",
+  "case": "concurrency-proof-library",
+  "submitted": {
+    "at": "2026-12-06T03:00:24+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-in-the-loop-concurrency-proof-library"
+  },
+  "requires": [
+    "jvmcontract",
+    "javac",
+    "java"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "4G",
+    "duration": "4m",
+    "memoryLimit": "6G",
+    "timeout": "20m"
+  },
+  "steps": [
+    {
+      "name": "Measure the original strict caller",
+      "run": "python3 examples/tools/build.py 650 --task cells",
+      "cwd": ".",
+      "expectExit": 1
+    }
+  ],
+  "outputs": [
+    "examples/650-reference-array-atomics/receipts/cells"
+  ]
+}
