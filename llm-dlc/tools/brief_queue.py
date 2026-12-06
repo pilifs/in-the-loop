@@ -281,6 +281,9 @@ PROOF_KINDS = {"proof-generate": ("generate", "generateClient", "generateEffort"
 # each further one in a workspace of its own and in a session forked from that one, so that it starts with what the
 # session knows. Only a client that can fork a session may have a count above 1: a cold session beside a warm one is
 # not what the count asks for. Today that is Claude Code (single_run.py start --fork; feature-loop.sh, fork_session).
+# Since 2026-12-06 a Codex session can be forked too (agent_client.py fork), and the queue does it for one thing, a
+# family's proving session that starts as a copy of its brief's session (proving.py, `proving_start` below). A kind's
+# further agents were not widened with it: this list is theirs alone, and "cannot fork" in its messages means here.
 FORKING_CLIENTS = ("claude",)
 AGENTS = "agents"
 # What a run's record names of the settings it ran with, by phase.
@@ -1647,8 +1650,10 @@ def pinned_pair(root: Path, url: str, get) -> dict:
 def submit_project(root: Path, argument: str, get=None, *, assessment=None, revision=None, audit=False, reuse_from=None, routing_index=None,
                    correction=None, inputs=None, pin_missing=False) -> list[dict]:
     """INPUTS (worker_view.inputs): the declared view of a delegated case, which decides what the comparison record
-    names of earlier work, where an ordinary submission discovers it (`previousReport`: whether an earlier report may
-    be named; `projectHints`: exactly these hint files, or None for discovery; `view`: the view's own record).
+    names of earlier work, where an ordinary submission discovers it (`previousReport`: this report by its path,
+    False for none, or None for discovery; `projectHints`: exactly these hint files, or None for discovery; `view`:
+    the view's own record). An ordinary view that names assets gives only what it names, and None for the rest
+    (since 2026-12-06): its hints are then recorded for an assessment too, which discovers none.
     PIN_MISSING: an assessment of a pair nobody has submitted yet records the pair first (pinned_pair)."""
     if assessment is not None:
         project_pr.assessment_key(assessment)
@@ -1723,9 +1728,10 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 if former:
                     prior = max(former, key=lambda r:r["submittedAt"])
                     record["previousReport"] = str(project_pr.folder(prior) / "review.md")
-                if inputs is not None:
+                if inputs is not None and inputs.get("previousReport") is not None:
                     # Under a view the earlier report is the one the view lists, by its own path, or none: never the
-                    # latest other assessment's, which may be a sibling's and hidden from this worker.
+                    # latest other assessment's, which may be a sibling's and hidden from this worker. An ordinary
+                    # view that lists none says nothing of it (None), and the report is the one found above.
                     record.pop("previousReport", None)
                     if isinstance(inputs.get("previousReport"), str):
                         record["previousReport"] = inputs["previousReport"]
@@ -1764,7 +1770,7 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
             if not path.is_file():
                 previous = project_pr.history(root, url)
                 record.update(submittedAt=datetime.now(timezone.utc).isoformat(timespec="microseconds"), entry=name)
-                if previous and not assessment and inputs is None:
+                if previous and not assessment and (inputs or {}).get("previousReport") is None:
                     record["previousReport"] = str(project_pr.folder(previous[0]) / "review.md")
                 elif not assessment and isinstance((inputs or {}).get("previousReport"), str):
                     record["previousReport"] = inputs["previousReport"]
@@ -2243,6 +2249,251 @@ def handover(root: Path, s: dict, session: str) -> dict:
             "setting": s["handover"], "did": did, "why": why, **({"basis": measured["basis"]} if measured.get("basis") else {})}
 
 
+def proving_parent(root: Path, data: dict, entry: dict) -> dict | None:
+    """For a case of a forked proving session (proving.py): what the queue reads of its parent brief's own domain run,
+    {"entry", "run", "session", "client", "folder"}. The session is the one the brief's last leg ran in (a brief
+    that was returned to in a new session has a new run, and that run's session is the one), and None when the brief
+    has had no domain leg yet. None when the case names no parent."""
+    name = (entry.get("member") or {}).get("parent")
+    if not name:
+        return None
+    parent = round_handoff.named(sys.modules[__name__], data, name) or {}
+    run = (parent.get("runs") or {}).get("domain")
+    record = single_run.Run(root, run).read() if run else {}
+    folder = record.get("folder") or str(workspace_place(root, record["workspace"]) if record.get("workspace") else root)
+    return {"entry": name, "run": run, "session": record.get("session"),
+            **({"client": record.get("client") or "claude", "folder": folder} if record.get("session") else {})}
+
+
+def proving_start(root: Path, data: dict, entry: dict, s: dict) -> dict:
+    """How the first turn of ENTRY's proving session starts (proving.source), with the life and the settings the
+    session's record keeps: as a fork of the parent brief's session, or fresh and why."""
+    life = (proving.forks(entry) or {}).get("life")
+    kept = {"life": life, "model": s.get("model"), "effort": s.get("effort")}
+    if proving.forks(entry) is None:
+        return {"start": "fresh", **kept}   # the family's session as it was before forks: it starts knowing nothing
+    there = lambda parent: single_run.fork_source(root, parent.get("client") or "claude", parent["session"]) is not None
+    return {**proving.source(data, entry, proving_parent(root, data, entry), there=there), **kept}
+
+
+def proving_origin(root: Path, run: str) -> dict | None:
+    """How the session of RUN began, as the run's own record says it (what `step` gave the start to keep): for a turn
+    whose start was cut off before the queue recorded it."""
+    return (single_run.Run(root, run).read().get("queue") or {}).get("proving")
+
+
+def workspace_place(root: Path, name: str) -> Path:
+    """Where the jj workspace NAME is, or will be made (single_run.workspace_folder makes it there)."""
+    known = run_common.workspaces(root)
+    if known.get(name):
+        return known[name]
+    base = known.get("default") or root
+    return base.parent / f"{base.name}-{name}"
+
+
+def fork_texts(root: Path, data: dict, entry: dict, s: dict, plan: dict | None, first: Path, cont: Path) -> None:
+    """What a case of a forked proving session is told beside its own texts (fork_record.py). The turn that starts
+    the session (PLAN) is told, after its compaction: which checkout is its own, that its parent's workspace is not
+    to be edited, and where the record of the family's past forks is, with the three things to know of it. Every
+    turn is told where its story of the case goes; a later turn of the same session is reminded of the record. A
+    session that began fresh where a fork was asked for is told that, and why, and nothing of a conversation above."""
+    import fork_record
+    family = families.key_of(entry)
+    checkout = workspace_place(root, s["workspace"])
+    if plan is not None:
+        parent = proving_parent(root, data, entry) or {}
+        # Why the session is no fork, as the queue recorded it, without the id of the session that was not copied:
+        # a session that is flagged is not handed by name to the one that begins in its place (VF-046).
+        fresh = plan.get("fresh")
+        if fresh and parent.get("session"):
+            fresh = fresh.replace(f"the session {parent['session']} of", "the session of")
+        head = fork_record.first_text(root, data, family, parent_session=(plan.get("forkOf") or {}).get("session"),
+                                      parent_entry=parent.get("entry"), checkout=str(checkout),
+                                      parent_checkout=parent.get("folder") if plan.get("forkOf") else None,
+                                      fresh=fresh)
+    else:
+        head = (f"This is the next case of your proving session. Your checkout is `{checkout}`; the record of the family's "
+                f"past forks is `{fork_record.path_of(family)}`, which is guidance and not a script.")
+    story = fork_record.story_text(entry["project"])
+    first.write_text(head.rstrip() + "\n\n" + first.read_text().rstrip() + "\n\n" + story.rstrip() + "\n")
+    cont.write_text(cont.read_text().rstrip() + "\n\n" + story.rstrip() + "\n")
+
+
+def family_forks(data: dict, family: str) -> bool:
+    """Whether the family's cases start, or have started, as forks of its brief's session: by its settings, or by a
+    proving session of the family that has a fork's life on record."""
+    said = ((families.settings(data, family).get("members") or {}).get("domain") or {}).get("session")
+    return said == rounds.PARENT_FORK or any(
+        rec.get("family") == family and any(row.get("life") for row in rec.get("sessions") or [])
+        for rec in (data.get("proving") or {}).values())
+
+
+def family_briefs(data: dict, family: str) -> list[dict]:
+    """The briefs of a family that are not finished: the entries its cases are delegated by, set aside or not."""
+    return [e for e in dead_letter.everywhere(data)
+            if not e.get("project") and families.key_of(e) == family and e.get("state") not in ("done", "removed")]
+
+
+def fork_client_problem(data: dict, family: str, domain: dict) -> str | None:
+    """Why the family's member settings for the domain phase (DOMAIN) cannot stand, or None: with
+    `session=parent-fork` its cases start as forks of their brief's own session, a fork can only be made on the
+    brief's own client, and a client named for the members that is another one is refused."""
+    if domain.get("session") != rounds.PARENT_FORK or not domain.get("client"):
+        return None
+    theirs = {e["name"]: effective(data, e).get("client") for e in family_briefs(data, family)}
+    other = {name: client for name, client in theirs.items() if client != domain["client"]}
+    if theirs and not other:
+        return None
+    whose = ("; ".join(f"{name} is {client}'s" for name, client in sorted(other.items())) if other
+             else "no brief of the family is on the queue to say whose that is")
+    return (f"its cases start as forks of their brief's own session (`members.domain.session={rounds.PARENT_FORK}`), a fork can "
+            f"only be made on the brief's own client, and `members.domain.client` names {domain['client']} ({whose}). The cases "
+            f"follow their brief's client by themselves: take the setting back (`members.domain.client=`), or give the "
+            f"members another session first (`members.domain.session=family`)")
+
+
+def fork_view(root: Path, data: dict, family: str) -> list[dict]:
+    """For each brief of FAMILY that is not finished: what its cases' forked proving session would be made from as
+    the queue stands. The brief's client, model, effort and domain session; what the family says for its members;
+    and what the first case of a round would do (fork that session, or start fresh and why). Read only: nothing is
+    started, and no model is called. It answers whether or not the family has forking on (`on`)."""
+    of_family = (families.settings(data, family).get("members") or {}).get("domain") or {}
+    rows = []
+    for brief in family_briefs(data, family):
+        s = effective(data, brief)
+        parent = proving_parent(root, data, {"member": {"parent": brief["name"]}}) or {}
+        client = s.get("client")
+        key = f"{family}/{client}"
+        probe = {"name": "the first case of a round", "member": {"parent": brief["name"], "proving": key, "fork": {}}}
+        there = lambda p: single_run.fork_source(root, p.get("client") or "claude", p["session"]) is not None
+        try:
+            start = proving.source(data, probe, parent, there=there)
+        except ValueError as exc:
+            start = {"start": "refused", "why": str(exc)}
+        # What a member of this brief would resolve to with forking on, as a release would resolve it: the settings
+        # its domain run would get, or why it would be refused (another client's model named for the members).
+        refused, table = None, None
+        try:
+            asked = {"settings": {"domain": {"session": rounds.PARENT_FORK}}} if of_family.get("session") != rounds.PARENT_FORK else {"settings": {}}
+            table, _, _ = round_handoff.resolve_member(sys.modules[__name__], data, round_handoff.prospective(sys.modules[__name__], data),
+                                                       family, asked, {"mode": "ordinary", "name": rounds.LINE_VIEW}, brief["name"])
+        except (families.Problem, Problem, ValueError) as exc:
+            refused = str(exc)
+        # A fork that is there already and whose life reaches the next round is continued, not made again.
+        now_ = proving.session_for(data, key)
+        row_ = next((r for r in reversed((proving.known(data, key) or {}).get("sessions") or []) if r.get("session") == now_), None) if now_ else None
+        if row_ and row_.get("life") == "brief" and (of_family.get("forkLife") or "round") == "brief" and (row_.get("forkOf") or {}).get("entry") == brief["name"]:
+            start = {"start": "continue", "session": now_, "forkOf": row_.get("forkOf")}
+        will = None
+        if not parent.get("session"):
+            # It has had no domain leg: which session its own setting gives its first one, so that the watcher can
+            # read what its cases will fork once it has run (`previous`: the last of its kind and client).
+            named_ = s.get("session")
+            will = (previous_session(data, client, s.get("kind") if brief.get(SETTINGS_BY) else None) if named_ == "previous"
+                    else None if named_ == "new" else named_)
+            will = {"setting": named_, "session": will or "a new session"}
+        binding = None
+        if parent.get("session") and parent.get("client") == "codex" and parent.get("folder"):
+            bound = single_run.agent_client.binding(parent["session"], Path(parent["folder"])) or {}
+            binding = {"thread": bound.get("thread"), "folder": recordable(root, bound.get("folder") or parent["folder"])} if bound else None
+        rows.append({"family": family, "brief": brief["name"], "state": brief.get("state"),
+                     "on": of_family.get("session") == rounds.PARENT_FORK,
+                     "members": {"session": of_family.get("session") or "fresh",
+                                 "forkLife": of_family.get("forkLife") or ("round" if of_family.get("session") == rounds.PARENT_FORK else None)},
+                     "parent": {"client": client, "model": s.get("model"), "effort": s.get("effort"), "run": parent.get("run"),
+                                "session": parent.get("session"), **({"codexThread": binding} if binding else {}),
+                                **({"willRunIn": will} if will else {}),
+                                **({"sessionClient": parent["client"]} if parent.get("client") and parent["client"] != client else {})},
+                     # What a case's domain run would be worked by: the brief's client, and its model and effort
+                     # unless the family names its own.
+                     "cases": {"client": client, "model": ((table or {}).get("domain") or {}).get("model") or of_family.get("model") or s.get("model"),
+                               "effort": ((table or {}).get("domain") or {}).get("effort") or of_family.get("effort") or s.get("effort"),
+                               "provingSession": key, "sessionNow": now_, **({"refused": refused} if refused else {})},
+                     "firstCase": start})
+    return rows
+
+
+def fork_view_text(rows: list[dict]) -> str:
+    lines = []
+    for row in rows:
+        parent, cases, first = row["parent"], row["cases"], row["firstCase"]
+        would = (f"would fork the session {first['forkOf']['session']} of {row['brief']}" if first["start"] == "parent-fork" else
+                 f"would continue the fork {first['session']} that is there (its life is `brief`), which was made from the session "
+                 f"{(first.get('forkOf') or {}).get('session')}" if first["start"] == "continue" else
+                 f"would start fresh: {first.get('fresh')}" if first["start"] == "fresh" else f"would be refused: {first.get('why')}")
+        if cases.get("refused"):
+            would += f". A member would be refused as the settings stand: {cases['refused']}"
+        lines.append(f"{row['family']}: {row['brief']} is {parent['client']} {parent['model']} at {parent['effort']}, session "
+                     + (parent.get("session") or f"none yet (its first domain leg will run in {parent['willRunIn']['session']}, by "
+                                                 f"session={parent['willRunIn']['setting']}; its cases fork the session it then has)")
+                     + (f" (Codex thread {parent['codexThread']['thread']})" if parent.get("codexThread") else "")
+                     + f"; forking is {'on' if row['on'] else 'off'} (members.domain.session={row['members']['session']}"
+                     + (f", forkLife={row['members']['forkLife']}" if row["members"].get("forkLife") else "") + ")"
+                     + f"; its cases' domain runs: {cases['client']} {cases['model']} at {cases['effort']}, proving session "
+                     f"{cases['provingSession']}; the first case of a round {would}")
+    return "\n".join(lines) or "no family with a brief that is not finished"
+
+
+def fork_record_refresh(root: Path, data: dict, family: str, why: str) -> str | None:
+    """Bring the family's record of past forks (fork_record.py) up to the queue's records, and commit it. Called
+    when a turn of a forked proving session has landed, when a round is sealed, when a session of the family is
+    flagged or ended, and when a brief of the family has landed a leg. For a family that neither forks nor has a
+    record, nothing. It is never a reason for a landing or a seal to fail: what went wrong is logged.
+
+    While a brief of the family is at work the record is left as it is: the brief curates the same file in its own
+    workspace, and a commit of the queue's on the line beside its edit would be a conflict its landing is refused
+    for. What was put off is written at the next call, the brief's own landing included. The file is committed
+    whenever it differs from the line, not only when this call changed it: a commit that failed is made good by the
+    next call, where it was once left uncommitted until the facts next changed."""
+    try:
+        import fork_record
+        path = fork_record.path_of(family)
+        if not family_forks(data, family) and not (root / path).is_file():
+            return None
+        at_work = [e["name"] for e in family_briefs(data, family)
+                   if any(run_state(root, run) == "running" for run in (e.get("runs") or {}).values())]
+        if at_work:
+            log(root, "fork-record-deferred", None, family=family, why=f"{at_work[0]} is at work, and may be editing the record")
+            return None
+        changed = fork_record.refresh(root, data, family)
+        if (root / path).is_file():
+            commit(root, [path], f"Bring the record of {family}'s forks up to date"[:72],
+                   f"{why} `{path}` is the family's record of its past fork sessions: the facts of each are written from the "
+                   f"queue's and the runs' records, and a case's story is taken from the file its fork wrote in the case's folder.")
+        return changed
+    except Exception as exc:   # whatever it is: the record is a convenience of the next fork's, not a step of the line
+        log(root, "fork-record-problem", None, family=family, why=recordable(root, str(exc))[:400])
+        return None
+
+
+def fork_questions_counted(root: Path, data: dict, family: str) -> None:
+    """Before a round's costs are added up for its seal: every question a case of the family asked a past fork
+    session (`fork_record.py ask`) is a turn of the asking case's run, also when that case's turn never landed and
+    no later landing refreshed the record. Counted once however often this is called; never a seal's failure."""
+    try:
+        import fork_record
+        if family_forks(data, family) or (root / fork_record.path_of(family)).is_file():
+            fork_record.count_questions(root, data, family)
+    except Exception as exc:
+        log(root, "fork-record-problem", None, family=family, why=recordable(root, str(exc))[:400])
+
+
+def fork_curation(root: Path, entry: dict, round_: str) -> str | None:
+    """What a brief is told of its family's record of forks when a round is back, or None: it has no record, or no
+    entry of the record waits for it (a family whose cases are not forks is not told to curate at every round)."""
+    try:
+        import fork_record
+        family = families.key_of(entry)
+        if not (root / fork_record.path_of(family)).is_file():
+            return None
+        said = fork_record.check(root, read(root), family)
+        if not any("curat" in line for line in [*said.get("problems", []), *said.get("notes", [])]):
+            return None
+        return fork_record.curation_text(family, entry["name"], round_)
+    except Exception:
+        return None
+
+
 def run_state(root: Path, name: str) -> str:
     run = single_run.Run(root, name)
     data = run.read()
@@ -2278,6 +2529,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         by_kind = None if entry.get("project") else s["kind"]  # a Proof Workflow phase has a session of its own
         handed = None
         began = forked = None  # the session the run works in, and what it was forked from (a further agent of its kind)
+        started_as = None      # for a turn that starts a proving session: how it starts (proving.source)
         if kind == "generate":
             # The brief author's own session, which every generation continues: never the domain runs'.
             session = generate_session(data, s)
@@ -2332,6 +2584,23 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                     session = None
                 elif handed["did"] == "compact-first":
                     first_compact = ["--compact-first"]
+            if entry.get("project") and proving.key_of(entry):
+                if not session:
+                    # The first turn of the key's session, also when the key had one that a handover leaves behind
+                    # (`handover=new`, over its compaction point). A case of a forked family session starts it as a
+                    # copy of the session its parent brief's last leg ran in, compacted before this turn's first
+                    # text; the parent's session is not touched. With nothing to fork it starts fresh, and its
+                    # record says why: a fork is never replaced by a cold session with no reason on record.
+                    started_as = proving_start(root, data, entry, s)
+                    if started_as["start"] == "parent-fork":
+                        source = started_as["forkOf"]
+                        forked = {"parent": source["session"], "beside": None, "parentRun": source.get("run"),
+                                  "at": session_record.fork_point(root, source["session"], now(), line(root))}
+                        first_compact = ["--compact-first"]
+                    ran["proving"] = {k: v for k, v in started_as.items() if v is not None}
+                    common[-1] = json.dumps(ran, sort_keys=True)
+                if proving.forks(entry) is not None:
+                    fork_texts(root, data, entry, s, started_as, Path(first), Path(cont))
             if entry.get("agent"):  # what the run's own record says of it: whose agent it is, where, and what it was forked from
                 ran["agent"] = {**entry["agent"], **({"forkOf": forked["parent"], "forkedAt": forked["at"]} if forked else {})}
                 common[-1] = json.dumps(ran, sort_keys=True)
@@ -2359,6 +2628,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         return {"started": run, "workspace": moved, "session": out.get("session"), "model": out.get("model"), "ranWith": ran,
                 **({"handover": handed} if handed else {}), **({"generatorRun": released} if released else {}),
                 **({"forkOf": forked["parent"], "forkedAt": forked["at"]} if forked else {}),
+                **({"provingStart": started_as} if kind == "domain" and started_as else {}),
                 "next": f"watch it (`single_run.py wait {run}` as a background task); when it has finished, "
                         f"`brief_queue.py next --finished`"}
     if name in ("generate-land", "setup-land", "domain-land"):
@@ -2392,6 +2662,10 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                 if timing is not None and getattr(timing, "record", None):
                     entry.setdefault("landings", []).append(landing_timing.brief(timing.record))
             entry.setdefault("landed", {})[run] = out.get("commit") or out.get("landed")
+            if name == "domain-land" and not entry.get("project"):
+                # The brief's own edit of its family's fork record is on the line now: what the queue put off while
+                # the brief worked (fork_record_refresh) is written on top of it, before its next round's first fork.
+                fork_record_refresh(root, data, families.key_of(entry), f"The brief {entry['name']} landed a leg.")
         # What "after each landing" is measured by: the dead-letter list is asked again when this count has moved,
         # and never because the queue committed a line of its own log (dead_letter.still_blocked). A run somebody
         # landed by hand (`single_run.py land`) counts here too, when this step meets it.
@@ -3467,6 +3741,12 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                 entry["state"] = "done"
                 entry["ended"] = now()
                 report["done"].append(name)
+                # The forks that served its rounds end with the brief (proving.py: the life `brief`).
+                ended_ = proving.parent_ended(data, name, at=now())
+                for closed_ in ended_:
+                    log(root, "proving-session-ended", name, **closed_)
+                if ended_:
+                    fork_record_refresh(root, data, families.key_of(entry), f"The brief {name} ended, and its forks with it.")
                 if s.get("holdAfter") == "yes" and not data.get("hold"):
                     data["hold"] = {"since": now(), "by": f"the queue, after {name} (holdAfter=yes)",
                                     "reason": f"{name} is done: a person looks at it before the next brief starts"}
@@ -3913,9 +4193,19 @@ def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str,
     if policy == "provider-filter-stop":
         with locked(root) as data:
             # A flagged session is not continued (VF-046): the cases that wait for it go on in a new one (proving.py).
-            closed_session = proving.flagged(data, dead_letter.find(data, name)[1], why=reason, at=now())
+            held_ = dead_letter.find(data, name)[1]
+            closed_session = proving.flagged(data, held_, why=reason, at=now())
+            # The session the filter stopped is flagged for good, whatever it was (a brief's own, a case's): nothing
+            # continues it and nothing is forked from it (proving.flag_of; a fork of a flagged parent starts fresh).
+            stage_ = ((held_.get(dead_letter.LIST) or {}).get("blocker") or {}).get("stage")
+            run_ = (held_.get("runs") or {}).get(stage_) or next(reversed(list((held_.get("runs") or {}).values())), None)
+            proving.flag_session(data, single_run.Run(root, run_).read().get("session") if run_ else None,
+                                 entry=name, why=recordable(root, reason), at=now())
         if closed_session:
             log(root, "proving-session-closed", name, **closed_session)
+        if held_.get("project") and held_.get("member"):
+            # Before the next fork is told to read the record: the flagged session's entry gives its summary only.
+            fork_record_refresh(root, read(root), families.key_of(held_), f"A provider's filter stopped {name}, and its session is flagged.")
     if where == dead_letter.LIST:
         log(root, "hold-entry", name, reason=reason, **({"policy": policy} if policy else {}))
     commit(root, [LOG, *([str(p.relative_to(root)) for p in (root / e["project"] / "assembly").glob("*/*.json")]
@@ -4202,6 +4492,8 @@ def families_text(seen: dict) -> str:
                      + (f"; {row['keeps']}" if row.get("keeps") else "")
                      + (f"; passed over {row['passedOver']} time(s)" if row.get("passedOver") else "")
                      + ("".join(f"; waits for a {kind}: {', '.join(names[:4])}" for kind, names in (row.get("waitsFor") or {}).items())))
+        for fork_ in row.get("forks") or []:
+            lines.append("   " + fork_view_text([fork_]))
     policy_ = seen["policy"]
     lines.append(f"policy: {policy_['note']}; bauQuantum {policy_['bauQuantum']}, familyPassLimit {policy_['familyPassLimit']}, "
                  f"familyYield {policy_['familyYield']} (`brief_queue.py assembly KEY=VALUE`)")
@@ -4234,6 +4526,10 @@ def rounds_text(rows: list[dict]) -> str:
                              f"{pos['state']}, next {pos['stage'] or '-'}"
                              + (f"; {member_settings_text(pos['settings'])}" if pos.get("settings") else "")
                              + (f"; proving session {pos['provingSession']} ({pos.get('label')})" if pos.get("provingSession") else "")
+                             + (f", a fork with the life `{pos['fork'].get('life')}`"
+                                + (f" of the session {pos['fork']['of']}" if pos["fork"].get("of") else
+                                   f" that began fresh: {pos['fork']['fresh']}" if pos["fork"].get("fresh") else
+                                   " of its brief's session, made at its key's first turn") if pos.get("fork") else "")
                              + (f"; waits for {pos['waitsFor']['by']}" if pos.get("waitsFor") else "")
                              + (f"; {pos['inbox']}" if pos.get("inbox") else "")
                              + (f"; ended {pos['ended'].get('at')}, not landed for {pos['ended'].get('minutes', '?')} min"
@@ -4373,7 +4669,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     hand.add_argument("--withdraw", nargs=2, metavar=("PARENT", "ROUND"), help="give up a round that is staged and not released")
     hand.add_argument("--reason", default="")
     fam = sub.add_parser("families", help="whom the queue works for now: the active family, the parked ones and why")
-    fam.add_argument("action", nargs="?", choices=("next", "set", "costs", "park", "unpark"))
+    fam.add_argument("action", nargs="?", choices=("next", "set", "costs", "park", "unpark", "forks"))
     fam.add_argument("family", nargs="?")
     fam.add_argument("settings", nargs="*", metavar="KEY=VALUE")
     fam.add_argument("--until", help="with `park`: `landed:NAME` (until the queue entry NAME is done) or `word` (until `families unpark KEY`)")
@@ -4839,13 +5135,24 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                     if wrong_ := rounds.triple_problems(own_.get("members") or {}, single_run.agent_client.plan, single_run.SETUP_CLIENT, set(asked_)):
                         raise Problem(f"the family {args.family}: {'; '.join(wrong_)}. Give the client, the model and the effort "
                                       f"that go together in one command; nothing was changed")
+                    # With forking on, the cases follow their brief's client: a member setting that names another is
+                    # refused here, so that a mismatch cannot fall back to a cold session unnoticed (the user, 2026-12-06).
+                    if wrong_ := fork_client_problem(data, args.family, (own_.get("members") or {}).get("domain") or {}):
+                        raise Problem(f"the family {args.family}: {wrong_}; nothing was changed")
                 log(home, "family-settings", None, family=args.family, settings=given_)
                 commit(home, [LOG], f"Change the settings of the family {args.family}"[:72], json.dumps(given_))
             data = read(home)
             if args.action == "costs":
                 print(json.dumps(round_handoff.family_costs(sys.modules[__name__], home, data, args.family or families.active(data) or families.BAU), indent=1))
+            elif args.action == "forks":
+                # Read only: what the first case of each family that delegates would fork, as the queue stands.
+                seen = [row for key in ([args.family] if args.family else families.known(data)) for row in fork_view(home, data, key)]
+                print(json.dumps(seen, indent=1) if args.json else fork_view_text(seen))
             else:
                 seen = families.view(home, data, sys.modules[__name__])
+                for row in seen["families"]:
+                    if family_forks(data, row["family"]) and (forks_ := fork_view(home, data, row["family"])):
+                        row["forks"] = forks_
                 if args.json:
                     print(json.dumps(seen, indent=1))
                 else:

@@ -291,9 +291,10 @@ class AGenerateRunToItsLand(unittest.TestCase):
 
     @cost("tool")
     def test_under_a_declared_view_its_checkout_holds_only_the_view_and_its_own_files_still_land(self):
-        """A case a round delegated under a view other than the line's (llm-dlc/tools/worker_view.py): the run's
-        start makes its workspace hold only the view before the client is given a word, the record says so, and the
-        phase's own files land all the same, one of them a new file in a folder that is partly hidden."""
+        """A case a round delegated under a view that asks to narrow its checkout (llm-dlc/tools/worker_view.py; since
+        2026-12-06 a view hides nothing unless it asks to): the run's start makes its workspace hold only the view
+        before the client is given a word, the record says so, and the phase's own files land all the same, one of
+        them a new file in a folder that is partly hidden."""
         import worker_view
         hidden = {"verification/projects/made/up/2/x-y/review.md": "a sibling's review\n",
                   "llm-dlc/loops/rounds/campaign/1/declaration.json": "{}\n", "llm-dlc/loops/campaign-brief.md": "the evaluator's brief\n"}
@@ -303,7 +304,7 @@ class AGenerateRunToItsLand(unittest.TestCase):
         self.jj("describe", "-m", "What the worker is not shown")
         self.jj("new")
         tree = worker_view.hidden(self.root, {"name": ENTRY, "project": CASE, "member": {"parent": "campaign", "round": "1", "slot": "a--blind"},
-                                              "view": {"name": "before", "mode": "blind", "sha256": "e" * 64}})
+                                              "view": {"name": "before", "mode": "blind", "sha256": "e" * 64, "narrow": True}})
         self.assertEqual(tree["hide"], ["llm-dlc/loops/campaign-brief.md", "llm-dlc/loops/rounds/campaign", "verification/projects/made/up/2"])
         run = self.generated(ITL_PROOF_VIEW=json.dumps(tree))
         state = single_run.Run(self.root, run).read()

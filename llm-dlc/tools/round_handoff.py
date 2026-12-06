@@ -82,7 +82,7 @@ def delegate(q, root: Path, source: Path) -> dict:
     except (OSError, ValueError) as exc:
         raise q.Problem(f"{source} cannot be read as a round's declaration: {exc}") from None
     try:
-        declaration = rounds.normalized(document)
+        declaration = rounds.declared(document)   # a declaration made now: what a record may still name, it may not (the `fork` view mode)
     except rounds.Problem as exc:
         raise q.Problem(f"{source}: {exc}") from None
     import assembly_records   # jobs/: what a landing admits of a declared write (PHASE_RULES, `declared`)
@@ -415,8 +415,9 @@ def release(q, root: Path, report: dict | None = None) -> list[dict]:
 
 
 def view_refusal(q, root: Path, view: dict) -> dict | None:
-    """Why a member under VIEW gets no entry, as {"refused": ...}, or None: a fork with no fallback, or an asset that
-    the landed line does not hold with the digest the view names."""
+    """Why a member under VIEW gets no entry, as {"refused": ...}, or None: a fork with no fallback (in a record: a
+    new declaration names no `fork` view, rounds.declared), or an asset that the landed line does not hold with the
+    digest the view names, whatever the view's mode and whether it narrows or not."""
     import worker_view
     if view["mode"] == "fork" and view.get("fallback") != "fresh":
         return {"refused": {"blocker": "fork", "why": (
@@ -448,28 +449,57 @@ def _settings(q, data: dict, child: dict) -> dict:
     return {phase: {k: s.get(k) for k in keys} for phase, keys in q.PHASE_KEYS.items()}
 
 
-def member_settings(q, data: dict, child: dict, family: str, member: dict) -> tuple[dict, dict]:
+def parent_domain(q, data: dict, parent: str | None) -> dict | None:
+    """The client, model and effort the brief PARENT's own domain run works with as the queue stands, or None when
+    the brief is not on the queue: what a case of a forked family session follows (the user, 2026-12-06)."""
+    entry = named(q, data, parent) if parent else None
+    if entry is None or entry.get("project"):
+        return None
+    s = q.effective(data, entry)
+    return {"entry": parent, **{field: s.get(rounds.SETTING_KEYS["domain", field]) for field in ("client", "model", "effort")}}
+
+
+def member_settings(q, data: dict, child: dict, family: str, member: dict, parent: str | None = None) -> tuple[dict, dict]:
     """What each phase of a member is started with, and for each field where it came from: the kind's defaults, under
     the family's settings for its members (`families set KEY members.PHASE.FIELD=VALUE`), under the round's
     declaration, under the position's own. Resolved once, when the round is released: the member's entry is given
     every one of them as its own setting, so nothing that changes afterwards (a kind's default) changes a released
-    member, and no hand step between two of its phases is needed."""
+    member, and no hand step between two of its phases is needed.
+
+    A member whose domain session is `parent-fork` (the family's proving session, started as a fork of the brief
+    PARENT's own session) follows its parent in what nobody named: a fork can only be made on the parent's own
+    client, so its domain client is the parent's, and its model and effort are the parent's unless the family or the
+    round set them. `forkLife` is `round` unless said otherwise, and nothing for any other session."""
     base = q.effective(data, child)
     of_family = (families.settings(data, family).get("members") or {})
     declared = member.get("settings") or {}
+    said = lambda phase, field: ((declared.get(phase) or {}).get(field) is not None and (declared[phase][field], "the round's declaration")
+                                 or (of_family.get(phase) or {}).get(field) is not None and (of_family[phase][field], f"the family {family}")
+                                 or None)
+    forks = (said("domain", "session") or ("fresh",))[0] == rounds.PARENT_FORK
+    follows = parent_domain(q, data, parent) if forks else None
     table, origin = {}, {}
     for phase, fields in rounds.PHASE_FIELDS.items():
         for field in fields:
-            if (declared.get(phase) or {}).get(field) is not None:
-                value, where = declared[phase][field], "the round's declaration"
-            elif (of_family.get(phase) or {}).get(field) is not None:
-                value, where = of_family[phase][field], f"the family {family}"
+            if named_ := said(phase, field):
+                value, where = named_
             elif field == "session":
                 value, where = "fresh", "the default: a session of its own"
+            elif field == "forkLife":
+                if not forks:
+                    continue   # no fork, no life: a member of any other session has no such setting
+                value, where = "round", "the default: each round forks its parent afresh"
+            elif phase == "domain" and follows:
+                value, where = follows[field], f"its parent {parent}: a case of a forked session follows the brief it was forked from"
             else:
                 value, where = base.get(rounds.SETTING_KEYS[phase, field]), "its kind's settings"
             table.setdefault(phase, {})[field] = value
             origin.setdefault(phase, {})[field] = where
+    if not forks and "forkLife" in table["domain"]:
+        # A life somebody named for a session that is no fork: kept out of the member, and said.
+        table["domain"].pop("forkLife")
+        origin["domain"]["forkLife"] = (f"{origin['domain']['forkLife']} names a fork's life, and its session is "
+                                        f"`{table['domain']['session']}`: no fork, no life")
     return table, origin
 
 
@@ -481,39 +511,73 @@ def prospective(q, data: dict) -> dict:
             **({q.SETTINGS_BY: "kind"} if data.get("kinds") else {})}
 
 
-def resolve_member(q, data: dict, child: dict, family: str, member: dict, view: dict) -> tuple[dict, dict, str | None]:
+def fork_over_view(table: dict, view: dict) -> bool:
+    """Whether a member with the resolved settings TABLE under the declared VIEW is a fork case whose view is not
+    applied: its domain session is `parent-fork`, and its view asks to narrow its checkout and is not `blind`."""
+    return table["domain"]["session"] == rounds.PARENT_FORK and rounds.narrows(view) and view.get("mode") != "blind"
+
+
+def resolve_member(q, data: dict, child: dict, family: str, member: dict, view: dict, parent: str | None = None) -> tuple[dict, dict, str | None]:
     """A member's resolved settings (member_settings), where each came from, and the key of the proving session its
     domain phase is a turn of (None: a session of its own), or families.Problem saying why no entry may work it so:
 
       - its proving session is another client's, or a key that is not on record;
-      - its view narrows its checkout (any view but the line as it stands) and its round names a shared session for
-        it: the session's one checkout is not narrowed, and the session knows the cases before it. When only the
-        family's settings name the session, the member works in a session of its own, and its record says why;
+      - its view narrows its checkout (rounds.narrows: only a view that asks to, since 2026-12-06) or is `blind`, and
+        its round names a shared session for it: the session's one checkout is not narrowed, and the session knows
+        the cases before it. When only the family's settings name the session, the member works in a session of its
+        own, and its record says why. A member under any other view may share a session. One narrowing view does
+        not take the session away: a case of a forked session (`parent-fork`) that is not `blind` keeps it, and
+        its view is what is not applied (fork_over_view);
       - a phase whose client, model or effort the family or the round named resolves to three that do not go
         together (agent_client.plan): found here, and not at the phase's start after the phases before it were
         paid for. A phase that has its kind's own three is the kinds' file's to keep right, and is not asked about.
 
-    CHILD is the member's entry, or `prospective` before one is made."""
-    table, origin = member_settings(q, data, child, family, member)
-    session, client = table["domain"]["session"], table["domain"]["client"]
-    if session != "fresh" and view.get("mode") not in (None, "ordinary"):
+      - its session is `parent-fork` and somebody named another client for its domain phase than its parent's: a fork
+        is made on the parent's own client, and a member that would quietly start fresh on another is refused here.
+
+    CHILD is the member's entry, or `prospective` before one is made. PARENT is the brief that declared its round."""
+    table, origin = member_settings(q, data, child, family, member, parent)
+    session = table["domain"]["session"]
+    # A case of a forked session under a view that asks to narrow: the fork wins (the user, 2026-12-06). It keeps its
+    # session and works in the session's whole checkout, and its entry and receipt say the view was not applied
+    # (`fork_over_view`, bind). `blind` is no statement about a checkout: it says the worker knows nothing of the
+    # earlier work, which a copy of the brief's own session cannot be, so a blind member keeps a session of its own.
+    if session != "fresh" and not fork_over_view(table, view) and (rounds.narrows(view) or view.get("mode") == "blind"):
         if origin["domain"]["session"] == "the round's declaration":
             raise families.Problem(f"it works under the view {view.get('name')}, which is `{view['mode']}`, and its round names the "
-                                   f"proving session `{session}` for it: a case that shares a session works in the session's one "
-                                   f"checkout, which is not narrowed to a view")
+                                   f"proving session `{session}` for it: " + (
+                                       "a case that shares a session works in the session's one checkout, which is not narrowed to a view"
+                                       if rounds.narrows(view) else "a session that is shared knows the cases before it, and a blind member works in one of its own"))
+        # Resolved again as a member with a session of its own: nothing of a fork is left in its settings (its life,
+        # the parent's client, model and effort that a fork follows), and it is not refused for a fork's client.
+        apart = {**member, "settings": {**(member.get("settings") or {}), "domain": {**((member.get("settings") or {}).get("domain") or {}), "session": "fresh"}}}
+        table, origin = member_settings(q, data, child, family, apart, parent)
         session = table["domain"]["session"] = "fresh"
         origin["domain"]["session"] = (f"its view {view.get('name')} is `{view['mode']}`: a session of its own, whatever the "
                                        f"family {family} says for its members")
+    client = table["domain"]["client"]
+    if session == rounds.PARENT_FORK:
+        follows = parent_domain(q, data, parent)
+        if follows is None:
+            raise families.Problem(f"its domain session is `{rounds.PARENT_FORK}` ({origin['domain']['session']}), and its parent "
+                                   f"{parent or '(none)'} is not a brief on the queue: there is no session to fork")
+        if client != follows["client"]:
+            raise families.Problem(f"its domain session is `{rounds.PARENT_FORK}` ({origin['domain']['session']}), a fork of its parent "
+                                   f"{parent}'s own session, which is {follows['client']}'s, and {origin['domain']['client']} names "
+                                   f"{client} for its domain phase: a fork can only be made on the parent's own client. Take the "
+                                   f"client back (`brief_queue.py families set {family} members.domain.client=`), or give the "
+                                   f"member another session")
     key = None
     if session != "fresh":
-        key = f"{family}/{client}" if session == "family" else session
+        own = session in ("family", rounds.PARENT_FORK)   # the family's own proving session, however it starts
+        key = f"{family}/{client}" if own else session
         if key.rsplit("/", 1)[1] != client:
             raise families.Problem(f"its domain phase is worked by {client}, and the proving session {key} is "
                                    f"{key.rsplit('/', 1)[1]}'s: a session is continued by the client that keeps it")
-        if session != "family" and key not in (data.get("proving") or {}):
+        if not own and key not in (data.get("proving") or {}):
             raise families.Problem(f"no proving session {key} is on record ({', '.join(sorted(data.get('proving') or {})) or 'none is'}): "
                                    f"`family` names this family's own, which is started with its first case")
-    named = {phase for phase, fields in origin.items() if any(where != "its kind's settings" for f, where in fields.items() if f != "session")}
+    named = {phase for phase, fields in origin.items() if any(where != "its kind's settings" for f, where in fields.items() if f not in ("session", "forkLife"))}
     wrong = rounds.triple_problems(table, q.single_run.agent_client.plan, q.single_run.SETUP_CLIENT, named)
     if wrong:
         raise families.Problem(f"{'; '.join(wrong)}. What the family and the round say for a phase names a client, a model and "
@@ -525,7 +589,7 @@ def settings_refusal(q, data: dict, declaration: dict, member: dict, family: str
     """Why no entry is submitted for MEMBER, as {"refused": ...}, or None: what its phases would be started with
     cannot be given as the family and the round say it (resolve_member), asked of a submission that is not made yet."""
     try:
-        resolve_member(q, data, prospective(q, data), family, member, declaration["views"][member["view"]])
+        resolve_member(q, data, prospective(q, data), family, member, declaration["views"][member["view"]], declaration["parent"])
     except families.Problem as exc:
         return {"refused": {"blocker": "settings", "why": str(exc)}}
     return None
@@ -542,12 +606,16 @@ def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: st
         raise families.Problem(f"its question is being worked already, by {child['name']} ({child.get('state')}), outside this round: a "
                                f"fresh attempt has an assessment key of its own, and a review that exists is taken with an "
                                f"`observe` member")
-    table, origin, key = resolve_member(q, data, child, family, member, declaration["views"][member["view"]])
+    table, origin, key = resolve_member(q, data, child, family, member, declaration["views"][member["view"]], parent)
+    forks = table["domain"]["session"] == rounds.PARENT_FORK
     child["member"] = {"parent": parent, "family": family, "round": round_, "slot": member["slot"], "position": member["position"],
                        "assessment": member["assessment"], "arm": member["arm"], "attempt": member["attempt"],
                        "planSha256": declaration["planSha256"], "record": str(member_path(parent, round_, member["slot"])),
                        "settings": table, "settingsFrom": origin,
-                       **({"proving": key, "label": "assisted"} if key else {})}
+                       **({"proving": key, "label": "assisted"} if key else {}),
+                       # A case of a forked family session (proving.py): which life its fork has. What it was forked
+                       # from, or why it began fresh, is added when its turn starts (proving.began).
+                       **({"fork": {"life": table["domain"]["forkLife"]}} if forks else {})}
     # Every resolved field is the entry's own setting from here on (and the generated brief's, which takes its list's).
     own = child.setdefault("settings", {})
     for (phase, field), name in rounds.SETTING_KEYS.items():
@@ -561,10 +629,22 @@ def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: st
                                for a, m in ((p["position"], mm) for mm in p["members"])]}
     view = declaration["views"][member["view"]]
     child["view"] = {**view, "session": member["session"], "requested": member["mode"]}
-    # What the other views of its round list and its own does not: hidden from it wherever it is (worker_view.hidden).
+    if key and fork_over_view(table, view):
+        # The fork wins (the user, 2026-12-06): the case works in its proving session's whole checkout. The entry's
+        # copy keeps the view as it was declared, with its digest, and says that it was not applied: rounds.narrows
+        # reads that, so nothing narrows the checkout, nothing is withheld and no exposure is looked for. What the
+        # view names for the case (its hints, its previous report) still reaches its comparison (worker_view.inputs).
+        child["view"]["notApplied"] = {"narrow": True, "session": key, "why": (
+            f"its declared view {view['name']} asks to narrow its checkout and was not applied: the case is a turn of the "
+            f"forked proving session {key}, which works in one whole checkout and knows what its brief's session knew. "
+            f"The fork wins over the view (the user, 2026-12-06); the files the view names were given to the case as "
+            f"paths in that checkout")}
+        view = child["view"]
+    # What the other views of its round list and its own does not: hidden from it wherever it is (worker_view.hidden),
+    # when its view narrows its checkout. A view that does not hides nothing, and withholds nothing.
     mine = {a["path"] for a in view.get("assets") or []}
     withheld = sorted({a["path"] for other in declaration["views"].values() for a in other.get("assets") or []} - mine)
-    if withheld and view["mode"] != "ordinary":
+    if withheld and rounds.narrows(view):
         child["view"]["withheld"] = withheld
     if view["mode"] == "fork":   # reached only with `fallback: fresh` (view_refusal): the fork itself is not built
         child["view"].update(session="fresh", effective="fresh", fallbackTaken=(
@@ -702,20 +782,36 @@ def records_of(root: Path, parent: str, round_: str) -> dict[str, dict]:
 
 def effective(q, root: Path, chain: list[dict]) -> dict:
     """What a member's entries really ran with: their runs with their sessions, the tool revision the case's
-    generation was stamped with, and the mode that was in force."""
-    runs = {}
+    generation was stamped with, the mode that was in force, and what its checkout held (`checkout`).
+
+    Under a view that narrows (rounds.narrows), `only its view`, or in how many phases it was not narrowed. A run
+    whose own record says a leg of it was started under a narrowed view counts so too, whatever the entry's view
+    says now: an entry bound before 2026-12-06, when every declared view narrowed, holds a view without `narrow`.
+    Under a declared view that did not narrow, `whole`, with the reason (`checkoutWhy`): the worker was shown the
+    whole line by its own view, which is no exposure. Under the line as it stands nothing is said, as before."""
+    runs, shown = {}, {}
     for entry in chain:
         for phase, run in (entry.get("runs") or {}).items():
             record = q.single_run.Run(root, run).read()
             runs[phase] = {"run": run, "session": record.get("session"), "client": record.get("client"), "model": record.get("model"),
                            "legs": len(record.get("legs") or []), **({"forkOf": record["fork"]} if record.get("fork") else {})}
+            shown[phase] = record.get("view")
     entry = chain[-1]
     view = entry.get("view") or {}
     checkout = {}
-    if view.get("mode") not in (None, "ordinary"):
-        open_ = [run for row in runs.values() if not ((q.single_run.Run(root, (run := row["run"])).read().get("view") or {}).get("enforced"))]
-        checkout = {"checkout": "only its view" if not open_ else f"not narrowed in {len(open_)} of {len(runs)} phase(s)"}
+    if view.get("notApplied"):
+        # A fork case under a view that asked to narrow: the declared view was not applied, and the receipt says why.
+        checkout = {"checkout": rounds.WHOLE, "checkoutWhy": view["notApplied"]["why"], "viewNotApplied": view["notApplied"]}
+    elif rounds.narrows(view) or any(shown.values()):
+        open_ = [phase for phase, leg in shown.items() if not (leg or {}).get("enforced")]
+        checkout = {"checkout": rounds.NARROWED if not open_ else f"not narrowed in {len(open_)} of {len(runs)} phase(s)"}
+    elif view.get("mode") not in (None, "ordinary"):
+        checkout = {"checkout": rounds.WHOLE, "checkoutWhy": "its view does not narrow: a view hides nothing unless it asks to (`narrow: true`)"}
+    # A case of a forked proving session: the life it ran under, the session it was a turn of, and what that session
+    # was forked from, or why it began fresh (proving.began), so that the lives can be compared from the receipts.
+    fork = (entry.get("member") or {}).get("fork")
     return {"runs": runs, "toolRevision": entry.get("toolRevision"), "generation": entry.get("generation"), **checkout,
+            **({"fork": fork} if fork else {}),
             "mode": view.get("effective") or view.get("mode") or "ordinary", "requestedMode": view.get("requested") or view.get("mode") or "ordinary",
             **({"viewSha256": view["sha256"]} if view.get("sha256") else {}),
             **({"fallback": view["fallbackTaken"]} if view.get("fallbackTaken") else {}),
@@ -859,6 +955,8 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
         if pending:
             return None
         exposures = q.member_exposures(root, declaration, records, outcomes, children) if hasattr(q, "member_exposures") else {}
+        if hasattr(q, "fork_questions_counted"):
+            q.fork_questions_counted(root, data, state["family"])   # a question a fork asked is a turn of its case's run
         observed = sum(1 for o in outcomes.values() if o["state"] == "observed")
         receipt = rounds.results(declaration, records, outcomes, family=state["family"], at=q.now(), line=q.line(root),
                                  exposures=exposures, costs=costs_of(q, root, data, executions_of(children), referenced=observed),
@@ -892,9 +990,19 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
                                               summary=str(summary), sealedAt=receipt["sealedAt"],
                                               setAside=sorted(m["outcome"]["entry"] for m in receipt["members"]
                                                               if m["outcome"].get("state") in ("blocked", "held-by-policy") and m["outcome"].get("entry")))
+        # A fork with the life `round` served this round alone (proving.py): it is closed with the seal, and the next
+        # round's first case forks the brief's session afresh, with the brief's review of this round in the copy.
+        ended = proving.round_sealed(fresh, name, round_, at=q.now())
+    for row in ended:
+        q.log(root, "proving-session-ended", name, round=round_, **row)
+    if hasattr(q, "fork_record_refresh"):
+        q.fork_record_refresh(root, q.read(root), state["family"],
+                              f"Round {round_} of {name} was sealed: the record of the family's forks takes the round's facts, and "
+                              f"its entries wait for the brief's curation.")
     kept_back = q.unpublished_sealed(root, name, round_) if hasattr(q, "unpublished_sealed") else []
     return {"parent": name, "round": round_, "sealSha256": receipt["sealSha256"], "results": str(target),
                    "byOutcome": receipt["denominator"]["byOutcome"],
+                   **({"provingSessionsEnded": ended} if ended else {}),
                    # A note that was sealed until this round and whose text this machine does not have stays a digest.
                    **({"sealedNotesNotPublished": kept_back} if kept_back else {})}
 
@@ -1003,6 +1111,9 @@ def resume_text(q, root: Path, entry: dict, cont: str, fresh: dict | None = None
             f"another assessment, declared as a `reassessment` that names it. When you declare the next round "
             f"(`python3 llm-dlc/tools/brief_queue.py delegate FILE`), commit, say which round waits, and end your turn; when "
             f"the brief's stopping point is reached, say so.\n\n")
+    curation = q.fork_curation(root, entry, waits["round"]) if hasattr(q, "fork_curation") else None
+    if curation:
+        text += curation.rstrip() + "\n\n"
     if fresh:
         text += (f"You are in a new session: {fresh['why']}. What the session before knew is in the repository: the brief, the "
                  f"landed checkpoint of its last phase ({fresh.get('checkpoint') or 'the line'}), the brief's rounds under "
@@ -1136,6 +1247,11 @@ def abandon(q, root: Path, name: str, reason: str) -> dict:
         rounds.rounds_of(entry)[round_].update(state="abandoned", abandonedAt=q.now(), reason=reason, withdrawn=left, leftAtWork=at_work)
         entry.pop("awaiting")
         entry.update(state="done", ended=q.now(), disposition=f"abandoned while round {round_} was out: {reason}")
+        ended = proving.parent_ended(data, name, at=q.now())   # its forks are closed with it; one at work is closed when its turn lands (proving.overdue)
+        for row in ended:
+            q.log(root, "proving-session-ended", name, **row)
+        if ended and hasattr(q, "fork_record_refresh"):
+            q.fork_record_refresh(root, data, families.key_of(entry), f"The brief {name} was abandoned, and its forks ended with it.")
         if q.effective(data, entry).get("holdAfter") == "yes" and not data.get("hold"):
             # As at its last step (brief_queue.next_steps): it is done, and a person looks before the next brief starts.
             data["hold"] = {"since": q.now(), "by": f"the queue, after {name} (holdAfter=yes)",
@@ -1286,6 +1402,7 @@ def status(q, root: Path, data: dict) -> list[dict]:
                     "toolRevision": child.get("toolRevision"),
                     **({"settings": member["settings"]} if member.get("settings") else {}),
                     **({"provingSession": member["proving"], "label": member.get("label")} if member.get("proving") else {}),
+                    **({"fork": member["fork"]} if member.get("fork") else {}),
                     **({"waitsFor": child["scopeHeld"]} if child.get("scopeHeld") else {}),
                     **({"inbox": busy} if due == "domain-start" and key != "deadLetter" and (busy := proving.busy(data, child)) else {}),
                     **({"ended": ended} if (ended := ended_unlanded(q, root, child, due)) and key != "deadLetter" else {}),

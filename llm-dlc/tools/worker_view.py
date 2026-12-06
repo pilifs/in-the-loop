@@ -1,14 +1,31 @@
 #!/usr/bin/env python3
-"""What the worker of a delegated case may see, how that is enforced, and how what it saw is reported.
+"""What the worker of a delegated case is given and may see, how that is enforced, and how what it saw is reported.
 
 A round's declaration (rounds.py) names a view for each member: `ordinary` (the line as it stands, which is what
 every submission saw until 2026-12-05), `blind` (of this repository's work on the upstream project, only what stood
-at the view's `snapshot`), `assisted-assets` (the same, and exactly the files the view lists as `assets`, each with
-its digest) or `fork`. A transfer experiment is only as good as that boundary: until now both arms of a comparison
-ran from the same line, which held every earlier review, hint and component and the campaign's own brief.
+at the view's `snapshot`) or `assisted-assets` (the same, and exactly the files the view lists as `assets`, each with
+its digest). A record may also name `fork`, which was never built and which a new declaration does not name.
 
+Two things come of a view, and since 2026-12-06 they are apart (in-the-loop-forked-proving-sessions, item 8):
+
+  WHAT ITS CASE IS GIVEN, for every view that names assets, the ordinary one included
+    The comparison record names the case's hints and its previous report from the view's assets (`inputs`), and an
+    asset the landed line does not hold with the digest the view names refuses the member (`unavailable_assets`).
+    This is the part that worked in the rounds that used views.
+  WHAT ITS CHECKOUT HIDES, only for a view that asks to narrow (`"narrow": true`; rounds.narrows)
+    Until 2026-12-06 every view but the ordinary one narrowed its worker's checkout. Only the concurrency library
+    used views, for six `assisted-assets` cases, and the narrowing failed them in four ways: a reused setup's record
+    could not be written from the narrowed checkout; files that landed after the sparse checkout was made were
+    missing from disk, and `pipeline.py status` misreported their jobs; a case was refused by its view's pinned
+    digest; and asset lists grew to 69 files, most of them setup records. No result depended on what was hidden:
+    no blind arm ran and no pair formed. So a view hides nothing unless it asks to, a member under a view that does
+    not narrow is shown the whole line by its own view (which is no exposure: its receipt says `checkout: whole`),
+    and everything below stays as it was, for a view that asks and for an assembly line later.
+
+For a view that narrows: a transfer experiment is only as good as that boundary. Before views both arms of a
+comparison ran from the same line, which held every earlier review, hint and component and the campaign's own brief.
 There are several routes to what a worker should not see, and they are not all closed the same way. Each is named
-here with what is done about it, and a round's receipt says for every member which exposures were found:
+here with what is done about it, and a round's receipt says for every such member which exposures were found:
 
   ENFORCED, before generation
     hint discovery     the comparison record names exactly the view's hint assets, or none (`inputs`, which
@@ -55,7 +72,8 @@ here with what is done about it, and a round's receipt says for every member whi
                        reported too: unknown is not clean
   NOT BUILT
     a sandbox around a worker's session (a file-system and network boundary the worker cannot leave), and a member
-    started as a fork of a named session: such a member takes its view's `fallback` (ARCHITECTURE.md). Left in every
+    started as a fork of a named session: such a member, in a record, takes its view's `fallback`, and a new
+    declaration names no such view (rounds.declared). Left in every
     checkout: llm-dlc/index.json and each record folder's own README.md and index.json, which the tools rewrite at
     every commit and which name sessions and titles, and other cases' setup records. Not detected: a line under 60
     characters, a paraphrase, what a Codex session's subagent threads did, and what a job the worker submitted read
@@ -81,6 +99,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import rounds
 
 REPO = Path(__file__).resolve().parents[2]
 LOOPS = "llm-dlc/loops"
@@ -127,12 +147,21 @@ class Problem(ValueError):
 
 
 def inputs(view: dict) -> dict | None:
-    """What a submission is given in place of discovery, for a member under VIEW: None for the ordinary view."""
-    if view["mode"] == "ordinary":
-        return None
+    """What a submission is given in place of discovery, for a member under VIEW (brief_queue.submit_project): None
+    for an ordinary view that names no assets, where everything is discovered. `previousReport` is the report the view
+    lists (`role: previous-report`), by its path; `projectHints` the hints it lists (`role: hint`).
+
+    Under `blind` and `assisted-assets` the view says all there is: no report when it lists none (False), and exactly
+    its hints, or none ([]). Under an `ordinary` view that names assets (since 2026-12-06) only what it names replaces
+    discovery: its hints when it lists any, its report when it lists one, and None for what it does not name, which
+    is then discovered as for an ordinary submission."""
     assets = view.get("assets") or []
-    return {"previousReport": next((a["path"] for a in assets if a.get("role") == "previous-report"), False),
-            "projectHints": [a["path"] for a in assets if a.get("role") == "hint"],
+    if view["mode"] == "ordinary" and not assets:
+        return None
+    report = next((a["path"] for a in assets if a.get("role") == "previous-report"), None)
+    hints = [a["path"] for a in assets if a.get("role") == "hint"]
+    exact = view["mode"] != "ordinary"
+    return {"previousReport": report if report or not exact else False, "projectHints": hints if hints or exact else None,
             "view": {k: view[k] for k in ("name", "mode", "sha256")}}
 
 
@@ -165,14 +194,15 @@ def own_names(root: Path, entry: dict) -> set[str]:
 
 def hidden(root: Path, entry: dict) -> dict | None:
     """What ENTRY's worker is not shown in its checkout: {"hide": paths, "keep": paths it may create, ...}, or None
-    under the ordinary view. Of the upstream project's folder it sees its own case, the pin record its pair's arms
+    under a view that does not ask to narrow (rounds.narrows: the ordinary view never does, and since 2026-12-06 no
+    other does unasked). Of the upstream project's folder it sees its own case, the pin record its pair's arms
     share, what stood at the view's snapshot unchanged, and the view's assets. Of the folders where runs record what
     they did (RECORDS) it sees what stood at the snapshot and what is its own. Of llm-dlc/loops/ it does not see its
     parent's round records and brief, nor a sibling's phase files. An asset that another view of its round lists and
     its own does not is hidden wherever it is. What it declared it writes is shown, as the line holds it, and the
     tree says so (`declared`): a worker cannot change a file it does not see."""
     view = entry.get("view") or {}
-    if view.get("mode") in (None, "ordinary"):
+    if not rounds.narrows(view):
         return None
     case = entry["project"]
     match = CASE.fullmatch(case)
@@ -938,10 +968,12 @@ def files_at(root: Path, commit: str, path: str) -> list[str]:
 
 
 def exposures(q, root: Path, declaration: dict, records: dict, outcomes: dict, children: list[dict]) -> dict:
-    """For each member under a view other than the ordinary one: what its sessions were shown beyond the view, by
+    """For each member under a view that narrows its checkout: what its sessions were shown beyond the view, by
     route. {slot: [{"route", "kind", "what"}]}; a member with nothing found has no row. Each run is judged against
     what its own legs were started without, as its record has it: a file that was in its checkout when it read it is
-    not held against it because the line changed the file later."""
+    not held against it because the line changed the file later. A member under a view that does not narrow was
+    shown the whole line by its own view: nothing it read there is an exposure, and its logs are not searched (its
+    receipt says `checkout: whole`, round_handoff.effective). A fallback its view took is said for it all the same."""
     found = {}
     data = q.read(root)
     name = declaration["parent"]
@@ -963,6 +995,10 @@ def exposures(q, root: Path, declaration: dict, records: dict, outcomes: dict, c
         rows = found.setdefault(slot, [])
         if view.get("fallbackTaken"):
             rows.append({"route": "session", "kind": "fallback", "what": view["fallbackTaken"]})
+        if not rounds.narrows(view):
+            if not rows:
+                del found[slot]
+            continue
         try:
             tree = hidden(root, chain[-1])
         except Problem as exc:

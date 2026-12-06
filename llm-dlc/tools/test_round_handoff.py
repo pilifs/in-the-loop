@@ -732,8 +732,8 @@ class WhoAPieceOfWorkIsFor(Campaign):
         (self.root / hint).parent.mkdir(parents=True, exist_ok=True)
         (self.root / hint).write_text("try the epoch observer first\n")
         self.land("the project's hint", [hint])
-        views = {"before": {"mode": "blind", "snapshot": "c" * 40, "assets": []},
-                 "assisted": {"mode": "assisted-assets", "snapshot": "c" * 40, "assets": [
+        views = {"before": {"mode": "blind", "snapshot": "c" * 40, "assets": [], "narrow": True},
+                 "assisted": {"mode": "assisted-assets", "snapshot": "c" * 40, "narrow": True, "assets": [
                      {"path": hint, "sha256": hashlib.sha256(b"try the epoch observer first\n").hexdigest(), "role": "hint"}]}}
         arms = [{"assessment": "r4-baseline", "arm": "baseline", "view": "before"}, {"assessment": "r4-assisted", "arm": "assisted", "view": "assisted"}]
         self.delegate(parent, "4", [position("groups", 41, members=arms, revisions={"parent": PARENT_PIN, "fix": FIX_PIN})], views=views)
@@ -2732,8 +2732,9 @@ class WhoWorksAMember(Campaign):
         was refused only when its own round named the session: the family's settings gave it one unseen."""
         parent = self.product("campaign-brief.md")
         self.poll()
-        views = {"hidden": {"mode": "blind", "snapshot": "c" * 40, "assets": []}, "given": {"mode": "assisted-assets", "snapshot": "c" * 40, "assets": []}}
-        # Named by the round or the position: refused when it is declared, for any view but the line as it stands.
+        views = {"hidden": {"mode": "blind", "snapshot": "c" * 40, "assets": [], "narrow": True},
+                 "given": {"mode": "assisted-assets", "snapshot": "c" * 40, "assets": [], "narrow": True}}
+        # Named by the round or the position: refused when it is declared, for any view that narrows its checkout.
         code, _, err = self.queue("delegate", self.declaration(parent, "1", [position(
             "alpha", 11, settings={"domain": {"session": "family"}}, members=[{"view": "given", "assessment": "a"}])], views={"given": views["given"]}))
         self.assertEqual(code, 1)
@@ -2755,6 +2756,50 @@ class WhoWorksAMember(Campaign):
                                                                     views={"hidden": views["hidden"]}).read_text()))
         member = {**rounds.memberships(declaration)[0], "settings": {"domain": {"session": "family"}}}
         with self.assertRaisesRegex(families.Problem, "its round names the proving session `family` for it"):
+            round_handoff.resolve_member(brief_queue, self.data(), round_handoff.prospective(brief_queue, self.data()), parent, member,
+                                         declaration["views"]["hidden"])
+
+    def test_a_member_under_a_view_that_does_not_narrow_may_share_a_proving_session_and_a_blind_one_still_shares_none(self):
+        """Since 2026-12-06 a view hides nothing unless it asks to (`narrow: true`): the session's one checkout is what
+        every member under such a view is shown anyway (in-the-loop-forked-proving-sessions, item 8). A `blind`
+        member shares none whether its view narrows or not: the session knows the cases before it."""
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        hint = "verification/projects/made/up/hints.md"
+        (self.root / hint).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / hint).write_text("try the epoch observer first\n")
+        self.land("the project's hint", [hint])
+        named = [{"path": hint, "sha256": hashlib.sha256(b"try the epoch observer first\n").hexdigest(), "role": "hint"}]
+        views = {"given": {"mode": "assisted-assets", "snapshot": "c" * 40, "assets": named}, "hidden": {"mode": "blind", "snapshot": "c" * 40},
+                 "named": {"mode": "ordinary", "assets": named}}
+        self.fable(parent, "members.domain.session=family")
+        # alpha's own position names the session, gamma's and delta's are given it by the family's settings, and beta is blind.
+        self.delegate(parent, "1", [position("alpha", 11, settings={"domain": {"session": "family"}}, members=[{"view": "given", "assessment": "a"}]),
+                                    position("beta", 12, members=[{"view": "hidden", "assessment": "b"}]),
+                                    position("gamma", 13, members=[{"view": "given", "assessment": "c"}]),
+                                    position("delta", 14, members=[{"view": "named", "assessment": "d"}])], views=views)
+        out = self.hand_off(parent)
+        self.assertEqual([r.get("refused") for r in out["released"]], [None] * 4)
+        key = f"{parent}/claude"
+        alpha, beta, gamma, delta = (self.named(f"pr-up-{n}-{k}")["member"] for n, k in ((11, "a"), (12, "b"), (13, "c"), (14, "d")))
+        self.assertEqual([(m["settings"]["domain"]["session"], m.get("proving"), m.get("label")) for m in (alpha, gamma, delta)], [("family", key, "assisted")] * 3)
+        self.assertEqual((alpha["settingsFrom"]["domain"]["session"], gamma["settingsFrom"]["domain"]["session"]), ("the round's declaration", f"the family {parent}"))
+        self.assertEqual((beta["settings"]["domain"]["session"], beta.get("proving"), beta.get("label")), ("fresh", None, None))
+        self.assertIn("its view hidden is `blind`: a session of its own", beta["settingsFrom"]["domain"]["session"])
+        record = json.loads((self.root / round_handoff.member_path(parent, "1", "alpha--a")).read_text())
+        self.assertEqual((record["requested"]["mode"], record["label"], record["provingSession"], "narrow" in record["view"]), ("assisted-assets", "assisted", key, False))
+        self.drain()
+        turns = {row["run"]: row for row in self.case_starts if row["stage"] == "domain"}
+        shared = [turns[f"pr-up-{n}-{k}-brief"] for n, k in ((11, "a"), (13, "c"), (14, "d"))]
+        self.assertEqual((len({row["session"] for row in shared}), len({row["workspace"] for row in shared}), sorted(row["fresh"] for row in shared)),
+                         (1, 1, [False, False, True]), "three turns of the family's one session, in its one checkout")
+        self.assertNotIn(turns["pr-up-12-b-brief"]["session"], {row["session"] for row in shared}, "the blind member worked in a session of its own")
+        self.assertEqual(self.views_given, {}, "and no run of the round was given a list of what to hide")
+        # A round that names a session for a blind member all the same is refused when the member is resolved, in its own words.
+        declaration = rounds.normalized(json.loads(self.declaration(parent, "9", [position("alpha", 11, members=[{"view": "hidden", "assessment": "z"}])],
+                                                                    views={"hidden": views["hidden"]}).read_text()))
+        member = {**rounds.memberships(declaration)[0], "settings": {"domain": {"session": "family"}}}
+        with self.assertRaisesRegex(families.Problem, "a session that is shared knows the cases before it, and a blind member works in one of its own"):
             round_handoff.resolve_member(brief_queue, self.data(), round_handoff.prospective(brief_queue, self.data()), parent, member,
                                          declaration["views"]["hidden"])
 
