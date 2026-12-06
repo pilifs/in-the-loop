@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T03:12:54.903Z",
-  "duration_seconds": 1763128,
+  "ended": "2026-12-06T03:15:47.591Z",
+  "duration_seconds": 1763301,
   "stats": {
-    "turns": 3078,
-    "api_calls": 13036,
-    "tool_calls": 11400,
-    "tool_errors": 114,
-    "compactions": 29,
+    "turns": 3079,
+    "api_calls": 13051,
+    "tool_calls": 11416,
+    "tool_errors": 115,
+    "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32540,
-      "output_tokens": 5167159,
-      "cache_read_input_tokens": 4276683007,
-      "cache_creation_input_tokens": 17912376
+      "input_tokens": 32570,
+      "output_tokens": 5174017,
+      "cache_read_input_tokens": 4279495456,
+      "cache_creation_input_tokens": 18034116
     }
   },
   "tools": {
-    "Bash": 10918,
-    "SendMessage": 233,
+    "Bash": 10933,
+    "SendMessage": 234,
     "Edit": 78,
     "ToolSearch": 39,
     "Read": 33,
@@ -506,24 +506,38 @@
     {
       "index": 29,
       "started": "2026-12-05T13:27:32.083Z",
-      "ended": "2026-12-06T03:12:54.903Z",
+      "ended": "2026-12-06T03:14:27.423Z",
       "turns": 41,
-      "api_calls": 316,
+      "api_calls": 319,
       "usage": {
-        "input_tokens": 736,
-        "output_tokens": 162587,
-        "cache_read_input_tokens": 92614990,
-        "cache_creation_input_tokens": 1081548
+        "input_tokens": 742,
+        "output_tokens": 164645,
+        "cache_read_input_tokens": 94008284,
+        "cache_creation_input_tokens": 1084886
       },
-      "peak_context_tokens": 463519
+      "peak_context_tokens": 466857
+    },
+    {
+      "index": 30,
+      "started": "2026-12-06T03:14:28.209Z",
+      "ended": "2026-12-06T03:15:47.591Z",
+      "turns": 1,
+      "api_calls": 12,
+      "usage": {
+        "input_tokens": 24,
+        "output_tokens": 4800,
+        "cache_read_input_tokens": 1419155,
+        "cache_creation_input_tokens": 118402
+      },
+      "peak_context_tokens": 131798
     }
   ],
   "log": {
-    "sha256": "da9fa579fa5c9f210376268168b864d5c0545699b8ea90e6bcf0ceaff5324ba2",
-    "bytes": 198348502,
-    "lines": 116633,
-    "gzip_bytes": 30898345,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/da9fa579fa5c9f210376268168b864d5c0545699b8ea90e6bcf0ceaff5324ba2.jsonl.gz"
+    "sha256": "2585fb9d537b8292fd94eb804eca05a86222522df9d2394a075b93769e753924",
+    "bytes": 199941119,
+    "lines": 116933,
+    "gzip_bytes": 31324958,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2585fb9d537b8292fd94eb804eca05a86222522df9d2394a075b93769e753924.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -32689,35 +32703,43 @@
     },
     {
       "change_id": "woynvyunmvvlxllxxzytvkwwonkqykvv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "75108ea7c5e3b1d948a86401256b841db9cfde03",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-concurrency-proof-library on the brief queue",
       "body": "`brief_queue.py set in-the-loop-concurrency-proof-library`: {\"holdAfter\": \"no\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "b4d21b0495a2e03906c916313f81bf46175e5b5b52baa174402a6186852ffc98"
     },
     {
       "change_id": "uqpsyvrtszxqzntwooprtnpsyuqsqrum",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a0d650ae992c383ed158d93ef16c13888d05c9cd",
+      "immutable": true,
       "summary": "Stage a fix brief for what the first live delegated round broke",
       "body": "At the user's word (2026-12-06), a product brief in-the-loop-round-workflow-fixes-brief.md is staged, to run after the concurrency library and before concurrency transfer-10 is released from its hold. The first live round returned 0 of 3, none for proof reasons. It names six faults as replays of the day's records: a setup landed before its record existed (backlog #19, Jackson Core #1825, possibly with the narrowed view); an observed review not found by name (Kafka #24425's protocol position); absolute home paths in the queue's commit messages and manifests (backlog #18, three times); finished phases left unlanded for over an hour; a hold that did not stop the queue starting another family, and the dead-letter list used to give a turn back; and a provider filter stop inside a round that the seal should report as held by policy. It leaves VF-121's other cases, the release writer's throughput and storage to their own briefs.",
       "log_sha256": "824d68ac8363947f0f9f8e2b938ac57a116545f7d99c5255a4ab746312dfa343"
     },
     {
       "change_id": "xrtllyynrutxlmrszplowvmltqvlzrnr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "78b6cda7a7274e380f566629a50507dbb7c82db2",
+      "immutable": true,
       "summary": "Merge the advisor's round-workflow fix brief",
       "body": "Brings in change uqpsyvrtszxq from advisor-notes, at the user's word: llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md, byte-identical to the user's source, a product brief for what the first live delegated round broke (a setup landed before its record, home paths in blocker and commit texts, the observed-review lookup, unlanded finished phases, the hold that did not stop the family switch, and a filter stop in a round), each checked by replaying that day's records. It is queued right after the concurrency library.",
       "log_sha256": "824d68ac8363947f0f9f8e2b938ac57a116545f7d99c5255a4ab746312dfa343"
     },
     {
       "change_id": "qmmymozklkqrouryuxzmoyknwxwolzrw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5d38a775cddf949ba1c91d599a8a6e45f34a297f",
+      "immutable": true,
       "summary": "Queue the brief in-the-loop-round-workflow-fixes",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-round-workflow-fixes-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after in-the-loop-concurrency-proof-library, with its own settings {\"kind\": \"product\", \"setup\": \"none\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"2dca147d-9441-4ae8-ae79-418de6a68614\"}.",
       "log_sha256": "da9fa579fa5c9f210376268168b864d5c0545699b8ea90e6bcf0ceaff5324ba2"
+    },
+    {
+      "change_id": "mpzzxkqklrsvwnntqsvvowvnonmxroml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d: passed: 1 passed step(s) in 1.8s, peak 112.1 MiB (estimated 4m00s, 4.0 GiB); 14 output file(s) changed; signals: example:task-unexpected×1 Applied 14 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
+      "log_sha256": "2585fb9d537b8292fd94eb804eca05a86222522df9d2394a075b93769e753924"
     }
   ],
   "logs": {
@@ -34747,6 +34769,12 @@
       "lines": 25074,
       "gzip_bytes": 8307522,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2517c997301792807b3f578426e78f32b3199941cab398e49ab24ce9cb19a3af.jsonl.gz"
+    },
+    "2585fb9d537b8292fd94eb804eca05a86222522df9d2394a075b93769e753924": {
+      "bytes": 199941119,
+      "lines": 116933,
+      "gzip_bytes": 31324958,
+      "url": null
     },
     "25b8f245dcec3d9e9c69cb15a8655406deea558dcfe8176dfc481a341974c039": {
       "bytes": 59801573,

@@ -1,0 +1,2635 @@
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/cells/20261206T031802Z-454db186/completion.json
+@@ -0,0 +1 @@
++{"executionId": "20261206T031802Z-454db186", "digest": "33f3bebedc4d5f1aa7651c1808d3af5eafb188c6a3c90b22e19277e7d7300f3b"}
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/cells/20261206T031802Z-454db186/plan.json
+@@ -0,0 +1,182 @@
++{
++  "plan": {
++    "example": "650",
++    "task": "cells",
++    "kind": "prove",
++    "relation": "calibration",
++    "target": "arrayops.Cells#observe(I)I",
++    "revisions": [
++      "original"
++    ],
++    "claim": {
++      "task": "cells",
++      "kind": "prove",
++      "relation": "calibration",
++      "target": "arrayops.Cells#observe(I)I",
++      "file": "claims/cells.json",
++      "sha256": "c6518ef177ca4400ad62bfd6fbb753f0c4f20abc75a328bfe2b4a5b6ed15975e",
++      "property": "reference-array-cells",
++      "claimKind": "property",
++      "statement": "Each of fourteen registered selectors returns the observed reference identities, cell values and exception class in the independent JVM table.",
++      "assume": "code >= 0 && code < 14",
++      "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++      "throws": [],
++      "nullable": [],
++      "mayAlias": [],
++      "observations": [
++        "result",
++        "exception"
++      ],
++      "assumptions": [],
++      "allowedChange": null,
++      "bounds": {
++        "unwind": 12,
++        "maxArrayLength": 4
++      },
++      "explicitBounds": {
++        "unwind": 12,
++        "maxArrayLength": 4
++      },
++      "defaultBounds": [],
++      "models": [],
++      "plan": null,
++      "contracts": null,
++      "gaps": "strict",
++      "parent": null,
++      "controls": [
++        {
++          "id": "driver",
++          "kind": "driver",
++          "path": "driver/arrayops/ReadCells.java",
++          "sha256": "0ff79b6ed401989e5256339c2326e481527b7b8aeca09a1d71e4e67659960a28"
++        },
++        {
++          "id": "jvm-oracle",
++          "kind": "oracle",
++          "path": "controls/oracle.py",
++          "sha256": "da4136b47488824e60c8158f420630f7ab0a24d8304e5f13cb038fbe9c44751c"
++        },
++        {
++          "id": "wrong-array",
++          "kind": "mutation",
++          "path": "controls/wrong-array.patch",
++          "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989"
++        }
++      ],
++      "key": "fa78923cc0c3cd6a"
++    },
++    "prerequisites": [
++      "replay"
++    ],
++    "artifacts": [
++      {
++        "revision": "original",
++        "route": "fixture",
++        "repository": "https://github.com/pilifs/in-the-loop",
++        "fixture": "original",
++        "adapters": [],
++        "jdks": [
++          "21"
++        ]
++      }
++    ],
++    "tools": {
++      "required": [
++        "java",
++        "javac",
++        "python3",
++        "jvmcontract"
++      ],
++      "optional": []
++    },
++    "engine": "native",
++    "gaps": "strict",
++    "expected": "established",
++    "outputs": {
++      "receipts": "receipts/cells"
++    },
++    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d/001-49afaf/work/examples/650-reference-array-atomics",
++    "network": false
++  },
++  "inputs": {
++    "example": "650",
++    "task": "cells",
++    "kind": "prove",
++    "relation": "calibration",
++    "target": "arrayops.Cells#observe(I)I",
++    "revisions": [
++      "original"
++    ],
++    "claim": {
++      "task": "cells",
++      "kind": "prove",
++      "relation": "calibration",
++      "target": "arrayops.Cells#observe(I)I",
++      "file": "claims/cells.json",
++      "sha256": "c6518ef177ca4400ad62bfd6fbb753f0c4f20abc75a328bfe2b4a5b6ed15975e",
++      "property": "reference-array-cells",
++      "claimKind": "property",
++      "statement": "Each of fourteen registered selectors returns the observed reference identities, cell values and exception class in the independent JVM table.",
++      "assume": "code >= 0 && code < 14",
++      "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++      "throws": [],
++      "nullable": [],
++      "mayAlias": [],
++      "observations": [
++        "result",
++        "exception"
++      ],
++      "assumptions": [],
++      "allowedChange": null,
++      "bounds": {
++        "unwind": 12,
++        "maxArrayLength": 4
++      },
++      "explicitBounds": {
++        "unwind": 12,
++        "maxArrayLength": 4
++      },
++      "defaultBounds": [],
++      "models": [],
++      "plan": null,
++      "contracts": null,
++      "gaps": "strict",
++      "parent": null,
++      "controls": [
++        {
++          "id": "driver",
++          "kind": "driver",
++          "path": "driver/arrayops/ReadCells.java",
++          "sha256": "0ff79b6ed401989e5256339c2326e481527b7b8aeca09a1d71e4e67659960a28"
++        },
++        {
++          "id": "jvm-oracle",
++          "kind": "oracle",
++          "path": "controls/oracle.py",
++          "sha256": "da4136b47488824e60c8158f420630f7ab0a24d8304e5f13cb038fbe9c44751c"
++        },
++        {
++          "id": "wrong-array",
++          "kind": "mutation",
++          "path": "controls/wrong-array.patch",
++          "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989"
++        }
++      ],
++      "key": "fa78923cc0c3cd6a"
++    },
++    "artifacts": [
++      {
++        "revision": "original",
++        "route": "fixture",
++        "repository": "https://github.com/pilifs/in-the-loop",
++        "fixture": "original",
++        "adapters": [],
++        "jdks": [
++          "21"
++        ]
++      }
++    ],
++    "adapters": []
++  },
++  "key": "89d3929c4c6fdbaec3f04f7c0112d0abfb48d8679a6910508578a138cc651d83"
++}
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/cells/20261206T031802Z-454db186/records/control-original-jdk21.stdout
+@@ -0,0 +1,14 @@
++{"input":0,"result":11}
++{"input":1,"result":1}
++{"input":2,"result":2}
++{"input":3,"result":12}
++{"input":4,"result":201}
++{"input":5,"result":1}
++{"input":6,"result":31}
++{"input":7,"result":41}
++{"input":8,"result":41}
++{"input":9,"result":52}
++{"input":10,"result":151}
++{"input":11,"result":102}
++{"input":12,"result":110}
++{"input":13,"result":151}
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/cells/20261206T031802Z-454db186/records/controls.json
+@@ -0,0 +1,155 @@
++{
++  "task": "cells",
++  "records": [
++    {
++      "kind": "jvm-control",
++      "revision": "original",
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++        "-Xmx512m",
++        "-Dfile.encoding=UTF-8",
++        "-Dstdout.encoding=UTF-8",
++        "-Dstderr.encoding=UTF-8",
++        "-Duser.language=en",
++        "-Duser.country=US",
++        "-Duser.timezone=UTC",
++        "-cp",
++        "driver.jar:original.jar",
++        "arrayops.ReadCells",
++        "0",
++        "1",
++        "2",
++        "3",
++        "4",
++        "5",
++        "6",
++        "7",
++        "8",
++        "9",
++        "10",
++        "11",
++        "12",
++        "13"
++      ],
++      "status": "exited",
++      "exitCode": 0,
++      "seconds": 0.064,
++      "stdout": "controls/control-original-jdk21.stdout",
++      "stderr": "controls/control-original-jdk21.stderr",
++      "identities": {
++        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++        "jdkFeature": "21",
++        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "jdkRelease": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "commit": "fixture:original",
++        "classpath": [
++          {
++            "path": "driver.jar",
++            "sha256": "1076c5acfaa9c5bb58b43c5b53f1cfe20a24508816f71406d31586032722fe87",
++            "role": "driver"
++          },
++          {
++            "path": "original.jar",
++            "sha256": "dd7fff5e3986072fc8b28fc631298686bf52a6c219abd96479bc74477b37fe65",
++            "role": "original"
++          }
++        ],
++        "driver": {
++          "control": "driver",
++          "main": "arrayops.ReadCells"
++        },
++        "inputs": {
++          "from": "driver_args",
++          "oracle": "controls/oracle.py",
++          "oracleSha256": "da4136b47488824e60c8158f420630f7ab0a24d8304e5f13cb038fbe9c44751c"
++        },
++        "environment": {
++          "LANG": "C.UTF-8",
++          "LC_ALL": "C.UTF-8",
++          "TZ": "UTC"
++        },
++        "flags": [
++          "-Xmx512m",
++          "-Dfile.encoding=UTF-8",
++          "-Dstdout.encoding=UTF-8",
++          "-Dstderr.encoding=UTF-8",
++          "-Duser.language=en",
++          "-Duser.country=US",
++          "-Duser.timezone=UTC"
++        ],
++        "replay": "original-jvm"
++      },
++      "observations": [
++        {
++          "input": 0,
++          "result": 11
++        },
++        {
++          "input": 1,
++          "result": 1
++        },
++        {
++          "input": 2,
++          "result": 2
++        },
++        {
++          "input": 3,
++          "result": 12
++        },
++        {
++          "input": 4,
++          "result": 201
++        },
++        {
++          "input": 5,
++          "result": 1
++        },
++        {
++          "input": 6,
++          "result": 31
++        },
++        {
++          "input": 7,
++          "result": 41
++        },
++        {
++          "input": 8,
++          "result": 41
++        },
++        {
++          "input": 9,
++          "result": 52
++        },
++        {
++          "input": 10,
++          "result": 151
++        },
++        {
++          "input": 11,
++          "result": 102
++        },
++        {
++          "input": 12,
++          "result": 110
++        },
++        {
++          "input": 13,
++          "result": 151
++        }
++      ],
++      "control": "driver",
++      "directory": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d/001-49afaf/work/.build-py/examples-j4sd7lw9/targets/650/cells/20261206T031802Z-454db186",
++      "record": "controls/controls.json",
++      "reason": null,
++      "log": {
++        "cwd": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d/001-49afaf/work/.build-py/examples-j4sd7lw9/targets/650/cells/20261206T031802Z-454db186/prepare/original"
++      }
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/cells/20261206T031802Z-454db186/records/execution.json
+@@ -0,0 +1,583 @@
++{
++  "task": "cells",
++  "records": [
++    {
++      "kind": "jvm-control",
++      "revision": "original",
++      "argv": [
++        "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java",
++        "-Xmx512m",
++        "-Dfile.encoding=UTF-8",
++        "-Dstdout.encoding=UTF-8",
++        "-Dstderr.encoding=UTF-8",
++        "-Duser.language=en",
++        "-Duser.country=US",
++        "-Duser.timezone=UTC",
++        "-cp",
++        "driver.jar:original.jar",
++        "arrayops.ReadCells",
++        "0",
++        "1",
++        "2",
++        "3",
++        "4",
++        "5",
++        "6",
++        "7",
++        "8",
++        "9",
++        "10",
++        "11",
++        "12",
++        "13"
++      ],
++      "status": "exited",
++      "exitCode": 0,
++      "seconds": 0.064,
++      "stdout": "controls/control-original-jdk21.stdout",
++      "stderr": "controls/control-original-jdk21.stderr",
++      "identities": {
++        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++        "jdkFeature": "21",
++        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "jdkRelease": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "commit": "fixture:original",
++        "classpath": [
++          {
++            "path": "driver.jar",
++            "sha256": "1076c5acfaa9c5bb58b43c5b53f1cfe20a24508816f71406d31586032722fe87",
++            "role": "driver"
++          },
++          {
++            "path": "original.jar",
++            "sha256": "dd7fff5e3986072fc8b28fc631298686bf52a6c219abd96479bc74477b37fe65",
++            "role": "original"
++          }
++        ],
++        "driver": {
++          "control": "driver",
++          "main": "arrayops.ReadCells"
++        },
++        "inputs": {
++          "from": "driver_args",
++          "oracle": "controls/oracle.py",
++          "oracleSha256": "da4136b47488824e60c8158f420630f7ab0a24d8304e5f13cb038fbe9c44751c"
++        },
++        "environment": {
++          "LANG": "C.UTF-8",
++          "LC_ALL": "C.UTF-8",
++          "TZ": "UTC"
++        },
++        "flags": [
++          "-Xmx512m",
++          "-Dfile.encoding=UTF-8",
++          "-Dstdout.encoding=UTF-8",
++          "-Dstderr.encoding=UTF-8",
++          "-Duser.language=en",
++          "-Duser.country=US",
++          "-Duser.timezone=UTC"
++        ],
++        "replay": "original-jvm",
++        "executionId": "20261206T031802Z-454db186",
++        "startedAt": "2026-12-06T03:18:02.283867+00:00"
++      },
++      "observations": [
++        {
++          "input": 0,
++          "result": 11
++        },
++        {
++          "input": 1,
++          "result": 1
++        },
++        {
++          "input": 2,
++          "result": 2
++        },
++        {
++          "input": 3,
++          "result": 12
++        },
++        {
++          "input": 4,
++          "result": 201
++        },
++        {
++          "input": 5,
++          "result": 1
++        },
++        {
++          "input": 6,
++          "result": 31
++        },
++        {
++          "input": 7,
++          "result": 41
++        },
++        {
++          "input": 8,
++          "result": 41
++        },
++        {
++          "input": 9,
++          "result": 52
++        },
++        {
++          "input": 10,
++          "result": 151
++        },
++        {
++          "input": 11,
++          "result": 102
++        },
++        {
++          "input": 12,
++          "result": 110
++        },
++        {
++          "input": 13,
++          "result": 151
++        }
++      ],
++      "control": "driver",
++      "record": "controls/controls.json",
++      "reason": null
++    },
++    {
++      "kind": "verifier",
++      "revision": "original",
++      "argv": [
++        "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ea5aa00dfa37a74f606c619a66a5fdee3f69c417/jvmcontract",
++        "prove",
++        "arrayops.Cells#observe(int)",
++        "--classes",
++        "prepare/original/original.jar",
++        "--assume",
++        "code >= 0 && code < 14",
++        "--assert",
++        "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++        "--engine",
++        "native",
++        "--gaps",
++        "strict",
++        "--unwind",
++        "12",
++        "--max-array-length",
++        "4",
++        "--timeout",
++        "600",
++        "--work",
++        "verifier/work",
++        "--report",
++        "verifier/report",
++        "--json"
++      ],
++      "status": "exited",
++      "exitCode": 1,
++      "seconds": 0.021,
++      "stdout": "verifier/verifier.stdout",
++      "stderr": "verifier/verifier.stderr",
++      "identities": {
++        "jvmcontract": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4",
++        "commit": "bd3a9bdeb727dce3ea95bc071f1d90dc8bc3e137",
++        "libTree": "ea5aa00dfa37a74f606c619a66a5fdee3f69c417",
++        "command": "prove",
++        "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++        "jdkFeature": "21",
++        "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "jdkRelease": {
++          "JAVA_VERSION": "21.0.13",
++          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++          "OS_ARCH": "x86_64"
++        },
++        "engine": "native",
++        "gaps": "strict",
++        "bounds": {
++          "unwind": 12,
++          "maxArrayLength": 4
++        },
++        "timeout": 600,
++        "scope": {
++          "label": "constructed-fixture",
++          "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
++          "method": "arrayops.Cells#observe(I)I",
++          "revisions": {
++            "original": {
++              "commit": "fixture:original",
++              "loadedFrom": "original.jar",
++              "classSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63",
++              "origin": "built from original by the fixture recipe",
++              "parameters": {
++                "names": [
++                  "code"
++                ],
++                "recordedIn": "MethodParameters"
++              }
++            }
++          },
++          "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
++          "models": [],
++          "assumptions": []
++        },
++        "classpath": {
++          "original": [
++            {
++              "path": "original.jar",
++              "sha256": "dd7fff5e3986072fc8b28fc631298686bf52a6c219abd96479bc74477b37fe65",
++              "role": "original"
++            }
++          ]
++        },
++        "checkedEntry": "arrayops.Cells#observe(I)I",
++        "entryBindings": {
++          "original": {
++            "entry": "arrayops.Cells#observe(I)I",
++            "classSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63",
++            "loadedFrom": "original.jar",
++            "subject": "arrayops.Cells#observe(I)I",
++            "subjectClassSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63"
++          }
++        },
++        "recipe": {
++          "kind": "direct-method",
++          "command": "prove",
++          "subject": "arrayops.Cells#observe(I)I",
++          "checkedEntry": "arrayops.Cells#observe(I)I",
++          "arguments": [
++            {
++              "field": "assume",
++              "flag": "--assume",
++              "value": "code >= 0 && code < 14"
++            },
++            {
++              "field": "assert",
++              "flag": "--assert",
++              "value": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)"
++            },
++            {
++              "field": "engine",
++              "flag": "--engine",
++              "value": "native"
++            },
++            {
++              "field": "gaps",
++              "flag": "--gaps",
++              "value": "strict"
++            },
++            {
++              "field": "bounds.unwind",
++              "flag": "--unwind",
++              "value": "12"
++            },
++            {
++              "field": "bounds.maxArrayLength",
++              "flag": "--max-array-length",
++              "value": "4"
++            }
++          ],
++          "checkerDefaults": {
++            "observations": {
++              "values": [
++                "result",
++                "exception"
++              ],
++              "evidence": "stated.observations"
++            },
++            "nullable": {
++              "values": [],
++              "evidence": "stated.domain"
++            },
++            "mayAlias": {
++              "values": [],
++              "evidence": "stated.domain"
++            }
++          },
++          "preparation": "Bind each original class and the ordered classpath of its revision by digest."
++        },
++        "commits": {
++          "original": "fixture:original"
++        },
++        "environment": {
++          "LANG": "C.UTF-8",
++          "LC_ALL": "C.UTF-8",
++          "TZ": "UTC",
++          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
++          "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m",
++          "JVMCONTRACT_JAR_RELEASE": "21"
++        },
++        "cwd": "the attempt directory",
++        "probe": {
++          "original": {
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ea5aa00dfa37a74f606c619a66a5fdee3f69c417/jvmcontract",
++              "gaps",
++              "--target",
++              "arrayops.Cells#observe(int)",
++              "--classes",
++              "prepare/original/original.jar",
++              "--json"
++            ],
++            "status": "exited",
++            "exitCode": 0,
++            "seconds": 0.032,
++            "stdout": "verifier/probe-original.stdout",
++            "stderr": "verifier/probe-original.stderr",
++            "gaps": [
++              {
++                "id": "jdk-reference-method:java.lang.invoke.VarHandle.getAndSet([Ljava/lang/Object;ILarrayops/Cells$Marker;)Larrayops/Cells$Marker;@jdk-21.0.13",
++                "kind": "jdk-reference-method",
++                "call": "java.lang.invoke.VarHandle.getAndSet(java.lang.Object[], int, arrayops.Cells$Marker)",
++                "sites": [
++                  "arrayops.Cells.observe:35"
++                ]
++              },
++              {
++                "id": "jdk-reference-method:java.lang.invoke.VarHandle.getAndSet([Ljava/lang/Object;ILarrayops/Cells$Marker;)Larrayops/Cells$Other;@jdk-21.0.13",
++                "kind": "jdk-reference-method",
++                "call": "java.lang.invoke.VarHandle.getAndSet(java.lang.Object[], int, arrayops.Cells$Marker)",
++                "sites": [
++                  "arrayops.Cells.observe:61"
++                ]
++              },
++              {
++                "id": "jdk-reference-method:java.lang.invoke.VarHandle.getAndSet([Ljava/lang/Object;ILarrayops/Cells$Marker;)Ljava/lang/Object;@jdk-21.0.13",
++                "kind": "jdk-reference-method",
++                "call": "java.lang.invoke.VarHandle.getAndSet(java.lang.Object[], int, arrayops.Cells$Marker)",
++                "sites": [
++                  "arrayops.Cells.observe:31",
++                  "arrayops.Cells.observe:40",
++                  "arrayops.Cells.observe:68"
++                ]
++              },
++              {
++                "id": "jdk-reference-method:java.lang.invoke.VarHandle.getVolatile([Ljava/lang/Object;I)Larrayops/Cells$Marker;@jdk-21.0.13",
++                "kind": "jdk-reference-method",
++                "call": "java.lang.invoke.VarHandle.getVolatile(java.lang.Object[], int)",
++                "sites": [
++                  "arrayops.Cells.observe:45"
++                ]
++              },
++              {
++                "id": "jdk-reference-method:java.lang.invoke.VarHandle.getVolatile([Ljava/lang/Object;I)Ljava/lang/Object;@jdk-21.0.13",
++                "kind": "jdk-reference-method",
++                "call": "java.lang.invoke.VarHandle.getVolatile(java.lang.Object[], int)",
++                "sites": [
++                  "arrayops.Cells.observe:44",
++                  "arrayops.Cells.observe:48"
++                ]
++              },
++              {
++                "id": "jdk-primitive-method:java.lang.invoke.VarHandle.compareAndSet([Ljava/lang/Object;ILarrayops/Cells$Marker;Ljava/lang/Void;)Z@jdk-21.0.13",
++                "kind": "jdk-primitive-method",
++                "call": "java.lang.invoke.VarHandle.compareAndSet(java.lang.Object[], int, arrayops.Cells$Marker, java.lang.Void)",
++                "sites": [
++                  "arrayops.Cells.observe:27"
++                ]
++              },
++              {
++                "id": "jdk-primitive-method:java.lang.invoke.VarHandle.compareAndSet([Ljava/lang/Object;ILjava/lang/Void;Larrayops/Cells$Marker;)Z@jdk-21.0.13",
++                "kind": "jdk-primitive-method",
++                "call": "java.lang.invoke.VarHandle.compareAndSet(java.lang.Object[], int, java.lang.Void, arrayops.Cells$Marker)",
++                "sites": [
++                  "arrayops.Cells.observe:23",
++                  "arrayops.Cells.observe:55"
++                ]
++              },
++              {
++                "id": "jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13",
++                "kind": "jdk-static-method",
++                "call": "java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class)",
++                "sites": [
++                  "arrayops.Cells.<clinit>:7"
++                ]
++              }
++            ]
++          }
++        },
++        "usage": {
++          "cpuSeconds": 0.0156,
++          "peakRssBytes": 71880704,
++          "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++        },
++        "executionId": "20261206T031802Z-454db186",
++        "startedAt": "2026-12-06T03:18:02.283867+00:00"
++      },
++      "observations": [
++        {
++          "wire_version": 1,
++          "verdict": "unverifiable",
++          "target": "arrayops.Cells#observe(int)",
++          "domain": "code: int",
++          "assume": "code >= 0 && code < 14",
++          "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++          "throws": [],
++          "throws_checked": [],
++          "counterexample": null,
++          "proof": null,
++          "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++          "statement": "verifier/work/harness/PropertyHarness.java",
++          "findings": [
++            {
++              "rule_id": "unverifiable",
++              "message": "arrayops.Cells#observe(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++              "uri": null,
++              "line": 17
++            }
++          ],
++          "output": "✗ arrayops.Cells#observe(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++          "work": "verifier/work",
++          "search": {
++            "engine": "native",
++            "checker": "jvmcontract's own checker (CaDiCaL)",
++            "seconds": 0.003973493,
++            "properties": 1,
++            "unwind": 12,
++            "max_array_length": 4,
++            "stage": null,
++            "native": {
++              "paths": 3,
++              "merges": 0,
++              "solver_calls": 2,
++              "solving_seconds": 2.0188e-05,
++              "gates_evaluated": 88,
++              "evaluating_seconds": 3.156e-06,
++              "divisions": 0,
++              "divisions_built": 0,
++              "multiplications": 0,
++              "multiplications_built": 0,
++              "variables": 120,
++              "clauses": 292,
++              "seconds": 0.003439828,
++              "loading_seconds": 0.000202572,
++              "decoding_seconds": 0.000123122,
++              "encoding_seconds": 4.0849e-05,
++              "witness_seconds": 0.0
++            },
++            "gap_mode": "strict",
++            "gaps": [
++              {
++                "id": "jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13",
++                "kind": "jdk-static-method",
++                "call": "java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class)",
++                "sites": [
++                  "arrayops.Cells.<clinit>:7"
++                ],
++                "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++                "treatment": "refused"
++              }
++            ],
++            "deadline_seconds": 600.0,
++            "runs": [
++              {
++                "checker": "native",
++                "purpose": "proof",
++                "stage": null,
++                "budget_seconds": 600.0,
++                "seconds": 0.003,
++                "ended": "no-verdict",
++                "ending": "no-verdict",
++                "phases": {
++                  "loading": 0.0,
++                  "lowering": 0.0,
++                  "symbolic": 0.003,
++                  "encoding": 0.0,
++                  "solving": 0.0,
++                  "trace": 0.0,
++                  "other": 0.0
++                },
++                "formula": {
++                  "variables": 120,
++                  "clauses": 292
++                }
++              }
++            ],
++            "phases": {
++              "seconds": 0.013,
++              "setup": 0.001,
++              "harness": 0.0,
++              "gaps": 0.0,
++              "contracts": 0.0,
++              "runs": 0.003,
++              "replay": 0.0,
++              "jvm": 0.0,
++              "other": 0.009
++            }
++          },
++          "stated": {
++            "kind": "property",
++            "domain": {
++              "parameters": [
++                {
++                  "name": "code",
++                  "type": "int",
++                  "kind": "primitive",
++                  "null": false
++                }
++              ],
++              "shared_arrays": false,
++              "text": "code: int"
++            },
++            "assumptions": [
++              {
++                "kind": "precondition",
++                "text": "code >= 0 && code < 14",
++                "basis": "stated"
++              },
++              {
++                "kind": "initialization",
++                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++                "basis": "engine"
++              }
++            ],
++            "observations": {
++              "result": "the result and the parameters, against (code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++              "exceptions": "none may be thrown"
++            },
++            "bounds": {
++              "unwind": 12,
++              "max_array_length": null,
++              "complete": false
++            },
++            "models": {
++              "used": true,
++              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++              "classes": 40,
++              "jdk": "21.0.13"
++            },
++            "checker": {
++              "engine": "native",
++              "name": "jvmcontract's own checker (CaDiCaL)",
++              "solver": "CaDiCaL 1.9.5 (bundled)",
++              "fallback": null,
++              "sat": {
++                "solver": "CaDiCaL",
++                "version": "1.9.5",
++                "source": "bundled by the Rust crate cadical 0.1.16",
++                "configuration": [
++                  "CaDiCaL's default options",
++                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                  "the run's deadline through CaDiCaL's terminate callback",
++                  "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++                ]
++              }
++            },
++            "gap_mode": "strict",
++            "confirmation": null
++          }
++        }
++      ],
++      "control": null,
++      "record": "verifier/verifier.json",
++      "reason": null
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/cells/20261206T031802Z-454db186/records/streams.json
+@@ -0,0 +1,65 @@
++{
++  "cap": 524288,
++  "streams": [
++    {
++      "stage": "jvm-control original on JDK 21",
++      "stream": "stdout",
++      "source": "controls/control-original-jdk21.stdout",
++      "kept": "records/control-original-jdk21.stdout",
++      "bytes": 342,
++      "sha256": "083452564369a285f208131ce64fca495c244754ddf719ed92a65a9eb61c6478",
++      "keptBytes": 342,
++      "truncated": false
++    },
++    {
++      "stage": "jvm-control original on JDK 21",
++      "stream": "stderr",
++      "source": "controls/control-original-jdk21.stderr",
++      "kept": "records/control-original-jdk21.stderr",
++      "bytes": 0,
++      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++      "keptBytes": 0,
++      "truncated": false
++    },
++    {
++      "stage": null,
++      "stream": "record",
++      "source": "controls/controls.json",
++      "kept": "records/controls.json",
++      "bytes": 4023,
++      "sha256": "3769d3d469074b30546d820369ad85c34868407e7ef9c693077c1aafc4d80310",
++      "keptBytes": 4023,
++      "truncated": false
++    },
++    {
++      "stage": "verifier original on JDK 21",
++      "stream": "stdout",
++      "source": "verifier/verifier.stdout",
++      "kept": "records/verifier.stdout",
++      "bytes": 7135,
++      "sha256": "c632e1208b5571957ec54ca312dcf14d1da5061ae6a640d0dc0972cb038e6bcc",
++      "keptBytes": 7135,
++      "truncated": false
++    },
++    {
++      "stage": "verifier original on JDK 21",
++      "stream": "stderr",
++      "source": "verifier/verifier.stderr",
++      "kept": "records/verifier.stderr",
++      "bytes": 0,
++      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++      "keptBytes": 0,
++      "truncated": false
++    },
++    {
++      "stage": null,
++      "stream": "record",
++      "source": "verifier/verifier.json",
++      "kept": "records/verifier.json",
++      "bytes": 18734,
++      "sha256": "bc2b18dbc099d43cb78315b0f02864b4f27f117939e7726cea71de4003d15b5c",
++      "keptBytes": 18734,
++      "truncated": false
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/cells/20261206T031802Z-454db186/records/verifier-output.txt
+@@ -0,0 +1 @@
++✗ arrayops.Cells#observe(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/cells/20261206T031802Z-454db186/records/verifier.json
+@@ -0,0 +1,435 @@
++{
++  "task": "cells",
++  "record": {
++    "kind": "verifier",
++    "revision": "original",
++    "argv": [
++      "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ea5aa00dfa37a74f606c619a66a5fdee3f69c417/jvmcontract",
++      "prove",
++      "arrayops.Cells#observe(int)",
++      "--classes",
++      "prepare/original/original.jar",
++      "--assume",
++      "code >= 0 && code < 14",
++      "--assert",
++      "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++      "--engine",
++      "native",
++      "--gaps",
++      "strict",
++      "--unwind",
++      "12",
++      "--max-array-length",
++      "4",
++      "--timeout",
++      "600",
++      "--work",
++      "verifier/work",
++      "--report",
++      "verifier/report",
++      "--json"
++    ],
++    "status": "exited",
++    "exitCode": 1,
++    "seconds": 0.021,
++    "stdout": "verifier/verifier.stdout",
++    "stderr": "verifier/verifier.stderr",
++    "identities": {
++      "jvmcontract": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4",
++      "commit": "bd3a9bdeb727dce3ea95bc071f1d90dc8bc3e137",
++      "libTree": "ea5aa00dfa37a74f606c619a66a5fdee3f69c417",
++      "command": "prove",
++      "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++      "jdkFeature": "21",
++      "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "jdkRelease": {
++        "JAVA_VERSION": "21.0.13",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++        "OS_ARCH": "x86_64"
++      },
++      "engine": "native",
++      "gaps": "strict",
++      "bounds": {
++        "unwind": 12,
++        "maxArrayLength": 4
++      },
++      "timeout": 600,
++      "scope": {
++        "label": "constructed-fixture",
++        "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
++        "method": "arrayops.Cells#observe(I)I",
++        "revisions": {
++          "original": {
++            "commit": "fixture:original",
++            "loadedFrom": "original.jar",
++            "classSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63",
++            "origin": "built from original by the fixture recipe",
++            "parameters": {
++              "names": [
++                "code"
++              ],
++              "recordedIn": "MethodParameters"
++            }
++          }
++        },
++        "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
++        "models": [],
++        "assumptions": []
++      },
++      "classpath": {
++        "original": [
++          {
++            "path": "original.jar",
++            "sha256": "dd7fff5e3986072fc8b28fc631298686bf52a6c219abd96479bc74477b37fe65",
++            "role": "original"
++          }
++        ]
++      },
++      "checkedEntry": "arrayops.Cells#observe(I)I",
++      "entryBindings": {
++        "original": {
++          "entry": "arrayops.Cells#observe(I)I",
++          "classSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63",
++          "loadedFrom": "original.jar",
++          "subject": "arrayops.Cells#observe(I)I",
++          "subjectClassSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63"
++        }
++      },
++      "recipe": {
++        "kind": "direct-method",
++        "command": "prove",
++        "subject": "arrayops.Cells#observe(I)I",
++        "checkedEntry": "arrayops.Cells#observe(I)I",
++        "arguments": [
++          {
++            "field": "assume",
++            "flag": "--assume",
++            "value": "code >= 0 && code < 14"
++          },
++          {
++            "field": "assert",
++            "flag": "--assert",
++            "value": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)"
++          },
++          {
++            "field": "engine",
++            "flag": "--engine",
++            "value": "native"
++          },
++          {
++            "field": "gaps",
++            "flag": "--gaps",
++            "value": "strict"
++          },
++          {
++            "field": "bounds.unwind",
++            "flag": "--unwind",
++            "value": "12"
++          },
++          {
++            "field": "bounds.maxArrayLength",
++            "flag": "--max-array-length",
++            "value": "4"
++          }
++        ],
++        "checkerDefaults": {
++          "observations": {
++            "values": [
++              "result",
++              "exception"
++            ],
++            "evidence": "stated.observations"
++          },
++          "nullable": {
++            "values": [],
++            "evidence": "stated.domain"
++          },
++          "mayAlias": {
++            "values": [],
++            "evidence": "stated.domain"
++          }
++        },
++        "preparation": "Bind each original class and the ordered classpath of its revision by digest."
++      },
++      "commits": {
++        "original": "fixture:original"
++      },
++      "environment": {
++        "LANG": "C.UTF-8",
++        "LC_ALL": "C.UTF-8",
++        "TZ": "UTC",
++        "JAVA_HOME": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
++        "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m",
++        "JVMCONTRACT_JAR_RELEASE": "21"
++      },
++      "cwd": "the attempt directory",
++      "probe": {
++        "original": {
++          "argv": [
++            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ea5aa00dfa37a74f606c619a66a5fdee3f69c417/jvmcontract",
++            "gaps",
++            "--target",
++            "arrayops.Cells#observe(int)",
++            "--classes",
++            "prepare/original/original.jar",
++            "--json"
++          ],
++          "status": "exited",
++          "exitCode": 0,
++          "seconds": 0.032,
++          "stdout": "verifier/probe-original.stdout",
++          "stderr": "verifier/probe-original.stderr",
++          "gaps": [
++            {
++              "id": "jdk-reference-method:java.lang.invoke.VarHandle.getAndSet([Ljava/lang/Object;ILarrayops/Cells$Marker;)Larrayops/Cells$Marker;@jdk-21.0.13",
++              "kind": "jdk-reference-method",
++              "call": "java.lang.invoke.VarHandle.getAndSet(java.lang.Object[], int, arrayops.Cells$Marker)",
++              "sites": [
++                "arrayops.Cells.observe:35"
++              ]
++            },
++            {
++              "id": "jdk-reference-method:java.lang.invoke.VarHandle.getAndSet([Ljava/lang/Object;ILarrayops/Cells$Marker;)Larrayops/Cells$Other;@jdk-21.0.13",
++              "kind": "jdk-reference-method",
++              "call": "java.lang.invoke.VarHandle.getAndSet(java.lang.Object[], int, arrayops.Cells$Marker)",
++              "sites": [
++                "arrayops.Cells.observe:61"
++              ]
++            },
++            {
++              "id": "jdk-reference-method:java.lang.invoke.VarHandle.getAndSet([Ljava/lang/Object;ILarrayops/Cells$Marker;)Ljava/lang/Object;@jdk-21.0.13",
++              "kind": "jdk-reference-method",
++              "call": "java.lang.invoke.VarHandle.getAndSet(java.lang.Object[], int, arrayops.Cells$Marker)",
++              "sites": [
++                "arrayops.Cells.observe:31",
++                "arrayops.Cells.observe:40",
++                "arrayops.Cells.observe:68"
++              ]
++            },
++            {
++              "id": "jdk-reference-method:java.lang.invoke.VarHandle.getVolatile([Ljava/lang/Object;I)Larrayops/Cells$Marker;@jdk-21.0.13",
++              "kind": "jdk-reference-method",
++              "call": "java.lang.invoke.VarHandle.getVolatile(java.lang.Object[], int)",
++              "sites": [
++                "arrayops.Cells.observe:45"
++              ]
++            },
++            {
++              "id": "jdk-reference-method:java.lang.invoke.VarHandle.getVolatile([Ljava/lang/Object;I)Ljava/lang/Object;@jdk-21.0.13",
++              "kind": "jdk-reference-method",
++              "call": "java.lang.invoke.VarHandle.getVolatile(java.lang.Object[], int)",
++              "sites": [
++                "arrayops.Cells.observe:44",
++                "arrayops.Cells.observe:48"
++              ]
++            },
++            {
++              "id": "jdk-primitive-method:java.lang.invoke.VarHandle.compareAndSet([Ljava/lang/Object;ILarrayops/Cells$Marker;Ljava/lang/Void;)Z@jdk-21.0.13",
++              "kind": "jdk-primitive-method",
++              "call": "java.lang.invoke.VarHandle.compareAndSet(java.lang.Object[], int, arrayops.Cells$Marker, java.lang.Void)",
++              "sites": [
++                "arrayops.Cells.observe:27"
++              ]
++            },
++            {
++              "id": "jdk-primitive-method:java.lang.invoke.VarHandle.compareAndSet([Ljava/lang/Object;ILjava/lang/Void;Larrayops/Cells$Marker;)Z@jdk-21.0.13",
++              "kind": "jdk-primitive-method",
++              "call": "java.lang.invoke.VarHandle.compareAndSet(java.lang.Object[], int, java.lang.Void, arrayops.Cells$Marker)",
++              "sites": [
++                "arrayops.Cells.observe:23",
++                "arrayops.Cells.observe:55"
++              ]
++            },
++            {
++              "id": "jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13",
++              "kind": "jdk-static-method",
++              "call": "java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class)",
++              "sites": [
++                "arrayops.Cells.<clinit>:7"
++              ]
++            }
++          ]
++        }
++      },
++      "usage": {
++        "cpuSeconds": 0.0156,
++        "peakRssBytes": 71880704,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++      }
++    },
++    "observations": [
++      {
++        "wire_version": 1,
++        "verdict": "unverifiable",
++        "target": "arrayops.Cells#observe(int)",
++        "domain": "code: int",
++        "assume": "code >= 0 && code < 14",
++        "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++        "throws": [],
++        "throws_checked": [],
++        "counterexample": null,
++        "proof": null,
++        "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "statement": "verifier/work/harness/PropertyHarness.java",
++        "findings": [
++          {
++            "rule_id": "unverifiable",
++            "message": "arrayops.Cells#observe(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++            "uri": null,
++            "line": 17
++          }
++        ],
++        "output": "✗ arrayops.Cells#observe(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++        "work": "verifier/work",
++        "search": {
++          "engine": "native",
++          "checker": "jvmcontract's own checker (CaDiCaL)",
++          "seconds": 0.003973493,
++          "properties": 1,
++          "unwind": 12,
++          "max_array_length": 4,
++          "stage": null,
++          "native": {
++            "paths": 3,
++            "merges": 0,
++            "solver_calls": 2,
++            "solving_seconds": 2.0188e-05,
++            "gates_evaluated": 88,
++            "evaluating_seconds": 3.156e-06,
++            "divisions": 0,
++            "divisions_built": 0,
++            "multiplications": 0,
++            "multiplications_built": 0,
++            "variables": 120,
++            "clauses": 292,
++            "seconds": 0.003439828,
++            "loading_seconds": 0.000202572,
++            "decoding_seconds": 0.000123122,
++            "encoding_seconds": 4.0849e-05,
++            "witness_seconds": 0.0
++          },
++          "gap_mode": "strict",
++          "gaps": [
++            {
++              "id": "jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13",
++              "kind": "jdk-static-method",
++              "call": "java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class)",
++              "sites": [
++                "arrayops.Cells.<clinit>:7"
++              ],
++              "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++              "treatment": "refused"
++            }
++          ],
++          "deadline_seconds": 600.0,
++          "runs": [
++            {
++              "checker": "native",
++              "purpose": "proof",
++              "stage": null,
++              "budget_seconds": 600.0,
++              "seconds": 0.003,
++              "ended": "no-verdict",
++              "ending": "no-verdict",
++              "phases": {
++                "loading": 0.0,
++                "lowering": 0.0,
++                "symbolic": 0.003,
++                "encoding": 0.0,
++                "solving": 0.0,
++                "trace": 0.0,
++                "other": 0.0
++              },
++              "formula": {
++                "variables": 120,
++                "clauses": 292
++              }
++            }
++          ],
++          "phases": {
++            "seconds": 0.013,
++            "setup": 0.001,
++            "harness": 0.0,
++            "gaps": 0.0,
++            "contracts": 0.0,
++            "runs": 0.003,
++            "replay": 0.0,
++            "jvm": 0.0,
++            "other": 0.009
++          }
++        },
++        "stated": {
++          "kind": "property",
++          "domain": {
++            "parameters": [
++              {
++                "name": "code",
++                "type": "int",
++                "kind": "primitive",
++                "null": false
++              }
++            ],
++            "shared_arrays": false,
++            "text": "code: int"
++          },
++          "assumptions": [
++            {
++              "kind": "precondition",
++              "text": "code >= 0 && code < 14",
++              "basis": "stated"
++            },
++            {
++              "kind": "initialization",
++              "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++              "basis": "engine"
++            }
++          ],
++          "observations": {
++            "result": "the result and the parameters, against (code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++            "exceptions": "none may be thrown"
++          },
++          "bounds": {
++            "unwind": 12,
++            "max_array_length": null,
++            "complete": false
++          },
++          "models": {
++            "used": true,
++            "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++            "classes": 40,
++            "jdk": "21.0.13"
++          },
++          "checker": {
++            "engine": "native",
++            "name": "jvmcontract's own checker (CaDiCaL)",
++            "solver": "CaDiCaL 1.9.5 (bundled)",
++            "fallback": null,
++            "sat": {
++              "solver": "CaDiCaL",
++              "version": "1.9.5",
++              "source": "bundled by the Rust crate cadical 0.1.16",
++              "configuration": [
++                "CaDiCaL's default options",
++                "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                "the run's deadline through CaDiCaL's terminate callback",
++                "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++              ]
++            }
++          },
++          "gap_mode": "strict",
++          "confirmation": null
++        }
++      }
++    ],
++    "control": null,
++    "directory": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d/001-49afaf/work/.build-py/examples-j4sd7lw9/targets/650/cells/20261206T031802Z-454db186",
++    "record": "verifier/verifier.json",
++    "reason": null
++  },
++  "log": {
++    "cwd": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d/001-49afaf/work/.build-py/examples-j4sd7lw9/targets/650/cells/20261206T031802Z-454db186"
++  }
++}
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/cells/20261206T031802Z-454db186/records/verifier.stdout
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "arrayops.Cells#observe(int)",
++    "domain": "code: int",
++    "assume": "code >= 0 && code < 14",
++    "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "verifier/work/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "arrayops.Cells#observe(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 17
++      }
++    ],
++    "output": "✗ arrayops.Cells#observe(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "verifier/work",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.003973493,
++      "properties": 1,
++      "unwind": 12,
++      "max_array_length": 4,
++      "stage": null,
++      "native": {
++        "paths": 3,
++        "merges": 0,
++        "solver_calls": 2,
++        "solving_seconds": 0.000020188,
++        "gates_evaluated": 88,
++        "evaluating_seconds": 3.156e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 120,
++        "clauses": 292,
++        "seconds": 0.003439828,
++        "loading_seconds": 0.000202572,
++        "decoding_seconds": 0.000123122,
++        "encoding_seconds": 0.000040849,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13",
++          "kind": "jdk-static-method",
++          "call": "java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class)",
++          "sites": [
++            "arrayops.Cells.<clinit>:7"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 600.0,
++          "seconds": 0.003,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.003,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 120,
++            "clauses": 292
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.013,
++        "setup": 0.001,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.003,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.009
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "code",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "code: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 14",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against (code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 12,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/cells/20261206T031802Z-454db186/result.json
+@@ -0,0 +1,430 @@
++{
++  "format": 2,
++  "claim": {
++    "id": "9f15e68f4bdde4b2",
++    "format": 1,
++    "example": "650",
++    "statement": {
++      "approach": "target",
++      "task": "cells",
++      "kind": "prove",
++      "relation": "calibration",
++      "target": "arrayops.Cells#observe(I)I",
++      "revisions": [
++        "original"
++      ],
++      "expected": "established",
++      "gaps": "strict",
++      "claim": {
++        "task": "cells",
++        "kind": "prove",
++        "relation": "calibration",
++        "target": "arrayops.Cells#observe(I)I",
++        "file": "claims/cells.json",
++        "sha256": "c6518ef177ca4400ad62bfd6fbb753f0c4f20abc75a328bfe2b4a5b6ed15975e",
++        "property": "reference-array-cells",
++        "claimKind": "property",
++        "statement": "Each of fourteen registered selectors returns the observed reference identities, cell values and exception class in the independent JVM table.",
++        "assume": "code >= 0 && code < 14",
++        "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++        "throws": [],
++        "nullable": [],
++        "mayAlias": [],
++        "observations": [
++          "result",
++          "exception"
++        ],
++        "assumptions": [],
++        "allowedChange": null,
++        "bounds": {
++          "unwind": 12,
++          "maxArrayLength": 4
++        },
++        "explicitBounds": {
++          "unwind": 12,
++          "maxArrayLength": 4
++        },
++        "defaultBounds": [],
++        "models": [],
++        "plan": null,
++        "contracts": null,
++        "gaps": "strict",
++        "parent": null,
++        "controls": [
++          {
++            "id": "driver",
++            "kind": "driver",
++            "path": "driver/arrayops/ReadCells.java",
++            "sha256": "0ff79b6ed401989e5256339c2326e481527b7b8aeca09a1d71e4e67659960a28"
++          },
++          {
++            "id": "jvm-oracle",
++            "kind": "oracle",
++            "path": "controls/oracle.py",
++            "sha256": "da4136b47488824e60c8158f420630f7ab0a24d8304e5f13cb038fbe9c44751c"
++          },
++          {
++            "id": "wrong-array",
++            "kind": "mutation",
++            "path": "controls/wrong-array.patch",
++            "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989"
++          }
++        ],
++        "key": "fa78923cc0c3cd6a"
++      }
++    },
++    "scope": {
++      "maxArrayLength": 4
++    },
++    "inputs": {
++      "patch": null,
++      "before": null,
++      "after": {
++        "sha256": "8db68f831be303f1ed8832679ada2ea3461aa1d7a812f26fbad64f4a672daef4",
++        "files": 1
++      },
++      "dependencies": "pinned in target.dependencies"
++    },
++    "target": {
++      "task": "cells",
++      "sidecar": "0d8fda3e7fb2f9d396320374933cb81556a35e14885884b6932ad10272358d61",
++      "revisions": {
++        "original": "d6e67966f443132cf1c178ccf6df123a064476b5"
++      },
++      "dependencies": [
++        {
++          "revision": "original",
++          "position": 0,
++          "role": "driver",
++          "sha256": "1076c5acfaa9c5bb58b43c5b53f1cfe20a24508816f71406d31586032722fe87"
++        },
++        {
++          "revision": "original",
++          "position": 1,
++          "role": "original",
++          "sha256": "dd7fff5e3986072fc8b28fc631298686bf52a6c219abd96479bc74477b37fe65"
++        }
++      ],
++      "jdks": [
++        "openjdk version \"21.0.13\" 2026-10-20 LTS",
++        "openjdk version \"25.0.5\" 2026-10-20 LTS"
++      ],
++      "files": {
++        "claims/cells.json": "c6518ef177ca4400ad62bfd6fbb753f0c4f20abc75a328bfe2b4a5b6ed15975e",
++        "controls/oracle.py": "da4136b47488824e60c8158f420630f7ab0a24d8304e5f13cb038fbe9c44751c",
++        "controls/wrong-array.patch": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989",
++        "driver/arrayops/ReadCells.java": "0ff79b6ed401989e5256339c2326e481527b7b8aeca09a1d71e4e67659960a28"
++      },
++      "claimKey": "fa78923cc0c3cd6a"
++    }
++  },
++  "attempt": {
++    "id": "20261206T031802Z-454db186",
++    "claim": "9f15e68f4bdde4b2",
++    "startedAt": "2026-12-06T03:18:02+00:00",
++    "seconds": 0.1,
++    "engine": "native",
++    "options": [
++      "prove",
++      "arrayops.Cells#observe(int)",
++      "--classes",
++      "prepare/original/original.jar",
++      "--assume",
++      "code >= 0 && code < 14",
++      "--assert",
++      "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++      "--engine",
++      "native",
++      "--gaps",
++      "strict",
++      "--unwind",
++      "12",
++      "--max-array-length",
++      "4",
++      "--timeout",
++      "600",
++      "--work",
++      "verifier/work",
++      "--report",
++      "verifier/report",
++      "--json"
++    ],
++    "tools": {
++      "java": "openjdk version \"21.0.13\" 2026-10-20 LTS; openjdk version \"25.0.5\" 2026-10-20 LTS",
++      "jvmcontract": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4"
++    },
++    "bytecode": {
++      "before": null,
++      "after": {
++        "sha256": "40c73f1f392c41a1f776998c9b2e4f72e5142725452a8f1466060cddc2d41836",
++        "files": 1
++      }
++    },
++    "pipeline": {
++      "jobId": "20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d",
++      "sourceCommit": "bd3a9bdeb727dce3ea95bc071f1d90dc8bc3e137",
++      "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d/001-49afaf/work"
++    },
++    "execution": {
++      "status": "completed",
++      "exitCode": 1,
++      "reason": null
++    },
++    "stages": [
++      {
++        "name": "jvm-control original on JDK 21",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.064,
++        "stdout": "records/control-original-jdk21.stdout",
++        "stderr": "records/control-original-jdk21.stderr"
++      },
++      {
++        "name": "verifier original on JDK 21",
++        "status": "exited",
++        "exitCode": 1,
++        "seconds": 0.021,
++        "stdout": "records/verifier.stdout",
++        "stderr": "records/verifier.stderr"
++      }
++    ],
++    "workspace": null,
++    "exploration": {
++      "unwind": 12,
++      "maxArrayLength": 4,
++      "complete": false
++    }
++  },
++  "conclusion": {
++    "claim": "9f15e68f4bdde4b2",
++    "attempt": "20261206T031802Z-454db186",
++    "status": "unresolved",
++    "vacuous": false,
++    "expectation": "no",
++    "obligations": [
++      {
++        "kind": "property",
++        "name": "property-1",
++        "statement": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++        "status": "unresolved",
++        "evidence": {
++          "harness": null,
++          "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++          "assume": "code >= 0 && code < 14",
++          "verdict": "unverifiable",
++          "domain": "code: int",
++          "proof": null,
++          "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++          "vacuous": null,
++          "counterexample": null,
++          "statement": null,
++          "search": {
++            "engine": "native",
++            "checker": "jvmcontract's own checker (CaDiCaL)",
++            "seconds": 0.004,
++            "properties": 1,
++            "unwind": 12,
++            "maxArrayLength": 4,
++            "stage": null,
++            "deadlineSeconds": 600.0,
++            "runs": [
++              {
++                "checker": "native",
++                "purpose": "proof",
++                "stage": null,
++                "budgetSeconds": 600.0,
++                "seconds": 0.003,
++                "ended": "no-verdict",
++                "ending": "no-verdict",
++                "phases": {
++                  "loading": 0.0,
++                  "lowering": 0.0,
++                  "symbolic": 0.003,
++                  "encoding": 0.0,
++                  "solving": 0.0,
++                  "trace": 0.0,
++                  "other": 0.0
++                },
++                "formula": {
++                  "variables": 120,
++                  "clauses": 292
++                }
++              }
++            ],
++            "native": {
++              "paths": 3,
++              "merges": 0,
++              "solverCalls": 2,
++              "solvingSeconds": 2.0188e-05,
++              "gatesEvaluated": 88,
++              "evaluatingSeconds": 3.156e-06,
++              "divisions": 0,
++              "divisionsBuilt": 0,
++              "multiplications": 0,
++              "multiplicationsBuilt": 0,
++              "variables": 120,
++              "clauses": 292,
++              "seconds": 0.003439828,
++              "loadingSeconds": 0.000202572,
++              "decodingSeconds": 0.000123122,
++              "encodingSeconds": 4.0849e-05,
++              "witnessSeconds": 0.0
++            },
++            "gapMode": "strict",
++            "gaps": [
++              {
++                "id": "jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13",
++                "kind": "jdk-static-method",
++                "call": "java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class)",
++                "sites": [
++                  "arrayops.Cells.<clinit>:7"
++                ],
++                "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++                "treatment": "refused"
++              }
++            ]
++          },
++          "replay": null,
++          "stated": {
++            "kind": "property",
++            "domain": {
++              "parameters": [
++                {
++                  "name": "code",
++                  "type": "int",
++                  "kind": "primitive",
++                  "null": false
++                }
++              ],
++              "sharedArrays": false,
++              "text": "code: int"
++            },
++            "assumptions": [
++              {
++                "kind": "precondition",
++                "text": "code >= 0 && code < 14",
++                "basis": "stated"
++              },
++              {
++                "kind": "initialization",
++                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++                "basis": "engine"
++              }
++            ],
++            "observations": {
++              "result": "the result and the parameters, against (code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++              "exceptions": "none may be thrown"
++            },
++            "bounds": {
++              "unwind": 12,
++              "maxArrayLength": null,
++              "complete": false
++            },
++            "models": {
++              "used": true,
++              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++              "classes": 40,
++              "jdk": "21.0.13"
++            },
++            "checker": {
++              "engine": "native",
++              "name": "jvmcontract's own checker (CaDiCaL)",
++              "solver": "CaDiCaL 1.9.5 (bundled)",
++              "fallback": null,
++              "sat": {
++                "solver": "CaDiCaL",
++                "version": "1.9.5",
++                "source": "bundled by the Rust crate cadical 0.1.16",
++                "configuration": [
++                  "CaDiCaL's default options",
++                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++                  "the run's deadline through CaDiCaL's terminate callback",
++                  "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++                ]
++              }
++            },
++            "gapMode": "strict",
++            "confirmation": null
++          }
++        }
++      }
++    ],
++    "label": "⚠ Unverifiable",
++    "obligationKeys": {
++      "property": "properties"
++    }
++  },
++  "evidence": {
++    "existingTests": null,
++    "before": null,
++    "after": {
++      "file": "target.json",
++      "startLine": 13,
++      "code": "\"original\": {"
++    },
++    "casesTotal": null,
++    "purityViolations": [],
++    "trustedCalls": [],
++    "sarif": null,
++    "output": "records/verifier-output.txt",
++    "statement": null,
++    "counterexamples": [],
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "domain": "code: int",
++    "replay": null,
++    "property": {
++      "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++      "assume": "code >= 0 && code < 14"
++    }
++  },
++  "bundle": {
++    "artifacts": [
++      {
++        "path": "records/execution.json",
++        "sha256": "fac4456090d829dc612fe0d28133ecba389b005377d5af225d15bb0cf50e518b",
++        "bytes": 22806
++      },
++      {
++        "path": "records/verifier-output.txt",
++        "sha256": "73ae050163612d54f56bbc9ca07e9a52743dd3e1e6178b8badfc4f2c44f5bdc6",
++        "bytes": 528
++      },
++      {
++        "path": "records/streams.json",
++        "sha256": "2e6987f2f0bb876a944ba29f7538de4e716097b044c7ebdfa21d7b89113ffb3a",
++        "bytes": 1981
++      },
++      {
++        "path": "records/control-original-jdk21.stdout",
++        "sha256": "083452564369a285f208131ce64fca495c244754ddf719ed92a65a9eb61c6478",
++        "bytes": 342
++      },
++      {
++        "path": "records/control-original-jdk21.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "bytes": 0
++      },
++      {
++        "path": "records/controls.json",
++        "sha256": "3769d3d469074b30546d820369ad85c34868407e7ef9c693077c1aafc4d80310",
++        "bytes": 4023
++      },
++      {
++        "path": "records/verifier.stdout",
++        "sha256": "c632e1208b5571957ec54ca312dcf14d1da5061ae6a640d0dc0972cb038e6bcc",
++        "bytes": 7135
++      },
++      {
++        "path": "records/verifier.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "bytes": 0
++      },
++      {
++        "path": "records/verifier.json",
++        "sha256": "bc2b18dbc099d43cb78315b0f02864b4f27f117939e7726cea71de4003d15b5c",
++        "bytes": 18734
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/cells/executions/20261206T031802Z-454db186/attempt.json
+@@ -0,0 +1,364 @@
++{
++  "schema": "target-execution/v1",
++  "id": "20261206T031802Z-454db186",
++  "task": "cells",
++  "claimKey": "fa78923cc0c3cd6a",
++  "revisions": [
++    "original"
++  ],
++  "startedAt": "2026-12-06T03:18:02.283867+00:00",
++  "retryOf": null,
++  "retryBinding": null,
++  "budget": {
++    "checkerSeconds": 600
++  },
++  "strategy": {
++    "engine": "native",
++    "gaps": "strict"
++  },
++  "host": {
++    "machine": "x86_64",
++    "kernel": "7.0.0-43-generic",
++    "node": "claude-vm"
++  },
++  "job": "20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d",
++  "sourceCommit": "bd3a9bdeb727dce3ea95bc071f1d90dc8bc3e137",
++  "cache": "fresh verifier work directory",
++  "stages": [
++    {
++      "stage": "planned",
++      "elapsedSeconds": 0.0
++    },
++    {
++      "stage": "artifacts-ready",
++      "elapsedSeconds": 1.1611
++    },
++    {
++      "stage": "controls-returned",
++      "elapsedSeconds": 1.2536
++    },
++    {
++      "stage": "invocation-bound",
++      "elapsedSeconds": 1.3292
++    },
++    {
++      "stage": "checker-returned",
++      "elapsedSeconds": 1.3519
++    },
++    {
++      "stage": "receipt-published",
++      "elapsedSeconds": 1.4817
++    }
++  ],
++  "status": "completed",
++  "lastCompletedStage": "receipt-published",
++  "bindings": {
++    "original": {
++      "revision": "fixture:original",
++      "target": {
++        "class": "arrayops.Cells",
++        "method": "observe",
++        "descriptor": "(I)I",
++        "loadedFrom": "original.jar",
++        "classSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63"
++      },
++      "jdk": {
++        "feature": "25",
++        "version": "openjdk version \"25.0.5\" 2026-10-20 LTS",
++        "home": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++        "release": {
++          "JAVA_VERSION": "25.0.5",
++          "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++          "OS_ARCH": "x86_64"
++        }
++      },
++      "classpath": [
++        {
++          "path": "driver.jar",
++          "sha256": "1076c5acfaa9c5bb58b43c5b53f1cfe20a24508816f71406d31586032722fe87",
++          "role": "driver",
++          "coordinates": null,
++          "origin": "built from driver"
++        },
++        {
++          "path": "original.jar",
++          "sha256": "dd7fff5e3986072fc8b28fc631298686bf52a6c219abd96479bc74477b37fe65",
++          "role": "original",
++          "coordinates": null,
++          "origin": "built from original by the fixture recipe"
++        }
++      ]
++    }
++  },
++  "bindingId": "ca95ba0ef348fa2295dcaf0643e91a249cae670e99e9ef50ce917a6d847e5e27",
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ea5aa00dfa37a74f606c619a66a5fdee3f69c417/jvmcontract",
++    "prove",
++    "arrayops.Cells#observe(int)",
++    "--classes",
++    "prepare/original/original.jar",
++    "--assume",
++    "code >= 0 && code < 14",
++    "--assert",
++    "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--unwind",
++    "12",
++    "--max-array-length",
++    "4",
++    "--timeout",
++    "600",
++    "--work",
++    "verifier/work",
++    "--report",
++    "verifier/report",
++    "--json"
++  ],
++  "checker": {
++    "jvmcontract": "11e7c094121a20a3ad80275baab5932630983ee4bf295d9a1ba972402a3121c4",
++    "commit": "bd3a9bdeb727dce3ea95bc071f1d90dc8bc3e137",
++    "libTree": "ea5aa00dfa37a74f606c619a66a5fdee3f69c417",
++    "command": "prove",
++    "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
++    "jdkFeature": "21",
++    "jdkHome": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++    "jdkRelease": {
++      "JAVA_VERSION": "21.0.13",
++      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++      "IMPLEMENTOR": "Eclipse Adoptium",
++      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++      "OS_ARCH": "x86_64"
++    },
++    "engine": "native",
++    "gaps": "strict",
++    "bounds": {
++      "unwind": 12,
++      "maxArrayLength": 4
++    },
++    "timeout": 600,
++    "scope": {
++      "label": "constructed-fixture",
++      "meaning": "a fixture revision: constructed control code built locally, never an upstream result",
++      "method": "arrayops.Cells#observe(I)I",
++      "revisions": {
++        "original": {
++          "commit": "fixture:original",
++          "loadedFrom": "original.jar",
++          "classSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63",
++          "origin": "built from original by the fixture recipe",
++          "parameters": {
++            "names": [
++              "code"
++            ],
++            "recordedIn": "MethodParameters"
++          }
++        }
++      },
++      "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
++      "models": [],
++      "assumptions": []
++    },
++    "classpath": {
++      "original": [
++        {
++          "path": "original.jar",
++          "sha256": "dd7fff5e3986072fc8b28fc631298686bf52a6c219abd96479bc74477b37fe65",
++          "role": "original"
++        }
++      ]
++    },
++    "checkedEntry": "arrayops.Cells#observe(I)I",
++    "entryBindings": {
++      "original": {
++        "entry": "arrayops.Cells#observe(I)I",
++        "classSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63",
++        "loadedFrom": "original.jar",
++        "subject": "arrayops.Cells#observe(I)I",
++        "subjectClassSha256": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63"
++      }
++    },
++    "recipe": {
++      "kind": "direct-method",
++      "command": "prove",
++      "subject": "arrayops.Cells#observe(I)I",
++      "checkedEntry": "arrayops.Cells#observe(I)I",
++      "arguments": [
++        {
++          "field": "assume",
++          "flag": "--assume",
++          "value": "code >= 0 && code < 14"
++        },
++        {
++          "field": "assert",
++          "flag": "--assert",
++          "value": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)"
++        },
++        {
++          "field": "engine",
++          "flag": "--engine",
++          "value": "native"
++        },
++        {
++          "field": "gaps",
++          "flag": "--gaps",
++          "value": "strict"
++        },
++        {
++          "field": "bounds.unwind",
++          "flag": "--unwind",
++          "value": "12"
++        },
++        {
++          "field": "bounds.maxArrayLength",
++          "flag": "--max-array-length",
++          "value": "4"
++        }
++      ],
++      "checkerDefaults": {
++        "observations": {
++          "values": [
++            "result",
++            "exception"
++          ],
++          "evidence": "stated.observations"
++        },
++        "nullable": {
++          "values": [],
++          "evidence": "stated.domain"
++        },
++        "mayAlias": {
++          "values": [],
++          "evidence": "stated.domain"
++        }
++      },
++      "preparation": "Bind each original class and the ordered classpath of its revision by digest."
++    },
++    "commits": {
++      "original": "fixture:original"
++    },
++    "environment": {
++      "LANG": "C.UTF-8",
++      "LC_ALL": "C.UTF-8",
++      "TZ": "UTC",
++      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
++      "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m",
++      "JVMCONTRACT_JAR_RELEASE": "21"
++    },
++    "cwd": "the attempt directory",
++    "probe": {
++      "original": {
++        "argv": [
++          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ea5aa00dfa37a74f606c619a66a5fdee3f69c417/jvmcontract",
++          "gaps",
++          "--target",
++          "arrayops.Cells#observe(int)",
++          "--classes",
++          "prepare/original/original.jar",
++          "--json"
++        ],
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.032,
++        "stdout": "verifier/probe-original.stdout",
++        "stderr": "verifier/probe-original.stderr",
++        "gaps": [
++          {
++            "id": "jdk-reference-method:java.lang.invoke.VarHandle.getAndSet([Ljava/lang/Object;ILarrayops/Cells$Marker;)Larrayops/Cells$Marker;@jdk-21.0.13",
++            "kind": "jdk-reference-method",
++            "call": "java.lang.invoke.VarHandle.getAndSet(java.lang.Object[], int, arrayops.Cells$Marker)",
++            "sites": [
++              "arrayops.Cells.observe:35"
++            ]
++          },
++          {
++            "id": "jdk-reference-method:java.lang.invoke.VarHandle.getAndSet([Ljava/lang/Object;ILarrayops/Cells$Marker;)Larrayops/Cells$Other;@jdk-21.0.13",
++            "kind": "jdk-reference-method",
++            "call": "java.lang.invoke.VarHandle.getAndSet(java.lang.Object[], int, arrayops.Cells$Marker)",
++            "sites": [
++              "arrayops.Cells.observe:61"
++            ]
++          },
++          {
++            "id": "jdk-reference-method:java.lang.invoke.VarHandle.getAndSet([Ljava/lang/Object;ILarrayops/Cells$Marker;)Ljava/lang/Object;@jdk-21.0.13",
++            "kind": "jdk-reference-method",
++            "call": "java.lang.invoke.VarHandle.getAndSet(java.lang.Object[], int, arrayops.Cells$Marker)",
++            "sites": [
++              "arrayops.Cells.observe:31",
++              "arrayops.Cells.observe:40",
++              "arrayops.Cells.observe:68"
++            ]
++          },
++          {
++            "id": "jdk-reference-method:java.lang.invoke.VarHandle.getVolatile([Ljava/lang/Object;I)Larrayops/Cells$Marker;@jdk-21.0.13",
++            "kind": "jdk-reference-method",
++            "call": "java.lang.invoke.VarHandle.getVolatile(java.lang.Object[], int)",
++            "sites": [
++              "arrayops.Cells.observe:45"
++            ]
++          },
++          {
++            "id": "jdk-reference-method:java.lang.invoke.VarHandle.getVolatile([Ljava/lang/Object;I)Ljava/lang/Object;@jdk-21.0.13",
++            "kind": "jdk-reference-method",
++            "call": "java.lang.invoke.VarHandle.getVolatile(java.lang.Object[], int)",
++            "sites": [
++              "arrayops.Cells.observe:44",
++              "arrayops.Cells.observe:48"
++            ]
++          },
++          {
++            "id": "jdk-primitive-method:java.lang.invoke.VarHandle.compareAndSet([Ljava/lang/Object;ILarrayops/Cells$Marker;Ljava/lang/Void;)Z@jdk-21.0.13",
++            "kind": "jdk-primitive-method",
++            "call": "java.lang.invoke.VarHandle.compareAndSet(java.lang.Object[], int, arrayops.Cells$Marker, java.lang.Void)",
++            "sites": [
++              "arrayops.Cells.observe:27"
++            ]
++          },
++          {
++            "id": "jdk-primitive-method:java.lang.invoke.VarHandle.compareAndSet([Ljava/lang/Object;ILjava/lang/Void;Larrayops/Cells$Marker;)Z@jdk-21.0.13",
++            "kind": "jdk-primitive-method",
++            "call": "java.lang.invoke.VarHandle.compareAndSet(java.lang.Object[], int, java.lang.Void, arrayops.Cells$Marker)",
++            "sites": [
++              "arrayops.Cells.observe:23",
++              "arrayops.Cells.observe:55"
++            ]
++          },
++          {
++            "id": "jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13",
++            "kind": "jdk-static-method",
++            "call": "java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class)",
++            "sites": [
++              "arrayops.Cells.<clinit>:7"
++            ]
++          }
++        ]
++      }
++    },
++    "usage": {
++      "cpuSeconds": 0.0156,
++      "peakRssBytes": 71880704,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++    }
++  },
++  "budgetExhausted": false,
++  "usage": {
++    "cpuSeconds": 0.0156,
++    "peakRssBytes": 71880704,
++    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++  },
++  "checkerEvidence": "checker.json",
++  "checkerStatus": "exited",
++  "checkerSeconds": 0.021,
++  "missing": [
++    "eligible conclusion"
++  ],
++  "receipt": "receipts/cells/20261206T031802Z-454db186/result.json",
++  "preparedClaim": "9f15e68f4bdde4b2",
++  "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++  "endedAt": "2026-12-06T03:18:03.765622+00:00"
++}
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/cells/executions/20261206T031802Z-454db186/checker.json
+@@ -0,0 +1,205 @@
++{
++  "argv": [
++    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ea5aa00dfa37a74f606c619a66a5fdee3f69c417/jvmcontract",
++    "prove",
++    "arrayops.Cells#observe(int)",
++    "--classes",
++    "prepare/original/original.jar",
++    "--assume",
++    "code >= 0 && code < 14",
++    "--assert",
++    "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--unwind",
++    "12",
++    "--max-array-length",
++    "4",
++    "--timeout",
++    "600",
++    "--work",
++    "verifier/work",
++    "--report",
++    "verifier/report",
++    "--json"
++  ],
++  "status": "exited",
++  "exitCode": 1,
++  "seconds": 0.021,
++  "reason": null,
++  "outcomes": [
++    {
++      "wire_version": 1,
++      "verdict": "unverifiable",
++      "target": "arrayops.Cells#observe(int)",
++      "domain": "code: int",
++      "assume": "code >= 0 && code < 14",
++      "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++      "throws": [],
++      "throws_checked": [],
++      "counterexample": null,
++      "proof": null,
++      "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++      "statement": "verifier/work/harness/PropertyHarness.java",
++      "findings": [
++        {
++          "rule_id": "unverifiable",
++          "message": "arrayops.Cells#observe(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++          "uri": null,
++          "line": 17
++        }
++      ],
++      "output": "✗ arrayops.Cells#observe(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++      "work": "verifier/work",
++      "search": {
++        "engine": "native",
++        "checker": "jvmcontract's own checker (CaDiCaL)",
++        "seconds": 0.003973493,
++        "properties": 1,
++        "unwind": 12,
++        "max_array_length": 4,
++        "stage": null,
++        "native": {
++          "paths": 3,
++          "merges": 0,
++          "solver_calls": 2,
++          "solving_seconds": 2.0188e-05,
++          "gates_evaluated": 88,
++          "evaluating_seconds": 3.156e-06,
++          "divisions": 0,
++          "divisions_built": 0,
++          "multiplications": 0,
++          "multiplications_built": 0,
++          "variables": 120,
++          "clauses": 292,
++          "seconds": 0.003439828,
++          "loading_seconds": 0.000202572,
++          "decoding_seconds": 0.000123122,
++          "encoding_seconds": 4.0849e-05,
++          "witness_seconds": 0.0
++        },
++        "gap_mode": "strict",
++        "gaps": [
++          {
++            "id": "jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13",
++            "kind": "jdk-static-method",
++            "call": "java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class)",
++            "sites": [
++              "arrayops.Cells.<clinit>:7"
++            ],
++            "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++            "treatment": "refused"
++          }
++        ],
++        "deadline_seconds": 600.0,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 600.0,
++            "seconds": 0.003,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.0,
++              "lowering": 0.0,
++              "symbolic": 0.003,
++              "encoding": 0.0,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 120,
++              "clauses": 292
++            }
++          }
++        ],
++        "phases": {
++          "seconds": 0.013,
++          "setup": 0.001,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.003,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.009
++        }
++      },
++      "stated": {
++        "kind": "property",
++        "domain": {
++          "parameters": [
++            {
++              "name": "code",
++              "type": "int",
++              "kind": "primitive",
++              "null": false
++            }
++          ],
++          "shared_arrays": false,
++          "text": "code: int"
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "code >= 0 && code < 14",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          }
++        ],
++        "observations": {
++          "result": "the result and the parameters, against (code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
++          "exceptions": "none may be thrown"
++        },
++        "bounds": {
++          "unwind": 12,
++          "max_array_length": null,
++          "complete": false
++        },
++        "models": {
++          "used": true,
++          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++          "classes": 40,
++          "jdk": "21.0.13"
++        },
++        "checker": {
++          "engine": "native",
++          "name": "jvmcontract's own checker (CaDiCaL)",
++          "solver": "CaDiCaL 1.9.5 (bundled)",
++          "fallback": null,
++          "sat": {
++            "solver": "CaDiCaL",
++            "version": "1.9.5",
++            "source": "bundled by the Rust crate cadical 0.1.16",
++            "configuration": [
++              "CaDiCaL's default options",
++              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++              "the run's deadline through CaDiCaL's terminate callback",
++              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
++            ]
++          }
++        },
++        "gap_mode": "strict",
++        "confirmation": null
++      }
++    }
++  ],
++  "stdout": {
++    "bytes": 7135,
++    "sha256": "c632e1208b5571957ec54ca312dcf14d1da5061ae6a640d0dc0972cb038e6bcc"
++  },
++  "stderr": {
++    "bytes": 0,
++    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "excerpt": ""
++  }
++}
