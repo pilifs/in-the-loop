@@ -1,0 +1,342 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998",
+  "title": "Audit the sealed atomic receipts and replay their Java witness",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3.2s, peak 116.2 MiB (estimated 30.0s, 1.0 GiB); 4 output file(s) changed",
+  "attention": [
+    "step 1 (Check sealed evidence and replay the received witness) was held back 2.5s by its 1-CPU quota in 3.2s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998.json",
+    "sha256": "1cd8620a74b7aacdd1d440e5036c46a7eec795dc4a9c7669eeb430395f833eac",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998",
+      "title": "Audit the sealed atomic receipts and replay their Java witness",
+      "description": "Recover the completed numbered tasks from the earlier job whose last reporting command was unavailable. Use Python to reopen both original collector receipts, every SHA-bound output, the exact weak-CAS refusal and the fourteen independent JVM observations. Replay the original typed wrong-array witness on a freshly compiled JVM target. Retain the failed job and both measured proof results.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "target:replay"
+        ]
+      },
+      "expected": "Both immutable collections match their recorded hashes. The fixed checker establishes the original fourteen selectors, refutes only the wrong-array selector, and refuses exactly the registered weak access. A fresh JVM returns 12 normally at selector four.",
+      "case": "concurrency-proof-library",
+      "submitted": {
+        "at": "2026-12-06T03:44:53+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-in-the-loop-concurrency-proof-library"
+      },
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "1G",
+        "duration": "30s",
+        "memoryLimit": "2G",
+        "timeout": "4m"
+      },
+      "steps": [
+        {
+          "name": "Check sealed evidence and replay the received witness",
+          "run": "python3 verification/experiments/concurrency-proof-library/commission.py --replay-atomics > verification/experiments/concurrency-proof-library/round-2/qualified.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/concurrency-proof-library/round-2/qualified.json",
+        "examples/650-reference-array-atomics/receipts/wrong-array/executions"
+      ]
+    }
+  },
+  "sourceCommit": "670d9030a4cc260a7da5f0fdd0927dd84bf4c79e",
+  "runnerRoles": {
+    "source": "670d9030a4cc260a7da5f0fdd0927dd84bf4c79e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "79e0fe2da6b890fd48834d6196867746e3571326",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "79e0fe2da6b890fd48834d6196867746e3571326",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-06T03:51:47+00:00",
+  "finishedAt": "2026-12-06T03:52:02+00:00",
+  "wallSeconds": 15.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1559547,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+      "commit": "79e0fe2da6b890fd48834d6196867746e3571326",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 2147483648,
+    "timeoutSeconds": 240.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 30.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 121810944,
+    "wallSeconds": 3.2,
+    "cpuSeconds": 3.2,
+    "memoryOfEstimate": 0.11,
+    "durationOfEstimate": 0.11
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792432640,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check sealed evidence and replay the received witness",
+      "run": "python3 verification/experiments/concurrency-proof-library/commission.py --replay-atomics > verification/experiments/concurrency-proof-library/round-2/qualified.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 240.0,
+      "cancelled": false,
+      "wallSeconds": 3.206,
+      "cpuSeconds": 3.168,
+      "cpuThrottledSeconds": 2.52,
+      "peakMemoryBytes": 121810944,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-sealed-evidence-and-repl.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/concurrency-proof-library/round-2/qualified.json",
+      "change": "added",
+      "bytes": 7248,
+      "sha256": "7ca46483f0e2279dc17289258d108ec0fbee57b9e02651adef6af782f1663efe",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T035159Z-3cf93241/attempt.json",
+      "change": "added",
+      "bytes": 2914,
+      "sha256": "040d9c016a51241702a140fd4449ab96305e38f33e2006486c12b15f9ef1597d",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T035159Z-3cf93241/candidate.json",
+      "change": "added",
+      "bytes": 94,
+      "sha256": "6004db3b3649cf20a81b1eb70447e1e46c9195f317079596248781eed023d409",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T035159Z-3cf93241/replay.json",
+      "change": "added",
+      "bytes": 1820,
+      "sha256": "2f0a7db6d42c1d9b03c92bca5611ccc87c8e2a4ef90a1caf6a37b43fa6792044",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-06T03:52:37+00:00",
+    "applied": [
+      "verification/experiments/concurrency-proof-library/round-2/qualified.json",
+      "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T035159Z-3cf93241/attempt.json",
+      "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T035159Z-3cf93241/candidate.json",
+      "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T035159Z-3cf93241/replay.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "a51d0bba032a22eae2fde31603ac9a4904133ba04199a3c6eddc429c3cf20d98",
+    "disk": {
+      "resultBytes": 36864,
+      "retainedBytes": 122880
+    }
+  },
+  "attempt": {
+    "id": "20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998.001.1ca096",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998/001-1ca096",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.7,
+  "declared": [
+    {
+      "path": "verification/experiments/concurrency-proof-library/round-2/qualified.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998.001.1ca096"
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/executions",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3,
+        "unchanged": 3
+      },
+      "producer": "20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998.001.1ca096"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 414.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 3.2
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-06T03:51:55+00:00",
+      "seenAt": "2026-12-06T03:51:46+00:00",
+      "admittedAt": "2026-12-06T03:51:47+00:00",
+      "startedAt": "2026-12-06T03:51:47+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261206T035202Z-2623436e48a2b2c8",
+      "outputs": "20261206T035202Z-28386456d9263e53",
+      "diff": "20261206T035202Z-3031822a8e44c95b"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 661577228288,
+    "peakBytes": 2930647040,
+    "endBytes": 2930647040,
+    "retainedBytes": 110592,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

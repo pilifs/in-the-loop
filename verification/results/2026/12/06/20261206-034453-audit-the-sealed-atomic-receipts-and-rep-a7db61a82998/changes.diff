@@ -1,0 +1,408 @@
+--- /dev/null
++++ b/verification/experiments/concurrency-proof-library/round-2/qualified.json
+@@ -0,0 +1,254 @@
++{
++  "measurements": [
++    {
++      "job": "20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d",
++      "source": "bd3a9bdeb727dce3ea95bc071f1d90dc8bc3e137",
++      "status": "passed",
++      "tasks": {
++        "cells": {
++          "status": "unresolved",
++          "expectation": "no",
++          "vacuous": false,
++          "claimKey": "fa78923cc0c3cd6a",
++          "firstStop": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.invoke.MethodHandles.arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;@jdk-21.0.13 (java.lang.invoke.MethodHandles.arrayElementVarHandle(java.lang.Class) at arrayops.Cells.<clinit>:7). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++          "replay": null,
++          "jvmValues": {
++            "original": [
++              11,
++              1,
++              2,
++              12,
++              201,
++              1,
++              31,
++              41,
++              41,
++              52,
++              151,
++              102,
++              110,
++              151
++            ]
++          },
++          "jdkRelease": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "entryClasses": {
++            "original": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63"
++          },
++          "classpath": {
++            "original": [
++              "dd7fff5e3986072fc8b28fc631298686bf52a6c219abd96479bc74477b37fe65"
++            ]
++          }
++        }
++      },
++      "steps": [
++        {
++          "name": "build jvmcontract",
++          "status": "passed",
++          "exit": 0,
++          "seconds": 209.43
++        },
++        {
++          "name": "Measure the original strict caller",
++          "status": "passed",
++          "exit": 1,
++          "seconds": 1.804
++        }
++      ],
++      "peakBytes": 117497856
++    },
++    {
++      "job": "20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f",
++      "source": "69aeb5027ec965b0992033574313e639ed469f59",
++      "status": "failed",
++      "tasks": {
++        "cells": {
++          "status": "established",
++          "expectation": "yes",
++          "vacuous": false,
++          "claimKey": "fa78923cc0c3cd6a",
++          "firstStop": null,
++          "replay": null,
++          "jvmValues": {
++            "original": [
++              11,
++              1,
++              2,
++              12,
++              201,
++              1,
++              31,
++              41,
++              41,
++              52,
++              151,
++              102,
++              110,
++              151
++            ]
++          },
++          "jdkRelease": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "entryClasses": {
++            "original": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63"
++          },
++          "classpath": {
++            "original": [
++              "dd7fff5e3986072fc8b28fc631298686bf52a6c219abd96479bc74477b37fe65"
++            ]
++          }
++        },
++        "wrong-array": {
++          "status": "refuted",
++          "expectation": "yes",
++          "vacuous": false,
++          "claimKey": "fa78923cc0c3cd6a",
++          "firstStop": null,
++          "replay": {
++            "by": "jvm",
++            "reproduced": true
++          },
++          "jvmValues": {
++            "redirected": [
++              11,
++              1,
++              2,
++              12,
++              12,
++              1,
++              31,
++              41,
++              41,
++              52,
++              151,
++              102,
++              110,
++              151
++            ]
++          },
++          "jdkRelease": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "entryClasses": {
++            "redirected": "e4d2235a07f9496dee9a6b6aad643b5ce68067bf91c673d7ac07e729d23d2419"
++          },
++          "classpath": {
++            "redirected": [
++              "dde1237680117c36bf889167e8f36252b506a573202651ac970b6befff1964a2"
++            ]
++          },
++          "witness": {
++            "inputs": [
++              {
++                "name": "code",
++                "type": "int",
++                "value": 4
++              }
++            ],
++            "outcome": "12"
++          }
++        },
++        "weak": {
++          "status": "unresolved",
++          "expectation": "yes",
++          "vacuous": false,
++          "claimKey": "01732d4cca733388",
++          "firstStop": "outside the fragment: unsupported reference-array VarHandle access weakCompareAndSet([Ljava/lang/Object;ILjava/lang/Void;Larrayops/Cells$Marker;)Z at arrayops/Cells.weakControl bytecode 18",
++          "replay": null,
++          "jvmValues": {
++            "original": [
++              11,
++              1,
++              2,
++              12,
++              201,
++              1,
++              31,
++              41,
++              41,
++              52,
++              151,
++              102,
++              110,
++              151
++            ]
++          },
++          "jdkRelease": {
++            "JAVA_VERSION": "21.0.13",
++            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++            "IMPLEMENTOR": "Eclipse Adoptium",
++            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++            "OS_ARCH": "x86_64"
++          },
++          "entryClasses": {
++            "original": "b7aca51fcd6520f7bce650046ff69548f575ccd43244dcbbd7ff936b2f543e63"
++          },
++          "classpath": {
++            "original": [
++              "dd7fff5e3986072fc8b28fc631298686bf52a6c219abd96479bc74477b37fe65"
++            ]
++          }
++        }
++      },
++      "steps": [
++        {
++          "name": "build jvmcontract",
++          "status": "passed",
++          "exit": 0,
++          "seconds": 193.889
++        },
++        {
++          "name": "Check the registered numbered claims",
++          "status": "passed",
++          "exit": 0,
++          "seconds": 4.41
++        },
++        {
++          "name": "Locate the weak operation in the raw checker record",
++          "status": "failed",
++          "exit": 127,
++          "seconds": 0.201
++        }
++      ],
++      "peakBytes": 152588288
++    }
++  ],
++  "differentSelectors": [
++    [
++      4,
++      201,
++      12
++    ]
++  ],
++  "freshWitness": {
++    "path": "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T035159Z-3cf93241/replay.json",
++    "sha256": "2f0a7db6d42c1d9b03c92bca5611ccc87c8e2a4ef90a1caf6a37b43fa6792044",
++    "values": [
++      12,
++      null
++    ],
++    "inputs": [
++      {
++        "name": "code",
++        "type": "int",
++        "value": 4
++      }
++    ],
++    "entryClassSha256": "e4d2235a07f9496dee9a6b6aad643b5ce68067bf91c673d7ac07e729d23d2419"
++  }
++}
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T035159Z-3cf93241/attempt.json
+@@ -0,0 +1,94 @@
++{
++  "schema": "target-execution/v1",
++  "id": "20261206T035159Z-3cf93241",
++  "task": "wrong-array",
++  "claimKey": "fa78923cc0c3cd6a",
++  "revisions": [
++    "redirected"
++  ],
++  "startedAt": "2026-12-06T03:51:59.249747+00:00",
++  "retryOf": null,
++  "retryBinding": null,
++  "budget": {
++    "jvmSecondsPerRevision": 30
++  },
++  "strategy": {
++    "engine": "jvm",
++    "operation": "review-witness"
++  },
++  "host": {
++    "machine": "x86_64",
++    "kernel": "7.0.0-43-generic",
++    "node": "claude-vm"
++  },
++  "job": "20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998",
++  "sourceCommit": "670d9030a4cc260a7da5f0fdd0927dd84bf4c79e",
++  "cache": "fresh verifier work directory",
++  "stages": [
++    {
++      "stage": "planned",
++      "elapsedSeconds": 0.0
++    },
++    {
++      "stage": "witness-supplied",
++      "elapsedSeconds": 0.0002
++    },
++    {
++      "stage": "artifacts-ready",
++      "elapsedSeconds": 2.086
++    },
++    {
++      "stage": "witness-replayed",
++      "elapsedSeconds": 2.9103
++    }
++  ],
++  "status": "witness-reproduced",
++  "lastCompletedStage": "witness-replayed",
++  "witnessFile": "inputs.json",
++  "witnessSha256": "4281cfcd52f839a658af0375a4e5e0246b791af732b7f9da5d6f36a90388938b",
++  "bindings": {
++    "redirected": {
++      "revision": "mutant:fixture:original+c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989",
++      "target": {
++        "class": "arrayops.Cells",
++        "method": "observe",
++        "descriptor": "(I)I",
++        "loadedFrom": "redirected.jar",
++        "classSha256": "e4d2235a07f9496dee9a6b6aad643b5ce68067bf91c673d7ac07e729d23d2419"
++      },
++      "jdk": {
++        "feature": "25",
++        "version": "openjdk version \"25.0.5\" 2026-10-20 LTS",
++        "home": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++        "release": {
++          "JAVA_VERSION": "25.0.5",
++          "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
++          "IMPLEMENTOR": "Eclipse Adoptium",
++          "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
++          "OS_ARCH": "x86_64"
++        }
++      },
++      "classpath": [
++        {
++          "path": "driver.jar",
++          "sha256": "1076c5acfaa9c5bb58b43c5b53f1cfe20a24508816f71406d31586032722fe87",
++          "role": "driver",
++          "coordinates": null,
++          "origin": "built from driver"
++        },
++        {
++          "path": "redirected.jar",
++          "sha256": "dde1237680117c36bf889167e8f36252b506a573202651ac970b6befff1964a2",
++          "role": "original",
++          "coordinates": null,
++          "origin": "constructed: original with the patch controls/wrong-array.patch (sha256 c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989) applied, built by the fixture recipe"
++        }
++      ]
++    }
++  },
++  "bindingId": "c48f6e46e75a5d575b4e775697fdf80a2986a30ed9de272ef927cb6063cfb414",
++  "firstBlocker": null,
++  "replayEvidence": "replay.json",
++  "endedAt": "2026-12-06T03:52:02.160138+00:00",
++  "missing": []
++}
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T035159Z-3cf93241/candidate.json
+@@ -0,0 +1,9 @@
++{
++  "inputs": [
++    {
++      "name": "code",
++      "type": "int",
++      "value": 4
++    }
++  ]
++}
+--- /dev/null
++++ b/examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T035159Z-3cf93241/replay.json
+@@ -0,0 +1,39 @@
++{
++  "claimKey": "fa78923cc0c3cd6a",
++  "entry": "arrayops.Cells#observe(I)I",
++  "inputs": [
++    {
++      "name": "code",
++      "type": "int",
++      "value": 4
++    }
++  ],
++  "observations": [
++    "result",
++    "exception"
++  ],
++  "by": "jvm",
++  "reproduced": true,
++  "sides": {
++    "redirected": {
++      "entryClassSha256": "e4d2235a07f9496dee9a6b6aad643b5ce68067bf91c673d7ac07e729d23d2419",
++      "classpath": [
++        "dde1237680117c36bf889167e8f36252b506a573202651ac970b6befff1964a2"
++      ],
++      "program": "class CandidateReplay { public static void main(String[] args) {\nint code = 4;\nif (!(code >= 0 && code < 14)) { System.out.println(\"outside\"); return; }\nint result = 0;\nThrowable failure = null;\ntry { result = arrayops.Cells.observe(code); } catch (Throwable t) { failure = t; }\nSystem.out.println(\"admitted\");\nSystem.out.println(failure == null && ((code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)));\nSystem.out.println(failure == null ? Long.toString(result) : \"null\");\nSystem.out.println(failure == null ? \"null\" : ((char)34 + failure.getClass().getName() + (char)34));\n} }\n",
++      "admitted": true,
++      "values": [
++        12,
++        null
++      ],
++      "satisfies": false
++    }
++  },
++  "jdkRelease": {
++    "JAVA_VERSION": "21.0.13",
++    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
++    "IMPLEMENTOR": "Eclipse Adoptium",
++    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
++    "OS_ARCH": "x86_64"
++  }
++}
