@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-06T02:25:23.626Z",
-  "duration_seconds": 1604860,
+  "ended": "2026-12-06T02:25:50.132Z",
+  "duration_seconds": 1604887,
   "stats": {
     "turns": 584,
-    "api_calls": 6271,
-    "tool_calls": 5474,
+    "api_calls": 6274,
+    "tool_calls": 5476,
     "tool_errors": 43,
     "compactions": 20,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 114553,
-      "output_tokens": 4003953,
-      "cache_read_input_tokens": 2137734424,
-      "cache_creation_input_tokens": 12466844
+      "input_tokens": 114559,
+      "output_tokens": 4005350,
+      "cache_read_input_tokens": 2139021012,
+      "cache_creation_input_tokens": 12469684
     }
   },
   "tools": {
-    "Bash": 4890,
+    "Bash": 4892,
     "SendMessage": 217,
     "Edit": 109,
     "Read": 75,
@@ -430,24 +430,24 @@
     {
       "index": 20,
       "started": "2026-12-05T13:09:30.929Z",
-      "ended": "2026-12-06T02:25:23.626Z",
+      "ended": "2026-12-06T02:25:50.132Z",
       "turns": 25,
-      "api_calls": 218,
+      "api_calls": 221,
       "usage": {
-        "input_tokens": 540,
-        "output_tokens": 161884,
-        "cache_read_input_tokens": 58083442,
-        "cache_creation_input_tokens": 765355
+        "input_tokens": 546,
+        "output_tokens": 163281,
+        "cache_read_input_tokens": 59370030,
+        "cache_creation_input_tokens": 768195
       },
-      "peak_context_tokens": 427719
+      "peak_context_tokens": 430557
     }
   ],
   "log": {
-    "sha256": "5e0172f6b78ac7b70585c08f0869650e8c080d4ef45a4810c56438b25621888b",
-    "bytes": 109103395,
-    "lines": 52775,
-    "gzip_bytes": 18443167,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/5e0172f6b78ac7b70585c08f0869650e8c080d4ef45a4810c56438b25621888b.jsonl.gz"
+    "sha256": "4450c6a4aaa7c559ecb8591e6013705517c623140ec153b67aeb1ef626f86f65",
+    "bytes": 109126790,
+    "lines": 52796,
+    "gzip_bytes": 18446471,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/4450c6a4aaa7c559ecb8591e6013705517c623140ec153b67aeb1ef626f86f65.jsonl.gz"
   },
   "subagents": [
     {
@@ -29355,27 +29355,35 @@
     },
     {
       "change_id": "vqmztnqtkllqtxzlyqtomnqwwktkrluv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4657d42bc3858111aa7e48c5627ca9e15ca396c2",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-kafka-24425-8bb0dfe85a66-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "a6ea448d8f162ab615ea02d10a88b73e3f1416e07f3997562a0158dbb00a3706"
     },
     {
       "change_id": "lwzztkxkprvvkpwrnxtvstoturpkrrks",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9e6e5f03183efbb43895757c2c021dd7d6e888e4",
+      "immutable": true,
       "summary": "Set up jackson-core #1825: landed-tests and caller-runtime tasks (verification pending)",
       "body": "The rebuild of the unreleased jackson-base 3.3.1-SNAPSHOT parent passed, so setup.py tasks, run again, wrote the two tasks that read it: landed-tests at tests-run (readiness operation 90334fd130f2, BufferRecyclerTest at both pins) and caller-runtime at builds (operation df090069cb9c, each pin's original jackson-core jar and runtime closure). Their jobs are 20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10 and 20261205-143930-pr-jackson-core-1825-pr-1825-caller-runti-6a222a66, in batch pr-jackson-core-1825-c5af6af50249. Nothing was built or run inline; the setup record follows their receipts.",
       "log_sha256": "5e0172f6b78ac7b70585c08f0869650e8c080d4ef45a4810c56438b25621888b"
     },
     {
       "change_id": "upkwropytoxsstozlsrxsvlqokxrvurz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "28abefa78500af168e360d0925b82e9b1f44268e",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-jackson-core-1825-c5af6af50249-brief-setup into the line",
       "body": "The single-agent run pr-jackson-core-1825-c5af6af50249-brief-setup (session 23e3097d-7fec-44e5-bc81-f3eff8f6796d) worked in the workspace proof-line-ac36890e5191dab21c while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "5e0172f6b78ac7b70585c08f0869650e8c080d4ef45a4810c56438b25621888b"
+    },
+    {
+      "change_id": "lrskvpqmzorpzxzytvrnovqymrropuzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the filter stop of Kafka #24425's delegated domain run in VF-061",
+      "body": "Round 1 of in-the-loop-concurrency-proof-library: the domain phase of kafka-owner--callback-ownership-1 (Codex Astra 6.2 max, session 441a91bf) was stopped as possible cybersecurity risk at 02:30 UTC after 110 steps, while reading the case's bytecode-inspection helpers and the fix's disconnect and reconnect history. Per the settled policy (the user, 2026-11-27) the case is left unfinished with no retry and no other model or client; its member is set aside as blocked with the stop as its blocker.",
+      "log_sha256": "4450c6a4aaa7c559ecb8591e6013705517c623140ec153b67aeb1ef626f86f65"
     }
   ],
   "logs": {
@@ -30761,6 +30769,12 @@
       "lines": 13913,
       "gzip_bytes": 5795400,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/43abad8f93d0ce1ea46df90898cfb737f84d59afbc9ffe186f55a92aa30ba7ba.jsonl.gz"
+    },
+    "4450c6a4aaa7c559ecb8591e6013705517c623140ec153b67aeb1ef626f86f65": {
+      "bytes": 109126790,
+      "lines": 52796,
+      "gzip_bytes": 18446471,
+      "url": null
     },
     "445544beaec3d95856e5011cb747b60ac2a17461a07e8a3bb4b81d8eec0c424d": {
       "bytes": 54048143,
