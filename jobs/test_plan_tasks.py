@@ -388,6 +388,20 @@ EIGHT, TWENTY_ONE = jdk("jdk-1.8.0_512", "1.8.0_512"), jdk("jdk-21.0.13-9-LTS", 
 PINNED = {"task": "caller-runtime", "match": "exact", "version": "21.0.13+9-LTS", "vendor": "Eclipse Adoptium"}
 
 
+class AJudgmentKeptBeforeTheListWasWritten(MadeUp):
+    def test_a_judgment_whose_event_is_on_file_is_recorded_from_it(self):
+        # `judge` keeps the call as an event of its own, then writes the list. Interrupted between the two, the next
+        # `judge` of the same call read the event with the request's loader and refused it as "not a setup request".
+        call = dict(by="a test", what="the build's own verification is off", why="its plugin is not published", case="pr-7", rely="may-not", supersedes=None)
+        code, out, _ = self.run_command(setup.cmd_judge, **call)
+        first = json.loads(out)["recorded"]
+        self.assertEqual(code, 0)
+        (self.request.parent / "judgments.json").unlink()                # as if the list had never been written
+        code, out, _ = self.run_command(setup.cmd_judge, **call)
+        self.assertEqual((code, json.loads(out)["recorded"]), (0, first), "the call as its event holds it, with the time it was first made")
+        self.assertEqual(json.loads((self.request.parent / "judgments.json").read_text()), [first])
+
+
 class WhatAPlanPins(MadeUp):
     """Reactor Core #3707, 2026-12-06: the plan pinned the caller's runtime and the checker to JDK 21.0.13+9-LTS,
     the setup built on JDK 8, and nothing compared the two before the proof stage's gate."""
@@ -419,9 +433,10 @@ class WhatAPlanPins(MadeUp):
             code, out, _ = self.run_command(setup.cmd_expand)
         self.assertEqual(code, 0)
         # The template is given the release, so it makes that JDK a tool of the case (jobs/template.py, `jdkExact`).
+        # The request carries the pins and nothing else of them: its template is the case's own, as it was written.
         self.assertEqual(given[0]["template"], {"task": "landed-tests", "runtime": True, "jdkExact": {"21": "21.0.13+9-LTS"}})
         case = self.case()
-        self.assertEqual(case["template"]["jdkExact"], {"21": "21.0.13+9-LTS"})
+        self.assertEqual(case["template"], {"task": "landed-tests", "runtime": True})
         self.assertEqual([(p["role"], p["match"], p["version"]) for p in case["planPins"]],
                          [("observation", "exact", "21.0.13+9-LTS"), ("checker", "exact", "21.0.13+9-LTS"), ("compile", "compatible", "8")])
         self.assertEqual(json.loads(out)["planPins"][0]["pins"][0], {"role": "observation", "task": "caller-runtime", "match": "exact", "version": "21.0.13+9-LTS",
@@ -429,17 +444,88 @@ class WhatAPlanPins(MadeUp):
         self.assertEqual(setup.problems(json.loads(self.request.read_text())), [])
         with unittest.mock.patch.object(setup.template, "expanded", expanded):
             self.assertFalse(json.loads(self.run_command(setup.cmd_expand)[1])["changed"], "written again, nothing changes")
-        # The same release under the template's own word is one release; another release of the feature is refused.
-        self.assertEqual(setup.with_plan_pins({"case": "pr-7", "template": {"task": "landed-tests", "jdkExact": {"21": "21.0.13+9"}}}, self.pinned_plan())["template"]["jdkExact"],
-                         {"21": "21.0.13+9"})
-        self.assertRaisesRegex(setup.Problem, r"pins the role `observation` to JDK 21.0.13\+9-LTS \(exact\), and the case already takes 21.0.12\+7 for JDK 21",
-                               setup.with_plan_pins, {"case": "pr-7", "template": {"task": "landed-tests", "jdkExact": {"21": "21.0.12+7"}}}, self.pinned_plan())
+        # The same release under the template's own word is one release; another release of the feature is refused,
+        # and the refusal says whose the other is: the case's own, or another role's of the same plan.
+        pinned = lambda case: setup.for_template(setup.with_plan_pins(case, self.pinned_plan()))        # noqa: E731
+        self.assertEqual(pinned({"case": "pr-7", "template": {"task": "landed-tests", "jdkExact": {"21": "21.0.13+9"}}})["template"]["jdkExact"], {"21": "21.0.13+9"})
+        self.assertEqual(pinned({"case": "pr-7", "template": {"task": "landed-tests", "jdkExact": {"17": "17.0.10+7"}}})["template"]["jdkExact"],
+                         {"17": "17.0.10+7", "21": "21.0.13+9-LTS"}, "a release the case names itself is kept beside the plan's")
+        self.assertRaisesRegex(setup.Problem, r"pins the role `observation` to JDK 21.0.13\+9-LTS \(exact\), and the case's own template names 21.0.12\+7 for JDK 21",
+                               pinned, {"case": "pr-7", "template": {"task": "landed-tests", "jdkExact": {"21": "21.0.12+7"}}})
+        two = self.pinned_plan()
+        two["environments"]["checker"]["version"] = "21.0.10+7-LTS"
+        self.assertRaisesRegex(setup.Problem, r"pins the role `checker` to JDK 21.0.10\+7-LTS \(exact\), and its plan pins the role `observation` to 21.0.13\+9-LTS: "
+                                              "the plan names two releases of JDK 21",
+                               setup.for_template, setup.with_plan_pins({"case": "pr-7", "template": "landed-tests"}, two))
         # A plan that pins nothing leaves the case as it is, and takes away pins an earlier plan left.
         self.assertEqual(setup.with_plan_pins({"case": "pr-7", "template": "landed-tests", "planPins": [{"role": "observation"}]}, {"environments": {}}),
                          {"case": "pr-7", "template": "landed-tests"})
         # A case with tasks of its own carries the pins, and its tasks are its own to give the JDK to.
-        own = setup.with_plan_pins({"case": "pr-7", "tasks": []}, self.pinned_plan())
+        own = setup.for_template(setup.with_plan_pins({"case": "pr-7", "tasks": []}, self.pinned_plan()))
         self.assertEqual((len(own["planPins"]), "template" in own), (2, False))
+
+    def expand_given(self):
+        """`expand` with the template stood in: its exit status, what it said, and the case the template was given."""
+        given = []
+        made = {"tools": [], "spec": {"schema": "itl-case-task/v1"}, "specPath": "verification/setups/made-up/cases/pr-7.json",
+                "task": json.loads(json.dumps(self.template)), "tasks": [], "specs": {}, "case": {}}
+
+        def expanded(request, case, folder, judgments=None):
+            given.append(case)
+            return {**made, "specPath": f"verification/setups/made-up/cases/{case['case']}.json"}
+        with unittest.mock.patch.object(setup.template, "expanded", expanded):
+            code, out, err = self.run_command(setup.cmd_expand)
+        return code, json.loads(out), err, given
+
+    def test_a_revised_plan_replaces_the_release_the_template_is_given_and_a_dropped_pin_takes_it_back(self):
+        # Until 2026-12-06 `expand` wrote the plan's release into the case's own `jdkExact`: a plan revised to another
+        # release of the feature (what a runtime stop itself advises) was then refused against expand's own entry,
+        # and a pin the plan dropped stayed in the case's tools for good.
+        self.write_plan(self.pinned_plan())
+        self.assertEqual(self.expand_given()[3][0]["template"]["jdkExact"], {"21": "21.0.13+9-LTS"})
+        revised = self.pinned_plan()
+        for role in ("observation", "checker"):
+            revised["environments"][role]["version"] = "21.0.14+7-LTS"
+        self.write_plan(revised)
+        code, said, _, given = self.expand_given()
+        self.assertEqual((code, given[0]["template"]["jdkExact"]), (0, {"21": "21.0.14+7-LTS"}))
+        self.assertEqual({p["version"] for p in self.case()["planPins"]}, {"21.0.14+7-LTS"})
+        self.write_plan(plan())                                   # the plan as it was made up at first: a feature version, no release
+        code, said, _, given = self.expand_given()
+        self.assertEqual((code, given[0]["template"]), (0, {"task": "landed-tests", "runtime": True}))
+        self.assertEqual(self.case()["template"], {"task": "landed-tests", "runtime": True})
+
+    def test_a_case_whose_plan_names_two_releases_is_refused_alone_and_the_requests_other_cases_are_expanded(self):
+        # The shape of Tika #3543's plan (its observation on 17.0.21+9, its checker on 17.0.10+7), in a request of two cases.
+        two = self.pinned_plan()
+        two["environments"]["checker"]["version"] = "21.0.10+7-LTS"
+        self.write_plan(two)
+        document = json.loads(self.request.read_text())
+        document["cases"].append({k: v for k, v in document["cases"][0].items() if k != "comparison"} | {"case": "pr-8"})
+        self.write(document)
+        code, said, err, given = self.expand_given()
+        self.assertEqual(code, 1)
+        self.assertEqual([case["case"] for case in given], ["pr-8"], "the other case went to the template")
+        self.assertEqual([row["case"] for row in said["refused"]], ["pr-7"])
+        self.assertIn("ERROR case pr-7: its plan pins the role `checker` to JDK 21.0.10+7-LTS (exact)", err)
+        on_file = {case["case"]: case for case in json.loads(self.request.read_text())["cases"]}
+        self.assertEqual((on_file["pr-7"], [t["name"] for t in on_file["pr-8"]["tasks"]]), (document["cases"][0], ["landed-tests"]),
+                         "the refused case is left as it was, and the other is written")
+
+    def test_a_release_named_as_its_release_file_states_it_is_asked_for_as_its_publisher_names_it(self):
+        # A plan pins 21.0.13+9-LTS, which is what a JDK's `release` file says and the gate compares. The publisher's
+        # tag and file have no `-LTS`: a machine that does not hold the release asked for an address that is not there.
+        tool = setup.template.jdk_for(21, "21.0.13+9-LTS", [])
+        self.assertEqual((tool["kind"], tool["version"], tool["id"], tool["as"]),
+                         ("jdk-distribution", "21.0.13+9", "jdk-temurin-21.0.13-9", "downloads/jdk-temurin-21.0.13-9.tar.gz"))
+        url = "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13_9.tar.gz"
+        self.assertEqual(setup.jdk_release(tool, self.root, None)["url"], url)
+        # A request written before this, or by hand, with the suffix in its tool: the same address.
+        self.assertEqual(setup.jdk_release({**tool, "version": "21.0.13+9-LTS"}, self.root, None)["url"], url)
+        # A machine that holds the release names it as its `release` file does, and the plan's own words stay in the pins.
+        held = [{"path": "~/jdks/21", "version": "21.0.13+9-LTS", "feature": 21, "implementor": "Eclipse Adoptium"}]
+        self.assertEqual(setup.template.jdk_for(21, "21.0.13+9-LTS", held)["id"], "jdk-21.0.13-9-LTS")
+        self.assertEqual(setup.plan_pins(self.pinned_plan())[0]["version"], "21.0.13+9-LTS")
 
     def test_a_pinned_runtime_the_setup_did_not_prepare_is_said_by_the_record_in_the_gates_words(self):
         case = {"case": "pr-7", "jdk": "jdk-1.8.0_512"}
@@ -466,6 +552,43 @@ class WhatAPlanPins(MadeUp):
         self.assertEqual(setup.runtime_stops(self.pinned_plan(), case, lock, {}, []), [], "a role whose task is not ready is the coverage's to say")
         self.assertEqual(setup.runtime_stops(plan(), case, {"entries": []}, both, []), [], "a lock that pins no JDK for the role is the handoff's to say")
 
+    def test_a_role_that_names_its_jdk_is_read_against_that_jdk_as_the_gate_reads_it(self):
+        # Jackson Core #1825's later plans pin all four roles to one tree by `jdkId`. On a case that builds on JDK 8
+        # (as Reactor Core #3707 does) the compiler and the upstream tests were held against the build's JDK, where
+        # the gate reads each by a handoff of its own on the JDK it names.
+        case, lock = {"case": "pr-7", "jdk": "jdk-1.8.0_512"}, {"entries": [EIGHT, TWENTY_ONE]}
+        named = {**PINNED, "jdkId": "tool:jdk-21.0.13-9-LTS", "treeSha256": TWENTY_ONE["tree"]["sha256"]}
+        document = plan(checker=dict(named), compile=dict(named), **{"upstream-test": dict(named)})
+        document["environments"]["observation"] = dict(named)
+        both = {"caller-runtime": {"key": KEYS["caller-runtime"], "level": "builds", "lock": ["tool:jdk-1.8.0_512", "tool:jdk-21.0.13-9-LTS"]}}
+        self.assertEqual(setup.runtime_stops(document, case, lock, both, []), [])
+        # A JDK a role names that its task does not hold, in the gate's words, for the launcher and for the compiler.
+        short = {"caller-runtime": {**both["caller-runtime"], "lock": ["tool:jdk-1.8.0_512"]}}
+        stops = setup.runtime_stops(document, case, lock, short, [])
+        self.assertEqual([s["role"] for s in stops], ["observation", "checker", "compile", "upstream-test"])
+        self.assertTrue(all("the readiness task did not include the selected toolchain" in s["why"] for s in stops))
+        # Another tree of the release than the one the plan names by its digest.
+        other = {"entries": [EIGHT, {**TWENTY_ONE, "tree": {"sha256": "f" * 64}}]}
+        self.assertIn("compile: the prepared JDK tree digest differs", [s for s in setup.runtime_stops(document, case, other, both, []) if s["role"] == "compile"][0]["why"])
+        # The compiler pinned to the build's JDK by name, beside a launcher on the pinned release: both met.
+        document["environments"]["compile"] = {"task": "caller-runtime", "match": "exact", "version": "1.8.0_512", "jdkId": "tool:jdk-1.8.0_512"}
+        del document["environments"]["upstream-test"]
+        self.assertEqual(setup.runtime_stops(document, case, lock, both, []), [])
+        # The checker names another JDK than the launcher's: the handoff refuses that, in these words.
+        document["environments"]["checker"] = {**named, "jdkId": "tool:jdk-1.8.0_512"}
+        stop, = setup.runtime_stops(document, case, lock, both, [])
+        self.assertEqual((stop["role"], "checker: the observation and checker must use the job's original deployment JDK" in stop["why"]), ("checker", True))
+
+    def test_several_held_trees_of_the_pinned_release_are_said_as_the_gate_says_them(self):
+        twin = jdk("jdk-21.0.13-9-LTS-b", "21.0.13", "21.0.13+9-LTS")
+        case, lock = {"case": "pr-7", "jdk": "jdk-1.8.0_512"}, {"entries": [EIGHT, TWENTY_ONE, twin]}
+        held = {"caller-runtime": {"key": KEYS["caller-runtime"], "level": "builds", "lock": ["tool:jdk-1.8.0_512", "tool:jdk-21.0.13-9-LTS", "tool:jdk-21.0.13-9-LTS-b"]}}
+        stop, = setup.runtime_stops(self.pinned_plan(), case, lock, held, [])
+        self.assertEqual((stop["role"], stop["why"]),
+                         ("observation", "caller-runtime: multiple pinned JDKs match 21.0.13+9-LTS: tool:jdk-21.0.13-9-LTS, tool:jdk-21.0.13-9-LTS-b. Select a jdkId or treeSha256."))
+        # The build's own tree among them is the one taken, as the gate takes it.
+        self.assertEqual(setup.runtime_stops(self.pinned_plan(), {"case": "pr-7", "jdk": "jdk-21.0.13-9-LTS"}, lock, held, []), [])
+
     def test_the_record_command_fails_on_a_pin_that_is_not_met_and_passes_when_the_task_holds_the_release(self):
         self.write_plan(self.pinned_plan())
         document = json.loads(self.request.read_text())
@@ -490,6 +613,51 @@ class WhatAPlanPins(MadeUp):
         met = self.record(receipts, lock=[EIGHT, TWENTY_ONE], holds=["tool:jdk-1.8.0_512", "tool:jdk-21.0.13-9-LTS"])
         self.assertTrue(met["plan"]["complete"])
         self.assertNotIn("runtime", met["plan"])
+
+
+class TheRecordReadsThePinsAsTheGateDoes(unittest.TestCase):
+    """Every setup on the line whose plan pins a runtime and that has a handoff: what `record` would say of the pins
+    (setup.runtime_stops, from the setup's record and lock) against what the proof stage's gate says of the same
+    files (project_environment.qualify, on the handoff as committed). The two are one reading written twice, and
+    this is what keeps them one. Nothing runs: the files are read."""
+
+    RUNTIME = ("needs ", "the prepared JDK tree digest differs", "the readiness task did not include the selected toolchain", "multiple pinned JDKs match",
+               "the observation and checker must use")
+
+    def test_on_every_setup_of_the_line_the_two_say_the_same_of_each_role(self):
+        root = HERE.parent
+        sys.path.insert(0, str(root / "llm-dlc/tools"))
+        import project_environment
+        import project_evidence
+        import project_pr
+        compared = 0
+        for folder in sorted(p.parent for p in (root / "verification/projects").glob("**/handoff.json")):
+            try:
+                pair, document, handoff = (json.loads((folder / name).read_text()) for name in ("comparison.json", "plan.json", "handoff.json"))
+                source = handoff.get("setup") or pair["setup"]
+                case = next(c for c in json.loads((root / source["request"]).read_text())["cases"] if c["case"] == source["case"])
+                lock = json.loads((root / handoff["lock"]).read_text())
+                record = json.loads((root / source["request"]).with_name("setup-record.json").read_text())
+            except (OSError, ValueError, KeyError, StopIteration):
+                continue                # a case with no plan yet, or whose setup's files are not in this checkout
+            if not setup.plan_pins(document) or project_evidence.digest((root / handoff["lock"]).read_bytes()) != handoff.get("lockSha256"):
+                continue                # nothing pinned, or a lock that has moved on since the handoff was written
+            ready = {r["task"]: {"key": r["key"], "level": r["level"], "lock": r.get("lock") or []}
+                     for r in record.get("ready") or [] if r.get("case") == case["case"] and r.get("key")}
+            said = {stop["role"]: stop["why"].split(". The plan pins")[0] for stop in setup.runtime_stops(document, case, lock, ready, case.get("serves") or [])}
+            gate = {}
+            for role, need in document["environments"].items():
+                try:
+                    project_environment.qualify(root, pair, {"environments": {role: need}, "route": document.get("route")}, handoff)
+                except project_pr.Problem as refusal:
+                    if any(words in str(refusal) for words in self.RUNTIME):
+                        gate[role] = str(refusal)
+                except (OSError, ValueError, KeyError, TypeError):
+                    pass                # what the gate cannot read here is not a runtime's
+            self.assertEqual(said, gate, f"{folder.relative_to(root)}: the record and the gate differ on a pinned runtime")
+            compared += 1
+        if not compared:
+            self.skipTest("this checkout holds no setup with a pinned runtime and a handoff")
 
 
 SECOND = CASE + "/assessments/second-1"
@@ -570,6 +738,80 @@ class ARequestALaterAssessmentReuses(MadeUp):
         code, _, _ = self.run_command(setup.cmd_staged, case="pr-7", task="landed-tests", at="main")
         self.assertEqual(code, 0)
         self.assertEqual((self.case()["comparison"], self.case()["tasks"][0]["staged"]), (CASE + "/comparison.json", "main"))
+
+    def test_expand_for_a_later_assessment_writes_nothing_of_its_plan_into_the_request_on_file(self):
+        # The later assessment's plan pins a release and names a task the request does not have. Its `expand` says
+        # both and writes neither: the request is the first assessment's, and its next `expand` would take them out.
+        later = plan("landed-tests", checker={"task": "caller-runtime", "match": "exact", "version": "21.0.13+9-LTS"})
+        later["environments"]["observation"] = {"task": "landed-tests", "match": "exact", "version": "21.0.13+9-LTS"}
+        (self.root / SECOND / "plan.json").write_text(json.dumps(later))
+        document = json.loads(self.request.read_text())
+        document["cases"][0]["planPins"] = [{"role": "observation", "task": "landed-tests", "match": "compatible", "version": "21", "feature": 21}]
+        document["tools"] = []
+        self.write(document)
+        self.as_worker()
+        given = []
+        made = {"tools": [], "spec": {"schema": "itl-case-task/v1"}, "specPath": "verification/setups/made-up/cases/pr-7.json",
+                "task": json.loads(json.dumps(document["cases"][0]["tasks"][0])), "tasks": [], "specs": {}, "case": {}}
+
+        def expanded(request, case, folder, judgments=None):
+            given.append(case)
+            return made
+        with unittest.mock.patch.object(setup.template, "expanded", expanded):
+            code, out, _ = self.run_command(setup.cmd_expand)
+        said = json.loads(out)
+        self.assertEqual((code, said["changed"]), (0, False))
+        self.assertEqual(json.loads(self.request.read_text()), document, "the request on file is as its own setup wrote it")
+        self.assertNotIn("jdkExact", given[0]["template"], "the template is given the pins the request holds, not the later plan's")
+        left, = said["leftAsFiled"]
+        self.assertEqual((left["case"], left["readFor"], left["requestNames"]), ("pr-7", SECOND + "/comparison.json", CASE + "/comparison.json"))
+        self.assertEqual([(p["role"], p["version"]) for p in left["planPins"]], [("observation", "21.0.13+9-LTS"), ("checker", "21.0.13+9-LTS")])
+        self.assertEqual(left["planTasksItLacks"], [{"task": "caller-runtime", "roles": ["checker"]}])
+        self.assertNotIn("planPins", said)
+
+    def test_add_and_map_write_a_reused_request_with_the_comparison_it_names_on_file(self):
+        self.as_worker()
+        task = {"name": "caller-runtime", "level": "builds", "steps": [{"run": "true"}]}
+        code, _, _ = self.run_command(setup.cmd_add, case="pr-7", task=json.dumps(task), missing="the caller's runtime", by="a test", replace=False)
+        self.assertEqual((code, self.case()["comparison"], [t["name"] for t in self.case()["tasks"]]), (0, CASE + "/comparison.json", ["landed-tests", "caller-runtime"]))
+        (self.root / SECOND / "plan.json").write_text(json.dumps(plan("observed-runtime")))
+        code, _, _ = self.run_command(setup.cmd_map, case="pr-7", plan_task="observed-runtime", task="caller-runtime", by="a test", why="it is that task")
+        self.assertEqual((code, self.case()["comparison"], [m["planTask"] for m in self.case()["serves"]]), (0, CASE + "/comparison.json", ["observed-runtime"]))
+
+    def test_a_comparison_named_from_outside_the_checkout_names_none(self):
+        self.as_worker()
+        for outside in ("/elsewhere/comparison.json", "../other/comparison.json", "~/comparison.json"):
+            os.environ["ITL_SETUP_COMPARISON"] = outside
+            self.assertIsNone(setup.invoking_comparison(), "and the worker's own case is not read in its place")
+        del os.environ["ITL_SETUP_COMPARISON"]
+        self.assertEqual(setup.invoking_comparison(), SECOND + "/comparison.json")
+
+    def test_a_copy_of_the_index_with_other_bytes_than_the_request_pins_is_no_index_of_it(self):
+        # A run that was given no index reads the later assessment's own copy only when it holds the bytes the
+        # request pins. Until 2026-12-06 the copy was taken with its own digest, whatever it held.
+        positions = {"schema": "project-generation-routing/v1", "positions": [{"position": 1, "url": URL, "revisions": {"parent": PARENT, "fix": FIX},
+                     "routing": {"url": URL, "revisions": {"parent": PARENT, "fix": FIX}, "decision": "scope", "firstBlocker": "out of scope", "rows": []}}]}
+        raw = json.dumps(positions).encode()
+        document = json.loads(self.request.read_text())
+        document["routingIndex"] = {"path": "llm-dlc/loops/pr-first-brief.routing.json", "sha256": setup.sha256(raw)}
+        self.write(document)
+        later = self.root / SECOND / "comparison.json"
+        later.write_text(json.dumps({**json.loads(later.read_text()), "entry": "pr-later"}))
+        mine = self.root / "llm-dlc/loops/pr-later-brief.routing.json"
+        mine.parent.mkdir(parents=True)
+        positions["positions"][0]["routing"]["decision"] = "build-proof"
+        mine.write_bytes(json.dumps(positions).encode())
+        self.as_worker()
+        request = setup.load(self.request)
+        self.assertRaisesRegex(setup.Problem, r"the copy beside this assessment's brief \(llm-dlc/loops/pr-later-brief.routing.json\) holds other bytes than the request pins",
+                               setup.routed_tasks, request)
+        # Where the request's own index is in the checkout, it is the one read.
+        first = self.root / "llm-dlc/loops/pr-first-brief.routing.json"
+        first.write_bytes(raw)
+        self.assertEqual([r["decision"] for r in setup.routed_tasks(request).values()], ["scope"])
+        first.unlink()
+        mine.write_bytes(raw)
+        self.assertEqual([r["decision"] for r in setup.routed_tasks(request).values()], ["scope"])
 
     def test_the_routing_index_is_the_runs_own_whatever_name_the_same_bytes_were_filed_under(self):
         positions = {"schema": "project-generation-routing/v1", "positions": [{"position": 1, "url": URL, "revisions": {"parent": PARENT, "fix": FIX},

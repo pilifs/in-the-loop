@@ -416,8 +416,30 @@ def home_literals() -> list[tuple[str, str]]:
 
 
 def home_named(text: str) -> int:
-    """How many times TEXT names this machine's home directory, in either form."""
+    """How many times TEXT names this machine's home directory, in either form, as the redactor reads it: wherever
+    one of the two literals stands, also inside another name (a folder that begins like the home, an option that
+    ends like its dashed form). The redactor's literals have no boundary, and the check after a commit reads the
+    manifest's copy of the message with them, so a narrower count here would let through what that check then
+    raises as an error. home_in_other_names says how many of the count are such names."""
     return sum(text.count(literal) for literal, _ in home_literals())
+
+
+def home_in_other_names(text: str) -> int:
+    """How many of home_named's count are not the home itself: the path where another name goes on after it
+    (`/home/annette` for the home `/home/ann`) or where it stands inside a longer path, and the dashed form where
+    it does not begin a client's folder name (`go-home-annual`). They are refused and redacted like the home, and
+    whoever is refused is told that they are there."""
+    (path, _), (dashed, _) = home_literals()
+    whole = (len(re.findall(rf"(?<![A-Za-z0-9_.\-]){re.escape(path)}(?![A-Za-z0-9_\-]|\.[A-Za-z0-9_])", text))
+             + len(re.findall(rf"(?<![A-Za-z0-9_\-]){re.escape(dashed)}(?![A-Za-z0-9_])", text)))
+    return home_named(text) - whole
+
+
+def without_home(text: str) -> str:
+    """TEXT with each of the two forms written as the redactor writes it (`~`, `-home-user`)."""
+    for literal, shown in home_literals():
+        text = text.replace(literal, shown)
+    return text
 
 
 def personal_literals() -> tuple[list[tuple[str, str, int, str]], str]:
@@ -4828,6 +4850,17 @@ def _who() -> str:
     return "agent" if in_agent_session() else _cmd("git", "config", "--get", "user.name") or "maintainer"
 
 
+def reason_names_home(reason: str, done: str) -> str | None:
+    """Why a reason given for an entry of the allow list is refused, or None: it names this machine's home, and a
+    reason is published twice as written, in the list and in the message of the commit the command makes. Asked
+    before anything is recorded: until 2026-12-06 the list was written first, and the commit was refused after it
+    or, with other work in the working copy, made with the path in its message."""
+    if not home_named(reason):
+        return None
+    return (f"nothing was {done}: the reason names this machine's home directory, and it is published as written, in "
+            f"{ALLOWLIST.name} and in the commit's message. {HOME_INSTEAD}, and give the command again")
+
+
 def _split_reason(args: list[str]) -> tuple[list[str], str]:
     if "--reason" not in args:
         return args, ""
@@ -4885,6 +4918,9 @@ def cmd_allow(args: list[str]) -> int:
         ids, reason = _split_reason(rest)
         if not ids or not reason:
             print("usage: sync.py allow propose ID... --reason TEXT [--no-commit]", file=sys.stderr)
+            return 2
+        if refused := reason_names_home(reason, "proposed"):
+            print(refused, file=sys.stderr)
             return 2
         cache = load_findings_cache()
         done, missing = _resolve(ids, cache)
@@ -4969,6 +5005,9 @@ def cmd_allow(args: list[str]) -> int:
         values = [v for i, v in enumerate(values) if v != "--kind" and (i == 0 or values[i - 1] != "--kind")]
         if len(values) != 1 or not kind or not reason:
             print("usage: sync.py allow add VALUE --kind KIND --reason TEXT", file=sys.stderr)
+            return 2
+        if refused := reason_names_home(reason, "added"):
+            print(refused, file=sys.stderr)
             return 2
         if problem := _value_problem(kind, values[0], redact):
             print(f"cannot allow it: {problem}", file=sys.stderr)
@@ -5142,7 +5181,11 @@ def commit_allowlist(chosen: dict[str, dict], who: str, how: str = "at their ter
 
 
 def commit_allowlist_file(summary: str, body: str) -> int:
-    """Commit the allow list as it is in @ under this message: see commit_allowlist."""
+    """Commit the allow list as it is in @ under this message: see commit_allowlist. The message is written without
+    this machine's home whichever way the commit is made: a reason recorded before reasons were asked about it
+    (reason_names_home) would have `sync.py commit` refuse a decision that is already in the file, and the
+    `jj commit` below takes any message."""
+    summary, body = without_home(summary), without_home(body)
     path = str(ALLOWLIST.relative_to(REPO))
     others = [p for p in uncommitted_work() if p != path]
     if jj_commits("@")[0]["description"].strip():
@@ -5489,8 +5532,13 @@ def cmd_commit(args: list[str]) -> int:
         # Before anything is described: the session's manifest copies a commit's message and is published, so the
         # check after the commit raised this as an error that only a rewrite of the commit settled, three times on
         # 2026-12-05/06 during a live run (the brief in-the-loop-round-workflow-fixes, item 8).
+        others = home_in_other_names(message)
         print(f"no commit was made: the message names this machine's home directory ({times} time(s)), and a commit's "
-              f"message is published with the session. {HOME_INSTEAD}, and give the command again", file=sys.stderr)
+              f"message is published with the session. {HOME_INSTEAD}, and give the command again"
+              + (f". {others} of them {'is another name that holds' if others == 1 else 'are other names that hold'} the home's words (a "
+                 f"folder whose name begins like it, an option that ends like its dashed form): the check after a commit reads the "
+                 f"message with the redactor's two literals, which do not tell such a name from the home, so say it another way" if others else ""),
+              file=sys.stderr)
         return 2
     made = beside(only, message) if only else None
     if made:
@@ -6486,6 +6534,76 @@ EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # git's tree with nothi
 # How a commit's tree says the rule had arrived where it was made: this file holds this function. A tree without the
 # file at all is not this repository's older code (a stand-in repository), and is held to the rule.
 RULE_ARRIVED = ("llm-dlc/tools/sync.py", "def record_home_lines(")
+# The queue's log, which is appended to and never edited, and how long after the rule arrived on a line a line of it
+# may still be the old code's. A call of the queue that was running when the landing brought the rule goes on with
+# the code it had loaded until its next step, where it hands over to the code on disk (brief_queue.hand_over), and
+# what it wrote meanwhile is committed by the `sync.py` on disk, which has the rule: RULE_ARRIVED does not see it.
+# An hour covers a step. The new code cannot write such a line into the log at all (brief_queue.log makes every
+# field portable), so the window lets nothing of the new code's through; a line that is not dated as the log dates
+# its lines is held to the rule whenever it was written.
+QUEUE_LOG = "llm-dlc/loops/queue.jsonl"
+CUT_OVER = 3600
+
+
+def _unquoted(name: str) -> str:
+    """A path as git prints it in a diff's header, without the quoting git gives one that holds a quote, a
+    backslash or a control character."""
+    if not (len(name) > 1 and name.startswith('"') and name.endswith('"')):
+        return name
+    body, out, at = name[1:-1].encode("utf-8", "surrogateescape"), bytearray(), 0
+    simple = {ord("n"): 10, ord("t"): 9, ord("r"): 13, ord("a"): 7, ord("b"): 8, ord("f"): 12, ord("v"): 11}
+    while at < len(body):
+        if body[at] == 92 and at + 1 < len(body):
+            if body[at + 1:at + 4].isdigit() and len(body[at + 1:at + 4]) == 3:
+                out.append(int(body[at + 1:at + 4], 8) & 255)
+                at += 4
+            else:
+                out.append(simple.get(body[at + 1], body[at + 1]))
+                at += 2
+        else:
+            out.append(body[at])
+            at += 1
+    return out.decode("utf-8", "replace")
+
+
+def added_lines(diff: str) -> dict[str, dict[int, str]]:
+    """The lines a unified diff adds, by file and by the line's number in the new file: {path: {number: text}}.
+
+    Read by each hunk's own count of lines, so that a line of a file is never taken for a header: until 2026-12-06
+    any line beginning `+++ ` named the file, and a record whose text began `++ b/...` moved every line after it to
+    another file's name. A file's name is the header's `+++ ` line, which follows its `--- ` line, with git's
+    quoting undone (a diff made with `core.quotepath=off` quotes only what must be: until then a file with a letter
+    outside ASCII in its name was never read at all)."""
+    found: dict[str, dict[int, str]] = {}
+    path, at, minus, plus, header = None, 0, 0, 0, False
+    for line in diff.split("\n"):
+        if minus or plus:
+            if line.startswith("+") and plus:
+                if path:
+                    found.setdefault(path, {})[at] = line[1:]
+                at, plus = at + 1, plus - 1
+                continue
+            if line.startswith("-") and minus:
+                minus -= 1
+                continue
+            if line.startswith("\\"):        # `\ No newline at end of file` belongs to the line before it
+                continue
+            minus = plus = 0                 # not a line of the hunk: read on as a header
+        if line.startswith("\\"):
+            continue
+        if line.startswith("@@ "):
+            said = re.match(r"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
+            if said:
+                minus, at, plus = int(said.group(1) or 1), int(said.group(2)), int(said.group(3) or 1)
+        elif line.startswith("--- "):
+            header = True
+        elif line.startswith("+++ ") and header:
+            name = _unquoted(line[4:].removesuffix("\t"))
+            path = name[2:] if name.startswith("b/") else None        # `/dev/null`: the file is gone
+            header = False
+        else:
+            header = False
+    return found
 
 
 def record_home_lines() -> tuple[list[str], list[str]]:
@@ -6496,44 +6614,46 @@ def record_home_lines() -> tuple[list[str], list[str]]:
     is refused for before the commit exists (cmd_commit) are an error here once they are in a committed file, and
     a later commit that changes the line settles it: nothing is rewritten. A line the published line already holds
     is standing: it is counted in a note and left for a person to decide, and a copy of it elsewhere in the records
-    (a setup record taken into its brief) is standing too. So is a line that was committed where this rule had not
-    arrived (RULE_ARRIVED): the queue's log is never edited, and a landing must not fail on what the code before it
-    wrote. Says nothing where git or jj cannot be asked."""
+    (a setup record taken into its brief) is standing too, whether or not this line has merged the commit that
+    published it. So is a line that was committed where this rule had not arrived (RULE_ARRIVED), and a line of the
+    queue's log that the code before the rule wrote and a commit made with the rule carried (CUT_OVER): the queue's
+    log is never edited, and a landing must not fail on what the code before it wrote. Says nothing where git or jj
+    cannot be asked."""
     literals = [literal for literal, _ in home_literals()]
-    asked = jj("log", "--no-graph", "-r", "heads(::@- & ::(remote_bookmarks(exact:develop) | trunk())) | @-",
-               "-T", 'if(self.contained_in("@-"), "tip ", "base ") ++ commit_id ++ "\\n"')
-    rows = [line.split() for line in asked.stdout.splitlines() if line.strip()] if not asked.returncode else []
-    tip = next((commit for kind, commit in rows if kind == "tip"), None)
+    published = "(remote_bookmarks(exact:develop) | trunk())"
+    # One question: the line's tip, the published commits it stands on (what the diff is taken from), and the published
+    # heads themselves (what stands). A commit may be more than one of the three.
+    asked = jj("log", "--no-graph", "-r", f"heads(::@- & ::{published}) | @- | heads({published})",
+               "-T", f'if(self.contained_in("@-"), "tip", "-") ++ " " ++ if(self.contained_in("heads(::@- & ::{published})"), "base", "-") ++ " " '
+                     f'++ if(self.contained_in("heads({published})"), "published", "-") ++ " " ++ commit_id ++ "\\n"')
+    rows = [line.split() for line in asked.stdout.splitlines() if len(line.split()) == 4] if not asked.returncode else []
+    tip = next((commit for is_tip, _, _, commit in rows if is_tip == "tip"), None)
     if tip is None:
         return [], []
     # A line with nothing published below it (its only base is jj's root) is compared with an empty tree; a tip that
     # is itself published has nothing new.
-    bases = [EMPTY_TREE if not commit.strip("0") else commit for kind, commit in rows if kind == "base"] or [tip]
+    bases = [EMPTY_TREE if not commit.strip("0") else commit for is_tip, is_base, _, commit in rows if is_base == "base" and is_tip != "tip"] or [tip]
+    heads = [commit for _, _, is_head, commit in rows if is_head == "published" and commit.strip("0")]
 
     def git(*args: str) -> str | None:
-        r = subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True, errors="replace")
+        r = subprocess.run(["git", "-C", str(REPO), "-c", "core.quotepath=off", *args], capture_output=True, text=True, errors="replace")
         return r.stdout if r.returncode in (0, 1) else None
 
+    # What stands is every such line of the published heads themselves, not of the commit this line shares with them:
+    # a line `develop` published after this line forked is as published as one from before, and a record that quotes
+    # it is a copy of a standing line. Until 2026-12-06 it was read from the shared commit, and such a copy was an error.
     standing: set[str] = set()
-    for base in bases:
-        held = EMPTY_TREE != base and git("grep", "-h", "-F", *[a for literal in literals for a in ("-e", literal)], base, "--", *QUEUE_RECORDS)
+    for head in heads:
+        held = git("grep", "-h", "-I", "-F", *[a for literal in literals for a in ("-e", literal)], head, "--", *QUEUE_RECORDS)
         standing |= {line.strip() for line in (held or "").splitlines()}
-    new: dict[str, list[int]] | None = None
+    new: dict[str, dict[int, str]] | None = None
     for base in bases:
         diff = git("diff", "--no-ext-diff", "--no-color", "--no-renames", "-U0", base, tip, "--", *QUEUE_RECORDS)
         if diff is None:
             return [], []
-        found: dict[str, dict[int, str]] = {}
-        path, at = None, 0
-        for line in diff.splitlines():
-            if line.startswith("+++ "):
-                path = line[6:] if line.startswith("+++ b/") else None
-            elif line.startswith("@@"):
-                at = int(re.match(r"@@ -\S+ \+(\d+)", line).group(1))
-            elif line.startswith("+") and path:
-                if any(literal in line for literal in literals) and line[1:].strip() not in standing:
-                    found.setdefault(path, {})[at] = line[1:].strip()
-                at += 1
+        found = {path: {n: text.strip() for n, text in lines.items() if any(literal in text for literal in literals) and text.strip() not in standing}
+                 for path, lines in added_lines(diff).items()}
+        found = {path: lines for path, lines in found.items() if lines}
         # With several published heads below the line, a line is new only if it is new against each.
         new = found if new is None else {p: {n: text for n, text in rows.items() if n in found.get(p, {})} for p, rows in new.items()
                                          if set(rows) & set(found.get(p, {}))}
@@ -6549,9 +6669,29 @@ def record_home_lines() -> tuple[list[str], list[str]]:
             if not held or (git("grep", "-c", "-F", RULE_ARRIVED[1], commit, "--", RULE_ARRIVED[0]) or "").strip():
                 continue   # a tree with the rule, or with no such tool at all (nothing there wrote by the old one)
             shown = git("show", "--format=", "--no-ext-diff", "--no-color", "--no-renames", "-U0", commit, "--", *sorted(new)) or ""
-            earlier |= {line[1:].strip() for line in shown.splitlines() if line.startswith("+") and not line.startswith("+++ ")
-                        and any(literal in line for literal in literals)}
-    before = sum(1 for rows in (new or {}).values() for text in rows.values() if text in earlier)
+            earlier |= {text.strip() for lines in added_lines(shown).values() for text in lines.values() if any(literal in text for literal in literals)}
+    # And which lines of the queue's log the code before the rule wrote, though a commit made with the rule carried
+    # them (CUT_OVER): those the log itself dates no later than that long after the rule arrived on this line. Asked
+    # only when a line of the log is still an error.
+    carried = 0
+    left = {text for text in (new or {}).get(QUEUE_LOG, {}).values() if text not in earlier}
+    if left:
+        arrived: int | None = None
+        for base in bases:
+            # The first commit of this line's own history whose tree gained the rule. By first parents: a landing's
+            # merge is one commit of the line, made when the landing was, whenever the rule itself was written.
+            listed = git("log", "--first-parent", "-m", "-S", RULE_ARRIVED[1], "--format=%ct", tip if base == EMPTY_TREE else f"{base}..{tip}",
+                         "--", RULE_ARRIVED[0])
+            arrived = min([int(t) for t in (listed or "").split() if t.isdigit()] + ([arrived] if arrived is not None else []), default=None)
+        for text in left:
+            try:
+                written = datetime.fromisoformat(json.loads(text)["time"].replace("Z", "+00:00")).timestamp()
+            except (ValueError, KeyError, AttributeError, TypeError):
+                continue        # not a line as the queue's log dates one: held to the rule
+            if arrived is not None and written <= arrived + CUT_OVER:
+                earlier.add(text)
+                carried += 1
+    before = sum(1 for rows in (new or {}).values() for text in rows.values() if text in earlier) - carried
     new = {path: sorted(n for n, text in rows.items() if text not in earlier) for path, rows in (new or {}).items()}
     errors = [f"{path} names this machine's home directory in {len(rows)} line(s) the published line does not hold "
               f"(line {rows[0]}{' is the first' if len(rows) > 1 else ''}). {HOME_INSTEAD}: a commit that changes the line settles it"
@@ -6562,6 +6702,10 @@ def record_home_lines() -> tuple[list[str], list[str]]:
         notes.append(f"{before} line(s) of the queue's records that name this machine's home directory were committed where the rule "
                      f"against it had not arrived (a workspace made before it, the queue's own code before the landing that brought it): "
                      f"they are not edited, and stand as published once a checkpoint has published them")
+    if carried:
+        notes.append(f"{carried} line(s) of the queue's log ({QUEUE_LOG}) that name this machine's home directory are dated no later "
+                     f"than {CUT_OVER // 60} minutes after the rule against it arrived on this line: the code that was running when it "
+                     f"landed wrote them, the log is never edited, and they stand as published once a checkpoint has published them")
     return errors, notes
 
 

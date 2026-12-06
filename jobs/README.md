@@ -931,17 +931,33 @@ force, not from what a revision's record says.
 **The runtimes a plan pins.** A plan may pin the JDK a role runs on: `environments.ROLE` with a `match` (`exact`:
 one release, as its `release` file states it; `compatible`: a feature version), a `version`, and optionally a
 `vendor`, a `treeSha256` or a `jdkId`. These are inputs of the setup. `expand` reads them into the request's case
-(`planPins`), and for a case that uses the task template it makes a release that is pinned exactly one of the
-template's (`jdkExact`), so the JDK is a tool of the case, the lock pins its tree and every task of the case holds
-it. Two releases of one feature version in one case are refused. `record` then holds each pin against the JDK the
-role will run on, read as the handoff and the gate read it (`setup.runtime_stops`): for the observation and the
-checker, the JDK the launcher's exact pin selects among those its task holds, else the build's; for the compiler
-and the upstream tests, the build's. A pin that is not met is withheld at the stage `plan` (`runtime-pin`), in the
-gate's own words, and `record` exits 1, as it does for a task the plan names that nothing serves. A role that
-another setup serves (`environments.ROLE.setup`) is that setup's, and a `compatible` pin on the launcher is met
-only by the build's own JDK: build on that feature version, or have the plan pin the release exactly. Until
-2026-12-06 nothing a setup read said these pins: Reactor Core #3707's plan pinned its caller and its checker to
-21.0.13+9-LTS, and the proof stage's gate was the first to compare that with the JDK 8 the handoff named.
+(`planPins`) every time it runs, so a revised plan replaces them and a pin the plan dropped is gone. For a case
+that uses the task template, the template is given each release that is pinned exactly as one of its own, beside
+any the case names itself (`jdkExact`, which stays as the case wrote it): the JDK is then a tool of the case, the
+lock pins its tree and every task of the case holds it. A release this machine does not hold is asked for as its
+publisher names it, without the `-LTS` a `release` file ends in; the plan's own words stay in `planPins`. Two
+releases of one feature version in one case are refused for that case alone, with whose the other one is (the
+case's own `jdkExact`, or another role of the same plan): `expand` writes the request's other cases, says the
+refused one under `refused`, and exits 1.
+
+`record` then holds each pin against the JDK the role will run on, read as the handoff and the gate read it
+(`setup.runtime_stops`):
+
+- **the observation and the checker** run on the launcher's JDK: the one the launcher's `jdkId` names, else the
+  one its exact pin selects among those its task holds (the build's own first), else the build's;
+- **the compiler and the upstream tests** run on the JDK the role's own `jdkId` names, else on the build's;
+- **a role that names a `jdkId`** is met only where its task holds that JDK;
+- **several held trees of the pinned release**, none of them the build's, stop the handoff as a whole, and are said
+  once, as the gate says them ("multiple pinned JDKs match").
+
+A pin that is not met is withheld at the stage `plan` (`runtime-pin`), in the gate's own words, and `record` exits
+1, as it does for a task the plan names that nothing serves. A role that another setup serves
+(`environments.ROLE.setup`) is that setup's, and a `compatible` pin on the launcher is met only by the build's own
+JDK: build on that feature version, or have the plan pin the release exactly. A test reads every setup on the line
+that has pins and a handoff both ways, the record's and the gate's, and fails where they differ
+(`jobs/test_plan_tasks.py`). Until 2026-12-06 nothing a setup read said these pins: Reactor Core #3707's plan
+pinned its caller and its checker to 21.0.13+9-LTS, and the proof stage's gate was the first to compare that with
+the JDK 8 the handoff named.
 
 **A request that a later assessment reuses.** A reassessment of a comparison uses the first assessment's request
 and receipts (its comparison record names the request and the case, `setup.created: false`). The request's case
@@ -951,10 +967,13 @@ narrowed checkout does not hold. `setup.py` therefore reads the request for the 
 the queue runs the command itself. That comparison must name this request and one of its cases, and is held to
 the same pull request and revisions as any comparison. The case's plan is then the plan beside it. The routing
 index is the one the run was given; the same bytes under another name are the same index, and a run that was
-given none reads the later assessment's own copy beside its brief (`llm-dlc/loops/ENTRY-brief.routing.json`).
-`record` writes the page it is given (`--into`) and leaves the request's own `setup-record.json` as its setup
-wrote it, since a later assessment's phase may not land that folder, and a command that edits the request writes
-it with the comparison it names on file. Jackson Core #1825's third assessment could run neither `check` nor
+given none reads the later assessment's own copy beside its brief (`llm-dlc/loops/ENTRY-brief.routing.json`) where
+that copy holds the bytes the request pins. A copy with other bytes is no index of this request, and is refused
+where the request's own is not in the checkout either. `record` writes the page it is given (`--into`) and leaves
+the request's own `setup-record.json` as its setup wrote it, since a later assessment's phase may not land that
+folder. A command that edits the request writes it with the comparison it names on file, and `expand` writes
+nothing of the later assessment's plan into it: the case keeps the pins and the plan's tasks it has, and what the
+later plan pins and names beyond them is printed under `leftAsFiled`. Jackson Core #1825's third assessment could run neither `check` nor
 `record` nor `judge` from its view on 2026-12-06, and the watcher wrote its record from the default checkout.
 
 A mapping is a record of its own. `map` keeps it under its digest beside the request

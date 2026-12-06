@@ -137,6 +137,12 @@ def delegate(q, root: Path, source: Path) -> dict:
             if repeated and repeated != member["url"]:
                 raise q.Problem(f"{member['slot']} is of {member['url']} and repeats {member['of']['slot']} of round "
                                 f"{member['of']['round']}, which was of {repeated}: a repeat names an attempt of its own pull request")
+            if policy := _sealed_by_policy(home, first, member["of"]["slot"]):
+                # The texts say it (rounds.POLICY_NOTE), and until 2026-12-06 nothing held a declaration to it: with a
+                # member's own settings a reassessment on another client was the reroute the policy rules out.
+                raise q.Problem(f"{member['slot']} repeats {member['of']['slot']} of round {member['of']['round']}, which is "
+                                f"{rounds.POLICIES.get(policy.get('policy')) or 'held by policy'}: {rounds.POLICY_NOTE}. No "
+                                f"reassessment of the same material is declared")
             if member["assessment"] == (first.get("assessments") or {}).get(member["of"]["slot"]):
                 raise q.Problem(f"{member['slot']} repeats a sealed first attempt under the same assessment key: a repeat after the "
                                 f"seal has a key of its own")
@@ -169,6 +175,16 @@ def delegate(q, root: Path, source: Path) -> dict:
                      f"and end the turn. The watcher answers `await-round`; once your run has landed with this declaration "
                      f"the queue releases the round, and this brief is started again with its results. Don't wait for "
                      f"the round yourself, and don't work its cases")}
+
+
+def _sealed_by_policy(home: Path, state: dict, slot: str) -> dict | None:
+    """The sealed outcome of SLOT in the round STATE (a brief's record of one of its rounds) when that is
+    `held-by-policy`, read from the round's receipt; None for any other outcome and for a receipt that cannot be read."""
+    try:
+        receipt = json.loads((home / state["results"]).read_bytes())
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return next((row for row in rounds.policy_held(receipt) if row.get("slot") == slot), None)
 
 
 def withdraw(q, root: Path, name: str, round_: str, reason: str) -> dict:
@@ -324,9 +340,14 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
             child = next((e for _, e in carriers(q, current, name, round_).get(member["slot"]) or []), None)
             if child is None:
                 try:
-                    # Its view is resolved before anything is generated for it: a view that cannot be given as
+                    # What its phases would be started with is resolved and checked before anything is submitted
+                    # for it (resolve_member): a refusal there leaves no entry. Until 2026-12-06 the check came after
+                    # the submission, and the entry of a member refused for its proving session stayed in the queue
+                    # as a case of nobody's, which was then worked on the kind's defaults.
+                    # Its view is resolved before anything is generated for it too: a view that cannot be given as
                     # declared refuses the member, with the reason, and the member stays in the denominator.
-                    made = view_refusal(q, root, declaration["views"][member["view"]]) or q.submit_member(root, declaration, member)
+                    made = (settings_refusal(q, current, declaration, member, family)
+                            or view_refusal(q, root, declaration["views"][member["view"]]) or q.submit_member(root, declaration, member))
                 except q.project_pr.Unreachable as exc:
                     # Nothing is known about the member: no record is written for it (a record is for good), the
                     # members behind it are not asked for in this call, and the next call asks again.
@@ -342,6 +363,10 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
                         try:
                             bind(q, fresh, child, declaration, member, family)
                         except families.Problem as exc:
+                            if made.get("new") and not (child.get("member") or child.get("runs") or child.get("done")):
+                                # The entry this release made for it is nobody's now: it leaves the queue with the
+                                # refusal, as one whose pins differ does (brief_queue.submit_member).
+                                child.update(state="removed", disposition=f"refused: {exc}", ended=q.now())
                             refused, child = {"why": str(exc)}, None
         record = q.recordable(root, rounds.membership_record(declaration, member, child, family=family, outcome=refused, admitted={
             "at": q.now(), "by": q.who(), "line": q.line(root), "epoch": (q.read(root).get("families") or {}).get("epoch"),
@@ -448,6 +473,64 @@ def member_settings(q, data: dict, child: dict, family: str, member: dict) -> tu
     return table, origin
 
 
+def prospective(q, data: dict) -> dict:
+    """A Proof Workflow entry as a submission makes it (brief_queue.submit_project), on no queue: what a member's
+    phases would be started with can be resolved from it before any entry is made."""
+    return {"name": "-", "project": "-", "state": "queued", "done": [], "runs": {}, "kind": "pull-requests",
+            "settings": {"generate": q.single_run.GENERATE_MODEL}, "auto": ["generate"],
+            **({q.SETTINGS_BY: "kind"} if data.get("kinds") else {})}
+
+
+def resolve_member(q, data: dict, child: dict, family: str, member: dict, view: dict) -> tuple[dict, dict, str | None]:
+    """A member's resolved settings (member_settings), where each came from, and the key of the proving session its
+    domain phase is a turn of (None: a session of its own), or families.Problem saying why no entry may work it so:
+
+      - its proving session is another client's, or a key that is not on record;
+      - its view narrows its checkout (any view but the line as it stands) and its round names a shared session for
+        it: the session's one checkout is not narrowed, and the session knows the cases before it. When only the
+        family's settings name the session, the member works in a session of its own, and its record says why;
+      - a phase whose client, model or effort the family or the round named resolves to three that do not go
+        together (agent_client.plan): found here, and not at the phase's start after the phases before it were
+        paid for. A phase that has its kind's own three is the kinds' file's to keep right, and is not asked about.
+
+    CHILD is the member's entry, or `prospective` before one is made."""
+    table, origin = member_settings(q, data, child, family, member)
+    session, client = table["domain"]["session"], table["domain"]["client"]
+    if session != "fresh" and view.get("mode") not in (None, "ordinary"):
+        if origin["domain"]["session"] == "the round's declaration":
+            raise families.Problem(f"it works under the view {view.get('name')}, which is `{view['mode']}`, and its round names the "
+                                   f"proving session `{session}` for it: a case that shares a session works in the session's one "
+                                   f"checkout, which is not narrowed to a view")
+        session = table["domain"]["session"] = "fresh"
+        origin["domain"]["session"] = (f"its view {view.get('name')} is `{view['mode']}`: a session of its own, whatever the "
+                                       f"family {family} says for its members")
+    key = None
+    if session != "fresh":
+        key = f"{family}/{client}" if session == "family" else session
+        if key.rsplit("/", 1)[1] != client:
+            raise families.Problem(f"its domain phase is worked by {client}, and the proving session {key} is "
+                                   f"{key.rsplit('/', 1)[1]}'s: a session is continued by the client that keeps it")
+        if session != "family" and key not in (data.get("proving") or {}):
+            raise families.Problem(f"no proving session {key} is on record ({', '.join(sorted(data.get('proving') or {})) or 'none is'}): "
+                                   f"`family` names this family's own, which is started with its first case")
+    named = {phase for phase, fields in origin.items() if any(where != "its kind's settings" for f, where in fields.items() if f != "session")}
+    wrong = rounds.triple_problems(table, q.single_run.agent_client.plan, q.single_run.SETUP_CLIENT, named)
+    if wrong:
+        raise families.Problem(f"{'; '.join(wrong)}. What the family and the round say for a phase names a client, a model and "
+                               f"an effort that go together (`brief_queue.py rounds` shows where each came from)")
+    return table, origin, key
+
+
+def settings_refusal(q, data: dict, declaration: dict, member: dict, family: str) -> dict | None:
+    """Why no entry is submitted for MEMBER, as {"refused": ...}, or None: what its phases would be started with
+    cannot be given as the family and the round say it (resolve_member), asked of a submission that is not made yet."""
+    try:
+        resolve_member(q, data, prospective(q, data), family, member, declaration["views"][member["view"]])
+    except families.Problem as exc:
+        return {"refused": {"blocker": "settings", "why": str(exc)}}
+    return None
+
+
 def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: str) -> None:
     """Make CHILD the queue entry of MEMBER: its membership, its inherited family, what it may write and its view."""
     parent, round_ = declaration["parent"], declaration["round"]
@@ -459,17 +542,7 @@ def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: st
         raise families.Problem(f"its question is being worked already, by {child['name']} ({child.get('state')}), outside this round: a "
                                f"fresh attempt has an assessment key of its own, and a review that exists is taken with an "
                                f"`observe` member")
-    table, origin = member_settings(q, data, child, family, member)
-    session = table["domain"]["session"]
-    key = None
-    if session != "fresh":
-        key = f"{family}/{table['domain']['client']}" if session == "family" else session
-        if key.rsplit("/", 1)[1] != table["domain"]["client"]:
-            raise families.Problem(f"its domain phase is worked by {table['domain']['client']}, and the proving session {key} is "
-                                   f"{key.rsplit('/', 1)[1]}'s: a session is continued by the client that keeps it")
-        if session != "family" and key not in proving.record(data):
-            raise families.Problem(f"no proving session {key} is on record ({', '.join(sorted(proving.record(data))) or 'none is'}): "
-                                   f"`family` names this family's own, which is started with its first case")
+    table, origin, key = resolve_member(q, data, child, family, member, declaration["views"][member["view"]])
     child["member"] = {"parent": parent, "family": family, "round": round_, "slot": member["slot"], "position": member["position"],
                        "assessment": member["assessment"], "arm": member["arm"], "attempt": member["attempt"],
                        "planSha256": declaration["planSha256"], "record": str(member_path(parent, round_, member["slot"])),
@@ -801,7 +874,8 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
     # is returned to with a summary the line does not hold.
     if not _logged(q, root, "settled", name, receipt["sealSha256"]):
         q.log(root, "settled", name, round=round_, sealSha256=receipt["sealSha256"], results=str(target),
-              byOutcome=receipt["denominator"]["byOutcome"], blockers=len(receipt["blockers"]), exposures=len(receipt["exposures"]))
+              byOutcome=receipt["denominator"]["byOutcome"], blockers=len(rounds.blocked(receipt)),
+              **({"heldByPolicy": len(held)} if (held := rounds.policy_held(receipt)) else {}), exposures=len(receipt["exposures"]))
     q.commit(root, [str(target), str(summary), *published, q.LOG], f"Seal round {round_} of {name}",
              f"Every membership of round {round_} of the brief {name} has a landed report or a recorded disposition "
              f"({', '.join(f'{n} {s}' for s, n in sorted(receipt['denominator']['byOutcome'].items()))}). The results receipt "
@@ -1213,6 +1287,7 @@ def status(q, root: Path, data: dict) -> list[dict]:
                     **({"settings": member["settings"]} if member.get("settings") else {}),
                     **({"provingSession": member["proving"], "label": member.get("label")} if member.get("proving") else {}),
                     **({"waitsFor": child["scopeHeld"]} if child.get("scopeHeld") else {}),
+                    **({"inbox": busy} if due == "domain-start" and key != "deadLetter" and (busy := proving.busy(data, child)) else {}),
                     **({"ended": ended} if (ended := ended_unlanded(q, root, child, due)) and key != "deadLetter" else {}),
                     **({"blocker": (child.get("deadLetter") or {}).get("blocker")} if key == "deadLetter" else {}),
                     **({"problem": child["problem"]} if child.get("problem") else {})})

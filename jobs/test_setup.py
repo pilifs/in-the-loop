@@ -187,6 +187,7 @@ class TheRequestAndTheRecord(unittest.TestCase):
             self.assertIn("g:a:1: file://~/.cache/in-the-loop/made-up-mirror/g/a/1/a-1.pom: no such file", held["withheld"][0]["why"])
             self.assertEqual(setup.portable({"kept": f"{home}/.cache/tree", "n": 3, "in": ["-home-made-up-reader-code-x"]}),
                              {"kept": "~/.cache/tree", "n": 3, "in": ["-home-user-code-x"]})
+            self.assertEqual(setup.portable({"read": (f"{home}/a", [f"{home}"])}), {"read": ["~/a", ["~"]]}, "a tuple too, and the home at the end of a text")
             # What the tools read to find those files keeps the path they need.
             self.assertEqual((asked["resolveFrom"][0], place.read_bytes()), (mirror, before))
 

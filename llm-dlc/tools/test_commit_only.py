@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import os
 import subprocess
 import sys
@@ -299,6 +300,137 @@ class NoHomeInWhatIsPublishedAsWritten(unittest.TestCase):
         self.assertEqual(run_common.home_forms(), sync.home_literals())
         self.assertEqual(sync.home_named(f"{self.HOME}/a and {self.HOME}/b and -home-made-up-reader-x"), 3)
         self.assertEqual(sync.home_named(run_common.portable(f"{self.HOME}/a and -home-made-up-reader-x")), 0)
+
+    def test_a_name_that_only_holds_the_homes_words_is_refused_as_the_redactor_reads_it_and_the_refusal_says_so(self):
+        # The redactor's two literals have no boundary, and the check after a commit reads the manifest's copy of the
+        # message with them: a message that passed here with `/home/made-up-readers` in it would be that check's error.
+        # So such a name is refused too, and whoever is refused is told that it is not the home it was taken for.
+        self.assertEqual((sync.home_named(f"{self.HOME}/a, {self.HOME}. and -home-made-up-reader-code-x"), sync.home_in_other_names(
+            f"{self.HOME}/a, {self.HOME}. and -home-made-up-reader-code-x")), (3, 0))
+        others = f"{self.HOME}s/x, /mnt/backup{self.HOME}/x, {self.HOME}.bak and --go-home-made-up-reader"
+        self.assertEqual((sync.home_named(others), sync.home_in_other_names(others)), (4, 4))
+        err = io.StringIO()
+        with mock.patch.object(sync, "beside", side_effect=AssertionError("no commit is made")), contextlib.redirect_stderr(err):
+            self.assertEqual(sync.cmd_commit(["-m", "Read the other user's files", "-m", f"They are in {self.HOME}s/x, beside {self.HOME}/y"]), 2)
+        self.assertIn("names this machine's home directory (2 time(s))", err.getvalue())
+        self.assertIn("1 of them is another name that holds the home's words", err.getvalue())
+        self.assertNotIn(self.HOME, err.getvalue())
+        self.assertEqual(sync.without_home(others), "~s/x, /mnt/backup~/x, ~.bak and --go-home-user")
+
+    def test_a_reason_for_the_allow_list_that_names_the_home_is_refused_before_anything_is_recorded(self):
+        # Until 2026-12-06 `allow propose` wrote the list and then asked for the commit: with nothing else changed the
+        # commit was refused and the proposal stayed uncommitted, and with other work in the working copy it was made
+        # by `jj commit` directly, with the path in its message.
+        nothing = AssertionError("nothing is read or written for a refused reason")
+        err = io.StringIO()
+        with mock.patch.object(sync, "load_allowlist", lambda: {}), mock.patch.object(sync, "save_allowlist", side_effect=nothing), \
+                mock.patch.object(sync, "load_findings_cache", side_effect=nothing), contextlib.redirect_stderr(err):
+            self.assertEqual(sync.cmd_allow(["propose", "0a1b2c3d", "--reason", f"the mirror under {self.HOME}/.cache is this machine's own"]), 2)
+        self.assertIn("nothing was proposed: the reason names this machine's home directory", err.getvalue())
+        self.assertNotIn(self.HOME, err.getvalue())
+        self.assertIsNone(sync.reason_names_home("the mirror under ~/.cache is this machine's own", "proposed"))
+        # A reason on file from before (an approval of an old proposal): the list's own commit carries no home, by
+        # either way it is made.
+        said = []
+        self.enterContext(mock.patch.object(sync, "ALLOWLIST", self.root / "llm-dlc/allowlist.json"))
+        # Other work in the working copy: the list alone is committed, by `jj commit` directly.
+        with mock.patch.object(sync, "jj", lambda *args: said.append(args) or subprocess.CompletedProcess(args, 0, "", "")), \
+                mock.patch.object(sync, "jj_commits", lambda *a, **k: [{"description": ""}]), \
+                mock.patch.object(sync, "uncommitted_work", lambda: ["lib/a.txt", "llm-dlc/allowlist.json"]), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(sync.commit_allowlist_file("Allow list: a person approved 0a1b2c3d", f"0a1b2c3d  path: under {self.HOME}/.cache"), 0)
+        (command,) = said
+        self.assertEqual((command[0], command[-1]), ("commit", "Allow list: a person approved 0a1b2c3d\n\n0a1b2c3d  path: under ~/.cache"))
+        given = []
+        with mock.patch.object(sync, "jj_commits", lambda *a, **k: [{"description": ""}]), mock.patch.object(sync, "uncommitted_work", lambda: []), \
+                mock.patch.object(sync, "cmd_commit", lambda args: given.append(args) or 0):
+            sync.commit_allowlist_file("Allow list", f"under {self.HOME}/.cache")
+        self.assertEqual(given, [["-m", "Allow list", "-m", "under ~/.cache"]])
+
+    def test_the_lines_a_diff_adds_are_read_by_its_hunks_and_a_file_by_its_own_name(self):
+        diff = ("diff --git a/llm-dlc/loops/plus.md b/llm-dlc/loops/plus.md\nindex 1111111..2222222 100644\n--- a/llm-dlc/loops/plus.md\n+++ b/llm-dlc/loops/plus.md\n"
+                "@@ -1 +1,3 @@\n-- a/was.md\n+++ b/llm-dlc/loops/other.md\n+second\n+@@ -9 +9 @@ not a hunk\n\\ No newline at end of file\n"
+                "@@ -7,0 +10 @@\n+tenth\n"
+                'diff --git "a/llm-dlc/loops/a \\"quoted\\" name.md" "b/llm-dlc/loops/a \\"quoted\\" name.md"\n--- "a/llm-dlc/loops/a \\"quoted\\" name.md"\n'
+                '+++ "b/llm-dlc/loops/a \\"quoted\\" name.md"\n@@ -0,0 +1 @@\n+one\n'
+                "diff --git a/llm-dlc/loops/sp ace.md b/llm-dlc/loops/sp ace.md\n--- a/llm-dlc/loops/sp ace.md\t\n+++ b/llm-dlc/loops/sp ace.md\t\n@@ -2 +2 @@\n-old\n+new\n"
+                "diff --git a/llm-dlc/loops/gone.md b/llm-dlc/loops/gone.md\ndeleted file mode 100644\n--- a/llm-dlc/loops/gone.md\n+++ /dev/null\n@@ -1 +0,0 @@\n-it was here\n")
+        self.assertEqual(sync.added_lines(diff), {
+            "llm-dlc/loops/plus.md": {1: "++ b/llm-dlc/loops/other.md", 2: "second", 3: "@@ -9 +9 @@ not a hunk", 10: "tenth"},
+            'llm-dlc/loops/a "quoted" name.md': {1: "one"}, "llm-dlc/loops/sp ace.md": {2: "new"}})
+
+    def test_a_file_with_any_name_is_read_and_a_line_that_looks_like_a_header_names_no_other_file(self):
+        # Until 2026-12-06 git's quoting of a name outside ASCII hid the file from the check altogether, and a line of
+        # a record that began `++ b/` gave the lines after it to the file it seemed to name.
+        self.jj("bookmark", "create", "main", "-r", "@-")
+        self.jj("config", "set", "--repo", 'revset-aliases."trunk()"', "main")
+        self.write("llm-dlc/loops/café.md", f"{self.HOME}/x\n")
+        self.write("llm-dlc/loops/plus.md", f"++ b/llm-dlc/loops/other.md\nthe brief is {self.HOME}/briefs/x.md\n")
+        self.write("llm-dlc/loops/sp ace.md", f"{self.HOME}/y\n")
+        self.jj("commit", "-m", "three records")
+        errors, _ = sync.record_home_lines()
+        self.assertEqual([error.split(" names this machine's home directory")[0] for error in errors],
+                         ["llm-dlc/loops/café.md", "llm-dlc/loops/plus.md", "llm-dlc/loops/sp ace.md"])
+        self.assertIn("(line 2)", errors[1])
+
+    def test_a_line_the_published_line_holds_stands_though_this_line_forked_before_it_was_published(self):
+        # `develop` moves on with such a line; a workspace made before that takes a copy of it into a brief, and has
+        # not merged `develop`. Until 2026-12-06 what stands was read from the commit the two lines share.
+        line = '{"action": "dead-letter", "blocker": {"why": "%s/code/the-checkout/x.md has no record"}}\n' % self.HOME
+        self.jj("bookmark", "create", "fork", "-r", "@-")
+        self.write("llm-dlc/loops/queue.jsonl", line)
+        self.jj("commit", "-m", "what the published line gained after the fork")
+        self.jj("bookmark", "create", "main", "-r", "@-")
+        self.jj("config", "set", "--repo", 'revset-aliases."trunk()"', "main")
+        self.jj("new", "fork")
+        self.write("llm-dlc/loops/x-brief.md", "# The brief\n\n    " + line + f"\nand its own: {self.HOME}/briefs/x.md\n")
+        self.jj("commit", "-m", "a copy of a published line, and a line of this workspace's own")
+        (error,), notes = sync.record_home_lines()
+        self.assertIn("llm-dlc/loops/x-brief.md names this machine's home directory in 1 line(s) the published line does not hold (line 5)", error)
+        self.assertIn("1 different line(s) of the queue's records", notes[0])
+
+    def test_a_line_of_the_log_that_the_code_before_the_rule_wrote_and_a_commit_with_the_rule_carried_is_counted(self):
+        # A call of the queue that is running when the landing brings the rule goes on with the code it loaded, and
+        # what it writes is committed by the `sync.py` on disk, which has the rule. The log is never edited: such a
+        # line is counted for the hour after the rule arrived, by the time the line itself gives.
+        from datetime import datetime, timedelta, timezone
+        at = lambda minutes: (datetime.now(timezone.utc) + timedelta(minutes=minutes)).isoformat(timespec="seconds").replace("+00:00", "Z")    # noqa: E731
+        line = lambda action, time: json.dumps({"time": time, "action": action, "blocker": {"why": f"{self.HOME}/code/the-checkout/x.md has no record"}}) + "\n"   # noqa: E731
+        self.write("llm-dlc/tools/sync.py", "def cmd_check():\n    pass\n")
+        self.write("llm-dlc/loops/queue.jsonl", '{"action": "add"}\n')
+        self.jj("commit", "-m", "what the published line holds")
+        self.jj("bookmark", "create", "main", "-r", "@-")
+        self.jj("config", "set", "--repo", 'revset-aliases."trunk()"', "main")
+        self.write("llm-dlc/tools/sync.py", "def cmd_check():\n    pass\n\n\ndef record_home_lines():\n    pass\n")
+        self.jj("commit", "-m", "the landing that brings the rule")
+        self.write("llm-dlc/loops/queue.jsonl", '{"action": "add"}\n' + line("dead-letter", at(2)))
+        self.jj("commit", "-m", "the running call's next commit of its log")
+        errors, notes = sync.record_home_lines()
+        self.assertEqual(errors, [])
+        self.assertIn("1 line(s) of the queue's log (llm-dlc/loops/queue.jsonl) that name this machine's home directory are dated no later than 60 minutes "
+                      "after the rule against it arrived on this line", notes[0])
+        # Two hours on, the code that writes the log is the new one, which cannot write such a line: one that is there
+        # is an error. So is a line that gives no time of its own, and a line of any other record whenever it was written.
+        self.write("llm-dlc/loops/queue.jsonl", '{"action": "add"}\n' + line("dead-letter", at(2)) + line("unblocked", at(125))
+                   + line("release", at(3)).replace('"time"', '"when"'))
+        self.write("llm-dlc/loops/rounds/x/1/results/r.md", f"| a | blocked | {self.HOME}/code/the-checkout/y.md is gone |\n")
+        self.jj("commit", "-m", "later lines")
+        errors, notes = sync.record_home_lines()
+        self.assertEqual(len(errors), 2, errors)
+        self.assertIn("llm-dlc/loops/queue.jsonl names this machine's home directory in 2 line(s) the published line does not hold (line 3 is the first)", errors[0])
+        self.assertTrue(errors[1].startswith("llm-dlc/loops/rounds/x/1/results/r.md names"))
+        self.assertEqual(len(notes), 1)
+
+    def test_a_setups_own_record_in_json_is_held_to_it_and_a_record_that_is_gone_is_not_read(self):
+        self.write("verification/setups/made-up/setup-record.json", '{\n  "resolveFrom": ["file://%s/.cache/mirror/"]\n}\n' % self.HOME)
+        self.write("llm-dlc/loops/old.md", f"{self.HOME}/x\n")
+        self.jj("commit", "-m", "what the published line holds")
+        self.jj("bookmark", "create", "main", "-r", "@-")
+        self.jj("config", "set", "--repo", 'revset-aliases."trunk()"', "main")
+        (self.root / "llm-dlc/loops/old.md").unlink()
+        self.write("verification/setups/another/setup-record.json", '{\n  "resolveFrom": ["file://%s/.cache/another/"]\n}\n' % self.HOME)
+        self.jj("commit", "-m", "one record gone, one new")
+        (error,), _ = sync.record_home_lines()
+        self.assertIn("verification/setups/another/setup-record.json names this machine's home directory in 1 line(s) the published line does not hold (line 2)", error)
 
 
 if __name__ == "__main__":

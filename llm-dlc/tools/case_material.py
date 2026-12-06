@@ -20,7 +20,16 @@ material. What is worth having under either is here.
       Run COMMAND, put what it prints into FILE, and print one line of JSON in its place: the path, the SHA-256,
       the bytes and lines, and for a `javap` listing or a diff a count of what it holds. A disassembly, a class
       file's bytes, a whole diff or a hex dump is then in a file, named by path and digest, and not in the
-      conversation. The command's exit status is this command's.
+      conversation. The command's exit status is this command's (128 + N for one a signal N ended).
+      FILE is written only when the command has ended by itself: its output goes to a file beside it first, so a
+      file kept earlier under that name survives a command that cannot start. What a command that was killed
+      had printed is kept as FILE.partial, and the line says `"complete": false`; an exit status other than 0 is
+      the command's own word (`diff` says 1 for files that differ) and is in the line as `exit`.
+
+  python3 llm-dlc/tools/case_material.py named FILE [--summary javap|diff|observation]
+      The same line for a file that is already there, such as the result a registered helper wrote: its path,
+      SHA-256, bytes and lines, and for `observation` (a `project-bytecode-observation/v1` result) its status and
+      how many methods, instruction rows or sides it holds. Nothing of the file's content is printed.
 
 The checks are plain patterns over text: they know nothing of the case, miss a paraphrase, and can mark an
 innocent line. What each looks for is in CHECKS, with what to write instead.
@@ -32,9 +41,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 # What each check is for, as its findings say it.
@@ -83,13 +94,20 @@ _SEARCH = re.compile(
     r"|\bbreak(?:s|ing)?\s+(?:into|out of)\b", re.I)
 
 
+def _lines(text: str) -> list[str]:
+    """TEXT by its newlines, as an editor and `grep -n` number its lines. `str.splitlines` also breaks at a form
+    feed, a file separator and U+2028, which put a finding a line or more below where a reader finds it."""
+    lines = text.split("\n")
+    return lines[:-1] if lines and lines[-1] == "" else lines
+
+
 def findings(text: str, name: str = "") -> list[dict]:
     """What TEXT (a prompt, a brief, a hint; NAME is its file's name, if it has one) holds that CHECKS name, in the
     order of its lines: {"check", "line", "what"}."""
     found = []
     if name and (word := _looking(Path(name).stem)):
         found.append({"check": "named-for-the-looking", "line": 0, "what": f"the file's name, {Path(name).name} ({word})"})
-    lines = text.splitlines()
+    lines = _lines(text)
     run = 0
     for n, line in enumerate([*lines, ""], 1):
         if _INSTRUCTION.match(line):
@@ -116,7 +134,10 @@ def findings(text: str, name: str = "") -> list[dict]:
     # A diff pasted whole gives a finding a line: one for each stretch is enough to say where.
     kept, last = [], None
     for row in found:
-        if row["check"] == "raw-listing" and last and last["check"] == "raw-listing" and last["what"] == row["what"] and row["line"] - last["line"] <= 40:
+        # Measured from where the stretch has come to, not from where it began: until 2026-12-06 a diff of 50,000
+        # lines was a finding every 41 lines, and what `given` counts grew with a listing's length.
+        if (row["check"] == "raw-listing" and last and last["check"] == "raw-listing" and last["what"] == row["what"]
+                and row["line"] - last.get("line_to", last["line"]) <= 40):
             last["line_to"] = row["line"]
             continue
         kept.append(row)
@@ -166,7 +187,7 @@ def given(root: Path, paths: list[str]) -> list[dict]:
 
 
 def _summary(kind: str | None, text: str) -> dict:
-    lines = text.splitlines()
+    lines = _lines(text)
     if kind == "javap":
         return {"classes": sum(1 for line in lines if re.match(r"^(?:[\w$]+ )*(?:class|interface|enum) [\w.$/]+", line)),
                 "methods": sum(1 for line in lines if line.strip() == "Code:"),
@@ -175,20 +196,68 @@ def _summary(kind: str | None, text: str) -> dict:
         return {"files": sum(1 for line in lines if line.startswith("diff --git ")),
                 "added": sum(1 for line in lines if line.startswith("+") and not line.startswith("+++")),
                 "removed": sum(1 for line in lines if line.startswith("-") and not line.startswith("---"))}
+    if kind == "observation":
+        # What a registered class question's helper wrote (verification/experiments/pr-intake-routing): its status and
+        # how much it holds, none of its rows.
+        try:
+            held = json.loads(text)
+        except ValueError:
+            return {"status": None}
+        held = held if isinstance(held, dict) else {}
+        methods = [m for m in held.get("methods") or [] if isinstance(m, dict)]
+        return {"status": held.get("status"),
+                **({"methods": len(methods), "instructions": sum(len(m.get("instructions") or []) for m in methods)} if "methods" in held else {}),
+                **({"sides": len(held["sides"])} if isinstance(held.get("sides"), dict) else {})}
     return {}
 
 
-def keep(to: Path, command: list[str], kind: str | None = None) -> tuple[int, dict]:
-    """Run COMMAND with its output into TO, and give its exit status and the line that stands for the output."""
-    to = Path(to).expanduser()
+STDERR_LINES, STDERR_WIDTH, STDERR_TAIL = 3, 300, 16 * 1024   # what the line carries of a command's stderr: its last lines, each cut
+
+
+def shown(path: Path | str) -> str:
+    """PATH as the printed line names it: as it was given when it is relative, and with `~` for the user's home
+    otherwise. The line is what goes into the conversation and from there into a record, and neither names this
+    machine's home (sync.py, home_literals)."""
+    text, home = str(path), str(Path.home())
+    return "~" + text[len(home):] if text == home or text.startswith(home + "/") else text
+
+
+def named(path: Path | str, kind: str | None = None, name: Path | str | None = None) -> dict:
+    """The line that stands for the file at PATH: where it is (NAME, if it is to be named otherwise), its digest,
+    its size and, for a KIND, a count of what it holds."""
+    data = Path(path).expanduser().read_bytes()
+    return {"kept": shown(name if name is not None else path), "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "lines": data.count(b"\n"),
+            **_summary(kind, data.decode(errors="replace"))}
+
+
+def keep(to: Path | str, command: list[str], kind: str | None = None) -> tuple[int, dict]:
+    """Run COMMAND with its output into TO, and give its exit status and the line that stands for the output.
+
+    The output is written beside TO and takes its name when the command has ended by itself, whatever its exit
+    status: a command that cannot start (a mistyped name) writes nothing, and until 2026-12-06 it emptied a file
+    kept earlier under that name. A command a signal ended leaves what it had printed as TO.partial, and TO as
+    it was. What this process leaves when it is killed itself is the file beside TO, whose name says what it is
+    (`.NAME.PID.partial`). The command's stderr is not kept: the line carries its last lines, each cut short."""
+    given, to = to, Path(to).expanduser()
     to.parent.mkdir(parents=True, exist_ok=True)
-    with open(to, "wb") as out:
-        done = subprocess.run(command, stdout=out, stderr=subprocess.PIPE)
-    data = to.read_bytes()
-    errors = done.stderr.decode(errors="replace").strip().splitlines()
-    return done.returncode, {"kept": str(to), "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "lines": data.count(b"\n"),
-                             **_summary(kind, data.decode(errors="replace")), "exit": done.returncode,
-                             **({"stderr": errors[-3:]} if errors else {})}
+    half = to.with_name(f".{to.name}.{os.getpid()}.partial")
+    try:
+        with open(half, "wb") as out, tempfile.TemporaryFile(dir=to.parent) as err:
+            done = subprocess.run(command, stdout=out, stderr=err)
+            err.seek(max(0, err.seek(0, os.SEEK_END) - STDERR_TAIL))
+            errors = err.read().decode(errors="replace").strip().splitlines()
+    except BaseException:
+        half.unlink(missing_ok=True)        # it could not start, or this command was interrupted: nothing is kept, and nothing was replaced
+        raise
+    ended = done.returncode >= 0
+    status = done.returncode if ended else 128 - done.returncode
+    kept = to if ended else to.with_name(to.name + ".partial")
+    os.replace(half, kept)
+    line = {**named(kept, kind, given if ended else str(given) + ".partial"), "exit": status,
+            **({} if ended else {"complete": False, "signal": -done.returncode}),
+            **({"stderr": [text if len(text) <= STDERR_WIDTH else text[:STDERR_WIDTH] + f"... ({len(text) - STDERR_WIDTH} more characters)"
+                           for text in errors[-STDERR_LINES:]]} if errors else {})}
+    return status, line
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -201,16 +270,26 @@ def main(argv: list[str] | None = None) -> int:
     kept.add_argument("--to", required=True)
     kept.add_argument("--summary", choices=("javap", "diff"))
     kept.add_argument("rest", nargs=argparse.REMAINDER)
+    there = sub.add_parser("named", help="print the same one-line summary for a file that is already there")
+    there.add_argument("file")
+    there.add_argument("--summary", choices=("javap", "diff", "observation"))
     args = parser.parse_args(argv)
+    if args.command == "named":
+        try:
+            print(json.dumps(named(args.file, args.summary), sort_keys=True))
+        except OSError as exc:
+            print(f"case_material.py: {args.file}: {exc.strerror or exc}", file=sys.stderr)
+            return 2
+        return 0
     if args.command == "keep":
         command = args.rest[1:] if args.rest[:1] == ["--"] else args.rest
         if not command:
             print("case_material.py keep --to FILE -- COMMAND [ARG ...]: name the command after `--`", file=sys.stderr)
             return 2
         try:
-            status, line = keep(Path(args.to), command, args.summary)
+            status, line = keep(args.to, command, args.summary)
         except OSError as exc:
-            print(f"case_material.py: {exc}", file=sys.stderr)
+            print(f"case_material.py: {command[0]}: {exc.strerror or exc}: nothing was kept, and {shown(args.to)} is as it was", file=sys.stderr)
             return 2
         print(json.dumps(line, sort_keys=True))
         return status

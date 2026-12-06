@@ -397,6 +397,9 @@ def uncommitted(root: Path, paths: list[str]) -> list[str] | None:
     return asked.stdout.split() if asked.returncode == 0 else None
 
 
+NOTHING_TO_COMMIT = "no commit was made: no path named after --only has a change that a commit could take"   # sync.cmd_commit's own words
+
+
 def commit(root: Path, paths: list[str], summary: str, body: str, left=uncommitted) -> str | None:
     """Commit PATHS alone, beside whatever else the working copy holds. None when it went through. Otherwise what
     was said, beginning "committed" when the commit stands and only the check after it reported (sync.py exits 1
@@ -409,7 +412,10 @@ def commit(root: Path, paths: list[str], summary: str, body: str, left=uncommitt
     if made.returncode == 0:
         return None
     said = (made.stderr or made.stdout).strip()[-500:]
-    if "no commit was made" in said:        # sync.py's words where the named paths held no change: nothing was owed
+    # sync.py's words where the named paths held no change: nothing was owed. The whole sentence: `commit` says "no
+    # commit was made" for other refusals too (a message that names this machine's home, an unclear path), and
+    # those are refusals of a commit that was owed.
+    if NOTHING_TO_COMMIT in said:
         return None
     return (f"committed; the check after the commit reported: {said}" if left(root, paths) == []
             else f"not committed: {said}")

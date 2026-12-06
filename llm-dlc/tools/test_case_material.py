@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import case_material
@@ -63,6 +64,17 @@ class WhatTheChecksName(unittest.TestCase):
                          "one finding for the stretch, not one a line")
         # A list of plain points, a commit's short id and a table are none of them.
         self.assertEqual(kinds("- first\n- second\n+ third\n\n| a | b |\n|---|---|\n\nparent `9c86d95c9cb6`, 84 states, 6 readings\n"), [])
+
+    def test_a_pasted_diff_is_one_finding_however_long_and_a_line_is_numbered_as_a_reader_numbers_it(self):
+        hunks = "\n".join(f"@@ -{n},2 +{n},3 @@" for n in range(1, 2001))
+        row, = case_material.findings(hunks)
+        self.assertEqual((row["check"], row["line"], row["line_to"]), ("raw-listing", 1, 2000), "one stretch, where a finding every 41 lines stood")
+        apart = case_material.findings("@@ -1,2 +1,3 @@\n" + "prose\n" * 60 + "@@ -9,2 +9,3 @@\n")
+        self.assertEqual([r["line"] for r in apart], [1, 62], "two listings with a page between them are two")
+        # A form feed, a file separator or U+2028 inside a line is not the end of it.
+        self.assertEqual([r["line"] for r in case_material.findings("one\ntwo \x0c still two \u2028 and \x1c so\nwe reproduce a bug\n")], [3])
+        self.assertEqual(case_material.findings("ends with no newline: we reproduce a bug")[0]["line"], 1)
+        self.assertEqual(case_material.findings("windows\r\n@@ -1,2 +1,3 @@\r\n")[0]["line"], 2)
 
     def test_a_name_for_the_looking_is_named_and_a_projects_own_words_are_not(self):
         self.assertEqual(kinds("# The share session keeps one owner\n", "verification/experiments/x/inspect_bytecode.py"), ["named-for-the-looking"])
@@ -132,38 +144,106 @@ class WhatTheChecksName(unittest.TestCase):
 
 
 class RawOutputKeptInAFile(unittest.TestCase):
-    @cost("tool")
-    def test_keep_puts_a_commands_output_into_a_file_and_prints_one_line_in_its_place(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            to = Path(tmp) / "listings" / "Pool.javap.txt"
-            tool = str(Path(__file__).with_name("case_material.py"))
-            ran = subprocess.run([sys.executable, tool, "keep", "--to", str(to), "--summary", "javap", "--",
-                                  sys.executable, "-c", f"import sys; sys.stdout.write({LISTING!r}); sys.exit(3)"], capture_output=True, text=True)
-            self.assertEqual(ran.returncode, 3, "the command's own exit status")
-            self.assertEqual(to.read_text(), LISTING)
-            self.assertEqual(len(ran.stdout.splitlines()), 1)
-            self.assertNotIn("invokevirtual", ran.stdout)
-            line = json.loads(ran.stdout)
-            self.assertEqual((line["kept"], line["sha256"], line["bytes"], line["lines"], line["methods"], line["instructions"], line["exit"]),
-                             (str(to), hashlib.sha256(LISTING.encode()).hexdigest(), len(LISTING), 6, 1, 4, 3))
-            diff = "diff --git a/A.java b/A.java\n--- a/A.java\n+++ b/A.java\n@@ -1,2 +1,2 @@\n-old\n+new\n+more\n"
-            status, line = case_material.keep(Path(tmp) / "change.diff", [sys.executable, "-c", f"print({diff!r}, end='')"], "diff")
-            self.assertEqual((status, line["files"], line["added"], line["removed"]), (0, 1, 2, 1))
-            self.assertEqual(subprocess.run([sys.executable, tool, "keep", "--to", str(to)], capture_output=True, text=True).returncode, 2)
+    def setUp(self):
+        self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.tool = str(Path(__file__).with_name("case_material.py"))
+
+    def keep(self, to, *command, summary=None):
+        return subprocess.run([sys.executable, self.tool, "keep", "--to", str(to), *(["--summary", summary] if summary else []), "--", *command],
+                              capture_output=True, text=True)
 
     @cost("tool")
-    def test_the_registered_class_question_helper_says_one_line_of_what_it_wrote(self):
-        helper = ROOT / "verification/experiments/pr-intake-routing"
-        program = ("import json, sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import inspect_bytecode as m\n"
-                   "result = Path(sys.argv[2]); outcome = json.loads(sys.argv[3]); result.write_text(json.dumps(outcome))\n"
-                   "print(m.summary(result, outcome))")
-        with tempfile.TemporaryDirectory() as tmp:
-            result = Path(tmp) / "result.json"
-            outcome = {"status": "established", "methods": [{"owner": "made/up/A", "instructions": [{"pc": 0, "op": "aload_0"}, {"pc": 1, "op": "areturn"}]}]}
-            ran = subprocess.run([sys.executable, "-c", program, str(helper), str(result), json.dumps(outcome)], capture_output=True, text=True)
-            self.assertEqual(ran.returncode, 0, ran.stderr)
-            self.assertEqual(ran.stdout.strip(), f"{result} sha256 {hashlib.sha256(result.read_bytes()).hexdigest()}: established, 1 method(s), 2 instruction row(s)")
-            self.assertNotIn("aload_0", ran.stdout)
+    def test_keep_puts_a_commands_output_into_a_file_and_prints_one_line_in_its_place(self):
+        to = self.tmp / "listings" / "Pool.javap.txt"
+        ran = self.keep(to, sys.executable, "-c", f"import sys; sys.stdout.write({LISTING!r}); sys.exit(3)", summary="javap")
+        self.assertEqual(ran.returncode, 3, "the command's own exit status")
+        self.assertEqual(to.read_text(), LISTING)
+        self.assertEqual(len(ran.stdout.splitlines()), 1)
+        self.assertNotIn("invokevirtual", ran.stdout)
+        line = json.loads(ran.stdout)
+        self.assertEqual((Path(line["kept"]).expanduser(), line["sha256"], line["bytes"], line["lines"], line["methods"], line["instructions"], line["exit"]),
+                         (to, hashlib.sha256(LISTING.encode()).hexdigest(), len(LISTING), 6, 1, 4, 3))
+        self.assertNotIn("complete", line, "a command that ended by itself said what it had to say")
+        self.assertEqual(sorted(x.name for x in to.parent.iterdir()), ["Pool.javap.txt"], "nothing is left beside it")
+        diff = "diff --git a/A.java b/A.java\n--- a/A.java\n+++ b/A.java\n@@ -1,2 +1,2 @@\n-old\n+new\n+more\n"
+        status, line = case_material.keep(self.tmp / "change.diff", [sys.executable, "-c", f"print({diff!r}, end='')"], "diff")
+        self.assertEqual((status, line["files"], line["added"], line["removed"]), (0, 1, 2, 1))
+        self.assertEqual(subprocess.run([sys.executable, self.tool, "keep", "--to", str(to)], capture_output=True, text=True).returncode, 2)
+
+    @cost("tool")
+    def test_a_command_that_cannot_start_leaves_a_file_kept_earlier_as_it_was(self):
+        # Until 2026-12-06 the file was opened for writing before the command was started: a mistyped name emptied it.
+        to = self.tmp / "kept.txt"
+        to.write_text("a listing kept earlier\n")
+        ran = self.keep(to, "no-such-command-of-this-test")
+        self.assertEqual((ran.returncode, ran.stdout), (2, ""))
+        self.assertIn("no-such-command-of-this-test: No such file or directory: nothing was kept", ran.stderr)
+        self.assertEqual(to.read_text(), "a listing kept earlier\n")
+        self.assertEqual([x.name for x in self.tmp.iterdir()], ["kept.txt"])
+
+    @cost("tool")
+    def test_what_a_killed_command_had_printed_is_kept_under_a_name_that_says_so(self):
+        to = self.tmp / "kept.txt"
+        to.write_text("a listing kept earlier\n")
+        ran = self.keep(to, sys.executable, "-c", "import os, signal, sys; sys.stdout.write('the first lines\\n'); sys.stdout.flush(); os.kill(os.getpid(), signal.SIGKILL)")
+        line = json.loads(ran.stdout)
+        self.assertEqual((ran.returncode, line["exit"], line["signal"], line["complete"]), (137, 137, 9, False), "128 + the signal, as a shell says it")
+        self.assertTrue(line["kept"].endswith("kept.txt.partial"))
+        self.assertEqual(((self.tmp / "kept.txt.partial").read_text(), to.read_text()), ("the first lines\n", "a listing kept earlier\n"))
+
+    @cost("tool")
+    def test_the_line_carries_the_end_of_a_commands_stderr_cut_short_and_names_a_file_under_the_home_with_a_tilde(self):
+        ran = self.keep(self.tmp / "out.txt", sys.executable, "-c", "import sys; print('kept'); sys.stderr.write('first\\n' * 5 + 'x' * 100000 + '\\nlast\\n')")
+        line = json.loads(ran.stdout)
+        self.assertEqual(line["stderr"][-1], "last")
+        self.assertLessEqual(len(line["stderr"]), 3)
+        self.assertLess(len(ran.stdout), 1000, "one long line of stderr is not the conversation's to hold")
+        self.assertIn("more characters)", line["stderr"][-2])
+        # The printed path: as given when relative, and with `~` for the home. Path.home is this test's own.
+        home = self.tmp / "home" / "made-up-reader"
+        (home / "kept").mkdir(parents=True)
+        with unittest.mock.patch.object(Path, "home", classmethod(lambda cls: home)):
+            status, line = case_material.keep(home / "kept" / "a.txt", [sys.executable, "-c", "print('a')"])
+            self.assertEqual((status, line["kept"]), (0, "~/kept/a.txt"))
+            self.assertEqual(case_material.shown(str(home) + "-other/a.txt"), str(home) + "-other/a.txt", "a folder that only begins like the home is not it")
+        self.assertEqual(case_material.shown("verification/x/a.txt"), "verification/x/a.txt")
+
+    def test_a_file_that_is_already_there_is_named_by_the_same_line_and_a_helpers_result_by_what_it_holds(self):
+        # What the registered class question's helper writes (`project-bytecode-observation/v1`): the helper itself is
+        # a frozen input of the questions that name it, and prints nothing. This is the line for its result.
+        result = self.tmp / "result.json"
+        result.write_text(json.dumps({"schema": "project-bytecode-observation/v1", "status": "established", "methods": [
+            {"owner": "made/up/A", "instructions": [{"pc": 0, "op": "aload_0"}, {"pc": 1, "op": "areturn"}]}]}))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(case_material.main(["named", str(result), "--summary", "observation"]), 0)
+        line = json.loads(out.getvalue())
+        self.assertEqual((line["sha256"], line["status"], line["methods"], line["instructions"]), (hashlib.sha256(result.read_bytes()).hexdigest(), "established", 1, 2))
+        self.assertNotIn("aload_0", out.getvalue())
+        result.write_text(json.dumps({"status": "unsupported", "sides": {"fix": {}, "parent": {}}}))
+        self.assertEqual({k: v for k, v in case_material.named(result, "observation").items() if k in ("status", "sides", "methods")}, {"status": "unsupported", "sides": 2})
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(case_material.main(["named", str(self.tmp / "not-there.json")]), 2)
+
+
+class AFrozenInputKeepsItsBytes(unittest.TestCase):
+    def test_every_input_a_registered_class_question_names_by_digest_still_has_that_digest(self):
+        # A registered question (`bytecode-question.json`) names the files its answer rests on, each with its SHA-256,
+        # and the step that answers it refuses to run when one differs (pr-intake-routing: startup_target.py,
+        # cold_target.py). On 2026-12-06 a usage note was added to `inspect_bytecode.py`, which two questions of Guava
+        # #8921 name: neither could have been asked again. A frozen input is changed by registering the question anew.
+        projects = ROOT / "verification/projects"
+        questions = [*projects.glob("*/*/*/*/bytecode-question.json"), *projects.glob("*/*/*/*/assessments/*/bytecode-question.json")]
+        checked = 0
+        for question in questions:
+            for name, digest in (json.loads(question.read_text()).get("inputs") or {}).items():
+                path = ROOT / name
+                if not path.is_file():
+                    continue            # a checkout narrowed to one case does not hold another case's files
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, f"{name}, which {question.relative_to(ROOT)} registers by its digest")
+                checked += 1
+        if not checked:
+            self.skipTest("this checkout holds no registered class question that names its inputs")
 
 
 class WhatACaseRunIsGiven(unittest.TestCase):

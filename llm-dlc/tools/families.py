@@ -386,6 +386,15 @@ def stand(root, data: dict, entry: dict, api) -> str:
             # entry is what moves; held by a parked family's entry, nothing of this one can start, and its family
             # gives its turn up instead of holding the queue (the two would wait for each other for ever).
             return "prerequisite"
+        if due == "domain-start" and entry.get("project"):
+            import proving
+            if proving.busy(data, entry):
+                # It waits in the inbox of its proving session, whose turn another case has (proving.py): the same
+                # kind of wait. The case that has the turn is what moves, and stands for itself; when that one waits
+                # for a person, is set aside, or is another family's, nothing of this one can start, and its family
+                # gives its turn up. Until 2026-12-06 it read as `startable`, and its family kept a turn in which
+                # nothing of it could go on.
+                return "prerequisite"
         return "startable"
     return "queue-step"
 

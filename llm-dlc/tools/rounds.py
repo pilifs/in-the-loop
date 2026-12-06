@@ -125,6 +125,23 @@ def merged_settings(*tables) -> dict:
     return {phase: fields for phase, fields in out.items() if fields}
 
 
+def triple_problems(table: dict, plan, setup_client: str, phases=None) -> list[str]:
+    """Where a phase's client, model and effort in TABLE ({PHASE: {FIELD: VALUE}}) do not go together, in words. PLAN
+    is the clients' own rule (agent_client.plan: it raises with the reason); the setup phase's client is the setup
+    tool's. A phase that lacks one of the three is not asked about: PHASES narrows to the ones to ask about."""
+    out = []
+    for phase in PHASE_FIELDS:
+        fields = table.get(phase) or {}
+        client = setup_client if phase == "setup" else fields.get("client")
+        if (phases is not None and phase not in phases) or not all((client, fields.get("model"), fields.get("effort"))):
+            continue
+        try:
+            plan(client, fields["model"], fields["effort"])
+        except Exception as exc:   # the rule's own Problem, whatever module's
+            out.append(f"the {phase} phase would be worked by {client} {fields['model']} at {fields['effort']}, and {exc}")
+    return out
+
+
 def settings_differ(resolved: dict | None, stage: str, s: dict) -> list[str]:
     """Where the settings S a phase is about to start with differ from what its membership resolved for the stage."""
     return [f"{stage}.{field}: {s.get(SETTING_KEYS[stage, field])!r}, resolved {want!r}" for field, want in ((resolved or {}).get(stage) or {}).items()
@@ -391,6 +408,14 @@ def normalized(document) -> dict:
         if shared != "fresh" and any(m["mode"] == "blind" for m in out):
             raise Problem(f"position {key}: a case that shares a proving session (`domain.session: {shared}`) is assisted, and is "
                           f"labelled so: it cannot be `blind`. A blind member works in a session of its own")
+        narrowed = next((m for m in out if m["mode"] != "ordinary"), None)
+        if shared != "fresh" and narrowed:
+            # A proving session has one checkout and remembers every case it worked: a view that hides part of the
+            # line (assisted-assets, a fork's assets) can be given to neither. Until 2026-12-06 only `blind` was refused.
+            raise Problem(f"position {key}: the member {narrowed['arm']} works under the view {narrowed['view']}, which is "
+                          f"`{narrowed['mode']}`, and a case that shares a proving session (`domain.session: {shared}`) works in "
+                          f"the session's one checkout, which is not narrowed to a view. Give the position a session of its own "
+                          f"(`\"settings\": {{\"domain\": {{\"session\": \"fresh\"}}}}`)")
         if len(out) > 1 and any(m["assessment"] is None for m in out) and any(views[m["view"]]["mode"] != "ordinary" for m in out):
             raise Problem(f"position {key}: two arms under declared views each have an assessment key of their own. An arm with "
                           f"none works in the pair's own folder, so the other works inside the other's folder and cannot be hidden from it")
@@ -609,6 +634,14 @@ def outcome_of(member_record: dict, entry: dict | None, where: str | None, facts
                 or "the review it observes is not on the landed line as named, reported for this question"}
     if entry is None:
         return {"state": "pending", "why": "no queue entry is bound to it yet: its release has not finished"}
+    held = ((entry.get("deadLetter") or {}).get("blocker") or {}) if where == "deadLetter" else {}
+    if held.get("kind") == "policy":
+        # Before anything else that is on record for it: a member the budget stopped earlier, which went on when the
+        # limit allowed and was then stopped by a provider's filter, is held by policy, and goes on no more.
+        said = POLICIES.get(held.get("policy")) or f"held by policy ({held.get('policy')})"
+        return {"state": "held-by-policy", "entry": entry["name"], "policy": held.get("policy"), "stage": held.get("stage"),
+                "why": f"{said}: {held.get('why') or 'no reason was given'}", "note": POLICY_NOTE,
+                **({"given": held["given"]} if held.get("given") else {})}
     if stop := facts.stopped(entry):
         return {"state": "budget-stopped", "why": stop, "entry": entry["name"],
                 "note": ("it had not begun, and left the queue" if entry.get("state") == "removed" else
@@ -626,11 +659,6 @@ def outcome_of(member_record: dict, entry: dict | None, where: str | None, facts
     if where == "deadLetter":
         mark = entry.get("deadLetter") or {}
         blocker = mark.get("blocker") or {}
-        if blocker.get("kind") == "policy":
-            said = POLICIES.get(blocker.get("policy")) or f"held by policy ({blocker.get('policy')})"
-            return {"state": "held-by-policy", "entry": entry["name"], "policy": blocker.get("policy"), "stage": blocker.get("stage"),
-                    "why": f"{said}: {blocker.get('why') or 'no reason was given'}", "note": POLICY_NOTE,
-                    **({"given": blocker["given"]} if blocker.get("given") else {})}
         return {"state": "blocked", "entry": entry["name"], "blocker": blocker.get("kind"), "stage": blocker.get("stage"),
                 "why": blocker.get("why") or "set aside in the dead-letter list",
                 **({"held": mark["hold"]} if mark.get("hold") else {})}
@@ -701,11 +729,27 @@ def results(declaration: dict, records: dict[str, dict], outcomes: dict[str, dic
            "decision": declaration["decision"], "accepts": declaration["accepts"],
            "denominator": {"positions": len(declaration["positions"]), "members": len(rows), "byOutcome": counts},
            "members": rows, "pairs": pairs(declaration, outcomes, exposures),
+           # What came back without a report, in two lists since 2026-12-06: a blocker is a case its brief may repair
+           # and declare again, and a member held by policy is not. A receipt from before has both under `blockers`
+           # (policy_held and blocked read either form), and one with no such member has no `heldByPolicy`.
            "blockers": [{"slot": r["slot"], "url": r["url"], **{k: v for k, v in r["outcome"].items() if k != "evidence"}}
-                        for r in rows if r["outcome"]["state"] not in ("reported", "observed")],
+                        for r in rows if r["outcome"]["state"] not in ("reported", "observed", "held-by-policy")],
+           **({"heldByPolicy": held} if (held := [{"slot": r["slot"], "url": r["url"], **{k: v for k, v in r["outcome"].items() if k != "evidence"}}
+                                                  for r in rows if r["outcome"]["state"] == "held-by-policy"]) else {}),
            "exposures": [{"slot": slot, **x} for slot, found in sorted(exposures.items()) for x in found],
            **({"costs": costs} if costs else {}), **({"waited": waited} if waited else {})}
     return out
+
+
+def policy_held(receipt: dict) -> list[dict]:
+    """A receipt's members that are held by policy: its `heldByPolicy`, and for a receipt written before that list
+    existed (2026-12-06) the rows of `blockers` in that state."""
+    return [*(receipt.get("heldByPolicy") or []), *(b for b in receipt.get("blockers") or [] if b.get("state") == "held-by-policy")]
+
+
+def blocked(receipt: dict) -> list[dict]:
+    """A receipt's blockers proper: what came back without a report and is not held by policy."""
+    return [b for b in receipt.get("blockers") or [] if b.get("state") != "held-by-policy"]
 
 
 def summary_text(receipt: dict, receipt_path: str) -> str:
@@ -728,14 +772,12 @@ def summary_text(receipt: dict, receipt_path: str) -> str:
     if receipt["pairs"]:
         lines += ["", "**Pairs.** " + "; ".join(
             f"{p['position']}: " + ("paired" if p["paired"] else "unpaired (" + "; ".join(p["unpaired"]) + ")") for p in receipt["pairs"])]
-    policy_held = [b for b in receipt["blockers"] if b["state"] == "held-by-policy"]
-    if policy_held:
+    if held := policy_held(receipt):
         lines += ["", f"**Held by policy.** Not blocked cases: nothing repairs or returns them. Here {POLICY_NOTE}:"]
-        lines += [f"- {b['slot']} ({b['url']}): {b.get('why')}" for b in policy_held]
-    blocked = [b for b in receipt["blockers"] if b["state"] != "held-by-policy"]
-    if blocked:
+        lines += [f"- {b['slot']} ({b['url']}): {b.get('why')}" for b in held]
+    if back := blocked(receipt):
         lines += ["", "**Blockers returned to you.** These positions stay in the denominator with their own evidence and reason:"]
-        lines += [f"- {b['slot']} ({b['url']}): {b['state']}" + (f", {b['why']}" if b.get("why") else "") for b in blocked]
+        lines += [f"- {b['slot']} ({b['url']}): {b['state']}" + (f", {b['why']}" if b.get("why") else "") for b in back]
     if receipt["exposures"]:
         lines += ["", "**Exposures.** What a worker saw, or could be shown to have reached, beyond its declared view:"]
         lines += [f"- {x['slot']}: {x['route']} ({x['kind']}): {x['what']}" for x in receipt["exposures"]]

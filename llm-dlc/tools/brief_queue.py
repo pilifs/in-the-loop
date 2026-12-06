@@ -2425,29 +2425,49 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             if not kept:
                 project_evidence.write(destination, setup)
                 project_files.append(str(destination.relative_to(root)))
+            else:
+                # The file that stands is the handoff in force, and it is the one that is judged: what this landing
+                # would have written is on no line. Until 2026-12-06 the unwritten one was judged, and a setup was
+                # sent back for a file that the queue then left as it was.
+                with contextlib.suppress(OSError, ValueError, AttributeError):
+                    standing = json.loads(destination.read_bytes())
+                    refused = project_evidence.refusal(standing) if destination.name == "handoff.json" else standing.get("firstBlocker") or refused
             # The handoff check runs here, where the setup lands, and a setup it refuses goes back to its agent while
             # its jobs are fresh: the same run is continued once for it (proof_line.OWED_LIMIT), and its landing and
             # this step come again. Reactor Core #3707's mismatch of 2026-12-06 was first said at domain-start, where
             # the entry could only be set aside. A later assessment that reuses a request cannot change it, and is
             # not sent back.
-            back = bool(refused and "setup-land" in (entry.get("done") or []) and (pair.get("setup") or {}).get("created")
-                        and proof_line.may_owe(entry, run, "handoff"))
+            # Not for a handoff that is kept (the setup cannot change a file a view pins), not for a landing that
+            # somebody asked for with `next --finish` (the run as it stands: sending it back would be answered by the
+            # same word again), and not where the dispatcher does not continue a run by itself (`autoLand=0`): there
+            # the entry is set aside with the gate's reason at its domain start, as before.
+            legs = len(single_run.Run(root, run).read().get("legs") or [])
+            as_is = entry.get("asIs") or {}
+            asked_for = as_is.get("run") == run and as_is.get("legs") in (None, legs)
+            continues = bool({**proof_line.DEFAULTS, **(data.get("assembly") or {})}.get("autoLand"))
+            back = bool(refused and not kept and not asked_for and continues and "setup-land" in (entry.get("done") or [])
+                        and (pair.get("setup") or {}).get("created") and proof_line.may_owe(entry, run, "handoff"))
             refused = without_homes(root, refused) if refused else None
         else:
             back = False
         log(root, "notes", entry["name"], changed=out.get("changed", []),
             **({"recordWrittenBy": "brief_queue.py, with jobs/setup.py record", "record": recovered} if recovered else {}),
             **({"setupReturned": {"run": run, "why": refused}} if back else {}),
-            **({"handoffKept": {"path": str(destination.relative_to(root)), "pinnedBy": kept}} if entry.get("project") and kept else {}))
+            **({"handoffKept": {"path": str(destination.relative_to(root)), "pinnedBy": kept, **({"refused": refused} if refused else {})}}
+               if entry.get("project") and kept else {}))
         with following_landing(root, run) as timed, timed("commits", "setup-record"):
             commit(root, [entry["copy"], LOG, *project_files, *recovered], f"Put the setup record of {entry['name']} into its brief",
                    (f"The setup run {run} landed without a 'Setup record' section, so brief_queue.py had jobs/setup.py write it "
                     f"from the request, the lock and the receipts ({', '.join(recovered)}), and put it" if recovered else
                     f"The setup run {run} left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed "
                     f"sections), and brief_queue.py put it") + f" into {entry['copy']} and {entry['source']}, for the domain agent."
-                   + (f" The handoff written from it is refused ({refused}): the setup run is continued for it." if back else ""))
+                   + (f" The handoff written from it is refused ({refused}): the setup run is continued for it." if back else "")
+                   + (f" The handoff {destination.relative_to(root)} is pinned by {kept} and stands as it was"
+                      + (f"; as it stands it is refused ({refused}), and the setup is not sent back for a file it cannot change."
+                         if refused else ".") if entry.get("project") and kept else ""))
         if back:
-            proof_line.owe(entry, run, "handoff", refused)
+            # Counted here, where the return is made: whoever continues the run, it is not sent back a second time.
+            proof_line.owe(entry, run, "handoff", refused, legs=legs, at=now())
             entry["done"].remove("setup-land")
             return {"project": entry["project"], "setupReturned": run,
                     "next": f"the handoff written when {run} landed is refused ({refused}): the setup run is continued for it, and lands again"}
@@ -2944,14 +2964,34 @@ def write_setup_record(root: Path, entry: dict, run_name: str) -> list[str]:
     calls = [(mine, [request, "--into", setup["record"]])]
     if not named.get("created") and not (root / Path(request).parent / "setup-record.json").is_file():
         calls.insert(0, (plain, [request]))     # the request's own record, which the handoff reads and its own setup never wrote
-    wrote = []
+    wrote, failed = [], None
     for env, args in calls:
-        ran = subprocess.run([sys.executable, str(root / "jobs/setup.py"), "record", *args], cwd=root, env=env, capture_output=True, text=True,
-                             stdin=subprocess.DEVNULL)
+        said = "python3 jobs/setup.py record " + " ".join(args)
+        try:
+            # The tool reads files and the queue's view, in seconds. A limit all the same: this is a step of the
+            # queue's own call, which holds the queue's lock while it waits.
+            ran = subprocess.run([sys.executable, str(root / "jobs/setup.py"), "record", *args], cwd=root, env=env, capture_output=True, text=True,
+                                 stdin=subprocess.DEVNULL, timeout=300)
+        except subprocess.TimeoutExpired:
+            failed = {"command": said, "exit": None, "said": "it had not ended after 300 seconds, and was stopped"}
+            break
         try:
             wrote += [path for path in json.loads(ran.stdout).get("record") or [] if path not in wrote]
-        except ValueError:
-            break       # the request cannot be read as it stands: the notes step says what the page lacks, as before
+        except (ValueError, AttributeError):
+            # The request cannot be read as it stands (a `record` that only found the setup incomplete prints what it
+            # wrote and exits 1: that is no failure of the tool). The notes step then says what the page lacks, as
+            # before, and the log says why the tool wrote nothing: until 2026-12-06 its words were dropped.
+            failed = {"command": said, "exit": ran.returncode, "said": " ".join((ran.stderr or ran.stdout).split())[-600:]}
+            break
+    if failed:
+        log(root, "setup-record", entry["name"], run=run_name, failed=failed, **({"record": wrote} if wrote else {}))
+        if wrote:
+            # What an earlier call wrote (the request's own record) is kept: the notes step fails before its commit,
+            # and the files would stay in the working copy as nobody's.
+            commit(root, [LOG, *wrote], f"Keep the setup record written for {entry['name']}"[:72],
+                   f"The setup run {run_name} landed without its record, and brief_queue.py had jobs/setup.py write it "
+                   f"({', '.join(wrote)}). The next call, `{failed['command']}`, failed ({failed['said']}), so the record page is "
+                   "still not written and the notes step says so; what was written is committed here.")
     return wrote
 
 
@@ -3885,7 +3925,9 @@ def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str,
            + (f": {reason}" if reason else "") + f". `brief_queue.py release {name}` ends the hold.")
     return {"held": name, "hold": hold, "from": "the dead-letter list" if where == dead_letter.LIST else "the queue",
             **({"provingSessionClosed": closed_session,
-                "next": f"the proving session {closed_session['key']} is closed: its next case starts a new session, from the case's own records"}
+                "next": (f"the proving session {closed_session['key']} is closed with its workspace {closed_session['workspace']}: its "
+                         f"next case starts a new session in a fresh workspace ({closed_session['nextWorkspace']}), from the case's "
+                         f"own records")}
                if closed_session else {})}
 
 
@@ -4193,6 +4235,7 @@ def rounds_text(rows: list[dict]) -> str:
                              + (f"; {member_settings_text(pos['settings'])}" if pos.get("settings") else "")
                              + (f"; proving session {pos['provingSession']} ({pos.get('label')})" if pos.get("provingSession") else "")
                              + (f"; waits for {pos['waitsFor']['by']}" if pos.get("waitsFor") else "")
+                             + (f"; {pos['inbox']}" if pos.get("inbox") else "")
                              + (f"; ended {pos['ended'].get('at')}, not landed for {pos['ended'].get('minutes', '?')} min"
                                 + (f" ({pos['ended']['why']})" if pos["ended"].get("why") else "") if pos.get("ended") else "")
                              + (f"; {rounds.POLICIES.get((pos.get('blocker') or {}).get('policy'), 'held by policy')}: {(pos.get('blocker') or {}).get('why')}"
@@ -4589,6 +4632,12 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                                 "generate" if e.get("brief") else "setup")
                     single_run.Run(root, over["run"])
                     e["runs"][kind] = over.pop("run")
+                if "client" in over and (turn_of_ := proving.key_of(e)) and turn_of_.rsplit("/", 1)[1] != over["client"]:
+                    # As at its release (round_handoff.resolve_member): a session is continued by the client that keeps it.
+                    raise Problem(f"{args.name} takes its turn in the proving session {turn_of_}, which is {turn_of_.rsplit('/', 1)[1]}'s, and "
+                                  f"`client={over['client']}` would have {over['client']} continue it: a session is continued by "
+                                  f"the client that keeps it. Its model and effort can be changed; another client works it in a "
+                                  f"new round, on a position that names that client")
                 e.setdefault("settings", {}).update(over)
                 for (phase_, field_), key_ in rounds.SETTING_KEYS.items():
                     # A member's resolved settings are what it starts with (proof_line.admit): a change made here is
@@ -4785,6 +4834,11 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                             own_["members"].pop(phase_)
                     if "members" in own_ and not own_["members"]:
                         own_.pop("members")
+                    # A phase the family now names whole (client, model and effort) is asked of the clients' own rule
+                    # here; one it names in part is asked when a member is released, with what its kind adds.
+                    if wrong_ := rounds.triple_problems(own_.get("members") or {}, single_run.agent_client.plan, single_run.SETUP_CLIENT, set(asked_)):
+                        raise Problem(f"the family {args.family}: {'; '.join(wrong_)}. Give the client, the model and the effort "
+                                      f"that go together in one command; nothing was changed")
                 log(home, "family-settings", None, family=args.family, settings=given_)
                 commit(home, [LOG], f"Change the settings of the family {args.family}"[:72], json.dumps(given_))
             data = read(home)
