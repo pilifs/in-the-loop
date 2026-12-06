@@ -897,7 +897,10 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         # pull requests, and off for a family unless it sets one (families.settings).
         turn = families.record(data) if only else {}
         share = families.settings(data, turn.get("active") or families.BAU)["projectShare"] if only else policy["projectShare"]
-        row, why = choose(work, {**policy, "projectShare": share or 1 << 30}, ledger, bool(data.get("hold")), usage, len(flying))
+        parked = families.park_hold(data) if only else None   # the active family is parked: it starts nothing more, and lands what it has
+        row, why = choose(work, {**policy, "projectShare": share or 1 << 30}, ledger, bool(data.get("hold") or parked), usage, len(flying))
+        if row is None and why == "queue held" and parked and not data.get("hold"):
+            why = parked["reason"]
         if row is None:
             report["next"] = why
             break

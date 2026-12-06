@@ -812,8 +812,12 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
             return None   # given up while its seal was written (`rounds abandon`): nothing waits for it any more
         mine["awaiting"]["settled"] = {"sealSha256": receipt["sealSha256"], "results": str(target), "summary": str(summary),
                                        "at": q.now(), "byOutcome": receipt["denominator"]["byOutcome"]}
+        # `setAside`: the entries the seal recorded as set aside (blocked, or held by policy). They stay with this
+        # round's record (dead_letter.closed_with_round); a member the seal recorded otherwise does not.
         rounds.rounds_of(mine)[round_].update(state="sealed", sealSha256=receipt["sealSha256"], results=str(target),
-                                              summary=str(summary), sealedAt=receipt["sealedAt"])
+                                              summary=str(summary), sealedAt=receipt["sealedAt"],
+                                              setAside=sorted(m["outcome"]["entry"] for m in receipt["members"]
+                                                              if m["outcome"].get("state") in ("blocked", "held-by-policy") and m["outcome"].get("entry")))
     kept_back = q.unpublished_sealed(root, name, round_) if hasattr(q, "unpublished_sealed") else []
     return {"parent": name, "round": round_, "sealSha256": receipt["sealSha256"], "results": str(target),
                    "byOutcome": receipt["denominator"]["byOutcome"],
@@ -1058,6 +1062,10 @@ def abandon(q, root: Path, name: str, reason: str) -> dict:
         rounds.rounds_of(entry)[round_].update(state="abandoned", abandonedAt=q.now(), reason=reason, withdrawn=left, leftAtWork=at_work)
         entry.pop("awaiting")
         entry.update(state="done", ended=q.now(), disposition=f"abandoned while round {round_} was out: {reason}")
+        if q.effective(data, entry).get("holdAfter") == "yes" and not data.get("hold"):
+            # As at its last step (brief_queue.next_steps): it is done, and a person looks before the next brief starts.
+            data["hold"] = {"since": q.now(), "by": f"the queue, after {name} (holdAfter=yes)",
+                            "reason": f"{name} is done (its round {round_} was abandoned): a person looks at it before the next brief starts"}
     q.log(root, "round-abandoned", name, round=round_, reason=reason, withdrawn=left, leftAtWork=at_work)
     q.log(root, "done", name, disposition="abandoned")
     q.commit(root, [q.LOG], f"Abandon round {round_} of {name}", reason)

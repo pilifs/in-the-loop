@@ -1374,8 +1374,8 @@ class OneFamilyAtATime(Campaign):
             # The switch says so, and names what it started.
             self.assertEqual((out["families"][-1]["to"], out["families"][-1]["started"]), (families.BAU, [alone + "-generate"]))
             self.assertIn(f"Started for {families.BAU} in this call: {alone}-generate", out["forTheUser"][-1])
-            self.assertIn("the stuck-round rule moved the turn", self.logged("family")[-1]["why"])
-            self.assertIn("awaiting: the stuck-round rule moved the turn: round 1 of campaign is out, nothing of it can start",
+            self.assertIn("the stuck-round rule", self.logged("family")[-1]["why"])
+            self.assertIn("awaiting: the stuck-round rule: round 1 of campaign is out, nothing of it can start",
                           data["families"]["blocked"][one]["why"])
         self.drain()   # its release works again: the round's case is in the queue, and the family is ready for its next turn
         self.assertEqual(self.named(one)["rounds"]["1"]["state"], "sealed")
@@ -1627,6 +1627,293 @@ class OneFamilyAtATime(Campaign):
             families.assign(written, "tooling", method="named", by="a person", at="t")
 
 
+class WhatAReviewOfTheTurnRulesFound(Campaign):
+    """An independent review of the rules of 2026-12-06 (holds, parks, the turn at a seal, the watch) found ways past
+    each of them on stand-in queues. One test for each."""
+
+    def turns(self):
+        return [row["family"] for row in self.data()["families"]["history"]]
+
+    def case_starts_since(self, n):
+        return [s for s in self.case_steps[n:] if s[1].endswith("-start")]
+
+    def test_a_watch_on_the_queue_seals_a_round_whose_last_member_has_landed_and_returns_to_its_brief(self):
+        # Once the last member is done, nothing of the round is in the dispatcher's reach: a look that polled only for
+        # that never made the seal, and the brief was returned to when someone ran `next`.
+        one = self.product("campaign-brief.md")
+        self.poll()
+        self.delegate(one, "1", [position("alpha", 11)])
+        self.hand_off(one)
+        for _ in range(30):
+            under_way = self.running()
+            for run in under_way:
+                if run != one:
+                    self.end(run)
+            code, _ = brief_queue.cmd_watch(self.root, timeout=0)
+            if self.named(one)["rounds"]["1"]["state"] == "sealed" and single_run.Run(self.root, one).running():
+                break
+        self.assertEqual((self.named(one)["rounds"]["1"]["state"], single_run.Run(self.root, one).running()), ("sealed", True))
+        self.assertEqual(sum(1 for c, run, _ in self.started if c == "start" and run == one), 2, "the brief is started again, by the watch alone")
+        data = self.data()
+        self.assertFalse(brief_queue.polls({**data, "entries": [e for e in data["entries"] if e["state"] == "done"]}), "an empty queue is not polled")
+
+    def test_a_family_parked_in_the_middle_of_its_turn_starts_nothing_more_and_its_turn_ends_when_its_work_has_landed(self):
+        self.policy(generate=1, setup=1, domain=1, sessions=1)
+        self.standalone(21), self.standalone(22), self.standalone(23)
+        two = self.product("other-brief.md")
+        self.poll()
+        self.assertEqual((families.active(self.data()), self.running()), (families.BAU, ["pr-up-21-generate"]))
+        self.assertEqual(self.queue("families", "park", families.BAU, "--until", "word")[0], 0)
+        code, text, _ = self.queue("families")
+        self.assertIn("it starts nothing more, and its turn ends when what it has at work is landed", text)
+        before = len(self.case_steps)
+        out = self.poll()   # the generation still runs: nothing else is started beside it
+        self.assertEqual(self.case_starts_since(before), [])
+        self.end("pr-up-21-generate")
+        self.drain()
+        self.assertEqual(self.case_starts_since(before), [], "no phase of business as usual started after the park")
+        self.assertEqual((self.turns()[-1], self.named("pr-up-21")["state"], self.named("pr-up-22")["state"]), (two, "done", "queued"))
+        self.assertEqual(self.queue("families", "unpark", families.BAU)[0], 0)
+        self.end(two)
+        self.poll(finished=True)
+        self.drain()
+        self.assertEqual(self.named("pr-up-23-brief")["state"], "done", "unparked, it goes on where it stood")
+
+    def test_a_brief_family_parked_while_its_round_runs_starts_no_further_case(self):
+        self.policy(generate=1, setup=1, domain=1, sessions=1)
+        one = self.product("campaign-brief.md")
+        two = self.add("other-brief.md", "kind=product")["name"]
+        self.poll()
+        self.delegate(one, "1", [position("alpha", 11), position("beta", 12), position("gamma", 13)])
+        self.hand_off(one)
+        self.assertEqual(self.running(), ["pr-up-11-generate"])
+        self.assertEqual(self.queue("families", "park", one, "--until", "word")[0], 0)
+        before = len(self.case_steps)
+        out = self.poll()
+        self.assertIn(f"the family {one} is parked", out.get("next") or "")
+        self.drain()
+        self.assertEqual(self.case_starts_since(before), [])
+        self.assertEqual((self.turns()[-1], self.named(one)["rounds"]["1"]["state"], bool(self.named(two)["runs"])), (two, "released", True))
+
+    def test_a_brief_parked_while_its_rounds_last_case_runs_is_not_started_again_until_it_is_unparked(self):
+        one = self.product("campaign-brief.md")
+        two = self.add("other-brief.md", "kind=product")["name"]
+        self.poll()
+        self.delegate(one, "1", [position("alpha", 11)])
+        self.hand_off(one)
+        for _ in range(12):
+            if self.running() == ["pr-up-11-brief"]:
+                break
+            for run in self.running():
+                self.end(run)
+            self.poll()
+        self.assertEqual(self.running(), ["pr-up-11-brief"], "the round's one case is in its last phase")
+        self.assertEqual(self.queue("families", "park", one, "--until", "word")[0], 0)
+        self.end("pr-up-11-brief")
+        for _ in range(4):
+            self.poll()
+        starts = lambda: sum(1 for c, run, _ in self.started if c == "start" and run == one)
+        self.assertEqual((self.named(one)["rounds"]["1"]["state"], starts(), self.turns()[-1]), ("sealed", 1, two),
+                         "what was at work is landed and sealed; the brief's return is something new, and waits")
+        self.end(two)
+        self.poll(finished=True)
+        self.assertEqual(self.queue("families", "unpark", one)[0], 0)
+        self.drain()
+        self.assertEqual(starts(), 2)
+
+    def test_parking_the_family_of_an_exclusive_span_starts_nothing_of_a_brief_the_span_keeps_out(self):
+        one = self.product("campaign-brief.md")
+        two = self.add("other-brief.md", "kind=product")["name"]
+        self.poll()
+        self.delegate(one, "1", [position("alpha", 11)], exclusive={"through": "2"})
+        self.hand_off(one)
+        self.assertEqual(self.queue("families", "park", one, "--until", "word")[0], 0)
+        for run in self.running():
+            self.end(run)
+        self.drain()
+        data = self.data()
+        self.assertEqual((families.active(data), self.named(two)["runs"], families.scope(data)), (None, {}, []))
+        out = self.poll()
+        self.assertIn("nothing starts: no family has a turn", out["next"])
+        self.assertIn(f"{one}: it is parked until", out["next"])
+
+    def test_a_brief_that_holds_the_queue_after_it_does_so_from_another_familys_turn_and_when_it_is_set_aside(self):
+        one = self.product("campaign-brief.md")
+        self.standalone(21)
+        two = self.add("other-brief.md", "kind=product")["name"]
+        self.poll()
+        self.delegate(one, "1", [position("alpha", 11)])
+        self.hand_off(one)
+        self.end("pr-up-11-generate", status=1)   # the round's case takes a person: the family gives its turn up
+        self.poll()
+        self.poll()
+        self.assertEqual(families.active(self.data()), families.BAU)
+        self.assertEqual(self.queue("set", one, "holdAfter=yes")[0], 0)      # said while another family has the turn
+        code, _, err = self.queue("families", "next", two)
+        self.assertEqual(code, 1)
+        self.assertIn(f"{one} holds the queue once it is done (holdAfter=yes)", err)
+        self.drain()
+        self.assertEqual((self.turns(), self.named(two)["runs"]), ([one, families.BAU, one], {}), "the turn that ended went to the keeper's family alone")
+        self.assertEqual(self.data()["families"]["kept"]["by"], one)
+        # Set aside by a session (`hold NAME`): it is still the brief that nothing starts past.
+        with mock.patch.object(brief_queue.single_run, "person_at_terminal", lambda: False):
+            self.assertEqual(self.queue("hold", one, "--reason", "out of the way")[0], 0)
+            self.poll()
+            self.poll()
+        self.assertEqual((self.named(two)["runs"], [e["name"] for e in self.data()["deadLetter"] if not e.get("project")]), ({}, [one]))
+        code, text, _ = self.queue("families")
+        self.assertEqual(self.data()["families"]["kept"]["by"], one, text)
+        # With nothing of the keeper's family left in the queue and no family active, nothing is in anyone's scope.
+        data = self.data()
+        data["families"]["active"] = None
+        self.assertEqual(families.scope(data), [])
+
+    def test_a_brief_that_holds_the_queue_after_it_holds_it_when_its_round_is_abandoned(self):
+        one = self.product("campaign-brief.md")
+        two = self.add("other-brief.md", "kind=product")["name"]
+        self.poll()
+        self.assertEqual(self.queue("set", one, "holdAfter=yes")[0], 0)
+        self.delegate(one, "1", [position("alpha", 11)])
+        self.hand_off(one)
+        self.end("pr-up-11-generate", status=1)
+        self.poll()
+        self.assertEqual(self.queue("rounds", "abandon", one, "--reason", "given up")[0], 0)
+        self.poll()
+        self.poll()
+        self.assertEqual((self.named(one)["state"], self.named(two)["runs"]), ("done", {}))
+        self.assertIn(f"after {one} (holdAfter=yes)", self.data()["hold"]["by"])
+
+    def test_a_member_the_seal_recorded_as_stopped_by_the_budget_is_the_lines_to_return_when_it_is_set_aside_later(self):
+        self.policy(generate=1, setup=1, domain=1, maxSpendCents=4000, generateReserveCents=1000, setupReserveCents=1000, domainReserveCents=1000)
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        self.delegate(parent, "1", [position("alpha", 11), position("beta", 12)], policy={"budget": "seal"})
+        self.hand_off(parent)
+        for run in ("pr-up-11-generate", "pr-up-11-brief-setup", "pr-up-11-brief", "pr-up-12-generate"):
+            self.spend[run] = 1000
+        self.drain()
+        state = self.named(parent)["rounds"]["1"]
+        receipt = json.loads((self.root / state["results"]).read_text())
+        self.assertEqual((receipt["denominator"]["byOutcome"], state["setAside"]), ({"budget-stopped": 1, "reported": 1}, []))
+        self.assertEqual(self.queue("hold", "pr-up-12-brief", "--reason", "wait for the mirror")[0], 0)
+        self.assertIsNone(brief_queue.dead_letter.closed_with_round(self.data(), self.named("pr-up-12-brief")))
+        code, _, err = self.queue("release", "pr-up-12-brief")
+        self.assertEqual(code, 0, err)
+        # A round sealed before the seal kept its list: a member that was set aside by then, and no other.
+        with brief_queue.locked(self.root) as data:
+            entry = next(e for e in data["entries"] if e["name"] == "pr-up-12-brief")
+            parent_ = next(e for e in data["entries"] if e["name"] == parent)
+            parent_["rounds"]["1"].pop("setAside")
+            entry["deadLetter"] = {"since": "2999-01-01T00:00:00Z", "blocker": {"kind": "step", "why": "x"}}
+            self.assertIsNone(brief_queue.dead_letter.closed_with_round(data, entry))
+            entry["deadLetter"]["since"] = "2000-01-01T00:00:00Z"
+            self.assertEqual(brief_queue.dead_letter.closed_with_round(data, entry)["round"], "1")
+            entry.pop("deadLetter")
+            parent_["rounds"]["1"]["setAside"] = []
+
+    def test_a_sessions_policy_hold_does_not_replace_a_persons_hold_and_a_run_ends_no_hold_a_person_set(self):
+        one = self.product("campaign-brief.md")
+        self.poll()
+        self.delegate(one, "1", [position("alpha", 11), position("beta", 12)])
+        self.refuse_step["pr-up-11", "brief"] = "the brief names no pull request of its list"
+        self.hand_off(one)
+        self.end("pr-up-11-generate")
+        self.poll()
+        with mock.patch.object(brief_queue.single_run, "person_at_terminal", lambda: True):
+            self.assertEqual(self.queue("hold", "pr-up-11", "--reason", "mine: wait for me")[0], 0)
+            self.assertEqual(self.queue("hold", "--reason", "a drive is installed")[0], 0)
+        self.assertTrue(self.data()["hold"]["by"].startswith("a person"))
+        with mock.patch.object(brief_queue.single_run, "person_at_terminal", lambda: False), \
+                mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda *a: "a-run"), \
+                mock.patch.dict(os.environ, {brief_queue.run_common.NESTED_RUN_OK: ""}):
+            code, _, err = self.queue("hold", "pr-up-11", "--policy", "provider-filter-stop", "--reason", "a filter stopped it")
+            self.assertEqual(code, 1)
+            self.assertIn("changing the hold a person set on pr-up-11 is a person's call", err)
+            code, _, err = self.queue("resume")
+            self.assertEqual(code, 1, "a run's own session does not end a person's hold")
+            code, _, err = self.queue("set", one, "holdAfter=no")
+            self.assertEqual(code, 1)
+        mark = self.named("pr-up-11")["deadLetter"]
+        self.assertEqual((mark["blocker"]["kind"], mark["hold"]["reason"], bool(self.data().get("hold"))), ("step", "mine: wait for me", True))
+        with mock.patch.object(brief_queue.single_run, "person_at_terminal", lambda: False):   # the watcher's session, outside any run
+            self.assertEqual(self.queue("resume")[0], 0)
+        # Said by the watcher of an entry it holds itself: the blocker is the policy from then on, and no reassessment is made.
+        self.assertEqual(self.queue("hold", "pr-up-12", "--reason", "it stopped")[0], 1, "an entry with a run under way is not held")
+        self.end("pr-up-12-generate", status=1)
+        self.assertEqual(self.queue("hold", "pr-up-12", "--reason", "it stopped")[0], 0)
+        self.assertEqual(self.queue("hold", "pr-up-12", "--policy", "provider-filter-stop", "--reason", "the provider's filter stopped its generation")[0], 0)
+        self.assertEqual(self.named("pr-up-12")["deadLetter"]["blocker"]["kind"], "policy")
+        code, _, err = self.queue("reassess", "pr-up-12", "second")
+        self.assertEqual(code, 1)
+        self.assertIn("pr-up-12 is not reassessed: it is held by policy after a provider filter stop", err)
+
+    def test_a_watch_says_a_standing_thing_once_whatever_look_had_no_report(self):
+        self.standalone(21)
+        self.poll()
+        said = {"attention": {"pr-up-21": "its run did not end well"}}
+        reports = [dict(said), dict(said), {"busy": {"pid": 1}}, dict(said), dict(said), {"attention": {"pr-up-21": "another thing"}}]
+        seen = []
+        with mock.patch.object(brief_queue, "cmd_next", lambda root, finished, wait=None: reports.pop(0)):
+            for _ in range(6):
+                out = brief_queue.watch_look(self.root)
+                seen.append(None if out is None else out.get("flags"))
+        self.assertEqual(seen, [said, None, None, None, None, {"attention": {"pr-up-21": "another thing"}}])
+
+    def test_a_family_is_not_parked_for_an_entry_that_will_not_be_done_and_a_cases_park_ends_when_its_brief_has_landed(self):
+        one = self.product("campaign-brief.md")
+        two = self.add("other-brief.md", "kind=product")["name"]
+        three = self.add("more-brief.md", "kind=product")["name"]
+        self.assertEqual(self.queue("remove", three)[0], 0)
+        code, _, err = self.queue("families", "park", two, "--until", f"landed:{three}")
+        self.assertEqual(code, 1)
+        self.assertIn(f"no queue entry {three}", err)
+        self.assertEqual(self.queue("families", "park", one, "--until", f"landed:{two}")[0], 0)
+        code, _, err = self.queue("families", "park", two, "--until", f"landed:{one}")
+        self.assertEqual(code, 1)
+        self.assertIn("the two would wait for each other for ever", err)
+        self.assertEqual(self.queue("families", "unpark", one)[0], 0)
+        # A case is two entries. Its park ends when the brief its generation wrote has landed, not when the list is done.
+        alone = self.standalone(21)
+        self.assertEqual(self.queue("families", "park", two, "--until", f"landed:{alone}")[0], 0)
+        self.assertEqual(self.queue("families", "park", one, "--until", "word")[0], 0)
+        lifted_at = None
+        for _ in range(14):
+            self.poll()
+            if two not in self.data()["families"].get("parks", {}):
+                lifted_at = {e["name"]: e["state"] for e in self.data()["entries"]}
+                break
+            for run in self.running():
+                self.end(run)
+        self.assertEqual((lifted_at[alone], lifted_at[f"{alone}-brief"]), ("done", "done"))
+        code, _, err = self.queue("families", "park", one, "--until", f"landed:{alone}")
+        self.assertEqual(code, 1)
+        self.assertIn("is done already", err)
+
+    def test_a_views_pin_ends_when_its_round_is_abandoned_and_a_staged_round_pins_from_its_parents_own_checkout(self):
+        member = {"name": "pr-y-brief", "state": "setup", "project": "verification/projects/x/y/1", "runs": {},
+                  "member": {"parent": "campaign", "round": "2", "slot": "y--second"},
+                  "view": {"name": "repaired", "assets": [{"path": "verification/projects/x/z/1/handoff.json", "sha256": "0" * 64}]},
+                  "deadLetter": {"blocker": {"kind": "land", "why": "refused"}}}
+        parent = {"name": "campaign", "state": "domain", "rounds": {"2": {"state": "released"}}}
+        pinned = lambda: brief_queue.pinned_by_views(self.root, {"entries": [parent], "deadLetter": [member]})
+        self.assertEqual(list(pinned()), ["verification/projects/x/z/1/handoff.json"])
+        parent["rounds"]["2"]["state"] = "abandoned"
+        self.assertEqual(pinned(), {})
+        # A declaration is in its parent's own checkout until the parent's phase has landed: its views pin from there.
+        one = self.product("campaign-brief.md")
+        self.poll()
+        case = self.case_folder(12, None)
+        workspace = self.root.parent / "the-briefs-own-checkout"
+        single_run.Run(self.root, one).update(folder=str(workspace))
+        self.delegate(one, "1", [position("alpha", 11, members=[{"assessment": "second", "view": "repaired"}])],
+                      views={"repaired": {"mode": "assisted-assets", "snapshot": "c" * 40, "assets": [{"path": case + "/handoff.json", "sha256": "0" * 64}]}})
+        staged = self.named(one)["staged"]["declaration"]
+        (workspace / staged).parent.mkdir(parents=True, exist_ok=True)
+        (workspace / staged).write_bytes((self.root / staged).read_bytes())
+        (self.root / staged).unlink()
+        self.assertIn("(staged)", brief_queue.pinned_by_views(self.root, self.data())[case + "/handoff.json"])
+
+
 class WithMoreThanOneProductAgent(Campaign):
     kinds = TWO    # an operator's own choice (`defaults --kind product agents=2`): the default is one
 
@@ -1645,6 +1932,13 @@ class WithMoreThanOneProductAgent(Campaign):
                          (one, f"it began as a further agent beside {one}", "the queue"))
         self.assertEqual((families.active(self.data()), self.gate()["parked"]), (one, []), "still one family at work")
 
+    def test_no_further_agent_is_started_beside_a_brief_that_holds_the_queue_after_it(self):
+        one = self.product("campaign-brief.md")
+        self.poll()
+        self.assertEqual(self.queue("set", one, "holdAfter=yes")[0], 0)
+        joins = self.add("more-brief.md", "kind=product")["name"]
+        self.poll()
+        self.assertEqual((self.running(cases_only=False), self.named(joins)["runs"]), ([one], {}), "something new past the keeper")
 
     def test_a_further_agent_that_delegated_a_round_holds_no_session_and_is_returned_to_once(self):
         one = self.product("campaign-brief.md")

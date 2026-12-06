@@ -278,7 +278,7 @@ def tend(run: Run) -> dict | None:
         # The entries the dispatcher works on are the active family's (families.in_scope): until 2026-12-06 this asked
         # for the entries at the head of the queue, which a brief that waits for its round stands before, so no look
         # polled the dispatcher while a round was out and a phase that had ended waited until someone ran `next`.
-        reaches = bool(brief_queue.proof_line.prefix(data["entries"], brief_queue.families.in_scope(data)))
+        reaches = brief_queue.polls(data)
         if data.get("assembly") and (reaches or run.read().get("dispatchPending")):
             # A look, not a handover of its own: when another `next` is at work (a landing), this one does nothing
             # and waits for nobody; the next look asks again. With no Proof Workflow entry left for the dispatcher

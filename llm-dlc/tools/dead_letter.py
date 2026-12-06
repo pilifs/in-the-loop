@@ -93,6 +93,15 @@ def held(root: Path, entry: dict) -> dict | None:
     return None
 
 
+def round_of(data: dict, entry: dict) -> dict:
+    """The record of the round ENTRY is a member of, as its parent brief holds it ({} for an entry that is none)."""
+    member = entry.get("member") or {}
+    if not member.get("parent"):
+        return {}
+    parent = next((e for e in everywhere(data) if e["name"] == member["parent"]), None)
+    return ((parent or {}).get("rounds") or {}).get(member.get("round")) or {}
+
+
 def closed_with_round(data: dict, entry: dict) -> dict | None:
     """Why a dead-lettered entry is no longer the line's to return: it is the member of a round that was sealed with
     it set aside. It stays with that round's record: no re-check asks it again, releases it or starts it, and its
@@ -102,9 +111,17 @@ def closed_with_round(data: dict, entry: dict) -> dict | None:
     member = entry.get("member") or {}
     if not member.get("parent"):
         return None
-    parent = next((e for e in everywhere(data) if e["name"] == member["parent"]), None)
-    state = ((parent or {}).get("rounds") or {}).get(member.get("round")) or {}
+    state = round_of(data, entry)
     if state.get("state") != "sealed":
+        return None
+    # Only a member the seal recorded as set aside: one it recorded otherwise (the budget stopped it, and it goes on
+    # as an ordinary case of its family) and that met a blocker afterwards is the line's to return. A round sealed
+    # before 2026-12-06 has no such list: there, a member that was set aside by the time of the seal.
+    since = (entry.get(LIST) or {}).get("since")
+    if "setAside" in state:
+        if entry["name"] not in state["setAside"]:
+            return None
+    elif since and state.get("sealedAt") and str(since) > str(state["sealedAt"]):
         return None
     return {"scope": "round", "parent": member["parent"], "round": member["round"], "slot": member.get("slot"), "since": state.get("sealedAt"),
             "sealSha256": state.get("sealSha256"),

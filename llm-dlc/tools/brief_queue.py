@@ -878,6 +878,8 @@ def lane(data: dict) -> list[dict]:
     out = [head] + [e for e in live[1:] if e.get("agent") and not families.waiting_parent(e)]
     if head.get("project") or head.get(SETTINGS_BY) != "kind":
         return out
+    if families.keepers(data, sys.modules[__name__]):
+        return out   # a brief holds the queue after it: no further agent is started beside it, or past it
     kind = effective(data, head)["kind"]
     count = agents_of(data, kind)
     for e in live[1:]:
@@ -3055,15 +3057,27 @@ def pinned_by_views(root: Path, data: dict) -> dict[str, str]:
     for entry in dead_letter.everywhere(data):
         staged = entry.get("staged")
         if staged and entry.get("state") not in ("done", "removed"):
-            try:
-                declaration = rounds.normalized(json.loads((root / staged["declaration"]).read_bytes()))
-            except (OSError, ValueError):
-                declaration = None
+            # The declaration is where `delegate` wrote it: in the parent's own checkout until its phase has landed.
+            folders = [root]
+            for run in (entry.get("runs") or {}).values():
+                try:
+                    folder = single_run.Run(root, run).read().get("folder")
+                except (OSError, ValueError):
+                    folder = None
+                if folder:
+                    folders.append(Path(folder))
+            declaration = None
+            for folder in folders:
+                try:
+                    declaration = rounds.normalized(json.loads((folder / staged["declaration"]).read_bytes()))
+                    break
+                except (OSError, ValueError):
+                    continue
             for name, view in ((declaration or {}).get("views") or {}).items():
                 for asset in view.get("assets") or []:
                     out.setdefault(asset["path"], f"the view {name} of round {staged['round']} of {entry['name']} (staged)")
         member = entry.get("member") or {}
-        if member and entry.get("state") not in ("done", "removed") and not dead_letter.closed_with_round(data, entry):
+        if member and entry.get("state") not in ("done", "removed") and dead_letter.round_of(data, entry).get("state") not in ("sealed", "abandoned"):
             for asset in (entry.get("view") or {}).get("assets") or []:
                 out.setdefault(asset["path"], f"the view {(entry.get('view') or {}).get('name')} of round {member.get('round')} of {member.get('parent')}")
     return out
@@ -3160,6 +3174,15 @@ WATCH_EVENTS = ("steps", "startedRuns", "started", "done", "deadLettered", "unbl
 WATCH_LOOK = 30.0
 
 
+def polls(data: dict) -> bool:
+    """Whether a look of the queue has something to ask `next` for: an entry in the dispatcher's reach (a phase to
+    land, to continue or to start), a brief whose round is out or whose return is due (the seal of a round and the
+    brief's return are the queue's own steps, and after a round's last member has landed nothing of it is in the
+    dispatcher's reach), or a park whose condition is met."""
+    return (bool(proof_line.prefix(data["entries"], families.in_scope(data))) or bool(round_handoff.parents(sys.modules[__name__], data))
+            or any(families.park_met(data, row) for row in families.parks(data).values()))
+
+
 def watch_look(root: Path) -> dict | None:
     """One look of `watch`: poll the dispatcher where it has entries to work on (a phase that ended by itself is
     landed and the next one admitted, as `single_run.py wait` does at each of its looks), then say what happened and
@@ -3167,21 +3190,29 @@ def watch_look(root: Path) -> dict | None:
     waits on its own jobs, or it stopped in a way that takes judgment, or it is a brief's own run, which the watcher
     hands over), a round's problem, and the dispatcher's calls for attention. None when there is nothing to say."""
     data = read(root)
-    dispatches = bool(data.get("assembly")) and bool(proof_line.prefix(data["entries"], families.in_scope(data)))
+    dispatches = bool(data.get("assembly")) and polls(data)
     report = cmd_next(root, False, wait=0) if dispatches else {}
-    if report.get("busy") is not None:
+    polled = dispatches and report.get("busy") is None
+    if not polled:
         report = {}
     events = {key: report[key] for key in WATCH_EVENTS if report.get(key)}
     data = read(root)
+    try:
+        before = json.loads(data.get("watchSaid") or "{}")
+    except ValueError:
+        before = {}
+    # What a `next` reports stands until the next one that ran says otherwise: a look that polled nothing (another
+    # `next` was at work, or there was nothing to poll) has no word on it, and must not make it new again.
+    of_next = ({"attention": report.get("attention") or {}, "roundProblems": sorted(report.get("roundProblems") or []), "refused": report.get("refused")}
+               if polled else {key: before.get(key) for key in ("attention", "roundProblems", "refused")})
     standing = {"unlanded": [{k: v for k, v in row.items() if k != "minutes"} for row in round_handoff.unlanded(sys.modules[__name__], root, data)],
-                "attention": report.get("attention") or {}, "roundProblems": sorted(report.get("roundProblems") or []),
-                "refused": report.get("refused")}
+                "attention": of_next.get("attention") or {}, "roundProblems": of_next.get("roundProblems") or [], "refused": of_next.get("refused")}
     said = json.dumps(standing, sort_keys=True)
     fresh = said != data.get("watchSaid")
     if fresh:
         with locked(root) as mine:
             mine["watchSaid"] = said
-    flags = {key: value for key, value in standing.items() if value} if fresh else {}
+    flags = {key: value for key, value in standing.items() if value and value != before.get(key)} if fresh else {}
     if flags.get("unlanded"):   # with how long each has waited, as `rounds` says it
         flags["unlanded"] = round_handoff.unlanded(sys.modules[__name__], root, data)
     if not events and not flags:
@@ -3198,6 +3229,7 @@ def cmd_watch(root: Path, timeout: float, interval: float = WATCH_LOOK) -> tuple
     seconds at most. For the watcher of a queue no run of which is its own to wait on: a brief that waits for its
     round holds no run, and `single_run.py wait` of an ended run returns at once. Run as a background task."""
     until = time.monotonic() + timeout
+    interval = max(1.0, interval)   # a look is a whole `next`: never one after the other without a pause
     while True:
         seen = watch_look(root)
         if seen is not None:
@@ -3291,7 +3323,10 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                 # nothing of the round is in the queue to start.
                 out_ = [f"{e['name']} waits for its round {e['awaiting']['round']}" for e in data["entries"] if families.waiting_parent(e)]
                 kept = (data.get("families") or {}).get("kept")
-                report["next"] = (f"nothing to start for the family {families.active(data)}: " + ("; ".join(out_) or "its entries wait")
+                parks_ = "; ".join(f"{key}: {families.park_text(data, key).split(';')[0]}" for key in families.parks(data))
+                report["next"] = ((f"nothing starts: no family has a turn" + (f" ({parks_})" if parks_ else "")
+                                   if not families.active(data) else
+                                   f"nothing to start for the family {families.active(data)}: " + ("; ".join(out_) or "its entries wait"))
                                   + (f"; nothing of another family starts, since {kept['by']} holds the queue once it is done (holdAfter=yes)"
                                      if kept else "")
                                   + " (`brief_queue.py rounds`, `brief_queue.py families`)")
@@ -3343,10 +3378,11 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
             todo = [n for n in steps_of(s) if n not in entry["done"]]
             stop = None
             for name in todo:
-                if name in START_STEPS and data.get("hold"):
-                    # Held: what had finished is landed, checkpointed and cleared above; nothing new starts.
+                if name in START_STEPS and (data.get("hold") or families.park_hold(data)):
+                    # Held: what had finished is landed, checkpointed and cleared above; nothing new starts. The same
+                    # for the active family when it is parked in the middle of its turn.
                     stop = "held"
-                    held = {"brief": entry["name"], "heldAt": name, "hold": data["hold"]}
+                    held = {"brief": entry["name"], "heldAt": name, "hold": data.get("hold") or families.park_hold(data)}
                     break
                 if name in START_STEPS and (awaited := generator_wait(root, entry)):
                     # The run that submitted this entry produces its review itself. One after the other, the queue
@@ -3405,9 +3441,10 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
             log(root, "failed", name, step=report["failedAt"], problem=report["problem"])
             break
         if stop == "held":
-            report.update(**held, next=f"the queue is held (since {held['hold']['since']}"
+            report.update(**held, next=(f"{held['hold']['reason']}: {held['heldAt']} of {name} waits for it" if held["hold"].get("family") else
+                                        f"the queue is held (since {held['hold']['since']}"
                                         + (f": {held['hold']['reason']}" if held["hold"].get("reason") else "")
-                                        + f"): {held['heldAt']} of {name} waits for `brief_queue.py resume`")
+                                        + f"): {held['heldAt']} of {name} waits for `brief_queue.py resume`"))
             log(root, "held", name, step=held["heldAt"])
             break
         if stop == "waiting":
@@ -3807,7 +3844,10 @@ def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str,
         given = {"given": session_given(root, e)} if policy else {}
         if where == dead_letter.LIST and policy:
             # Said of an entry that is set aside already (the watcher held it before it knew why): its blocker is
-            # the policy from here on, so that its round's seal says so.
+            # the policy from here on, so that its round's seal says so. A round that is sealed already keeps the
+            # outcome it recorded; `list` and a refused release say the policy from now on.
+            if str((e[dead_letter.LIST].get("hold") or {}).get("by") or "").startswith("a person"):
+                person_only(f"changing the hold a person set on {name}")  # a session's hold never takes its place
             before_ = e[dead_letter.LIST]["blocker"]
             e[dead_letter.LIST]["blocker"] = {"kind": "policy", "policy": policy, "stage": before_.get("stage"), "step": before_.get("step"),
                                               "why": recordable(root, reason), **({"run": before_["run"]} if before_.get("run") else {}), **given}
@@ -3882,7 +3922,7 @@ def cmd_release(root: Path, name: str | None, batch: str | None) -> dict:
         if (pin := pinned_by_views(root, read(root)).get(f"{before[1].get('project')}/handoff.json")) \
                 and before[1][dead_letter.LIST]["blocker"]["kind"] == "handoff":
             raise Problem(f"{name} is not released now: its handoff is pinned by {pin}, and a file a view names with its digest is "
-                          f"not written again while that view is out. It is asked again when the round is sealed")
+                          f"not written again while that view is out. It is asked again when the round is sealed or abandoned")
     rewritten = (refresh_handoffs(root, [before[1]]) if before and before[0] == dead_letter.LIST
                  and before[1][dead_letter.LIST]["blocker"]["kind"] == "handoff" and not dead_letter.holds(root).get(before[1][dead_letter.LIST].get("batch"))
                  else [])
@@ -3950,6 +3990,8 @@ def cmd_reopen(root: Path, name: str, generation: str | None, dry_run: bool) -> 
             raise Problem(f"reopen this exact generation with --generation {e['generation']}")
         state = next((s for s in reversed(proof_line.STAGES) if f"{s}-start" in e["done"]), "queued")
         due, blocker = named_blocker(root, data, e)
+        if (e.get("blockedBefore") or {}).get("kind") == "policy":
+            blocker = e["blockedBefore"]   # a policy's hold is not ended by a removal: it returns to the list as it was
         batch = dead_letter.batch_of(root, data, e)
         hold = {"scope": "batch", "batch": batch, **dead_letter.holds(root)[batch]} if batch in dead_letter.holds(root) else None
         if hold and not blocker:
@@ -4042,6 +4084,10 @@ def cmd_reassess(root: Path, name: str, key: str, audit: bool = False, get=None)
     if found is None or not found[1].get("project"):
         raise Problem(f"no Proof Workflow entry {name} on the queue or in its dead-letter list")
     directory = home / found[1]["project"]
+    blocker = (found[1].get(dead_letter.LIST) or {}).get("blocker") or found[1].get("blockedBefore") or {}
+    if blocker.get("kind") == "policy":
+        raise Problem(f"{name} is not reassessed: it is {rounds.POLICIES.get(blocker.get('policy'), 'held by policy')}, and "
+                      f"{rounds.POLICY_NOTE}")
     if dead_letter.batch_of(home, read(home), found[1]) in dead_letter.holds(home):
         person_only(f"reassessing {name}, whose batch is held")
     pair = json.loads((directory / "comparison.json").read_bytes())
@@ -4366,6 +4412,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                         project_evidence.write(directory / "original-deployment.json", bound)
             except (project_evidence.job_setup.Problem, FileNotFoundError) as exc:
                 raise Problem(str(exc)) from None
+            if args.command == "project-setup" and (root / path).is_file() and (pin := pinned_by_views(root, read(watcher_root(root))).get(str(path))):
+                raise Problem(f"{path} is pinned by {pin}: a file a view names with its digest is not written again while that view is out")
             project_evidence.write(root / path, verified)
             print(path)
         elif args.command == "report" and (args.sessions or args.session or
@@ -4512,6 +4560,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             print(json.dumps({"removed": args.name}, indent=1))
         elif args.command == "set":
             over = settings(args.settings)
+            if "holdAfter" in over:
+                person_or_watcher("saying whether a brief holds the queue after it")   # not a run's own to take back
             with locked(root) as data:
                 e = next((e for e in dead_letter.everywhere(data) if e["name"] == args.name and e["state"] != "removed"), None)
                 if e is None:
@@ -4762,6 +4812,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                 rows = [r for r in round_handoff.status(sys.modules[__name__], home, read(home)) if not args.action or r["parent"] == args.action]
                 print(json.dumps(rows, indent=1) if args.json else (rounds_text(rows) or "no brief has declared a round"))
         elif args.command == "resume":
+            if str((read(root).get("hold") or {}).get("by") or "").startswith("a person"):
+                person_or_watcher("ending a hold a person set")
             with locked(root) as data:
                 was = data.pop("hold", None)
             if was:

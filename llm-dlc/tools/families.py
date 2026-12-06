@@ -221,16 +221,53 @@ def park(data: dict, key: str, until: dict, *, by: str, at: str, reason: str = "
     if key not in known(data):
         raise Problem(f"no family {key} with an entry in the queue or its dead-letter list: {', '.join(known(data)) or 'the queue has none'}")
     if until.get("landed"):
-        named = next((e for e in [*(data.get("entries") or []), *(data.get("deadLetter") or [])] if e["name"] == until["landed"]), None)
-        if named is None:
-            raise Problem(f"no queue entry {until['landed']}: a family is parked until an entry that is in the queue is done")
+        name = until["landed"]
+        named = entry_named(data, name)
+        if named is None or named.get("state") == "removed":
+            raise Problem(f"no queue entry {name}: a family is parked until an entry that is in the queue is done")
         if key_of(named) == key:
-            raise Problem(f"{until['landed']} belongs to the family {key} itself: it would wait for its own entry for ever")
+            raise Problem(f"{name} belongs to the family {key} itself: it would wait for its own entry for ever")
+        if landed(data, name):
+            raise Problem(f"{name} is done already: there is nothing to park {key} for")
+        # An entry that will never be done lifts nothing: one a policy holds, and the member of a sealed round.
+        import dead_letter
+        mark = named.get("deadLetter") or {}
+        if (mark.get("blocker") or {}).get("kind") == "policy":
+            raise Problem(f"{name} is held by policy, and is never done: park {key} `--until word`, or until another entry")
+        if mark and (closed := dead_letter.closed_with_round(data, named)):
+            raise Problem(f"{name} will not be done: {closed['reason']}. Park {key} `--until word`, or until another entry")
+        # A family that waits for an entry of a family that waits, in the end, for an entry of this one.
+        family, seen = key_of(named), {key}
+        while family in parks(data) and family not in seen:
+            seen.add(family)
+            other = entry_named(data, (parks(data)[family].get("until") or {}).get("landed"))
+            if other is None:
+                break
+            family = key_of(other)
+            if family == key:
+                raise Problem(f"{name} belongs to the family {key_of(named)}, which is parked until an entry of {key} is done "
+                              f"({' -> '.join([key, *sorted(seen - {key}), key])}): the two would wait for each other for ever")
     row = {"until": until, "by": by, "at": at, **({"reason": reason} if reason else {})}
     record(data).setdefault("parks", {})[key] = row
     if record(data).get("requested") == key:
         record(data).pop("requested")
     return row
+
+
+def entry_named(data: dict, name: str | None) -> dict | None:
+    """The entry NAME, in the queue or in its dead-letter list."""
+    return next((e for e in [*(data.get("entries") or []), *(data.get("deadLetter") or [])] if e["name"] == name), None) if name else None
+
+
+def landed(data: dict, name: str) -> bool:
+    """Whether the work of the entry NAME has landed: it is done, and so is every brief its generation queued (a case
+    is two entries: the list whose generation writes the brief, and the brief, which is set up and proved)."""
+    named = entry_named(data, name)
+    if named is None or named.get("state") != "done":
+        return False
+    made = [e for e in [*(data.get("entries") or []), *(data.get("deadLetter") or [])]
+            if e.get("generatedBy") == name and e.get("state") != "removed" and e["name"] != name]
+    return all(landed(data, e["name"]) for e in made)
 
 
 def unpark(data: dict, key: str) -> dict:
@@ -245,8 +282,7 @@ def park_met(data: dict, row: dict) -> str | None:
     name = (row.get("until") or {}).get("landed")
     if not name:
         return None
-    named = next((e for e in [*(data.get("entries") or []), *(data.get("deadLetter") or [])] if e["name"] == name), None)
-    return f"{name} is done" if named is not None and named.get("state") == "done" else None
+    return f"{name} is done" if landed(data, name) else None
 
 
 def park_text(data: dict, key: str) -> str:
@@ -257,6 +293,18 @@ def park_text(data: dict, key: str) -> str:
         "" if named is not None and named.get("state") != "removed" else f" ({name} is no longer in the queue, so only a word lifts it)"))
     return (f"it is parked until {what} (by {row.get('by')}, {row.get('at')}" + (f": {row['reason']}" if row.get("reason") else "")
             + f"); `brief_queue.py families unpark {key}` lifts it")
+
+
+def park_hold(data: dict) -> dict | None:
+    """What keeps the active family from starting anything, when it is parked: its park, as a hold of the queue
+    reads ({"since", "by", "reason", "family"}). A parked family is given no turn; one that is parked in the middle
+    of its turn starts nothing more, what it has at work is landed, and its turn then ends (turn_over). Until
+    2026-12-06 the park was only asked once the family had nothing left to start, so it stopped nothing."""
+    key = active(data)
+    row = parks(data).get(key) if key else None
+    if not row:
+        return None
+    return {"since": row.get("at"), "by": row.get("by"), "family": key, "reason": f"the family {key} is parked: {park_text(data, key)}"}
 
 
 def lift_parks(data: dict, at: str) -> list[dict]:
@@ -276,8 +324,21 @@ def holds_after(data: dict, key: str | None, api) -> str | None:
     to the brief behind it)."""
     if not key:
         return None
-    return next((e["name"] for e in of(data, key) if not e.get("project") and has_begun(e)
-                 and api.effective(data, e).get("holdAfter") == "yes"), None)
+    return next((name for family, name in keepers(data, api) if family == key), None)
+
+
+def keepers(data: dict, api) -> list[tuple[str, str]]:
+    """Every brief that has begun, is not done and holds the queue once it is (`holdAfter=yes`), as (family, name), in
+    the queue's order and then the dead-letter list's. One that was set aside is still one: its hold is on what
+    starts after it, and setting it aside ends nothing of that (on a stand-in queue a `hold NAME` of such a brief
+    moved the turn to the brief behind it)."""
+    found = []
+    for entry in [*(data.get("entries") or []), *(data.get("deadLetter") or [])]:
+        if entry.get("state") in ("done", "removed") or entry.get("project") or not has_begun(entry):
+            continue
+        if api.effective(data, entry).get("holdAfter") == "yes":
+            found.append((key_of(entry), entry["name"]))
+    return found
 
 
 # -- how an entry stands, and its family
@@ -390,7 +451,9 @@ def scope(data: dict) -> list[dict]:
     rec = data.get("families") or {}
     key = rec.get("active")
     if not key:
-        return [e for e in live(data) if key_of(e) not in parks(data)]
+        if rec.get("kept"):
+            return []   # a brief that holds the queue after it is set aside, and nothing of its family is left: nothing starts
+        return [e for e in live(data) if key_of(e) not in parks(data) and not excluded(data, key_of(e))]
     turn = rec.get("turn") or {}
     bound = set(turn.get("cohort") or []) if key == BAU and turn.get("family") == key else None
     return [e for e in of(data, key) if (bound is None or in_cohort(e, bound)) and not waiting_parent(e)]
@@ -420,12 +483,12 @@ def turn_over(root, data: dict, api) -> str | None:
     state = standing(root, data, key, api)
     if not state["drained"]:
         return None
+    if key in parks(data):   # before anything else: business as usual is parked like any family
+        return f"{key} was parked ({park_text(data, key).split(';')[0]})"
     if key == BAU:
         if not any(in_cohort(e, set(turn.get("cohort") or [])) for e in mine):
             return f"the {len(turn.get('cohort') or [])} entr{'y' if len(turn.get('cohort') or []) == 1 else 'ies'} this turn of {BAU} began with are finished"
         return None
-    if key in parks(data):
-        return f"{key} was parked ({park_text(data, key).split(';')[0]})"
     asked = rec.get("requested")
     if resume_due(data, key) and asked and asked != key and asked in order(data) and not excluded(data, asked) and asked not in parks(data):
         # The seal of a round is where an operator's word for another family is honoured. With no such word the
@@ -475,7 +538,7 @@ def blocked(root, data: dict, api, last: dict | None = None) -> str | None:
             waits = out_[0]["awaiting"]
             at = api.proof_line.stamp_epoch(waits.get("lastProgress") or waits.get("since"))
             if at is not None and time.time() - at >= STALL_SECONDS:
-                return (f"awaiting: the stuck-round rule moved the turn: round {waits['round']} of {out_[0]['name']} is out, nothing of it can start, and it has neither "
+                return (f"awaiting: the stuck-round rule: round {waits['round']} of {out_[0]['name']} is out, nothing of it can start, and it has neither "
                         f"been released nor settled since {waits.get('lastProgress') or waits.get('since')} "
                         f"({waits.get('held') or 'see `brief_queue.py rounds` and the `roundProblems` of `next`'})")
         return None
@@ -512,11 +575,27 @@ def select(root, data: dict, api, *, now: str, by: str = "the queue", last: dict
             rec.pop("kept", None)
             return None
         why = f"{key} cannot go on ({gave_up})"
-    if key in families_ and (keeper := holds_after(data, key, api)):
+    holding = keepers(data, api)
+    if key and (keeper := next((name for family, name in holding if family == key), None)):
         # Nothing new starts past a brief that holds the queue after it, in any family: the turn stays where it is.
         rec["kept"] = {"family": key, "by": keeper, "instead": why, "at": (rec.get("kept") or {}).get("at") or now}
         return None
     rec.pop("kept", None)
+    forced = None
+    if holding:
+        # Such a brief stands in another family (holdAfter was set while that family waited, or its turn was given up
+        # before): the turn that ends here goes to it and to no one else. Where nothing of its family is left in the
+        # queue (the brief itself is set aside), or its family is parked or kept out, nothing starts at all.
+        family, keeper = holding[0]
+        if family in families_ and family not in parks(data) and not excluded(data, family):
+            forced = (family, f"{keeper} holds the queue once it is done (holdAfter=yes): no other family is given a turn while it is unfinished")
+        else:
+            rec["kept"] = {"family": family, "by": keeper, "instead": why, "at": now}
+            if key is None:
+                return None
+            return {**_begin(data, None, now, by, f"{why}; {keeper} holds the queue once it is done (holdAfter=yes) and nothing of its family "
+                                                   f"can go on (it is set aside, parked or kept out): nothing starts until it is released, or "
+                                                   f"its holdAfter is taken back"), "plain": False}
     asked = rec.get("requested")
     parked_before = set(rec.get("blocked") or {})
     if why is not None and gave_up is None and key:
@@ -528,7 +607,9 @@ def select(root, data: dict, api, *, now: str, by: str = "the queue", last: dict
     limit = policy(data)["familyPassLimit"]
     passed = rec.setdefault("passedOver", {})
     chosen, how = None, None
-    if asked and asked in families_ and asked not in shut and not (asked == key and gave_up):
+    if forced:
+        chosen, how = forced
+    elif asked and asked in families_ and asked not in shut and not (asked == key and gave_up):
         # An operator's word is honoured whether or not the family can go on by itself: what it waits for may be the
         # very word that is refused while it is parked (blocked(), on a turn that was asked for).
         chosen, how = asked, "it was asked for (`families next`)"
@@ -596,7 +677,7 @@ def ask_next(data: dict, key: str, api=None) -> None:
         raise Problem(f"{key} is kept from a turn by {span_text(span)}")
     if key in parks(data):
         raise Problem(f"{key} cannot be asked for: {park_text(data, key)}")
-    if api is not None and key != active(data) and (keeper := holds_after(data, active(data), api)):
+    if api is not None and (keeper := next((name for family, name in keepers(data, api) if family != key), None)):
         raise Problem(f"{key} cannot be asked for: {keeper} holds the queue once it is done (holdAfter=yes), and nothing of another "
                       f"family starts before then. `brief_queue.py set {keeper} holdAfter=no` takes that back")
     record(data)["requested"] = key
@@ -640,6 +721,8 @@ def view(root, data: dict, api) -> dict:
                              "it waits for a turn: the active family's turn has not ended")
             if (rec.get("passedOver") or {}).get(key):
                 row["passedOver"] = rec["passedOver"][key]
+        elif key in parks(data):
+            row["parked"] = f"{park_text(data, key)}: it starts nothing more, and its turn ends when what it has at work is landed"
         elif (kept := rec.get("kept")) and kept.get("family") == key:
             row["keeps"] = (f"it keeps the turn: {kept['by']} holds the queue once it is done (holdAfter=yes), so nothing of another "
                             f"family starts before then. Without it the turn would have moved: {kept['instead']}")
