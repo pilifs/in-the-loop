@@ -12,10 +12,10 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-06T08:49:18.890Z",
-  "duration_seconds": 1627895,
+  "ended": "2026-12-06T08:54:46.313Z",
+  "duration_seconds": 1628223,
   "stats": {
-    "turns": 595,
+    "turns": 596,
     "api_calls": 6422,
     "tool_calls": 5604,
     "tool_errors": 45,
@@ -446,8 +446,8 @@
     {
       "index": 21,
       "started": "2026-12-06T04:26:13.794Z",
-      "ended": "2026-12-06T08:49:18.890Z",
-      "turns": 8,
+      "ended": "2026-12-06T08:54:46.313Z",
+      "turns": 9,
       "api_calls": 112,
       "usage": {
         "input_tokens": 272,
@@ -459,11 +459,11 @@
     }
   ],
   "log": {
-    "sha256": "9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5",
-    "bytes": 112330134,
-    "lines": 54231,
-    "gzip_bytes": 19061265,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5.jsonl.gz"
+    "sha256": "8fb792e5ae1c271e0c9b4f3309052a05eede2a9cf2538a2cad764420e0f0639c",
+    "bytes": 112356247,
+    "lines": 54242,
+    "gzip_bytes": 19065563,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/8fb792e5ae1c271e0c9b4f3309052a05eede2a9cf2538a2cad764420e0f0639c.jsonl.gz"
   },
   "subagents": [
     {
@@ -30296,6 +30296,22 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-c240e30c02f1972d5b left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model_controls.py, verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/prefix_readback.py, verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/public/adapter/permission_readback.py, verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/public/adapter/qualify.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "9cf510c494ad8e390834c30a5e75970b6f288c402f259395c34c9de6997fc4c5"
+    },
+    {
+      "change_id": "lyxvvnoyystkmnynnozonznropuqutkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the review candidates up to the landed reviews",
+      "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (0 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
+      "log_sha256": "8fb792e5ae1c271e0c9b4f3309052a05eede2a9cf2538a2cad764420e0f0639c"
+    },
+    {
+      "change_id": "nwoqsyzywzwppusumtpyqnupmnzxnlsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-jackson-core-1825-c56f36d76d7b-brief finished its pinned domain phase.",
+      "log_sha256": "8fb792e5ae1c271e0c9b4f3309052a05eede2a9cf2538a2cad764420e0f0639c"
     }
   ],
   "logs": {
@@ -33269,6 +33285,12 @@
       "lines": 3472,
       "gzip_bytes": 1693109,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/8f9bf47d929ac4df661ed8db937a955e0195b6fa5334caa7effd6ccf7f769d3a.jsonl.gz"
+    },
+    "8fb792e5ae1c271e0c9b4f3309052a05eede2a9cf2538a2cad764420e0f0639c": {
+      "bytes": 112356247,
+      "lines": 54242,
+      "gzip_bytes": 19065563,
+      "url": null
     },
     "8fe0021cf7ddbe207082e45947a29f123d6f9baf0bc8c43e799a7ee646562207": {
       "bytes": 76018293,
