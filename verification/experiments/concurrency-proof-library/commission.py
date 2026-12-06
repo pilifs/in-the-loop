@@ -323,7 +323,7 @@ def exchange_fixture(destination, *, replay):
     sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "examples/tools"), str(ROOT / "jobs")]
     import case_helpers
     import immutable
-    from targets import frame_transfer, memory_order, runtime_jdk
+    from targets import frame_transfer
 
     first = read(HERE / "round-5/exchange-first.json")
     inputs = {}
@@ -345,6 +345,7 @@ def exchange_fixture(destination, *, replay):
         data = gzip.decompress(class_file.read_bytes())
         observed = stdout.read_bytes()
     else:
+        from targets import memory_order, runtime_jdk
         compiler = Path(runtime_jdk.build_home())
         observer = Path(runtime_jdk.home(21))
         if roles != {"compileJdk": memory_order.jdk_identity(compiler), "jdk": memory_order.jdk_identity(observer)}:
@@ -376,6 +377,17 @@ def exchange_fixture(destination, *, replay):
     return {"classSha256": class_sha, "cases": len(cases), "serialRows": len(verified["serialRows"]),
             **{key: sum(row[key] for row in cases) for key in ("completeOrders", "prefixes", "edges")},
             "negativeControls": sum(len(row["rejectedControls"]) for row in cases), "castControl": spec["castFailure"]}
+
+
+def read_exchange():
+    receipt, files = verified_collection(read(HERE / "round-5/exchange-job.json"))
+    folder = ROOT / "examples/650-reference-array-atomics/records/exchange-frames" / receipt["id"]
+    expected = {folder / name for name in ("result.json", "ExchangeMailbox.class.gz", "jvm.txt")}
+    if (set(files.values()) != expected or receipt["status"] != "passed" or receipt["fulfillment"]["state"] != "fulfilled"
+            or [step["status"] for step in receipt["steps"]] != ["passed", "passed"]):
+        raise ValueError("the mailbox run lacks a complete commissioning and replay")
+    return {"job": receipt["id"], "source": receipt["sourceCommit"], "outputs": len(files),
+            "usage": receipt["usage"], **exchange_fixture(folder, replay=True)}
 
 
 def read_round_four():
@@ -759,6 +771,9 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--read-exchange"]:
+        print(json.dumps(read_exchange(), indent=2))
+        return
     if len(sys.argv) == 3 and sys.argv[1] in ("--exchange-fixture", "--read-exchange-fixture"):
         print(json.dumps(exchange_fixture(Path(sys.argv[2]), replay=sys.argv[1] == "--read-exchange-fixture"), indent=2))
         return

@@ -4,6 +4,8 @@ One thread uses a handle created from `Object[].class` to read, compare or excha
 
 [Numbered tasks](target.json) · [Independent JVM table](controls/oracle.py)
 
+The collected two-actor fixture covered 24 complete orders and 72 prefixes. Its separate JVM control showed that an incompatible return cast throws after clearing the cell. The retained class, eight serial results and all 64 enabled edges can be reopened with `python3 verification/experiments/concurrency-proof-library/commission.py --read-exchange`. [Frame evidence](records/exchange-frames/20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48/result.json)
+
 The two-actor mailbox fixture starts at the operands of a clearing exchange and a peer offer. Its independent equations check both actor assignments, empty and occupied cells, and a replacement with the same or a different identity. Eight JVM serial orders and a failing return cast give independent controls. The original executor stopped at the exchange at PC 6. [Conditional registration](controls/exchange-frames.json) · [Original JVM fixture](controls/ExchangeMailbox.java) · [First read](../../verification/experiments/concurrency-proof-library/round-5/exchange-first.json)
 
 The separate one-slot model permits arbitrary operation counts for two non-reentrant actors. Its independent successor reader checked 160 states and 656 enabled steps, including a normal exit and a throwing exit that return to the same state. Copying the permission or replaying a callback refuted the property in the corresponding abstract control. [Registration and model domain](protocol/protocol-question.json) · [Checked results](protocol/model-runs/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/controls.json)
