@@ -3,6 +3,7 @@
 import argparse
 import gzip
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import shutil
@@ -193,20 +194,37 @@ def read_results():
     return batches
 
 
-def read_round_two():
-    """Reopen the sealed transfer, both numbered attempts and the setup that stopped before execution."""
+def sealed_round(number, seal):
     sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
-    import project_environment
     import rounds
 
-    folder = ROOT / "llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/2"
-    seal = "4c72542080ba9d42c719001c4cac47bf5d72e964a349cec02c6b162d50361512"
+    folder = ROOT / "llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library" / number
     report = read(folder / "results" / (seal + ".json"))
     plan = read(folder / "declaration.json")
     outcomes = {m["slot"]: m["outcome"] for m in report["members"]}
-    if (rounds.digest({k: v for k, v in plan.items() if k != "planSha256"}) != plan["planSha256"]
+    if ([m["slot"] for m in rounds.memberships(plan)] != [m["slot"] for m in report["members"]]
+            or plan["planSha256"] != report["planSha256"] or report["round"] != number
+            or rounds.digest({k: v for k, v in plan.items() if k != "planSha256"}) != plan["planSha256"]
             or rounds.seal_of(plan, outcomes) != seal or report["sealSha256"] != seal):
-        raise ValueError("round two differs from the declared plan and sealed outcomes")
+        raise ValueError(f"round {number} differs from the declared plan and sealed outcomes")
+    return report
+
+
+def first_reactor_handoff(report, member):
+    """A later landing replaced the handoff at the same path. The round saw these bytes."""
+    from project_assessment import original_bytes
+
+    raw = original_bytes(ROOT, report["line"], Path(member["case"]) / "handoff.json")
+    sha = hashlib.sha256(raw).hexdigest()
+    if sha != read(HERE / "round-3/reactor-setup.json")["firstHandoffSha256"]:
+        raise ValueError("the original Reactor handoff differs from the one the round saw")
+    return json.loads(raw), sha
+
+
+def read_round_two():
+    """Reopen the sealed transfer, both numbered attempts and the setup that stopped before execution."""
+    seal = "4c72542080ba9d42c719001c4cac47bf5d72e964a349cec02c6b162d50361512"
+    report = sealed_round("2", seal)
     jackson, reactor = report["members"]
     evidence = jackson["outcome"]["evidence"]
     review_file = ROOT / evidence["review"]
@@ -228,8 +246,8 @@ def read_round_two():
     numbered = read(review_file.parent / formal["receipt"])
     bindings = read(review_file.parent / "runs" / attempts[-1]["job"] / "site-bindings.json")
     first, = (review_file.parent / "runs" / attempts[0]["job"]).glob("receipts/q7-fix/executions/*/attempt.json")
-    case = ROOT / reactor["case"]
-    gate = project_environment.admission(ROOT, read(case / "comparison.json"), read(case / "plan.json"), read(case / "handoff.json"))
+    handoff, _ = first_reactor_handoff(report, reactor)
+    gate = handoff["roleAdmission"]
     if gate["eligible"] or gate["roleStops"].get("observation") != reactor["outcome"]["why"]:
         raise ValueError("the sealed Reactor handoff no longer reproduces its recorded stop")
     return {"seal": seal, "jobs": attempts, "firstNumberedStop": read(first)["refusal"],
@@ -246,19 +264,18 @@ def reactor_setup():
     import project_environment
     import project_evidence
 
-    frozen = ROOT / "llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/2"
-    receipt = read(frozen / "results/4c72542080ba9d42c719001c4cac47bf5d72e964a349cec02c6b162d50361512.json")
+    receipt = sealed_round("2", "4c72542080ba9d42c719001c4cac47bf5d72e964a349cec02c6b162d50361512")
     member, = (m for m in receipt["members"] if m["position"] == "reactor-current-connection")
     case = ROOT / member["case"]
     pair, plan = read(case / "comparison.json"), read(case / "plan.json")
-    first = read(case / "handoff.json")
+    first, first_sha = first_reactor_handoff(receipt, member)
     bound = project_evidence.handoff(ROOT, pair, project_evidence.job_setup.queue_view())
     gate = project_environment.admission(ROOT, pair, plan, bound)
     if (gate["blocked"] or gate["eligible"] != [q["id"] for q in plan["claims"]]
             or bound["lockSha256"] != first["lockSha256"] or bound["buildJdk"] != first["jdk"]):
         raise ValueError("the registered roles did not resolve on the original setup")
     return {"roundSeal": receipt["sealSha256"], "slot": member["slot"], "revisions": bound["revisions"],
-            "firstHandoffSha256": digest(case / "handoff.json"), "firstStop": member["outcome"]["why"],
+            "firstHandoffSha256": first_sha, "firstStop": member["outcome"]["why"],
             "inputLockSha256": bound["lockSha256"], "buildJdk": bound["buildJdk"], "launcher": bound["jdk"],
             "eligible": gate["eligible"], "roles": gate["prepared"],
             "scope": "Environment admission on the original receipts. The project caller and checker have not run."}
@@ -280,7 +297,7 @@ def read_permission():
             or summary["job"] != job["id"] or summary["registrationSha256"] != digest(registration)
             or summary["arguments"] != project_protocol.configuration(req, (folder / req["config"]).read_text())
             or any(summary[k] != req[k] for k in ("assessment", "url", "toolSha256", "jdkReleaseSha256"))
-            or any(digest(ROOT / name) != sha for name, sha in req["inputs"].items())):
+            or not all(original_input(name, sha, job["sourceCommit"]) for name, sha in req["inputs"].items())):
         raise ValueError("the registered model, toolchain or recorded job differs")
     exploration = project_protocol.exploration(req, by_name["tlc-output.txt"].read_text(), by_name["states.txt"].read_text(),
                                                summary["exitCode"])
@@ -289,6 +306,138 @@ def read_permission():
         raise ValueError("the independent successor cover differs from the original collector")
     return {"job": job["id"], "status": job["status"], "seconds": job["steps"][0]["wallSeconds"],
             "peakBytes": job["usage"]["peakMemoryBytes"], **controls}
+
+
+def original_input(name, expected, commit):
+    """An export can supply the pinned bytes. A checkout can also recover a superseded input at its source."""
+    path = ROOT / name
+    if path.is_file() and digest(path) == expected:
+        return True
+    from project_assessment import original_bytes
+
+    return hashlib.sha256(original_bytes(ROOT, commit, Path(name))).hexdigest() == expected
+
+
+def read_round_three():
+    """Check both dispositions and replay the collected, fixed-side prefix projections without running Java or TLC."""
+    report = sealed_round("3", "c69fc957c6844e1717cac5b8bce243ec674ae5d681e0714b5d0c8742a208c1d8")
+    sys.path.insert(0, str(ROOT / "examples/tools"))
+    from project_assessment import original_bytes
+    from project_evidence import JobOutput
+    import project_protocol
+
+    jackson, reactor = report["members"]
+    evidence = jackson["outcome"]["evidence"]
+    case = Path(evidence["review"]).parent
+    def landed(name):
+        return original_bytes(ROOT, evidence["commit"], case / name)
+
+    review_bytes = landed("review.json")
+    if hashlib.sha256(review_bytes).hexdigest() != evidence["reviewSha256"]:
+        raise ValueError("the Jackson review differs from the sealed disposition")
+    review = json.loads(review_bytes)
+    prefix_receipt = landed("prefix-collector.json")
+    prefix_job = json.loads(prefix_receipt)["id"]
+    attempts = [*review["attempts"], *review["protocolModel"]["attempts"],
+                {"job": prefix_job, "receiptSha256": hashlib.sha256(prefix_receipt).hexdigest()}]
+    collectors = {}
+    jobs = []
+    for attempt in attempts:
+        source = JobOutput(ROOT, attempt["job"])
+        if hashlib.sha256(source.raw).hexdigest() != attempt["receiptSha256"]:
+            raise ValueError(f"{attempt['job']}: the original collector differs")
+        collectors[attempt["job"]] = {p: source.output(p) for p in source.outputs}
+        jobs.append({"job": attempt["job"], "status": source.receipt["status"], "outputs": len(source.outputs),
+                     "source": source.receipt["sourceCommit"], "receiptSha256": attempt["receiptSha256"]})
+
+    spec_raw = landed("prefix-inputs.json")
+    spec_sha = hashlib.sha256(spec_raw).hexdigest()
+    spec = json.loads(spec_raw)
+    reg_raw = landed("protocol-question.json")
+    reg = json.loads(reg_raw)
+    worker = case / "prefix_readback.py"
+    recorded = json.loads(prefix_receipt)
+    if (spec["revisions"] != review["revisions"] or spec["protocolRegistrationSha256"] != hashlib.sha256(reg_raw).hexdigest()
+            or original_bytes(ROOT, recorded["sourceCommit"], case / "prefix-inputs.json") != spec_raw
+            or original_bytes(ROOT, recorded["sourceCommit"], worker) != (ROOT / worker).read_bytes()
+            or [s["run"] for s in recorded["job"]["spec"]["steps"]] != [f"python3 {worker} {spec_sha}"]):
+        raise ValueError("the original prefix check used different inputs or code")
+    for key in ("java", "model"):
+        binding = spec[key]
+        if not any((j["job"], j["source"], j["receiptSha256"], j["status"]) ==
+                   (binding["job"], binding["sourceCommit"], binding["receiptSha256"], "passed") for j in jobs):
+            raise ValueError(f"the original {key} collector differs from the prefix registration")
+    bound_files = {k: v for key in ("java", "model") for k, v in collectors[spec[key]["job"]].items()}
+    for path, sha in spec["inputs"].items():
+        if hashlib.sha256(bound_files[str(case / path)]).hexdigest() != sha:
+            raise ValueError(f"{path}: prefix input differs from its collector")
+
+    model = case / "runs" / spec["model"]["job"] / "protocol"
+    output = bound_files[str(model / "tlc-output.txt")].decode()
+    dump = bound_files[str(model / "states.txt")].decode()
+    model_result = json.loads(bound_files[str(model / "result.json")])
+    graph = project_protocol.exploration(reg, output, dump, model_result["exitCode"])
+    if (reg["implementationSides"] != [] or model_result["exploration"] != graph
+            or model_result["registrationSha256"] != spec["protocolRegistrationSha256"]):
+        raise ValueError("the model graph differs from its bound registered exploration")
+    address = case / "runs" / prefix_job / "prefixes.json"
+    prefix_bytes = collectors[prefix_job][str(address)]
+    projection = json.loads(prefix_bytes)
+    controls = ["q3", "q4", "q7"]
+    claims = {q["id"]: q for q in review["claims"]}
+    observed = json.loads(bound_files[str(case / "runs" / spec["java"]["job"] / "observations.json")])
+    actual = {(r["id"], r["side"]): r["outcome"] for r in observed["deployments"]["pins"]["observations"]}
+    if (projection["inputSha256"] != spec_sha or projection["unchangedControls"] != controls
+            or any(claims[q]["paired"]["status"] != "established" or
+                   actual[q, "parent"] != actual[q, "fix"] for q in controls)):
+        raise ValueError("the prefix result lacks its registration or its unchanged controls")
+    scope = replay_marked_prefixes(case, worker, bound_files, spec, dump, graph, prefix_bytes)
+    q8, = (q for q in review["claims"] if q["id"] == "q8")
+    refused = reactor["outcome"]
+    if (refused["state"] != "refused" or refused["blocker"] != "view" or reactor["entry"] or reactor["case"]
+            or any(s["kind"] != "open" for s in q8["sides"].values())):
+        raise ValueError("a sealed open obligation or pre-execution refusal differs")
+    return {"seal": report["sealSha256"], "reviews": report["denominator"]["byOutcome"], "jobs": jobs,
+            "jackson": {**scope, "originalControls": projection["unchangedControls"], "sealedModelStatus": review["protocolModel"]["status"],
+                        "modelStatus": graph["status"], "implementationScope": projection["limit"], "firstOpen": q8["sides"]["fix"]["blocker"]},
+            "reactor": {"state": refused["state"], "reason": refused["why"], "fieldOperationsMeasured": 0}}
+
+
+def replay_marked_prefixes(case, worker, bound_files, spec, dump, graph, prefix_bytes):
+    """Re-read each fixed-side trace with both marks and require exactly those paths in the collector."""
+    import proof_coverage
+
+    # Reuse only the two pure functions mapping recorded events to the job's model edges.
+    loader = importlib.util.spec_from_file_location("original_prefix_readback", ROOT / worker)
+    mapper = importlib.util.module_from_spec(loader)
+    loader.loader.exec_module(mapper)
+    transitions = mapper.graph_of(dump)
+    schedules = case / "runs" / spec["java"]["job"] / "schedules"
+    ledger = json.loads(bound_files[str(schedules / "index.json")])
+    rows = [r for r in ledger["schedules"] if r["id"].startswith("fix-")]
+    expected = {}
+    for row in rows:
+        raw = bound_files[str(schedules / row["trace"])]
+        if hashlib.sha256(raw).hexdigest() != row["sha256"]:
+            raise ValueError("an original fixed-side trace differs from its ledger")
+        for mark in (1, 2):
+            steps = mapper.prefix(raw.decode().splitlines(), transitions, mark, row["witnesses"])
+            expected[row["trace"], mark] = (row["sha256"], steps)
+    projection = json.loads(prefix_bytes)
+    paths = proof_coverage.index_cover(expected, projection["prefixes"], lambda p: (p["trace"], p["select"]))
+    if (not ledger["complete"] or len(expected) != 2 * len(rows) or projection["implementationSides"] != ["fix"]
+            or projection["revisions"] != spec["revisions"] or any(projection[k] != spec[k] for k in ("model", "java"))
+            or any(expected[key] != (p["sha256"], p["edges"]) for key, p in paths.items())):
+        raise ValueError("the collected projection differs from the repaired JVM traces")
+    covered = {tuple(e) for _, steps in expected.values() for e in steps}
+    scope = {"originalSchedules": len(rows), "selectedHistories": len(paths), "distinctObservedEdges": len(covered),
+             "abstractEnabledEdges": graph["successorCover"]["enabledTransitions"],
+             "distinctObservedStates": len({s for a, _, b in covered for s in (a, b)}),
+             "abstractSemanticStates": graph["successorCover"]["semanticStates"]}
+    if any(projection[k] != v for k, v in scope.items()):
+        raise ValueError("published coverage totals differ from the replay")
+    return {**scope, "instructionStops": sum(r["instructionStops"] for r in rows),
+            "markSwapRefusals": sum(bool(r.get("markSwapRejected")) for r in rows)}
 
 
 def read_atomics():
@@ -405,6 +554,9 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--read-round-3"]:
+        print(json.dumps(read_round_three(), indent=2))
+        return
     if sys.argv[1:] == ["--read-permission"]:
         print(json.dumps(read_permission(), indent=2))
         return

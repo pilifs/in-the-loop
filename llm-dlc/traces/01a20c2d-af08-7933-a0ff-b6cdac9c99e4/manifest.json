@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-06T15:44:50.684Z",
-  "duration_seconds": 1071240,
+  "ended": "2026-12-06T16:00:54.389Z",
+  "duration_seconds": 1072204,
   "stats": {
     "turns": 86,
-    "api_calls": 13386,
-    "tool_calls": 31968,
-    "tool_errors": 677,
+    "api_calls": 13452,
+    "tool_calls": 32113,
+    "tool_errors": 686,
     "compactions": 57,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 18778698,
-      "output_tokens": 7824510,
-      "cache_read_input_tokens": 3727033984,
+      "input_tokens": 18853491,
+      "output_tokens": 7857644,
+      "cache_read_input_tokens": 3741564800,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 17060,
-    "exec": 12764,
-    "apply_patch": 1727,
-    "wait": 227,
+    "Bash": 17130,
+    "exec": 12822,
+    "apply_patch": 1736,
+    "wait": 235,
     "sleep": 126,
     "send_message": 43,
     "send_message_to_user_async": 8,
@@ -181,6 +181,11 @@
     "examples/650-reference-array-atomics/protocol/SlotPermission.tla",
     "examples/650-reference-array-atomics/protocol/trial.py",
     "examples/650-reference-array-atomics/target.json",
+    "examples/651-volatile-publication/controls/oracle.py",
+    "examples/651-volatile-publication/controls/plain.patch",
+    "examples/651-volatile-publication/driver/litmus/ReadMailbox.java",
+    "examples/651-volatile-publication/memory-order.json",
+    "examples/651-volatile-publication/original/litmus/Mailbox.java",
     "examples/schema/example.schema.json",
     "examples/schema/result.schema.json",
     "examples/schema/target-claim.schema.json",
@@ -1807,24 +1812,24 @@
     {
       "index": 57,
       "started": "2026-12-06T07:07:06.962Z",
-      "ended": "2026-12-06T15:44:50.684Z",
+      "ended": "2026-12-06T16:00:54.389Z",
       "turns": 2,
-      "api_calls": 27,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 199115,
-        "output_tokens": 16043,
-        "cache_read_input_tokens": 2661120,
+        "input_tokens": 273908,
+        "output_tokens": 49177,
+        "cache_read_input_tokens": 17191936,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 162095
+      "peak_context_tokens": 264857
     }
   ],
   "log": {
-    "sha256": "868815e672564b6f52072deae0a0722867f5d86cfc1b8671cbe3d61e0a21caac",
-    "bytes": 221807675,
-    "lines": 104720,
-    "gzip_bytes": 40701110,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/868815e672564b6f52072deae0a0722867f5d86cfc1b8671cbe3d61e0a21caac.jsonl.gz"
+    "sha256": "aba860e2be0131a9a0ab489406ff42f071a0b8a3077bd35515697d18ade3e9fd",
+    "bytes": 222890898,
+    "lines": 105242,
+    "gzip_bytes": 40907269,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/aba860e2be0131a9a0ab489406ff42f071a0b8a3077bd35515697d18ade3e9fd.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8350,6 +8355,14 @@
       "summary": "Curate the four concurrency proof sessions from their sealed records",
       "body": "Separate the two Jackson assessments and their first stops, the finite repaired JVM schedules, and the model-only invariant. Record the held Kafka and Reactor sessions from their public dispositions and the later Reactor view refusal. Each of the four sessions carries its curation record.\n\nChecked both Jackson review digests, the two sealed round receipts, their job evidence and the redacted run snapshots. All 16 local links resolve. fork_record.py check reports four curated entries with nothing waiting. The changed-test selector selected no default-tier tests.",
       "log_sha256": "868815e672564b6f52072deae0a0722867f5d86cfc1b8671cbe3d61e0a21caac"
+    },
+    {
+      "change_id": "xksstzkkwvpvyomyrsmzrxtwsprwutsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover the sealed Jackson model and verify its measured Java coverage",
+      "body": "Apply the case’s digest-checked protocol reader proposal. Either supported collector layout qualifies its single model result. A local copy alone leaves the attempt open and two collected results are refused. The original review stays sealed. Its 20 repaired JVM schedules visit 59 of 160 protocol states and cover 98 of 656 labelled transitions, with the compiled pre-store step still open. Record the refused Reactor view and reopen the previous handoff on its sealed line.\n\nReplayed the 40 marked histories from all 65 outputs of the four original Jackson jobs and checked Q3, Q4 and Q7. Dropping a history or changing an edge was rejected. The ordinary publisher recovered the model-only result on the original collector, the earlier round reproduced all 50 outputs and the six setup stops, and all 48 results-page links resolve. All 55 affected suites, the test-cost lint and four architecture checks passed. The suite rerun isolated the real Codex session ID from its synthetic trace fixtures.",
+      "log_sha256": "aba860e2be0131a9a0ab489406ff42f071a0b8a3077bd35515697d18ade3e9fd"
     }
   ],
   "logs": {
@@ -9876,6 +9889,12 @@
       "lines": 94681,
       "gzip_bytes": 36767759,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/a905255a6f0ba79306f80efbba4f39d57a22dafcafd265bde2a5615f0d993b0c.jsonl.gz"
+    },
+    "aba860e2be0131a9a0ab489406ff42f071a0b8a3077bd35515697d18ade3e9fd": {
+      "bytes": 222890898,
+      "lines": 105242,
+      "gzip_bytes": 40907269,
+      "url": null
     },
     "acca976df5f1a5d28244790c46b91017d072bb22396a30d839d6563159e15fda": {
       "bytes": 67358050,
