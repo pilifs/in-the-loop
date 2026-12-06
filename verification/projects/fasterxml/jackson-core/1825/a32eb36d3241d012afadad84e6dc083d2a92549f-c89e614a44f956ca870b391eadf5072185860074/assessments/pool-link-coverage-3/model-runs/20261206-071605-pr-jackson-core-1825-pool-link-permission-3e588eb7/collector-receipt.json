@@ -1,0 +1,370 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7",
+  "title": "Check the Jackson pool-link permission model and its negative controls",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.4s, peak 120.0 MiB (estimated 30.0s, 768.0 MiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7.json",
+    "sha256": "528cdd81a1e20388f725dc69ff7427306f3f817b9fea18b86b831d5caf5b5a2a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7",
+      "title": "Check the Jackson pool-link permission model and its negative controls",
+      "description": "Run the frozen model of two actors and one selected installation. Reopen the complete labelled graph and reject dropped actor or throw edges, a wrong pool, copying and replay on the collected dump. The result concerns the registered abstract actions.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "protocol:tlc"
+        ],
+        "proof-line": [
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3"
+        ],
+        "proof-generation": [
+          "4b0c40e0e12217c9ef1ffc95434e1c828e0269ba654d37657c4339549dc00581"
+        ],
+        "proof-producer": [
+          "pr-jackson-core-1825-c56f36d76d7b-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-proof-library"
+        ]
+      },
+      "expected": "The complete TLC queue, independent successor cover and rejection or double-entry witnesses for all five controls.",
+      "case": "pr-jackson-core-1825-c56f36d76d7b",
+      "batch": {
+        "id": "pr-jackson-core-1825-c56f36d76d7b",
+        "row": "pool-link-permission-model",
+        "work": "3e588eb76d6bf5ea796e562b7d40babdde81d7a7eea05f0c58262e27b4f442f1"
+      },
+      "submitted": {
+        "at": "2026-12-06T07:16:05.525964+00:00"
+      },
+      "requires": [
+        "java",
+        "tlc"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "768M",
+        "duration": "30s",
+        "memoryLimit": "1500M",
+        "timeout": "4m"
+      },
+      "steps": [
+        {
+          "name": "Check all abstract successors and exercise the registered faults",
+          "run": "python3 verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model_controls.py 603ec61f8a8d93e0c255f76ca7d8bf6b5321ef4e84a81a9caeebb51cd3a7b215",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs"
+      ]
+    }
+  },
+  "sourceCommit": "49309659a09df39eefd1235a9a13f1c2db7852c3",
+  "runnerRoles": {
+    "source": "49309659a09df39eefd1235a9a13f1c2db7852c3",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "646c4350ede78819e1c0481e237165150f189697",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "646c4350ede78819e1c0481e237165150f189697",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-06T08:14:22+00:00",
+  "finishedAt": "2026-12-06T08:14:35+00:00",
+  "wallSeconds": 13.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4123682,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+      "commit": "646c4350ede78819e1c0481e237165150f189697",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 1572864000,
+    "timeoutSeconds": 240.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 805306368,
+    "durationSeconds": 30.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 125870080,
+    "wallSeconds": 1.4,
+    "cpuSeconds": 1.4,
+    "memoryOfEstimate": 0.16,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792432640,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check all abstract successors and exercise the registered faults",
+      "run": "python3 verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model_controls.py 603ec61f8a8d93e0c255f76ca7d8bf6b5321ef4e84a81a9caeebb51cd3a7b215",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 240.0,
+      "cancelled": false,
+      "wallSeconds": 1.404,
+      "cpuSeconds": 1.381,
+      "cpuThrottledSeconds": 0.163,
+      "peakMemoryBytes": 125870080,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-all-abstract-successors.log",
+        "lines": 25,
+        "bytes": 1422,
+        "sha256": "76be5e814c2f40917693429c83f3f0796035b3460faf7f1d8f444c925b70132f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+        "Running breadth-first search Model-Checking with fp 0 and seed 5620580928348178216 with 1 worker on 2 cores with 341MB heap and 64MB offheap memory [pid: 4126034] (Linux 7.0.0-43-generic amd64, Eclipse Adoptium 21.0.13 x86_64, MSBDiskFPSet, DiskStateQueue).",
+        "Parsing file /tmp/tmpv5nzok_6/SlotPermission.tla",
+        "Parsing file /tmp/Integers.tla",
+        "Parsing file /tmp/Naturals.tla",
+        "Semantic processing of module Naturals",
+        "Semantic processing of module Integers",
+        "Semantic processing of module SlotPermission",
+        "Starting... (2026-12-06 08:14:34)",
+        "Computing initial states...",
+        "Finished computing initial states: 1 distinct state generated at 2026-12-06 08:14:34.",
+        "Model checking completed. No error has been found.",
+        "  Estimates of the probability that TLC did not check all reachable states",
+        "  because two distinct states had the same fingerprint:",
+        "  calculated (optimistic):  val = 8.8E-14",
+        "3115 states generated, 657 distinct states found, 0 states left on queue.",
+        "The depth of the complete state graph search is 12.",
+        "The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 10 and the 95th percentile is 5).",
+        "Finished in 00s at (2026-12-06 08:14:34)",
+        "",
+        "{",
+        "  \"omitThrow\": \"state 1384, actor 0 throw: first missing coverage member 7\",",
+        "  \"wrongPool\": \"wrong successor at state 891, actor 0 exchange\",",
+        "  \"omitActor\": \"state 1488, actor 1 link A: first missing coverage member 8\"",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/controls.json",
+      "change": "added",
+      "bytes": 1224,
+      "sha256": "299574c52f00e8e64b18e8a4b0bd83ba4589f6558f3064654ec18ddfe130bdae",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/result.json",
+      "change": "added",
+      "bytes": 2327,
+      "sha256": "82c738f05a67b28fb4b3ca56344036a73b1eecfb6c8f9976cd633f885245750f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/states.txt",
+      "change": "added",
+      "bytes": 99339,
+      "sha256": "d03c642319eaeb2dced08a4b55ca75a6f440c9d12d07027ec8055a7ea7c39cba",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/tlc-output.txt",
+      "change": "added",
+      "bytes": 1198,
+      "sha256": "656b67a308c3f2c85f4af17b02dc9ff9a622885541ac4a557622deb1820d62a2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-06T08:15:10+00:00",
+    "applied": [
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/controls.json",
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/result.json",
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/states.txt",
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/tlc-output.txt"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "8f2f32920843445adb546456822f823e5e09d641a29e1a2d358536cba69b2df7",
+    "disk": {
+      "resultBytes": 143360,
+      "retainedBytes": 327680
+    }
+  },
+  "attempt": {
+    "id": "20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7.001.52b164",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/001-52b164",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.4,
+  "declared": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7.001.52b164"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3496.5,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 1.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-06T08:14:08+00:00",
+      "seenAt": "2026-12-06T08:14:22+00:00",
+      "admittedAt": "2026-12-06T08:14:22+00:00",
+      "startedAt": "2026-12-06T08:14:22+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 14.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261206T081435Z-207375d1f6ee0928",
+      "outputs": "20261206T081435Z-232032781ca8bb01",
+      "diff": "20261206T081435Z-2537973fc23f22b0"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 646389374976,
+    "peakBytes": 2947031040,
+    "endBytes": 2947031040,
+    "retainedBytes": 311296,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

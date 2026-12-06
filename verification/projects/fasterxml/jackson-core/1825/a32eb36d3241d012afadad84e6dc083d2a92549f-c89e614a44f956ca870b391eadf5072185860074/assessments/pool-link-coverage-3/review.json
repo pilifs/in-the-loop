@@ -1,0 +1,1149 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+  "kind": "landed",
+  "summary": "Follow a detached pool link across a new installation before callback entry, including a second installation of the identical pool.",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "compare": "https://github.com/fasterxml/jackson-core/compare/a32eb36d3241d012afadad84e6dc083d2a92549f...c89e614a44f956ca870b391eadf5072185860074",
+  "submittedHead": "36e48464c7467ec12f67c2cc5a62e663b9b11f30",
+  "targetTip": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+  "previousReport": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "controlled-schedule",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "q3",
+      "domain": "After L has saved A in its release, let R finish r.withPool(B), then let L finish its release. R drains r once after both finish.",
+      "statement": "Parent under this schedule: R gets exactly IllegalStateException, L enters A(r,false), drain silent. Fix: R gets r, L enters A(r,true), R's drain enters B(r,false). Both finish unlinked.",
+      "basis": "An occupied link rejects replacement. The owner's callback belongs to the installation captured by the release. The fix removes A when it captures A, so B can already be installed at A's entry.",
+      "falsifier": "On the fixed schedule R is rejected, L enters B, A observes false, the drain misses B, or any identity, order or final state differs.",
+      "tasks": {
+        "fix": "q1-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+        },
+        "fix": {
+          "return": "link=r|L:A(r,true)|drain=B(r,false)|end=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Reverse only the order of the same two actions: L finishes its release before R tries r.withPool(B). Keep the initial link, actors, arguments, callbacks, samples and final drain.",
+      "statement": "Both: L enters A(r,false) and returns normally. R receives r from the link. Its drain enters B(r,false), returns normally and leaves r unlinked.",
+      "basis": "The old installation completed before the second link. Each pool can now observe the receiver on its own release. A caller can realize this order by waiting for L to return.",
+      "falsifier": "B is rejected, either callback sees a live link, either pool receives the wrong recycler, or the log differs from A then B.",
+      "tasks": {
+        "parent": "q2-parent",
+        "fix": "q2-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+        },
+        "fix": {
+          "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "On fresh r sample the empty state and release. Link A, try a distinct non-null B while A is still linked, catch, release, then release once more.",
+      "statement": "Both: false and zero entries across the empty release. The link returns r. B raises exactly IllegalStateException with (true,0) at catch. The next release enters A(r,false) once. The last release is silent and r ends unlinked.",
+      "basis": "The public owner contract gives a fresh recycler no delivery. The rejected attempt creates no second owner. The eventual callback independently identifies the retained owner.",
+      "falsifier": "An early entry, B receiving r, loss of A, a second delivery, a different exception or a linked final read.",
+      "tasks": {
+        "parent": "q3-parent",
+        "fix": "q3-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+        },
+        "fix": {
+          "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Link r to A. Park m = r.allocByteBuffer(0) using r.releaseByteBuffer(0,m). Link a second exact recycler s to B. Release r, read both links and allocate byte lane 0 again. Release r once more, then release s.",
+      "statement": "Both: first A(r,false), then r unlinked, s linked, zero entries at B and readback identical to m. Releasing r again adds nothing. Only then B(s,false). Both end unlinked.",
+      "basis": "Each allocation owns its own pool cell. Public buffer readback independently identifies the adjacent live array element, and releasing s identifies its owner.",
+      "falsifier": "A wrong owner, callback argument, linked bit, count or order, or a different marker array.",
+      "tasks": {
+        "parent": "q4-parent",
+        "fix": "q4-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        },
+        "fix": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "controlled-schedule",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "q4",
+      "domain": "Use Q1's schedule and change the second link argument from B to the identical A. Mark the first successful installation. Keep both named pool objects, actor identities and drain.",
+      "statement": "Parent: R gets IllegalStateException, L enters A(r,false) for installation 1, drain silent. Fix: R gets r. L enters A(r,true) for installation 1, then R enters A(r,false) for installation 2. End unlinked.",
+      "basis": "Reinstalling an identical pool creates a fresh right to one callback. The release actor's saved value and the intervening successful installation distinguish the two in the original instruction trace.",
+      "falsifier": "An incorrect public sequence, or a checked trace attributing L's entry to installation 2, losing installation 2, or spending installation 1 twice even with the expected public log.",
+      "tasks": {
+        "fix": "q5-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+        },
+        "fix": {
+          "return": "link=r|L:A(r,true)|drain=A(r,false)|end=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "Q6",
+      "role": "Remaining defect",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "On r already linked to A, invoke withPool(null) inside a duplicate-binding handler catching IllegalStateException. Record handler and exact class, link and entry count at catch, then release.",
+      "statement": "Parent enters the duplicate handler with IllegalStateException. Fix reaches the outer handler with NullPointerException. Both show (true,0) at catch and (false,1) after the sole A(r,false) delivery.",
+      "basis": "Previous q6 observed this handler difference. The occupied non-null rejection in Q3 controls for duplicate binding. This caller’s handler selection depends on exception precedence, which WithPool leaves unspecified.",
+      "falsifier": "A different class or handler on either pin, loss of A's link at catch or an extra, missing or misdirected delivery.",
+      "tasks": {
+        "parent": "q6-parent",
+        "fix": "q6-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|duplicate-handler|true:0,false:1|A(r,false)|normal-release"
+        },
+        "fix": {
+          "return": "NullPointerException|outer-handler|true:0,false:1|A(r,false)|normal-release"
+        }
+      },
+      "previousFinding": {
+        "assessment": "pool-link-coverage-2",
+        "claim": "q6",
+        "candidate": "RC-064735ddb9",
+        "maintainerQuestion": "RC-53d7a4ff54"
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "Q7",
+      "role": "Preservation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Have A record entry then throw the same marker E on its first call only. Link A to r, release and catch E, release again, relink A, then release.",
+      "statement": "Both: A(r,false), throw E by identity, (false,1) at catch. The retry is silent. Relink returns r. The last release enters A(r,false) once and returns normally. End (false,2).",
+      "basis": "The callback is entered after unlink. An exceptional exit cannot give the spent return permission back. A later successful link to A grants a new one.",
+      "falsifier": "An exception wrapper, a restored link, a replay on retry, rejection of the new link, a missing second entry or a different receiver.",
+      "tasks": {
+        "parent": "q7-parent",
+        "fix": "q7-fix"
+      },
+      "expected": {
+        "parent": {
+          "return": "link=r|A(r,false)|throw=same-E|catch=false:1|retry=silent|relink=r|A(r,false)|end=false:2"
+        },
+        "fix": {
+          "return": "link=r|A(r,false)|throw=same-E|catch=false:1|retry=silent|relink=r|A(r,false)|end=false:2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        }
+      }
+    },
+    {
+      "id": "q8",
+      "briefId": "Q8",
+      "role": "Formal obligation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "strict-native",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "q4",
+      "domain": "On the fix bind both actors' original bytecode to the pool slot, release locals, and callback entries/exits. Select any successful installation, including a repeated installation of the same A. Begin with the Q1/Q5 gap.",
+      "statement": "The parent has recorded concurrency violations and a separate read and clear. On the fix, at every admitted prefix after a selected installation succeeds, its right is in the cell, in exactly one pending release, or spent at exactly one callback entry at the installed pool with the identical r. A pending release may remain outstanding.",
+      "basis": "For any selected installation, its unspent right is in the slot or one pending release, or it was spent at entry. No other actor can read a release's local. The complete independent abstract successor check supplies the target relation.",
+      "falsifier": "One checked original edge copies, loses, misattributes or replays the permission, or reaches the wrong callback. A missing actor, instruction, exceptional edge or correspondence receipt leaves precisely that obligation open.",
+      "tasks": {
+        "fix": "q8-fix"
+      },
+      "strictAttempt": {
+        "side": "fix",
+        "entry": "PoolPrefix#twoReleases(I)Z",
+        "assume": "mode >= 0 && mode <= 1",
+        "assert": "result",
+        "bounds": {
+          "unwind": 32,
+          "maxArrayLength": 96,
+          "seconds": 60
+        },
+        "domain": "Two Java actors can overlap a first release, a same/distinct attempted relink and a second release. After both join, drain once. Check that the original and every successful relink yield one callback at their pool with the identical recycler. This is a necessary finite projection of Q8. Arbitrary prefixes and selected-installation provenance still require complete implementation refinement.",
+        "control": "Original JVM Q3/Q4/Q7 and instruction-scheduled same-A mark substitution."
+      },
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261206-071605-pr-jackson-core-1825-review-7b6d4662",
+      "state": "recorded-elsewhere",
+      "status": "failed",
+      "execution": {
+        "status": "failed",
+        "steps": {
+          "planned": 1,
+          "preparation": 1,
+          "ran": 1,
+          "asExpected": 0,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": {
+          "step": 1,
+          "name": "Check original pool-link histories, saved locals and two-actor strict projection",
+          "reason": "exit",
+          "exitCode": 1
+        }
+      },
+      "fulfillment": {
+        "state": "unfulfilled",
+        "unmet": [
+          {
+            "kind": "step",
+            "step": 1,
+            "why": "exit 1, expected 0"
+          }
+        ]
+      },
+      "sourceCommit": "c54411303b79958f017c461bee1bafd573c32bc7",
+      "finishedAt": "2026-12-06T08:25:34+00:00",
+      "receiptSha256": "f32e5b0aee1d35baee3afbb81d8ea3b7f0fb9d049508382683034c3baaf2bebe",
+      "specification": "../../../../../../../jobs/2026/12/06/20261206-071605-pr-jackson-core-1825-review-7b6d4662.json",
+      "wallSeconds": 84.0,
+      "blocker": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n",
+      "firstStopReceipt": "runs/20261206-071605-pr-jackson-core-1825-review-7b6d4662/first-stop.json",
+      "changePlan": "runs/20261206-071605-pr-jackson-core-1825-review-7b6d4662/change-plan/result.json",
+      "evidence": "runs/20261206-071605-pr-jackson-core-1825-review-7b6d4662/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-jackson-core-1825-c5af6af50249/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/90334fd130f24888a9bd707ac67665ae86308e939631820e15916f162c6f3412.json",
+        "job": "20261205-143930-pr-jackson-core-1825-pr-1825-landed-tests-84505c10",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt 13771c05f14b"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 7643214f68f5 (3.3.1-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 95516428efc1"
+          }
+        ]
+      },
+      {
+        "task": "rebuilt-inputs",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/13771c05f14b1f1d4d16748c17c3f16fadd9fd8ed893c81b0beba98300683da1.json",
+        "job": "20261205-143930-pr-jackson-core-1825-pr-1825-rebuilt-inpu-d9bebbf4",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3.json",
+        "job": "20261205-143930-pr-jackson-core-1825-pr-1825-caller-runti-6a222a66",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt 13771c05f14b"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 7643214f68f5 (3.3.1-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 95516428efc1"
+          }
+        ]
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3",
+      "q4"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 16
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 1,
+    "openFormalSides": 2,
+    "proofAdmissions": 1,
+    "protocolModelAdmissions": 1,
+    "protocolModelAttempts": 1
+  },
+  "questions": [
+    "When an already-linked recycler receives withPool(null), should the existing owner take precedence so callers can catch IllegalStateException, or is rejecting null first with NullPointerException the intended behavior?"
+  ],
+  "priorWork": "Adapt EW-1 (#1695) and #1693's callback identity check. Reuse the setup, six serial histories, original strict exchange and model controls with their own paths, revisions and bounds.",
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "19c1917356ce3f29375677297a1f2a69880a0ac13c26c210e36b093e891b15e8",
+    "frozenSha256": "2937ab54124259e86271a5f85d169a1bd79c2496ae46b4e1564f7cbc8025017a",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "pr-jackson-core-1825-c56f36d76d7b-brief"
+        },
+        "at": "2026-12-06T08:08:30Z",
+        "what": "Bind the finite release schedules, installation-mark control and fix-only strict projection to case callers.",
+        "why": "The bytecode cut needs two real actor frames. A same-identity mark substitution distinguishes provenance even when the public log is identical. A bounded strict caller independently tests whether the shared checker can cover overlapping releases.",
+        "kinds": [
+          "check",
+          "prediction"
+        ],
+        "planSha256": "19c1917356ce3f29375677297a1f2a69880a0ac13c26c210e36b093e891b15e8",
+        "registers": [
+          "*",
+          "q8"
+        ]
+      }
+    ]
+  },
+  "planSha256": "19c1917356ce3f29375677297a1f2a69880a0ac13c26c210e36b093e891b15e8",
+  "assessment": "pool-link-coverage-3",
+  "previousAssessment": "../pool-link-coverage-2/review.md",
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "4da34f901f8ee76adcf1b3d9ce64603bd5f3ba4457c0594f9115913d2aa9c14b"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+    "revisions": {
+      "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+      "fix": "c89e614a44f956ca870b391eadf5072185860074"
+    },
+    "trees": {
+      "parent": "da0829f385270203a51e62ba8a3eebf8026187b3",
+      "fix": "54a860494bde1a431f1a4f4c2c4cc0705fcd29d8"
+    },
+    "changedFiles": 4,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-54c12695335f",
+        "subject": "unresolved",
+        "consumer": "unknown",
+        "relation": "intent",
+        "method": "unknown",
+        "decision": "open",
+        "minimumInput": "complete pinned source or packaging evidence",
+        "rationale": [
+          "Identify this file's consumer from the pinned packaging or a built artifact."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "release-notes/CREDITS",
+            "blob": "f95f889b697d9b7a6c775b1b258b595242b5a621",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/CREDITS",
+            "blob": "7b33840bccbc81ed04adced43242d647ee9d35f4",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "release-notes/VERSION",
+            "blob": "8abe822ddc97ada330966956758f30c83b3a2303",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/VERSION",
+            "blob": "4675db75673e3b150c2d41dd2f16fd152a1aeb5d",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to unresolved mean for unknown?"
+      },
+      {
+        "id": "subject-717b9bb83eab",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "controlled-schedule",
+        "decision": "build-proof",
+        "minimumInput": "original implementation and a registered concurrency invariant",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/tools/jackson/core/util/BufferRecycler.java",
+            "blob": "9927cbaa28efc99215b3188d764e4c83b0937418",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "347b79d1ded13bb27d26055e29077dc2211a2f93"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/tools/jackson/core/util/BufferRecycler.java",
+            "blob": "b18608ce6be1da252de9374e2dae097b919b12e1",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "347b79d1ded13bb27d26055e29077dc2211a2f93"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-ce32392dd550",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/tools/jackson/core/unittest/util/BufferRecyclerTest.java",
+            "blob": "db81edca4d5b6a8125a18c9f5a8da3bb3ddb42a3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "347b79d1ded13bb27d26055e29077dc2211a2f93"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/tools/jackson/core/unittest/util/BufferRecyclerTest.java",
+            "blob": "9aaf5b749ee1a4e2cc10ab6aeb23f9e8f37a0eef",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "347b79d1ded13bb27d26055e29077dc2211a2f93"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "After L has saved A in its release, let R finish r.withPool(B), then let L finish its release. R drains r once after both finish.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent under this schedule: R gets exactly IllegalStateException, L enters A(r,false), drain silent. Fix: R gets r, L enters A(r,true), R's drain enters B(r,false). Both finish unlinked.",
+      "basis": "An occupied link rejects replacement. The owner's callback belongs to the installation captured by the release. The fix removes A when it captures A, so B can already be installed at A's entry.",
+      "falsifier": "On the fixed schedule R is rejected, L enters B, A observes false, the drain misses B, or any identity, order or final state differs.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+        },
+        "fix": {
+          "return": "link=r|L:A(r,true)|drain=B(r,false)|end=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the order of the same two actions: L finishes its release before R tries r.withPool(B). Keep the initial link, actors, arguments, callbacks, samples and final drain.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both: L enters A(r,false) and returns normally. R receives r from the link. Its drain enters B(r,false), returns normally and leaves r unlinked.",
+      "basis": "The old installation completed before the second link. Each pool can now observe the receiver on its own release. A caller can realize this order by waiting for L to return.",
+      "falsifier": "B is rejected, either callback sees a live link, either pool receives the wrong recycler, or the log differs from A then B.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+        },
+        "fix": {
+          "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+    },
+    {
+      "id": "q3",
+      "domain": "On fresh r sample the empty state and release. Link A, try a distinct non-null B while A is still linked, catch, release, then release once more.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both: false and zero entries across the empty release. The link returns r. B raises exactly IllegalStateException with (true,0) at catch. The next release enters A(r,false) once. The last release is silent and r ends unlinked.",
+      "basis": "The public owner contract gives a fresh recycler no delivery. The rejected attempt creates no second owner. The eventual callback independently identifies the retained owner.",
+      "falsifier": "An early entry, B receiving r, loss of A, a second delivery, a different exception or a linked final read.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+        },
+        "fix": {
+          "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+    },
+    {
+      "id": "q4",
+      "domain": "Link r to A. Park m = r.allocByteBuffer(0) using r.releaseByteBuffer(0,m). Link a second exact recycler s to B. Release r, read both links and allocate byte lane 0 again. Release r once more, then release s.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both: first A(r,false), then r unlinked, s linked, zero entries at B and readback identical to m. Releasing r again adds nothing. Only then B(s,false). Both end unlinked.",
+      "basis": "Each allocation owns its own pool cell. Public buffer readback independently identifies the adjacent live array element, and releasing s identifies its owner.",
+      "falsifier": "A wrong owner, callback argument, linked bit, count or order, or a different marker array.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        },
+        "fix": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+    },
+    {
+      "id": "q5",
+      "domain": "Use Q1's schedule and change the second link argument from B to the identical A. Mark the first successful installation. Keep both named pool objects, actor identities and drain.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent: R gets IllegalStateException, L enters A(r,false) for installation 1, drain silent. Fix: R gets r. L enters A(r,true) for installation 1, then R enters A(r,false) for installation 2. End unlinked.",
+      "basis": "Reinstalling an identical pool creates a fresh right to one callback. The release actor's saved value and the intervening successful installation distinguish the two in the original instruction trace.",
+      "falsifier": "An incorrect public sequence, or a checked trace attributing L's entry to installation 2, losing installation 2, or spending installation 1 twice even with the expected public log.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+        },
+        "fix": {
+          "return": "link=r|L:A(r,true)|drain=A(r,false)|end=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+    },
+    {
+      "id": "q6",
+      "domain": "On r already linked to A, invoke withPool(null) inside a duplicate-binding handler catching IllegalStateException. Record handler and exact class, link and entry count at catch, then release.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Parent enters the duplicate handler with IllegalStateException. Fix reaches the outer handler with NullPointerException. Both show (true,0) at catch and (false,1) after the sole A(r,false) delivery.",
+      "basis": "Previous q6 observed this handler difference. The occupied non-null rejection in Q3 controls for duplicate binding. This caller’s handler selection depends on exception precedence, which WithPool leaves unspecified.",
+      "falsifier": "A different class or handler on either pin, loss of A's link at catch or an extra, missing or misdirected delivery.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|duplicate-handler|true:0,false:1|A(r,false)|normal-release"
+        },
+        "fix": {
+          "return": "NullPointerException|outer-handler|true:0,false:1|A(r,false)|normal-release"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+    },
+    {
+      "id": "q7",
+      "domain": "Have A record entry then throw the same marker E on its first call only. Link A to r, release and catch E, release again, relink A, then release.",
+      "role": "Preservation",
+      "population": "new",
+      "statement": "Both: A(r,false), throw E by identity, (false,1) at catch. The retry is silent. Relink returns r. The last release enters A(r,false) once and returns normally. End (false,2).",
+      "basis": "The callback is entered after unlink. An exceptional exit cannot give the spent return permission back. A later successful link to A grants a new one.",
+      "falsifier": "An exception wrapper, a restored link, a replay on retry, rejection of the new link, a missing second entry or a different receiver.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "link=r|A(r,false)|throw=same-E|catch=false:1|retry=silent|relink=r|A(r,false)|end=false:2"
+        },
+        "fix": {
+          "return": "link=r|A(r,false)|throw=same-E|catch=false:1|retry=silent|relink=r|A(r,false)|end=false:2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+    },
+    {
+      "id": "q8",
+      "domain": "On the fix bind both actors' original bytecode to the pool slot, release locals, and callback entries/exits. Select any successful installation, including a repeated installation of the same A. Begin with the Q1/Q5 gap.",
+      "role": "Formal obligation",
+      "population": "new",
+      "statement": "The parent has recorded concurrency violations and a separate read and clear. On the fix, at every admitted prefix after a selected installation succeeds, its right is in the cell, in exactly one pending release, or spent at exactly one callback entry at the installed pool with the identical r. A pending release may remain outstanding.",
+      "basis": "For any selected installation, its unspent right is in the slot or one pending release, or it was spent at entry. No other actor can read a release's local. The complete independent abstract successor check supplies the target relation.",
+      "falsifier": "One checked original edge copies, loses, misattributes or replays the permission, or reaches the wrong callback. A missing actor, instruction, exceptional edge or correspondence receipt leaves precisely that obligation open.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n"
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 8
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7",
+      "q8"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-3.3.1-SNAPSHOT.jar": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+            },
+            "fix": {
+              "jackson-core-3.3.1-SNAPSHOT.jar": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3",
+        "jobReceiptSha256": "8c0bd8eb71b916e86b4022795347154ef4e18f5012466257f2c15897b46288c6",
+        "revisions": {
+          "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+          "fix": "c89e614a44f956ca870b391eadf5072185860074"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-3.3.1-SNAPSHOT.jar": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+            },
+            "fix": {
+              "jackson-core-3.3.1-SNAPSHOT.jar": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3",
+        "jobReceiptSha256": "8c0bd8eb71b916e86b4022795347154ef4e18f5012466257f2c15897b46288c6",
+        "revisions": {
+          "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+          "fix": "c89e614a44f956ca870b391eadf5072185860074"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-3.3.1-SNAPSHOT.jar": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+            },
+            "fix": {
+              "jackson-core-3.3.1-SNAPSHOT.jar": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3",
+        "jobReceiptSha256": "8c0bd8eb71b916e86b4022795347154ef4e18f5012466257f2c15897b46288c6",
+        "revisions": {
+          "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+          "fix": "c89e614a44f956ca870b391eadf5072185860074"
+        }
+      },
+      "upstream-test": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-3.3.1-SNAPSHOT.jar": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+            },
+            "fix": {
+              "jackson-core-3.3.1-SNAPSHOT.jar": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "90334fd130f24888a9bd707ac67665ae86308e939631820e15916f162c6f3412",
+        "jobReceiptSha256": "0fed07c0eef5345c08091b12436dcc4c888cac7b536b151498f6defc996178cc",
+        "revisions": {
+          "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+          "fix": "c89e614a44f956ca870b391eadf5072185860074"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "protocolModel": {
+    "id": "pool-link-permission",
+    "subjectId": "subject-717b9bb83eab",
+    "method": "bounded protocol model",
+    "parentQuestions": [
+      "q1",
+      "q5",
+      "q8"
+    ],
+    "domain": "One initially empty pool slot, pool identities A and B and two non-reentrant actors. Each actor can hold at most one pending delivery. Each abstract action is sequentially consistent. Either actor can link, exchange, enter the callback it selected, then return or throw. The two exits are distinct actions. The finite state space covers every finite operation prefix.",
+    "statement": "Every successful installation supplies one permission for its pool. A release moves the selected permission from the slot to its actor. Entry at that pool spends it once, including when another actor installs the same pool before entry or the callback later throws. No finite prefix enters a callback twice for one installation.",
+    "control": "Compare every enabled actor/action and its resulting state against the independent successor relation. Require reachable examples of an empty exchange, same-pool and distinct-pool relinks while delivery is pending, first entry, normal exit and throwing exit. Challenge the checker with the missing-actor, missing-throw and wrong-pool controls and the copy and replay faults.",
+    "falsifier": "A selected installation with two callback entries, an entry delivered to the wrong pool, or a mismatch in conservation contradicts the model prediction. Record the first missing or extra labelled transition, wrong successor, accepted fault, failed reachability check or incomplete TLC exploration.",
+    "limitation": "The unbounded prefix length belongs to this finite abstract relation. A Java conclusion requires a correspondence receipt for every admitted original bytecode edge, including another actor acting after the PC 12 exchange and before PC 22 dispatch. Constructor publication, reentrant or arbitrary callbacks, further writers, weak-memory outcomes, fairness and liveness are outside the model.",
+    "implementationSides": [],
+    "registration": "protocol-question.json",
+    "registrationSha256": "603ec61f8a8d93e0c255f76ca7d8bf6b5321ef4e84a81a9caeebb51cd3a7b215",
+    "status": "open",
+    "attempts": [
+      {
+        "job": "20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7",
+        "state": "recorded-elsewhere",
+        "status": "passed",
+        "sourceCommit": "49309659a09df39eefd1235a9a13f1c2db7852c3",
+        "receiptSha256": "27f4bb861131f7a1dd911b8450aaffd9a588396d35b0a940673908e5ef1575e8",
+        "wallSeconds": 1.4,
+        "firstBlocker": "collect the model execution record",
+        "receipt": "model-runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/collector-receipt.json"
+      }
+    ],
+    "firstOperation": "collect the model execution record"
+  },
+  "limitation": "Reconcile the recorded instruction cut, original locals, callback entries and both exits. fix-same-L-after-none JVM scheduling operation: Exception in thread \"main\" com.sun.jdi.InternalException: Unexpected JDWP Error: 35\n\tat jdk.jdi/com.sun.tools.jdi.JDWPException.toJDIException(JDWPException.java:80)\n\tat jdk.jdi/com.sun.tools.jdi.StackFrameImpl.getArgumentValues(StackFrameImpl.java:371)\n\tat PoolSchedule.hit(PoolSchedule.java:133)\n\tat PoolSchedule.observe(PoolSchedule.java:192)\n\tat PoolSchedule.run(PoolSchedule.java:222)\n\tat PoolSchedule.main(PoolSchedule.java:240)\n",
+  "findings": [
+    {
+      "id": "RC-53d7a4ff54",
+      "kind": "question",
+      "shape": "question",
+      "question": "When an already-linked recycler receives withPool(null), should the existing owner take precedence so callers can catch IllegalStateException, or is rejecting null first with NullPointerException the intended behavior?",
+      "observedSha256": "da708389ef993a62897075c4b11efd39f8300338b326ac88a1f0329fe1e38c91"
+    },
+    {
+      "id": "RC-064735ddb9",
+      "kind": "remaining-defect",
+      "shape": "not-observed",
+      "claim": "q6",
+      "role": "Remaining defect",
+      "statement": "Parent enters the duplicate handler with IllegalStateException. Fix reaches the outer handler with NullPointerException. Both show (true,0) at catch and (false,1) after the sole A(r,false) delivery.",
+      "domain": "On r already linked to A, invoke withPool(null) inside a duplicate-binding handler catching IllegalStateException. Record handler and exact class, link and entry count at catch, then release.",
+      "observed": {},
+      "standing": {
+        "parent": "open",
+        "fix": "open"
+      },
+      "conclusions": {
+        "parent": "open",
+        "fix": "open"
+      },
+      "evidence": {},
+      "observedSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|duplicate-handler|true:0,false:1|A(r,false)|normal-release"
+        },
+        "fix": {
+          "return": "NullPointerException|outer-handler|true:0,false:1|A(r,false)|normal-release"
+        }
+      }
+    }
+  ]
+}

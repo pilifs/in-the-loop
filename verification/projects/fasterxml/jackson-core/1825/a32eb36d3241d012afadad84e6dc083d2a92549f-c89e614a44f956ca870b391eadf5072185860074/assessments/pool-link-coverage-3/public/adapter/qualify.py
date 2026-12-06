@@ -148,6 +148,8 @@ def main(seal):
             authored = {n: sha for n, sha in observed.items() if n != "UpgradeObservation.class"}
             if public_comparison.class_digests(classes) != authored:
                 raise ValueError("the debugger and the original JVM used different caller classes")
+            bridge = subprocess.check_output([jdk / "bin/javap", "-classpath", str(classes), "-c", "-s", "-l", "PoolFixture$Pool"])
+            (out / "Pool-callback.javap").write_bytes(bridge)
             operation = "Attempt the strict two-actor projection on the fixed original"
             strict_attempt(plan, jdk, classes, cps["fix"], out, execution)
             operation = "Qualify each paired caller through the application change plan"

@@ -21,6 +21,8 @@ def check(path: Path, *, first, same, order, throwing, attributed=None):
     call_order = []
     witnesses = []
     rejections = []
+    attempts = {}
+    bridges = {}
     steps = [line for line in lines if line.startswith("step ")]
     for n, line in enumerate(steps):
         _, actor, op, pc_text, *words = line.split()
@@ -30,7 +32,13 @@ def check(path: Path, *, first, same, order, throwing, attributed=None):
             raise ValueError("wrong actor or receiver at " + line)
         # The sampled PC is the instruction about to execute. Change the ghost state only at
         # the observed operation and require its result on the next stop of that actor.
+        if op == "link" and pc == (18 if fixed else 8):
+            if actor in attempts or v["arg"] not in (a, b) or v["cell"] != owners[cell]:
+                raise ValueError("wrong starting slot or proposal at " + line)
+            attempts[actor] = (cell, v["arg"])
         if op == "link" and pc == (21 if fixed else 42):
+            if attempts.get(actor) != (cell, v["arg"]):
+                raise ValueError("missing matching pre-install instruction at " + line)
             new_owner = v["arg"]
             if cell == 0:
                 if v["cell"] != new_owner or new_owner not in (a, b):
@@ -38,7 +46,12 @@ def check(path: Path, *, first, same, order, throwing, attributed=None):
                 cell = len(owners)
                 owners[cell] = new_owner
                 witnesses.append(dict(step=n, actor=actor, operation="install", mark=cell))
+        if op == "link" and pc == (41 if fixed else 42):
+            if attempts.pop(actor, None) != (0, v["arg"]) or owners[cell] != v["arg"]:
+                raise ValueError("missing successful-installation branch at " + line)
         if op == "link" and pc == (24 if fixed else 12):
+            if not cell or attempts.pop(actor, None) != (cell, v["arg"]):
+                raise ValueError("missing occupied rejection at " + line)
             rejections.append(actor)
         if op == "release" and pc == (12 if fixed else 8):
             if actor in pending or v["cell"] != owners[cell]:
@@ -58,13 +71,16 @@ def check(path: Path, *, first, same, order, throwing, attributed=None):
             if actor in pending:
                 captures[actor].append(pc)
         if op == "bridge":
-            if not pending.get(actor) or v["this"] != owners[pending[actor]] or v["arg"] != r:
-                raise ValueError("bridge argument or receiver differs from captured installation: " + line)
+            if actor in bridges or not pending.get(actor) or v["this"] != owners[pending[actor]] or v["arg"] != -1:
+                raise ValueError("unexpected bridge frame or receiver: " + line)
+            bridges[actor] = (v["this"], v["local"], v["dispatch"])
         if op == "entry":
             mark = pending.pop(actor, 0)
             claimed = mark if attributed is None else attributed[len(entered)]
             dispatch_pc = 22 if fixed else 29
             tail = [16, 17, 20, 21, 22] if fixed else [13, 26, 27, 29]
+            if bridges.pop(actor, None) != (v["this"], v["local"], dispatch_pc):
+                raise ValueError("typed entry has no matching original bridge dispatch: " + line)
             if (captures[actor] != tail or v["dispatch"] != dispatch_pc or not mark or claimed != mark
                     or mark in entered or v["local"] != owners[mark] or v["this"] != owners[mark] or v["arg"] != r):
                 raise ValueError(f"typed entry by {actor} at dispatch PC {dispatch_pc}: captured mark {mark}, attributed {claimed}")
@@ -88,7 +104,7 @@ def check(path: Path, *, first, same, order, throwing, attributed=None):
                     raise ValueError(f"mark {mark} occurs {count} times at {line}")
 
     expected_order = [second, first] if fixed and order == "second-first" else [first, second] if fixed else [first]
-    if (cell or call_order != expected_order or sorted(entered) != list(owners)[1:]
+    if (attempts or bridges or cell or call_order != expected_order or sorted(entered) != list(owners)[1:]
             or rejections != ([] if fixed else [second])
             or owners != ({0: 0, 1: a, 2: a if same else b} if fixed else {0: 0, 1: a})):
         raise ValueError("incomplete installation, rejection or entry ledger")

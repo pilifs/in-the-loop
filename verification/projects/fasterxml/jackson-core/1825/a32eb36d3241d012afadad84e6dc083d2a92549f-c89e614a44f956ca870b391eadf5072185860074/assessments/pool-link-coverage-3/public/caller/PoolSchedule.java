@@ -130,11 +130,25 @@ public final class PoolSchedule {
         ObjectReference self = frame.thisObject();
         boolean callback = label.equals("entry") || label.equals("bridge");
         if (!callback) PoolFixture.check(self.equals(recycler) && slots.equals(field(self, "_slots")), "wrong receiver or backing array");
-        List<Value> args = frame.getArgumentValues();
+        // javac omits slot 1 from the synthetic bridge's local-variable table.
+        // Its actual argument is read at the typed entry, after the bridge's forwarding cast.
+        long argument = switch (label) {
+            case "bridge" -> -1;
+            case "link" -> id(frame.getValue(frame.visibleVariableByName("pool")));
+            case "entry" -> id(frame.getValue(frame.visibleVariableByName("argument")));
+            default -> 0;
+        };
         LocalVariable local = label.equals("release") ? frame.visibleVariableByName("tmpPool") : null;
         long saved = local == null ? -1 : id(frame.getValue(local));
         int dispatch = -1;
         if (callback) {
+            StackFrame bridge = thread.frame(label.equals("entry") ? 1 : 0);
+            Method forward = bridge.location().method();
+            byte[] code = forward.bytecodes();
+            PoolFixture.check(forward.isBridge() && forward.signature().equals("(Ltools/jackson/core/util/RecyclerPool$WithPool;)V")
+                    && bridge.thisObject().equals(self) && code.length == 9 && code[0] == 0x2a && code[1] == 0x2b
+                    && code[2] == (byte) 0xc0 && code[5] == (byte) 0xb6 && code[8] == (byte) 0xb1
+                    && bridge.location().codeIndex() == (label.equals("entry") ? 5 : 0), "unexpected forwarding bridge");
             StackFrame caller = thread.frame(label.equals("entry") ? 2 : 1);
             PoolFixture.check(caller.location().method().name().equals("releaseToPool")
                     && caller.thisObject().equals(recycler), "wrong callback caller");
@@ -143,7 +157,7 @@ public final class PoolSchedule {
             saved = id(caller.getValue(caller.visibleVariableByName("tmpPool")));
         }
         trace.add("step " + thread.name() + " " + label + " " + pc + " this=" + id(self)
-                + " arg=" + (args.isEmpty() ? 0 : id(args.getFirst())) + " cell=" + id(slots.getValue(32))
+                + " arg=" + argument + " cell=" + id(slots.getValue(32))
                 + " local=" + saved + " dispatch=" + dispatch);
         if (label.equals("release") && pc == (fixed ? 16 : 13) && thread.name().equals(first) && !scheduled) {
             PoolFixture.check(saved == id(a) && suspended == null, "cut did not capture installation A");
