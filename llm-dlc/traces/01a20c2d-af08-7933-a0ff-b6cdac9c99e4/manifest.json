@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-06T03:59:59.569Z",
-  "duration_seconds": 1028949,
+  "ended": "2026-12-06T04:07:15.777Z",
+  "duration_seconds": 1029385,
   "stats": {
-    "turns": 82,
-    "api_calls": 13163,
-    "tool_calls": 31438,
+    "turns": 83,
+    "api_calls": 13179,
+    "tool_calls": 31478,
     "tool_errors": 668,
-    "compactions": 55,
+    "compactions": 56,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 18322701,
-      "output_tokens": 7706359,
-      "cache_read_input_tokens": 3673036288,
+      "input_tokens": 18389284,
+      "output_tokens": 7719080,
+      "cache_read_input_tokens": 3676240128,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 16772,
-    "exec": 12575,
+    "Bash": 16799,
+    "exec": 12587,
     "apply_patch": 1702,
-    "wait": 199,
+    "wait": 200,
     "sleep": 126,
     "send_message": 43,
     "send_message_to_user_async": 8,
@@ -1771,24 +1771,38 @@
     {
       "index": 55,
       "started": "2026-12-05T14:33:09.315Z",
-      "ended": "2026-12-06T03:59:59.569Z",
+      "ended": "2026-12-06T04:03:46.605Z",
       "turns": 2,
-      "api_calls": 257,
+      "api_calls": 263,
       "usage": {
-        "input_tokens": 423192,
-        "output_tokens": 130786,
-        "cache_read_input_tokens": 77370368,
+        "input_tokens": 424892,
+        "output_tokens": 136523,
+        "cache_read_input_tokens": 79978112,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 433167
+      "peak_context_tokens": 436121
+    },
+    {
+      "index": 56,
+      "started": "2026-12-06T04:03:46.611Z",
+      "ended": "2026-12-06T04:07:15.777Z",
+      "turns": 1,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 64883,
+        "output_tokens": 6984,
+        "cache_read_input_tokens": 596096,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 81334
     }
   ],
   "log": {
-    "sha256": "b8ff5902b3bb7e90d58605c7d3167e536f236335a602d28b60bc313a25842fef",
-    "bytes": 216850325,
-    "lines": 102961,
-    "gzip_bytes": 39674812,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/b8ff5902b3bb7e90d58605c7d3167e536f236335a602d28b60bc313a25842fef.jsonl.gz"
+    "sha256": "201dc4010163b1074e5e2fb4d78db523a2f5654762082dd8c160be8555af76b5",
+    "bytes": 217555828,
+    "lines": 103102,
+    "gzip_bytes": 39826919,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/201dc4010163b1074e5e2fb4d78db523a2f5654762082dd8c160be8555af76b5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8164,81 +8178,81 @@
       "log_sha256": "3fd23d2a4b21c3511b4c12c5e07bd90a689fcca27575736f57b9aba2793c712e"
     },
     {
-      "change_id": "wktnozkzypsxmrzuqvozzsoownuyslyu",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Ask for the concurrency-transfer-10 setup and its pin job (verification pending)",
-      "body": "Setup phase of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md. One setup request (verification/setups/concurrency-transfer-10/request.json) covers the brief's ten merged PRs (Commons Pool #452, Pulsar #25988, RxJava #8405, Hadoop #8518, Vert.x #6112, JUnit #6261, Flink #29386, Lucene #15590, Ratis #1617, Resilience4j #2506), each a landed-tests template case with both pins and its runtime closure kept. Dependencies resolve from this machine's S-batch mirror, then Maven Central, the Gradle plugin portal and Central's snapshots; the judgment calls J1-J6 say why, including that github.com/eclipse-vertx is named though not on the machine's list.\n\nPin job 20261206-023956-concurrency-transfer-pin-0cc27522 (batch concurrency-transfer-10-pin) clones the five missing mirrors and fetches the pins into the five shallow ones; JUnit, whose mirror already holds both pins, is expanded, and the other nine wait for that job before expand. Verified with jobs/setup.py check and expand; nothing was built or fetched in the session.",
-      "log_sha256": "2f5f92faef1d976e0ed026a9b48023844eca81fc746fadf2fdacda7aa780571c"
-    },
-    {
-      "change_id": "yswzrskvqoyllyllppyutkuvqwuymtrm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Recover the Jackson handoff after the sealed concurrency round",
-      "body": "Round 1 qualified no compiled upstream edge. Preserve both blocked memberships, the refused observation and the Kafka hold. Jackson stopped before its setup handoff. Its four collected jobs now give a generated record with an offline runtime on each pin, the rebuilt parent POM and 24 executed tests.\n\nVerified the round seal from the original membership outcomes, checked all three readiness roles against the input lock, and ran all 15 selected suites successfully. The sealed first attempt remains available for comparison with a reassessment.",
-      "log_sha256": "2f5f92faef1d976e0ed026a9b48023844eca81fc746fadf2fdacda7aa780571c"
-    },
-    {
-      "change_id": "vouulmutlvpomrmtoxtlrlwsmmlslwpk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Register reference-array caller controls (verification pending)",
-      "body": "Freeze fourteen single-thread reference-array observations, their strong-CAS, exchange and volatile-read property, a weak-CAS refusal, and a same-index wrong-array mutation before changing the engine. The original JVM matched all fourteen expectations and only selector 4 changed on the mutation, from 201 to 12. Preserve the first failed driver invocation separately. The receipt-integrity test now reconstructs a patched fixture identity from its base and patch digest.\n\nExample 650 passed all four offline plans, its original-JVM replay, corpus integrity checks and router validation. Job 20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d captures the first strict checker stop on the original engine and frozen caller.",
-      "log_sha256": "8914ee69566919c9ba7bf015db0e27321b56dfd36b4e777089ed31fb633850d5"
-    },
-    {
-      "change_id": "xtnlqvtpzmvyynvzysuttmvppuzrqsvo",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Bind strict reference-array VarHandle operations (verification pending)",
-      "body": "The one-thread native checker recognizes the Object[] factory and the precise strong comparison, exchange and volatile-read descriptors on sixteen bound Temurin classes. It preserves array and reference identity, checks bounds before writes, and keeps the committed exchange when a narrowed return cast throws. The numbered control freezes the exact weak-access diagnostic, method and offset. A changed predicate, earlier stop or another checker misses that expectation. The shared implementation and transfer scopes are frozen before inspecting Reactor.\n\nAll 103 selected checks passed, including 59 Rust test binaries. A capped probe proved the fourteen-selector caller, and the distinct weak probe stopped at bytecode 18. Corpus tests and a regression for changed refusal evidence passed. Job 20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f repeats the positive, wrong-array and weak controls through the standard numbered route.",
-      "log_sha256": "d3f15de7d9b33b374a6f194b39c364367e3a05bef3b6baef2279760e28549c3a"
-    },
-    {
-      "change_id": "yxvwuyyqltmnpozlqzryvppkoxzkvpkl",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Publish the atomic caller measurements (verification pending)",
-      "body": "Retain the first factory refusal and all 43 outputs of the subsequent job. Every numbered claim ran: the original caller was established, the wrong-array mutation was refuted and replayed on the JVM at selector 4, and weak CAS remained unresolved at its registered bytecode offset 18. The reporting shell then failed because rg was absent. The original failed job and its reason are preserved.\n\nA 61-file isolated export regenerated both measurements, including the original JDK, classpath and every collected output digest. Altering a control file was refused. Example 650 validated, 35 case and campaign links resolved, and all 105 selected suites passed. Job 20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998 independently reads the originals with Python and replays the recorded witness on a fresh JVM.",
-      "log_sha256": "ef25092e0e03b5d8f378d5deed210b7d76de72e12f6fcf7ad793322958c1dd9e"
-    },
-    {
       "change_id": "mpzzxkqklrsvwnntqsvvowvnonmxroml",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "32f53ef030af14800f342dda6e85325eb67ec96d",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d: passed: 1 passed step(s) in 1.8s, peak 112.1 MiB (estimated 4m00s, 4.0 GiB); 14 output file(s) changed; signals: example:task-unexpected×1 Applied 14 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
       "log_sha256": "c5214034a252a9fb45ead13c64d9ac2734f6780f4b4199afb31f739f2dc6a21a"
     },
     {
       "change_id": "vqqkvqnwmowtnnunzyyzskttuyysxyrs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7353dcf7e420f06e3676f1439f5fbc0767a0d130",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f: failed: 1 passed, 1 failed step(s) in 4.6s, peak 145.5 MiB (estimated 5m00s, 5.0 GiB); 43 output file(s) changed; signals: example:task-as-expected×3 Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
       "log_sha256": "c5214034a252a9fb45ead13c64d9ac2734f6780f4b4199afb31f739f2dc6a21a"
     },
     {
       "change_id": "wukmxwomqzsmxlrvvktrmmztkysrywym",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9d70bc4f35f2edc01c6318b050859e30ad3bf42d",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998: passed: 1 passed step(s) in 3.2s, peak 116.2 MiB (estimated 30.0s, 1.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
       "log_sha256": "c5214034a252a9fb45ead13c64d9ac2734f6780f4b4199afb31f739f2dc6a21a"
     },
     {
       "change_id": "wznkxkpttnlwukpmykozmrxqrsyrpkwu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e59da018b886a40219d1ba5600659f102c52e32b",
+      "immutable": true,
       "summary": "Stage round 2 of in-the-loop-concurrency-proof-library",
       "body": "The brief in-the-loop-concurrency-proof-library declared its round 2 (2 position(s), 2 membership(s), plan feb3ee99679d). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "c5214034a252a9fb45ead13c64d9ac2734f6780f4b4199afb31f739f2dc6a21a"
     },
     {
+      "change_id": "wktnozkzypsxmrzuqvozzsoownuyslyu",
+      "commit_id": "2542657418470c133fa99b986f0316cf12959fdf",
+      "immutable": true,
+      "summary": "Ask for the concurrency-transfer-10 setup and its pin job (verification pending)",
+      "body": "Setup phase of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md. One setup request (verification/setups/concurrency-transfer-10/request.json) covers the brief's ten merged PRs (Commons Pool #452, Pulsar #25988, RxJava #8405, Hadoop #8518, Vert.x #6112, JUnit #6261, Flink #29386, Lucene #15590, Ratis #1617, Resilience4j #2506), each a landed-tests template case with both pins and its runtime closure kept. Dependencies resolve from this machine's S-batch mirror, then Maven Central, the Gradle plugin portal and Central's snapshots; the judgment calls J1-J6 say why, including that github.com/eclipse-vertx is named though not on the machine's list.\n\nPin job 20261206-023956-concurrency-transfer-pin-0cc27522 (batch concurrency-transfer-10-pin) clones the five missing mirrors and fetches the pins into the five shallow ones; JUnit, whose mirror already holds both pins, is expanded, and the other nine wait for that job before expand. Verified with jobs/setup.py check and expand; nothing was built or fetched in the session.",
+      "log_sha256": "2f5f92faef1d976e0ed026a9b48023844eca81fc746fadf2fdacda7aa780571c"
+    },
+    {
+      "change_id": "yswzrskvqoyllyllppyutkuvqwuymtrm",
+      "commit_id": "d7cd2fee8de90010f6961d833ca6935269cdec24",
+      "immutable": true,
+      "summary": "Recover the Jackson handoff after the sealed concurrency round",
+      "body": "Round 1 qualified no compiled upstream edge. Preserve both blocked memberships, the refused observation and the Kafka hold. Jackson stopped before its setup handoff. Its four collected jobs now give a generated record with an offline runtime on each pin, the rebuilt parent POM and 24 executed tests.\n\nVerified the round seal from the original membership outcomes, checked all three readiness roles against the input lock, and ran all 15 selected suites successfully. The sealed first attempt remains available for comparison with a reassessment.",
+      "log_sha256": "2f5f92faef1d976e0ed026a9b48023844eca81fc746fadf2fdacda7aa780571c"
+    },
+    {
+      "change_id": "vouulmutlvpomrmtoxtlrlwsmmlslwpk",
+      "commit_id": "eb797aa344d53d63909d900b709004ad009d1f63",
+      "immutable": true,
+      "summary": "Register reference-array caller controls (verification pending)",
+      "body": "Freeze fourteen single-thread reference-array observations, their strong-CAS, exchange and volatile-read property, a weak-CAS refusal, and a same-index wrong-array mutation before changing the engine. The original JVM matched all fourteen expectations and only selector 4 changed on the mutation, from 201 to 12. Preserve the first failed driver invocation separately. The receipt-integrity test now reconstructs a patched fixture identity from its base and patch digest.\n\nExample 650 passed all four offline plans, its original-JVM replay, corpus integrity checks and router validation. Job 20261206-030024-measure-the-original-strict-reference-ar-b680450bda2d captures the first strict checker stop on the original engine and frozen caller.",
+      "log_sha256": "8914ee69566919c9ba7bf015db0e27321b56dfd36b4e777089ed31fb633850d5"
+    },
+    {
+      "change_id": "xtnlqvtpzmvyynvzysuttmvppuzrqsvo",
+      "commit_id": "1fbbdb3d1133329029456c00a7198ec5befe3dda",
+      "immutable": true,
+      "summary": "Bind strict reference-array VarHandle operations (verification pending)",
+      "body": "The one-thread native checker recognizes the Object[] factory and the precise strong comparison, exchange and volatile-read descriptors on sixteen bound Temurin classes. It preserves array and reference identity, checks bounds before writes, and keeps the committed exchange when a narrowed return cast throws. The numbered control freezes the exact weak-access diagnostic, method and offset. A changed predicate, earlier stop or another checker misses that expectation. The shared implementation and transfer scopes are frozen before inspecting Reactor.\n\nAll 103 selected checks passed, including 59 Rust test binaries. A capped probe proved the fourteen-selector caller, and the distinct weak probe stopped at bytecode 18. Corpus tests and a regression for changed refusal evidence passed. Job 20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f repeats the positive, wrong-array and weak controls through the standard numbered route.",
+      "log_sha256": "d3f15de7d9b33b374a6f194b39c364367e3a05bef3b6baef2279760e28549c3a"
+    },
+    {
+      "change_id": "yxvwuyyqltmnpozlqzryvppkoxzkvpkl",
+      "commit_id": "97666457338d27772726786e7dc14727b00e7e76",
+      "immutable": true,
+      "summary": "Publish the atomic caller measurements (verification pending)",
+      "body": "Retain the first factory refusal and all 43 outputs of the subsequent job. Every numbered claim ran: the original caller was established, the wrong-array mutation was refuted and replayed on the JVM at selector 4, and weak CAS remained unresolved at its registered bytecode offset 18. The reporting shell then failed because rg was absent. The original failed job and its reason are preserved.\n\nA 61-file isolated export regenerated both measurements, including the original JDK, classpath and every collected output digest. Altering a control file was refused. Example 650 validated, 35 case and campaign links resolved, and all 105 selected suites passed. Job 20261206-034453-audit-the-sealed-atomic-receipts-and-rep-a7db61a82998 independently reads the originals with Python and replays the recorded witness on a fresh JVM.",
+      "log_sha256": "ef25092e0e03b5d8f378d5deed210b7d76de72e12f6fcf7ad793322958c1dd9e"
+    },
+    {
       "change_id": "yompozszoymzzpxvpwvlyulsnulqmqqw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ff83590c4529c9e81347056efe30b447dd5634d5",
+      "immutable": true,
       "summary": "Seal the atomic replay and stage concurrency round two",
       "body": "The recovery job passed in 3.206 seconds, reopened all 57 earlier outputs, and replayed the original typed selector on the same ordered classpath, class bytes and JDK. A 66-file clean export reproduced the measurements and refused an altered witness. All 22 affected suites and the four-task example validator passed.\n\nRound 2 stages the assisted Jackson reassessment with the recovered readiness evidence and the first disclosed Reactor transfer on shared revision b28303259936. The two comparisons, 26 asset digests, worker inputs, original round seal and declaration digest feb3ee99679d were validated. The Kafka hold and the upstream concurrency and memory-model obligations stay open. The watcher handoff is await-round.",
       "log_sha256": "b8ff5902b3bb7e90d58605c7d3167e536f236335a602d28b60bc313a25842fef"
@@ -8490,6 +8504,12 @@
       "lines": 39557,
       "gzip_bytes": 14362201,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/201140fc885374d35369111d30899b813f5d91e11935c8bc0cea822a1a3529e1.jsonl.gz"
+    },
+    "201dc4010163b1074e5e2fb4d78db523a2f5654762082dd8c160be8555af76b5": {
+      "bytes": 217555828,
+      "lines": 103102,
+      "gzip_bytes": 39826919,
+      "url": null
     },
     "2161ce8b68985f75848749d3b22059679a2359e55b3f481deac1507356d313fb": {
       "bytes": 33855933,

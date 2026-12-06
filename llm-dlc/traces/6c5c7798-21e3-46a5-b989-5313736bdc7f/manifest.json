@@ -33166,22 +33166,6 @@
       "log_sha256": "528fe76f0aaa6e5fba959ae7ef740ed740b9859365ac5d323188700cd8c11c84"
     },
     {
-      "change_id": "kuxvxsulvuzovvnowunkkzyqxqksszuk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Lock reactor-core #3707's inputs and queue its two readiness tasks (verification pending)",
-      "body": "The pin job 20261206-041255-pr-reactor-core-3707-pin-d8312cca passed. setup.py lock composed the input lock (pinned, 8 entries, no problems). It holds the mirror, both revisions, four Temurin JDKs and Gradle 8.6 by checksum. The landing's signature is by a key the batch does not hold, so both pins rest on their commit ids. setup.py tasks wrote one readiness operation per task. The jobs are 20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627 (tests-run, FluxReplayTest at both pins) and 20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534 (builds, with the runtime closure for the plan's caller-runtime). Both are in batch pr-reactor-core-3707-140bd9117d4d.",
-      "log_sha256": "528fe76f0aaa6e5fba959ae7ef740ed740b9859365ac5d323188700cd8c11c84"
-    },
-    {
-      "change_id": "svlrwvkkunnrztvzmllqwvpmmpxwqtpo",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Queue reactor-core #3707's two readiness jobs and their operations (verification pending)",
-      "body": "The previous commit held the input lock, the tasks manifest and batch pr-reactor-core-3707-140bd9117d4d, but left out the job files and the readiness operations: this workspace is sparse, and only a plain commit adopts files written outside its view. This commit adds them. The jobs are 20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627 (tests-run, operation 7db7251c…, FluxReplayTest at both pins) and 20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534 (builds, operation 6c252c2e…, the runtime closure for the plan's caller-runtime).",
-      "log_sha256": "528fe76f0aaa6e5fba959ae7ef740ed740b9859365ac5d323188700cd8c11c84"
-    },
-    {
       "change_id": "tzwnwnmnsmsxvlztvnkwqkxxzkxnlnpx",
       "commit_id": null,
       "immutable": false,
@@ -33204,6 +33188,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627: passed: 3 passed step(s) in 4m33s, peak 2.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the pr-reactor-core-3707-140bd9117d4d-brief-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "97e12e9d81a7abaecf8db49ced1f00a0cae37aa006e98287aba7f4e71733e3b1"
+    },
+    {
+      "change_id": "kuxvxsulvuzovvnowunkkzyqxqksszuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock reactor-core #3707's inputs and queue its two readiness tasks (verification pending)",
+      "body": "The pin job 20261206-041255-pr-reactor-core-3707-pin-d8312cca passed. setup.py lock composed the input lock (pinned, 8 entries, no problems). It holds the mirror, both revisions, four Temurin JDKs and Gradle 8.6 by checksum. The landing's signature is by a key the batch does not hold, so both pins rest on their commit ids. setup.py tasks wrote one readiness operation per task. The jobs are 20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627 (tests-run, FluxReplayTest at both pins) and 20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534 (builds, with the runtime closure for the plan's caller-runtime). Both are in batch pr-reactor-core-3707-140bd9117d4d.",
+      "log_sha256": "528fe76f0aaa6e5fba959ae7ef740ed740b9859365ac5d323188700cd8c11c84"
+    },
+    {
+      "change_id": "svlrwvkkunnrztvzmllqwvpmmpxwqtpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue reactor-core #3707's two readiness jobs and their operations (verification pending)",
+      "body": "The previous commit held the input lock, the tasks manifest and batch pr-reactor-core-3707-140bd9117d4d, but left out the job files and the readiness operations: this workspace is sparse, and only a plain commit adopts files written outside its view. This commit adds them. The jobs are 20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627 (tests-run, operation 7db7251c…, FluxReplayTest at both pins) and 20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534 (builds, operation 6c252c2e…, the runtime closure for the plan's caller-runtime).",
+      "log_sha256": "528fe76f0aaa6e5fba959ae7ef740ed740b9859365ac5d323188700cd8c11c84"
     },
     {
       "change_id": "tuuttlupuuotytylslqxtuplqllkmzou",
@@ -33275,6 +33275,22 @@
       "immutable": false,
       "summary": "Record the watcher's stop on the proof-follow-ups generate run",
       "body": "D001: the brief was complete and committed; the run had started out of the user's order (the pass limit gave proof-follow-ups the turn when the concurrency library's round 2 drained), so its brief waits for its turn.",
+      "log_sha256": "94b5e2911eb8a4387def946d8b2b6349e9c10acd0a3c27672db98c1751fb1765"
+    },
+    {
+      "change_id": "ssnsqykklzwrnlnvpvwkussrxlmqmlqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Plan release proofs for XXH32 and its public checksum view",
+      "body": "Use Commons Codec's exact-stripe repair to qualify the bytecode method, then test it on a warm lz4-java factory and the public checksum view. The brief adds a real old-file compatibility control for the proposed upstream change and a release and branch-tip confirmation for Jackson's decimal-to-long regressions. It accounts for the remaining proof and review leads and names the inputs, proof boundaries and stopping conditions for one run.\n\nChecked the release sources, historical receipts, current PR and release metadata, selector counts and 69 distinct immutable link targets across the brief and generation record. The changed-test selector selected no executable tests. All runtime and proof results remain for the setup and execution phases.",
+      "log_sha256": "94b5e2911eb8a4387def946d8b2b6349e9c10acd0a3c27672db98c1751fb1765"
+    },
+    {
+      "change_id": "tmumnvnnovlylxmlytunksyywnsvowxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run proof-follow-ups-generate into the line",
+      "body": "The single-agent run proof-follow-ups-generate (session baac7a09-6315-4bb0-8cd4-6830bbf00aaa) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "94b5e2911eb8a4387def946d8b2b6349e9c10acd0a3c27672db98c1751fb1765"
     }
   ],
