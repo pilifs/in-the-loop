@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-05T21:37:00.447Z",
-  "duration_seconds": 1742974,
+  "ended": "2026-12-06T02:15:20.260Z",
+  "duration_seconds": 1759674,
   "stats": {
-    "turns": 3064,
-    "api_calls": 12947,
-    "tool_calls": 11318,
+    "turns": 3065,
+    "api_calls": 12955,
+    "tool_calls": 11326,
     "tool_errors": 113,
     "compactions": 29,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32332,
-      "output_tokens": 5120186,
-      "cache_read_input_tokens": 4239630256,
-      "cache_creation_input_tokens": 17471989
+      "input_tokens": 32348,
+      "output_tokens": 5125196,
+      "cache_read_input_tokens": 4242239701,
+      "cache_creation_input_tokens": 17838448
     }
   },
   "tools": {
-    "Bash": 10841,
-    "SendMessage": 229,
+    "Bash": 10848,
+    "SendMessage": 230,
     "Edit": 78,
     "ToolSearch": 39,
     "Read": 33,
@@ -506,24 +506,24 @@
     {
       "index": 29,
       "started": "2026-12-05T13:27:32.083Z",
-      "ended": "2026-12-05T21:37:00.447Z",
-      "turns": 27,
-      "api_calls": 227,
+      "ended": "2026-12-06T02:15:20.260Z",
+      "turns": 28,
+      "api_calls": 235,
       "usage": {
-        "input_tokens": 528,
-        "output_tokens": 115614,
-        "cache_read_input_tokens": 55562239,
-        "cache_creation_input_tokens": 641161
+        "input_tokens": 544,
+        "output_tokens": 120624,
+        "cache_read_input_tokens": 58171684,
+        "cache_creation_input_tokens": 1007620
       },
-      "peak_context_tokens": 354899
+      "peak_context_tokens": 389213
     }
   ],
   "log": {
-    "sha256": "17e781d88c8468d470a89b253a2be3baa3cf5f0cca598db372cb4292000f71fa",
-    "bytes": 196897608,
-    "lines": 115798,
-    "gzip_bytes": 30637509,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/17e781d88c8468d470a89b253a2be3baa3cf5f0cca598db372cb4292000f71fa.jsonl.gz"
+    "sha256": "9e9e0e2fbe58b4f2a836c022ae975669bd6aa954804a2b6e9bef6974260a1dfe",
+    "bytes": 197316255,
+    "lines": 115912,
+    "gzip_bytes": 30762132,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9e9e0e2fbe58b4f2a836c022ae975669bd6aa954804a2b6e9bef6974260a1dfe.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -32513,19 +32513,35 @@
     },
     {
       "change_id": "ztwltlopqnzxqkkqmmzvmwwxuvoqkkvy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2d35b47f4e4ab7bf898b8db86a028b22f3ba57ae",
+      "immutable": true,
       "summary": "Say in ARCHITECTURE.md that the first real promotion is made and the writer's trial has run",
       "body": "At the user's word (2026-12-05), after the first promotion with sync.py release (main 472c73dab0c1 -> 0d3841859eb3, 979 commits, annotated tag promotion-alpha/0d3841859eb3 on the commit, develop untouched; 1,258 logs published over about 90 minutes and a second run after 59 uploads failed on connection resets), ARCHITECTURE.md no longer lists a real promotion and the protection of the release tags as not built: the user considers the trial run and protects the tags on the remote with a ruleset. The Publication and promotion row now says promotions are made with sync.py release and promote.py stays only until it is retired. What is still not built is named: retiring the earlier writer and the tag's alpha name; retries, parallel publication and re-reading after a rules change (the queued promotion log throughput brief); the release taking the checkpoint lock (VF-121); and the items left as before (writer identity, segment reuse, cross-host budget, VF-100, VF-101). The specification's and CLAUDE.md's trial wording is not changed here.",
       "log_sha256": "17e781d88c8468d470a89b253a2be3baa3cf5f0cca598db372cb4292000f71fa"
     },
     {
       "change_id": "lsowwpolpwwxyzvpkpsllqyztswvzrrs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "aab18e3ba60d4fd8cf25fcbbfe168fb80afa2cf8",
+      "immutable": true,
       "summary": "Merge the advisor's ARCHITECTURE.md update: the first real promotion is made",
       "body": "Brings in change ztwltlopqnzx from advisor-notes, at the user's word: in ARCHITECTURE.md, sync.py release is the promotion writer (promote.py kept until it is retired), and the row asking whether a real promotion has been made now says yes (the 0d384185 promotion, tags under the user's ruleset) with what is still not built. Only ARCHITECTURE.md changes.",
       "log_sha256": "17e781d88c8468d470a89b253a2be3baa3cf5f0cca598db372cb4292000f71fa"
+    },
+    {
+      "change_id": "wqsvvvtmwtzwqxpnkxvsslmsyvsplsyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up pr-kafka-24425-8bb0dfe85a66-brief from the request its plan names",
+      "body": "The setup phase of the callback-ownership-1 assessment of apache/kafka#24425 reuses the existing request verification/setups/java-pr-intake-2026-11-30/request.json (case kafka-24425) unchanged: no job, operation or lock was written. The plan's two tasks, retained-runtime (route, compile, observation, checker) and landed-tests (upstream-test), are ready under their own names by passed offline receipts 95f045433dab (builds) and 4e95a9163cd5 (tests-run, 143 tests). Verified read-only: setup.py record reproduces the committed record byte for byte (19 ready, 0 withheld); the handoff the landing writes, computed in memory, binds the current lock 0fbea780... with JDK 17.0.21+9 tree e43893da..., passes plan coverage with no mapping, and the environment gate admits all seven claims. The judgment calls (reuse, no routingIndex on the shared eleven-case request, levels sufficient) are written on the page, since this phase's scope has no setup folder for setup.py judge to write into. The page's Setup record section is written by setup.py record --into.",
+      "log_sha256": "9e9e0e2fbe58b4f2a836c022ae975669bd6aa954804a2b6e9bef6974260a1dfe"
+    },
+    {
+      "change_id": "twlsxvusrttqkrnvouwnsltrounpwxyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-kafka-24425-8bb0dfe85a66-brief-setup into the line",
+      "body": "The single-agent run pr-kafka-24425-8bb0dfe85a66-brief-setup (session cd1bb256-389f-48dc-8464-77fdcf6eb474) worked in the workspace proof-line-184837f2ef06b194d9 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "9e9e0e2fbe58b4f2a836c022ae975669bd6aa954804a2b6e9bef6974260a1dfe"
     }
   ],
   "logs": {
@@ -40439,6 +40455,12 @@
       "lines": 40632,
       "gzip_bytes": 11885025,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9e848ee5070988e2df571f506dc8c08193b038c1c82ef9ac9797d33ad30dc464.jsonl.gz"
+    },
+    "9e9e0e2fbe58b4f2a836c022ae975669bd6aa954804a2b6e9bef6974260a1dfe": {
+      "bytes": 197316255,
+      "lines": 115912,
+      "gzip_bytes": 30762132,
+      "url": null
     },
     "9eb64ea6669f5d8788794ade9f7afff447e222c28abd61731c777685afdcd422": {
       "bytes": 167002835,

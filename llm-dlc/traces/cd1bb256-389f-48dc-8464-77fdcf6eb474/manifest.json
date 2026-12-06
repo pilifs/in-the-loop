@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "cd1bb256-389f-48dc-8464-77fdcf6eb474",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callback-ownership-1/pr-kafka-24425-",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.337"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T16:38:17.828Z",
+  "ended": "2026-12-05T16:42:22.648Z",
+  "duration_seconds": 245,
+  "stats": {
+    "turns": 1,
+    "api_calls": 32,
+    "tool_calls": 32,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 122177,
+    "usage": {
+      "input_tokens": 64,
+      "output_tokens": 14509,
+      "cache_read_input_tokens": 2867863,
+      "cache_creation_input_tokens": 108413
+    }
+  },
+  "tools": {
+    "Bash": 30,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-kafka-24425-8bb0dfe85a66-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-05T16:38:17.828Z",
+      "ended": "2026-12-05T16:42:22.648Z",
+      "turns": 1,
+      "api_calls": 32,
+      "usage": {
+        "input_tokens": 64,
+        "output_tokens": 14509,
+        "cache_read_input_tokens": 2867863,
+        "cache_creation_input_tokens": 108413
+      },
+      "peak_context_tokens": 122177
+    }
+  ],
+  "log": {
+    "sha256": "2b7de835ff5477d97f5a0dfcc964bcafc6bb81981ac4a83cf751e9b0e559d605",
+    "bytes": 1056171,
+    "lines": 267,
+    "gzip_bytes": 236987,
+    "path": "llm-dlc/traces/cd1bb256-389f-48dc-8464-77fdcf6eb474/logs/2b7de835ff5477d97f5a0dfcc964bcafc6bb81981ac4a83cf751e9b0e559d605.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wqsvvvtmwtzwqxpnkxvsslmsyvsplsyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up pr-kafka-24425-8bb0dfe85a66-brief from the request its plan names",
+      "body": "The setup phase of the callback-ownership-1 assessment of apache/kafka#24425 reuses the existing request verification/setups/java-pr-intake-2026-11-30/request.json (case kafka-24425) unchanged: no job, operation or lock was written. The plan's two tasks, retained-runtime (route, compile, observation, checker) and landed-tests (upstream-test), are ready under their own names by passed offline receipts 95f045433dab (builds) and 4e95a9163cd5 (tests-run, 143 tests). Verified read-only: setup.py record reproduces the committed record byte for byte (19 ready, 0 withheld); the handoff the landing writes, computed in memory, binds the current lock 0fbea780... with JDK 17.0.21+9 tree e43893da..., passes plan coverage with no mapping, and the environment gate admits all seven claims. The judgment calls (reuse, no routingIndex on the shared eleven-case request, levels sufficient) are written on the page, since this phase's scope has no setup folder for setup.py judge to write into. The page's Setup record section is written by setup.py record --into.",
+      "log_sha256": "2b7de835ff5477d97f5a0dfcc964bcafc6bb81981ac4a83cf751e9b0e559d605"
+    }
+  ],
+  "logs": {
+    "2b7de835ff5477d97f5a0dfcc964bcafc6bb81981ac4a83cf751e9b0e559d605": {
+      "bytes": 1056171,
+      "lines": 267,
+      "gzip_bytes": 236987,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-184837f2ef06b194d9"
+}
