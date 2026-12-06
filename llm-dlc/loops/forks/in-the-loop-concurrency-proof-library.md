@@ -22,26 +22,28 @@ Who writes what:
   - round 1, slot `jackson-recycler--pool-link-coverage-1`: pull request https://github.com/fasterxml/jackson-core/pull/1825, assessment `pool-link-coverage-1`; outcome **blocked** (step at notes); no session: its proof never began; case `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-1`.
   - round 1, slot `kafka-owner--protocol-1`: pull request https://github.com/apache/kafka/pull/24425, assessment `protocol-1`; outcome **refused**: the review it observes is not on the landed line as named, reported for this question; no session: its proof never began.
   - round 3, slot `reactor-current-connection--frozen-atomic-transfer-2`: pull request https://github.com/reactor/reactor-core/pull/3707, assessment `frozen-atomic-transfer-2`; outcome **refused** (view): its view cannot be given as declared: verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a/assessments/frozen-atomic-transf...; no session: its proof never began.
-<!-- state {"entries":{"441a91bf-520b-4554-ae76-893b49f28245":{},"5aaddcee-537c-4239-86b7-87e9d666f609":{"stories":{"pr-jackson-core-1825-0fd665985893-brief":["844d89f341cfe67ae66041baa9b93e8d44cc12c2290b637a7890d06ced589774"]}},"62f4709d-cd0f-469f-8440-1afef7729d8f":{"stories":{"pr-jackson-core-1825-c56f36d76d7b-brief":["d1ce677adbb95d36682febee9e9544a16e45018ec3c192c3f5f04f67d2953b78"]}},"e5811846":{}},"seed":{"held":["verification/vf-061/kafka-24425-callback-ownership-1/dead-letter-entry.json","verification/vf-061/reactor-core-3707-frozen-atomic-transfer-1/dead-letter-entry.json"],"parent":"in-the-loop-concurrency-proof-library","rounds":["1","2","3"]}} -->
+<!-- state {"entries":{"441a91bf-520b-4554-ae76-893b49f28245":{"curated":{"at":"2026-12-06T15:44:03Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/1"]}},"5aaddcee-537c-4239-86b7-87e9d666f609":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/2"]},"stories":{"pr-jackson-core-1825-0fd665985893-brief":["844d89f341cfe67ae66041baa9b93e8d44cc12c2290b637a7890d06ced589774"]}},"62f4709d-cd0f-469f-8440-1afef7729d8f":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/3"]},"stories":{"pr-jackson-core-1825-c56f36d76d7b-brief":["d1ce677adbb95d36682febee9e9544a16e45018ec3c192c3f5f04f67d2953b78"]}},"e5811846":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/2"]}}},"seed":{"held":["verification/vf-061/kafka-24425-callback-ownership-1/dead-letter-entry.json","verification/vf-061/reactor-core-3707-frozen-atomic-transfer-1/dead-letter-entry.json"],"parent":"in-the-loop-concurrency-proof-library","rounds":["1","2","3"]}} -->
 <!-- /facts family -->
 
 ## The parent's section
 
 ### What the brief is after
 
-*(the parent writes this)*
+For each successful Jackson pool link, can at most one release enter the callback for that installation? Track the installation even when the same pool is installed again. A compiled proof needs every enabled actor step in its stated domain. A finite JVM observation and an invariant of an abstract model each answer a narrower question. [Brief](../in-the-loop-concurrency-proof-library-brief.md)
 
 ### What is settled
 
-*(results and decisions a fork can build on without checking again, each with the record that shows it)*
+- On the repaired Jackson class, the strict checker established one linked release. Six serial histories per revision showed one exception-precedence difference. In round 3, 20 repaired JVM schedules bound both saved locals and callbacks to their installations. Selecting each installation in turn matched 98 of 656 abstract edges and 59 of 160 states. The Java interleaving denominator is unknown. [Campaign results](../in-the-loop-concurrency-proof-library-brief-results.md)
+- With two non-reentrant actors, one slot and two pools, the checked abstract model conserves the permission at every reachable prefix for arbitrary operation counts. The compiled claim remains open between the exchange and the local store. Independent startup and Java memory-order obligations also remain open. [Model registration](../../../examples/650-reference-array-atomics/protocol/protocol-question.json)
+- Round 3 refused Reactor's view before generation. An earlier Reactor session and the Kafka callback session were stopped by the provider. Their public dispositions are the record. Any decision on a future retry belongs to the user. [Sealed round](../rounds/in-the-loop-concurrency-proof-library/3/results/c69fc957c6844e1717cac5b8bce243ec674ae5d681e0714b5d0c8742a208c1d8.md) · [Held cases](../../../verification/vf-061/README.md)
 
 ### Conventions
 
-*(names, layouts and habits the family's cases share)*
+Use the exact comparison, toolchain roles and collector digests. Record the checked actor and the state it held at the observation. Give a model its own scope and keep setup, execution and publication stops with their first attempts. Reassessments name the earlier membership. The files in each entry's facts identify the landed evidence.
 
 ### Where things are
 
-*(scripts, harnesses, hint files and models, by path)*
+[Shared method and supported operations](../../../lib/README.md#bounded-schedule-coverage) · [Commissioning readers](../../../verification/experiments/concurrency-proof-library/commission.py) · [Round declarations and seals](../rounds/in-the-loop-concurrency-proof-library) · [Jackson maintainer question](../../../verification/review-candidates.md#rc-53d7a4ff54)
 
 ## Past fork sessions
 
@@ -59,8 +61,8 @@ One entry for each session that worked this family's cases, oldest first.
 - **Case turns**: 1.
   1. `pr-kafka-24425-8bb0dfe85a66-brief` (round 1, slot `kafka-owner--callback-ownership-1`): case `verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callback-ownership-1`; pull request https://github.com/apache/kafka/pull/24425, assessment `callback-ownership-1`; outcome **held by policy**; round 1 was sealed with it blocked; nothing landed; its run `pr-kafka-24425-8bb0dfe85a66-brief`; member record `llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/1/members/kafka-owner--callback-ownership-1.json`; no story.
 - **Deeper**: its trace summary alone, not on record. Its logs are not for reading, and it is never forked.
-- **Curation**: nothing to curate: the session was flagged, and it left no story.
-<!-- state {"client":"codex","effort":"max","flagged":true,"model":"gpt-6.2-astra","rounds":["in-the-loop-concurrency-proof-library/1"],"seed":{"held":"verification/vf-061/kafka-24425-callback-ownership-1/dead-letter-entry.json","parent":"in-the-loop-concurrency-proof-library","round":"1","slot":"kafka-owner-\u002dcallback-ownership-1"},"source":"seed"} -->
+- **Curation**: curated 2026-12-06T15:44:03Z by Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4, for round 1 of `in-the-loop-concurrency-proof-library`.
+<!-- state {"client":"codex","curated":{"at":"2026-12-06T15:44:03Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/1"]},"effort":"max","flagged":true,"model":"gpt-6.2-astra","rounds":["in-the-loop-concurrency-proof-library/1"],"seed":{"held":"verification/vf-061/kafka-24425-callback-ownership-1/dead-letter-entry.json","parent":"in-the-loop-concurrency-proof-library","round":"1","slot":"kafka-owner-\u002dcallback-ownership-1"},"source":"seed"} -->
 <!-- /facts 441a91bf-520b-4554-ae76-893b49f28245 -->
 
 <!-- /entry 441a91bf-520b-4554-ae76-893b49f28245 -->
@@ -75,35 +77,17 @@ One entry for each session that worked this family's cases, oldest first.
 - **Case turns**: 1.
   1. `pr-jackson-core-1825-0fd665985893-brief` (round 2, slot `jackson-recycler--pool-link-coverage-2`): case `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2`; pull request https://github.com/fasterxml/jackson-core/pull/1825, assessment `pool-link-coverage-2`; outcome **reported**; landed as `uzkzrxpu`; results `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/review.md`, `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/review.json`; its run `pr-jackson-core-1825-0fd665985893-brief`; member record `llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/2/members/jackson-recycler--pool-link-coverage-2.json`; story seeded from its review (sha256 `844d89f341cf`).
 - **Deeper**: summary `llm-dlc/traces/01a249b9-487f-7993-aa9d-3f1fae0b1957/summary.md`; redacted log snapshots `llm-dlc/traces/01a249b9-487f-7993-aa9d-3f1fae0b1957/logs/` (`python3 llm-dlc/tools/sync.py adopt-logs` brings them when they are missing); round results `llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/2/results/4c72542080ba9d42c719001c4cac47bf5d72e964a349cec02c6b162d50361512.md`.
-- **Curation**: seeded from history; the parent has not curated it.
-<!-- state {"client":"codex","flagged":false,"model":"gpt-6.2-astra","rounds":["in-the-loop-concurrency-proof-library/2"],"seed":{"parent":"in-the-loop-concurrency-proof-library","round":"2","slot":"jackson-recycler-\u002dpool-link-coverage-2"},"source":"seed","stories":{"pr-jackson-core-1825-0fd665985893-brief":["844d89f341cfe67ae66041baa9b93e8d44cc12c2290b637a7890d06ced589774"]},"thread":"01a249b9-487f-7993-aa9d-3f1fae0b1957"} -->
+- **Curation**: curated 2026-12-06T15:44:04Z by Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4, for round 2 of `in-the-loop-concurrency-proof-library`.
+<!-- state {"client":"codex","curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/2"]},"flagged":false,"model":"gpt-6.2-astra","rounds":["in-the-loop-concurrency-proof-library/2"],"seed":{"parent":"in-the-loop-concurrency-proof-library","round":"2","slot":"jackson-recycler-\u002dpool-link-coverage-2"},"source":"seed","stories":{"pr-jackson-core-1825-0fd665985893-brief":["844d89f341cfe67ae66041baa9b93e8d44cc12c2290b637a7890d06ced589774"]},"thread":"01a249b9-487f-7993-aa9d-3f1fae0b1957"} -->
 <!-- /facts 5aaddcee-537c-4239-86b7-87e9d666f609 -->
 
-#### Story of `pr-jackson-core-1825-0fd665985893-brief`
+#### Settled from round 2
 
-*From `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/review.json` (sha256 `844d89f341cf`), the case's reported review and not the session's own words; the parent has not curated it.*
+The landed review records six original-JVM histories on each revision and one nonvacuous strict proof on the repaired class. A linked release exchanged A for null and entered A once with the exact recycler already unlinked. The proof admitted one actor, with unwind 32 and maximum array length 96.
 
-##### What I set out to do, the approach I took, and what worked
+The first numbered attempt reached the checker. Receipt ingestion rejected its example identifier. A comparison-qualified identifier admitted the retry on the same property. A second actor's actions were outside this proof. [Evidence and both attempts](../../../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/evidence-notes.md)
 
-Observe pool ownership and exception dispatch on both original Jackson Core builds. Check the repaired release’s exchange of the exact receiver’s pool reference with null on one serial path.
-
-Primary outcome: covered. Side conclusions: 12 finite original JVM, 1 formal proof, 1 open.
-
-##### Major snags
-
-- None is named in the review.
-
-##### What to reuse
-
-- Prior work it built on: The pool recorder adapts the ordered events in Jackson Core #1695 and the argument-identity check in #1693. The exact fixture paths, evidence revisions and the limits of example 650 are recorded in [the case evidence notes](evidence-notes.md).
-- Its evidence notes: `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/evidence-notes.md`.
-- The hint files it was given: `verification/experiments/concurrency-proof-library/round-2/jackson.md`, `verification/experiments/concurrency-proof-library/round-2/qualified.json`, `verification/experiments/concurrency-proof-library/round-2/signatures.json`, `verification/setups/pr-jackson-core-1825-c5af6af50249/setup-record.md`.
-
-##### What I would tell the next fork, and open questions
-
-- Remaining defect (`q6`): Parent enters the handler with exactly IllegalStateException. Fix bypasses it with exactly NullPointerException. Both give (true,0) at catch and then (false,1) with only A(r,false) after a normal release.
-- Open, for the maintainer: When an already-linked recycler receives withPool(null), should the existing owner take precedence so callers can catch IllegalStateException, or is rejecting null first with NullPointerException the intended behavior?
-- Limitation: Keep the first missing bytecode or JDK binding and its raw receipt if the qualified transition cannot be reached.
+With an existing owner, `withPool(null)` raised `IllegalStateException` on the parent and `NullPointerException` on the fix. The owner survived in both. A Jackson maintainer can classify the changed handler precedence. [Registered question](../../../verification/review-candidates.md#rc-53d7a4ff54)
 
 <!-- /entry 5aaddcee-537c-4239-86b7-87e9d666f609 -->
 
@@ -118,8 +102,8 @@ Primary outcome: covered. Side conclusions: 12 finite original JVM, 1 formal pro
 - **Case turns**: 1.
   1. `pr-reactor-core-3707-140bd9117d4d-brief` (round 2, slot `reactor-current-connection--frozen-atomic-transfer-1`): case `verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a/assessments/frozen-atomic-transfer-1`; pull request https://github.com/reactor/reactor-core/pull/3707, assessment `frozen-atomic-transfer-1`; outcome **held by policy**; round 2 was sealed with it blocked; nothing landed; its run `pr-reactor-core-3707-140bd9117d4d-brief`; member record `llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/2/members/reactor-current-connection--frozen-atomic-transfer-1.json`; no story.
 - **Deeper**: its trace summary alone, not on record. Its logs are not for reading, and it is never forked.
-- **Curation**: nothing to curate: the session was flagged, and it left no story.
-<!-- state {"client":"codex","effort":"max","flagged":true,"model":"gpt-6.2-astra","rounds":["in-the-loop-concurrency-proof-library/2"],"seed":{"held":"verification/vf-061/reactor-core-3707-frozen-atomic-transfer-1/dead-letter-entry.json","parent":"in-the-loop-concurrency-proof-library","round":"2","slot":"reactor-current-connection-\u002dfrozen-atomic-transfer-1"},"source":"seed"} -->
+- **Curation**: curated 2026-12-06T15:44:04Z by Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4, for round 2 of `in-the-loop-concurrency-proof-library`.
+<!-- state {"client":"codex","curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/2"]},"effort":"max","flagged":true,"model":"gpt-6.2-astra","rounds":["in-the-loop-concurrency-proof-library/2"],"seed":{"held":"verification/vf-061/reactor-core-3707-frozen-atomic-transfer-1/dead-letter-entry.json","parent":"in-the-loop-concurrency-proof-library","round":"2","slot":"reactor-current-connection-\u002dfrozen-atomic-transfer-1"},"source":"seed"} -->
 <!-- /facts e5811846 -->
 
 <!-- /entry e5811846 -->
@@ -134,36 +118,17 @@ Primary outcome: covered. Side conclusions: 12 finite original JVM, 1 formal pro
 - **Case turns**: 1.
   1. `pr-jackson-core-1825-c56f36d76d7b-brief` (round 3, slot `jackson-recycler--pool-link-coverage-3`): case `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3`; pull request https://github.com/fasterxml/jackson-core/pull/1825, assessment `pool-link-coverage-3`; outcome **reported**; landed as `xllkuwyw`; results `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/review.md`, `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/review.json`; its run `pr-jackson-core-1825-c56f36d76d7b-brief`; member record `llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/3/members/jackson-recycler--pool-link-coverage-3.json`; story seeded from its review (sha256 `d1ce677adbb9`).
 - **Deeper**: summary `llm-dlc/traces/01a24a60-c086-7eb0-897f-663b6e0d921d/summary.md`; redacted log snapshots `llm-dlc/traces/01a24a60-c086-7eb0-897f-663b6e0d921d/logs/` (`python3 llm-dlc/tools/sync.py adopt-logs` brings them when they are missing); round results `llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/3/results/c69fc957c6844e1717cac5b8bce243ec674ae5d681e0714b5d0c8742a208c1d8.md`.
-- **Curation**: seeded from history; the parent has not curated it.
-<!-- state {"client":"codex","flagged":false,"model":"gpt-6.2-astra","rounds":["in-the-loop-concurrency-proof-library/3"],"seed":{"parent":"in-the-loop-concurrency-proof-library","round":"3","slot":"jackson-recycler-\u002dpool-link-coverage-3"},"source":"seed","stories":{"pr-jackson-core-1825-c56f36d76d7b-brief":["d1ce677adbb95d36682febee9e9544a16e45018ec3c192c3f5f04f67d2953b78"]},"thread":"01a24a60-c086-7eb0-897f-663b6e0d921d"} -->
+- **Curation**: curated 2026-12-06T15:44:04Z by Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4, for round 3 of `in-the-loop-concurrency-proof-library`.
+<!-- state {"client":"codex","curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/3"]},"flagged":false,"model":"gpt-6.2-astra","rounds":["in-the-loop-concurrency-proof-library/3"],"seed":{"parent":"in-the-loop-concurrency-proof-library","round":"3","slot":"jackson-recycler-\u002dpool-link-coverage-3"},"source":"seed","stories":{"pr-jackson-core-1825-c56f36d76d7b-brief":["d1ce677adbb95d36682febee9e9544a16e45018ec3c192c3f5f04f67d2953b78"]},"thread":"01a24a60-c086-7eb0-897f-663b6e0d921d"} -->
 <!-- /facts 62f4709d-cd0f-469f-8440-1afef7729d8f -->
 
-#### Story of `pr-jackson-core-1825-c56f36d76d7b-brief`
+#### Settled from round 3
 
-*From `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/review.json` (sha256 `d1ce677adbb9`), the case's reported review and not the session's own words; the parent has not curated it.*
+Seven caller questions produced fourteen finite JVM observations. On the repaired classes, 20 controlled schedules followed the installation supplying a callback. Ten same-pool schedules rejected a swapped installation identity even though the public event was identical. Forty marked histories matched 98 of the 656 checked abstract transitions. [Prefix collector](../../../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/prefix-collector.json) · [Evidence notes](../../../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/evidence-notes.md)
 
-##### What I set out to do, the approach I took, and what worked
+The first scheduled attempt stopped with JDWP error 35 while reading callback arguments. The successful retry kept that attempt. A comparison-encoding difference also stopped initial publication. The model job passed under the assembly job directory. The sealed review reports its model open because its reader looked in the other layout. A separate receipt qualifies the abstract result. [First publication stop](../../../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/first-publication-stop.json) · [Model readback](../../../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model-readback.json)
 
-Follow a detached pool link across a new installation before callback entry, including a second installation of the identical pool.
-
-Primary outcome: covered. Side conclusions: 14 finite original JVM, 2 open.
-
-##### Major snags
-
-- A publication stop: The publisher refused the finite JVM observation because the source comparison encoded a Unicode apostrophe as a JSON escape. The worker serializes its parsed comparison as UTF-8 before measurement. The caller sources match, and writing the identical JSON value with the worker encoding gives the recorded digest. (`verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/first-publication-stop.json`).
-
-##### What to reuse
-
-- Prior work it built on: Adapt EW-1 (#1695) and #1693's callback identity check. Reuse the setup, six serial histories, original strict exchange and model controls with their own paths, revisions and bounds.
-- Its evidence notes: `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/evidence-notes.md`.
-- Its protocol model `pool-link-permission`: `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model.manifest.json`.
-- The hint files it was given: `examples/650-reference-array-atomics/protocol/model-runs/20261206-063809-check-every-transition-of-the-single-slo-5440fefee7b2/controls.json`, `examples/650-reference-array-atomics/protocol/protocol-question.json`, `verification/experiments/concurrency-proof-library/round-2/signatures.json`, `verification/experiments/concurrency-proof-library/round-3/jackson.md`, `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/evidence-notes.md`, `verification/setups/pr-jackson-core-1825-c5af6af50249/setup-record.md`.
-
-##### What I would tell the next fork, and open questions
-
-- Remaining defect (`q6`): Parent enters the duplicate handler with IllegalStateException. Fix reaches the outer handler with NullPointerException. Both show (true,0) at catch and (false,1) after the sole A(r,false) delivery.
-- Open, for the maintainer: When an already-linked recycler receives withPool(null), should the existing owner take precedence so callers can catch IllegalStateException, or is rejecting null first with NullPointerException the intended behavior?
-- Limitation: prepare and run the registered claim on its original deployment
+Q8 stays open. The checked schedules intervened after the local store. The uncovered cut has the exchanged owner on the operand stack before the store with the peer still enabled. The strict two-actor caller stopped earlier at platform thread construction. The abstract proof removes the operation-count bound only for its model. Q6 retains the same maintainer question as round 2. [Sealed review](../../../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/review.md)
 
 <!-- /entry 62f4709d-cd0f-469f-8440-1afef7729d8f -->
 
