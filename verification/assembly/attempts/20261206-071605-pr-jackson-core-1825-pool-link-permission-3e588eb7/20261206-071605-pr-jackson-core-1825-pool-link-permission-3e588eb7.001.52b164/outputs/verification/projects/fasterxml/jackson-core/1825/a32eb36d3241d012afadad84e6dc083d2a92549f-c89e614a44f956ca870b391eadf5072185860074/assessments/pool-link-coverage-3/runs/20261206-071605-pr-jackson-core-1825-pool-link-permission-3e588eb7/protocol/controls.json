@@ -1,0 +1,54 @@
+{
+  "rejected": {
+    "omitThrow": "state 1384, actor 0 throw: first missing coverage member 7",
+    "wrongPool": "wrong successor at state 891, actor 0 exchange",
+    "omitActor": "state 1488, actor 1 link A: first missing coverage member 8"
+  },
+  "abstractFaults": {
+    "copy": {
+      "firstConservationFailure": [
+        "0 select link A",
+        "0 exchange"
+      ],
+      "twoEntries": [
+        "0 select link A",
+        "0 exchange",
+        "0 enter callback",
+        "1 exchange",
+        "1 enter callback"
+      ],
+      "finalState": {
+        "slot": -1,
+        "left": -1,
+        "right": -1,
+        "inLeft": true,
+        "inRight": true,
+        "chosen": true,
+        "entries": 2
+      }
+    },
+    "replay": {
+      "firstConservationFailure": [
+        "0 select link A",
+        "0 exchange",
+        "0 enter callback",
+        "0 replay callback"
+      ],
+      "twoEntries": [
+        "0 select link A",
+        "0 exchange",
+        "0 enter callback",
+        "0 replay callback"
+      ],
+      "finalState": {
+        "slot": 0,
+        "left": -1,
+        "right": 0,
+        "inLeft": true,
+        "inRight": false,
+        "chosen": true,
+        "entries": 2
+      }
+    }
+  }
+}

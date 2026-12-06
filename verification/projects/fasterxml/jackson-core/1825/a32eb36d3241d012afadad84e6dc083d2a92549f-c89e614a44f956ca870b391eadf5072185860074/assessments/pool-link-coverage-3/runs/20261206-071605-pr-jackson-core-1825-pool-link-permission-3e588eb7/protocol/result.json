@@ -1,0 +1,98 @@
+{
+  "job": "20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+  "assessment": "pool-link-coverage-3",
+  "registrationSha256": "603ec61f8a8d93e0c255f76ca7d8bf6b5321ef4e84a81a9caeebb51cd3a7b215",
+  "toolSha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+  "arguments": [
+    "-workers",
+    "1",
+    "-fp",
+    "0",
+    "-metadir",
+    "metadata",
+    "-dump",
+    "reachable.txt",
+    "-config",
+    "SlotPermission.cfg",
+    "SlotPermission.tla"
+  ],
+  "exitCode": 0,
+  "exploration": {
+    "status": "established",
+    "generated": 3115,
+    "distinct": 657,
+    "remaining": 0,
+    "stateChecks": {
+      "empty-release": {
+        "matchingStates": 14,
+        "values": {
+          "slot": 0,
+          "inLeft": false
+        }
+      },
+      "same-pool-relink": {
+        "matchingStates": 3,
+        "values": {
+          "chosen": true,
+          "entries": 0
+        }
+      },
+      "distinct-pool-relink": {
+        "matchingStates": 3,
+        "values": {
+          "chosen": true,
+          "entries": 0
+        }
+      },
+      "spent-at-entry": {
+        "matchingStates": 22,
+        "values": {
+          "chosen": true,
+          "entries": 1
+        }
+      },
+      "exceptional-exit-after-spend": {
+        "matchingStates": 32,
+        "values": {
+          "left": 0,
+          "inLeft": false
+        }
+      },
+      "normal-exit-after-spend": {
+        "matchingStates": 32,
+        "values": {
+          "left": 0,
+          "inLeft": false
+        }
+      }
+    },
+    "invariants": [
+      "Types",
+      "Conservation",
+      "AtMostOnce"
+    ],
+    "successorCover": {
+      "profile": "one-slot-permission/v1",
+      "semanticStates": 160,
+      "enabledTransitions": 656,
+      "transitionsByAction": {
+        "link A": 104,
+        "link B": 104,
+        "select link A": 10,
+        "select link B": 10,
+        "exchange": 104,
+        "enter callback": 108,
+        "return": 108,
+        "throw": 108
+      },
+      "actors": 2,
+      "slots": 1,
+      "poolIdentities": 2,
+      "operationCountBound": null,
+      "scope": "abstract protocol",
+      "implementationSides": []
+    }
+  }
+}
