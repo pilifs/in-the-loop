@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2499a-7bbf-7962-b2b5-b20bce3c35dc",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessment",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-06T04:26:31.337Z",
+  "ended": "2026-12-06T04:38:21.451Z",
+  "duration_seconds": 710,
+  "stats": {
+    "turns": 1,
+    "api_calls": 63,
+    "tool_calls": 213,
+    "tool_errors": 8,
+    "compactions": 0,
+    "peak_context_tokens": 160640,
+    "usage": {
+      "input_tokens": 134960,
+      "output_tokens": 23865,
+      "cache_read_input_tokens": 7358208,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 148,
+    "exec": 57,
+    "apply_patch": 4,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1825-0fd665985893-brief-generation.md",
+    "llm-dlc/loops/pr-jackson-core-1825-0fd665985893-brief.md",
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/plan.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-06T04:26:31.337Z",
+      "ended": "2026-12-06T04:38:21.451Z",
+      "turns": 1,
+      "api_calls": 63,
+      "usage": {
+        "input_tokens": 134960,
+        "output_tokens": 23865,
+        "cache_read_input_tokens": 7358208,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 160640
+    }
+  ],
+  "log": {
+    "sha256": "4bffcc19a42007fc1f826847d3ac8848dcb6c1ce74e1ec37858b40e12c216e6e",
+    "bytes": 1549471,
+    "lines": 549,
+    "gzip_bytes": 344251,
+    "path": "llm-dlc/traces/01a2499a-7bbf-7962-b2b5-b20bce3c35dc/logs/4bffcc19a42007fc1f826847d3ac8848dcb6c1ce74e1ec37858b40e12c216e6e.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "pzrqknnvoumskrukqoxlmvsmvzmvlnlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Jackson Core 1825 pool-link verification brief",
+      "body": "Freeze the complete landed difference and earlier-work lookup. Register six serial comparisons and a fix-only proof target for the pool-slot exchange, including callback identity, independent storage readback and the linked-null exception change. Validate the plan against both original artifact inventories and exact role requirements. All 149 tests selected for the change passed.",
+      "log_sha256": "4bffcc19a42007fc1f826847d3ac8848dcb6c1ce74e1ec37858b40e12c216e6e"
+    }
+  ],
+  "logs": {
+    "4bffcc19a42007fc1f826847d3ac8848dcb6c1ce74e1ec37858b40e12c216e6e": {
+      "bytes": 1549471,
+      "lines": 549,
+      "gzip_bytes": 344251,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-42afc590e78a8ca5f6"
+}
