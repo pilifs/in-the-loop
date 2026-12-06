@@ -12,33 +12,33 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-06T08:04:24.584Z",
-  "duration_seconds": 1625201,
+  "ended": "2026-12-06T08:07:34.944Z",
+  "duration_seconds": 1625391,
   "stats": {
     "turns": 590,
-    "api_calls": 6365,
-    "tool_calls": 5550,
+    "api_calls": 6374,
+    "tool_calls": 5559,
     "tool_errors": 44,
     "compactions": 21,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 114789,
-      "output_tokens": 4070208,
-      "cache_read_input_tokens": 2162967583,
-      "cache_creation_input_tokens": 12669818
+      "input_tokens": 114809,
+      "output_tokens": 4078501,
+      "cache_read_input_tokens": 2164666521,
+      "cache_creation_input_tokens": 12685261
     }
   },
   "tools": {
-    "Bash": 4959,
-    "SendMessage": 222,
+    "Bash": 4965,
+    "SendMessage": 223,
     "Edit": 109,
     "Read": 75,
-    "Write": 72,
+    "Write": 73,
     "ToolSearch": 38,
     "CronCreate": 13,
     "ListAgents": 12,
+    "AskUserQuestion": 11,
     "CronDelete": 11,
-    "AskUserQuestion": 10,
     "TaskStop": 10,
     "Agent": 7,
     "CronList": 4,
@@ -95,6 +95,7 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/runs-2026-11-23.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/runs-2026-11-24.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/setup-agent-pass.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/transfer-10-on-fable.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/user-followups-2026-11-28.md",
     "~/.claude/settings.json",
     "~/code/docs/preservation-gap-scan-2026-11-17.md",
@@ -445,24 +446,24 @@
     {
       "index": 21,
       "started": "2026-12-06T04:26:13.794Z",
-      "ended": "2026-12-06T08:04:24.584Z",
+      "ended": "2026-12-06T08:07:34.944Z",
       "turns": 3,
-      "api_calls": 55,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 40488,
-        "cache_read_input_tokens": 7778333,
-        "cache_creation_input_tokens": 165051
+        "input_tokens": 156,
+        "output_tokens": 48781,
+        "cache_read_input_tokens": 9477271,
+        "cache_creation_input_tokens": 180494
       },
-      "peak_context_tokens": 180679
+      "peak_context_tokens": 196122
     }
   ],
   "log": {
-    "sha256": "7a16a76d5629388a885d98c6b5eea5f9f2c6fe03a615745c0c4c78f2a0683a79",
-    "bytes": 111477907,
-    "lines": 53707,
-    "gzip_bytes": 18940102,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7a16a76d5629388a885d98c6b5eea5f9f2c6fe03a615745c0c4c78f2a0683a79.jsonl.gz"
+    "sha256": "56fda257d34e7639d8f9e7875ed357783372813b023011eb93b23d3203e54c3a",
+    "bytes": 111595045,
+    "lines": 53782,
+    "gzip_bytes": 18955118,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/56fda257d34e7639d8f9e7875ed357783372813b023011eb93b23d3203e54c3a.jsonl.gz"
   },
   "subagents": [
     {
@@ -30034,91 +30035,99 @@
     },
     {
       "change_id": "yzoqnzmkrpmqwpzwuzrnxrkmmlxvvzkk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "08007b231616465e44d2f7dc21bf1d92e64097d6",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-c56f36d76d7b-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "c2bc7b078ee8437cfc4fc0fe5b4baea0e5d060ee927eb073b560f5e7e238e737"
     },
     {
       "change_id": "sxumznyqxrvvwwmsmqpyqpunkqnrmtyt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8bc34a6cdc5533e97960c3f360b51306675c3018",
+      "immutable": true,
       "summary": "Set up jackson-core #1825 pool-link-coverage-3: reuse the existing receipts; record blocked by the view",
       "body": "The brief names the existing setup request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json (case pr-1825). Its lock is pinned and its receipts are ready: landed-tests at tests-run (90334fd130f2, 24 tests), caller-runtime at builds with the runtime closure (df090069cb9c), rebuilt-inputs at builds (13771c05f14b). The registered plan of pool-link-coverage-3 names caller-runtime (route, compile, observation, checker) and landed-tests (upstream-test), and its environments match pool-link-coverage-2's exactly. setup.py's record function, run in memory with the case pointed at this assessment's comparison, finds the plan complete and nothing withheld. No job was submitted.\n\nThe Setup record section is not written yet. The shared request names a comparison and a routing file that this narrowed assisted-assets view keeps off the disk, so setup.py check, record and judge cannot load the request here, and the shared setup folder is outside what this phase may land. The page gives the command that writes the record in a checkout that is not narrowed, and the alternatives.",
       "log_sha256": "c8556194f6fa8120377c4fc756ba2bf16439400cb4b6a4d15e9129875c818f98"
     },
     {
       "change_id": "yrlkmkonwmrmtzqotqpnwvmolwrzqtnn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1cd835b761a9d1997e10f258843d1bd66e1912e3",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-jackson-core-1825-c56f36d76d7b-brief-setup into the line",
       "body": "The single-agent run pr-jackson-core-1825-c56f36d76d7b-brief-setup (session c01211ae-2e45-45f6-b3b7-5d646ec36a0b) worked in the workspace proof-line-c240e30c02f1972d5b while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "c8556194f6fa8120377c4fc756ba2bf16439400cb4b6a4d15e9129875c818f98"
     },
     {
       "change_id": "zwtxuluqtpxnxmnsyyvktovuosruqqyl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d236fdb46f82f649d9970b9863043201e957f21d",
+      "immutable": true,
       "summary": "Write the setup record of Jackson Core #1825's round 3 reassessment",
       "body": "The setup run (pool-link-coverage-3) reused the existing request verification/setups/pr-jackson-core-1825-c5af6af50249 and its passing receipts, but could not write the record from its narrowed worker view, which hides the first assessment's comparison and routing file the shared request names. The watcher ran jobs/setup.py record for that request into the setup page from the default checkout, as the run's summary proposed: 3 tasks ready, nothing withheld. A product gap for the round-workflow fixes: a reused setup request cannot be loaded from a later assessment's view.",
       "log_sha256": "c0f3cd16f46c18d67fdbd73f3890ffd968946129c328888471d2b7cc3222592b"
     },
     {
       "change_id": "yurlkonslumxqkpxrywupzpspynwxuvn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cb6fe555c9bcd94ee3c713079b576bde0499daa5",
+      "immutable": true,
       "summary": "Widen the round-workflow fix brief to what rounds 2 and 3 broke",
       "body": "At the user's word (2026-12-06), in-the-loop-round-workflow-fixes-brief.md, queued after the concurrency library and not yet started, now covers ten faults instead of six. New: setup ignored plan.json's exact JDK 21 pins for Reactor Core #3707 and the mismatch surfaced only at domain-start; a landing's dead-letter recheck rewrote a sealed round's member handoff, started it outside any round and broke round 3's pinned view; a drained round's turn went to proof-follow-ups by familyPassLimit instead of back to its parent; the home path also stands in queue.jsonl and round results, which check passes; the parent had to repair setup faults itself; and prevention for the night's two provider filter stops, by checking the case brief template and domain prompt against VF-061's precautions without sending the stopped material to any model. The acceptance replays and the hand-off of transfer-10 and proof-follow-ups (both held until this lands) are updated to match.",
       "log_sha256": "c8556194f6fa8120377c4fc756ba2bf16439400cb4b6a4d15e9129875c818f98"
     },
     {
       "change_id": "nwnmoyxskuyqllzkzrwzrylosuosmqqt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b3aa13970c047abf9c043d1f90f33379e2c665b3",
+      "immutable": true,
       "summary": "Merge the advisor's widened round-workflow fix brief",
       "body": "Brings in change yurlkonslumx from advisor-notes, at the user's word: llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md, byte-identical to the user's source, now ten items, adding what rounds 2 and 3 broke (the setup ignoring plan.json's runtime pins, the dead-letter recheck restarting a sealed round's member and invalidating the next round's pin, a drained round's turn going over the pass limit, home paths in the queue's records, the parent repairing setup, and prevention for the two filter stops). The queue entry is still queued and points at the same source.",
       "log_sha256": "c0f3cd16f46c18d67fdbd73f3890ffd968946129c328888471d2b7cc3222592b"
     },
     {
       "change_id": "optssrrtuylnsywrortnsoytqsuxwymz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "05dca8db758615c8a4660a1e1014afda16f87b09",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1825-c56f36d76d7b-brief-setup finished its pinned setup phase.",
       "log_sha256": "215acff1d6ebcc073f2d487c639f5ee8e4f1758691afe3cf8d15c037b2fb9efb"
     },
     {
       "change_id": "wwtzkpzrkoysppvpkymvvtkswoktoszz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "30f481be0dc4e7ab3e779c7dcf8ce09c98f6916a",
+      "immutable": true,
       "summary": "Put the setup record of pr-jackson-core-1825-c56f36d76d7b-brief into its brief",
       "body": "The setup run pr-jackson-core-1825-c56f36d76d7b-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/pr-jackson-core-1825-c56f36d76d7b-brief.md and ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/pr-jackson-core-1825-c56f36d76d7b-brief.md, for the domain agent.",
       "log_sha256": "a6459f6371b0e44f00a77d094b49c151116a4b0553830308c49ddf5062325c2a"
     },
     {
       "change_id": "oqlpustywkoqstzrrnxklxkwloryyzyt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3e1d6b6b6bd1e9e88c809b8faa54d77ae00258ed",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-c56f36d76d7b-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "ac3be514739ef8a8068f19391f2541f5335206095163dc03de6f6d5dc8d4cb86"
     },
     {
       "change_id": "xorlvkmxsplookrlwtuyrwtxmsorurmz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "05078890520dcee4840832454fb574452c3309b2",
+      "immutable": true,
       "summary": "Name the narrowed view's cause and the setup record's home path in the fix brief",
       "body": "Two details from the watcher on 2026-12-06, folded into the queued in-the-loop-round-workflow-fixes-brief.md (not started). Item 1: Jackson Core #1825's round 3 reassessment reused the first assessment's setup request, but its narrowed worker view hides the comparison and routing file that request names, so jobs/setup.py could not write the record and the watcher wrote it from the default checkout (zwtxuluq); the run's two proposed fixes are named. Item 8: jobs/setup.py record writes the local mirror as a file:// URL under the user's home in its Resolved from line, which check passes. The acceptance list gains both.",
       "log_sha256": "a6459f6371b0e44f00a77d094b49c151116a4b0553830308c49ddf5062325c2a"
     },
     {
       "change_id": "yuurvnqzkwwxxozntzqqmsuyovlqtomr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "75896d6f4ad40110f92416155b98ce20465176ef",
+      "immutable": true,
       "summary": "Merge the advisor's fix-brief detail on the narrowed view and the mirror path",
       "body": "Brings in change xorlvkmxsplo from advisor-notes: llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md, byte-identical to the user's source, adds to items 1 and 8 and the acceptance list the reused setup request that cannot load from a later assessment's narrowed view (with the two fixes the run proposed) and setup.py record's file:// mirror path under the home directory. The queue entry is unchanged.",
       "log_sha256": "7a16a76d5629388a885d98c6b5eea5f9f2c6fe03a615745c0c4c78f2a0683a79"
+    },
+    {
+      "change_id": "wtmomrmzrooqooorwnqyurkzmlsyvxlq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-concurrency-transfer-10 on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-concurrency-transfer-10`: {\"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"session\": \"new\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "56fda257d34e7639d8f9e7875ed357783372813b023011eb93b23d3203e54c3a"
     }
   ],
   "logs": {
@@ -30251,7 +30260,7 @@
       "bytes": 102128694,
       "lines": 49621,
       "gzip_bytes": 17146263,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/071b6f09b27d63d6ba1122ec994dd9a9a691be5134373158c83fb30ba1a754bb.jsonl.gz"
     },
     "078dc2e30224a5cac8c925f0f34568b86fd7fdbc6c7918604968bba6cc4d08ef": {
       "bytes": 64266167,
@@ -30383,7 +30392,7 @@
       "bytes": 102744263,
       "lines": 50011,
       "gzip_bytes": 17228116,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/114ca211f22400c680ae1449e621191672c6bbf6ef79ed24bc2d02c62e8a3895.jsonl.gz"
     },
     "11564b3771f99c294a3cc0315cca2254120c5af8c7546acb3935457d88d8dd3b": {
       "bytes": 103805354,
@@ -30643,7 +30652,7 @@
       "bytes": 102163415,
       "lines": 49645,
       "gzip_bytes": 17151158,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/1cb35a545d1373810b84b3cb5abb2c26061477051f90ea0e43f6582a826cae13.jsonl.gz"
     },
     "1d031d08e13d68dc26de941e3b90807bf86c7ecc2d7ac1b0296caa5d34e3275d": {
       "bytes": 16228501,
@@ -30787,7 +30796,7 @@
       "bytes": 103331537,
       "lines": 50359,
       "gzip_bytes": 17312141,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/26b0fc46846465d5bf6aa319cb5a4564451e43ea636d1d6efe54a7182b964e70.jsonl.gz"
     },
     "274472873e979bca77653b84e6a4975a21208103118f9faea01423d2aff06497": {
       "bytes": 56715288,
@@ -30999,7 +31008,7 @@
       "bytes": 105413770,
       "lines": 50987,
       "gzip_bytes": 17787052,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/306e31ce8836d581f18031bdff3ae0df8fa04fa52b973211bc81c12ee3b09571.jsonl.gz"
     },
     "307b4d511a86b6f2a31713964402ad079bab9d254f6c2122d3f67fd34b4688a4": {
       "bytes": 10049038,
@@ -31017,13 +31026,13 @@
       "bytes": 101827423,
       "lines": 49424,
       "gzip_bytes": 17106647,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/30904174d905bbf5f44e3508db398e64571196c1d7d01aea49812a688185377a.jsonl.gz"
     },
     "30937a609db8bcad43c2b1449818e9a2812ac76cdb70d8b2be4aaf4758efbac2": {
       "bytes": 102022290,
       "lines": 49572,
       "gzip_bytes": 17128208,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/30937a609db8bcad43c2b1449818e9a2812ac76cdb70d8b2be4aaf4758efbac2.jsonl.gz"
     },
     "30a86763f0b6fb6bbf8c8bfdf7a9107fe869cb666f9c96bd941000c58d3fb679": {
       "bytes": 97692250,
@@ -31083,7 +31092,7 @@
       "bytes": 103857804,
       "lines": 50620,
       "gzip_bytes": 17390015,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/33932b6296ee2397f3ac71d4b2823bb4b8f19d3af8d6e6875f7d655a7b6526d5.jsonl.gz"
     },
     "33e419fc24f2b42a6965c08c5512cc1d94eb4c0021fea75ce7a0b3478c403477": {
       "bytes": 46910390,
@@ -31150,7 +31159,7 @@
       "bytes": 103192465,
       "lines": 50282,
       "gzip_bytes": 17290236,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/3793890d82c844bb4d6eb538376d96147dea025eaf1142c110da070418a03d55.jsonl.gz"
     },
     "379a676cefcd558d6031f39da2f452fb9d54a1e2e99e731f481f51a4c8072f4d": {
       "bytes": 81122595,
@@ -31260,7 +31269,7 @@
       "bytes": 105356870,
       "lines": 50942,
       "gzip_bytes": 17780063,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/3a992e7d08e177b8b22efcbfab3d7b964c3259ddce9088cfe12845f7e557d0bf.jsonl.gz"
     },
     "3aa6fa960a41f64082213ef55f690bd0ddb6c26aee1a595924e8dfe3f755ec89": {
       "bytes": 91388360,
@@ -31326,19 +31335,19 @@
       "bytes": 103418870,
       "lines": 50399,
       "gzip_bytes": 17324991,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/3c79d0b2d5698b17940b01e11b6d83e94a6e8b685717753e839e6d5958cabb34.jsonl.gz"
     },
     "3cfea82987ee5725b410687d562205879aac836a500c4688c415d8243dc7e1ed": {
       "bytes": 101616719,
       "lines": 49280,
       "gzip_bytes": 17079844,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/3cfea82987ee5725b410687d562205879aac836a500c4688c415d8243dc7e1ed.jsonl.gz"
     },
     "3d0c5cf55a4487fa3641f6033ef9c751ac84f914734b54df8efc934654c7f502": {
       "bytes": 103941685,
       "lines": 50657,
       "gzip_bytes": 17403574,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/3d0c5cf55a4487fa3641f6033ef9c751ac84f914734b54df8efc934654c7f502.jsonl.gz"
     },
     "3d61a69a78965c610e5a4d31e07d4b2f90ff01403bbaed2acfde3910c8af58ca": {
       "bytes": 91654270,
@@ -31575,7 +31584,7 @@
       "bytes": 102074798,
       "lines": 49596,
       "gzip_bytes": 17136683,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/4637cec5254d06a5cad518a01ec53b13a67b9b43ff4f032c10483d67645a5c5c.jsonl.gz"
     },
     "4762412586d7791a93372ea69d31fc1ce2c0686cd220b6f918612aa33066889a": {
       "bytes": 10979447,
@@ -31630,7 +31639,7 @@
       "bytes": 102013318,
       "lines": 49560,
       "gzip_bytes": 17127336,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/49fe4a0086bda10107055c2e060550c543e09091e23dc4be7960fe68dacca3dc.jsonl.gz"
     },
     "4b8ccf80601bad9c26f610e0ff6b1b263e7b87bec36f60aee573642bebe9335b": {
       "bytes": 64815868,
@@ -31690,7 +31699,7 @@
       "bytes": 105438154,
       "lines": 50996,
       "gzip_bytes": 17791133,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/4dd5e79161ed958ddca274ea56c89161c02883fddcc5d57b3aa3f3fe870b0908.jsonl.gz"
     },
     "4e0211dffa68366e339df802a0986266cb47d2e7015475f52ba6d84dd194b75d": {
       "bytes": 745833,
@@ -31763,7 +31772,7 @@
       "bytes": 101773257,
       "lines": 49395,
       "gzip_bytes": 17099912,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/504a08b3af2806a9c4709b921a7b3443ce2568828f950a874572e2ef3857c85a.jsonl.gz"
     },
     "50a460f7fcb986a27127579866cc229bbabd4ebcde6b49b3feaa5c786eca3217": {
       "bytes": 68193702,
@@ -31788,7 +31797,7 @@
       "bytes": 102678676,
       "lines": 49964,
       "gzip_bytes": 17220824,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/51e14082c893a0b45081e83fc57bc09f8df4c8a3ed454b3064700b59b3d10fda.jsonl.gz"
     },
     "51eb841e94db9d4a3d949f40e9ceb7996ad5b48b93542db1735c6b402c00fc1f": {
       "bytes": 83388348,
@@ -31872,7 +31881,7 @@
       "bytes": 101822473,
       "lines": 49420,
       "gzip_bytes": 17105599,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/54af2a1a429825f6d40feea3c765c9cc8eb52b3eea076cc988da2376b0899a7b.jsonl.gz"
     },
     "54dd7cb63d40f24b51384b64f6440d0223e88e3858bd024d9c8ba2948c7e2a1b": {
       "bytes": 27225801,
@@ -31915,6 +31924,12 @@
       "lines": 30992,
       "gzip_bytes": 10604427,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/56cdfe162128033f35e787a3c7be28992ccc2c395ae027f8cbc22e6fbdac72b7.jsonl.gz"
+    },
+    "56fda257d34e7639d8f9e7875ed357783372813b023011eb93b23d3203e54c3a": {
+      "bytes": 111595045,
+      "lines": 53782,
+      "gzip_bytes": 18955118,
+      "url": null
     },
     "5710b5d7167cf7687d78b5af5e2acb0f182f7f7aff6a780b6e131b5324cde53d": {
       "bytes": 32589156,
@@ -32107,7 +32122,7 @@
       "bytes": 101900288,
       "lines": 49479,
       "gzip_bytes": 17116328,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/600d9b14526035c2a4f7172d6597c678b3d1b76d025527c8a0047035bb86c998.jsonl.gz"
     },
     "602beeeb536a952f4401000376b6ab8378a6a5991cc7898f846d5f47f324b674": {
       "bytes": 89569891,
@@ -32156,7 +32171,7 @@
       "bytes": 102486132,
       "lines": 49831,
       "gzip_bytes": 17198147,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/618048460214c5a6a337d2760cd52b1a06144574d736d43d5fadadaf10ca33df.jsonl.gz"
     },
     "61a36d9941f0b372240ff3ca127d2640ac05f179cf64d0a59c0aac58364d986d": {
       "bytes": 98192070,
@@ -32312,7 +32327,7 @@
       "bytes": 103893882,
       "lines": 50640,
       "gzip_bytes": 17395568,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/6c37e20e5f890d34a93de4850cd206f2bbeee9a09d986a623179c79c7555287a.jsonl.gz"
     },
     "6cee3ba210c8c46c95aaad0d486d12414f7320cac4876f238aa4e15540769fcc": {
       "bytes": 75394968,
@@ -32408,7 +32423,7 @@
       "bytes": 102234054,
       "lines": 49683,
       "gzip_bytes": 17160641,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/70fe8a7aa0052d8692459333c12153a37feb0ef5d1b29d0711a778de7b243f6c.jsonl.gz"
     },
     "710a6bd8a90d3df413fd04a2892165e463a4ad69f1fc99d1ee2de677c16b40a4": {
       "bytes": 83208096,
@@ -32469,7 +32484,7 @@
       "bytes": 102713283,
       "lines": 49988,
       "gzip_bytes": 17225309,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/73ae384033be04e4dbb5443a363209e879f63fd0c6d9d49908f3511cf2105c8f.jsonl.gz"
     },
     "73ba8f58611fd93a713e7e1c65d7f2424bacecb5a0529c83bd16606b131052b7": {
       "bytes": 28832463,
@@ -32493,7 +32508,7 @@
       "bytes": 101428425,
       "lines": 49144,
       "gzip_bytes": 17060142,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/73e6011f0689e4329aceb82e3a73aa9e40ce84cd5760e713d929b373591b7ea8.jsonl.gz"
     },
     "747b02bca5219cc27114ddb12ba083e49d881bd4db8984d478ed30027523a853": {
       "bytes": 105356860,
@@ -32677,7 +32692,7 @@
       "bytes": 103777706,
       "lines": 50572,
       "gzip_bytes": 17377978,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/7bf98722f706858ea3081b02017bb2fc7dabff1b73d00287d95323ca250ef31e.jsonl.gz"
     },
     "7d14e2d81014b1cb95a2f7a2226a42e4bf7edf1aaf1caf75bc5eaf556d844f1b": {
       "bytes": 56591136,
@@ -32743,7 +32758,7 @@
       "bytes": 101867565,
       "lines": 49453,
       "gzip_bytes": 17111842,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/813fbb094b5f2ef94537cd8611d8ef48518c9517e22f9190805b335ffb271051.jsonl.gz"
     },
     "817a279def49004e9465d7ef4dd41ca56f84e1f4a646c6697e33f9eb49bb7266": {
       "bytes": 47979377,
@@ -32755,7 +32770,7 @@
       "bytes": 102719793,
       "lines": 49993,
       "gzip_bytes": 17225911,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/82a8f170229fcc4bf3143e9147367b781423fd865cfbce762c94224bc7b5cd7a.jsonl.gz"
     },
     "8350e1ace0f598d4213ecc215f8b075913f5666e054b5dcc954ce80f65e4e362": {
       "bytes": 63493368,
@@ -32947,7 +32962,7 @@
       "bytes": 105317580,
       "lines": 50913,
       "gzip_bytes": 17774387,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/8a64b3314b61ee391481a990d101b2cd6f651214dff30c318e15e5673656cb21.jsonl.gz"
     },
     "8aac79db9c6d52e070ae3c41158ee4f40e4957a23626cf1c9b5eb62cb3e41f00": {
       "bytes": 45888063,
@@ -32995,7 +33010,7 @@
       "bytes": 105584206,
       "lines": 51077,
       "gzip_bytes": 17814854,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/8d99598af436a10091b10f48305664343de5889560350a9885fd5f2071c73e7b.jsonl.gz"
     },
     "8db1f70d1eb4c36624630d638cefc878710e1604ecc9f25297cb2ff1c60a056e": {
       "bytes": 47818638,
@@ -33115,7 +33130,7 @@
       "bytes": 102423669,
       "lines": 49792,
       "gzip_bytes": 17190637,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/93100275286ce09227fe60603501f01e2ed0485a4b1ef092bb327ec790891812.jsonl.gz"
     },
     "935206e06300ef8e0a2eb94c471a2cdba2bf8b5e0b94a7b004b5f4b2383d3649": {
       "bytes": 109376921,
@@ -33182,7 +33197,7 @@
       "bytes": 105623203,
       "lines": 51096,
       "gzip_bytes": 17821279,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/95874926f4acf0fc35f5a2056f5791f30e64499ff2770c517d7abb7f40ee356e.jsonl.gz"
     },
     "960a57323376cb1f5a65fd1a1f8fd0788409448e6f410d81968cdcf02552f60f": {
       "bytes": 816643,
@@ -33218,7 +33233,7 @@
       "bytes": 102513810,
       "lines": 49850,
       "gzip_bytes": 17201705,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/97a43846a0ac12dff9a475a5fc7316682e5315ec3b3f3278282f990256cabbe6.jsonl.gz"
     },
     "97ac931226208035616cc1c04160aa2337b2c610c2efce2c8a71665e65f89fc9": {
       "bytes": 69089217,
@@ -33345,7 +33360,7 @@
       "bytes": 103354391,
       "lines": 50372,
       "gzip_bytes": 17315025,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/9d7197561692722453a8875211ea1249d8902fcda412551e8521291d97c79c29.jsonl.gz"
     },
     "9e67d8215623daf2af0b00c1a57423fa95d581ebb401e024156992327304a179": {
       "bytes": 22565756,
@@ -33461,7 +33476,7 @@
       "bytes": 105341415,
       "lines": 50933,
       "gzip_bytes": 17777644,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/a5f44623714a9a5d8676b93bb5965b3350f55b4987bdabcb0049857a54bf8ca3.jsonl.gz"
     },
     "a5fa967a5bd9d985f978a405a4ab0bc74d13239bbcb98daefa90a545c65d2adb": {
       "bytes": 46873551,
@@ -33570,7 +33585,7 @@
       "bytes": 103162614,
       "lines": 50259,
       "gzip_bytes": 17287037,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/aaf4053f99cab0bed9de44680814665f86cc0b3657a771fe17cb97c7d4502c1f.jsonl.gz"
     },
     "ab42f8bc1b34f2a4bfee16adb081e1ca5bd97546395d4affa1af13b466e081e2": {
       "bytes": 63368268,
@@ -33666,7 +33681,7 @@
       "bytes": 102580705,
       "lines": 49893,
       "gzip_bytes": 17210016,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/afd8b33235c7da8aafc196c43ef624601376c93df0b084614ec42a458b48aa8d.jsonl.gz"
     },
     "b02d1831385c47421981e9f26ed5ee817e9bc3c50fba492b91b58684d72d219a": {
       "bytes": 31581576,
@@ -33684,7 +33699,7 @@
       "bytes": 103965652,
       "lines": 50676,
       "gzip_bytes": 17406447,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/b059d3bbcf960bbcc35e46feb4d99a359a8a807da1ae1ee3a61594c61bf87698.jsonl.gz"
     },
     "b0a6718e8c1cacbd34fba815205fe8faba1f76e264903db3f9ec1257635bab50": {
       "bytes": 32873905,
@@ -33714,7 +33729,7 @@
       "bytes": 102643579,
       "lines": 49940,
       "gzip_bytes": 17217134,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/b1439f14649adf60da5486f26991296d33a3f096307cd33220cbe761a00e54b7.jsonl.gz"
     },
     "b143ee4c9d545b6181777845fa06942e87c00f039bc61e86e006555dde3afe53": {
       "bytes": 98163900,
@@ -33977,7 +33992,7 @@
       "bytes": 102536063,
       "lines": 49867,
       "gzip_bytes": 17203714,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/bdad4f24f1bd7a622c82d887881fa9db1c225205e42751baf8df8a125cc2cfd2.jsonl.gz"
     },
     "be575ae8a8108506adb8b4d0c71bf1d157844fe6dd91424a942889f22667770c": {
       "bytes": 110925166,
@@ -33989,7 +34004,7 @@
       "bytes": 102880461,
       "lines": 50094,
       "gzip_bytes": 17244661,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/bea50ef4fc053a1546bb60b8e07d1a82651a65a6adc481c81ec7f45ebfd76085.jsonl.gz"
     },
     "bf2453302c94f13c6845b81f9beda468a7e69035df8e7081d13c4db5b3af7eb0": {
       "bytes": 103941675,
@@ -34002,7 +34017,7 @@
       "bytes": 105470899,
       "lines": 51016,
       "gzip_bytes": 17795809,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/bf31321c5742239820d8a358f945cf66b0718714a0a5412e7a9795fd349ad480.jsonl.gz"
     },
     "bf52caa86bc2219fe4723fb8f4a7676de9cb47bf1c640e0ad92b217f67ece41e": {
       "bytes": 98296666,
@@ -34149,7 +34164,7 @@
       "bytes": 102479622,
       "lines": 49826,
       "gzip_bytes": 17196908,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/c5ceb5c2d2024344b146eb38bbfa27fecc4ed39be3ec6e89062875e48fbd15f0.jsonl.gz"
     },
     "c6348c3d235cf8b07d2baa90741164acddce682c93d6879cfdd4f0d33b67a0ad": {
       "bytes": 72248831,
@@ -34359,7 +34374,7 @@
       "bytes": 102610368,
       "lines": 49916,
       "gzip_bytes": 17213938,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/ceb901c790546d1f3d4f50d70bed4ebb607d83e1c693125ea953de2ab57bfa87.jsonl.gz"
     },
     "cf0b12dac4c1f4b17af5cf80e2adca95baa4d353d98c5e9e95f3b9932493c9e0": {
       "bytes": 53129562,
@@ -34597,7 +34612,7 @@
       "bytes": 103805364,
       "lines": 50592,
       "gzip_bytes": 17382062,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/d981a41d880630ca68b262859a6c2616d7a65334bc04efaeb48d7bf01755dd7c.jsonl.gz"
     },
     "d9e31d2553722f331838bb01691e94897f1375602acb76e0777e595e3dc9d385": {
       "bytes": 42726199,
@@ -35046,13 +35061,13 @@
       "bytes": 101454358,
       "lines": 49163,
       "gzip_bytes": 17062797,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/ec2b708de67607613b9c558acee23440f7f63c4ad3201530713c281a67c74e08.jsonl.gz"
     },
     "ec4910f9cef503836fca8f0eef73062fa591348ae4ab222bb0b5495468082237": {
       "bytes": 103234617,
       "lines": 50301,
       "gzip_bytes": 17297787,
-      "url": null
+      "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/ec4910f9cef503836fca8f0eef73062fa591348ae4ab222bb0b5495468082237.jsonl.gz"
     },
     "ed1e6fa991cc93cfbcd361a9f7c85a81dd784b0e2f075ec4e3c829dc31c4c5e0": {
       "bytes": 107198571,
