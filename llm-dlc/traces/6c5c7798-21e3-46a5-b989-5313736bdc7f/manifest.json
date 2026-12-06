@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T06:17:29.005Z",
-  "duration_seconds": 1774202,
+  "ended": "2026-12-06T06:18:16.446Z",
+  "duration_seconds": 1774250,
   "stats": {
     "turns": 3110,
-    "api_calls": 13180,
-    "tool_calls": 11524,
+    "api_calls": 13182,
+    "tool_calls": 11525,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 32892,
-      "output_tokens": 5227958,
-      "cache_read_input_tokens": 4302419145,
-      "cache_creation_input_tokens": 18134393
+      "input_tokens": 32896,
+      "output_tokens": 5228173,
+      "cache_read_input_tokens": 4302883898,
+      "cache_creation_input_tokens": 18135147
     }
   },
   "tools": {
-    "Bash": 11039,
+    "Bash": 11040,
     "SendMessage": 236,
     "Edit": 78,
     "ToolSearch": 39,
@@ -520,24 +520,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T06:17:29.005Z",
+      "ended": "2026-12-06T06:18:16.446Z",
       "turns": 32,
-      "api_calls": 141,
+      "api_calls": 143,
       "usage": {
-        "input_tokens": 346,
-        "output_tokens": 58741,
-        "cache_read_input_tokens": 24342844,
-        "cache_creation_input_tokens": 218679
+        "input_tokens": 350,
+        "output_tokens": 58956,
+        "cache_read_input_tokens": 24807597,
+        "cache_creation_input_tokens": 219433
       },
-      "peak_context_tokens": 232178
+      "peak_context_tokens": 232932
     }
   ],
   "log": {
-    "sha256": "4b0ad65de5cd13d8b1665ecc681ec512c84614016209b28f4f71064f2a28909e",
-    "bytes": 201432321,
-    "lines": 117996,
-    "gzip_bytes": 31525995,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4b0ad65de5cd13d8b1665ecc681ec512c84614016209b28f4f71064f2a28909e.jsonl.gz"
+    "sha256": "a65d5c8cc7b90aef2d332270f728599db6e37830ea4db8962dc70120d2717f83",
+    "bytes": 201455338,
+    "lines": 118006,
+    "gzip_bytes": 31529408,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a65d5c8cc7b90aef2d332270f728599db6e37830ea4db8962dc70120d2717f83.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -33300,6 +33300,14 @@
       "summary": "Hold proof-follow-ups in the dead-letter list",
       "body": "proof-follow-ups stays in the brief queue's dead-letter list whatever the line does: Started out of the user's order: the pass limit gave it the turn when the concurrency library's round 2 drained. The user's order (2026-12-06) is the concurrency library, in-the-loop-round-workflow-fixes, in-the-loop-concurrency-transfer-10, then proof-follow-ups. Its generated brief is landed (ssnsqykk); release it after transfer-10.. `brief_queue.py release proof-follow-ups` ends the hold.",
       "log_sha256": "4b0ad65de5cd13d8b1665ecc681ec512c84614016209b28f4f71064f2a28909e"
+    },
+    {
+      "change_id": "qxyzoxkqrurskmusrxooullkvuouysuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "a65d5c8cc7b90aef2d332270f728599db6e37830ea4db8962dc70120d2717f83"
     }
   ],
   "logs": {
@@ -41709,6 +41717,12 @@
       "lines": 107225,
       "gzip_bytes": 28147997,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a63f43cbbff6b5443660626aa7e219b518316d27c7437b2d9c1d9771b792b44a.jsonl.gz"
+    },
+    "a65d5c8cc7b90aef2d332270f728599db6e37830ea4db8962dc70120d2717f83": {
+      "bytes": 201455338,
+      "lines": 118006,
+      "gzip_bytes": 31529408,
+      "url": null
     },
     "a6896b24606a9a27ec643d4ddf3ce2727a66d1d76be18227c7af6381b6a4de3c": {
       "bytes": 46601049,
