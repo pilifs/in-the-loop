@@ -1,0 +1,637 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534",
+  "title": "pr-3707: caller-runtime on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 3m04s, peak 2.4 GiB (estimated 1h00m, 6.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534.json",
+    "sha256": "802964e04f052867a1603b1ccdee1be95f096b60d8fbd4b4ef6943ef4adc30f7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534",
+      "title": "pr-3707: caller-runtime on the prepared inputs",
+      "description": "A task of the setup pr-reactor-core-3707-140bd9117d4d (request verification/setups/pr-reactor-core-3707-140bd9117d4d/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "pr-reactor-core-3707-140bd9117d4d"
+        ],
+        "proof-line": [
+          "verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a/assessments/frozen-atomic-transfer-1"
+        ],
+        "proof-generation": [
+          "b13408b8749bc635402c4b3cad81f6bcf760f3aa093afd5ff3e4571f528fb318"
+        ],
+        "proof-producer": [
+          "pr-reactor-core-3707-140bd9117d4d-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-reactor-core-3707-140bd9117d4d"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-proof-library"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "pr-3707",
+      "batch": {
+        "id": "pr-reactor-core-3707-140bd9117d4d",
+        "row": "pr-3707-caller-runtime",
+        "work": "fe5f55349591cbed728552b8b6ff6288ddbee7ef68e8e11a738ef1f3578ddd72"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-06T04:12:55.243520+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json fix \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json parent \"$ITL_READINESS_OUT\"",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/tests-fix.json",
+        "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/artifacts-fix.json",
+        "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/tests-parent.json",
+        "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/artifacts-parent.json"
+      ]
+    }
+  },
+  "sourceCommit": "4e30e02304c7bb0bb7f56e01a669ec1711cdc23e",
+  "runnerRoles": {
+    "source": "4e30e02304c7bb0bb7f56e01a669ec1711cdc23e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "048f56836d0739528e1a9125f49d67d31d3dfc0a",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b",
+          "bundleDigest": "e8eac4fd5b989259db669692b91c062d37ab8f6319581834cccd80d91b8a58b4",
+          "resolvedBy": {
+            "job": "20261206-052742-resolve-6c252c2eee5d-pr-3707-the-plan-s",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "048f56836d0739528e1a9125f49d67d31d3dfc0a",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-06T05:39:11+00:00",
+  "finishedAt": "2026-12-06T05:42:34+00:00",
+  "wallSeconds": 203.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2304256,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+      "commit": "048f56836d0739528e1a9125f49d67d31d3dfc0a",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2558857216,
+    "wallSeconds": 184.8,
+    "cpuSeconds": 397.1,
+    "memoryOfEstimate": 0.4,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792432640,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json fix \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 92.686,
+      "cpuSeconds": 199.687,
+      "cpuThrottledSeconds": 7.182,
+      "peakMemoryBytes": 2558857216,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 598,
+        "bytes": 84135,
+        "sha256": "769109f78fd7764cc63171030b96615960458a001e4a70e16db40d8549f3409c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/.build-pr-3707-fix-0uynr24y/tree/reactor-core/src/test/java/reactor/core/sched",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/.build-pr-3707-fix-0uynr24y/tree/reactor-core/src/test/java/reactor/core/sched",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/.build-pr-3707-fix-0uynr24y/tree/reactor-core/src/test/java/reactor/core/sched",
+        "\t\t\tpublic void start() {",
+        "\t\t\t            ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/.build-pr-3707-fix-0uynr24y/tree/reactor-core/src/test/java/reactor/core/sched",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/.build-pr-3707-fix-0uynr24y/tree/reactor-core/src/test/java/reactor/core/sched",
+        "\t\tts.start();",
+        "\t\t  ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/.build-pr-3707-fix-0uynr24y/tree/reactor-core/src/test/java/reactor/core/sched",
+        "\t\ts.start();",
+        "\t\t ^",
+        "96 warnings",
+        "",
+        "> Task :reactor-core:testClasses",
+        "",
+        "> Task :reactor-core:test",
+        "Test class reactor.core.publisher.FluxReplayTest",
+        "",
+        "Gradle Test Run :reactor-core:test Results: SUCCESS (55 tests, 55 successes, 0 failures, 0 skipped)",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.6/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 30s",
+        "17 actionable tasks: 17 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-3707\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id from th",
+        "binding control on reactor-core-3.4.40-SNAPSHOT.jar: packed again it is bound at the level of its entries; with reactor/core/publisher/FluxReplay$ReplayBuffer.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 10"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json parent \"$ITL_READINESS_OUT\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 92.067,
+      "cpuSeconds": 197.4,
+      "cpuThrottledSeconds": 8.679,
+      "peakMemoryBytes": 2550874112,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 598,
+        "bytes": 84614,
+        "sha256": "ba12041b7f2d5d107c28330a6de96af984a43d97855e938ef584d8bb9c254b39",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/.build-pr-3707-parent-4iphxmyg/tree/reactor-core/src/test/java/reactor/core/sc",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/.build-pr-3707-parent-4iphxmyg/tree/reactor-core/src/test/java/reactor/core/sc",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/.build-pr-3707-parent-4iphxmyg/tree/reactor-core/src/test/java/reactor/core/sc",
+        "\t\t\tpublic void start() {",
+        "\t\t\t            ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/.build-pr-3707-parent-4iphxmyg/tree/reactor-core/src/test/java/reactor/core/sc",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/.build-pr-3707-parent-4iphxmyg/tree/reactor-core/src/test/java/reactor/core/sc",
+        "\t\tts.start();",
+        "\t\t  ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/.build-pr-3707-parent-4iphxmyg/tree/reactor-core/src/test/java/reactor/core/sc",
+        "\t\ts.start();",
+        "\t\t ^",
+        "96 warnings",
+        "",
+        "> Task :reactor-core:testClasses",
+        "",
+        "> Task :reactor-core:test",
+        "Test class reactor.core.publisher.FluxReplayTest",
+        "",
+        "Gradle Test Run :reactor-core:test Results: SUCCESS (55 tests, 55 successes, 0 failures, 0 skipped)",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.6/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 29s",
+        "17 actionable tasks: 17 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-3707\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id from th",
+        "binding control on reactor-core-3.4.40-SNAPSHOT.jar: packed again it is bound at the level of its entries; with reactor/core/publisher/FluxReplay$ReplayBuffer.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 10"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/tests-fix.json",
+      "change": "added",
+      "bytes": 1118,
+      "sha256": "ba970490809564a91ff86e4aff458b65b83fbff1fd2959bef3af324d37ab259a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/artifacts-fix.json",
+      "change": "added",
+      "bytes": 120117,
+      "sha256": "22560f4cde369b485cf0bb11edb5e854efbe37cc9dce9602387aa1ea9ab03c53",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/tests-parent.json",
+      "change": "added",
+      "bytes": 1165,
+      "sha256": "43a2915eb1ed18b9b09996f5d1760bb2e8ade4231199e84670f49d744522ea08",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/artifacts-parent.json",
+      "change": "added",
+      "bytes": 120120,
+      "sha256": "62ffbdd2500a34e2390a4f998b5da87e39802599b6556deb3d11402bc999eabb",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-06T05:43:03+00:00",
+    "applied": [
+      "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/tests-fix.json",
+      "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/artifacts-fix.json",
+      "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/tests-parent.json",
+      "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/artifacts-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "c4910d9ab52c0fc99cb06bb83e42e6fe0c5694a526bd3bbf4bf6249016e554d7",
+    "disk": {
+      "resultBytes": 454656,
+      "retainedBytes": 13926400
+    }
+  },
+  "attempt": {
+    "id": "20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534.001.9f3f0d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/readiness/6c252c2eee5d9aef",
+      "env": "RC3707_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/readiness/6c252c2eee5d9aef/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/readiness/6c252c2eee5d9aef/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534/001-9f3f0d/readiness/6c252c2eee5d9aef/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "e8eac4fd5b989259db669692b91c062d37ab8f6319581834cccd80d91b8a58b4",
+      "receiptAt": "2026-12-06T05:38:25+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/reactor-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261206-052742-resolve-6c252c2eee5d-pr-3707-the-plan-s",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 17.6,
+  "declared": [
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534.001.9f3f0d"
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534.001.9f3f0d"
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534.001.9f3f0d"
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534.001.9f3f0d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 5175.8,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 203.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 184.8,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 397.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 184.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-06T05:24:09+00:00",
+      "announcedAt": "2026-12-06T05:27:19+00:00",
+      "seenAt": "2026-12-06T05:29:13+00:00",
+      "admittedAt": "2026-12-06T05:39:11+00:00",
+      "startedAt": "2026-12-06T05:39:11+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 190.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 114.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 598.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 902.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261206-052742-resolve-6c252c2eee5d-pr-3707-the-plan-s for readiness 6c252c2eee5d has not finished",
+          "at": "2026-12-06T05:29:13+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261206T054234Z-32677296c35956af",
+      "outputs": "20261206T054234Z-36809461aebf615c",
+      "diff": "20261206T054234Z-39459947dd9b0daa"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 650864463872,
+    "peakBytes": 3851943936,
+    "endBytes": 2950082560,
+    "retainedBytes": 13897728,
+    "samples": 13,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
