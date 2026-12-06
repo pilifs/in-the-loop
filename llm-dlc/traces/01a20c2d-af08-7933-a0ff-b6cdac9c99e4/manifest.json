@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-06T18:38:09.955Z",
-  "duration_seconds": 1081639,
+  "ended": "2026-12-06T18:59:59.560Z",
+  "duration_seconds": 1082949,
   "stats": {
     "turns": 88,
-    "api_calls": 13688,
-    "tool_calls": 32578,
-    "tool_errors": 701,
+    "api_calls": 13760,
+    "tool_calls": 32754,
+    "tool_errors": 707,
     "compactions": 58,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 19068073,
-      "output_tokens": 7966130,
-      "cache_read_input_tokens": 3820404096,
+      "input_tokens": 19339728,
+      "output_tokens": 8012777,
+      "cache_read_input_tokens": 3835483648,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 17332,
-    "exec": 12996,
-    "apply_patch": 1766,
-    "wait": 294,
+    "Bash": 17417,
+    "exec": 13064,
+    "apply_patch": 1785,
+    "wait": 298,
     "sleep": 126,
     "send_message": 43,
     "send_message_to_user_async": 8,
@@ -172,6 +172,8 @@
     "examples/650-reference-array-atomics/README.md",
     "examples/650-reference-array-atomics/claims/cells.json",
     "examples/650-reference-array-atomics/claims/weak.json",
+    "examples/650-reference-array-atomics/controls/ExchangeMailbox.java",
+    "examples/650-reference-array-atomics/controls/exchange-frames.json",
     "examples/650-reference-array-atomics/controls/oracle.py",
     "examples/650-reference-array-atomics/controls/wrong-array.patch",
     "examples/650-reference-array-atomics/driver/arrayops/ReadCells.java",
@@ -206,6 +208,7 @@
     "examples/tools/targets/deployment_graph.py",
     "examples/tools/targets/entry_discovery.py",
     "examples/tools/targets/field_order.py",
+    "examples/tools/targets/frame_transfer.py",
     "examples/tools/targets/interval_cover.py",
     "examples/tools/targets/java/PublicHistoryAgent.cpp",
     "examples/tools/targets/java/ResourceObserver.java.template",
@@ -485,6 +488,7 @@
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/changes.py",
     "llm-dlc/tools/fixtures/project-build-correspondence-brief.md",
+    "llm-dlc/tools/fork_record.py",
     "llm-dlc/tools/landing.py",
     "llm-dlc/tools/project_assessment.py",
     "llm-dlc/tools/project_caller_qualification.py",
@@ -492,6 +496,7 @@
     "llm-dlc/tools/project_consumer.py",
     "llm-dlc/tools/project_environment.py",
     "llm-dlc/tools/project_evidence.py",
+    "llm-dlc/tools/project_frame_transfer.py",
     "llm-dlc/tools/project_observations.py",
     "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/project_protocol.py",
@@ -504,7 +509,9 @@
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/test_fork_record.py",
     "llm-dlc/tools/test_project_consumer.py",
+    "llm-dlc/tools/test_project_frame_transfer.py",
     "llm-dlc/tools/test_project_plan.py",
     "llm-dlc/tools/test_project_pr.py",
     "llm-dlc/tools/test_project_protocol.py",
@@ -1837,24 +1844,24 @@
     {
       "index": 58,
       "started": "2026-12-06T16:50:13.907Z",
-      "ended": "2026-12-06T18:38:09.955Z",
+      "ended": "2026-12-06T18:59:59.560Z",
       "turns": 2,
-      "api_calls": 19,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 135336,
-        "output_tokens": 13401,
-        "cache_read_input_tokens": 1860352,
+        "input_tokens": 406991,
+        "output_tokens": 60048,
+        "cache_read_input_tokens": 16939904,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 155382
+      "peak_context_tokens": 262656
     }
   ],
   "log": {
-    "sha256": "e71b16b79e5476aac8e717f6d775502ba0f12f7e64f238ccce828d7b3a36c870",
-    "bytes": 226184529,
-    "lines": 107138,
-    "gzip_bytes": 41555831,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/e71b16b79e5476aac8e717f6d775502ba0f12f7e64f238ccce828d7b3a36c870.jsonl.gz"
+    "sha256": "9c4da72a60310e8f816c2a8b6f2601be268d364e82672575045e0447adbd84a2",
+    "bytes": 227279937,
+    "lines": 107747,
+    "gzip_bytes": 41750615,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/9c4da72a60310e8f816c2a8b6f2601be268d364e82672575045e0447adbd84a2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8492,6 +8499,14 @@
       "summary": "Curate the repaired Jackson two-frame proof from round four",
       "body": "Record the two compiled steps and their entry premise beside the earlier JVM and model scopes. The frozen review retains its aggregate reporting stop. Verified the round seal, review and story digests, original collector, watcher events and both named log snapshots. All 22 local links resolve and fork_record.py reports five curated sessions. The affected-test selector found no default-tier tests for the page.",
       "log_sha256": "e71b16b79e5476aac8e717f6d775502ba0f12f7e64f238ccce828d7b3a36c870"
+    },
+    {
+      "change_id": "zurzluoxllvustqusmnskmorywyrnvnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the last proving-session record when reseeding offline",
+      "body": "The concurrency family now has a live fork after three historically seeded rounds. A seed or an offline refresh dropped the session listing because it had no queue data. Preserve that listing when the proving table is unavailable and take an explicitly empty live table as authoritative. The real committed family record exposed the first failure. Both offline paths and an explicit live removal pass the regression. All 62 fork-record tests and all 60 affected suites passed.",
+      "log_sha256": "9c4da72a60310e8f816c2a8b6f2601be268d364e82672575045e0447adbd84a2"
     }
   ],
   "logs": {
@@ -9922,6 +9937,12 @@
       "lines": 54267,
       "gzip_bytes": 19947295,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/9bcceb2b40caafe83d32f0f40091c90c1ca45fba7646bbc2dd4c91d400611c9b.jsonl.gz"
+    },
+    "9c4da72a60310e8f816c2a8b6f2601be268d364e82672575045e0447adbd84a2": {
+      "bytes": 227279937,
+      "lines": 107747,
+      "gzip_bytes": 41750615,
+      "url": null
     },
     "9e81406608dd906e5ea459311b2a2c72267e3cccf622f60c9807e057e50feebe": {
       "bytes": 38764538,
