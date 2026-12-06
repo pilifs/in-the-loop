@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-forked-proving-sessions: a family's proving session can start as a compacted fork of its brief's own session; it is built on stand-ins and has not run live, and this is what its first live round is read for
+### VF-124: a family's proving session can start as a compacted fork of its brief's own session; it is built on stand-ins and has not run live, and this is what its first live round is read for
 
 - **Status**: open (nothing of it has run live; forking is off for every family until the watcher sets it)
 - **Raised**: 2026-12-06 on `claude-vm`, by the run of [`in-the-loop-forked-proving-sessions-brief.md`](../llm-dlc/loops/in-the-loop-forked-proving-sessions-brief.md). No verification job was submitted and no model was called. Results: [`its results page`](../llm-dlc/loops/in-the-loop-forked-proving-sessions-brief-results.md).

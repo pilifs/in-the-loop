@@ -16,7 +16,7 @@ The brief's outcome: a family's proving session "starts as a **fork of the paren
 | `wlzqvvwtpwuw` | The queue (`parent-fork`, the life, flags, the fork over a narrowing view), views that narrow only when asked, the record of past forks with the library's seeded record, `families forks`, and the pages |
 | this page's commit | This page and the finding |
 
-The whole change passed `python3 lib/tools/test_costs.py run --changed` once, before it was committed in these slices (67 of 67 test files); the slices were not each run alone. Every commit's `check` reported 0 errors and the three warnings it reported before this run (three sources that wait for a person's answer). What is left is in [VF-NEW-forked-proving-sessions](../../verification/findings.md).
+The whole change passed `python3 lib/tools/test_costs.py run --changed` once, before it was committed in these slices (67 of 67 test files); the slices were not each run alone. Every commit's `check` reported 0 errors and the three warnings it reported before this run (three sources that wait for a person's answer). What is left is in [VF-124](../../verification/findings.md).
 
 ## What each family resolves to
 
@@ -139,7 +139,7 @@ Two things the review changed that a reader of the brief would not expect:
 
 1. `python3 llm-dlc/tools/brief_queue.py families forks` prints the table above from the queue as it then is. Read it before setting anything.
 2. For each family that delegates: `python3 llm-dlc/tools/brief_queue.py families set KEY members.domain.session=parent-fork` and `... members.domain.forkLife=round`. The Astra parents are the concurrency library, Lean hardening-5, proof-follow-ups and Kafka 30-PR; the Fable parents are pr-first-attempt-evidence and continuous (high) and transfer-10 (xhigh; its Opus setup stays). Kafka's waits for the user's decision on its rounds 4 and 5. A family whose members name another client is refused with the reason: clear `members.domain.client` first, or leave the family as it is.
-3. The first live fork is the concurrency library's next round. What it is read for is item 2 of [VF-NEW-forked-proving-sessions](../../verification/findings.md): above all `fork.parentLog` for `c3caedf3`, the copy's model and effort, the parent's next leg, the story and the curation.
+3. The first live fork is the concurrency library's next round. What it is read for is item 2 of [VF-124](../../verification/findings.md): above all `fork.parentLog` for `c3caedf3`, the copy's model and effort, the parent's next leg, the story and the curation.
 
 **For the user.**
 
