@@ -12,29 +12,29 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T12:44:59.261Z",
-  "duration_seconds": 1797453,
+  "ended": "2026-12-06T13:19:48.479Z",
+  "duration_seconds": 1799542,
   "stats": {
-    "turns": 3142,
-    "api_calls": 13389,
-    "tool_calls": 11713,
+    "turns": 3144,
+    "api_calls": 13407,
+    "tool_calls": 11729,
     "tool_errors": 115,
     "compactions": 30,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 33408,
-      "output_tokens": 5319459,
-      "cache_read_input_tokens": 4367601212,
-      "cache_creation_input_tokens": 18296711
+      "input_tokens": 33448,
+      "output_tokens": 5326965,
+      "cache_read_input_tokens": 4374857686,
+      "cache_creation_input_tokens": 18318945
     }
   },
   "tools": {
-    "Bash": 11211,
-    "SendMessage": 252,
+    "Bash": 11224,
+    "SendMessage": 254,
     "Edit": 78,
     "ToolSearch": 39,
     "Read": 33,
-    "Write": 30,
+    "Write": 31,
     "TaskStop": 22,
     "AskUserQuestion": 21,
     "ListAgents": 10,
@@ -83,6 +83,7 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/product-briefs-permissive-continue.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/resume-on-5xx.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/run-7-verdict-test.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/vm-restart-2026-12-06-midday.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/wait-as-background-task.md",
     "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/checkpoint.py",
     "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/sync.py",
@@ -520,24 +521,24 @@
     {
       "index": 30,
       "started": "2026-12-06T03:14:28.209Z",
-      "ended": "2026-12-06T12:44:59.261Z",
-      "turns": 64,
-      "api_calls": 350,
+      "ended": "2026-12-06T13:19:48.479Z",
+      "turns": 66,
+      "api_calls": 368,
       "usage": {
-        "input_tokens": 862,
-        "output_tokens": 150242,
-        "cache_read_input_tokens": 89524911,
-        "cache_creation_input_tokens": 380997
+        "input_tokens": 902,
+        "output_tokens": 157748,
+        "cache_read_input_tokens": 96781385,
+        "cache_creation_input_tokens": 403231
       },
-      "peak_context_tokens": 394926
+      "peak_context_tokens": 417554
     }
   ],
   "log": {
-    "sha256": "40ddb96b8e8b6c89583e4a32e8c1d4b51f7c07f72e6d66e5578a8d8fd2ff986c",
-    "bytes": 204388354,
-    "lines": 119835,
-    "gzip_bytes": 31987873,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/40ddb96b8e8b6c89583e4a32e8c1d4b51f7c07f72e6d66e5578a8d8fd2ff986c.jsonl.gz"
+    "sha256": "7cfd9e94b9d13d466ce9c8be0abc2d378579c99afea64d2677a549f37d1f52e1",
+    "bytes": 204848829,
+    "lines": 120026,
+    "gzip_bytes": 32105814,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7cfd9e94b9d13d466ce9c8be0abc2d378579c99afea64d2677a549f37d1f52e1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -34007,35 +34008,59 @@
     },
     {
       "change_id": "wrtssylxtuuvzxsmrousytvyqpqowkzp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4a95ba5949716158e105451cb2d87c1716c5f34b",
+      "immutable": true,
       "summary": "Add the record of a line's past forks to the forked-proving-sessions brief",
       "body": "At the user's word (2026-12-06), before the brief starts: each family keeps one committed record of its past fork sessions, handed to every new fork, so a fork does not rediscover what earlier forks did and keeps its freedom to choose. Each entry's facts (session ids, cases, outcomes, landed changes, cost, where the redacted logs and run logs are) are filled by the tooling from records; the fork writes the story at the end of each case turn (approach, major snags and how they were solved, what to reuse); the parent curates it at the round's return. The first fork of a new brief also gets the records of the earlier briefs the same parent session served. On a major snag a fork reads a past session's redacted forms only, and may fork that past session on the same client to ask it, never a flagged one. The library's record is seeded read-only from rounds 1-3. Also: a fork case keeps its view's named assets (hints, previous report) when the view is dropped, since an ordinary view gives an assessment member none. The record replaces the brief's earlier proving-notes file; acceptance extended with stand-in tests for each.",
       "log_sha256": "eacaac53a3fa8b66badddb742bbee0ab58498aa11b0c1fb8a735f5d14ba6e196"
     },
     {
       "change_id": "yqvrxpzxpmtznluyyrrzlqlonxkrpmlu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "314558e72c1bb97bd155e653c02ce41965e7f0ca",
+      "immutable": true,
       "summary": "Merge the advisor's update to the forked-proving-sessions brief",
       "body": "Brings in change wrtssylxtuuv from advisor-notes, at the user's word: llm-dlc/loops/in-the-loop-forked-proving-sessions-brief.md, byte-identical to the user's source, makes item 5 a committed record of a family's past forks handed to each new fork (facts by the tooling, the story by the fork, curation by the parent), linked to earlier briefs of the same parent session, read in redacted form only, seeded for the library from rounds 1 to 3, with a fork case keeping its view's named assets. The queue entry is unchanged and not started.",
       "log_sha256": "eacaac53a3fa8b66badddb742bbee0ab58498aa11b0c1fb8a735f5d14ba6e196"
     },
     {
       "change_id": "woytuxpkyrvtrxxwsnnrqsrlxzqkwkuz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1e3f8bf75f333dafea264a5989dfd80bb54c465f",
+      "immutable": true,
       "summary": "Turn narrowed checkouts off by default in the forked-proving-sessions brief",
       "body": "At the user's word (2026-12-06), after the advisor's read-only analysis of narrowed worker views (only the concurrency library used them: 6 assisted-assets cases, no blind arm, the fork view mode never built; four kinds of failure: a reused setup's record that couldn't be written, files missing from a sparse checkout with misreported job status, a case refused by its view's pinned digest, asset lists of up to 69 files; no result that depended on independence). The brief's new item 8: any view may name assets (hints, previous report) with their roles; a view hides nothing unless it asks to narrow, and the narrowing code stays for an assembly line later; a member under a view that doesn't narrow may share a proving session; the unbuilt fork view mode is removed from new declarations; the sealed receipts of rounds 1-3 stay readable. The Kafka 30-PR brief's paired rounds 4-5 are left unchanged for the user to decide before it starts. Folded into this brief because forked cases and views touch the same code.",
       "log_sha256": "40ddb96b8e8b6c89583e4a32e8c1d4b51f7c07f72e6d66e5578a8d8fd2ff986c"
     },
     {
       "change_id": "wxyqxyypwtpzksptxowlokrqwnvnkxtv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "aaa17d299449d52033fb4199b5fa8371a875df24",
+      "immutable": true,
       "summary": "Merge the advisor's item 8 on narrowed checkouts into the forked-proving-sessions brief",
       "body": "Brings in change woytuxpkyrvt from advisor-notes, at the user's word: llm-dlc/loops/in-the-loop-forked-proving-sessions-brief.md, byte-identical to the user's source, adds item 8: narrowing is off by default and a view narrows only when it asks to, named assets are kept, a member under a view that does not narrow may share a proving session, the unbuilt fork view mode leaves new declarations, and the Kafka brief is left for the user. The queue entry is unchanged and not started.",
       "log_sha256": "40ddb96b8e8b6c89583e4a32e8c1d4b51f7c07f72e6d66e5578a8d8fd2ff986c"
+    },
+    {
+      "change_id": "zskxwkoukppvxtplmovtxxoumsmxnwoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record what a retry of the two cases stopped on 2026-12-06 needs, in VF-061",
+      "body": "At the user's word (2026-12-06), before the two filter-stopped entries (Kafka #24425 callback-ownership-1, Reactor Core #3707 frozen-atomic-transfer-1) are removed from the dead-letter list as a special case: verification/vf-061/ holds, for each, the round, slot and plan digest, assessment folder, generation, view and asset digests, run times, steps and cost, full session ids and Codex threads, workspace, run record, and the queue entry as it stood (home directory written as ~). The six uncommitted files of the plan revision the Kafka run was writing (left untouched by the watcher in workspace proof-line-184837f2ef06b194d9, change pnxkxorr) are copied with their original bytes and listed by SHA-256. VF-061 gains a pointer to it, and a note that transfer-10's cases are now parent forks on Fable xhigh rather than fresh sessions. The user expects to retry the two cases after tuning against false flags or after applying for Daybreak access; the no-fallback policy is unchanged and neither stopped session is continued or forked. Read-only from published records; no transcript read.",
+      "log_sha256": "7cfd9e94b9d13d466ce9c8be0abc2d378579c99afea64d2677a549f37d1f52e1"
+    },
+    {
+      "change_id": "nsmzxsqxuqqqwlmoyxnyxtklwpxplkmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say in the specification that the release writer's trial has run",
+      "body": "At the user's word (2026-12-06), llm-dlc/specification.md's promotion section is brought in line with ARCHITECTURE.md (ztwltlop): the user made the first promotion with sync.py release on 2026-12-05 (0d3841859eb3 from 472c73dab0c1) and considers the trial run, so promotions are made with this writer; the earlier writer (sync.py promote) stays in the code until it is retired and its readers keep working for the promotions it made; the alpha tag name stays until that retirement, which is not built; and the tag ruleset the user set on 2026-12-05 is recorded. CLAUDE.md's promotion bullet is the user's and is proposed to them separately.",
+      "log_sha256": "7cfd9e94b9d13d466ce9c8be0abc2d378579c99afea64d2677a549f37d1f52e1"
+    },
+    {
+      "change_id": "zzwtsxlnlkkooxzwvooyozuvxxmqzlok",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's VF-061 retry record and the specification's promotion wording",
+      "body": "Brings in two changes from advisor-notes at the user's word: zskxwkoukppv, verification/vf-061/ with what a retry of the two cases stopped on 2026-12-06 needs (per-case details, full session ids and Codex threads, both queue entries as they stood, Kafka's six uncommitted plan-revision files with their SHA-256) and two lines in VF-061; and nsmzxsqxuqqq, the specification's promotion section saying the release writer's trial has run and the earlier writer stays until it is retired.",
+      "log_sha256": "7cfd9e94b9d13d466ce9c8be0abc2d378579c99afea64d2677a549f37d1f52e1"
     }
   ],
   "logs": {
@@ -40500,6 +40525,12 @@
       "lines": 101173,
       "gzip_bytes": 26410366,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7cd5e26d6d6bd48f9171f6314323cc26f59030973853d80e3fcb996a0b34adb0.jsonl.gz"
+    },
+    "7cfd9e94b9d13d466ce9c8be0abc2d378579c99afea64d2677a549f37d1f52e1": {
+      "bytes": 204848829,
+      "lines": 120026,
+      "gzip_bytes": 32105814,
+      "url": null
     },
     "7d002ac2af913d01378417ec8ac7875c5c8ee8ce579cc82ad173accb6ab10260": {
       "bytes": 195643543,
