@@ -32,11 +32,27 @@ It builds on the round-workflow fix line (`in-the-loop-round-workflow-fixes`), w
 4. **A fork case uses the full checkout.**
    - **Today:** a case under a narrowed view (`assisted-assets` and the others) never shares a session.
    - **For a case in a forked family session:** the user decided the fork wins. The case works in the full checkout and is labelled a fork case (`assisted`, `forkOf` the parent session). Its receipt says the declared view was not applied, and why.
+   - **The named assets still reach it.** A fork case keeps its view's named assets (hint files, the previous report), given as paths in the full checkout without narrowing. Under an ordinary view, a member with an assessment key gets neither (`brief_queue.py`, where `projectHints` and `previousReport` are set), so dropping the view must not drop them.
    - **Cases not in a forked family session:** keep their views as today.
-5. **Carry what the parent knows, and what the fork learns.**
-   - **The risk:** with per-round forks, deep knowledge of how to carry out the brief must survive compaction and reach the next fork.
-   - **The notes file:** give each family a committed proving-notes file. The parent updates it before it delegates a round. The fork's first text names it, so it is read whatever the compaction kept. The fork appends what it learned when its turn ends. The parent reads it at the round's return.
-   - **Don't rely on auto-memory:** Claude Code's auto-memory is kept per project folder, and no run workspace on this machine has one today. Codex has none. What the parent knows reaches the fork in two ways only: the copied conversation, which compaction summarizes and so loses detail, and committed files.
+5. **A record of the line's past forks, handed to each new fork (the user, 2026-12-06).**
+   - **Why:** a new fork should not rediscover what earlier forks did, and should still be free to choose its own approach. If it hits a major snag, it can look at how an earlier fork handled the same thing, instead of solving that complexity again from scratch or solving it differently without knowing.
+   - **What it carries across:** what the parent knows reaches a fork in two ways only. One is the copied conversation, which compaction summarizes and so loses detail. The other is committed files. Don't rely on auto-memory: Claude Code keeps it per project folder, no run workspace on this machine has one, and Codex has none. This record is the committed file.
+   - **One record per family, committed.** It has a section the parent maintains: what the brief is after, what is settled, conventions, and where things are. Below it is one entry per past fork session, written from a fixed template kept in the repository.
+   - **Each entry's facts are filled by the tooling, from records:**
+     - the fork session's id, the parent session it forked from and when, its client, model and effort, its fork life, its rounds, workspace and generation, start, end, cost and turns;
+     - for each case turn: the case, its PR or assessment, the outcome (reported, blocked, set aside, held by policy), the change ids it landed, and its result paths;
+     - where to look deeper: `llm-dlc/traces/SESSION/summary.md`, the redacted log snapshots in `llm-dlc/traces/SESSION/logs/`, the case run's `loop.log` and `events.jsonl`, and the round's member record and results;
+     - a mark if the provider flagged the session.
+   - **The story is written by the fork, at the end of each case turn:**
+     - what it set out to do and the approach it took, and what worked;
+     - each major snag: what it was, how it was solved or not, roughly what it cost, and where it is in the log (the snapshot, and something searchable such as a commit id or a heading);
+     - what to reuse (scripts, harnesses, hint files, models), by path;
+     - what it would tell the next fork, and open questions.
+   - **The parent curates at the round's return.** It checks the story against the records, corrects and trims it, marks what is settled, and updates its own section. Keep an entry short, around 40 lines: the detail lives in the files it points to.
+   - **The handoff.** The fork's first text, after its compaction, names the record and says three things: read it; it is guidance, not a script, so choose your own approach; and before solving a major snag, check whether an earlier fork met it.
+   - **Linked across briefs.** A parent session continues across briefs; the long Astra session serves the library, Lean hardening-5 and Kafka. So the first fork of a new brief also gets links to the records of the earlier briefs the same parent session served.
+   - **Digging deeper.** A fork reads a past session's published, redacted forms only: its `summary.md`, its redacted logs (`sync.py adopt-logs` brings them into the workspace when they are missing), the case run's `loop.log` and `events.jsonl`, and the records. It never reads raw transcripts or Codex rollouts, which are the restricted class. If those are not enough, it may fork the past fork session, on the same client, and ask it how it handled the snag. That question session is thrown away afterwards. It is recorded in the entry (what was asked, and the gist of the answer) and counted in the case's cost. A flagged session is never forked (VF-046). Its entry carries the summary only, so its log's content is not pulled whole into a new session.
+   - **Seed the first record from history.** Build the concurrency library's record from rounds 1–3's records, read-only: the facts, and the reported summaries as the stories. Those cases ran fresh sessions, and their entries name those sessions. The library's first forked round then starts with what the earlier rounds learned.
 6. **Flags and failures.**
    - A flagged parent cannot be forked (VF-046). The first case then starts a fresh session, and the receipt says why.
    - A fork that the provider flags is closed as proving sessions already are. The next round forks the parent again, which is unaffected.
@@ -62,7 +78,10 @@ Cheapest tests first, with stand-in `claude` and `codex` executables. Show:
 - with forking on, a case runs on the parent's client, and a member setting naming another client is refused at `families set`;
 - a parent with no session yet, or a flagged parent, falls back to a fresh session with a recorded reason;
 - a fork case under a declared narrowed view runs in the full checkout and its receipt says so;
-- the proving-notes file is named in the fork's first text and appended at the turn's end.
+- for a stand-in fork with two case turns: the record's facts are filled from the records, the fork's story is appended at each turn's end, and the parent's curation step runs at the round's return;
+- the next fork's first text names the record, and for a new brief the earlier briefs' records of the same parent session;
+- a question fork of a past fork session runs on the same client, leaves the past session byte-identical, is refused for a flagged session, and is recorded in the entry;
+- the seeded record of the concurrency library's rounds 1–3, built read-only, names each case's session and outcome.
 
 Then a read-only replay on this machine: resolve the fork source for the concurrency library (Codex `c3caedf3` and its thread binding) and for a Fable family (session `2dca147d`), without any model call. Report what each would fork.
 
