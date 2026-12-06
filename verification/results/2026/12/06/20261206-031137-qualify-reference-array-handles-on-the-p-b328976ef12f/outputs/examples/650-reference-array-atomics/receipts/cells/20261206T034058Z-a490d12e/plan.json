@@ -1,0 +1,182 @@
+{
+  "plan": {
+    "example": "650",
+    "task": "cells",
+    "kind": "prove",
+    "relation": "calibration",
+    "target": "arrayops.Cells#observe(I)I",
+    "revisions": [
+      "original"
+    ],
+    "claim": {
+      "task": "cells",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "arrayops.Cells#observe(I)I",
+      "file": "claims/cells.json",
+      "sha256": "c6518ef177ca4400ad62bfd6fbb753f0c4f20abc75a328bfe2b4a5b6ed15975e",
+      "property": "reference-array-cells",
+      "claimKind": "property",
+      "statement": "Each of fourteen registered selectors returns the observed reference identities, cell values and exception class in the independent JVM table.",
+      "assume": "code >= 0 && code < 14",
+      "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 12,
+        "maxArrayLength": 4
+      },
+      "explicitBounds": {
+        "unwind": 12,
+        "maxArrayLength": 4
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "driver",
+          "kind": "driver",
+          "path": "driver/arrayops/ReadCells.java",
+          "sha256": "0ff79b6ed401989e5256339c2326e481527b7b8aeca09a1d71e4e67659960a28"
+        },
+        {
+          "id": "jvm-oracle",
+          "kind": "oracle",
+          "path": "controls/oracle.py",
+          "sha256": "da4136b47488824e60c8158f420630f7ab0a24d8304e5f13cb038fbe9c44751c"
+        },
+        {
+          "id": "wrong-array",
+          "kind": "mutation",
+          "path": "controls/wrong-array.patch",
+          "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989"
+        }
+      ],
+      "key": "fa78923cc0c3cd6a"
+    },
+    "prerequisites": [
+      "replay"
+    ],
+    "artifacts": [
+      {
+        "revision": "original",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "original",
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "tools": {
+      "required": [
+        "java",
+        "javac",
+        "python3",
+        "jvmcontract"
+      ],
+      "optional": []
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "expected": "established",
+    "outputs": {
+      "receipts": "receipts/cells"
+    },
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f/001-723c1c/work/examples/650-reference-array-atomics",
+    "network": false
+  },
+  "inputs": {
+    "example": "650",
+    "task": "cells",
+    "kind": "prove",
+    "relation": "calibration",
+    "target": "arrayops.Cells#observe(I)I",
+    "revisions": [
+      "original"
+    ],
+    "claim": {
+      "task": "cells",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "arrayops.Cells#observe(I)I",
+      "file": "claims/cells.json",
+      "sha256": "c6518ef177ca4400ad62bfd6fbb753f0c4f20abc75a328bfe2b4a5b6ed15975e",
+      "property": "reference-array-cells",
+      "claimKind": "property",
+      "statement": "Each of fourteen registered selectors returns the observed reference identities, cell values and exception class in the independent JVM table.",
+      "assume": "code >= 0 && code < 14",
+      "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
+      "throws": [],
+      "nullable": [],
+      "mayAlias": [],
+      "observations": [
+        "result",
+        "exception"
+      ],
+      "assumptions": [],
+      "allowedChange": null,
+      "bounds": {
+        "unwind": 12,
+        "maxArrayLength": 4
+      },
+      "explicitBounds": {
+        "unwind": 12,
+        "maxArrayLength": 4
+      },
+      "defaultBounds": [],
+      "models": [],
+      "plan": null,
+      "contracts": null,
+      "gaps": "strict",
+      "parent": null,
+      "controls": [
+        {
+          "id": "driver",
+          "kind": "driver",
+          "path": "driver/arrayops/ReadCells.java",
+          "sha256": "0ff79b6ed401989e5256339c2326e481527b7b8aeca09a1d71e4e67659960a28"
+        },
+        {
+          "id": "jvm-oracle",
+          "kind": "oracle",
+          "path": "controls/oracle.py",
+          "sha256": "da4136b47488824e60c8158f420630f7ab0a24d8304e5f13cb038fbe9c44751c"
+        },
+        {
+          "id": "wrong-array",
+          "kind": "mutation",
+          "path": "controls/wrong-array.patch",
+          "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989"
+        }
+      ],
+      "key": "fa78923cc0c3cd6a"
+    },
+    "artifacts": [
+      {
+        "revision": "original",
+        "route": "fixture",
+        "repository": "https://github.com/pilifs/in-the-loop",
+        "fixture": "original",
+        "adapters": [],
+        "jdks": [
+          "21"
+        ]
+      }
+    ],
+    "adapters": []
+  },
+  "key": "89d3929c4c6fdbaec3f04f7c0112d0abfb48d8679a6910508578a138cc651d83"
+}

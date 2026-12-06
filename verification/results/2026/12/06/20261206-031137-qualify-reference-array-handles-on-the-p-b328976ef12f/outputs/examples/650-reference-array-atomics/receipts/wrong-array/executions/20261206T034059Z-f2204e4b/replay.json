@@ -1,0 +1,41 @@
+[
+  {
+    "claimKey": "fa78923cc0c3cd6a",
+    "entry": "arrayops.Cells#observe(I)I",
+    "inputs": [
+      {
+        "name": "code",
+        "type": "int",
+        "value": 4
+      }
+    ],
+    "observations": [
+      "result",
+      "exception"
+    ],
+    "by": "jvm",
+    "reproduced": true,
+    "sides": {
+      "redirected": {
+        "entryClassSha256": "e4d2235a07f9496dee9a6b6aad643b5ce68067bf91c673d7ac07e729d23d2419",
+        "classpath": [
+          "dde1237680117c36bf889167e8f36252b506a573202651ac970b6befff1964a2"
+        ],
+        "program": "class CandidateReplay { public static void main(String[] args) {\nint code = 4;\nif (!(code >= 0 && code < 14)) { System.out.println(\"outside\"); return; }\nint result = 0;\nThrowable failure = null;\ntry { result = arrayops.Cells.observe(code); } catch (Throwable t) { failure = t; }\nSystem.out.println(\"admitted\");\nSystem.out.println(failure == null && ((code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)));\nSystem.out.println(failure == null ? Long.toString(result) : \"null\");\nSystem.out.println(failure == null ? \"null\" : ((char)34 + failure.getClass().getName() + (char)34));\n} }\n",
+        "admitted": true,
+        "values": [
+          12,
+          null
+        ],
+        "satisfies": false
+      }
+    },
+    "jdkRelease": {
+      "JAVA_VERSION": "21.0.13",
+      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+      "OS_ARCH": "x86_64"
+    }
+  }
+]

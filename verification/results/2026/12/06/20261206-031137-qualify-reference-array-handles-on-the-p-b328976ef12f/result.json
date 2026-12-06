@@ -1,0 +1,831 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f",
+  "title": "Qualify reference-array handles on the pinned JDK and reject weak CAS",
+  "status": "failed",
+  "summary": "failed: 1 passed, 1 failed step(s) in 4.6s, peak 145.5 MiB (estimated 5m00s, 5.0 GiB); 43 output file(s) changed; signals: example:task-as-expected×3",
+  "attention": [
+    "step 2 (Locate the weak operation in the raw checker record) exited 127, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f.json",
+    "sha256": "d9d6bfb7792ccfcbaad9586b13c8de7a6b4eab650397a44c61deee5fe4df9888",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f",
+      "title": "Qualify reference-array handles on the pinned JDK and reject weak CAS",
+      "description": "Run three frozen numbered tasks on the native checker built from this job’s source. Check all fourteen registered single-thread outputs, refute the same-index wrong-array mutation, and require the unresolved weak-CAS claim to name that exact access. Retain the full target receipts and original JVM observations.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "target:replay"
+        ]
+      },
+      "expected": "Original established, changed array refuted, weak comparison unresolved at weakCompareAndSet on the original compiled method.",
+      "case": "concurrency-proof-library",
+      "submitted": {
+        "at": "2026-12-06T03:11:37+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-in-the-loop-concurrency-proof-library"
+      },
+      "requires": [
+        "jvmcontract",
+        "javac",
+        "java"
+      ],
+      "resources": {
+        "cpus": 3.0,
+        "memory": "5G",
+        "duration": "5m",
+        "memoryLimit": "7G",
+        "timeout": "25m"
+      },
+      "steps": [
+        {
+          "name": "Check the registered numbered claims",
+          "run": "python3 examples/tools/build.py 650 --tasks cells,wrong-array,weak",
+          "cwd": "."
+        },
+        {
+          "name": "Locate the weak operation in the raw checker record",
+          "run": "rg -F \"unsupported reference-array VarHandle access weakCompareAndSet\" examples/650-reference-array-atomics/receipts/weak/*/records/verifier-output.txt",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "examples/650-reference-array-atomics/receipts/cells",
+        "examples/650-reference-array-atomics/receipts/wrong-array",
+        "examples/650-reference-array-atomics/receipts/weak"
+      ]
+    }
+  },
+  "sourceCommit": "69aeb5027ec965b0992033574313e639ed469f59",
+  "runnerRoles": {
+    "source": "69aeb5027ec965b0992033574313e639ed469f59",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "9df61b8b47e335e999bd1917e4779efd4a1fdf7c",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "9df61b8b47e335e999bd1917e4779efd4a1fdf7c",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-06T03:37:32+00:00",
+  "finishedAt": "2026-12-06T03:41:03+00:00",
+  "wallSeconds": 211.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1263949,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+      "commit": "9df61b8b47e335e999bd1917e4779efd4a1fdf7c",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 7516192768,
+    "timeoutSeconds": 1500.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 5368709120,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 152588288,
+    "wallSeconds": 4.6,
+    "cpuSeconds": 7.5,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792432640,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 193.889,
+      "cpuSeconds": 194.121,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 2410020864,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 245,
+        "sha256": "54cda1008dad3d5f67c68d1fc13359aaf09b30d8db4af8aad037dbc9fc94fd0c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/home/filip/code/in-the-loop/verification/.state/attempts/20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f/001-723c1c/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 3m 13s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Check the registered numbered claims",
+      "run": "python3 examples/tools/build.py 650 --tasks cells,wrong-array,weak",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1500.0,
+      "cancelled": false,
+      "wallSeconds": 4.41,
+      "cpuSeconds": 7.535,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 152588288,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-registered-numbered.log",
+        "lines": 6,
+        "bytes": 619,
+        "sha256": "a8bfc5d9b9b23451b2d9b73b8769a8be6fcdb96a053dca66bbf46f47c1f66bca",
+        "truncated": false
+      },
+      "signalCounts": {
+        "example:task-as-expected": 3
+      },
+      "signals": [
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 2,
+          "text": "650-reference-array-atomics: task cells: established (completed; as expected), receipt receipts/cells/20261206T034058Z-a490d12e/result.json",
+          "groups": [
+            "650",
+            "cells",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 4,
+          "text": "650-reference-array-atomics: task wrong-array: refuted (completed; as expected), receipt receipts/wrong-array/20261206T034059Z-f2204e4b/result.json",
+          "groups": [
+            "650",
+            "wrong-array",
+            "refuted"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 6,
+          "text": "650-reference-array-atomics: task weak: unresolved (completed; as expected), receipt receipts/weak/20261206T034101Z-9a95b877/result.json",
+          "groups": [
+            "650",
+            "weak",
+            "unresolved"
+          ]
+        }
+      ],
+      "tail": [
+        "650-reference-array-atomics: running task cells (target route)",
+        "650-reference-array-atomics: task cells: established (completed; as expected), receipt receipts/cells/20261206T034058Z-a490d12e/result.json",
+        "650-reference-array-atomics: running task wrong-array (target route)",
+        "650-reference-array-atomics: task wrong-array: refuted (completed; as expected), receipt receipts/wrong-array/20261206T034059Z-f2204e4b/result.json",
+        "650-reference-array-atomics: running task weak (target route)",
+        "650-reference-array-atomics: task weak: unresolved (completed; as expected), receipt receipts/weak/20261206T034101Z-9a95b877/result.json"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    },
+    {
+      "index": 2,
+      "name": "Locate the weak operation in the raw checker record",
+      "run": "rg -F \"unsupported reference-array VarHandle access weakCompareAndSet\" examples/650-reference-array-atomics/receipts/weak/*/records/verifier-output.txt",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 127,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1500.0,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.008,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1851392,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-locate-the-weak-operation-in-t.log",
+        "lines": 1,
+        "bytes": 36,
+        "sha256": "a0733d966bb7d2b1d293736d0cbef5e1d8ea733b9110da3c293910d714e056c6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "bash: line 1: rg: command not found"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "12b75273fd96ad81cdfe1bf7617be71e25a6dc80aae8cb580950361d4a98f233",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/plan.json",
+      "change": "added",
+      "bytes": 5949,
+      "sha256": "0463be7d7ca3ababf42f284bd5da14d8f76535e1a26e6e60c80a5660a930809d",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/control-original-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/control-original-jdk21.stdout",
+      "change": "added",
+      "bytes": 342,
+      "sha256": "083452564369a285f208131ce64fca495c244754ddf719ed92a65a9eb61c6478",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/controls.json",
+      "change": "added",
+      "bytes": 4023,
+      "sha256": "501fca6105ce119109f8464479d41e1d233a322abd6332507af102ec6edab534",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/execution.json",
+      "change": "added",
+      "bytes": 22251,
+      "sha256": "d9cebcb6fe6e89891554044928cc1139bf2af28cd624956307314415f7f91f9a",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/streams.json",
+      "change": "added",
+      "bytes": 1981,
+      "sha256": "b72e9f6a931aee17b0d344e71a24e5cef1e2cb02c92fe24e9c02ad71193b6722",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 707,
+      "sha256": "fb53bae137e79d8f9130fcd7303c07ca673270f21f9c44a3ff744ee09d47993f",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/verifier.json",
+      "change": "added",
+      "bytes": 18161,
+      "sha256": "1940f2639c8223941c09d57924457b293ed71dfe0d02ca7c1d4cc16c9a031c6f",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/verifier.stdout",
+      "change": "added",
+      "bytes": 6526,
+      "sha256": "0fa05760cef14f3f4b547ae6012cb06846fc5b249d55460ff11c0132b4984c6f",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/result.json",
+      "change": "added",
+      "bytes": 19245,
+      "sha256": "8ce47ba4123c93e608611910f1cd954b11111bb5039824e6a2510ad53d830425",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/executions/20261206T034058Z-a490d12e/attempt.json",
+      "change": "added",
+      "bytes": 12686,
+      "sha256": "6fe81256bf87cf60e64f2290f0b47666874c5dd05693b65b5edce12e4280bdd3",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells/executions/20261206T034058Z-a490d12e/checker.json",
+      "change": "added",
+      "bytes": 8204,
+      "sha256": "7b19083deda3fe7c89d2c06bc3cd3dca6124d4b01f149ea22856813fe2d770ca",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "49d923a26ffb66ad075a6f69a56cc1ecd5d78def9d91efc4b85b17dec561f58e",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/plan.json",
+      "change": "added",
+      "bytes": 6698,
+      "sha256": "a142368c4bd9cff7e9359919705ad2a26f246ad09a806431f07065aea12c04fc",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/control-redirected-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/control-redirected-jdk21.stdout",
+      "change": "added",
+      "bytes": 341,
+      "sha256": "933c4752bf63e433f87578ee7e232f149ade50acd2275aaa2666daea391552b3",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/controls.json",
+      "change": "added",
+      "bytes": 4124,
+      "sha256": "45d5c3bed95d8c3c64d7e6d18e062507535efe2fe4b04d1cd07db21a5eee0bf2",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/execution.json",
+      "change": "added",
+      "bytes": 26425,
+      "sha256": "5269e81b97f573266ac62a2fe2c28289177e140675875a0e98344ae01e9c3344",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/streams.json",
+      "change": "added",
+      "bytes": 1997,
+      "sha256": "d8e30ed5186054055dece73490e552f00715eb96a05c040c9efef925e6a8088e",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 970,
+      "sha256": "e3cff2fa29c038353fa204c09448babc2ec7700a7471b21c90dfd2ba35a03e6f",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/verifier.json",
+      "change": "added",
+      "bytes": 19964,
+      "sha256": "9d11a959b6b119179496d8ba16ebef3862290adc082609fd349e6403ae376d76",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/verifier.stdout",
+      "change": "added",
+      "bytes": 7414,
+      "sha256": "5822e2edcd72ac2117dad780b6f1a896b04806e4b212cd231b8ad051fa3d02e4",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/result.json",
+      "change": "added",
+      "bytes": 20799,
+      "sha256": "a258a571fa02256cc2c61c937bbaaad3df2f481a7c3ae78c16276f1899de10ba",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T034059Z-f2204e4b/attempt.json",
+      "change": "added",
+      "bytes": 13853,
+      "sha256": "0c07f4da0c39b0adfded317249bdc3c8cb744142b2b6f6d293f1235cef4e43c8",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T034059Z-f2204e4b/checker.json",
+      "change": "added",
+      "bytes": 9121,
+      "sha256": "e0f2b0d2af0f8e5c83de4c9a1464c840fd0f2a8fb841d6aa631b54775621b43d",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T034059Z-f2204e4b/replay.json",
+      "change": "added",
+      "bytes": 1902,
+      "sha256": "84a166bfa192d122eb7a97f008e457cd7cf967895566fca49185bffe6767eadf",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "469e0791ec8ed0a761e433a5f43320d07deca6f44f3e7158a06b4c9d4c6dd5e3",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/plan.json",
+      "change": "added",
+      "bytes": 5535,
+      "sha256": "42f5f8c110e6cfd9118843a12307c8d7437276ab8f2c11d203c8c21abbd77510",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/control-original-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/control-original-jdk21.stdout",
+      "change": "added",
+      "bytes": 342,
+      "sha256": "083452564369a285f208131ce64fca495c244754ddf719ed92a65a9eb61c6478",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/controls.json",
+      "change": "added",
+      "bytes": 4020,
+      "sha256": "0695583d9543f8b3a2e4bf0923907c6c6158fcb72eb6b0a1ca3bf1e71a4d9ac3",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/execution.json",
+      "change": "added",
+      "bytes": 16847,
+      "sha256": "5c5c8bc2668ce5fc0a5dc956233bccd2aae82e6e453f3c5edaf47bce9acb9ffd",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/streams.json",
+      "change": "added",
+      "bytes": 1981,
+      "sha256": "e755930ecd65aee48068bd2bb733aa30f8d75bd90cc7eb0bb8aaf2e290812c10",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 245,
+      "sha256": "7f53f31316d3690c3b1948572b352611e5e19720c38fe6e258f65b799a83431d",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/verifier.json",
+      "change": "added",
+      "bytes": 12901,
+      "sha256": "70a7a828e1658f66431ff37ca86ea5167c90a3591704d8c5771cf0aebe1c41b5",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/verifier.stdout",
+      "change": "added",
+      "bytes": 4841,
+      "sha256": "48ec64371b0277438f48ff2630de76bcdb0ea2ca766527b36f6bc6970d6fd05c",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/result.json",
+      "change": "added",
+      "bytes": 13517,
+      "sha256": "461e84ea77eb93a9bd2a722b988e35b86a5c4666eec46683466e2975ad176e92",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/executions/20261206T034101Z-9a95b877/attempt.json",
+      "change": "added",
+      "bytes": 9521,
+      "sha256": "f618bb86467e5b64432ba7fc0e0d16d456c0d054f954616707c4b2ffc14c1cd0",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak/executions/20261206T034101Z-9a95b877/checker.json",
+      "change": "added",
+      "bytes": 6059,
+      "sha256": "e009a50513207876f7a8120de341e25064a0a582e6c0f1098cae7d28abd0ea93",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-06T03:41:28+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/completion.json",
+      "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/plan.json",
+      "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/control-original-jdk21.stderr",
+      "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/control-original-jdk21.stdout",
+      "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/controls.json",
+      "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/execution.json",
+      "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/streams.json",
+      "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/verifier-output.txt",
+      "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/verifier.json",
+      "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/verifier.stderr",
+      "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/records/verifier.stdout",
+      "examples/650-reference-array-atomics/receipts/cells/20261206T034058Z-a490d12e/result.json",
+      "examples/650-reference-array-atomics/receipts/cells/executions/20261206T034058Z-a490d12e/attempt.json",
+      "examples/650-reference-array-atomics/receipts/cells/executions/20261206T034058Z-a490d12e/checker.json",
+      "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/completion.json",
+      "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/plan.json",
+      "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/control-redirected-jdk21.stderr",
+      "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/control-redirected-jdk21.stdout",
+      "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/controls.json",
+      "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/execution.json",
+      "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/streams.json",
+      "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/verifier-output.txt",
+      "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/verifier.json",
+      "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/verifier.stderr",
+      "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/records/verifier.stdout",
+      "examples/650-reference-array-atomics/receipts/wrong-array/20261206T034059Z-f2204e4b/result.json",
+      "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T034059Z-f2204e4b/attempt.json",
+      "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T034059Z-f2204e4b/checker.json",
+      "examples/650-reference-array-atomics/receipts/wrong-array/executions/20261206T034059Z-f2204e4b/replay.json",
+      "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/completion.json",
+      "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/plan.json",
+      "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/control-original-jdk21.stderr",
+      "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/control-original-jdk21.stdout",
+      "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/controls.json",
+      "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/execution.json",
+      "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/streams.json",
+      "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/verifier-output.txt",
+      "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/verifier.json",
+      "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/verifier.stderr",
+      "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/records/verifier.stdout",
+      "examples/650-reference-array-atomics/receipts/weak/20261206T034101Z-9a95b877/result.json",
+      "examples/650-reference-array-atomics/receipts/weak/executions/20261206T034101Z-9a95b877/attempt.json",
+      "examples/650-reference-array-atomics/receipts/weak/executions/20261206T034101Z-9a95b877/checker.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "02add1fc44254e3ff445b8dda51a5357dd6eda6ae40a8f40ee82f2f58a88dfeb",
+    "disk": {
+      "resultBytes": 827392,
+      "retainedBytes": 843776
+    }
+  },
+  "attempt": {
+    "id": "20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f.001.723c1c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f/001-723c1c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "2e772f19dec4d0393d35803909fb19dec854a11d",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/2e772f19dec4d0393d35803909fb19dec854a11d/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 205.4,
+  "declared": [
+    {
+      "path": "examples/650-reference-array-atomics/receipts/cells",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 14
+      },
+      "producer": "20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f.001.723c1c"
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/wrong-array",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 15
+      },
+      "producer": "20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f.001.723c1c"
+    },
+    {
+      "path": "examples/650-reference-array-atomics/receipts/weak",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 14
+      },
+      "producer": "20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f.001.723c1c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 2,
+      "preparation": 1,
+      "ran": 2,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 2,
+      "name": "Locate the weak operation in the raw checker record",
+      "reason": "exit",
+      "exitCode": 127
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 2,
+        "why": "exit 127, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1555.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 211.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 205.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 4.6,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 7.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 4.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-06T03:37:38+00:00",
+      "seenAt": "2026-12-06T03:37:32+00:00",
+      "admittedAt": "2026-12-06T03:37:32+00:00",
+      "startedAt": "2026-12-06T03:37:32+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 3,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261206T034103Z-1978007aac758521",
+      "outputs": "20261206T034103Z-22713299c884c9cd",
+      "diff": "20261206T034103Z-2534288986c26743",
+      "workdir": "20261206T034107Z-8157032b09537f3d"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-031137-qualify-reference-array-handles-on-the-p-b328976ef12f/001-723c1c/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 661738676224,
+    "peakBytes": 2932862976,
+    "endBytes": 2932862976,
+    "retainedBytes": 2932862976,
+    "samples": 16,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
