@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-06T04:26:26.632Z",
-  "duration_seconds": 1612123,
+  "ended": "2026-12-06T05:01:23.785Z",
+  "duration_seconds": 1614220,
   "stats": {
     "turns": 588,
-    "api_calls": 6311,
-    "tool_calls": 5505,
+    "api_calls": 6314,
+    "tool_calls": 5507,
     "tool_errors": 44,
     "compactions": 21,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 114655,
-      "output_tokens": 4030689,
-      "cache_read_input_tokens": 2155204876,
-      "cache_creation_input_tokens": 12600519
+      "input_tokens": 114663,
+      "output_tokens": 4031726,
+      "cache_read_input_tokens": 2155543389,
+      "cache_creation_input_tokens": 12603961
     }
   },
   "tools": {
-    "Bash": 4917,
+    "Bash": 4919,
     "SendMessage": 220,
     "Edit": 109,
     "Read": 75,
@@ -445,24 +445,24 @@
     {
       "index": 21,
       "started": "2026-12-06T04:26:13.794Z",
-      "ended": "2026-12-06T04:26:26.632Z",
+      "ended": "2026-12-06T05:01:23.785Z",
       "turns": 1,
-      "api_calls": 1,
+      "api_calls": 4,
       "usage": {
-        "input_tokens": 2,
-        "output_tokens": 969,
-        "cache_read_input_tokens": 15626,
-        "cache_creation_input_tokens": 95752
+        "input_tokens": 10,
+        "output_tokens": 2006,
+        "cache_read_input_tokens": 354139,
+        "cache_creation_input_tokens": 99194
       },
-      "peak_context_tokens": 111380
+      "peak_context_tokens": 114822
     }
   ],
   "log": {
-    "sha256": "657b4be4cdf7a9d0cd6bda8e79f5b425ee8f82e369001d719334ca27471b6cd9",
-    "bytes": 110691994,
-    "lines": 53246,
-    "gzip_bytes": 18825652,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/657b4be4cdf7a9d0cd6bda8e79f5b425ee8f82e369001d719334ca27471b6cd9.jsonl.gz"
+    "sha256": "70065197e53e08db5bb4cdc7c96a5172f245161b9b17045087d86ab0fee496f1",
+    "bytes": 110725994,
+    "lines": 53274,
+    "gzip_bytes": 18832218,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/70065197e53e08db5bb4cdc7c96a5172f245161b9b17045087d86ab0fee496f1.jsonl.gz"
   },
   "subagents": [
     {
@@ -29623,6 +29623,70 @@
       "summary": "Hold pr-jackson-core-1825-c5af6af50249-brief in the dead-letter list",
       "body": "pr-jackson-core-1825-c5af6af50249-brief stays in the brief queue's dead-letter list whatever the line does: Superseded for round 2 by the reassessment entry pr-jackson-core-1825-0fd665985893 (released by the concurrency library's round 2, on the setup record it recovered); kept in the dead-letter list so it is not asked again at every landing. Its notes blocker is the queue's setup-record ordering fault, which in-the-loop-round-workflow-fixes takes up.. `brief_queue.py release pr-jackson-core-1825-c5af6af50249-brief` ends the hold.",
       "log_sha256": "657b4be4cdf7a9d0cd6bda8e79f5b425ee8f82e369001d719334ca27471b6cd9"
+    },
+    {
+      "change_id": "rtwxppqqslxtxlwmsrzlzswoxtzxrqop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1825 pool-link-coverage-2 on the existing setup",
+      "body": "The brief, plan and comparison of assessment pool-link-coverage-2 name the existing setup request verification/setups/pr-jackson-core-1825-c5af6af50249 (case pr-1825, parent a32eb36d, fix c89e614a). It was kept with its pair and its offline receipts reused: caller-runtime (df090069cb9c, builds) serves the plan's route, compile, observation and checker roles, landed-tests (90334fd130f2, tests-run, 24 tests) its upstream-test role, and rebuilt-inputs (13771c05f14b) is the reconstructed jackson-base 3.3.1-SNAPSHOT parent. No build stage was missing, so no request change, pin or job was made.\n\nVerified read-only: the receipts' JAR digests (f24ef139 fix, 81dd264f parent, 283 entries each), the fastdoubleparser 2.0.1 runtime dependency and the JDK tree digest match the plan; project_evidence.handoff on this assessment's comparison passes with all three tasks; setup.py record reports the plan complete (both plan tasks ready) and rewrote the setup folder's record unchanged. The setup record section is in llm-dlc/loops/pr-jackson-core-1825-0fd665985893-brief-setup.md.",
+      "log_sha256": "70065197e53e08db5bb4cdc7c96a5172f245161b9b17045087d86ab0fee496f1"
+    },
+    {
+      "change_id": "kzpkkxrykttsqktrunktvnppkyvznokn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-0fd665985893-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "70065197e53e08db5bb4cdc7c96a5172f245161b9b17045087d86ab0fee496f1"
+    },
+    {
+      "change_id": "umsyoqukswysmqkprlpvvorxmrmkxvxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-reactor-core-3707-140bd9117d4d-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "70065197e53e08db5bb4cdc7c96a5172f245161b9b17045087d86ab0fee496f1"
+    },
+    {
+      "change_id": "ruzztpkouwzxoypmrlxpxpspkxuxpmoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1825-0fd665985893-brief-setup into the line",
+      "body": "The single-agent run pr-jackson-core-1825-0fd665985893-brief-setup (session 8f032e72-8432-4049-bbcc-ca4be782dd29) worked in the workspace proof-line-42afc590e78a8ca5f6 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "70065197e53e08db5bb4cdc7c96a5172f245161b9b17045087d86ab0fee496f1"
+    },
+    {
+      "change_id": "ymnrrkntoynnyzrxmqumpmmymxpvptko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-jackson-core-1825-0fd665985893-brief-setup finished its pinned setup phase.",
+      "log_sha256": "70065197e53e08db5bb4cdc7c96a5172f245161b9b17045087d86ab0fee496f1"
+    },
+    {
+      "change_id": "npssvzxykqsuqwpksoyouqnnlzlpowql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-jackson-core-1825-0fd665985893-brief into its brief",
+      "body": "The setup run pr-jackson-core-1825-0fd665985893-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/pr-jackson-core-1825-0fd665985893-brief.md and ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/pr-jackson-core-1825-0fd665985893-brief.md, for the domain agent.",
+      "log_sha256": "70065197e53e08db5bb4cdc7c96a5172f245161b9b17045087d86ab0fee496f1"
+    },
+    {
+      "change_id": "wnnsrmpmxmxzmmnpnzsyttwqqwllnpsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-0fd665985893-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "70065197e53e08db5bb4cdc7c96a5172f245161b9b17045087d86ab0fee496f1"
+    },
+    {
+      "change_id": "rlkomrmltsvwwmruovmwsytlknqvsspu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-reactor-core-3707-140bd9117d4d-generate into the line",
+      "body": "The single-agent run pr-reactor-core-3707-140bd9117d4d-generate (session 190ec101-470f-4489-8aa0-48b7d07f2820) worked in the workspace proof-line-5c083852556d86d3a3 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "70065197e53e08db5bb4cdc7c96a5172f245161b9b17045087d86ab0fee496f1"
     }
   ],
   "logs": {
@@ -31871,6 +31935,12 @@
       "lines": 9755,
       "gzip_bytes": 4548074,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/6fc3889dced14ea452fb1604fb0963ad7f271f1660648a7a6ef7164f97172e2c.jsonl.gz"
+    },
+    "70065197e53e08db5bb4cdc7c96a5172f245161b9b17045087d86ab0fee496f1": {
+      "bytes": 110725994,
+      "lines": 53274,
+      "gzip_bytes": 18832218,
+      "url": null
     },
     "7032dc319e3048de09df14ab220da56adc62d190eefb16a88fd588a5849e935f": {
       "bytes": 12531199,

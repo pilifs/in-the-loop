@@ -1,0 +1,209 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "reactor/reactor-core",
+   "cases": [
+    {
+     "case": "reactor/reactor-core#3707",
+     "repository": "reactor/reactor-core",
+     "number": 3707,
+     "url": "https://github.com/reactor/reactor-core/pull/3707",
+     "before": "18a2b1518557f3307d6020764b3d6c3a047c8855",
+     "after": "b4a31a5791fecf39281b9b3f7ec75b0737a4073a",
+     "pinsFrom": "given",
+     "mirror": "reactor-core.git",
+     "changed": {
+      "production": [
+       "reactor-core/src/main/java/reactor/core/publisher/FluxReplay.java"
+      ],
+      "tests": [
+       "reactor-core/src/jcstress/java/reactor/core/publisher/FluxReplayStressTest.java"
+      ],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "416",
+     "folder": "examples/416-reactor-set-buffer",
+     "title": "Reactor fills a set buffer under bounded demand",
+     "symbol": "Flux.buffer",
+     "url": "https://github.com/reactor/reactor-core/pull/3822",
+     "revisions": {
+      "parent": "6b71ff09efba7acc06feffe7dca2d80f1538b024",
+      "fix": "e58658d16daa89f521a6b0b78f0d1ce6fbabd238"
+     },
+     "tags": [
+      "liveness",
+      "messaging",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "579",
+     "folder": "examples/579-reactor-deferred-inner-error",
+     "title": "Concatenation delivers later values before a delayed inner error",
+     "symbol": "Flux.concatDelayError",
+     "url": "https://github.com/reactor/reactor-core/pull/937",
+     "revisions": {
+      "parent": "0ad7976bf1c02bccc28bb478758591bc8108b11a",
+      "fix": "af0cb628ece3c0a543512ea9913c4ff72ba18566"
+     },
+     "tags": [
+      "dropped-case",
+      "messaging",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "580",
+     "folder": "examples/580-reactor-then-many-tail",
+     "title": "Discard every concatenated source value before thenMany emits its tail",
+     "symbol": "Flux.thenMany",
+     "url": "https://github.com/reactor/reactor-core/pull/3783",
+     "revisions": {
+      "parent": "92c8ea05eaa4e009fe5459bd4a1fe51b244bcc52",
+      "fix": "2a664dd587e74793fb473d81e8b26a199ff07d1e"
+     },
+     "tags": [
+      "dropped-case",
+      "messaging",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "reactor/reactor-core#3707",
+     "number": 3707,
+     "folder": "verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a",
+     "title": "Fix FluxReplay cancel and subscribe race between two Subscribers",
+     "before": "18a2b1518557f3307d6020764b3d6c3a047c8855",
+     "after": "b4a31a5791fecf39281b9b3f7ec75b0737a4073a",
+     "stoppedAt": null,
+     "review": null,
+     "hints": null,
+     "setup": null,
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [
+      "frozen-atomic-transfer-1"
+     ],
+     "inInput": true
+    },
+    {
+     "pullRequest": "reactor/reactor-core#4440",
+     "number": 4440,
+     "folder": "verification/projects/reactor/reactor-core/4440/unresolved",
+     "title": null,
+     "before": null,
+     "after": null,
+     "stoppedAt": "the candidate rebased range does not match the complete submitted PR patch",
+     "review": "verification/projects/reactor/reactor-core/4440/unresolved/review.md",
+     "hints": null,
+     "setup": null,
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [],
+     "inInput": false
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "java-pr-proof-transfer-20",
+     "request": "verification/setups/java-pr-proof-transfer-20/request.json",
+     "record": "verification/setups/java-pr-proof-transfer-20/setup-record.json",
+     "title": "Java PR proof transfer (20): pinned pairs and landed tests for position 2 and the guided cases 13-20",
+     "cases": [
+      {
+       "case": "p18-reactor-4440",
+       "pullRequest": "reactor/reactor-core#4440",
+       "inInput": false,
+       "revisions": {
+        "parent": "23630dfe55bc874ff4e2f375f04380d228f8ec46",
+        "fix": "4879646289bab14c87c9704fa518b1f1cd55152a"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/58d72512b4ef606875c3aa4e6222eaa958c57e139295447ceba8da47071b2e1f.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        7,
+        9
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 7,
+       "what": "Leave Reactor's jcstress fixture (src/jcstress/.../FluxRefCountStressTest) out of setup; the landed-tests task covers FluxRefCountTest and FluxRefCountGraceTest",
+       "cases": [
+        "p18-reactor-4440"
+       ]
+      },
+      {
+       "n": 9,
+       "what": "Third round for Reactor #4440: offer the build JDKs 8, 11, 17 and 21 beside the 25 (this machine's Temurin trees), through a new profile jobs/profiles/reactor/reactor-core.json (toolchains), and pin again",
+       "cases": [
+        "p18-reactor-4440"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "pr-reactor-core-3707-140bd9117d4d",
+     "request": "verification/setups/pr-reactor-core-3707-140bd9117d4d/request.json",
+     "record": null,
+     "title": "Fix FluxReplay cancel and subscribe race between two Subscribers",
+     "cases": [
+      {
+       "case": "pr-3707",
+       "pullRequest": "reactor/reactor-core#3707",
+       "inInput": true,
+       "revisions": {
+        "parent": "18a2b1518557f3307d6020764b3d6c3a047c8855",
+        "fix": "b4a31a5791fecf39281b9b3f7ec75b0737a4073a"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    }
+   ],
+   "profile": "jobs/profiles/reactor/reactor-core.json",
+   "results": [
+    {
+     "page": "llm-dlc/loops/organic-java-merged-pr-links-brief-results.md",
+     "pullRequests": [
+      3822
+     ],
+     "inInput": []
+    }
+   ],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}

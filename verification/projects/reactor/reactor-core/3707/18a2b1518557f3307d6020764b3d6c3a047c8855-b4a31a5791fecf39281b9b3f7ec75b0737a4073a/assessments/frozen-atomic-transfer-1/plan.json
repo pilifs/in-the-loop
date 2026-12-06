@@ -1,0 +1,175 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/reactor/reactor-core/pull/3707",
+  "revisions": {
+    "parent": "18a2b1518557f3307d6020764b3d6c3a047c8855",
+    "fix": "b4a31a5791fecf39281b9b3f7ec75b0737a4073a"
+  },
+  "assessment": "frozen-atomic-transfer-1",
+  "routingSha256": "f669d3c49709217de9115630038b2093ef7cc3c1630095e262cea1c544fd0b58",
+  "brief": "llm-dlc/loops/pr-reactor-core-3707-140bd9117d4d-brief.md",
+  "summary": "Observe which subscriber receives the replacement's values after stale replay disposal. Measure the frozen strict checker on the same original serial entry.",
+  "entry": "Fresh in-process Flux.create with one retained FluxSink per opening. Use replay(1, Duration.ofNanos(10), clock) with an explicit single-thread nanosecond clock. Subscribe using unbounded nonthrowing value, error and completion callbacks. At 0 ns subscribe A, save old=r.connect(), send S1.next(10), S1.complete(). At 11 ns subscribe B without an explicit connect, then send S2.next(20). Require A=[10,complete], B=[20] and two source openings. Hold time fixed for every subsequent call. R3 has its own fresh prefix.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a/assessments/frozen-atomic-transfer-1/public",
+    "setupTask": "caller-runtime",
+    "module": "reactor-core",
+    "provider": "reactor.core.publisher.FluxReplay",
+    "formalAttempt": {
+      "claim": "F1",
+      "entry": "PublicCaller#keepsReplacement(int)",
+      "assume": "history == 0",
+      "assert": "result",
+      "replay": {
+        "main": "PublicCaller",
+        "inputs": [
+          [
+            "0"
+          ]
+        ]
+      }
+    }
+  },
+  "environments": {
+    "observation": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium"
+    },
+    "checker": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "claims": [
+    {
+      "id": "R1",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "After the common prefix, call old.dispose() for the first time, subscribe C and read C's log and the source opening count at return.",
+      "statement": "Disposing the first connection after expiry detaches S2 on the parent. The landed caller still replays 20 to C.",
+      "basis": "The connection handle owns one subscription. S2 is live, B has received 20 and zero time has elapsed since this item entered the one-item cache.",
+      "falsifier": "A different C sequence or source count on either side.",
+      "control": "R3",
+      "expected": {
+        "parent": {
+          "return": "C=[];opens=2"
+        },
+        "fix": {
+          "return": "C=[20];opens=2"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "R2",
+      "role": "Variation",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Change only step 3's call order. Subscribe C, then dispose old. Read after both return.",
+      "statement": "With the order reversed C receives 20 on both pins.",
+      "basis": "C joins the live replacement before stale disposal. The subsequent cleanup operates on the old handle's subscribers.",
+      "falsifier": "Missing, repeated or extra callback to C, or a third source opening.",
+      "control": "R3",
+      "expected": {
+        "parent": {
+          "return": "C=[20];opens=2"
+        },
+        "fix": {
+          "return": "C=[20];opens=2"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "R3",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "On a fresh receiver at 0 ns, subscribe A and connect. Register S1.onCancel, emit 10 and keep S1 live. Dispose the current connection twice and record all callbacks.",
+      "statement": "Both pins cancel S1 once and send A a single disconnect error after its value.",
+      "basis": "The documented lifetime of the handle and source-side cancellation provide independent observations. The pinned FluxReplayTest.cancel checks the disconnect error.",
+      "falsifier": "Any extra or missing event, cancellation after the error, or emission on the second disposal.",
+      "control": "R3",
+      "expected": {
+        "parent": {
+          "return": "open1,A:10,cancel1,A:error(java.util.concurrent.CancellationException)"
+        },
+        "fix": {
+          "return": "open1,A:10,cancel1,A:error(java.util.concurrent.CancellationException)"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "R4",
+      "role": "Challenge",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Finish R1 and start a new log segment. Call S2.next(21) followed by S2.complete() without advancing time.",
+      "statement": "Subscribers attached to S2 receive its next signal followed by its completion. C receives both on the landing.",
+      "basis": "The independent producer retains S2. A cached value alone gives no evidence of live attachment. These pinned dispatch loops traverse B before C.",
+      "falsifier": "A lost, extra, or reordered suffix signal, delivery to C on the parent, or any new source opening.",
+      "control": "R3",
+      "expected": {
+        "parent": {
+          "return": "B:21,B:complete;opens=2"
+        },
+        "fix": {
+          "return": "B:21,C:21,B:complete,C:complete;opens=2"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "R5",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Finish the common prefix. Immediately call r.connect() while S2 is live and old has never been disposed. Read the source opening count and the public cancellation states of S2 and any new sink.",
+      "statement": "An explicit connect after automatic renewal creates an extra, already cancelled S3 on both pins.",
+      "basis": "ConnectableFlux.connect requires idempotent connection. The expiry path subscribes S2 without marking it connected. Connecting then resubscribes the same replay subscriber and its onSubscribe cancels the duplicate.",
+      "falsifier": "Two source openings, a live S3 or a cancelled S2 refutes this prediction.",
+      "control": "R3",
+      "expected": {
+        "parent": {
+          "return": "opens=3;S2.cancelled=false;S3.cancelled=true"
+        },
+        "fix": {
+          "return": "opens=3;S2.cancelled=false;S3.cancelled=true"
+        }
+      },
+      "requiresRoles": [
+        "observation"
+      ]
+    },
+    {
+      "id": "F1",
+      "role": "Formal obligation",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "The R1 public entry executed serially on the exact runtime, with history=0 denoting its single registered schedule.",
+      "statement": "The replacement remains current for C after disposal of the stale handle in R1 on the landed pin.",
+      "basis": "Check the same connection-ownership property independently with R1's original-JVM readback and the current-owner cleanup in R3.",
+      "falsifier": "A qualified original in-domain execution on the landing in which C misses 20 or the source count differs from two.",
+      "control": "R3",
+      "requiresRoles": [
+        "observation",
+        "checker"
+      ],
+      "blocker": "Record the frozen checker's actual first admission or refusal and original caller readback. The first unsupported operation can precede the changed field updater."
+    }
+  ],
+  "questions": [],
+  "limitations": [
+    "Use the exact implementation and bootstrap identities in verification/experiments/concurrency-proof-library/round-2/signatures.json (file SHA-256 a794a37456bba7edfd8323c7cf56d70457ee5335a4dd0d7efe0afa221fcb37d3). The receiver of Reactor's reference-field updater differs from the frozen Object[] VarHandle. Record the actual first instruction reached, class digest, PC, owner, mode, receiver, descriptor, readback and first refusal or admission. Retain the initial attempt even if it stops before disposal. A repair requires a separate named assessment.",
+    "The two-actor ordering and Java memory-model obligation remains open. Issue #3639 and the landed jcstress fixture supply the historical concurrency evidence. The finite JVM readbacks and one-thread checker do not quantify over actor schedules."
+  ]
+}
