@@ -1,0 +1,1415 @@
+{
+  "complete": true,
+  "schedules": [
+    {
+      "id": "fix-same-L-after-none",
+      "trace": "fix-same-L-after-none.txt",
+      "sha256": "2172c548d9aaac4bfb406dc41a860b427b4e0d46687e4254c2342311d5bdde26",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 450
+      },
+      "entries": [
+        1,
+        2
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "L",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "R",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 14,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 2
+        },
+        {
+          "step": 17,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 25,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter L:A(r,true) | return L:A(r,true) | enter R:A(r,false) | return R:A(r,false)",
+      "instructionStops": 29,
+      "markSwapRejected": "typed entry by L at dispatch PC 22: captured mark 1, attributed 2"
+    },
+    {
+      "id": "fix-same-L-second-first-none",
+      "trace": "fix-same-L-second-first-none.txt",
+      "sha256": "8b5151e2af1464902037758d5e3a8ae685b44106f945ee28e4ef15f2a96e8b92",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 450
+      },
+      "entries": [
+        2,
+        1
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "L",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "R",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        },
+        {
+          "step": 25,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter R:A(r,false) | return R:A(r,false) | enter L:A(r,false) | return L:A(r,false)",
+      "instructionStops": 29,
+      "markSwapRejected": "typed entry by R at dispatch PC 22: captured mark 2, attributed 1"
+    },
+    {
+      "id": "fix-same-L-second-first-R",
+      "trace": "fix-same-L-second-first-R.txt",
+      "sha256": "7ed2f9717a2d89a3d40e15db1dea88aae25f12665ed65cf6362c0447936fe963",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 450
+      },
+      "entries": [
+        2,
+        1
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "L",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "R",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        },
+        {
+          "step": 24,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter R:A(r,false) | throw R:A(r,false) | enter L:A(r,false) | return L:A(r,false)",
+      "instructionStops": 28,
+      "markSwapRejected": "typed entry by R at dispatch PC 22: captured mark 2, attributed 1"
+    },
+    {
+      "id": "fix-same-L-both-first-none",
+      "trace": "fix-same-L-both-first-none.txt",
+      "sha256": "e026d0f00ba53319538e3ee71ff275cdc39314e2a1ae0f231848039b3f1c9c77",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 450
+      },
+      "entries": [
+        1,
+        2
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "L",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "R",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        },
+        {
+          "step": 25,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter L:A(r,false) | return L:A(r,false) | enter R:A(r,false) | return R:A(r,false)",
+      "instructionStops": 29,
+      "markSwapRejected": "typed entry by L at dispatch PC 22: captured mark 1, attributed 2"
+    },
+    {
+      "id": "fix-same-L-both-first-L",
+      "trace": "fix-same-L-both-first-L.txt",
+      "sha256": "f9cf8a43422bc413726e49cd7dad8112e58345446279cc7f747e5f62c9d6892f",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 450
+      },
+      "entries": [
+        1,
+        2
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "L",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "R",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        },
+        {
+          "step": 24,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter L:A(r,false) | throw L:A(r,false) | enter R:A(r,false) | return R:A(r,false)",
+      "instructionStops": 28,
+      "markSwapRejected": "typed entry by L at dispatch PC 22: captured mark 1, attributed 2"
+    },
+    {
+      "id": "fix-same-R-after-none",
+      "trace": "fix-same-R-after-none.txt",
+      "sha256": "29449658ff468470515f42ddfef949731010ca511cbe8f79149dc30dc1028d46",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 450
+      },
+      "entries": [
+        1,
+        2
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "R",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "L",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 14,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 2
+        },
+        {
+          "step": 17,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 25,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter R:A(r,true) | return R:A(r,true) | enter L:A(r,false) | return L:A(r,false)",
+      "instructionStops": 29,
+      "markSwapRejected": "typed entry by R at dispatch PC 22: captured mark 1, attributed 2"
+    },
+    {
+      "id": "fix-same-R-second-first-none",
+      "trace": "fix-same-R-second-first-none.txt",
+      "sha256": "5c95a2ffecf15a62cd5b0486aeb8f31c3b0b68d49b557519c17d5d4d5e6db08f",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 450
+      },
+      "entries": [
+        2,
+        1
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "R",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "L",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        },
+        {
+          "step": 25,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter L:A(r,false) | return L:A(r,false) | enter R:A(r,false) | return R:A(r,false)",
+      "instructionStops": 29,
+      "markSwapRejected": "typed entry by L at dispatch PC 22: captured mark 2, attributed 1"
+    },
+    {
+      "id": "fix-same-R-second-first-L",
+      "trace": "fix-same-R-second-first-L.txt",
+      "sha256": "0ca48beaed9ac5fef1012d1aeaa6a2536659a68d99a938ad301fd5084ca00315",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 450
+      },
+      "entries": [
+        2,
+        1
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "R",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "L",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        },
+        {
+          "step": 24,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter L:A(r,false) | throw L:A(r,false) | enter R:A(r,false) | return R:A(r,false)",
+      "instructionStops": 28,
+      "markSwapRejected": "typed entry by L at dispatch PC 22: captured mark 2, attributed 1"
+    },
+    {
+      "id": "fix-same-R-both-first-none",
+      "trace": "fix-same-R-both-first-none.txt",
+      "sha256": "51ed3789fe82ea00dd08a7151993ec5788d0a5cf45f9d33ddfc1ce5e5253ae12",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 450
+      },
+      "entries": [
+        1,
+        2
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "R",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "L",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        },
+        {
+          "step": 25,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter R:A(r,false) | return R:A(r,false) | enter L:A(r,false) | return L:A(r,false)",
+      "instructionStops": 29,
+      "markSwapRejected": "typed entry by R at dispatch PC 22: captured mark 1, attributed 2"
+    },
+    {
+      "id": "fix-same-R-both-first-R",
+      "trace": "fix-same-R-both-first-R.txt",
+      "sha256": "b85c826db8e02d7ba952017866c37505e054c29c3d6966890fe045acf4d84d45",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 450
+      },
+      "entries": [
+        1,
+        2
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "R",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "L",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        },
+        {
+          "step": 24,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter R:A(r,false) | throw R:A(r,false) | enter L:A(r,false) | return L:A(r,false)",
+      "instructionStops": 28,
+      "markSwapRejected": "typed entry by R at dispatch PC 22: captured mark 1, attributed 2"
+    },
+    {
+      "id": "fix-distinct-L-after-none",
+      "trace": "fix-distinct-L-after-none.txt",
+      "sha256": "68cec9188e7b7716f2a03e27606fe40ad379e5da1ecef769c44a62fade8dbd36",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 451
+      },
+      "entries": [
+        1,
+        2
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "L",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "R",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 14,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 2
+        },
+        {
+          "step": 17,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 25,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter L:A(r,true) | return L:A(r,true) | enter R:B(r,false) | return R:B(r,false)",
+      "instructionStops": 29
+    },
+    {
+      "id": "fix-distinct-L-second-first-none",
+      "trace": "fix-distinct-L-second-first-none.txt",
+      "sha256": "a73ce951a898a0d6f4eb374da61feafd49f0f5783cd53060cc6e2f2bc1bc5a7c",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 451
+      },
+      "entries": [
+        2,
+        1
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "L",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "R",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        },
+        {
+          "step": 25,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter R:B(r,false) | return R:B(r,false) | enter L:A(r,false) | return L:A(r,false)",
+      "instructionStops": 29
+    },
+    {
+      "id": "fix-distinct-L-second-first-R",
+      "trace": "fix-distinct-L-second-first-R.txt",
+      "sha256": "42e103afc2fccc17c944b32a3193df7c324947352641e6dda4b914ebcc52db46",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 451
+      },
+      "entries": [
+        2,
+        1
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "L",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "R",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        },
+        {
+          "step": 24,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter R:B(r,false) | throw R:B(r,false) | enter L:A(r,false) | return L:A(r,false)",
+      "instructionStops": 28
+    },
+    {
+      "id": "fix-distinct-L-both-first-none",
+      "trace": "fix-distinct-L-both-first-none.txt",
+      "sha256": "9bfc8a8e32a1203dfda2db900368e33a5525d23ec4a4348751730b2e1a417b67",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 451
+      },
+      "entries": [
+        1,
+        2
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "L",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "R",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        },
+        {
+          "step": 25,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter L:A(r,false) | return L:A(r,false) | enter R:B(r,false) | return R:B(r,false)",
+      "instructionStops": 29
+    },
+    {
+      "id": "fix-distinct-L-both-first-L",
+      "trace": "fix-distinct-L-both-first-L.txt",
+      "sha256": "630a361246803b575b31982666572effcd2abb386420ffd49f655f3fbacb7e32",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 451
+      },
+      "entries": [
+        1,
+        2
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "L",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "R",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        },
+        {
+          "step": 24,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter L:A(r,false) | throw L:A(r,false) | enter R:B(r,false) | return R:B(r,false)",
+      "instructionStops": 28
+    },
+    {
+      "id": "fix-distinct-R-after-none",
+      "trace": "fix-distinct-R-after-none.txt",
+      "sha256": "b49a6487f2b6136be2b1cb2477ac53cdd3e99c248d0ef3a1a92148d5ac6799e8",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 451
+      },
+      "entries": [
+        1,
+        2
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "R",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "L",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 14,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 2
+        },
+        {
+          "step": 17,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 25,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter R:A(r,true) | return R:A(r,true) | enter L:B(r,false) | return L:B(r,false)",
+      "instructionStops": 29
+    },
+    {
+      "id": "fix-distinct-R-second-first-none",
+      "trace": "fix-distinct-R-second-first-none.txt",
+      "sha256": "2c145dc804ab043b0f06b256b336125c8d6f25f2a7ca094265f22790434bc9c5",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 451
+      },
+      "entries": [
+        2,
+        1
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "R",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "L",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        },
+        {
+          "step": 25,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter L:B(r,false) | return L:B(r,false) | enter R:A(r,false) | return R:A(r,false)",
+      "instructionStops": 29
+    },
+    {
+      "id": "fix-distinct-R-second-first-L",
+      "trace": "fix-distinct-R-second-first-L.txt",
+      "sha256": "47b3ab458366a458c736a3d38437eead09bb89218f58b523de8e793317f8a42f",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 451
+      },
+      "entries": [
+        2,
+        1
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "R",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "L",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        },
+        {
+          "step": 24,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter L:B(r,false) | throw L:B(r,false) | enter R:A(r,false) | return R:A(r,false)",
+      "instructionStops": 28
+    },
+    {
+      "id": "fix-distinct-R-both-first-none",
+      "trace": "fix-distinct-R-both-first-none.txt",
+      "sha256": "43b2eee34aa9b1b9db0c007e525379bada8389a66c70e341415c856b14988fc4",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 451
+      },
+      "entries": [
+        1,
+        2
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "R",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "L",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        },
+        {
+          "step": 25,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter R:A(r,false) | return R:A(r,false) | enter L:B(r,false) | return L:B(r,false)",
+      "instructionStops": 29
+    },
+    {
+      "id": "fix-distinct-R-both-first-R",
+      "trace": "fix-distinct-R-both-first-R.txt",
+      "sha256": "3be2c0a359dcb5af2eac4ff969bd50e2c68b6f2e8d64d2fe1331918a0e01c140",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450,
+        "2": 451
+      },
+      "entries": [
+        1,
+        2
+      ],
+      "witnesses": [
+        {
+          "step": 1,
+          "actor": "R",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "R",
+          "operation": "exchange",
+          "mark": 1
+        },
+        {
+          "step": 7,
+          "actor": "L",
+          "operation": "install",
+          "mark": 2
+        },
+        {
+          "step": 9,
+          "actor": "L",
+          "operation": "exchange",
+          "mark": 2
+        },
+        {
+          "step": 17,
+          "actor": "R",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        },
+        {
+          "step": 24,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 2,
+          "currentCellMark": 0
+        }
+      ],
+      "publicHistory": "enter R:A(r,false) | throw R:A(r,false) | enter L:B(r,false) | return L:B(r,false)",
+      "instructionStops": 28
+    },
+    {
+      "id": "parent-same-L-after-none",
+      "trace": "parent-same-L-after-none.txt",
+      "sha256": "12eaf46c09a191e2c5ccc4864fc6f32d5b32483d0e19a6f44cf556c27fd8b472",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450
+      },
+      "entries": [
+        1
+      ],
+      "witnesses": [
+        {
+          "step": 2,
+          "actor": "L",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "L",
+          "operation": "read",
+          "mark": 1
+        },
+        {
+          "step": 11,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        },
+        {
+          "step": 14,
+          "actor": "R",
+          "operation": "read",
+          "mark": 0
+        }
+      ],
+      "publicHistory": "enter L:A(r,false) | return L:A(r,false)",
+      "instructionStops": 18
+    },
+    {
+      "id": "parent-distinct-L-after-none",
+      "trace": "parent-distinct-L-after-none.txt",
+      "sha256": "58a7cb9e64e5790dfabc27b68352dbe7d63a09d108b3068efba40581c7dd2d61",
+      "binding": {
+        "r": "447",
+        "array": "448",
+        "index": "32",
+        "length": "73",
+        "A": "450",
+        "B": "451",
+        "handle": "java.lang.invoke.VarHandleReferences$Array"
+      },
+      "owners": {
+        "0": 0,
+        "1": 450
+      },
+      "entries": [
+        1
+      ],
+      "witnesses": [
+        {
+          "step": 2,
+          "actor": "L",
+          "operation": "install",
+          "mark": 1
+        },
+        {
+          "step": 3,
+          "actor": "L",
+          "operation": "read",
+          "mark": 1
+        },
+        {
+          "step": 11,
+          "actor": "L",
+          "operation": "entry",
+          "mark": 1,
+          "currentCellMark": 0
+        },
+        {
+          "step": 14,
+          "actor": "R",
+          "operation": "read",
+          "mark": 0
+        }
+      ],
+      "publicHistory": "enter L:A(r,false) | return L:A(r,false)",
+      "instructionStops": 18
+    }
+  ]
+}

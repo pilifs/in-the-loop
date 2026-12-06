@@ -1,0 +1,142 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "9c3e01d968984a12a5d944b551ad64d822307abefa71ab18027e1cdf9c25483d",
+  "runtimeSha256": "daab0dc7da962e294d402d05bfb1c3dc2aae4a709a3d02415645eb7aceaa37fd",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PoolFixture.java": "02a60fa39770618faa677d9dc14047e0b1b2451c92b7d775c6cd68aa999daede",
+    "caller/PoolPrefix.java": "62518fe4df70d98ae265b1610fd0b772ff126b67da4c94ac1036274b64e6a523",
+    "caller/PoolSchedule.java": "72d6669bca9bacecd6c2958bc8a084ddad832f8908a3a2c33090421c451501f3",
+    "caller/PublicCaller.java": "141dbd5c7a6b1f10f551879e4cd1db45c6124ab5232b7cdb7a6689ce5d74e8a4",
+    "caller/ScheduledActors.java": "2fda1b068c3cc11cdfdbf1c1781f42db6f227bd8efded06a97a9e7336d457438"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PoolFixture$Pool.class": "e386dff3b53476edf548b1c50473696e83f385d0bb4ff3f0370b3082cf00a436",
+        "PoolFixture.class": "0c9e99486efa622d20b663a08fa6999cc07521c8f1d35cab8a2ca9d006f9ff94",
+        "PoolPrefix$Counting.class": "44efca88ef15f6a115618b37d8944fcfcc321cc838d868937fadc7dd0eba757a",
+        "PoolPrefix$Other.class": "0ffa08c597bfa540afdb32151d9d9e80a0fff54de7e932cb481deb7fd8f6404e",
+        "PoolPrefix.class": "303148729c9d4162dd6da9c3f9f84361b074fb54e656988baf506ce280c59c31",
+        "PoolSchedule.class": "63e561557ddf6a3efc14c84d96e413fd9973375b8b039730fffd967beb87fdab",
+        "PublicCaller.class": "01942982881bebeee0b1e8762059a1f9c7529aca391ed67ad68c9e77214ab438",
+        "ScheduledActors.class": "2731c4579c13b9c413cd99750a00b7453467e513de706384b50a4f19dc4219e5",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q1",
+          "outcome": {
+            "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q2",
+          "outcome": {
+            "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q5",
+          "outcome": {
+            "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q6",
+          "outcome": {
+            "return": "IllegalStateException|duplicate-handler|true:0,false:1|A(r,false)|normal-release"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q7",
+          "outcome": {
+            "return": "link=r|A(r,false)|throw=same-E|catch=false:1|retry=silent|relink=r|A(r,false)|end=false:2"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q1",
+          "outcome": {
+            "return": "link=r|L:A(r,true)|drain=B(r,false)|end=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q2",
+          "outcome": {
+            "return": "L:A(r,false)|link=r|drain=B(r,false)|end=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q5",
+          "outcome": {
+            "return": "link=r|L:A(r,true)|drain=A(r,false)|end=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q6",
+          "outcome": {
+            "return": "NullPointerException|outer-handler|true:0,false:1|A(r,false)|normal-release"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q7",
+          "outcome": {
+            "return": "link=r|A(r,false)|throw=same-E|catch=false:1|retry=silent|relink=r|A(r,false)|end=false:2"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+bind r=447 array=448 index=32 length=73 A=450 B=451 handle=java.lang.invoke.VarHandleReferences$Array
+step R link 18 this=447 arg=450 cell=0 local=-1 dispatch=-1
+step R link 21 this=447 arg=450 cell=450 local=-1 dispatch=-1
+step R link 41 this=447 arg=450 cell=450 local=-1 dispatch=-1
+step R release 12 this=447 arg=0 cell=450 local=-1 dispatch=-1
+step R release 15 this=447 arg=0 cell=0 local=-1 dispatch=-1
+step R release 16 this=447 arg=0 cell=0 local=450 dispatch=-1
+step L link 18 this=447 arg=451 cell=0 local=-1 dispatch=-1
+step L link 21 this=447 arg=451 cell=451 local=-1 dispatch=-1
+step L link 41 this=447 arg=451 cell=451 local=-1 dispatch=-1
+step L release 12 this=447 arg=0 cell=451 local=-1 dispatch=-1
+step L release 15 this=447 arg=0 cell=0 local=-1 dispatch=-1
+step L release 16 this=447 arg=0 cell=0 local=451 dispatch=-1
+step L release 17 this=447 arg=0 cell=0 local=451 dispatch=-1
+step L release 20 this=447 arg=0 cell=0 local=451 dispatch=-1
+step L release 21 this=447 arg=0 cell=0 local=451 dispatch=-1
+step L release 22 this=447 arg=0 cell=0 local=451 dispatch=-1
+step L bridge 0 this=451 arg=-1 cell=0 local=451 dispatch=22
+step L entry 0 this=451 arg=447 cell=0 local=451 dispatch=22
+step L query 11 this=447 arg=0 cell=0 local=-1 dispatch=-1
+exit L return 178 cell=0
+step L release 27 this=447 arg=0 cell=0 local=451 dispatch=-1
+step R release 17 this=447 arg=0 cell=0 local=450 dispatch=-1
+step R release 20 this=447 arg=0 cell=0 local=450 dispatch=-1
+step R release 21 this=447 arg=0 cell=0 local=450 dispatch=-1
+step R release 22 this=447 arg=0 cell=0 local=450 dispatch=-1
+step R bridge 0 this=450 arg=-1 cell=0 local=450 dispatch=22
+step R entry 0 this=450 arg=447 cell=0 local=450 dispatch=22
+step R query 11 this=447 arg=0 cell=0 local=-1 dispatch=-1
+exit R return 178 cell=0
+step R release 27 this=447 arg=0 cell=0 local=450 dispatch=-1
+step R query 11 this=447 arg=0 cell=0 local=-1 dispatch=-1
+product file:/tmp/tmp8djrl6fy/classpath/fix/jackson-core-3.3.1-SNAPSHOT.jar
+class 83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5
+events enter L:B(r,false) | return L:B(r,false) | enter R:A(r,false) | return R:A(r,false)
+answer link=r|R:A(r,false)|drain=B(r,false)|end=false
