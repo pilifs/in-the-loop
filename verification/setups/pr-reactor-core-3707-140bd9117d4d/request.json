@@ -9,7 +9,7 @@
     {
       "name": "reactor-core",
       "url": "https://github.com/reactor/reactor-core.git",
-      "mirror": "~/.cache/in-the-loop/git-mirrors/reactor/reactor-core.git"
+      "mirror": "~/.cache/in-the-loop/git-mirrors/reactor-core.git"
     }
   ],
   "cases": [
@@ -22,7 +22,256 @@
         "parent": "18a2b1518557f3307d6020764b3d6c3a047c8855",
         "fix": "b4a31a5791fecf39281b9b3f7ec75b0737a4073a"
       },
-      "tasks": []
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "reactor-core"
+        ],
+        "jdk": 8,
+        "jdkExact": {
+          "21": "21.0.13+9"
+        },
+        "tests": [
+          "reactor-core:reactor.core.publisher.FluxReplayTest"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "jdk": "jdk-1.8.0_512",
+      "tools": [
+        "jdk-1.8.0_512",
+        "jdk-11.0.33-10",
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "gradle-8.6"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "pr-3707: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json",
+              "sha256": "14d5cb23ef4d31a0028a735d7de3c6d57bd8ebe003b64b8c346c4cba70592633"
+            },
+            "build": "gradle on JDK 8",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of reactor-core is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "reactor/reactor-core",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json fix verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json parent verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json transplant verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-fix.json",
+              "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-fix.json",
+              "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-parent.json",
+              "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-parent.json",
+              "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-transplant.json"
+            ]
+          }
+        },
+        {
+          "name": "caller-runtime",
+          "level": "builds",
+          "independent": true,
+          "timeout": 5400,
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "title": "pr-3707: the plan's task caller-runtime (route, observation, checker): the task template's step on the same spec, at the level builds",
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json",
+              "sha256": "14d5cb23ef4d31a0028a735d7de3c6d57bd8ebe003b64b8c346c4cba70592633"
+            },
+            "build": "gradle on JDK 8",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of reactor-core is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "reactor/reactor-core",
+              "settings": []
+            },
+            "fromPlan": {
+              "task": "caller-runtime",
+              "roles": [
+                "route",
+                "observation",
+                "checker"
+              ],
+              "is": "the task template's step under the name the registered plan looks it up by, with a receipt of its own; the landed tests' own result is the task landed-tests"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "routingIndex": {
+    "path": "llm-dlc/loops/pr-reactor-core-3707-140bd9117d4d-brief.routing.json",
+    "sha256": "546eb2f110787d09bd8806a0aecb4093c6e2940eeef9eebf1928aeefd0728f00"
+  },
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal for the root build's plugins block, and the repo.spring.io milestone and snapshot repositories the 3.4.x build names for its 3.4.40-SNAPSHOT version), and the Gradle 8.6 distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "RC3707_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "tools": [
+    {
+      "id": "jdk-1.8.0_512",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem"
+    },
+    {
+      "id": "jdk-11.0.33-10",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+    },
+    {
+      "id": "jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "gradle-8.6",
+      "kind": "gradle-distribution",
+      "version": "8.6",
+      "wrapperOf": {
+        "source": "reactor-core",
+        "revision": "18a2b1518557f3307d6020764b3d6c3a047c8855"
+      },
+      "as": "downloads/gradle-8.6-bin.zip",
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/gradle/gradle-8.6-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/gradle/gradle-8.6-bin.zip.sha256"
     }
   ]
 }
