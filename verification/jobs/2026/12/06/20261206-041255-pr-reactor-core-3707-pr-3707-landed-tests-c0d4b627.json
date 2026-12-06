@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627",
+  "title": "pr-3707: landed-tests on the prepared inputs",
+  "description": "A task of the setup pr-reactor-core-3707-140bd9117d4d (request verification/setups/pr-reactor-core-3707-140bd9117d4d/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "pr-reactor-core-3707-140bd9117d4d"
+    ],
+    "proof-line": [
+      "verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a/assessments/frozen-atomic-transfer-1"
+    ],
+    "proof-generation": [
+      "b13408b8749bc635402c4b3cad81f6bcf760f3aa093afd5ff3e4571f528fb318"
+    ],
+    "proof-producer": [
+      "pr-reactor-core-3707-140bd9117d4d-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-reactor-core-3707-140bd9117d4d"
+    ],
+    "proof-family": [
+      "in-the-loop-concurrency-proof-library"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "pr-3707",
+  "batch": {
+    "id": "pr-reactor-core-3707-140bd9117d4d",
+    "row": "pr-3707-landed-tests",
+    "work": "c0d4b627a638eb8d6a5264260baca4441ac78e92c2d1ed0e7a88dfd75cc137c0"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-06T04:12:55.243520+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json fix verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json parent verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json transplant verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-fix.json",
+    "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-fix.json",
+    "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-parent.json",
+    "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-parent.json",
+    "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-transplant.json"
+  ]
+}

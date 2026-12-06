@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-06T05:13:18.420Z",
-  "ended": "2026-12-06T05:25:33.969Z",
-  "duration_seconds": 736,
+  "ended": "2026-12-06T05:27:03.522Z",
+  "duration_seconds": 825,
   "stats": {
     "turns": 6,
-    "api_calls": 51,
-    "tool_calls": 53,
+    "api_calls": 57,
+    "tool_calls": 59,
     "tool_errors": 3,
     "compactions": 1,
     "peak_context_tokens": 114718,
     "usage": {
-      "input_tokens": 104,
-      "output_tokens": 23667,
-      "cache_read_input_tokens": 3944741,
-      "cache_creation_input_tokens": 176897
+      "input_tokens": 116,
+      "output_tokens": 25510,
+      "cache_read_input_tokens": 4502982,
+      "cache_creation_input_tokens": 183878
     }
   },
   "tools": {
-    "Bash": 51,
+    "Bash": 57,
     "Edit": 1,
     "Write": 1
   },
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2026-12-06T05:18:24.183Z",
-      "ended": "2026-12-06T05:25:33.969Z",
+      "ended": "2026-12-06T05:27:03.522Z",
       "turns": 5,
-      "api_calls": 26,
+      "api_calls": 32,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 10201,
-        "cache_read_input_tokens": 1869266,
-        "cache_creation_input_tokens": 75943
+        "input_tokens": 66,
+        "output_tokens": 12044,
+        "cache_read_input_tokens": 2427507,
+        "cache_creation_input_tokens": 82924
       },
-      "peak_context_tokens": 89707
+      "peak_context_tokens": 96688
     }
   ],
   "log": {
-    "sha256": "853a5c15a6f4a99610344bee6eed432eab97698494572e5d0c023ba2d0ef0d61",
-    "bytes": 1849995,
-    "lines": 570,
-    "gzip_bytes": 394369,
-    "path": "llm-dlc/traces/0edfd7e0-f25b-4c2b-9f1b-f6d5a4cc7d6e/logs/853a5c15a6f4a99610344bee6eed432eab97698494572e5d0c023ba2d0ef0d61.jsonl.gz"
+    "sha256": "7c657262594237d6db43e4fa134c02a79b4532dd572109ce8402ede25592f6d8",
+    "bytes": 1940510,
+    "lines": 622,
+    "gzip_bytes": 405358,
+    "path": "llm-dlc/traces/0edfd7e0-f25b-4c2b-9f1b-f6d5a4cc7d6e/logs/7c657262594237d6db43e4fa134c02a79b4532dd572109ce8402ede25592f6d8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -90,9 +90,23 @@
       "summary": "Lock reactor-core #3707's inputs and queue its two readiness tasks (verification pending)",
       "body": "The pin job 20261206-041255-pr-reactor-core-3707-pin-d8312cca passed. setup.py lock composed the input lock (pinned, 8 entries, no problems). It holds the mirror, both revisions, four Temurin JDKs and Gradle 8.6 by checksum. The landing's signature is by a key the batch does not hold, so both pins rest on their commit ids. setup.py tasks wrote one readiness operation per task. The jobs are 20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627 (tests-run, FluxReplayTest at both pins) and 20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534 (builds, with the runtime closure for the plan's caller-runtime). Both are in batch pr-reactor-core-3707-140bd9117d4d.",
       "log_sha256": "853a5c15a6f4a99610344bee6eed432eab97698494572e5d0c023ba2d0ef0d61"
+    },
+    {
+      "change_id": "svlrwvkkunnrztvzmllqwvpmmpxwqtpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue reactor-core #3707's two readiness jobs and their operations (verification pending)",
+      "body": "The previous commit held the input lock, the tasks manifest and batch pr-reactor-core-3707-140bd9117d4d, but left out the job files and the readiness operations: this workspace is sparse, and only a plain commit adopts files written outside its view. This commit adds them. The jobs are 20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627 (tests-run, operation 7db7251c…, FluxReplayTest at both pins) and 20261206-041255-pr-reactor-core-3707-pr-3707-caller-runti-fe5f5534 (builds, operation 6c252c2e…, the runtime closure for the plan's caller-runtime).",
+      "log_sha256": "7c657262594237d6db43e4fa134c02a79b4532dd572109ce8402ede25592f6d8"
     }
   ],
   "logs": {
+    "7c657262594237d6db43e4fa134c02a79b4532dd572109ce8402ede25592f6d8": {
+      "bytes": 1940510,
+      "lines": 622,
+      "gzip_bytes": 405358,
+      "url": null
+    },
     "853a5c15a6f4a99610344bee6eed432eab97698494572e5d0c023ba2d0ef0d61": {
       "bytes": 1849995,
       "lines": 570,

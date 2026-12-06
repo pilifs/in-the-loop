@@ -1,0 +1,137 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal for the root build's plugins block, and the repo.spring.io milestone and snapshot repositories the 3.4.x build names for its 3.4.40-SNAPSHOT version), and the Gradle 8.6 distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "RC3707_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "pr-3707: the plan's task caller-runtime (route, observation, checker): the task template's step on the same spec, at the level builds",
+  "consumer": "pr-3707",
+  "describes": {
+    "batch": "pr-reactor-core-3707-140bd9117d4d",
+    "case": "pr-3707",
+    "project": "https://github.com/reactor/reactor-core.git",
+    "pullRequest": "https://github.com/reactor/reactor-core/pull/3707",
+    "revisions": {
+      "parent": "18a2b1518557f3307d6020764b3d6c3a047c8855",
+      "fix": "b4a31a5791fecf39281b9b3f7ec75b0737a4073a"
+    },
+    "task": "caller-runtime",
+    "jdk": "jdk-1.8.0_512",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/case_task.py",
+    "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+    "spec": {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json",
+      "sha256": "14d5cb23ef4d31a0028a735d7de3c6d57bd8ebe003b64b8c346c4cba70592633"
+    },
+    "build": "gradle on JDK 8",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "gradleHome": "the step's own, kept between a resolution's rounds",
+    "runtime": "the runtime closure of reactor-core is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "reactor/reactor-core",
+      "settings": []
+    },
+    "fromPlan": {
+      "task": "caller-runtime",
+      "roles": [
+        "route",
+        "observation",
+        "checker"
+      ],
+      "is": "the task template's step under the name the registered plan looks it up by, with a receipt of its own; the landed tests' own result is the task landed-tests"
+    }
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/reactor-core.git",
+    {
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-8.6-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-8.6-bin.zip",
+      "sha256": "9631d53cf3e74bfa726893aee1f8994fee4e060c401335946dba2156f440f24c"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/pr-reactor-core-3707-140bd9117d4d/input-lock.json",
+    "entries": [
+      "revision:reactor-core@18a2b1518557f3307d6020764b3d6c3a047c8855",
+      "revision:reactor-core@b4a31a5791fecf39281b9b3f7ec75b0737a4073a",
+      "tool:gradle-8.6",
+      "tool:jdk-1.8.0_512",
+      "tool:jdk-11.0.33-10",
+      "tool:jdk-17.0.21-9",
+      "tool:jdk-21.0.13-9-LTS"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}
