@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-041120-pr-jackson-core-1825-review-76244766",
+  "title": "Review https://github.com/fasterxml/jackson-core/pull/1825 on the pinned landed change",
+  "description": "Observe pool ownership and exception dispatch on both original Jackson Core builds. Check the repaired release’s exchange of the exact receiver’s pool reference with null on one serial path.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "target:change-plan",
+      "target:replay",
+      "jvmcontract:prove"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2"
+    ],
+    "proof-generation": [
+      "e875c4c7a657659d04550183e9a30e856056e9f9b68d6a22ffc2037811ed6c30"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1825-0fd665985893-brief"
+    ],
+    "proof-family": [
+      "in-the-loop-concurrency-proof-library"
+    ]
+  },
+  "expected": "Twelve original JVM histories, six paired change-plan checks and the first fix-only strict numbered result with the Jackson and JDK sites, including any product refusal.",
+  "case": "pr-jackson-core-1825-0fd665985893",
+  "batch": {
+    "id": "pr-jackson-core-1825-0fd665985893-proof",
+    "row": "review",
+    "work": "762447666b6e9c86468bd58336f642309b0e1cfd57e4b5e338f0f4986fc95ca8"
+  },
+  "submitted": {
+    "at": "2026-12-06T04:11:20.571815+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "5m",
+    "timeout": "15m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Observe both Jackson deployments and check the first linked release on the fix",
+      "run": "python3 verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/public/adapter/measure_pool.py verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2 fcd23d4dfcd36d5139cf0ccd772974eb14a3c07e2664051b494185068a5e38eb",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/runs"
+  ],
+  "format": 4
+}

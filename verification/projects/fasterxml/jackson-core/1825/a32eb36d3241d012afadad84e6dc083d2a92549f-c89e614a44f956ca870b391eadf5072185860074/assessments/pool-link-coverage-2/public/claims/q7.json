@@ -1,0 +1,22 @@
+{
+  "schema": "example-target-claim/v1",
+  "kind": "property",
+  "property": "linked-release",
+  "statement": "Parent supplies the Q1 public baseline by plain accesses. On the fix the selected exchange must return the exact previous A and leave null in r’s own slot before dispatch to A.releasePooled(r). The strict attempt is fix-only.",
+  "assume": "code == 0",
+  "assert": "result == 1",
+  "observations": [
+    "result",
+    "exception"
+  ],
+  "bounds": {
+    "unwind": 32,
+    "maxArrayLength": 96
+  },
+  "adapter": {
+    "entry": "LinkedRelease#firstRelease(I)I",
+    "mapping": "Construct an exact BufferRecycler, install the sole recording owner, query the link and call the original releaseToPool. Require that owner to receive the identical object once, unlinked at entry and on return. The Q1 control records the public history independently, Q3 checks the empty path and Q5 checks the separate recycler and byte slot. Qualifying the internal exchange also requires the registered instruction and storage bindings.",
+    "correspondence": "owners",
+    "cases": 1
+  }
+}

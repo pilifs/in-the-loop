@@ -1,0 +1,131 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1825",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "entry": "tools.jackson.core.util.BufferRecycler",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "q1"
+      ],
+      "history": "On a fresh r, run link, release, final release. Query the link after each call.",
+      "prediction": "Both pins return r from link. The three (linked, entries) samples are (true,0), (false,1), (false,1). The sole entry is A(r,false) during the first release. All calls return normally.",
+      "basis": "WithPool promises fluent identity and return to the owning pool. The pool contract places unlink before callback. One successful link supplies one return.",
+      "refutation": "A different receiver or argument, a late detach, an extra entry, a wrong sample or an exception.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "r|true:0,false:1,false:1|A(r,false)@2|normal"
+        },
+        "fix": {
+          "return": "r|true:0,false:1,false:1|A(r,false)@2|normal"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "q2"
+      ],
+      "history": "Reverse only the first two calls of Q1. Run release, link, final release. Keep the recorder, queries and final release fixed.",
+      "prediction": "Both pins yield (false,0), (true,0), (false,1). Link returns r. Only the final release enters A(r,false). All calls return normally.",
+      "basis": "The first release sees an empty recycler. The link then creates the sole owner available to the final release.",
+      "refutation": "An entry during the first release, a different ordered trace, a different link return or an exception.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "r|false:0,true:0,false:1|A(r,false)@3|normal"
+        },
+        "fix": {
+          "return": "r|false:0,true:0,false:1|A(r,false)@3|normal"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "q3"
+      ],
+      "history": "Release a fresh, never-linked r once. Query before and after.",
+      "prediction": "Both pins give (false,0) before and after. Release returns normally and the callback log stays empty.",
+      "basis": "Construction supplies no owner to call.",
+      "refutation": "Any callback, linked read or exception.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "false:0,false:0|[]|normal"
+        },
+        "fix": {
+          "return": "false:0,false:0|[]|normal"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Control",
+      "args": [
+        "q4"
+      ],
+      "history": "Link r to A. Try r.withPool(B) with a distinct non-null B, catch the exception, then release.",
+      "prediction": "Both pins reject B with exactly IllegalStateException. At catch the state is (true,0). Release returns normally with (false,1) and only A(r,false).",
+      "basis": "The first owner retains the return right. Public release identifies that owner independently of the exception.",
+      "refutation": "B accepts the second link, another exception class is seen, or the wrong owner, state or count follows.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|true:0,false:1|A(r,false)|normal-release"
+        },
+        "fix": {
+          "return": "IllegalStateException|true:0,false:1|A(r,false)|normal-release"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Challenge",
+      "args": [
+        "q5"
+      ],
+      "history": "Keep Q1’s link and releases on r. Before its first release, park a known byte array in r and link a second exact recycler s to B. Read both recyclers and the byte buffer after that release, then finish Q1 and release s.",
+      "prediction": "Both pins enter A(r,false) first. At its return r is unlinked, s is linked, B has zero entries and r.allocByteBuffer(0) returns the identical marker. The final release on r adds nothing. Releasing s enters B(s,false) once and leaves s unlinked. No call throws.",
+      "basis": "Distinct allocations give two owner cells. The pool link and byte-buffer slot have different public consumers. Their readbacks distinguish an exchange on the wrong receiver or the adjacent live slot.",
+      "refutation": "B fires early, either link state is wrong, the marker differs, or the two callback identities, counts or order differ.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        },
+        "fix": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Remaining defect",
+      "args": [
+        "q6"
+      ],
+      "history": "Repeat Q4, changing only the rejected argument from B to null. Record whether the duplicate-link handler for IllegalStateException ran. Capture any other exception at the outer boundary and release in either case.",
+      "prediction": "Parent enters the handler with exactly IllegalStateException. Fix bypasses it with exactly NullPointerException. Both give (true,0) at catch and then (false,1) with only A(r,false) after a normal release.",
+      "basis": "The parent checks occupancy first. The fix validates the argument first. Q4 controls for ordinary duplicate binding. This is a compatibility prediction for that handler. The API leaves exception precedence for this invalid argument unspecified.",
+      "refutation": "The wrong handler or exception class on either pin, loss of the original link, an early callback or a different subsequent delivery.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "IllegalStateException|duplicate-handler|true:0,false:1|A(r,false)|normal-release"
+        },
+        "fix": {
+          "return": "NullPointerException|outer-handler|true:0,false:1|A(r,false)|normal-release"
+        }
+      }
+    }
+  ]
+}

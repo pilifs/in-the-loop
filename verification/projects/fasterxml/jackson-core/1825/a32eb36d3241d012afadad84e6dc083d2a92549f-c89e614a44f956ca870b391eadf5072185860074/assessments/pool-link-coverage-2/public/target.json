@@ -1,0 +1,81 @@
+{
+  "schema": "example-target/v1",
+  "identity": {
+    "case": "jackson-core-1825-linked-release",
+    "family": "jackson-core",
+    "role": "calibration",
+    "sourceConfidence": "checked-upstream"
+  },
+  "history": {
+    "repository": "https://github.com/FasterXML/jackson-core",
+    "revisions": {
+      "parent": {
+        "commit": "a32eb36d3241d012afadad84e6dc083d2a92549f"
+      },
+      "fix": {
+        "commit": "c89e614a44f956ca870b391eadf5072185860074",
+        "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f"
+      }
+    },
+    "pairs": [
+      {
+        "name": "landing",
+        "kind": "exact-fix",
+        "before": "parent",
+        "after": "fix"
+      }
+    ]
+  },
+  "preparation": {
+    "route": "upstream-build",
+    "jdks": [
+      "21"
+    ],
+    "adapters": [
+      "adapter/LinkedRelease.java",
+      "caller/PublicCaller.java"
+    ],
+    "build": {
+      "tool": "maven",
+      "jdk": "21",
+      "argv": [
+        "mvn",
+        "-B",
+        "-e",
+        "--no-transfer-progress",
+        "package",
+        "dependency:build-classpath",
+        "-DincludeScope=runtime",
+        "-Dmdep.outputFile=target/itl-runtime-classpath.txt"
+      ]
+    },
+    "capturedBuilds": {
+      "fix": "captures/fix.json"
+    }
+  },
+  "tasks": [
+    {
+      "id": "q7-fix",
+      "kind": "prove",
+      "relation": "preservation",
+      "revision": "fix",
+      "target": "tools.jackson.core.util.BufferRecycler#releaseToPool()V",
+      "claim": "claims/q7.json",
+      "engine": "native",
+      "gaps": "strict",
+      "expected": "established"
+    }
+  ],
+  "controls": [
+    {
+      "id": "public-control",
+      "kind": "driver",
+      "path": "driver/OwnershipControl.java"
+    },
+    {
+      "id": "owners",
+      "kind": "oracle",
+      "path": "controls/ownership.json"
+    }
+  ]
+}

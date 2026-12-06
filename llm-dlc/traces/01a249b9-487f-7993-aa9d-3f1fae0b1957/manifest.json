@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a249b9-487f-7993-aa9d-3f1fae0b1957",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool",
+  "client": {
+    "tool": "codex",
+    "version": "0.172.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-06T05:00:09.705Z",
+  "ended": "2026-12-06T05:09:57.891Z",
+  "duration_seconds": 588,
+  "stats": {
+    "turns": 1,
+    "api_calls": 45,
+    "tool_calls": 169,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 170670,
+    "usage": {
+      "input_tokens": 139284,
+      "output_tokens": 21467,
+      "cache_read_input_tokens": 5610880,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 121,
+    "exec": 44,
+    "apply_patch": 4
+  },
+  "files_touched": [
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/public/adapter/LinkedRelease.java",
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/public/adapter/measure_pool.py",
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/public/caller/PublicCaller.java",
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/public/controls/SlotReadback.java",
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/public/driver/OwnershipControl.java"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-06T05:00:09.705Z",
+      "ended": "2026-12-06T05:09:57.891Z",
+      "turns": 1,
+      "api_calls": 45,
+      "usage": {
+        "input_tokens": 139284,
+        "output_tokens": 21467,
+        "cache_read_input_tokens": 5610880,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 170670
+    }
+  ],
+  "log": {
+    "sha256": "8ea6ce20816acc58d1d43d28c340a6aab73bd592ba54bd5c0cb6106866ac9966",
+    "bytes": 1687006,
+    "lines": 398,
+    "gzip_bytes": 383305,
+    "path": "llm-dlc/traces/01a249b9-487f-7993-aa9d-3f1fae0b1957/logs/8ea6ce20816acc58d1d43d28c340a6aab73bd592ba54bd5c0cb6106866ac9966.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mosvpomovmkxkuusslzlzvwxmnwtzqux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue Jackson pool-link ownership checks (verification pending)",
+      "body": "Register the paired serial caller and the fix-only numbered exchange target for Jackson Core #1825 on the exact landed comparison. Preserve all seven original claims and the first frozen plan. The added maintainer question concerns whether callers may rely on the previous duplicate-link exception for a null argument.\n\nJob 20261206-041120-pr-jackson-core-1825-review-76244766 uses the locked Jackson products, runtime dependency and Temurin 21. The public registration, finite oracle, captured build and numbered task passed static validation. All five selected test files passed.",
+      "log_sha256": "8ea6ce20816acc58d1d43d28c340a6aab73bd592ba54bd5c0cb6106866ac9966"
+    }
+  ],
+  "logs": {
+    "8ea6ce20816acc58d1d43d28c340a6aab73bd592ba54bd5c0cb6106866ac9966": {
+      "bytes": 1687006,
+      "lines": 398,
+      "gzip_bytes": 383305,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-42afc590e78a8ca5f6"
+}

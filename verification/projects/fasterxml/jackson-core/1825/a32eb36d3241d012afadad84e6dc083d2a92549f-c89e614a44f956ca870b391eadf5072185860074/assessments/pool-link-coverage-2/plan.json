@@ -12,11 +12,40 @@
   "summary": "Observe pool ownership and exception dispatch on both original Jackson Core builds. Check the repaired release’s exchange of the exact receiver’s pool reference with null on one serial path.",
   "entry": "Use new tools.jackson.core.util.BufferRecycler() and benign RecyclerPool<BufferRecycler> recorders. Record each query, call return, exception class, and actual callback receiver and argument in order. At entry query the argument's linked state. Compare objects by identity.",
   "route": {
-    "kind": "numbered-target",
+    "kind": "public-comparison",
     "setupTask": "caller-runtime",
     "module": ".",
-    "asset": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/target",
-    "qualification": "Record Q1–Q6 on the original JVM on both sides. The only strict Jackson proof target is the linked exchange on the repaired side, Q7. Retain actual JVM observations separately from checked transitions."
+    "asset": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/public",
+    "qualification": "Record Q1–Q6 on the original JVM on both sides. The only strict Jackson proof target is the linked exchange on the repaired side, Q7. Retain actual JVM observations separately from checked transitions.",
+    "provider": "tools.jackson.core.util.BufferRecycler",
+    "runtimeSha256": "321158ae7dd63bdfd7d19f92b48961137125b0757f0f6f4fdc77e4fcc02db4ea",
+    "numberedTarget": {
+      "claim": "q7",
+      "side": "fix",
+      "task": "q7-fix",
+      "target": "target.json",
+      "claimFile": "claims/q7.json",
+      "inputs": {
+        "target.json": "0e0f2b803738713d72ac497bd3146c1e3b96763685a24d027f9bb4a777a011af",
+        "captures/fix.json": "b98bb5fabe2a14612935ea8b151697574ad3179ee0f67502ac46e572624306dd",
+        "adapter/LinkedRelease.java": "5f32404928b7b56b301f143b522e6b9da46fcdb2e195e736229aafad72b87fd7",
+        "controls/ownership.json": "f8b1ccb12436416010c7ee76ed49a7b0008018d2eeedef16ff10caf42fa29caf",
+        "driver/OwnershipControl.java": "9152aa1f87f81f3efe5fdd85363b47be5bcffc2950721309b48317d803f60072",
+        "claims/q7.json": "72749de97b592b8ca2411bf791069f111470402e0221ddd53536172caa49a516",
+        "controls/SlotReadback.java": "40e4907a3378f7bf1f6853236654a6e75639770870a10f1989c21b2f62d886ca"
+      }
+    },
+    "changePlan": {
+      "claims": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6"
+      ],
+      "comparisonSha256": "1ef515eb7cdb18e0afae97117e539c63cc99146b0e9e78992d68a982325120ff"
+    }
   },
   "environments": {
     "compile": {
@@ -397,12 +426,15 @@
       "blocker": "Keep the first missing bytecode or JDK binding and its raw receipt if the qualified transition cannot be reached."
     }
   ],
-  "questions": [],
+  "questions": [
+    "When an already-linked recycler receives withPool(null), should the existing owner take precedence so callers can catch IllegalStateException, or is rejecting null first with NullPointerException the intended behavior?"
+  ],
   "openInputs": [
     "Historical concurrent failures are upstream reports. The first assessment stopped at the setup handoff. This assessment supplies no independent parent concurrency replay.",
     "The selected operation's original strict product receipt and Jackson PC are unknown before the run. Retain the first real stop, even if example 650 succeeded.",
     "Arbitrary histories, multi-actor schedules, callback interference and Java memory-model visibility remain open. Concurrent parser or generator close and eventual scheduling are outside the registration.",
     "Exception precedence for null on an already linked recycler has no documented guarantee. Q6 covers the concrete duplicate-link handler.",
     "Downstream repackaging of release notes is unknown. The proposed correction has no effect on the frozen routing decision."
-  ]
+  ],
+  "priorWork": "The pool recorder adapts the ordered events in Jackson Core #1695 and the argument-identity check in #1693. The exact fixture paths, evidence revisions and the limits of example 650 are recorded in [the case evidence notes](evidence-notes.md)."
 }
