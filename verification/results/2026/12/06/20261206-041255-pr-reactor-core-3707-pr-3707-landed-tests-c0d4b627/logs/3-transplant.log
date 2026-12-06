@@ -1,0 +1,595 @@
+case=pr-3707 step=transplant revision=18a2b1518557f3307d6020764b3d6c3a047c8855 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-1.8.0_512=1.8.0_512, jdk-11.0.33-10=11.0.33+10, jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-1.8.0_512
+main modules: reactor-core; landed test classes at this pin: reactor.core.publisher.FluxReplayTest
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/gradle-dist-8.6/gradle-8.6/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/readiness/7db7251cca124eb3/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem,/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem,/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/mavenlocal-empty --continue :reactor-core:test --tests reactor.core.publisher.FluxReplayTest
+
+Welcome to Gradle 8.6!
+
+Here are the highlights of this release:
+ - Configurable encryption key for configuration cache
+ - Build init improvements
+ - Build authoring improvements
+
+For more details see https://docs.gradle.org/8.6/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.6/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+
+> Configure project :
+JDK Javadoc link for this build is https://docs.oracle.com/javase/8/docs/api/
+3.4.40-SNAPSHOT is a snapshot, will use 3.4.40.BUILD-202612060543 for bnd
+[Spotless] Local run detected, ratchet from origin/3.4.x
+
+> Configure project :reactor-core
+Will download and perform baseline comparison with 3.4.39
+Applying Kotlin conventions to reactor-core
+
+> Configure project :reactor-test
+Will download and perform baseline comparison with 3.4.39
+Applying Kotlin conventions to reactor-test
+
+> Configure project :reactor-tools
+will run mock gradle build from /home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-tools/build/mock-gradle
+
+> Task :reactor-test:processResources NO-SOURCE
+> Task :reactor-core:compileJava9stubsKotlin NO-SOURCE
+
+> Task :reactor-core:compileJava9stubsJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java9stubs/java/lang/StackWalker.java:6: warning: sun.reflect.CallerSensitive is internal proprietary API and may be removed in a future release
+import sun.reflect.CallerSensitive;
+                  ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java9stubs/java/lang/StackWalker.java:17: warning: sun.reflect.CallerSensitive is internal proprietary API and may be removed in a future release
+	@CallerSensitive
+	 ^
+2 warnings
+
+> Task :reactor-core:processJava9stubsResources NO-SOURCE
+> Task :reactor-core:java9stubsClasses
+> Task :reactor-core:processResources
+> Task :reactor-core:processTestResources
+
+> Task :reactor-core:compileKotlin
+w: Language version 1.3 is deprecated and its support will be removed in a future version of Kotlin
+
+> Task :reactor-core:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/Traces.java:25: warning: sun.misc.JavaLangAccess is internal proprietary API and may be removed in a future release
+import sun.misc.JavaLangAccess;
+               ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/Traces.java:26: warning: sun.misc.SharedSecrets is internal proprietary API and may be removed in a future release
+import sun.misc.SharedSecrets;
+               ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:112: warning: [deprecation] reactor.core.publisher.EmitterProcessor in reactor.core.publisher has been deprecated
+			return new EmitterProcessor<>(true, Queues.SMALL_BUFFER_SIZE);
+			           ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:117: warning: [deprecation] reactor.core.publisher.EmitterProcessor in reactor.core.publisher has been deprecated
+			return new EmitterProcessor<>(true, bufferSize);
+			           ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:122: warning: [deprecation] reactor.core.publisher.EmitterProcessor in reactor.core.publisher has been deprecated
+			return new EmitterProcessor<>(autoCancel, bufferSize);
+			           ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:137: warning: [deprecation] reactor.core.publisher.ReplayProcessor in reactor.core.publisher has been deprecated
+			return ReplayProcessor.create();
+			       ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:137: warning: [deprecation] <E>create() in reactor.core.publisher.ReplayProcessor has been deprecated
+			return ReplayProcessor.create();
+			                      ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:142: warning: [deprecation] reactor.core.publisher.ReplayProcessor in reactor.core.publisher has been deprecated
+			return ReplayProcessor.create(batchSize);
+			       ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:142: warning: [deprecation] <E>create(int) in reactor.core.publisher.ReplayProcessor has been deprecated
+			return ReplayProcessor.create(batchSize);
+			                      ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:147: warning: [deprecation] reactor.core.publisher.ReplayProcessor in reactor.core.publisher has been deprecated
+			return ReplayProcessor.cacheLast();
+			       ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:147: warning: [deprecation] <T>cacheLast() in reactor.core.publisher.ReplayProcessor has been deprecated
+			return ReplayProcessor.cacheLast();
+			                      ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:152: warning: [deprecation] reactor.core.publisher.ReplayProcessor in reactor.core.publisher has been deprecated
+			return ReplayProcessor.cacheLastOrDefault(value);
+			       ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:152: warning: [deprecation] <T>cacheLastOrDefault(T) in reactor.core.publisher.ReplayProcessor has been deprecated
+			return ReplayProcessor.cacheLastOrDefault(value);
+			                      ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:157: warning: [deprecation] reactor.core.publisher.ReplayProcessor in reactor.core.publisher has been deprecated
+			return ReplayProcessor.create(historySize);
+			       ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:157: warning: [deprecation] <E>create(int) in reactor.core.publisher.ReplayProcessor has been deprecated
+			return ReplayProcessor.create(historySize);
+			                      ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:162: warning: [deprecation] reactor.core.publisher.ReplayProcessor in reactor.core.publisher has been deprecated
+			return ReplayProcessor.createTimeout(maxAge);
+			       ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:162: warning: [deprecation] <T>createTimeout(java.time.Duration) in reactor.core.publisher.ReplayProcessor has been deprecated
+			return ReplayProcessor.createTimeout(maxAge);
+			                      ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:167: warning: [deprecation] reactor.core.publisher.ReplayProcessor in reactor.core.publisher has been deprecated
+			return ReplayProcessor.createTimeout(maxAge, scheduler);
+			       ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:167: warning: [deprecation] <T>createTimeout(java.time.Duration,reactor.core.scheduler.Scheduler) in reactor.core.publisher.ReplayProcessor has been deprecated
+			return ReplayProcessor.createTimeout(maxAge, scheduler);
+			                      ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:172: warning: [deprecation] reactor.core.publisher.ReplayProcessor in reactor.core.publisher has been deprecated
+			return ReplayProcessor.createSizeAndTimeout(historySize, maxAge);
+			       ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:172: warning: [deprecation] <T>createSizeAndTimeout(int,java.time.Duration) in reactor.core.publisher.ReplayProcessor has been deprecated
+			return ReplayProcessor.createSizeAndTimeout(historySize, maxAge);
+			                      ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:177: warning: [deprecation] reactor.core.publisher.ReplayProcessor in reactor.core.publisher has been deprecated
+			return ReplayProcessor.createSizeAndTimeout(historySize, maxAge, scheduler);
+			       ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:177: warning: [deprecation] <T>createSizeAndTimeout(int,java.time.Duration,reactor.core.scheduler.Scheduler) in reactor.core.publisher.ReplayProcessor has been deprecated
+			return ReplayProcessor.createSizeAndTimeout(historySize, maxAge, scheduler);
+			                      ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:182: warning: [deprecation] reactor.core.publisher.EmitterProcessor in reactor.core.publisher has been deprecated
+			return new EmitterProcessor<>(true, Queues.SMALL_BUFFER_SIZE);
+			           ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/SinksSpecs.java:187: warning: [deprecation] reactor.core.publisher.EmitterProcessor in reactor.core.publisher has been deprecated
+			return new EmitterProcessor<>(autoCancel, bufferSize);
+			           ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/MonoCacheInvalidateIf.java:318: warning: [unchecked] unchecked conversion
+				for (@SuppressWarnings("unchecked") CacheMonoSubscriber<T> inner : SUBSCRIBERS.getAndSet(this, COORDINATOR_DONE)) {
+				                                                                                        ^
+  required: reactor.core.publisher.MonoCacheInvalidateIf.CacheMonoSubscriber<T>
+  found:    reactor.core.publisher.MonoCacheInvalidateIf.CacheMonoSubscriber
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/MonoCacheInvalidateIf.java:331: warning: [unchecked] unchecked conversion
+				for (@SuppressWarnings("unchecked") CacheMonoSubscriber<T> inner : SUBSCRIBERS.getAndSet(this, COORDINATOR_DONE)) {
+				                                                                                        ^
+  required: reactor.core.publisher.MonoCacheInvalidateIf.CacheMonoSubscriber<T>
+  found:    reactor.core.publisher.MonoCacheInvalidateIf.CacheMonoSubscriber
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/MonoCacheInvalidateIf.java:344: warning: [unchecked] unchecked conversion
+				for (@SuppressWarnings("unchecked") CacheMonoSubscriber<T> inner : SUBSCRIBERS.getAndSet(this, COORDINATOR_DONE)) {
+				                                                                                        ^
+  required: reactor.core.publisher.MonoCacheInvalidateIf.CacheMonoSubscriber<T>
+  found:    reactor.core.publisher.MonoCacheInvalidateIf.CacheMonoSubscriber
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/MonoCacheInvalidateWhen.java:257: warning: [unchecked] unchecked conversion
+				for (@SuppressWarnings("unchecked") CacheMonoSubscriber<T> inner : SUBSCRIBERS.getAndSet(this, COORDINATOR_DONE)) {
+				                                                                                        ^
+  required: reactor.core.publisher.MonoCacheInvalidateWhen.CacheMonoSubscriber<T>
+  found:    reactor.core.publisher.MonoCacheInvalidateWhen.CacheMonoSubscriber
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/MonoCacheInvalidateWhen.java:282: warning: [unchecked] unchecked conversion
+				for (@SuppressWarnings("unchecked") CacheMonoSubscriber<T> inner : SUBSCRIBERS.getAndSet(this, COORDINATOR_DONE)) {
+				                                                                                        ^
+  required: reactor.core.publisher.MonoCacheInvalidateWhen.CacheMonoSubscriber<T>
+  found:    reactor.core.publisher.MonoCacheInvalidateWhen.CacheMonoSubscriber
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/Traces.java:178: warning: sun.misc.JavaLangAccess is internal proprietary API and may be removed in a future release
+			static final JavaLangAccess javaLangAccess = SharedSecrets.getJavaLangAccess();
+			             ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/publisher/Traces.java:178: warning: sun.misc.SharedSecrets is internal proprietary API and may be removed in a future release
+			static final JavaLangAccess javaLangAccess = SharedSecrets.getJavaLangAccess();
+			                                             ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/scheduler/ParallelScheduler.java:125: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+	public void start() {
+	            ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/scheduler/Schedulers.java:637: warning: [unchecked] unchecked cast
+			onHandleErrorHooks.put(Schedulers.class.getName() + ".ON_HANDLE_ERROR_ANONYMOUS_PART", (BiConsumer<Thread, Throwable>) subHook);
+			                                                                                                                       ^
+  required: java.util.function.BiConsumer<java.lang.Thread,java.lang.Throwable>
+  found:    java.util.function.BiConsumer<java.lang.Thread,capture#1 of ? super java.lang.Throwable>
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/scheduler/Schedulers.java:1330: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+		public void start() {
+		            ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/scheduler/Schedulers.java:1331: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+			cached.start();
+			      ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/scheduler/DelegateServiceScheduler.java:113: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+	public void start() {
+	            ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/scheduler/BoundedElasticScheduler.java:193: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+	public void start() {
+	            ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/scheduler/ElasticScheduler.java:123: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+	public void start() {
+	            ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/main/java/reactor/core/scheduler/SingleScheduler.java:115: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+	public void start() {
+	            ^
+40 warnings
+
+> Task :reactor-core:classes
+> Task :reactor-core:jar
+
+> Task :reactor-test:compileKotlin
+w: Language version 1.3 is deprecated and its support will be removed in a future version of Kotlin
+
+> Task :reactor-test:compileJava
+> Task :reactor-test:classes
+> Task :reactor-test:jar
+
+> Task :reactor-core:compileTestKotlin
+w: Language version 1.3 is deprecated and its support will be removed in a future version of Kotlin
+
+> Task :reactor-core:compileTestJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:67: warning: [unchecked] unchecked method invocation: method toArray in interface java.util.List is applied to given types
+						Publisher<Tracked>[] sources1 = sources.toArray(new Publisher[0]);
+						                                               ^
+  required: T[]
+  found: org.reactivestreams.Publisher[]
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:67: warning: [unchecked] unchecked conversion
+						Publisher<Tracked>[] sources1 = sources.toArray(new Publisher[0]);
+						                                               ^
+  required: org.reactivestreams.Publisher<reactor.test.MemoryUtils.Tracked>[]
+  found:    org.reactivestreams.Publisher[]
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:70: warning: [unchecked] unchecked cast
+							           for (Object o : (Iterable<Object>) l) {
+							                                              ^
+  required: java.lang.Iterable<java.lang.Object>
+  found:    reactor.util.function.Tuple2
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:78: warning: [unchecked] unchecked method invocation: method toArray in interface java.util.stream.Stream is applied to given types
+						Publisher<Tracked>[] sources1 = sources.stream().map(s -> s.publishOn(Schedulers.immediate())).toArray(Publisher[]::new);
+						                                                                                                      ^
+  required: java.util.function.IntFunction<A[]>
+  found: java.util.function.IntFunction<org.reactivestreams.Publisher[]>
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:78: warning: [unchecked] unchecked conversion
+						Publisher<Tracked>[] sources1 = sources.stream().map(s -> s.publishOn(Schedulers.immediate())).toArray(Publisher[]::new);
+						                                                                                                      ^
+  required: org.reactivestreams.Publisher<reactor.test.MemoryUtils.Tracked>[]
+  found:    org.reactivestreams.Publisher[]
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:81: warning: [unchecked] unchecked cast
+							           for (Object o : (Iterable<Object>) l) {
+							                                              ^
+  required: java.lang.Iterable<java.lang.Object>
+  found:    reactor.util.function.Tuple2
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:96: warning: [unchecked] unchecked method invocation: method toArray in interface java.util.stream.Stream is applied to given types
+						                                       .toArray(Publisher[]::new);
+						                                               ^
+  required: java.util.function.IntFunction<A[]>
+  found: java.util.function.IntFunction<org.reactivestreams.Publisher[]>
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:96: warning: [unchecked] unchecked conversion
+						                                       .toArray(Publisher[]::new);
+						                                               ^
+  required: org.reactivestreams.Publisher<reactor.test.MemoryUtils.Tracked>[]
+  found:    org.reactivestreams.Publisher[]
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:99: warning: [unchecked] unchecked cast
+							           for (Object o : (Iterable<Object>) l) {
+							                                              ^
+  required: java.lang.Iterable<java.lang.Object>
+  found:    reactor.util.function.Tuple2
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:108: warning: [unchecked] unchecked method invocation: method toArray in interface java.util.stream.Stream is applied to given types
+								Stream.concat(sources.stream(), Stream.of(Mono.just(Tracked.RELEASED))).toArray(Publisher[]::new);
+								                                                                               ^
+  required: java.util.function.IntFunction<A[]>
+  found: java.util.function.IntFunction<org.reactivestreams.Publisher[]>
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:108: warning: [unchecked] unchecked conversion
+								Stream.concat(sources.stream(), Stream.of(Mono.just(Tracked.RELEASED))).toArray(Publisher[]::new);
+								                                                                               ^
+  required: org.reactivestreams.Publisher<reactor.test.MemoryUtils.Tracked>[]
+  found:    org.reactivestreams.Publisher[]
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:111: warning: [unchecked] unchecked cast
+							           for (Object o : (Iterable<Object>) l) {
+							                                              ^
+  required: java.lang.Iterable<java.lang.Object>
+  found:    reactor.util.function.Tuple2
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:120: warning: [unchecked] unchecked method invocation: method toArray in interface java.util.stream.Stream is applied to given types
+								Stream.concat(sources.stream().map(f -> f.next()), Stream.of(Mono.just(Tracked.RELEASED))).toArray(Mono[]::new);
+								                                                                                                  ^
+  required: java.util.function.IntFunction<A[]>
+  found: java.util.function.IntFunction<reactor.core.publisher.Mono[]>
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:120: warning: [unchecked] unchecked conversion
+								Stream.concat(sources.stream().map(f -> f.next()), Stream.of(Mono.just(Tracked.RELEASED))).toArray(Mono[]::new);
+								                                                                                                  ^
+  required: reactor.core.publisher.Mono<reactor.test.MemoryUtils.Tracked>[]
+  found:    reactor.core.publisher.Mono[]
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/OnDiscardShouldNotLeakTest.java:123: warning: [unchecked] unchecked cast
+							           for (Object o : (Iterable<Object>) l) {
+							                                              ^
+  required: java.lang.Iterable<java.lang.Object>
+  found:    reactor.util.function.Tuple2
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:754: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).first()
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:756: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(1)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:758: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(2)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:760: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(3)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:762: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(4)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:790: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).first()
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:792: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(1)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:794: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(2)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:796: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(3)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:798: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(4)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:823: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).first()
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:825: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(1)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:827: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(2)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:829: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(3)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:831: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class).element(4)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:860: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:863: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:867: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:872: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:876: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+		assertThat(elapsedList, LongAssert.class)
+		^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:908: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+			assertThat(elapsedList, LongAssert.class)
+			^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxRetryWhenTest.java:911: warning: [deprecation] <ELEMENT,ACTUAL,ELEMENT_ASSERT>assertThat(java.util.List<? extends ELEMENT>,java.lang.Class<ELEMENT_ASSERT>) in org.assertj.core.api.Assertions has been deprecated
+			assertThat(elapsedList, LongAssert.class)
+			^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxBufferTest.java:569: warning: [deprecation] limitRequest(long) in reactor.core.publisher.Flux has been deprecated
+		                        .limitRequest(2)
+		                        ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxBufferTest.java:581: warning: [deprecation] limitRequest(long) in reactor.core.publisher.Flux has been deprecated
+		                        .limitRequest(2)
+		                        ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:75: warning: [unchecked] unchecked call to filter(java.util.function.Predicate<? super T>) as a member of the raw type reactor.core.publisher.Flux
+				return flux.filter(__ -> true);
+				                  ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:106: warning: [unchecked] unchecked call to filter(java.util.function.Predicate<? super T>) as a member of the raw type reactor.core.publisher.Flux
+				return flux.filter(__ -> true)
+				                  ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:118: warning: [unchecked] unchecked call to filter(java.util.function.Predicate<? super T>) as a member of the raw type reactor.core.publisher.Flux
+				return flux.filter(__ -> true)
+				                  ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:132: warning: [unchecked] unchecked conversion
+		Iterable<String> iterable = mock(Iterable.class);
+		                                ^
+  required: java.lang.Iterable<java.lang.String>
+  found:    java.lang.Iterable
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:134: warning: [unchecked] unchecked method invocation: method thenReturn in interface org.mockito.stubbing.OngoingStubbing is applied to given types
+		       .thenReturn(mock(Spliterator.class));
+		                  ^
+  required: T
+  found: java.util.Spliterator
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:134: warning: [unchecked] unchecked conversion
+		       .thenReturn(mock(Spliterator.class));
+		                       ^
+  required: T
+  found:    java.util.Spliterator
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:136: warning: [unchecked] unchecked method invocation: method create in interface reactor.test.StepVerifier is applied to given types
+		StepVerifier.create(
+		                   ^
+  required: org.reactivestreams.Publisher<? extends T>
+  found: reactor.core.publisher.Mono
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:139: warning: [unchecked] unchecked conversion
+				    .next()
+				         ^
+  required: org.reactivestreams.Publisher<? extends T>
+  found:    reactor.core.publisher.Mono
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:149: warning: [unchecked] unchecked conversion
+		Iterable<String> iterable = mock(Iterable.class);
+		                                ^
+  required: java.lang.Iterable<java.lang.String>
+  found:    java.lang.Iterable
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:152: warning: [unchecked] unchecked method invocation: method thenReturn in interface org.mockito.stubbing.OngoingStubbing is applied to given types
+		       .thenReturn(mock);
+		                  ^
+  required: T
+  found: java.util.Spliterator
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:152: warning: [unchecked] unchecked conversion
+		       .thenReturn(mock);
+		                   ^
+  required: T
+  found:    java.util.Spliterator
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:154: warning: [unchecked] unchecked call to tryAdvance(java.util.function.Consumer<? super T>) as a member of the raw type java.util.Spliterator
+		when(mock.tryAdvance(any())).thenThrow();
+		                    ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:156: warning: [unchecked] unchecked method invocation: method create in interface reactor.test.StepVerifier is applied to given types
+		StepVerifier.create(
+		                   ^
+  required: org.reactivestreams.Publisher<? extends T>
+  found: reactor.core.publisher.Mono
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxIterableTest.java:159: warning: [unchecked] unchecked conversion
+				                .next()
+				                     ^
+  required: org.reactivestreams.Publisher<? extends T>
+  found:    reactor.core.publisher.Mono
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFilterFuseableTest.java:181: warning: [unchecked] unchecked call to accept(T) as a member of the raw type java.util.function.Consumer
+					    previousDiscardHandler.accept(discarded);
+					                                 ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFilterFuseableTest.java:304: warning: [unchecked] unchecked call to accept(T) as a member of the raw type java.util.function.Consumer
+					    previousDiscardHandler.accept(discarded);
+					                                 ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxBufferWhenTest.java:605: warning: [deprecation] limitRequest(long) in reactor.core.publisher.Flux has been deprecated
+								  .limitRequest(1))
+								  ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:50: warning: [deprecation] <T>mergeOrdered(int,java.util.Comparator<? super T>,org.reactivestreams.Publisher<? extends T>...) in reactor.core.publisher.Flux has been deprecated
+		Flux.mergeOrdered(prefetch,
+		    ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:62: warning: [deprecation] <T>mergeOrdered(java.util.Comparator<? super T>,org.reactivestreams.Publisher<? extends T>...) in reactor.core.publisher.Flux has been deprecated
+		Flux<Integer> test = Flux.mergeOrdered(Comparator.naturalOrder(),
+		                         ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:73: warning: [deprecation] <T>mergeOrdered(java.util.Comparator<? super T>,org.reactivestreams.Publisher<? extends T>...) in reactor.core.publisher.Flux has been deprecated
+		Flux<Integer> test = Flux.mergeOrdered(Comparator.naturalOrder(),
+		                         ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:85: warning: [deprecation] <I>mergeOrdered(org.reactivestreams.Publisher<? extends I>...) in reactor.core.publisher.Flux has been deprecated
+		Flux<Integer> test = Flux.mergeOrdered(Flux.just(1, 3, 5, 7), Flux.just(2, 4, 6, 8, 10));
+		                         ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:96: warning: [deprecation] <T>mergeOrdered(java.util.Comparator<? super T>,org.reactivestreams.Publisher<? extends T>...) in reactor.core.publisher.Flux has been deprecated
+		Flux<Integer> test = Flux.mergeOrdered(Comparator.naturalOrder(),
+		                         ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:111: warning: [deprecation] <T>mergeOrdered(java.util.Comparator<? super T>,org.reactivestreams.Publisher<? extends T>...) in reactor.core.publisher.Flux has been deprecated
+		Flux<Integer> testZero = Flux.mergeOrdered(Comparator.naturalOrder());
+		                             ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:114: warning: [deprecation] <T>mergeOrdered(java.util.Comparator<? super T>,org.reactivestreams.Publisher<? extends T>...) in reactor.core.publisher.Flux has been deprecated
+		Flux<Integer> testOne = Flux.mergeOrdered(Comparator.naturalOrder(), expectedOne);
+		                            ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:129: warning: [deprecation] mergeOrderedWith(org.reactivestreams.Publisher<? extends T>,java.util.Comparator<? super T>) in reactor.core.publisher.Flux has been deprecated
+		StepVerifier.create(a.mergeOrderedWith(b, nameComparator)
+		                     ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:130: warning: [deprecation] mergeOrderedWith(org.reactivestreams.Publisher<? extends T>,java.util.Comparator<? super T>) in reactor.core.publisher.Flux has been deprecated
+		                     .mergeOrderedWith(c, loginComparator)
+		                     ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:141: warning: [deprecation] mergeOrderedWith(org.reactivestreams.Publisher<? extends T>,java.util.Comparator<? super T>) in reactor.core.publisher.Flux has been deprecated
+		                              .mergeOrderedWith(Flux.just("DD", "CCC"), comparator)
+		                              ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:142: warning: [deprecation] mergeOrderedWith(org.reactivestreams.Publisher<? extends T>,java.util.Comparator<? super T>) in reactor.core.publisher.Flux has been deprecated
+		                              .mergeOrderedWith(Flux.just("E"), comparator);
+		                              ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:153: warning: [deprecation] mergeOrderedWith(org.reactivestreams.Publisher<? extends T>,java.util.Comparator<? super T>) in reactor.core.publisher.Flux has been deprecated
+		                              .mergeOrderedWith(Flux.just("DD", "CCC"), Comparator.naturalOrder())
+		                              ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:154: warning: [deprecation] mergeOrderedWith(org.reactivestreams.Publisher<? extends T>,java.util.Comparator<? super T>) in reactor.core.publisher.Flux has been deprecated
+		                              .mergeOrderedWith(Flux.just("E"), Comparator.naturalOrder());
+		                              ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxMergeOrderedTest.java:164: warning: [deprecation] <T>mergeOrdered(java.util.Comparator<? super T>,org.reactivestreams.Publisher<? extends T>...) in reactor.core.publisher.Flux has been deprecated
+		final Flux<String> flux = Flux.mergeOrdered(Comparator.comparingInt(String::length),
+		                              ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:692: warning: [unchecked] unchecked conversion
+		Iterable<String> iterable = mock(Iterable.class);
+		                                ^
+  required: java.lang.Iterable<java.lang.String>
+  found:    java.lang.Iterable
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:694: warning: [unchecked] unchecked method invocation: method thenReturn in interface org.mockito.stubbing.OngoingStubbing is applied to given types
+		       .thenReturn(mock(Spliterator.class));
+		                  ^
+  required: T
+  found: java.util.Spliterator
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:694: warning: [unchecked] unchecked conversion
+		       .thenReturn(mock(Spliterator.class));
+		                       ^
+  required: T
+  found:    java.util.Spliterator
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:696: warning: [unchecked] unchecked method invocation: method create in interface reactor.test.StepVerifier is applied to given types
+		StepVerifier.create(
+		                   ^
+  required: org.reactivestreams.Publisher<? extends T>
+  found: reactor.core.publisher.Mono
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:701: warning: [unchecked] unchecked conversion
+				                .next()
+				                     ^
+  required: org.reactivestreams.Publisher<? extends T>
+  found:    reactor.core.publisher.Mono
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:711: warning: [unchecked] unchecked conversion
+		Iterable<String> iterable = mock(Iterable.class);
+		                                ^
+  required: java.lang.Iterable<java.lang.String>
+  found:    java.lang.Iterable
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:713: warning: [unchecked] unchecked method invocation: method thenReturn in interface org.mockito.stubbing.OngoingStubbing is applied to given types
+		       .thenReturn(mock(Spliterator.class));
+		                  ^
+  required: T
+  found: java.util.Spliterator
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:713: warning: [unchecked] unchecked conversion
+		       .thenReturn(mock(Spliterator.class));
+		                       ^
+  required: T
+  found:    java.util.Spliterator
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:715: warning: [unchecked] unchecked method invocation: method create in interface reactor.test.StepVerifier is applied to given types
+		StepVerifier.create(
+		                   ^
+  required: org.reactivestreams.Publisher<? extends T>
+  found: reactor.core.publisher.Mono
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:719: warning: [unchecked] unchecked conversion
+				                .next()
+				                     ^
+  required: org.reactivestreams.Publisher<? extends T>
+  found:    reactor.core.publisher.Mono
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:729: warning: [unchecked] unchecked conversion
+		Iterable<String> iterable = mock(Iterable.class);
+		                                ^
+  required: java.lang.Iterable<java.lang.String>
+  found:    java.lang.Iterable
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:732: warning: [unchecked] unchecked method invocation: method thenReturn in interface org.mockito.stubbing.OngoingStubbing is applied to given types
+		       .thenReturn(mock);
+		                  ^
+  required: T
+  found: java.util.Spliterator
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:732: warning: [unchecked] unchecked conversion
+		       .thenReturn(mock);
+		                   ^
+  required: T
+  found:    java.util.Spliterator
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:734: warning: [unchecked] unchecked call to tryAdvance(java.util.function.Consumer<? super T>) as a member of the raw type java.util.Spliterator
+		when(mock.tryAdvance(any())).thenThrow();
+		                    ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:736: warning: [unchecked] unchecked method invocation: method create in interface reactor.test.StepVerifier is applied to given types
+		StepVerifier.create(
+		                   ^
+  required: org.reactivestreams.Publisher<? extends T>
+  found: reactor.core.publisher.Mono
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/publisher/FluxFlattenIterableTest.java:741: warning: [unchecked] unchecked conversion
+				                .next()
+				                     ^
+  required: org.reactivestreams.Publisher<? extends T>
+  found:    reactor.core.publisher.Mono
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/scheduler/AbstractSchedulerTest.java:148: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+		s.start();
+		 ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/scheduler/AbstractSchedulerTest.java:166: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+		scheduler.start();
+		         ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/scheduler/AbstractSchedulerTest.java:362: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+		s.start();
+		 ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/scheduler/AbstractSchedulerTest.java:368: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+		s.start();
+		 ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/scheduler/AbstractSchedulerTest.java:374: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+		s.start();
+		 ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/scheduler/SingleSchedulerTest.java:223: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+		s.start();
+		 ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/scheduler/SchedulersTest.java:790: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+			public void start() {
+			            ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/scheduler/SchedulersTest.java:1114: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+		s.start();
+		 ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/scheduler/SchedulersTest.java:1138: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+		ts.start();
+		  ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/scheduler/ParallelSchedulerTest.java:271: warning: [deprecation] start() in reactor.core.scheduler.Scheduler has been deprecated
+		s.start();
+		 ^
+96 warnings
+
+> Task :reactor-core:testClasses
+
+> Task :reactor-core:test
+Test class reactor.core.publisher.FluxReplayTest
+
+Gradle Test Run :reactor-core:test Results: SUCCESS (55 tests, 55 successes, 0 failures, 0 skipped)
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.6/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 28s
+16 actionable tasks: 16 executed
+build-exit=0
+{"buildExit": 0, "case": "pr-3707", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.12.19.jar", "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"}], "asked": true, "jvms": 1}, "buildOn": "jdk-1.8.0_512", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-1.8.0_512": {"feature": 8, "implementor": "Eclipse Adoptium", "version": "1.8.0_512"}, "jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["reactor.core.publisher.FluxReplayTest"], "reports": 1, "revision": "18a2b1518557f3307d6020764b3d6c3a047c8855", "skipped": 0, "step": "transplant", "tests": 55, "verdict": "passes"}

@@ -1,0 +1,797 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627",
+  "title": "pr-3707: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 4m33s, peak 2.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627.json",
+    "sha256": "e6354120167dc0465eae4b6b8da377eada2fba8c28ca230bf49fa6827b85df66",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627",
+      "title": "pr-3707: landed-tests on the prepared inputs",
+      "description": "A task of the setup pr-reactor-core-3707-140bd9117d4d (request verification/setups/pr-reactor-core-3707-140bd9117d4d/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "pr-reactor-core-3707-140bd9117d4d"
+        ],
+        "proof-line": [
+          "verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a/assessments/frozen-atomic-transfer-1"
+        ],
+        "proof-generation": [
+          "b13408b8749bc635402c4b3cad81f6bcf760f3aa093afd5ff3e4571f528fb318"
+        ],
+        "proof-producer": [
+          "pr-reactor-core-3707-140bd9117d4d-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-reactor-core-3707-140bd9117d4d"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-proof-library"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "pr-3707",
+      "batch": {
+        "id": "pr-reactor-core-3707-140bd9117d4d",
+        "row": "pr-3707-landed-tests",
+        "work": "c0d4b627a638eb8d6a5264260baca4441ac78e92c2d1ed0e7a88dfd75cc137c0"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-06T04:12:55.243520+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json fix verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json parent verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json transplant verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-fix.json",
+        "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-fix.json",
+        "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-parent.json",
+        "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-parent.json",
+        "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "4e30e02304c7bb0bb7f56e01a669ec1711cdc23e",
+  "runnerRoles": {
+    "source": "4e30e02304c7bb0bb7f56e01a669ec1711cdc23e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "048f56836d0739528e1a9125f49d67d31d3dfc0a",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c",
+          "bundleDigest": "3ae309e27daa4f1c8f9487dbfb28be126b218722d3156a22c125f33cf12a6834",
+          "resolvedBy": {
+            "job": "20261206-052742-resolve-7db7251cca12-pr-3707-build-the-j",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "048f56836d0739528e1a9125f49d67d31d3dfc0a",
+        "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-06T05:39:11+00:00",
+  "finishedAt": "2026-12-06T05:44:02+00:00",
+  "wallSeconds": 291.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2304256,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "641bb84083fddb8e9721f36cc84637820a9c1c232340d36ce0552ac72115e6de",
+      "commit": "048f56836d0739528e1a9125f49d67d31d3dfc0a",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2563100672,
+    "wallSeconds": 273.1,
+    "cpuSeconds": 587.6,
+    "memoryOfEstimate": 0.4,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792432640,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json fix verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 92.111,
+      "cpuSeconds": 197.074,
+      "cpuThrottledSeconds": 7.477,
+      "peakMemoryBytes": 2563100672,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 598,
+        "bytes": 83849,
+        "sha256": "61199426cec5c3444cc6352d25129c9ecd673d732d0f24744788b33a43dbe8c3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-fix-9oy6gcz5/tree/reactor-core/src/test/java/reactor/core/schedul",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-fix-9oy6gcz5/tree/reactor-core/src/test/java/reactor/core/schedul",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-fix-9oy6gcz5/tree/reactor-core/src/test/java/reactor/core/schedul",
+        "\t\t\tpublic void start() {",
+        "\t\t\t            ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-fix-9oy6gcz5/tree/reactor-core/src/test/java/reactor/core/schedul",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-fix-9oy6gcz5/tree/reactor-core/src/test/java/reactor/core/schedul",
+        "\t\tts.start();",
+        "\t\t  ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-fix-9oy6gcz5/tree/reactor-core/src/test/java/reactor/core/schedul",
+        "\t\ts.start();",
+        "\t\t ^",
+        "96 warnings",
+        "",
+        "> Task :reactor-core:testClasses",
+        "",
+        "> Task :reactor-core:test",
+        "Test class reactor.core.publisher.FluxReplayTest",
+        "",
+        "Gradle Test Run :reactor-core:test Results: SUCCESS (55 tests, 55 successes, 0 failures, 0 skipped)",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.6/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 30s",
+        "17 actionable tasks: 17 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-3707\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id from th",
+        "binding control on reactor-core-3.4.40-SNAPSHOT.jar: packed again it is bound at the level of its entries; with reactor/core/publisher/FluxReplay$ReplayBuffer.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 10"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "reactor.core.publisher.FluxReplayTest"
+          ],
+          "executed": 55,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json parent verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 90.87,
+      "cpuSeconds": 197.375,
+      "cpuThrottledSeconds": 7.439,
+      "peakMemoryBytes": 2543538176,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 598,
+        "bytes": 84328,
+        "sha256": "a552ce1f71e4182360db68ee22bc6eb105cfc44cf806aabc30313cc20ed15e82",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-parent-8r0x_t4b/tree/reactor-core/src/test/java/reactor/core/sche",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-parent-8r0x_t4b/tree/reactor-core/src/test/java/reactor/core/sche",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-parent-8r0x_t4b/tree/reactor-core/src/test/java/reactor/core/sche",
+        "\t\t\tpublic void start() {",
+        "\t\t\t            ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-parent-8r0x_t4b/tree/reactor-core/src/test/java/reactor/core/sche",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-parent-8r0x_t4b/tree/reactor-core/src/test/java/reactor/core/sche",
+        "\t\tts.start();",
+        "\t\t  ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-parent-8r0x_t4b/tree/reactor-core/src/test/java/reactor/core/sche",
+        "\t\ts.start();",
+        "\t\t ^",
+        "96 warnings",
+        "",
+        "> Task :reactor-core:testClasses",
+        "",
+        "> Task :reactor-core:test",
+        "Test class reactor.core.publisher.FluxReplayTest",
+        "",
+        "Gradle Test Run :reactor-core:test Results: SUCCESS (55 tests, 55 successes, 0 failures, 0 skipped)",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.6/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 29s",
+        "17 actionable tasks: 17 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-3707\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id from th",
+        "binding control on reactor-core-3.4.40-SNAPSHOT.jar: packed again it is bound at the level of its entries; with reactor/core/publisher/FluxReplay$ReplayBuffer.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 10"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json transplant verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 90.131,
+      "cpuSeconds": 193.151,
+      "cpuThrottledSeconds": 8.015,
+      "peakMemoryBytes": 2542329856,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 595,
+        "bytes": 84223,
+        "sha256": "e9124029246421fc7d5aa8a47f1ad5176176acd56a36431cce1a83cd8fd8ecbe",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/",
+        "\t\t\tpublic void start() {",
+        "\t\t\t            ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/",
+        "\t\ts.start();",
+        "\t\t ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/",
+        "\t\tts.start();",
+        "\t\t  ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/work/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/.build-pr-3707-transplant-pyq7xa46/tree/reactor-core/src/test/java/reactor/core/",
+        "\t\ts.start();",
+        "\t\t ^",
+        "96 warnings",
+        "",
+        "> Task :reactor-core:testClasses",
+        "",
+        "> Task :reactor-core:test",
+        "Test class reactor.core.publisher.FluxReplayTest",
+        "",
+        "Gradle Test Run :reactor-core:test Results: SUCCESS (55 tests, 55 successes, 0 failures, 0 skipped)",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.6/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 28s",
+        "16 actionable tasks: 16 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-3707\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.19.jar\", \"sha256\": \"3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-1.8.0_512\", \"checkout\": \"each pin fetched by its id from th"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1118,
+      "sha256": "ba970490809564a91ff86e4aff458b65b83fbff1fd2959bef3af324d37ab259a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 120117,
+      "sha256": "2b0107da2840a1cfe52243da0a292a8d1d508684416a706fd6e01f8d5517a87c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1165,
+      "sha256": "43a2915eb1ed18b9b09996f5d1760bb2e8ade4231199e84670f49d744522ea08",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 120120,
+      "sha256": "3276a052e35b8afb232eec818776d9591e2db50d63c9bd6ec577006c57881e11",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1085,
+      "sha256": "2d02a7042ae7d8badcc4950df6cef97efb241c3a3d2ae011db11a290145e3b78",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-06T05:44:33+00:00",
+    "applied": [
+      "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-fix.json",
+      "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-fix.json",
+      "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-parent.json",
+      "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-parent.json",
+      "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "f99b99f5937b8cd756092bb3aad01b4e885bd8188f1fa1dd8e7798306ebf63e5",
+    "disk": {
+      "resultBytes": 552960,
+      "retainedBytes": 14032896
+    }
+  },
+  "attempt": {
+    "id": "20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627.001.6ab065",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/readiness/7db7251cca124eb3",
+      "env": "RC3707_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/readiness/7db7251cca124eb3/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/readiness/7db7251cca124eb3/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627/001-6ab065/readiness/7db7251cca124eb3/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "3ae309e27daa4f1c8f9487dbfb28be126b218722d3156a22c125f33cf12a6834",
+      "receiptAt": "2026-12-06T05:38:25+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/reactor-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261206-052742-resolve-7db7251cca12-pr-3707-build-the-j",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 17.2,
+  "declared": [
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627.001.6ab065"
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627.001.6ab065"
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627.001.6ab065"
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627.001.6ab065"
+    },
+    {
+      "path": "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-041255-pr-reactor-core-3707-pr-3707-landed-tests-c0d4b627.001.6ab065"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 5175.8,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 291.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 273.1,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 587.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 273.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-06T05:24:09+00:00",
+      "announcedAt": "2026-12-06T05:27:19+00:00",
+      "seenAt": "2026-12-06T05:29:13+00:00",
+      "admittedAt": "2026-12-06T05:39:11+00:00",
+      "startedAt": "2026-12-06T05:39:11+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 190.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 114.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 598.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 902.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261206-052742-resolve-7db7251cca12-pr-3707-build-the-j for readiness 7db7251cca12 has not finished",
+          "at": "2026-12-06T05:29:13+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261206T054402Z-802152dd67d78794",
+      "outputs": "20261206T054402Z-830755a379a8e8a9",
+      "diff": "20261206T054402Z-85466412fea29e38"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 650864427008,
+    "peakBytes": 3842834432,
+    "endBytes": 2946707456,
+    "retainedBytes": 13996032,
+    "samples": 18,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
