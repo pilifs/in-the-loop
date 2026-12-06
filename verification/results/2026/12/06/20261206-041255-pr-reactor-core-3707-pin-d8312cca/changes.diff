@@ -1,0 +1,151 @@
+--- /dev/null
++++ b/verification/setups/pr-reactor-core-3707-140bd9117d4d/pins.json
+@@ -0,0 +1,148 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "pr-reactor-core-3707-140bd9117d4d",
++  "state": "pinned",
++  "pinnedAt": "2026-12-06T05:17:14+00:00",
++  "job": "20261206-041255-pr-reactor-core-3707-pin-d8312cca",
++  "inputs": "b1af563bd512b117556d641301d9f2010c73972ac5e5eecd0175808d6a1a8ec8",
++  "keys": null,
++  "entries": [
++    {
++      "id": "source:reactor-core",
++      "kind": "git-mirror",
++      "name": "reactor-core",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/reactor-core.git",
++      "url": "https://github.com/reactor/reactor-core.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:reactor-core@18a2b1518557f3307d6020764b3d6c3a047c8855",
++      "kind": "revision",
++      "source": "reactor-core",
++      "commit": "18a2b1518557f3307d6020764b3d6c3a047c8855",
++      "cases": [
++        {
++          "case": "pr-3707",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "5f16f745f11414bcce344564f81d0a02261fa0e3",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-8.6-bin.zip",
++        "buildPins": false,
++        "pinnedAs": "tool:gradle-8.6"
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:reactor-core@b4a31a5791fecf39281b9b3f7ec75b0737a4073a",
++      "kind": "revision",
++      "source": "reactor-core",
++      "commit": "b4a31a5791fecf39281b9b3f7ec75b0737a4073a",
++      "cases": [
++        {
++          "case": "pr-3707",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "be19af2c5867eb1640aacb9e1d9e052e90b15389",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-8.6-bin.zip",
++        "buildPins": false,
++        "pinnedAs": "tool:gradle-8.6"
++      },
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "tool:jdk-1.8.0_512",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++      "tree": {
++        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
++        "files": 407,
++        "bytes": 205694412
++      },
++      "release": {
++        "JAVA_VERSION": "1.8.0_512",
++        "IMPLEMENTOR": "Eclipse Adoptium"
++      }
++    },
++    {
++      "id": "tool:jdk-11.0.33-10",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
++      "tree": {
++        "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
++        "files": 488,
++        "bytes": 325799546
++      },
++      "release": {
++        "JAVA_VERSION": "11.0.33",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "11.0.33+10"
++      }
++    },
++    {
++      "id": "tool:jdk-17.0.21-9",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++      "tree": {
++        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++        "files": 454,
++        "bytes": 332654293
++      },
++      "release": {
++        "JAVA_VERSION": "17.0.21",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "17.0.21+9"
++      }
++    },
++    {
++      "id": "tool:jdk-21.0.13-9-LTS",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    },
++    {
++      "id": "tool:gradle-8.6",
++      "kind": "gradle-distribution",
++      "version": "8.6",
++      "wrapperOf": {
++        "source": "reactor-core",
++        "revision": "18a2b1518557f3307d6020764b3d6c3a047c8855",
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-8.6-bin.zip",
++        "buildPins": false
++      },
++      "url": "https://services.gradle.org/distributions/gradle-8.6-bin.zip",
++      "held": {
++        "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/gradle/gradle-8.6-bin.zip",
++        "sha256": "9631d53cf3e74bfa726893aee1f8994fee4e060c401335946dba2156f440f24c",
++        "bytes": 132788867
++      },
++      "sha256": "9631d53cf3e74bfa726893aee1f8994fee4e060c401335946dba2156f440f24c",
++      "pinnedBy": [
++        "the publisher's checksum, kept at ~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/gradle/gradle-8.6-bin.zip.sha256"
++      ],
++      "as": "downloads/gradle-8.6-bin.zip"
++    }
++  ],
++  "problems": []
++}
