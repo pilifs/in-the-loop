@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-041255-pr-reactor-core-3707-pin-d8312cca",
+  "title": "Pin the inputs of the setup pr-reactor-core-3707-140bd9117d4d",
+  "description": "The pin job of the setup request verification/setups/pr-reactor-core-3707-140bd9117d4d/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "pr-reactor-core-3707-140bd9117d4d"
+    ],
+    "proof-line": [
+      "verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a/assessments/frozen-atomic-transfer-1"
+    ],
+    "proof-generation": [
+      "b13408b8749bc635402c4b3cad81f6bcf760f3aa093afd5ff3e4571f528fb318"
+    ],
+    "proof-producer": [
+      "pr-reactor-core-3707-140bd9117d4d-brief-setup"
+    ],
+    "proof-setup": [
+      "verification/setups/pr-reactor-core-3707-140bd9117d4d"
+    ],
+    "proof-family": [
+      "in-the-loop-concurrency-proof-library"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "pr-reactor-core-3707-140bd9117d4d-pin",
+    "row": "pin",
+    "work": "d8312cca92b31f99163441e40bccda3455b7e8af5f1a00c31ec819b9a3739801"
+  },
+  "submitted": {
+    "by": "Proof Workflow",
+    "at": "2026-12-06T04:12:55.243520+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/pr-reactor-core-3707-140bd9117d4d/request.json --run --out verification/setups/pr-reactor-core-3707-140bd9117d4d/pins.json --inputs b1af563bd512b117556d641301d9f2010c73972ac5e5eecd0175808d6a1a8ec8"
+    }
+  ],
+  "outputs": [
+    "verification/setups/pr-reactor-core-3707-140bd9117d4d/pins.json"
+  ]
+}

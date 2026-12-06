@@ -1,0 +1,117 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-reactor-core-3707-140bd9117d4d",
+  "title": "Fix FluxReplay cancel and subscribe race between two Subscribers",
+  "created": "2026-12-06T04:12:55.243520+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "pr-reactor-core-3707-140bd9117d4d"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "pr-3707-landed-tests",
+      "override": {
+        "title": "pr-3707: landed-tests on the prepared inputs",
+        "case": "pr-3707",
+        "description": "A task of the setup pr-reactor-core-3707-140bd9117d4d (request verification/setups/pr-reactor-core-3707-140bd9117d4d/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "7db7251cca124eb39565e5b59f6f945bd224563fc593e4bc51c31d4a1342557c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json fix verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json parent verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json transplant verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-fix.json",
+          "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-fix.json",
+          "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-parent.json",
+          "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/artifacts-parent.json",
+          "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "pr-3707-caller-runtime",
+      "override": {
+        "title": "pr-3707: caller-runtime on the prepared inputs",
+        "case": "pr-3707",
+        "description": "A task of the setup pr-reactor-core-3707-140bd9117d4d (request verification/setups/pr-reactor-core-3707-140bd9117d4d/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "6c252c2eee5d9aef14d886100bcc31b1b048b26b804629794bbf586cb0e69e3b"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-reactor-core-3707-140bd9117d4d/cases/pr-3707.json parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/tests-fix.json",
+          "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/artifacts-fix.json",
+          "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/tests-parent.json",
+          "verification/setups/pr-reactor-core-3707-140bd9117d4d/out/pr-3707/caller-runtime/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}
