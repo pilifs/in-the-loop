@@ -1,0 +1,105 @@
+{
+  "schema": "compiled-public-release-entry/v1",
+  "claims": {
+    "occupied": "q15",
+    "empty": "q16"
+  },
+  "control": {
+    "q15": "q4",
+    "q16": "q3"
+  },
+  "independentControls": [
+    "q3",
+    "q4"
+  ],
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "subject": "subject-717b9bb83eab",
+  "scope": "two public release invocations from instruction zero through typed callback entry or normal return",
+  "roles": {
+    "compile": "caller-runtime",
+    "observation": "caller-runtime",
+    "checker": "caller-runtime",
+    "upstream-test": "landed-tests"
+  },
+  "plan": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/plan.json",
+    "sha256": "d5b5a329c553f06bd21658f4b547af802405c02fd293edd3292fdbb5716acc5c"
+  },
+  "handoff": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/handoff.json",
+    "sha256": "e63e69d1b43a2d4d62b93334d3f1c97011f9c03b2e475261720f1eb51c1cbe0a"
+  },
+  "domain": {
+    "claims": {
+      "occupied": "q15",
+      "empty": "q16"
+    },
+    "implementationSides": [
+      "fix"
+    ],
+    "start": "Each release begins at instruction zero, with empty operand stack, local 0 the same r, and the spare local unassigned. R and L already exist. Safe publication, initialization, sufficient frame space, successful linkage and casts, and sequential consistency for the two exchanges are premises. No other writer or callback-body step is admitted.",
+    "coordinates": "Recover the final static SLOTS and the receiver's final _slots and _poolSlot under its defining loader. Observe actual handle class, GET_AND_SET support and signature, exact Object[] and index, 73 and 32 for this constructor. Public control Q4 identifies the adjacent byte buffer at 33 and a different receiver. Compare each actor's stack operands with the original receiver, array, handle, index and null update.",
+    "composition": "Each actor takes six original preparation steps before its own exchange. Preserve final fields and identity across every peer step, including its array-element clear. Enable an actor's original suffix immediately, including while the peer has executed zero through five preparation steps. Park the occupied winner at its typed callback entry and keep its peer enabled. The empty path ends at its original return. Preserve the mark and actor-labelled model transitions.",
+    "predictions": {
+      "unit": "labelled instruction orders and their prefixes, including the empty prefix; separate domains per initial pool",
+      "occupied": {
+        "initial": [
+          "A",
+          "B"
+        ],
+        "completePerPool": 36933624,
+        "prefixesPerPool": 144570243,
+        "perFirstExchanger": {
+          "lastPeerReturn": 7684248,
+          "lastTypedEntry": 10782564
+        }
+      },
+      "empty": {
+        "complete": 705432,
+        "prefixes": 2704155,
+        "ordersPerLastReturningActor": 352716,
+        "typedEntries": 0
+      }
+    },
+    "oracle": "Verify the retained suffix graph against original classes, independent successor equations and loader evidence. Independently compose each actor's prefix and suffix and count all labelled paths with their multiplicities, the first exchanger, both endpoint orders and the partial histories before either exchange. Retain a witness with peer loads outstanding. Compare event identity even when totals match.",
+    "negativeControls": [
+      "Drop an order with the peer still preparing its operands.",
+      "Substitute a distinct receiver's array of the same length.",
+      "Substitute adjacent index 33 for 32.",
+      "Substitute a bridge or return for typed entry, or swap actor labels, while retaining numerical totals."
+    ],
+    "publication": "Independently label domains, endpoints, evidence digests, original-JVM controls, bound or first unsupported original operation, and the first attempt for each open claim."
+  },
+  "fields": {
+    "handle": "SLOTS",
+    "array": "_slots",
+    "index": "_poolSlot"
+  },
+  "length": 73,
+  "index": 32,
+  "adjacent": 33,
+  "publicEntry": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json",
+    "sha256": "7c7b4cf113905bd7a6762b3eadf3229c7248760087e1b28dea7cf8a785ae8166"
+  },
+  "openHistories": {
+    "q10": "No independent record of the full designated caller history with actor, owner, argument and both normal exits. The recorded callback-entry handoff begins later.",
+    "q11": "The reverse priority needs its own complete original caller recording. The reversed callback-entry handoff begins later.",
+    "q12": "No paired original deque borrower readback after the registered overlapping returns. The serial deque control has one completed release."
+  },
+  "suffixSeal": {
+    "path": "llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/6/results/4ac514872a59855a493c4fa258ec7fb8e8e30dea0101c6018b30280baa651a59.json",
+    "sha256": "34e6f9abb09eeda7b7f190406b755433ea2aff41b9c190f4b18afc1f9847a39e"
+  },
+  "suffixProducer": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/public/adapter/callback_paths.py",
+    "sha256": "adef123bc9561c65bc2acff51c010cb9eef9a2c29331fc8fb83d15145f4653fa"
+  },
+  "firstOutside": {
+    "typed": "PoolFixture$Pool.releasePooled(BufferRecycler) PC 0, before the body",
+    "empty": "original releaseToPool() returned normally at PC 27"
+  }
+}
