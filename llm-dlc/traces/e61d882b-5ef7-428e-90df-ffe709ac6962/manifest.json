@@ -33049,6 +33049,14 @@
       "summary": "Park the family proof-follow-ups",
       "body": "`brief_queue.py families park`: the family proof-follow-ups is given no turn until the queue entry in-the-loop-storage-hardening is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's order (2026-12-07 ~20:25Z, through the advisor; storage released by the user ~22:15Z): after transfer-10, storage-current-drive, then storage-hardening, then proof-follow-ups. proof-follow-ups has started (generate) and cannot be moved behind them, so its family waits for storage-hardening instead of transfer-10.",
       "log_sha256": "6cc9dfb3ae3f3a7d552613e768fb3916841199a9c00bccc6c5231fd2aab13ff1"
+    },
+    {
+      "change_id": "kzwnoqmylnzxnxmosuvuvkqzmwszzqxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lift transfer-10's guard hold and keep the queue log whole after a race with its round staging",
+      "body": "At the user's word (2026-12-07 ~22:15Z: release storage-current-drive, ahead of storage-hardening) the watcher released in-the-loop-proof-storage-current-drive from the dead-letter list, moved in-the-loop-storage-hardening behind it, parked proof-follow-ups' family until storage-hardening is done (it has started and cannot be moved), and set holdAfter=no on in-the-loop-concurrency-transfer-10, whose hold was only the guard for the user's setup enhancements, now landed. That last write met the proving agent's staging of round 1 (brief_queue.py delegate, committed as pvsulloz) in the default working copy, and queue.jsonl conflicted: both sides held the agent's first delegate line, the watcher's side added its set line. Resolved by keeping both in order; the agent's second delegate line (22:14:34), written to the log after the race and left uncommitted, is committed here with it. The queue's state file already held both writes (holdAfter no, round 1 staged).",
+      "log_sha256": "6cc9dfb3ae3f3a7d552613e768fb3916841199a9c00bccc6c5231fd2aab13ff1"
     }
   ],
   "logs": {

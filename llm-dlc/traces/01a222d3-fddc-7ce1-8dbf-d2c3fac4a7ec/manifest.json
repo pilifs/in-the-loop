@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T22:12:44.140Z",
-  "duration_seconds": 800814,
+  "ended": "2026-12-07T22:16:07.179Z",
+  "duration_seconds": 801017,
   "stats": {
     "turns": 76,
-    "api_calls": 2877,
-    "tool_calls": 5810,
-    "tool_errors": 158,
-    "compactions": 7,
+    "api_calls": 2888,
+    "tool_calls": 5845,
+    "tool_errors": 159,
+    "compactions": 8,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7883588,
-      "output_tokens": 1309379,
-      "cache_read_input_tokens": 889076480,
+      "input_tokens": 7946677,
+      "output_tokens": 1316924,
+      "cache_read_input_tokens": 890216960,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2982,
-    "exec": 2653,
+    "Bash": 3007,
+    "exec": 2663,
     "wait": 111,
     "apply_patch": 41,
     "sleep": 10,
@@ -174,24 +174,38 @@
     {
       "index": 7,
       "started": "2026-12-07T20:11:00.599Z",
-      "ended": "2026-12-07T22:12:44.140Z",
+      "ended": "2026-12-07T22:15:00.232Z",
       "turns": 2,
-      "api_calls": 404,
+      "api_calls": 405,
       "usage": {
-        "input_tokens": 403122,
-        "output_tokens": 162318,
-        "cache_read_input_tokens": 126359424,
+        "input_tokens": 403179,
+        "output_tokens": 167463,
+        "cache_read_input_tokens": 126909696,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 550046
+      "peak_context_tokens": 550329
+    },
+    {
+      "index": 8,
+      "started": "2026-12-07T22:15:00.241Z",
+      "ended": "2026-12-07T22:16:07.179Z",
+      "turns": 0,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 63032,
+        "output_tokens": 2400,
+        "cache_read_input_tokens": 590208,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 77996
     }
   ],
   "log": {
-    "sha256": "672d7f96a10f6b2aec9471391db4e350be9f39b571a3b5e4166cdf92831af8a7",
-    "bytes": 47798362,
-    "lines": 21737,
-    "gzip_bytes": 9155457,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/672d7f96a10f6b2aec9471391db4e350be9f39b571a3b5e4166cdf92831af8a7.jsonl.gz"
+    "sha256": "23354f5307e52663c134bb138e729d9912b395795ab2d7bad843a4522c5b77b1",
+    "bytes": 48422119,
+    "lines": 21831,
+    "gzip_bytes": 9320351,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/23354f5307e52663c134bb138e729d9912b395795ab2d7bad843a4522c5b77b1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5634,6 +5648,22 @@
       "summary": "Park the family proof-follow-ups",
       "body": "`brief_queue.py families park`: the family proof-follow-ups is given no turn until the queue entry in-the-loop-storage-hardening is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's order (2026-12-07 ~20:25Z, through the advisor; storage released by the user ~22:15Z): after transfer-10, storage-current-drive, then storage-hardening, then proof-follow-ups. proof-follow-ups has started (generate) and cannot be moved behind them, so its family waits for storage-hardening instead of transfer-10.",
       "log_sha256": "672d7f96a10f6b2aec9471391db4e350be9f39b571a3b5e4166cdf92831af8a7"
+    },
+    {
+      "change_id": "pvsullozqryurynnttzymmxlsukurqny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage round 1 of in-the-loop-concurrency-transfer-10",
+      "body": "The brief in-the-loop-concurrency-transfer-10 declared its round 1 (10 position(s), 10 membership(s), plan bf09d2bb5e39). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
+      "log_sha256": "23354f5307e52663c134bb138e729d9912b395795ab2d7bad843a4522c5b77b1"
+    },
+    {
+      "change_id": "kzwnoqmylnzxnxmosuvuvkqzmwszzqxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lift transfer-10's guard hold and keep the queue log whole after a race with its round staging",
+      "body": "At the user's word (2026-12-07 ~22:15Z: release storage-current-drive, ahead of storage-hardening) the watcher released in-the-loop-proof-storage-current-drive from the dead-letter list, moved in-the-loop-storage-hardening behind it, parked proof-follow-ups' family until storage-hardening is done (it has started and cannot be moved), and set holdAfter=no on in-the-loop-concurrency-transfer-10, whose hold was only the guard for the user's setup enhancements, now landed. That last write met the proving agent's staging of round 1 (brief_queue.py delegate, committed as pvsulloz) in the default working copy, and queue.jsonl conflicted: both sides held the agent's first delegate line, the watcher's side added its set line. Resolved by keeping both in order; the agent's second delegate line (22:14:34), written to the log after the race and left uncommitted, is committed here with it. The queue's state file already held both writes (holdAfter no, round 1 staged).",
+      "log_sha256": "23354f5307e52663c134bb138e729d9912b395795ab2d7bad843a4522c5b77b1"
     }
   ],
   "logs": {
@@ -5804,6 +5834,12 @@
       "lines": 2204,
       "gzip_bytes": 820157,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/22e93666bb3d6bdafeb27c28bd9f637ed9e2971ac740bb2d0809fc6f0346c1aa.jsonl.gz"
+    },
+    "23354f5307e52663c134bb138e729d9912b395795ab2d7bad843a4522c5b77b1": {
+      "bytes": 48422119,
+      "lines": 21831,
+      "gzip_bytes": 9320351,
+      "url": null
     },
     "25fc6239e047793a973f9b4323656ba2295d20c849468c67102119d04e8d5051": {
       "bytes": 35102970,
