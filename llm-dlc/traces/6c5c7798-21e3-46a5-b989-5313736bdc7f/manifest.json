@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T17:10:20.849Z",
-  "duration_seconds": 1899774,
+  "ended": "2026-12-07T17:27:18.547Z",
+  "duration_seconds": 1900792,
   "stats": {
-    "turns": 3241,
-    "api_calls": 14008,
-    "tool_calls": 12260,
+    "turns": 3242,
+    "api_calls": 14023,
+    "tool_calls": 12273,
     "tool_errors": 128,
     "compactions": 33,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 34880,
-      "output_tokens": 5586597,
-      "cache_read_input_tokens": 4537348675,
-      "cache_creation_input_tokens": 19177080
+      "input_tokens": 34912,
+      "output_tokens": 5592574,
+      "cache_read_input_tokens": 4539607815,
+      "cache_creation_input_tokens": 19188884
     }
   },
   "tools": {
-    "Bash": 11724,
-    "SendMessage": 276,
+    "Bash": 11736,
+    "SendMessage": 277,
     "Edit": 80,
     "ToolSearch": 40,
     "Read": 37,
@@ -49,6 +49,28 @@
     "/tmp/claude-1001/-home-user-code-in-the-loop/6c5c7798-21e3-46a5-b989-5313736bdc7f/scratchpad/r2_smoke.py",
     "/tmp/claude-1001/-home-user-code-in-the-loop/6c5c7798-21e3-46a5-b989-5313736bdc7f/scratchpad/vf-054.md",
     "/tmp/claude-1001/-home-user-code-in-the-loop/6c5c7798-21e3-46a5-b989-5313736bdc7f/scratchpad/where_tracked.py",
+    "CLAUDE.md",
+    "examples/schema/result.schema.json",
+    "examples/schema/target.schema.json",
+    "examples/tools/scaffold_example.py",
+    "examples/tools/targets/test_acceptance.py",
+    "examples/tools/test_scaffold_example.py",
+    "examples/tools/validate_example.py",
+    "jobs/assembly_records.py",
+    "llm-dlc/loops/domain-foundations-strategy.md",
+    "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief.md",
+    "llm-dlc/operating-notes.md",
+    "llm-dlc/prove-plan.schema.json",
+    "llm-dlc/tools/brief_queue.py",
+    "llm-dlc/tools/single_run.py",
+    "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/test_brief_queue.py",
+    "llm-dlc/tools/test_brief_run.py",
+    "llm-dlc/tools/test_proof_line.py",
+    "llm-dlc/tools/test_review.py",
+    "llm-dlc/tools/test_single_run.py",
+    "verification/findings.md",
+    "verification/test_pipeline.py",
     "~/.cache/in-the-loop/notes/junit-6281-refutation-check.md",
     "~/.cache/in-the-loop/r2-originals-setup.md",
     "~/.cache/in-the-loop/tmp/domain-foundations-continue-2.txt",
@@ -72,28 +94,6 @@
     "~/code/in-the-loop-prove-setup/verification/default_tests.py",
     "~/code/in-the-loop-prove-setup/verification/pipeline.py",
     "~/code/in-the-loop-prove-setup/verification/test_default_tests.py",
-    "~/code/in-the-loop/CLAUDE.md",
-    "~/code/in-the-loop/examples/schema/result.schema.json",
-    "~/code/in-the-loop/examples/schema/target.schema.json",
-    "~/code/in-the-loop/examples/tools/scaffold_example.py",
-    "~/code/in-the-loop/examples/tools/targets/test_acceptance.py",
-    "~/code/in-the-loop/examples/tools/test_scaffold_example.py",
-    "~/code/in-the-loop/examples/tools/validate_example.py",
-    "~/code/in-the-loop/jobs/assembly_records.py",
-    "~/code/in-the-loop/llm-dlc/loops/domain-foundations-strategy.md",
-    "~/code/in-the-loop/llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief.md",
-    "~/code/in-the-loop/llm-dlc/operating-notes.md",
-    "~/code/in-the-loop/llm-dlc/prove-plan.schema.json",
-    "~/code/in-the-loop/llm-dlc/tools/brief_queue.py",
-    "~/code/in-the-loop/llm-dlc/tools/single_run.py",
-    "~/code/in-the-loop/llm-dlc/tools/sync.py",
-    "~/code/in-the-loop/llm-dlc/tools/test_brief_queue.py",
-    "~/code/in-the-loop/llm-dlc/tools/test_brief_run.py",
-    "~/code/in-the-loop/llm-dlc/tools/test_proof_line.py",
-    "~/code/in-the-loop/llm-dlc/tools/test_review.py",
-    "~/code/in-the-loop/llm-dlc/tools/test_single_run.py",
-    "~/code/in-the-loop/verification/findings.md",
-    "~/code/in-the-loop/verification/test_pipeline.py",
     "~/code/resume-in-the-loop.sh",
     "~/code/scripts/analysis/apache-kafka-30-pr-project-affinity-brief.md",
     "~/code/scripts/analysis/java-pr-toolchain-follow-up-brief.md",
@@ -566,24 +566,24 @@
     {
       "index": 33,
       "started": "2026-12-07T16:14:22.186Z",
-      "ended": "2026-12-07T17:10:20.849Z",
-      "turns": 5,
-      "api_calls": 24,
+      "ended": "2026-12-07T17:27:18.547Z",
+      "turns": 6,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 58,
-        "output_tokens": 11639,
-        "cache_read_input_tokens": 3152032,
-        "cache_creation_input_tokens": 128769
+        "input_tokens": 90,
+        "output_tokens": 17616,
+        "cache_read_input_tokens": 5411172,
+        "cache_creation_input_tokens": 140573
       },
-      "peak_context_tokens": 144902
+      "peak_context_tokens": 156706
     }
   ],
   "log": {
-    "sha256": "4abcd772790c75547e08e800e212264870d66e64b088cff56fa4855664c728ff",
-    "bytes": 218312467,
-    "lines": 126294,
-    "gzip_bytes": 34687339,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4abcd772790c75547e08e800e212264870d66e64b088cff56fa4855664c728ff.jsonl.gz"
+    "sha256": "01504359803dbac1f7c0401e3649686441c0eeedc04cd8367169f48b93c36641",
+    "bytes": 218533590,
+    "lines": 126447,
+    "gzip_bytes": 34718566,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/01504359803dbac1f7c0401e3649686441c0eeedc04cd8367169f48b93c36641.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -36573,51 +36573,67 @@
     },
     {
       "change_id": "zrqxoxmoutmzworlkukkuutrnxsltqnq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6ca7cb0250840243134786f82bc7e8bceed58563",
+      "immutable": true,
       "summary": "Record the watcher's decisions on in-the-loop-concurrency-transfer-10-setup",
       "body": "The watcher's verdicts on the single-agent run in-the-loop-concurrency-transfer-10-setup (llm-dlc/decisions/single-in-the-loop-concurrency-transfer-10-setup.jsonl), committed before the run lands, with the brief queue's log.",
       "log_sha256": "d0a8fa319c79828f7677596a971c89da71fe404271e3521d4c3204265933cb28"
     },
     {
       "change_id": "uulqklruptkwpkvomzzqqyvnztkkmnor",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9d1d754ae61b6df8ef84c6cbb15d2018fb8e7f8f",
+      "immutable": true,
       "summary": "Number the findings the landing brought",
       "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-concurrency-library-resume is VF-127. The ids were rewritten in 1 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
       "log_sha256": "d0a8fa319c79828f7677596a971c89da71fe404271e3521d4c3204265933cb28"
     },
     {
       "change_id": "vtlpxlknmpvxqpmnvtpztnuptozylmrn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9146afda897a693fce1784b2d9974fd6b1d2f8ca",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "d0a8fa319c79828f7677596a971c89da71fe404271e3521d4c3204265933cb28"
     },
     {
       "change_id": "qttqskstqulxwkmsoryyymrrqnntznxq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8e48644a803df84e0ca233eea08ef0d45a6025d0",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-023956-concurrency-transfer-pin-0bb26033: passed: 1 passed step(s) in 3.6s, peak 1.4 GiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "16396f0f6268e7e02d94605655906e670444bd4729be7dcd4720c68e9d2ca47f"
     },
     {
       "change_id": "wmvvqzrtryysztqszpsmrtztzxvulvru",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ae72ee6aa28a1e101d1fd7490dee7c7ba505645e",
+      "immutable": true,
       "summary": "Point promotion-log-throughput at the services refactor step 3 extracted",
       "body": "At the user's word (2026-12-07), section 0 of in-the-loop-promotion-log-throughput gains one item. The parallel publisher builds on served_logs.py (served-log fetching and digest verification), git_objects.py (the batched Git object reader) and trace_store.py (manifests and upload receipts), and extends them rather than writing a second implementation. The uploader is moved out of sync.py first, as a pure move gated by the replays, if the publisher needs it. Dependencies are bound as sync_interfaces.py does: a declared Protocol and a builder tested against it, never the sync module. The source in ~/code/scripts/analysis/ has the same text.",
       "log_sha256": "4abcd772790c75547e08e800e212264870d66e64b088cff56fa4855664c728ff"
     },
     {
       "change_id": "townkyxvovoxuvtuvpuxkrplrxvsusxk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "81e7ba283d3857ef80f63579bb4f938da3ba63b9",
+      "immutable": true,
       "summary": "Merge the promotion-log brief's instruction to build on the refactor's modules",
       "body": "Brings change wmvvqzrtryys (ff24b64ef62d) onto the default line: section 0 of llm-dlc/loops/in-the-loop-promotion-log-throughput-brief.md gains one item, at the user's word (written by the advisor, 2026-12-07): build on refactor step 3's served_logs.py, git_objects.py and trace_store.py, extending them rather than duplicating them; if the publisher needs the uploader, first move it out of sync.py as a pure move; and bind dependencies through a declared Protocol and a tested builder, as sync_interfaces.py does, never through the sync module. The queue's settings for the brief are unchanged. The advisor's trace manifest was taken from its side and the generated trace files regenerated. Merged in the merge-fixes workspace while transfer-10's setup ran, so the default workspace never held an uncommitted two-parent merge.",
       "log_sha256": "4abcd772790c75547e08e800e212264870d66e64b088cff56fa4855664c728ff"
+    },
+    {
+      "change_id": "zzqpwrzkqtstyuyptxqxxzzovqoslrnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the concurrency-transfer-10 pins, expand all ten cases and pin their tools (verification pending)",
+      "body": "The first pin job (20261206-023956-concurrency-transfer-pin-0cc27522) passed; setup.py lock composed the input lock from it (35 entries, no problems). Commons Pool's parent is signed by a key outside the batch's keys, and Flink's pins and Lucene's parent are unsigned, so those are pinned by id alone. expand then wrote the nine remaining case specs: tests-run for Commons Pool, RxJava, Hadoop, Flink and Resilience4j (and JUnit, from before), builds for Pulsar, Vert.x, Lucene and Ratis, whose landings have no test class; judgments J7-J10 record why builds is enough there. expand added Maven 3.10.0, Gradle 9.3.1/9.4.1/9.5.1/9.9.2 and JDK 11 to the tools, so the request is pinned again.",
+      "log_sha256": "01504359803dbac1f7c0401e3649686441c0eeedc04cd8367169f48b93c36641"
+    },
+    {
+      "change_id": "sotrmyolumunpzwzxuworllpwykrzrxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "01504359803dbac1f7c0401e3649686441c0eeedc04cd8367169f48b93c36641"
     }
   ],
   "logs": {
@@ -36668,6 +36684,12 @@
       "lines": 48371,
       "gzip_bytes": 13526680,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/011d93f108fb748ac90c41e4867fecd6ce34ce19444bf2fcbaa498af3540a895.jsonl.gz"
+    },
+    "01504359803dbac1f7c0401e3649686441c0eeedc04cd8367169f48b93c36641": {
+      "bytes": 218533590,
+      "lines": 126447,
+      "gzip_bytes": 34718566,
+      "url": null
     },
     "01b3de15dbe8dc09244fa77ffad5833a364e4ef8f8e18996f468dd572369326a": {
       "bytes": 102896564,

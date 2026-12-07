@@ -25,3 +25,16 @@ JDK 21 as its two earlier setups found; `github.com/eclipse-vertx/` named althou
 (GitHub's web-flow key) for signatures; a larger estimate for the pin job, which clones Hadoop, Flink and Pulsar.
 
 No comparison or plan exists for any case yet: the brief leaves creating them to the domain run.
+
+## How it went
+
+The first pin job (`20261206-023956-concurrency-transfer-pin-0cc27522`) passed and cloned or deepened all ten
+mirrors; the lock holds every revision. Most are verified against GitHub's web-flow key. Commons Pool's parent
+is signed by a key the batch does not hold (`530AA5F25C25011F`, not looked up), and Flink's two pins and Lucene's
+parent carry no signature: those revisions are pinned by their ids alone.
+
+`expand` then read each build at its pins. Six cases run their landed tests (`tests-run`): Commons Pool, RxJava,
+Hadoop, JUnit, Flink and Resilience4j. Four have no landed test class and are at `builds`: Pulsar, Vert.x, Lucene
+and Ratis. The brief's properties for those are the domain agent's own observers, so no upstream test was put in
+the template's place (J7–J10). Pulsar builds with Gradle at these pins; Resilience4j's build agrees with J4
+(JDK 21). The tools `expand` added (Maven 3.10.0, four Gradle releases, JDK 11) are pinned by a second pin job.

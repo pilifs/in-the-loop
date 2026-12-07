@@ -35,5 +35,37 @@
     "what": "The pin job is estimated at 2 CPUs, 3G and 60 minutes (pinResources) instead of the default 1 CPU, 1G, 5 minutes.",
     "why": "It clones five full mirrors this machine lacks, three of them large histories (apache/hadoop, apache/flink, apache/pulsar), and fetches the pins into five shallow mirrors; git's index-pack on those packs takes more than 1G and far more than five minutes.",
     "at": "2026-12-06T02:40:34+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Accept the template's builds level for Pulsar (landed-tests with no test class to run), and name no upstream test class in its place.",
+    "why": "The PR changed one production file and added no test, as the brief says. The brief's T2 properties (recording executor, future identity, the induction over eviction epochs) are the domain agent's own observers on RangeEntryCacheManagerImpl, so what setup owes them is both sides built with the managed-ledger module's runtime closure kept; choosing an existing Pulsar test to stand as a regression check would be a design decision the brief leaves to the domain work.",
+    "case": "t2-pulsar-25988",
+    "rely": "may",
+    "at": "2026-12-07T17:06:25+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Accept the template's builds level for Vert.x (the landing changed no test class), and name no upstream test class in its place.",
+    "why": "The brief's T5 property is a stack conservation history the domain agent builds on HybridJacksonPool.StripedLockFreePool itself; the PR brought no regression test to run. Both sides built with vertx-core's runtime closure kept is what a proof needs from setup. The Java 21 v3 variant is compiled in the same module, so the build covers it; whether to bind it is the brief's separate charge.",
+    "case": "t5-vertx-6112",
+    "rely": "may",
+    "at": "2026-12-07T17:06:25+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Accept the template's builds level for Lucene (no test added by the PR), and name no upstream test class in its place.",
+    "why": "The brief says the PR added no regression test and asks for a serial accounting oracle and a deliberately split update as controls, which the domain agent writes. Setup's part is lucene/core built on both sides with its runtime closure kept on the pinned JDK, where the brief's byte increments are measured.",
+    "case": "x2-lucene-15590",
+    "rely": "may",
+    "at": "2026-12-07T17:06:25+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Accept the template's builds level for Ratis (one production file changed, no test class), and name no upstream test class in its place.",
+    "why": "The brief's X3 property is a lock/join cycle the product derives from SegmentedRaftLog and AwaitToRun bound as they are; the PR documents stacks, not a test. Both sides built with ratis-server's runtime closure (which holds ratis-common) is what setup owes; the controls are the domain agent's.",
+    "case": "x3-ratis-1617",
+    "rely": "may",
+    "at": "2026-12-07T17:06:26+00:00"
   }
 ]
