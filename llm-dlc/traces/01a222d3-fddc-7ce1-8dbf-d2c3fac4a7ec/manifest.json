@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T20:08:13.905Z",
-  "duration_seconds": 793344,
+  "ended": "2026-12-07T20:19:55.509Z",
+  "duration_seconds": 794045,
   "stats": {
     "turns": 74,
-    "api_calls": 2472,
-    "tool_calls": 5073,
-    "tool_errors": 140,
-    "compactions": 6,
+    "api_calls": 2519,
+    "tool_calls": 5172,
+    "tool_errors": 145,
+    "compactions": 7,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7480386,
-      "output_tokens": 1141212,
-      "cache_read_input_tokens": 762166400,
+      "input_tokens": 7620461,
+      "output_tokens": 1166287,
+      "cache_read_input_tokens": 768329856,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2647,
-    "exec": 2289,
+    "Bash": 2700,
+    "exec": 2335,
     "wait": 74,
     "apply_patch": 41,
     "sleep": 10,
@@ -160,24 +160,38 @@
     {
       "index": 6,
       "started": "2026-12-07T18:07:23.821Z",
-      "ended": "2026-12-07T20:08:13.905Z",
+      "ended": "2026-12-07T20:11:00.586Z",
       "turns": 4,
-      "api_calls": 290,
+      "api_calls": 291,
       "usage": {
-        "input_tokens": 407758,
-        "output_tokens": 151667,
-        "cache_read_input_tokens": 88532352,
+        "input_tokens": 407838,
+        "output_tokens": 157516,
+        "cache_read_input_tokens": 89083008,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 550010
+      "peak_context_tokens": 550736
+    },
+    {
+      "index": 7,
+      "started": "2026-12-07T20:11:00.599Z",
+      "ended": "2026-12-07T20:19:55.509Z",
+      "turns": 0,
+      "api_calls": 46,
+      "usage": {
+        "input_tokens": 139995,
+        "output_tokens": 19226,
+        "cache_read_input_tokens": 5612800,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 169380
     }
   ],
   "log": {
-    "sha256": "8a85a0d8ca7decf9a78293d029cb1fb8cf9ef796c6d728d84b17ac056fe3dffa",
-    "bytes": 42095179,
-    "lines": 18735,
-    "gzip_bytes": 8145157,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/8a85a0d8ca7decf9a78293d029cb1fb8cf9ef796c6d728d84b17ac056fe3dffa.jsonl.gz"
+    "sha256": "894609f5a136c8273b550444e6fa24ec050b3a89edbd41fa505bcd5f21939cff",
+    "bytes": 43646297,
+    "lines": 19085,
+    "gzip_bytes": 8483472,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/894609f5a136c8273b550444e6fa24ec050b3a89edbd41fa505bcd5f21939cff.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5159,195 +5173,211 @@
     },
     {
       "change_id": "xnkwsuousrknmvswvrlptxnwxullorvl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "62530e2e2eadc313d022a513e9cde108b5e42455",
+      "immutable": true,
       "summary": "Ask for Vert.x's landed-tests on its rebuilt inputs and record RxJava's readiness for concurrency-transfer-10 (verification pending)",
       "body": "RxJava's readiness (receipt 4e5175f25385, job 20261206-023956-concurrency-transfer-t3-rxjava-8405-lande-06aaeb39) passed at tests-run on Temurin 26: the one test of the landed class SubscriptionArbiterIsolatedTest, the brief's public oracle for T3, executed offline at the fix; the parent side is build-only because the parent has no copy of the class (judgment J16). Vert.x's rebuilt inputs (receipt 58d362942eea, job ...-t5-vertx-6112-rebuil-4d70a6e0) passed: vertx-dependencies at 03669e5e384e and vertx-codegen at 81dcd0f8d383 are rebuilt into one kept tree of 24 files, a reconstruction from their own repositories, not what Vert.x published.\n\nsetup.py tasks, run again once the rebuild's receipt was ready, wrote Vert.x's landed-tests on that tree (operation 456cc9f17411, at builds as J8 set). The submitted manifest kept the batch's other ten jobs and wrote job 20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0, superseding 39650ff7, which was withheld for the missing 5.1.0-SNAPSHOT. The setup record and its page were rewritten with setup.py record --into: 11 tasks asked, 8 ready, 3 not ready (Vert.x landed-tests pending; Flink and Ratis withheld under J13), 16 judgments.",
       "log_sha256": "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b"
     },
     {
       "change_id": "kvyptlukxtuozyqyrwqwovvtsyxwulvq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7d6deb4e0fc6c1e89dad9026748fe228785ea422",
+      "immutable": true,
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "47ad46f96879c54871313a4073c935f48cf6303b39f612f7aea3234e0e58d5be"
     },
     {
       "change_id": "upzuxzvqqnqruqqvwztoqxwvnvpxysuo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a680ab1b5dbbe2229440293eadc1129eb1fc40da",
+      "immutable": true,
       "summary": "Record the watcher's eighth decision on transfer-10's setup run",
       "body": "Commits D008 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 19:37Z, when all that was left for the setup was Vert.x's landed-tests job on its rebuilt inputs, still out.",
       "log_sha256": "ef4cb57428e5842488c163c2df866cbc3e40f0bb8bd703d3a0ff4e92deb50c74"
     },
     {
       "change_id": "ywqkpqoxoywruyomvrsnqzmypylyusqm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7ba0912ee19dffb2e549bd2eadb2468b2f8532e0",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-193531-resolve-456cc9f17411-t5-vertx-6112-build: passed: 1 passed step(s) in 2m17s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "9700a37598f13ff0a2dfd603925c3564d06cff024d6196ab42c39647042b62c5"
     },
     {
       "change_id": "vqwtrmsptkswzstsswxwsovsnxntxskk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7981af8e5358b0f275218074d50627cda26571b7",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0: passed: 3 passed step(s) in 1m37s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b"
     },
     {
       "change_id": "xzyzmxurwzxxnplvxsmtpmysoutynoro",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e866235427070be8037689bfeabce7324cbcacaf",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
       "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b"
     },
     {
       "change_id": "pukotryvkqrlnunqloltztpmunvnyrvz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "888c5060bea265e8a61a5bc6b015005518709d20",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-023956-concurrency-transfer-pin-027311b9: passed: 1 passed step(s) in 4.6s, peak 1.1 GiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "a284bf7bdb3ed30a8b4705fef771bcd36441392920f4eeab5497043bbb4c49c2"
     },
     {
       "change_id": "xsknpqquovtsvuqvqomumtrmqkyzvqyo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6319874245203025e1042354688a0ea1751b27b3",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276: passed: 1 passed step(s) in 7.0s, peak 57.7 MiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "925ce3f8cc4f05ca965dbd0b6cb2bef44568ddd98c710de4a05fd515ec7cccdd"
     },
     {
       "change_id": "nlzzpmwotvtlrrqznprywsmxvlpppyll",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3b822164f17c798a3b911f2277e73cfb360baab3",
+      "immutable": true,
       "summary": "Record the watcher's ninth decision on transfer-10's setup run",
       "body": "Commits D009 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 19:55Z, when all that was left for the setup was the released-input match for Ratis's parent, still out.",
       "log_sha256": "8ef4cdb36c3ae9958572bca9326a8125bf0f1a7e3f2d5abbb92d17b319177e68"
     },
     {
       "change_id": "qmskqrqskzolzzppuqmzqwqlzzoulywz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2b7283fde97b45e4e5bd9d128e96268f24f1d198",
+      "immutable": true,
       "summary": "Pin the trace and queue tool import layers and cycle limits",
       "body": "Check all local Python imports, including imports inside functions and package imports. Record the cross-layer edges, edges participating in cycles and deferred import counts on the pre-refactor line. The workflow corpus and architecture checks pass on this baseline.",
       "log_sha256": "bf29a553bfd317b00bf170eb55e835b57737e9d6378c7e09df0de943aad38a60"
     },
     {
       "change_id": "pporrxlzutuxwyotsomoyqxouropzysr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3121318f838988eb7e8b1e06a07b719355e12be7",
+      "immutable": true,
       "summary": "Read run identity and phase records below the controller",
       "body": "Use the run record implementation from worker views, admission and the controller. The workflow replay passes. The worker-view test was updated to patch the record owner and passed on rerun.",
       "log_sha256": "2c6e644e89d2e03ce88acaa8fa22e79acb6fe89323cf8f2b144188d9bbcc2f23"
     },
     {
       "change_id": "vopuusxoslrmvmyuyquysqvzxtootwkn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5595855f429cefb438ba946b34c78b8d564c16a7",
+      "immutable": true,
       "summary": "Move queue persistence and settings out of the orchestrator",
       "body": "Share the queue store and validated settings between existing CLI entry points, run records and read-only consumers. The handover keeps its indefinite save lock and observer. The replay and selected tests pass after updating the fork fixture to inject its watcher root at the reader.",
       "log_sha256": "872e6b10a401435d935c3f5d7265cceb8b3ba2d0188cd194169e1250c208ef47"
     },
     {
       "change_id": "rmrlpttwupszvtkvulvntsxunqruttmn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "98410e26510d4af27a86370563cc93a8b3ea2c2b",
+      "immutable": true,
       "summary": "Shadow the queue lifecycle against journal and assembly records",
       "body": "Record transition guards, versioned types and the session migration before the queue uses them. Compare 669 historical command events, including 427 lifecycle observations, and verify 37 separately recorded project finishes at a pinned revision. Account explicitly for three off-workspace intakes and one later replacement run. The old writer still operates in this slice.",
       "log_sha256": "25fc6239e047793a973f9b4323656ba2295d20c849468c67102119d04e8d5051"
     },
     {
       "change_id": "wvnwqyzxlrktxkkmxztqpyztxppvuwvv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0c843892388eae41a1f0e98d9485e72cda1611c7",
+      "immutable": true,
       "summary": "Write the versioned queue through authorized lifecycle transitions",
       "body": "Migrate client and kind session history on read, validate durable writes, and recover each transition audit across interrupted writes. A queue hold records its origin. Readers resolve a single committed parent while a merge is in progress. The legacy journal and 37 separately committed project finishes were checked in shadow before switching. Independent review identified and verified corrections to authorization, seals, concurrent withdrawal and torn journal recovery. The workflow replay and selected suites were exercised, including reruns of the changed fixtures.",
       "log_sha256": "a3935e64cf0b022af50849fc42357dad4ba664a94f05d87eeff612900a725ab8"
     },
     {
       "change_id": "pylmxpwtwspkwyzyuloktqrwnynpwksx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "98c2bbc93e992471645380973721d800b9b6b466",
+      "immutable": true,
       "summary": "Separate transfer slots from archive reporting",
       "body": "Share the host-wide budget and measurements with the archive and runner capture. The archive fingerprints its budget implementation, including when selected from another checkout. All 25 command replays and the selected test suites passed after correcting the external archive loader.",
       "log_sha256": "cf729f24ad2cec59470d00185b6247b88df924787bed8bea27a122d8b924bbbd"
     },
     {
       "change_id": "mtkwpsmwlkkvlqynpxloswqnrvwnqlyt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5044355afdea621e23cdf61f5ff5bf9085b0e4fe",
+      "immutable": true,
       "summary": "Keep standalone redaction diagnostics behind the policy owner",
       "body": "Give detection-store commands and the profiler their configured rules explicitly. Outgoing-question checks request only masked results from the same policy owner via standard input. This retains machine-specific literals, approvals and fail-closed handling without importing the publishing orchestrator into store code.",
       "log_sha256": "296070e420e9784ba77aafcc01f59d9f85db0809a35568129f5ffcae9b61d9f9"
     },
     {
       "change_id": "rlqnrzpwtqowkvxzopsuwtzuorlvtzxl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7865c0095e7b5668542f377385f61858e69f1c7f",
+      "immutable": true,
       "summary": "Register review qualifiers on their shared evidence interfaces",
       "body": "Select the registered collector and renderer for each supported shape. Move the pinned evidence, registration logic and frame controls below their consumers. All 25 command replays and selected tests passed after moving the synthetic protocol evidence hook to its consumer.",
       "log_sha256": "a7d84a30a3a8207173c1585a3ec8dc5ab901cc38cfe5429ab4536e9f84049a7a"
     },
     {
       "change_id": "oonptvpryworkknnnlowlorvxrxsmxzk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "409071a901bc72b911c18be2971e36d12c7089f8",
+      "immutable": true,
       "summary": "Route queue workflows through their stores and pinned landed evidence",
       "body": "The queue composes project submission, phase rules, blocker reevaluation and nonblocking dispatch. Entry metadata goes through typed store operations, including manual run selection with its actual operator. All queue evidence readers pin an ordered committed parent while a merge is in progress. The architecture tests reject upward imports and out-of-store writes to the queue file and lifecycle.\n\nThe recorded command corpus matched all 25 cases. The 669-row journal and 169-entry snapshot had zero unexplained differences. A scratch migration followed by two new transactions also replayed. The selected tests and a real two-parent jj evidence check passed.",
       "log_sha256": "a6f121a8ec1d6da755421ccf4419d1c2456171a3f59857341b20291764294294"
     },
     {
       "change_id": "zyrxuwlmqmsvpzmywzqkmkwzlyttwmzq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c0765c93d28d9b9738decf4382225970a2721918",
+      "immutable": true,
       "summary": "Keep verified snapshots warm across workspace cache saves",
       "body": "Serialize check-cache saves across workspaces. Merge matching verification records and prefix lengths under the lock, and prune obsolete file identities and unreachable results. A full check still recomputes its results. The performance record counts entries preserved from other runs and entries pruned.\n\nAll 59 selected suites passed, including the cache regression tests. A synthetic 7,000-snapshot workspace still recorded 7,000 cache hits and zero decompressions after a 200-snapshot workspace saved to the same file.",
       "log_sha256": "e16cc0b50000a68052f8dacfe977d9e809d0872ce19614a9c8137dca7b16afea"
     },
     {
       "change_id": "ooyxnunkzttvqoytpoqxmylmuslyylxs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fd734322a294c15343e49892426eb3c5de08a5ec",
+      "immutable": true,
       "summary": "Allow the local home path in commit messages and repository records",
       "body": "Keep home paths as written in Git and in review and allow-list reasons. Remove the queue-record history scan that existed solely to reject them. Shorten the home only in trace copies of commit text and withdrawal annotations so the existing log and checkpoint protections continue to apply.\n\nAll 66 selected suites passed and all 25 workflow replays matched. Disposable repositories verified ordinary and path-limited commits and a checkpoint dry run. The controls still refuse a raw home in a trace and report credentials in decision text, including one overlapping the allowed path. The agent instructions and workflow documentation now describe the same policy.",
       "log_sha256": "cd1ed0757c2a3494e6fc0fc0e7b3122d28e5dbb804e05bce6f0d68980ee9ac99"
     },
     {
       "change_id": "rkomlmwykyqyqmoonnylvpnxvxmtrzwk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fb51f21bd1c68db541108169570d501d2d12e347",
+      "immutable": true,
       "summary": "Merge the home path allowance in repository records, with the queue state and transfer refactors beneath it",
       "body": "Brings change ooyxnunkzttv (22cc8c5b5f72) and the ten commits beneath it onto the default line, at the user's word (2026-12-07), including the user's authorized edit of CLAUDE.md. The tip lets agents write the local home path in commit messages, briefs, results pages, setup records, and review or allow-list reasons: Git keeps the wording, published session logs and trace copies of commit messages still show ~, and the path check that walked the queue's Git history is removed; no allow-list approval or redaction re-stamp is needed. Beneath it: queue persistence and settings moved out of the orchestrator, the versioned queue written through authorized lifecycle transitions and shadowed against journal and assembly records, run identity and phase records read below the controller, transfer slots separated from archive reporting (transfer_budget.py), review qualifiers registered on shared evidence interfaces, standalone redaction diagnostics kept behind the policy owner, queue workflows routed through their stores and pinned landed evidence, verified snapshots kept warm across workspace cache saves, and the trace and queue tool import layers pinned. One conflict, in the generated session trace manifest of 01a222d3, resolved by keeping both sides' log digests (the line's side holds all 200 of the other side's and one newer); verification/scripts.json and scripts.md rewritten with jobs/script_inventory.py --write (260 scripts); generated trace files regenerated. Verified on the resolved tree: python3 verification/replay/replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from the line's tip (33207198), 105 of 105 test files passed, llm-dlc/tools/test_performance.py flaky (failed once, passed on its second run). Built in the merge-fixes workspace.",
       "log_sha256": "78b4b78268d2ada5602d3d65021bff5c7df1e5bb48bed11151562515861bbec5"
     },
     {
       "change_id": "vzrysulsxkurmyzumztsrzsnvpqmzlzv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "daef117de2e26a726979c7961e8cfdbf34192cda",
+      "immutable": true,
       "summary": "List the merge's sealed log in the watcher's trace manifest again",
       "body": "The merge of the home path allowance (rkomlmwykyqy) was committed in the merge-fixes workspace, where its trace lines and those of the eleven commits it brings point at log 3693ed5297d3 of session 6c5c7798, sealed at that commit. When the merge was rebased onto the line's newer tip, its session manifest conflicted and was resolved by taking the tip's side, which did not list that log, so sync.py check reported 12 errors (each commit pointing at a log the manifest does not list). The manifest is now taken from the merge as tested (ca8384f1b1aa), whose 2341 digests include all 2340 of the tip's and 3693ed5297d3, and the generated trace files are regenerated. The check reports 0 errors.",
       "log_sha256": "78b4b78268d2ada5602d3d65021bff5c7df1e5bb48bed11151562515861bbec5"
     },
     {
       "change_id": "pslpzqmwssslprnyxlxktvqkolzmkqkr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d4e9fa1cf2999b3ecdbdbd2f08b3d8ef78ed1805",
+      "immutable": true,
       "summary": "Record Vert.x's readiness and ask for a released input for Ratis's parent in concurrency-transfer-10 (verification pending)",
       "body": "Vert.x #6112's landed-tests came back passed: receipt 456cc9f17411, at builds, both pins built offline on the reconstructed vertx-dependencies and vertx-codegen tree (58d362942eea), with vertx-core's runtime closure kept and both HybridJacksonPool variants (the ordinary one and the Java 21 multi-release v3 entry) in the kept jar. Judgment J17 accepts it and states how far the reconstruction reaches: the class imports nothing of vertx-codegen, so only through the rebuilt BOM's choice of released Jackson versions.\n\nJ18 replaces J13 for Flink #29386 and Ratis #1617. Both stay withheld as builds of their pins (Maven 3.10.0 fails reading both projects; their wrappers name 3.9.16), but J13's claim that no released input was possible was wrong: a released-input job fetches its candidates against the repository's .sha1. Read from the local mirrors' release tags, no release contains either fix; Ratis 3.3.0 and 3.3.1 hold the parent's SegmentedRaftLog.java byte for byte, so under the user's standing decision of 2026-11-26 the request now asks for ratis-server and ratis-common 3.3.1 (then 3.3.0) from Maven Central as a released input of the parent side. Flink's backports (2.3.1, 2.2.2, 1.20.6) differ from both pins by a master-only constructor, so nothing is a released input there.",
       "log_sha256": "8a85a0d8ca7decf9a78293d029cb1fb8cf9ef796c6d728d84b17ac056fe3dffa"
     },
     {
       "change_id": "muktzxylzrtvkusuvyksrwstolqqvpzy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "66acfdff2b5137f93fcd82149935684444faa829",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
       "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "8a85a0d8ca7decf9a78293d029cb1fb8cf9ef796c6d728d84b17ac056fe3dffa"
+    },
+    {
+      "change_id": "yyxwuskykszlvoxnkprksmkwnrywwrko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin Maven per revision and diagnose failed setup builds (verification pending)",
+      "body": "Read each revision's wrapper and root Java requirements, show the failing tool's error, and distinguish unsigned revisions from signatures the pin job could not check. Replayed transfer-10 diagnostics and ran the changed tests. Job 20261207-195724-vf128-wrapper-readin-pin-7203e884 starts a separate Flink and Ratis readiness check using their declared Maven versions.",
+      "log_sha256": "3bcc91fd9ff0a55be10a1813411a2aaebfdf79c308e6422ecf5e9a4b1231e878"
+    },
+    {
+      "change_id": "tywlnpslnwxvlowppymykzkopprrtlqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's last decision on transfer-10's setup run",
+      "body": "Commits D010 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 20:17Z, when the setup was complete (11 tasks ready, Flink and Ratis's fix withheld by the user's decision), so that the queue lands it and starts the domain phase.",
+      "log_sha256": "894609f5a136c8273b550444e6fa24ec050b3a89edbd41fa505bcd5f21939cff"
     }
   ],
   "logs": {
@@ -5577,6 +5607,12 @@
       "bytes": 19706816,
       "lines": 8452,
       "gzip_bytes": 3905291,
+      "url": null
+    },
+    "3bcc91fd9ff0a55be10a1813411a2aaebfdf79c308e6422ecf5e9a4b1231e878": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b": {
@@ -5949,6 +5985,12 @@
       "bytes": 27544157,
       "lines": 11682,
       "gzip_bytes": 5530973,
+      "url": null
+    },
+    "894609f5a136c8273b550444e6fa24ec050b3a89edbd41fa505bcd5f21939cff": {
+      "bytes": 43646297,
+      "lines": 19085,
+      "gzip_bytes": 8483472,
       "url": null
     },
     "8a85a0d8ca7decf9a78293d029cb1fb8cf9ef796c6d728d84b17ac056fe3dffa": {
