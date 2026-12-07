@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a24ff6-bfb5-7071-910f-f60b2b5711cb",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessment",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-07T10:05:01.211Z",
+  "ended": "2026-12-07T10:14:11.795Z",
+  "duration_seconds": 551,
+  "stats": {
+    "turns": 1,
+    "api_calls": 52,
+    "tool_calls": 126,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 134566,
+    "usage": {
+      "input_tokens": 107655,
+      "output_tokens": 17814,
+      "cache_read_input_tokens": 5119872,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 77,
+    "exec": 42,
+    "apply_patch": 3,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1825-0561784f4790-brief-generation.md",
+    "llm-dlc/loops/pr-jackson-core-1825-0561784f4790-brief.md",
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/plan.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-07T10:05:01.211Z",
+      "ended": "2026-12-07T10:14:11.795Z",
+      "turns": 1,
+      "api_calls": 52,
+      "usage": {
+        "input_tokens": 107655,
+        "output_tokens": 17814,
+        "cache_read_input_tokens": 5119872,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 134566
+    }
+  ],
+  "log": {
+    "sha256": "293261f5eef5f70164d6b9367d62cbc53e4dd0c753b275bac3d966b563d6c911",
+    "bytes": 1404496,
+    "lines": 405,
+    "gzip_bytes": 326997,
+    "path": "llm-dlc/traces/01a24ff6-bfb5-7071-910f-f60b2b5711cb/logs/293261f5eef5f70164d6b9367d62cbc53e4dd0c753b275bac3d966b563d6c911.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vyznsuvnrvxlwmnlrrmyotklssrzzlmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register two public release entries for Jackson Core #1825",
+      "body": "Freeze the occupied and empty claims from public method entry, with independent schedule counts and controls for the original receiver, adjacent buffer slot and callback endpoint. Preserve the earlier caller histories at their recorded boundaries and carry forward the release-note routing proposal.\n\nCompared all four PR files with the landed change, checked the pinned input digests, local links, brief and initial plan, and passed all 182 selected repository tests.",
+      "log_sha256": "293261f5eef5f70164d6b9367d62cbc53e4dd0c753b275bac3d966b563d6c911"
+    }
+  ],
+  "logs": {
+    "293261f5eef5f70164d6b9367d62cbc53e4dd0c753b275bac3d966b563d6c911": {
+      "bytes": 1404496,
+      "lines": 405,
+      "gzip_bytes": 326997,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-600f2401953047f13e"
+}
