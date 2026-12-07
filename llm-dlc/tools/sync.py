@@ -973,8 +973,66 @@ class ScanCache(redactor.ScanCache):
 
 
 class CheckCache(redactor.CheckCache):
+    """Keep verified snapshots shared by all checkouts under the same policy fingerprint."""
+
     def __init__(self, redact: Redactor, path: Path | None = ..., trusted: bool = True) -> None:
         super().__init__(redact, CHECK_CACHE if path is ... else path, trusted)
+        self.trusted = trusted
+        if not isinstance(self.entries, dict):
+            self.entries = {}
+
+    @staticmethod
+    def _live_stat(key: str) -> bool:
+        path, *fields = key[len("stat:"):].rsplit(":", 4)
+        if len(fields) != 4 or not path:
+            return False
+        try:
+            file = Path(path)
+            return redactor.stat_key(file, file.stat()) == key
+        except (FileNotFoundError, NotADirectoryError, ValueError):
+            return False
+        except OSError:
+            return True  # an unavailable mount or a permission error does not establish that the file is gone
+
+    def save(self, keep: set[str] | None = None) -> None:
+        import fcntl
+        if self.path is None:
+            return
+        selected = self.used if keep is None else keep
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.path.with_name(self.path.name + ".lock").open("a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                disk = LocalCache(self.path, self.fingerprint).entries
+                if not isinstance(disk, dict):
+                    disk = {}
+                # A full check replaces the old results. Partial saves (preview and adoption)
+                # explicitly keep earlier work and must include a writer that just released this lock.
+                entries = disk.copy() if self.trusted or keep is not None else {}
+                for key in selected & self.entries.keys():
+                    if key in entries and key not in self.used:
+                        continue  # an explicit keep may name a stale copy of another writer's entry
+                    value = self.entries[key]
+                    if self.trusted and key.startswith("prefixes:") and isinstance(disk.get(key), dict) and isinstance(value, dict):
+                        value = disk[key] | value  # simultaneous checks can learn different lengths for one log
+                    entries[key] = value
+
+                # A stat names compressed bytes. Their verified digest names the uncompressed log's prefix table.
+                retain = {key for key in selected if not key.startswith("stat:")}
+                for key, digest in entries.items():
+                    if key.startswith("stat:") and isinstance(digest, str) and self._live_stat(key):
+                        retain.update((key, "gz:" + digest))
+                for key in tuple(retain):
+                    if key.startswith("gz:"):
+                        snapshot = entries.get(key)
+                        if isinstance(snapshot, dict) and isinstance(snapshot.get("sha256"), str):
+                            retain.add("prefixes:" + snapshot["sha256"])
+                saved = {key: value for key, value in entries.items() if key in retain}
+                atomic_write(self.path, json.dumps({"fingerprint": self.fingerprint, "entries": saved}), private=True)
+                perf.count("check cache entries kept from other runs", len((disk.keys() & saved.keys()) - self.used))
+                perf.count("check cache entries pruned at save", len(disk.keys() | entries.keys()) - len(saved))
+        except OSError:
+            pass  # an unavailable cache only costs another verification
 
 
 # --------------------------------------------------------------------------- manifest

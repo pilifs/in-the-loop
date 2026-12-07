@@ -916,6 +916,126 @@ class Checks(unittest.TestCase):
         self.assertEqual(sync.CheckCache(self.r, self.path, trusted=False).entries, {})
         self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
 
+    def snapshot_file(self, name, content):
+        path = Path(self.tmp.name) / name
+        path.write_bytes(gzip.compress(content, mtime=0))
+        return path
+
+    def test_stale_writers_keep_other_workspaces_snapshots_and_prefix_lengths(self):
+        left = self.snapshot_file("first:workspace.gz", b"first log")
+        right = self.snapshot_file("second.gz", b"other log")
+        first = sync.CheckCache(self.r, self.path)
+        second = sync.CheckCache(self.r, self.path)
+        sha = first.snapshot(left)[0]
+        first.prefix_digests(sha, lambda: b"first log", {2})
+        second.snapshot(right)
+        first.save()
+        with mock.patch.object(sync.perf, "count") as count:
+            second.save()
+            count.assert_any_call("check cache entries kept from other runs", 3)
+        warm = sync.CheckCache(self.r, self.path)
+        self.assertIsNone(warm.snapshot(left)[2])
+        self.assertIsNone(warm.snapshot(right)[2])
+        fail = mock.Mock(side_effect=AssertionError("hashed a retained prefix again"))
+        self.assertEqual(warm.prefix_digests(sha, fail, {2}), {2: sync.sha256(b"fi")})
+
+        # Two checks can also learn different prefix lengths for the same log.
+        warm.prefix_digests(sha, lambda: b"first log", {4})
+        second.prefix_digests(sha, lambda: b"first log", {6})
+        warm.save()
+        second.save()
+        saved = sync.CheckCache(self.r, self.path)
+        self.assertEqual(saved.prefix_digests(sha, fail, {2, 4, 6}),
+                         {n: sync.sha256(b"first log"[:n]) for n in (2, 4, 6)})
+
+    def test_a_waiting_save_reads_the_previous_writers_atomic_replacement_under_the_lock(self):
+        import fcntl
+        from concurrent.futures import ThreadPoolExecutor
+
+        first = sync.CheckCache(self.r, self.path)
+        later = sync.CheckCache(self.r, self.path)
+        first.snapshot(self.snapshot_file("first.gz", b"first"))
+        later.snapshot(self.snapshot_file("later.gz", b"later"))
+        attempted = threading.Event()
+        flock = fcntl.flock
+
+        def acquire(fd, mode):
+            self.assertEqual(mode, fcntl.LOCK_EX)
+            attempted.set()
+            return flock(fd, mode)
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with self.path.with_name(self.path.name + ".lock").open("a") as writer:
+                flock(writer, fcntl.LOCK_EX)
+                with mock.patch.object(fcntl, "flock", acquire):
+                    pending = pool.submit(later.save)
+                    self.assertTrue(attempted.wait(timeout=5))
+                sync.atomic_write(self.path, json.dumps({"fingerprint": first.fingerprint, "entries": first.entries}), private=True)
+            pending.result(timeout=5)
+        self.assertEqual(sync.CheckCache(self.r, self.path).entries, first.entries | later.entries)
+
+    def test_save_prunes_missing_and_replaced_stats_and_only_unreachable_content(self):
+        first = self.snapshot_file("first.gz", b"shared")
+        shared = self.snapshot_file("another:copy.gz", b"shared")
+        gone = self.snapshot_file("gone.gz", b"unused")
+        initial = sync.CheckCache(self.r, self.path)
+        for path in (first, shared, gone):
+            sha, _, _, _ = initial.snapshot(path)
+            initial.prefix_digests(sha, lambda path=path: gzip.decompress(path.read_bytes()), {2})
+        initial.put("metrics:old", {"same": True})
+        initial.save()
+        first.unlink()
+        gone.write_bytes(gzip.compress(b"replacement bytes", mtime=0))
+
+        partial = sync.CheckCache(self.r, self.path)
+        partial.put("metrics:new", {"same": True})
+        with mock.patch.object(sync.perf, "count") as count:
+            partial.save()
+            count.assert_any_call("check cache entries pruned at save", 5)
+        saved = sync.CheckCache(self.r, self.path)
+        self.assertEqual(set(saved.entries), {
+            redactor.stat_key(shared, shared.stat()), "gz:" + sync.sha256(shared.read_bytes()),
+            "prefixes:" + sync.sha256(b"shared"), "metrics:new"})
+        saved.save(keep={"metrics:new"})
+        self.assertIn("metrics:new", sync.CheckCache(self.r, self.path).entries)
+        saved.save()
+        self.assertNotIn("metrics:new", sync.CheckCache(self.r, self.path).entries)
+
+    def test_save_does_not_merge_another_fingerprint(self):
+        left = self.snapshot_file("left.gz", b"one")
+        right = self.snapshot_file("right.gz", b"two")
+        current = sync.CheckCache(self.r, self.path)
+        current.snapshot(right)
+        with mock.patch.object(self.r, "fingerprint", return_value="other-policy"):
+            other = sync.CheckCache(self.r, self.path)
+            other.snapshot(left)
+            other.save()
+        current.save()
+        saved = sync.CheckCache(self.r, self.path)
+        self.assertEqual(set(saved.entries), {redactor.stat_key(right, right.stat()), "gz:" + sync.sha256(right.read_bytes())})
+
+    def test_full_check_recomputes_and_saves_only_fresh_results(self):
+        left = self.snapshot_file("left.gz", b"one")
+        right = self.snapshot_file("right.gz", b"two")
+        original = sync.CheckCache(self.r, self.path)
+        original.snapshot(left)
+        original.snapshot(right)
+        original.save()
+        full = sync.CheckCache(self.r, self.path, trusted=False)
+        self.assertEqual(full.entries, {})
+        self.assertEqual(full.snapshot(left)[2], b"one")
+        with mock.patch.object(sync.perf, "count") as count:
+            full.save()
+            count.assert_any_call("check cache entries pruned at save", 2)
+        saved = sync.CheckCache(self.r, self.path)
+        self.assertEqual(saved.entries, full.entries)
+        partial = sync.CheckCache(self.r, self.path, trusted=False)
+        self.assertEqual(partial.snapshot(left)[2], b"one")
+        saved.snapshot(right)
+        saved.save()
+        partial.save(keep=set(partial.entries))  # a full preview also asks to keep the other check's results
+        self.assertEqual(sync.CheckCache(self.r, self.path).entries, saved.entries)
+
     def test_bytes_rewritten_in_place_under_their_old_time_are_not_taken_for_the_bytes_seen_before(self):
         """VF-101 item 9: a snapshot seen before was recognised by its path, size, modification time and inode, so
         a file rewritten in place and given its old time back kept the digest of what it used to hold, and `check`
