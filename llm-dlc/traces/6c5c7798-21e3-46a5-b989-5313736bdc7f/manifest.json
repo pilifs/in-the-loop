@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T18:31:55.680Z",
-  "duration_seconds": 1904669,
+  "ended": "2026-12-07T18:44:12.968Z",
+  "duration_seconds": 1905406,
   "stats": {
-    "turns": 3250,
-    "api_calls": 14061,
-    "tool_calls": 12306,
+    "turns": 3253,
+    "api_calls": 14072,
+    "tool_calls": 12314,
     "tool_errors": 128,
     "compactions": 33,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35002,
-      "output_tokens": 5607149,
-      "cache_read_input_tokens": 4546119381,
-      "cache_creation_input_tokens": 19219757
+      "input_tokens": 35030,
+      "output_tokens": 5610094,
+      "cache_read_input_tokens": 4548216998,
+      "cache_creation_input_tokens": 19226916
     }
   },
   "tools": {
-    "Bash": 11769,
+    "Bash": 11777,
     "SendMessage": 277,
     "Edit": 80,
     "ToolSearch": 40,
@@ -566,24 +566,24 @@
     {
       "index": 33,
       "started": "2026-12-07T16:14:22.186Z",
-      "ended": "2026-12-07T18:31:55.680Z",
-      "turns": 14,
-      "api_calls": 77,
+      "ended": "2026-12-07T18:44:12.968Z",
+      "turns": 17,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 180,
-        "output_tokens": 32191,
-        "cache_read_input_tokens": 11922738,
-        "cache_creation_input_tokens": 171446
+        "input_tokens": 208,
+        "output_tokens": 35136,
+        "cache_read_input_tokens": 14020355,
+        "cache_creation_input_tokens": 178605
       },
-      "peak_context_tokens": 187818
+      "peak_context_tokens": 194977
     }
   ],
   "log": {
-    "sha256": "c391ca50f737a9961f06377c12a88c35b2b5a80203455b8e6be7e47ffd506ac7",
-    "bytes": 219037874,
-    "lines": 126842,
-    "gzip_bytes": 34784804,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c391ca50f737a9961f06377c12a88c35b2b5a80203455b8e6be7e47ffd506ac7.jsonl.gz"
+    "sha256": "9e58e62f974b6240a4c82bf10aeab274160cce2b9d33b868cbb6e472d69bc73e",
+    "bytes": 219150095,
+    "lines": 126945,
+    "gzip_bytes": 34797131,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9e58e62f974b6240a4c82bf10aeab274160cce2b9d33b868cbb6e472d69bc73e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -36636,6 +36636,14 @@
       "log_sha256": "01504359803dbac1f7c0401e3649686441c0eeedc04cd8367169f48b93c36641"
     },
     {
+      "change_id": "tkktlpwtnmwwylkwsnuupqkxlmwtkvqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the ten concurrency-transfer-10 tasks ready (verification pending)",
+      "body": "The second pin job of the concurrency-transfer-10 setup (20261206-023956-concurrency-transfer-pin-0bb26033) passed, pinning the tools the case expansion added: Maven 3.10.0, Gradle 9.3.1, 9.4.1, 9.5.1 and 9.9.2, and JDK 11. jobs/setup.py lock composed the input lock again from it (41 entries, no problems). jobs/setup.py tasks then wrote one readiness operation for each case's landed-tests task, six at tests-run (Commons Pool, RxJava, Hadoop, JUnit, Flink, Resilience4j) and four at builds (Pulsar, Vert.x, Lucene, Ratis), submitted as batch concurrency-transfer-10 (ten jobs, 20261206-023956-concurrency-transfer-*). The setup page records the step. Nothing was built or fetched in the session: the jobs do that.",
+      "log_sha256": "c391ca50f737a9961f06377c12a88c35b2b5a80203455b8e6be7e47ffd506ac7"
+    },
+    {
       "change_id": "ulxvroznvmxyummntorrxoorktvmsuor",
       "commit_id": null,
       "immutable": false,
@@ -36692,20 +36700,20 @@
       "log_sha256": "3414256962894e79aea96cb079f973466e6adb4262559e8beaac7f886990ff0a"
     },
     {
-      "change_id": "tkktlpwtnmwwylkwsnuupqkxlmwtkvqp",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Make the ten concurrency-transfer-10 tasks ready (verification pending)",
-      "body": "The second pin job of the concurrency-transfer-10 setup (20261206-023956-concurrency-transfer-pin-0bb26033) passed, pinning the tools the case expansion added: Maven 3.10.0, Gradle 9.3.1, 9.4.1, 9.5.1 and 9.9.2, and JDK 11. jobs/setup.py lock composed the input lock again from it (41 entries, no problems). jobs/setup.py tasks then wrote one readiness operation for each case's landed-tests task, six at tests-run (Commons Pool, RxJava, Hadoop, JUnit, Flink, Resilience4j) and four at builds (Pulsar, Vert.x, Lucene, Ratis), submitted as batch concurrency-transfer-10 (ten jobs, 20261206-023956-concurrency-transfer-*). The setup page records the step. Nothing was built or fetched in the session: the jobs do that.",
-      "log_sha256": "c391ca50f737a9961f06377c12a88c35b2b5a80203455b8e6be7e47ffd506ac7"
-    },
-    {
       "change_id": "yspkruyrsyuqlsqylwsmmqroqorpswvu",
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
       "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "c391ca50f737a9961f06377c12a88c35b2b5a80203455b8e6be7e47ffd506ac7"
+    },
+    {
+      "change_id": "ptvrqzoorlxzmzknmqrsknqyowvpxtmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-pin-08a98dcf: failed: 1 failed step(s) in 5.0s, peak 1.2 GiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "9e58e62f974b6240a4c82bf10aeab274160cce2b9d33b868cbb6e472d69bc73e"
     }
   ],
   "logs": {
@@ -45339,6 +45347,12 @@
       "lines": 88109,
       "gzip_bytes": 22599529,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9e470b90ab6fbdb1547d1c2f22877a9f30ade4d11d1ea3b599b9a9b5705989e7.jsonl.gz"
+    },
+    "9e58e62f974b6240a4c82bf10aeab274160cce2b9d33b868cbb6e472d69bc73e": {
+      "bytes": 219150095,
+      "lines": 126945,
+      "gzip_bytes": 34797131,
+      "url": null
     },
     "9e5e49e26298d615c31188fac63a6fe0b824bd94a0472756dffd2bb8647c445b": {
       "bytes": 69053990,
