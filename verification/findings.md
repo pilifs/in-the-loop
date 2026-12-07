@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-maven-wrapper-and-version-sort: Maven cases use the newest Maven on the machine by a name sort, never the project's wrapper, so Flink and Ratis are withheld from transfer-10
+### VF-128: Maven cases use the newest Maven on the machine by a name sort, never the project's wrapper, so Flink and Ratis are withheld from transfer-10
 
 - **Status**: open (deferred by the user, 2026-12-07: withhold the two cases for this brief and address the cause later)
 - **Raised**: 2026-12-07 on `claude-vm`, by the brief queue's watcher at the user's word, from the setup of [`in-the-loop-concurrency-transfer-10-brief.md`](../llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md) (setup session 5b875a0a, judgment J13 in [its setup page](../llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-setup.md)).
