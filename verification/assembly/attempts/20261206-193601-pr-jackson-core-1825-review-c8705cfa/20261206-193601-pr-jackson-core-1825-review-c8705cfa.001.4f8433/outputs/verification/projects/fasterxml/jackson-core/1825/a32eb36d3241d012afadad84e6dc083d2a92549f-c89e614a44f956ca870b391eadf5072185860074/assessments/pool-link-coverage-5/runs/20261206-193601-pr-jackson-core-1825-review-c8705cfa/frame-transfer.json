@@ -1,0 +1,2554 @@
+{
+  "schema": "conditional-frame-transfer/v2",
+  "claim": "q9",
+  "status": "established",
+  "scope": "three compiled steps from the two registered atomic call sites, sequentially consistent",
+  "implementationSides": [
+    "fix"
+  ],
+  "callerWideProof": false,
+  "arbitraryJavaScheduleCount": null,
+  "job": "20261206-193601-pr-jackson-core-1825-review-c8705cfa",
+  "sourceCommit": "167c43d1bbbe330068a5dec1115428b7114d4f0b",
+  "questionSha256": "5ad7a59dc9f7bd6bf9b4d29fcf7754ca13e47d25703f6e34c84662ef5aaadd84",
+  "planSha256": "38bd162d15a247c08b447c28db38941a964da6ebc4d850cb5d721bfd7e37e0cb",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "bindingsSha256": "252c2fe8ce8a56152324ecfabbcf6491095f8e4d8598264bb7ff926de7e89130",
+  "model": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/result.json",
+    "sha256": "82c738f05a67b28fb4b3ca56344036a73b1eecfb6c8f9976cd633f885245750f"
+  },
+  "modelStates": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/states.txt",
+    "sha256": "d03c642319eaeb2dced08a4b55ca75a6f440c9d12d07027ec8055a7ea7c39cba"
+  },
+  "historical": {
+    "job": "20261206-071605-pr-jackson-core-1825-review-794919a7",
+    "source": "aefdd5ae4a2f6f8137d9aad46012f475da818d9b",
+    "observations": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/observations.json",
+      "sha256": "be115a1cdeaecda253afb88457cc6430aac7a28364a10f26ab96b052afe3535d"
+    },
+    "changePlan": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/result.json",
+      "sha256": "67e98ac1863af9ae957b57f1a4c4b05ea1b5e98151c1d6d9508b480cf9e95a66"
+    }
+  },
+  "cases": [
+    {
+      "releaseActor": 0,
+      "occupied": false,
+      "replacement": "A",
+      "frames": [
+        {
+          "path": [],
+          "pcs": [
+            12,
+            18
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0
+          ],
+          "pcs": [
+            15,
+            18
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": null,
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            1
+          ],
+          "pcs": [
+            12,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            0,
+            0
+          ],
+          "pcs": [
+            16,
+            18
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "local 1",
+          "pending": null,
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0,
+            1
+          ],
+          "pcs": [
+            15,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "stack top",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "pcs": [
+            15,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "cell": null,
+          "peerResult": 1
+        },
+        {
+          "path": [
+            0,
+            0,
+            1
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            0,
+            1,
+            0
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0,
+            0
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "cell": null,
+          "peerResult": 1
+        }
+      ],
+      "permissionChecks": [
+        {
+          "selected": "peer",
+          "prefixes": [
+            {
+              "path": [],
+              "event": "entry before exchange",
+              "label": null,
+              "abstractState": 1488
+            },
+            {
+              "path": [
+                0
+              ],
+              "event": "exchange",
+              "label": 4,
+              "abstractState": 1488
+            },
+            {
+              "path": [
+                1
+              ],
+              "event": "select link A",
+              "label": 10,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                0,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1488
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "event": "select link A",
+              "label": 10,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "event": "exchange",
+              "label": 4,
+              "abstractState": 1371
+            },
+            {
+              "path": [
+                0,
+                0,
+                1
+              ],
+              "event": "select link A",
+              "label": 10,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                0,
+                1,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                1,
+                0,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1371
+            }
+          ]
+        }
+      ],
+      "rejectedControls": {
+        "missing-peer": "missing enabled actor 1 at prefix ()"
+      }
+    },
+    {
+      "releaseActor": 0,
+      "occupied": false,
+      "replacement": "B",
+      "frames": [
+        {
+          "path": [],
+          "pcs": [
+            12,
+            18
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0
+          ],
+          "pcs": [
+            15,
+            18
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": null,
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            1
+          ],
+          "pcs": [
+            12,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            0,
+            0
+          ],
+          "pcs": [
+            16,
+            18
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "local 1",
+          "pending": null,
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0,
+            1
+          ],
+          "pcs": [
+            15,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "stack top",
+          "pending": null,
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "pcs": [
+            15,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "cell": null,
+          "peerResult": 1
+        },
+        {
+          "path": [
+            0,
+            0,
+            1
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": null,
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            0,
+            1,
+            0
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": null,
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0,
+            0
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "cell": null,
+          "peerResult": 1
+        }
+      ],
+      "permissionChecks": [
+        {
+          "selected": "peer",
+          "prefixes": [
+            {
+              "path": [],
+              "event": "entry before exchange",
+              "label": null,
+              "abstractState": 1488
+            },
+            {
+              "path": [
+                0
+              ],
+              "event": "exchange",
+              "label": 4,
+              "abstractState": 1488
+            },
+            {
+              "path": [
+                1
+              ],
+              "event": "select link B",
+              "label": 11,
+              "abstractState": 291
+            },
+            {
+              "path": [
+                0,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1488
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "event": "select link B",
+              "label": 11,
+              "abstractState": 291
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "event": "exchange",
+              "label": 4,
+              "abstractState": 1251
+            },
+            {
+              "path": [
+                0,
+                0,
+                1
+              ],
+              "event": "select link B",
+              "label": 11,
+              "abstractState": 291
+            },
+            {
+              "path": [
+                0,
+                1,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 291
+            },
+            {
+              "path": [
+                1,
+                0,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1251
+            }
+          ]
+        }
+      ],
+      "rejectedControls": {
+        "missing-peer": "missing enabled actor 1 at prefix ()"
+      }
+    },
+    {
+      "releaseActor": 0,
+      "occupied": true,
+      "replacement": "A",
+      "frames": [
+        {
+          "path": [],
+          "pcs": [
+            12,
+            18
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "peerResult": null
+        },
+        {
+          "path": [
+            0
+          ],
+          "pcs": [
+            15,
+            18
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            1
+          ],
+          "pcs": [
+            12,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "peerResult": 0
+        },
+        {
+          "path": [
+            0,
+            0
+          ],
+          "pcs": [
+            16,
+            18
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0,
+            1
+          ],
+          "pcs": [
+            15,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "pcs": [
+            15,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": 0
+        },
+        {
+          "path": [
+            0,
+            0,
+            1
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            0,
+            1,
+            0
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0,
+            0
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": 0
+        }
+      ],
+      "permissionChecks": [
+        {
+          "selected": "initial",
+          "prefixes": [
+            {
+              "path": [],
+              "event": "entry before exchange",
+              "label": null,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                0
+              ],
+              "event": "exchange",
+              "label": 4,
+              "abstractState": 1371
+            },
+            {
+              "path": [
+                1
+              ],
+              "event": "link A",
+              "label": 8,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                0,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1371
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "event": "link A",
+              "label": 8,
+              "abstractState": 1971
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "event": "exchange",
+              "label": 4,
+              "abstractState": 1371
+            },
+            {
+              "path": [
+                0,
+                0,
+                1
+              ],
+              "event": "link A",
+              "label": 8,
+              "abstractState": 1971
+            },
+            {
+              "path": [
+                0,
+                1,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1971
+            },
+            {
+              "path": [
+                1,
+                0,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1371
+            }
+          ]
+        },
+        {
+          "selected": "peer",
+          "prefixes": [
+            {
+              "path": [],
+              "event": "entry before exchange",
+              "label": null,
+              "abstractState": 2088
+            },
+            {
+              "path": [
+                0
+              ],
+              "event": "exchange",
+              "label": 4,
+              "abstractState": 1608
+            },
+            {
+              "path": [
+                1
+              ],
+              "event": "link A",
+              "label": 8,
+              "abstractState": 2088
+            },
+            {
+              "path": [
+                0,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1608
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "event": "select link A",
+              "label": 10,
+              "abstractState": 1011
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "event": "exchange",
+              "label": 4,
+              "abstractState": 1608
+            },
+            {
+              "path": [
+                0,
+                0,
+                1
+              ],
+              "event": "select link A",
+              "label": 10,
+              "abstractState": 1011
+            },
+            {
+              "path": [
+                0,
+                1,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1011
+            },
+            {
+              "path": [
+                1,
+                0,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1608
+            }
+          ]
+        }
+      ],
+      "rejectedControls": {
+        "missing-peer": "missing enabled actor 1 at prefix ()",
+        "same-pool-mark": "prefix (0, 1, 0): actor 0 locals[1].installation: expected initial, found peer"
+      }
+    },
+    {
+      "releaseActor": 0,
+      "occupied": true,
+      "replacement": "B",
+      "frames": [
+        {
+          "path": [],
+          "pcs": [
+            12,
+            18
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "peerResult": null
+        },
+        {
+          "path": [
+            0
+          ],
+          "pcs": [
+            15,
+            18
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            1
+          ],
+          "pcs": [
+            12,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "peerResult": 0
+        },
+        {
+          "path": [
+            0,
+            0
+          ],
+          "pcs": [
+            16,
+            18
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0,
+            1
+          ],
+          "pcs": [
+            15,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "pcs": [
+            15,
+            21
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": 0
+        },
+        {
+          "path": [
+            0,
+            0,
+            1
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            0,
+            1,
+            0
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0,
+            0
+          ],
+          "pcs": [
+            16,
+            21
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": 0
+        }
+      ],
+      "permissionChecks": [
+        {
+          "selected": "initial",
+          "prefixes": [
+            {
+              "path": [],
+              "event": "entry before exchange",
+              "label": null,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                0
+              ],
+              "event": "exchange",
+              "label": 4,
+              "abstractState": 1371
+            },
+            {
+              "path": [
+                1
+              ],
+              "event": "link B",
+              "label": 9,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                0,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1371
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "event": "link B",
+              "label": 9,
+              "abstractState": 2571
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "event": "exchange",
+              "label": 4,
+              "abstractState": 1371
+            },
+            {
+              "path": [
+                0,
+                0,
+                1
+              ],
+              "event": "link B",
+              "label": 9,
+              "abstractState": 2571
+            },
+            {
+              "path": [
+                0,
+                1,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 2571
+            },
+            {
+              "path": [
+                1,
+                0,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1371
+            }
+          ]
+        },
+        {
+          "selected": "peer",
+          "prefixes": [
+            {
+              "path": [],
+              "event": "entry before exchange",
+              "label": null,
+              "abstractState": 2088
+            },
+            {
+              "path": [
+                0
+              ],
+              "event": "exchange",
+              "label": 4,
+              "abstractState": 1608
+            },
+            {
+              "path": [
+                1
+              ],
+              "event": "link B",
+              "label": 9,
+              "abstractState": 2088
+            },
+            {
+              "path": [
+                0,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1608
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "event": "select link B",
+              "label": 11,
+              "abstractState": 411
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "event": "exchange",
+              "label": 4,
+              "abstractState": 1608
+            },
+            {
+              "path": [
+                0,
+                0,
+                1
+              ],
+              "event": "select link B",
+              "label": 11,
+              "abstractState": 411
+            },
+            {
+              "path": [
+                0,
+                1,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 411
+            },
+            {
+              "path": [
+                1,
+                0,
+                0
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1608
+            }
+          ]
+        }
+      ],
+      "rejectedControls": {
+        "missing-peer": "missing enabled actor 1 at prefix ()"
+      }
+    },
+    {
+      "releaseActor": 1,
+      "occupied": false,
+      "replacement": "A",
+      "frames": [
+        {
+          "path": [],
+          "pcs": [
+            18,
+            12
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0
+          ],
+          "pcs": [
+            21,
+            12
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1
+          ],
+          "pcs": [
+            18,
+            15
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": null,
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0,
+            1
+          ],
+          "pcs": [
+            21,
+            15
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "cell": null,
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "pcs": [
+            21,
+            15
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            1
+          ],
+          "pcs": [
+            18,
+            16
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "local 1",
+          "pending": null,
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0,
+            1,
+            1
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "cell": null,
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0,
+            1
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            1,
+            0
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        }
+      ],
+      "permissionChecks": [
+        {
+          "selected": "peer",
+          "prefixes": [
+            {
+              "path": [],
+              "event": "entry before exchange",
+              "label": null,
+              "abstractState": 1488
+            },
+            {
+              "path": [
+                0
+              ],
+              "event": "select link A",
+              "label": 2,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                1
+              ],
+              "event": "exchange",
+              "label": 12,
+              "abstractState": 1488
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "event": "exchange",
+              "label": 12,
+              "abstractState": 1467
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "event": "select link A",
+              "label": 2,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                1,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1488
+            },
+            {
+              "path": [
+                0,
+                1,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1467
+            },
+            {
+              "path": [
+                1,
+                0,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                1,
+                1,
+                0
+              ],
+              "event": "select link A",
+              "label": 2,
+              "abstractState": 891
+            }
+          ]
+        }
+      ],
+      "rejectedControls": {
+        "missing-peer": "missing enabled actor 0 at prefix ()"
+      }
+    },
+    {
+      "releaseActor": 1,
+      "occupied": false,
+      "replacement": "B",
+      "frames": [
+        {
+          "path": [],
+          "pcs": [
+            18,
+            12
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0
+          ],
+          "pcs": [
+            21,
+            12
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1
+          ],
+          "pcs": [
+            18,
+            15
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": null,
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0,
+            1
+          ],
+          "pcs": [
+            21,
+            15
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "cell": null,
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "pcs": [
+            21,
+            15
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": null,
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            1
+          ],
+          "pcs": [
+            18,
+            16
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "local 1",
+          "pending": null,
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0,
+            1,
+            1
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "cell": null,
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            0,
+            1
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": null,
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            1,
+            0
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": null,
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        }
+      ],
+      "permissionChecks": [
+        {
+          "selected": "peer",
+          "prefixes": [
+            {
+              "path": [],
+              "event": "entry before exchange",
+              "label": null,
+              "abstractState": 1488
+            },
+            {
+              "path": [
+                0
+              ],
+              "event": "select link B",
+              "label": 3,
+              "abstractState": 291
+            },
+            {
+              "path": [
+                1
+              ],
+              "event": "exchange",
+              "label": 12,
+              "abstractState": 1488
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "event": "exchange",
+              "label": 12,
+              "abstractState": 1443
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "event": "select link B",
+              "label": 3,
+              "abstractState": 291
+            },
+            {
+              "path": [
+                1,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1488
+            },
+            {
+              "path": [
+                0,
+                1,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1443
+            },
+            {
+              "path": [
+                1,
+                0,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 291
+            },
+            {
+              "path": [
+                1,
+                1,
+                0
+              ],
+              "event": "select link B",
+              "label": 3,
+              "abstractState": 291
+            }
+          ]
+        }
+      ],
+      "rejectedControls": {
+        "missing-peer": "missing enabled actor 0 at prefix ()"
+      }
+    },
+    {
+      "releaseActor": 1,
+      "occupied": true,
+      "replacement": "A",
+      "frames": [
+        {
+          "path": [],
+          "pcs": [
+            18,
+            12
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "peerResult": null
+        },
+        {
+          "path": [
+            0
+          ],
+          "pcs": [
+            21,
+            12
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "peerResult": 0
+        },
+        {
+          "path": [
+            1
+          ],
+          "pcs": [
+            18,
+            15
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0,
+            1
+          ],
+          "pcs": [
+            21,
+            15
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": 0
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "pcs": [
+            21,
+            15
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            1
+          ],
+          "pcs": [
+            18,
+            16
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0,
+            1,
+            1
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": 0
+        },
+        {
+          "path": [
+            1,
+            0,
+            1
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            1,
+            0
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": {
+            "identity": "A",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        }
+      ],
+      "permissionChecks": [
+        {
+          "selected": "initial",
+          "prefixes": [
+            {
+              "path": [],
+              "event": "entry before exchange",
+              "label": null,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                0
+              ],
+              "event": "link A",
+              "label": 0,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                1
+              ],
+              "event": "exchange",
+              "label": 12,
+              "abstractState": 1467
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "event": "exchange",
+              "label": 12,
+              "abstractState": 1467
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "event": "link A",
+              "label": 0,
+              "abstractState": 2067
+            },
+            {
+              "path": [
+                1,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1467
+            },
+            {
+              "path": [
+                0,
+                1,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1467
+            },
+            {
+              "path": [
+                1,
+                0,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 2067
+            },
+            {
+              "path": [
+                1,
+                1,
+                0
+              ],
+              "event": "link A",
+              "label": 0,
+              "abstractState": 2067
+            }
+          ]
+        },
+        {
+          "selected": "peer",
+          "prefixes": [
+            {
+              "path": [],
+              "event": "entry before exchange",
+              "label": null,
+              "abstractState": 2088
+            },
+            {
+              "path": [
+                0
+              ],
+              "event": "link A",
+              "label": 0,
+              "abstractState": 2088
+            },
+            {
+              "path": [
+                1
+              ],
+              "event": "exchange",
+              "label": 12,
+              "abstractState": 1512
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "event": "exchange",
+              "label": 12,
+              "abstractState": 1512
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "event": "select link A",
+              "label": 2,
+              "abstractState": 915
+            },
+            {
+              "path": [
+                1,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1512
+            },
+            {
+              "path": [
+                0,
+                1,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1512
+            },
+            {
+              "path": [
+                1,
+                0,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 915
+            },
+            {
+              "path": [
+                1,
+                1,
+                0
+              ],
+              "event": "select link A",
+              "label": 2,
+              "abstractState": 915
+            }
+          ]
+        }
+      ],
+      "rejectedControls": {
+        "missing-peer": "missing enabled actor 0 at prefix ()",
+        "same-pool-mark": "prefix (1, 0, 1): actor 1 locals[1].installation: expected initial, found peer"
+      }
+    },
+    {
+      "releaseActor": 1,
+      "occupied": true,
+      "replacement": "B",
+      "frames": [
+        {
+          "path": [],
+          "pcs": [
+            18,
+            12
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "peerResult": null
+        },
+        {
+          "path": [
+            0
+          ],
+          "pcs": [
+            21,
+            12
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "before exchange",
+          "pending": null,
+          "cell": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "peerResult": 0
+        },
+        {
+          "path": [
+            1
+          ],
+          "pcs": [
+            18,
+            15
+          ],
+          "enabled": [
+            0,
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0,
+            1
+          ],
+          "pcs": [
+            21,
+            15
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": 0
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "pcs": [
+            21,
+            15
+          ],
+          "enabled": [
+            1
+          ],
+          "pendingLocation": "stack top",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            1
+          ],
+          "pcs": [
+            18,
+            16
+          ],
+          "enabled": [
+            0
+          ],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": null
+        },
+        {
+          "path": [
+            0,
+            1,
+            1
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": null,
+          "peerResult": 0
+        },
+        {
+          "path": [
+            1,
+            0,
+            1
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        },
+        {
+          "path": [
+            1,
+            1,
+            0
+          ],
+          "pcs": [
+            21,
+            16
+          ],
+          "enabled": [],
+          "pendingLocation": "local 1",
+          "pending": {
+            "identity": "A",
+            "installation": "initial"
+          },
+          "cell": {
+            "identity": "B",
+            "installation": "peer"
+          },
+          "peerResult": 1
+        }
+      ],
+      "permissionChecks": [
+        {
+          "selected": "initial",
+          "prefixes": [
+            {
+              "path": [],
+              "event": "entry before exchange",
+              "label": null,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                0
+              ],
+              "event": "link B",
+              "label": 1,
+              "abstractState": 891
+            },
+            {
+              "path": [
+                1
+              ],
+              "event": "exchange",
+              "label": 12,
+              "abstractState": 1467
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "event": "exchange",
+              "label": 12,
+              "abstractState": 1467
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "event": "link B",
+              "label": 1,
+              "abstractState": 2667
+            },
+            {
+              "path": [
+                1,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1467
+            },
+            {
+              "path": [
+                0,
+                1,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1467
+            },
+            {
+              "path": [
+                1,
+                0,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 2667
+            },
+            {
+              "path": [
+                1,
+                1,
+                0
+              ],
+              "event": "link B",
+              "label": 1,
+              "abstractState": 2667
+            }
+          ]
+        },
+        {
+          "selected": "peer",
+          "prefixes": [
+            {
+              "path": [],
+              "event": "entry before exchange",
+              "label": null,
+              "abstractState": 2088
+            },
+            {
+              "path": [
+                0
+              ],
+              "event": "link B",
+              "label": 1,
+              "abstractState": 2088
+            },
+            {
+              "path": [
+                1
+              ],
+              "event": "exchange",
+              "label": 12,
+              "abstractState": 1512
+            },
+            {
+              "path": [
+                0,
+                1
+              ],
+              "event": "exchange",
+              "label": 12,
+              "abstractState": 1512
+            },
+            {
+              "path": [
+                1,
+                0
+              ],
+              "event": "select link B",
+              "label": 3,
+              "abstractState": 315
+            },
+            {
+              "path": [
+                1,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1512
+            },
+            {
+              "path": [
+                0,
+                1,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 1512
+            },
+            {
+              "path": [
+                1,
+                0,
+                1
+              ],
+              "event": "stutter",
+              "label": null,
+              "abstractState": 315
+            },
+            {
+              "path": [
+                1,
+                1,
+                0
+              ],
+              "event": "select link B",
+              "label": 3,
+              "abstractState": 315
+            }
+          ]
+        }
+      ],
+      "rejectedControls": {
+        "missing-peer": "missing enabled actor 0 at prefix ()"
+      }
+    }
+  ],
+  "entry": "One initialized and safely published default recycler. Two non-reentrant invocations have the same receiver in local 0 and their prepared atomic operands on independent stacks. Only their two sequentially consistent atomics can write element 32 of the same 73-element Object array. A and B are distinct instances of the original recording pool. An occupied initial cell holds A from one successful installation. The peer proposes A or B.",
+  "firstOutside": {
+    "release": "PC 16 loads local 1",
+    "link": "PC 21 branches on CAS success"
+  },
+  "firstPublicEntryStop": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json",
+    "sha256": "7c7b4cf113905bd7a6762b3eadf3229c7248760087e1b28dea7cf8a785ae8166"
+  },
+  "open": [
+    "Derive both invocation frames and their operands from the public caller, including initialization and publication. The preceding strict two-actor attempt stopped at java.lang.Thread.<init>()V.",
+    "The first outside release step loads local 1 at PC 16. The peer branches on its CAS result at PC 21. Initialization, safe publication, startup, arbitrary callback entry and exit, weak memory and unbounded Java histories require separate evidence.",
+    "Downstream repackaging of release-notes/VERSION and release-notes/CREDITS."
+  ]
+}
