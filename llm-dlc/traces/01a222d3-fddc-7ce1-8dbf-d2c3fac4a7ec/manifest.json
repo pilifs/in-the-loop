@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T20:23:18.479Z",
-  "duration_seconds": 794248,
+  "ended": "2026-12-07T20:23:50.257Z",
+  "duration_seconds": 794280,
   "stats": {
     "turns": 74,
-    "api_calls": 2536,
-    "tool_calls": 5203,
+    "api_calls": 2539,
+    "tool_calls": 5212,
     "tool_errors": 145,
     "compactions": 7,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7631951,
-      "output_tokens": 1173373,
-      "cache_read_input_tokens": 771182720,
+      "input_tokens": 7634536,
+      "output_tokens": 1174577,
+      "cache_read_input_tokens": 771936256,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2715,
-    "exec": 2351,
+    "Bash": 2720,
+    "exec": 2355,
     "wait": 74,
     "apply_patch": 41,
     "sleep": 10,
@@ -174,24 +174,24 @@
     {
       "index": 7,
       "started": "2026-12-07T20:11:00.599Z",
-      "ended": "2026-12-07T20:23:18.479Z",
+      "ended": "2026-12-07T20:23:50.257Z",
       "turns": 0,
-      "api_calls": 63,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 151485,
-        "output_tokens": 26312,
-        "cache_read_input_tokens": 8465664,
+        "input_tokens": 154070,
+        "output_tokens": 27516,
+        "cache_read_input_tokens": 9219200,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 186218
+      "peak_context_tokens": 190518
     }
   ],
   "log": {
-    "sha256": "4597d1c060a5c92f303ae272bf8e6f2b02637fbfeab1c7b2c71bb1c3a99154ef",
-    "bytes": 43836610,
-    "lines": 19216,
-    "gzip_bytes": 8512884,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/4597d1c060a5c92f303ae272bf8e6f2b02637fbfeab1c7b2c71bb1c3a99154ef.jsonl.gz"
+    "sha256": "671738580088e853910ba288156145e4303819446a8286a7c44a631d65408f2c",
+    "bytes": 43889084,
+    "lines": 19249,
+    "gzip_bytes": 8518987,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/671738580088e853910ba288156145e4303819446a8286a7c44a631d65408f2c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5410,6 +5410,14 @@
       "summary": "Queue Flink and Ratis readiness on their pinned Maven (verification pending)",
       "body": "The pin job passed with nine entries. Flink job 20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-51e60a64 asks for the original tests-run level. Ratis job 20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760 asks for builds. Both sides use the Maven 3.9.16 distribution named by the revision.",
       "log_sha256": "4597d1c060a5c92f303ae272bf8e6f2b02637fbfeab1c7b2c71bb1c3a99154ef"
+    },
+    {
+      "change_id": "vslosyonnzvzmzmnxlnmwsutoysywstz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Admit the two Maven wrapper readiness checks (verification pending)",
+      "body": "Resolve the original Flink and Ratis task levels on their verified Maven distributions. Resolution jobs: 20261207-202349-resolve-4c3f97991584-x3-ratis-1617-build, 20261207-202349-resolve-da5268772a86-x1-flink-29386-buil.",
+      "log_sha256": "671738580088e853910ba288156145e4303819446a8286a7c44a631d65408f2c"
     }
   ],
   "logs": {
@@ -5807,6 +5815,12 @@
       "bytes": 23143278,
       "lines": 9389,
       "gzip_bytes": 4709822,
+      "url": null
+    },
+    "671738580088e853910ba288156145e4303819446a8286a7c44a631d65408f2c": {
+      "bytes": 43889084,
+      "lines": 19249,
+      "gzip_bytes": 8518987,
       "url": null
     },
     "69ad636b04419fecf983a04a69f1dea16299fd8f3e76af39e187e598d599bc10": {
