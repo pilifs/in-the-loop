@@ -1,0 +1,62 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/ratis/pull/1617",
+  "revisions": {
+    "parent": "456f1ea49c39d2e0eda4358d50bec38b996b1e12",
+    "fix": "68d21674cc35df1078467ad19fe0975baa55b8cd"
+  },
+  "trees": {
+    "parent": "ef0069f640ea5fe6dfad5a9517256aedc772d7f5",
+    "fix": "321ef2fdf884644934ee0fbb57dee03e4e7b6b1e"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-9269a1013e1e",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java",
+          "blob": "a6ea6e3caf10629fe07d7ddb3542b86ae8eccc1c",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "ratis-server",
+            "type": "jar",
+            "path": "ratis-server/pom.xml",
+            "blob": "2c0bc93a257b21d56921494f366fd30cd9449500"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java",
+          "blob": "e2237f9ffee09d9e898e042e4a39e9846be7fc3e",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "ratis-server",
+            "type": "jar",
+            "path": "ratis-server/pom.xml",
+            "blob": "2c0bc93a257b21d56921494f366fd30cd9449500"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
