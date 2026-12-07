@@ -1,0 +1,58 @@
+Generating gradle.properties
+case=x2-lucene-15590 step=transplant revision=f523b6f890f7143895eaa9b106c4863c5d4a2cc6 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: lucene/core; landed test classes at this pin: 
+profile setting gradle-properties-generated: applied
+profile setting gradle-tmp-in-tree: applied
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/work/verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/.build-x2-lucene-15590-transplant-graj6xvu/gradle-dist-9.3.1/gradle-9.3.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/readiness/ec3cd824651f29f6/itl-readiness.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/work/verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/.build-x2-lucene-15590-transplant-graj6xvu/mavenlocal-empty --continue
+
+Welcome to Gradle 9.3.1!
+
+Here are the highlights of this release:
+ - Test reporting improvements
+ - Error and warning improvements
+ - Build authoring improvements
+
+For more details see https://docs.gradle.org/9.3.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.3.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :build-infra:compileJava
+Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/work/verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/.build-x2-lucene-15590-transplant-graj6xvu/tree/build-tools/build-infra/src/main/java/org/apache/lucene/gradle/Checksum.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.
+
+> Task :help
+
+This is Lucene 11.0.0-SNAPSHOT build file (gradle 9.3.1). See some guidelines in files
+found under the help/* folder or type any of these:
+
+  gradlew :helpWorkflow         # Typical workflow commands.
+  gradlew :helpTests            # Tests, filtering, beasting, etc.
+  gradlew :helpPrecommit        # Precommit checks.
+  gradlew :helpFormatting       # Code formatting conventions.
+  gradlew :helpJvms             # Using alternative or EA JVM toolchains.
+  gradlew :helpDeps             # Declaring, inspecting and excluding dependencies.
+  gradlew :helpForbiddenApis    # How to add/apply rules for forbidden APIs.
+  gradlew :helpLocalSettings    # Local settings, overrides and build performance tweaks.
+  gradlew :helpRegeneration     # How to refresh generated and derived resources.
+  gradlew :helpJmh              # JMH micro-benchmarks.
+  gradlew :helpGit              # Git assistance and guides.
+  gradlew :helpIDEs             # IDE support.
+  gradlew :helpPublishing       # Maven and other artifact publishing, signing, etc.
+
+For the impatient, build the project with 'gradlew assemble', run all tests with 'gradlew check', check your current build options with 'gradlew allOptions'.
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/work/verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/.build-x2-lucene-15590-transplant-graj6xvu/tree/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 37s
+5 actionable tasks: 5 executed
+build-exit=0
+{"buildExit": 0, "case": "x2-lucene-15590", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "gradle-properties-generated"}, {"applied": true, "id": "gradle-tmp-in-tree"}]}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "f523b6f890f7143895eaa9b106c4863c5d4a2cc6", "skipped": 0, "step": "transplant", "tests": 0, "verdict": "does-not-build"}

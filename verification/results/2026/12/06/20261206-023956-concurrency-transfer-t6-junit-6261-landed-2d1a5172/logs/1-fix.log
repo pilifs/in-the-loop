@@ -1,0 +1,296 @@
+case=t6-junit-6261 step=fix revision=2805ce8946de27fb24add53fd842efcd9efd2940 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-24.0.2-12=24.0.2+12, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: junit-platform-engine; landed test classes at this pin: org.junit.platform.engine.support.store.NamespacedHierarchicalStoreTests
+profile setting no-retries-no-test-selection: applied
+profile setting isolated-projects-off: applied
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172/001-5c9489/work/verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests/.build-t6-junit-6261-fix-9jyj17e2/gradle-dist-9.9.0/gradle-9.9.0/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172/001-5c9489/readiness/1a72b5b98efb6ae9/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172/001-5c9489/work/verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests/.build-t6-junit-6261-fix-9jyj17e2/preload.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172/001-5c9489/work/verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests/.build-t6-junit-6261-fix-9jyj17e2/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172/001-5c9489/work/verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests/.build-t6-junit-6261-fix-9jyj17e2/mavenlocal-empty -Ptesting.retries=0 -Pjunit.develocity.predictiveTestSelection.enabled=false -Dorg.gradle.isolated-projects=false --continue :platform-tests:test --tests org.junit.platform.engine.support.store.NamespacedHierarchicalStoreTests :junit-platform-engine:jar :junit-platform-engine:itlRuntimeClasspath
+
+Welcome to Gradle 9.9.0!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :base:settings-conventions:checkKotlinCompilerVersion
+> Task :base:dsl-extensions:checkKotlinCompilerVersion
+> Task :base:dsl-extensions:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :base:settings-conventions:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :base:build-parameters:generatePluginCode
+> Task :base:settings-conventions:extractPrecompiledScriptPluginPlugins
+> Task :base:settings-conventions:generateScriptPluginAdapters
+> Task :base:settings-conventions:pluginDescriptors
+> Task :base:settings-conventions:processResources
+> Task :base:dsl-extensions:generateExternalPluginSpecBuilders
+> Task :base:dsl-extensions:extractPrecompiledScriptPluginPlugins
+> Task :base:dsl-extensions:generateScriptPluginAdapters
+> Task :base:dsl-extensions:pluginDescriptors
+> Task :base:dsl-extensions:processResources
+> Task :base:build-parameters:compileJava
+> Task :base:build-parameters:pluginDescriptors
+> Task :base:build-parameters:processResources
+> Task :base:build-parameters:classes
+> Task :base:build-parameters:jar
+> Task :base:settings-conventions:generateExternalPluginSpecBuilders
+> Task :base:dsl-extensions:compilePluginsBlocks
+> Task :base:settings-conventions:compilePluginsBlocks
+> Task :base:dsl-extensions:generatePrecompiledScriptPluginAccessors
+> Task :base:settings-conventions:generatePrecompiledScriptPluginAccessors
+> Task :base:settings-conventions:compileKotlin
+> Task :base:settings-conventions:compileJava NO-SOURCE
+> Task :base:settings-conventions:classes
+> Task :base:settings-conventions:jar
+> Task :base:dsl-extensions:compileKotlin
+> Task :base:dsl-extensions:compileJava NO-SOURCE
+> Task :base:dsl-extensions:classes
+> Task :base:dsl-extensions:jar
+Type-safe project accessors is an incubating feature.
+> Task :plugins:publishing:checkKotlinCompilerVersion
+> Task :plugins:publishing:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:publishing:generateExternalPluginSpecBuilders
+> Task :plugins:publishing:extractPrecompiledScriptPluginPlugins
+> Task :plugins:publishing:generateScriptPluginAdapters
+> Task :plugins:publishing:pluginDescriptors
+> Task :plugins:publishing:processResources
+> Task :plugins:publishing:compilePluginsBlocks
+> Task :plugins:publishing:generatePrecompiledScriptPluginAccessors
+> Task :plugins:publishing:compileKotlin
+> Task :plugins:publishing:compileJava NO-SOURCE
+> Task :plugins:publishing:classes
+> Task :plugins:publishing:jar
+> Task :plugins:backward-compatibility:checkKotlinCompilerVersion
+> Task :plugins:common:checkKotlinCompilerVersion
+> Task :plugins:javadoc:checkKotlinCompilerVersion
+> Task :plugins:backward-compatibility:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:common:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:javadoc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:common:extractPrecompiledScriptPluginPlugins
+> Task :plugins:javadoc:generateExternalPluginSpecBuilders
+> Task :plugins:common:generateScriptPluginAdapters
+> Task :plugins:javadoc:extractPrecompiledScriptPluginPlugins
+> Task :plugins:common:pluginDescriptors
+> Task :plugins:common:processResources
+> Task :plugins:backward-compatibility:generateExternalPluginSpecBuilders
+> Task :plugins:backward-compatibility:extractPrecompiledScriptPluginPlugins
+> Task :plugins:javadoc:generateScriptPluginAdapters
+> Task :plugins:javadoc:pluginDescriptors
+> Task :plugins:javadoc:processResources
+> Task :plugins:backward-compatibility:generateScriptPluginAdapters
+> Task :plugins:backward-compatibility:pluginDescriptors
+> Task :plugins:backward-compatibility:processResources
+> Task :plugins:javadoc:compilePluginsBlocks
+> Task :plugins:backward-compatibility:compilePluginsBlocks
+> Task :plugins:javadoc:generatePrecompiledScriptPluginAccessors
+> Task :plugins:backward-compatibility:generatePrecompiledScriptPluginAccessors
+> Task :plugins:backward-compatibility:compileKotlin
+> Task :plugins:javadoc:compileKotlin
+> Task :plugins:backward-compatibility:compileJava NO-SOURCE
+> Task :plugins:javadoc:compileJava NO-SOURCE
+> Task :plugins:javadoc:classes
+> Task :plugins:backward-compatibility:classes
+> Task :plugins:javadoc:jar
+> Task :plugins:backward-compatibility:jar
+> Task :plugins:common:generateExternalPluginSpecBuilders
+> Task :plugins:common:compilePluginsBlocks
+> Task :plugins:common:generatePrecompiledScriptPluginAccessors
+> Task :plugins:common:compileKotlin
+> Task :plugins:common:compileJava NO-SOURCE
+> Task :plugins:common:classes
+> Task :plugins:common:jar
+> Task :plugins:antora:checkKotlinCompilerVersion
+> Task :plugins:antora:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:antora:generateExternalPluginSpecBuilders
+> Task :plugins:antora:extractPrecompiledScriptPluginPlugins
+> Task :plugins:antora:generateScriptPluginAdapters
+> Task :plugins:antora:pluginDescriptors
+> Task :plugins:antora:processResources
+> Task :plugins:antora:compilePluginsBlocks
+> Task :plugins:antora:generatePrecompiledScriptPluginAccessors
+> Task :plugins:antora:compileKotlin
+> Task :plugins:antora:compileJava NO-SOURCE
+> Task :plugins:antora:classes
+> Task :plugins:antora:jar
+> Task :base:code-generator-model:checkKotlinCompilerVersion
+> Task :plugins:code-generator:checkKotlinCompilerVersion
+> Task :base:code-generator-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:code-generator:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plugins:code-generator:extractPrecompiledScriptPluginPlugins
+> Task :plugins:code-generator:generateScriptPluginAdapters
+> Task :plugins:code-generator:pluginDescriptors
+> Task :plugins:code-generator:processResources
+> Task :base:code-generator-model:pluginDescriptors
+> Task :base:code-generator-model:processResources
+> Task :base:code-generator-model:compileKotlin
+> Task :base:code-generator-model:compileJava NO-SOURCE
+> Task :base:code-generator-model:classes
+
+> Task :base:code-generator-model:jar
+:code-generator-model:jar: No valid plugin descriptors were found in META-INF/gradle-plugins
+
+> Task :plugins:code-generator:generateExternalPluginSpecBuilders
+> Task :plugins:code-generator:compilePluginsBlocks
+> Task :plugins:code-generator:generatePrecompiledScriptPluginAccessors
+> Task :plugins:code-generator:compileKotlin
+> Task :plugins:code-generator:compileJava NO-SOURCE
+> Task :plugins:code-generator:classes
+> Task :plugins:code-generator:jar
+> Task :junit-jupiter-api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :junit-platform-commons:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :platform-tests:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :platform-tests:compileKotlin NO-SOURCE
+> Task :junit-platform-commons:compileKotlin NO-SOURCE
+> Task :platform-tests:compileJava NO-SOURCE
+> Task :platform-tests:processResources NO-SOURCE
+> Task :platform-tests:classes UP-TO-DATE
+> Task :platform-tests:jar
+> Task :platform-tests:compileProcessStarterKotlin NO-SOURCE
+> Task :junit-jupiter-api:generateJreRelatedSourceCode
+> Task :junit-platform-engine:processResources
+> Task :junit-platform-configuration-processor:processResources
+> Task :junit-platform-configuration-processor:extractLicenses
+> Task :junit-jupiter-api:processResources NO-SOURCE
+> Task :junit-jupiter-engine:processResources
+> Task :junit-jupiter-params:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :junit-jupiter-params:processResources NO-SOURCE
+> Task :junit-jupiter-params:extractFastCSVLicense
+> Task :junit-jupiter:processResources NO-SOURCE
+> Task :junit-jupiter-api:generateJreRelatedTestFixturesSourceCode
+> Task :junit-jupiter-api:generateJreTestDouble
+> Task :junit-jupiter-api:processTestFixturesResources NO-SOURCE
+> Task :junit-jupiter-engine:processTestFixturesResources NO-SOURCE
+> Task :junit-jupiter-migrationsupport:processResources NO-SOURCE
+> Task :junit-jupiter-params:processTestFixturesResources NO-SOURCE
+> Task :junit-platform-launcher:processResources
+> Task :junit-platform-reporting:processResources
+> Task :junit-platform-console:processResources
+> Task :junit-platform-engine:processTestFixturesResources NO-SOURCE
+> Task :junit-platform-launcher:processTestFixturesResources NO-SOURCE
+> Task :junit-platform-reporting:processTestFixturesResources NO-SOURCE
+> Task :junit-platform-suite-api:processResources NO-SOURCE
+> Task :junit-platform-suite-engine:processResources
+> Task :junit-platform-suite:processResources NO-SOURCE
+> Task :junit-platform-testkit:processResources NO-SOURCE
+> Task :junit-start:processResources NO-SOURCE
+> Task :junit-vintage-engine:processResources
+> Task :junit-platform-configuration-api:compileJava
+> Task :junit-platform-configuration-api:processResources NO-SOURCE
+> Task :junit-platform-configuration-api:classes
+> Task :junit-platform-configuration-api:jar
+> Task :platform-tests:compileProcessStarterJava
+> Task :platform-tests:processProcessStarterResources NO-SOURCE
+> Task :platform-tests:processStarterClasses
+> Task :platform-tests:processStarterJar
+> Task :platform-tests:processTestResources
+> Task :junit-platform-configuration-processor:compileJava
+> Task :junit-platform-configuration-processor:classes
+> Task :junit-platform-configuration-processor:shadowJar
+> Task :junit-platform-commons:compileJava
+> Task :junit-platform-commons:processResources NO-SOURCE
+> Task :junit-platform-commons:classes
+> Task :junit-platform-commons:jar
+> Task :junit-platform-commons:compileTestFixturesKotlin NO-SOURCE
+> Task :junit-platform-suite-api:compileJava
+> Task :junit-platform-suite-api:classes
+> Task :junit-platform-suite-api:jar
+> Task :junit-platform-commons:compileTestFixturesJava
+> Task :junit-platform-commons:processTestFixturesResources NO-SOURCE
+> Task :junit-platform-commons:testFixturesClasses
+> Task :junit-platform-commons:testFixturesJar
+> Task :junit-platform-engine:compileJava
+> Task :junit-platform-engine:classes
+> Task :junit-platform-engine:jar
+> Task :junit-platform-engine:compileTestFixturesJava
+> Task :junit-platform-engine:testFixturesClasses
+> Task :junit-platform-engine:testFixturesJar
+> Task :junit-platform-engine:itlRuntimeClasspath
+> Task :junit-vintage-engine:compileJava
+> Task :junit-vintage-engine:compileGroovy NO-SOURCE
+> Task :junit-vintage-engine:classes
+> Task :junit-vintage-engine:jar
+> Task :junit-platform-launcher:compileJava
+> Task :junit-platform-launcher:classes
+> Task :junit-platform-launcher:jar
+> Task :junit-platform-launcher:compileTestFixturesJava
+> Task :junit-platform-launcher:testFixturesClasses
+> Task :junit-platform-launcher:testFixturesJar
+> Task :junit-jupiter-api:compileKotlin
+> Task :junit-platform-suite-engine:compileJava
+> Task :junit-platform-suite-engine:classes
+> Task :junit-platform-suite-engine:jar
+> Task :junit-platform-reporting:compileJava
+> Task :junit-platform-reporting:classes
+> Task :junit-platform-reporting:shadowJar
+> Task :junit-platform-suite:compileJava
+> Task :junit-platform-suite:classes
+> Task :junit-platform-suite:jar
+> Task :junit-platform-testkit:compileJava
+> Task :junit-platform-testkit:classes
+> Task :junit-platform-testkit:jar
+> Task :junit-platform-console:compileJava
+> Task :junit-platform-console:classes
+> Task :junit-platform-console:shadowJar
+> Task :junit-jupiter-api:compileJava
+> Task :junit-jupiter-api:classes
+> Task :junit-jupiter-api:jar
+> Task :junit-jupiter-api:compileTestFixturesKotlin NO-SOURCE
+> Task :junit-platform-reporting:compileTestFixturesJava
+> Task :junit-jupiter-params:compileKotlin
+> Task :junit-jupiter-api:compileTestFixturesJava
+> Task :junit-jupiter-api:testFixturesClasses
+> Task :junit-jupiter-api:testFixturesJar
+> Task :junit-platform-reporting:testFixturesClasses
+> Task :junit-platform-reporting:testFixturesJar
+> Task :junit-jupiter-migrationsupport:compileJava
+> Task :junit-jupiter-migrationsupport:classes
+> Task :junit-jupiter-migrationsupport:jar
+> Task :junit-jupiter-params:compileJava
+> Task :junit-jupiter-params:classes
+> Task :junit-jupiter-params:shadowJar
+> Task :junit-jupiter-params:jar SKIPPED
+> Task :junit-jupiter-params:compileTestFixturesKotlin NO-SOURCE
+> Task :junit-jupiter-params:compileTestFixturesJava
+> Task :junit-jupiter-params:testFixturesClasses
+> Task :junit-jupiter-params:testFixturesJar
+> Task :junit-jupiter-engine:compileJava
+> Task :junit-jupiter-engine:classes
+> Task :junit-jupiter-engine:jar
+> Task :junit-jupiter-engine:compileTestFixturesJava
+> Task :junit-jupiter-engine:testFixturesClasses
+> Task :junit-jupiter-engine:testFixturesJar
+> Task :junit-jupiter:compileJava
+> Task :junit-jupiter:classes
+> Task :junit-jupiter:jar
+> Task :junit-start:compileJava
+> Task :junit-start:classes
+> Task :junit-start:jar
+> Task :platform-tests:compileTestKotlin
+> Task :platform-tests:compileTestJava
+> Task :platform-tests:testClasses
+2026-12-07T17:57:03.855419916Z main WARN Ignoring call to `j.u.l.Logger.addHandler(org.slf4j.bridge.SLF4JBridgeHandler@7d44a19)`, since the Log4j API does not provide methods to modify the underlying implementation.
+To modify the configuration using JUL, use an `AbstractLoggerAdapter` appropriate for your logging implementation.
+See https://logging.apache.org/log4j/3.x/log4j-jul.html#log4j.jul.loggerAdapter for more information.
+2026-12-07T17:57:05.760970684Z Test worker WARN Ignoring call to `j.u.l.Logger.removeHandler(org.slf4j.bridge.SLF4JBridgeHandler@7d44a19)`, since the Log4j API does not provide methods to modify the underlying implementation.
+To modify the configuration using JUL, use an `AbstractLoggerAdapter` appropriate for your logging implementation.
+See https://logging.apache.org/log4j/3.x/log4j-jul.html#log4j.jul.loggerAdapter for more information.
+> Task :platform-tests:test
+> Task :platform-tests:generateOpenTestHtmlReport
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172/001-5c9489/work/verification/setups/concurrency-transfer-10/out/t6-junit-6261/landed-tests/.build-t6-junit-6261-fix-9jyj17e2/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 3s
+164 actionable tasks: 164 executed
+build-exit=0
+{"buildExit": 0, "case": "t6-junit-6261", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.18.16.jar", "sha256": "5506dc7c87fb1ee940be7f79840b49e5212025b240d9a4f3fcc8b1012b26cbef"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-24.0.2-12": {"feature": 24, "implementor": "Eclipse Adoptium", "version": "24.0.2+12"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "no-retries-no-test-selection"}, {"applied": true, "id": "isolated-projects-off"}], "runtime": {"junit-platform-engine": {"entries": 2, "siblings": ["junit-platform-commons-6.2.0-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.junit.platform.engine.support.store.NamespacedHierarchicalStoreTests"], "reports": 6, "revision": "2805ce8946de27fb24add53fd842efcd9efd2940", "skipped": 0, "step": "fix", "tests": 79}
+binding control on junit-platform-engine-6.2.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/junit/platform/engine/support/store/NamespacedHierarchicalStore$CloseAction.class changed it is not bound
+2 jar(s) kept; changed classes found: 9

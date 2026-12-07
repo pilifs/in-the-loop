@@ -1,0 +1,765 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1",
+  "title": "x4-resilience4j-2506: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m56s, peak 1.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1.json",
+    "sha256": "d99f9a8ccd314d53dd94f5a63201c5081e3f7e6a3b02f00e4d3fd3fd4c078164",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1",
+      "title": "x4-resilience4j-2506: landed-tests on the prepared inputs",
+      "description": "A task of the setup concurrency-transfer-10 (request verification/setups/concurrency-transfer-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "concurrency-transfer-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "x4-resilience4j-2506",
+      "batch": {
+        "id": "concurrency-transfer-10",
+        "row": "x4-resilience4j-2506-landed-tests",
+        "work": "839a90c1915448e8c61ee7d0b513adaab2df287baea35478a437c4e663e602b4"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+        "at": "2026-12-06T02:39:56+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x4-resilience4j-2506.json fix verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x4-resilience4j-2506.json parent verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x4-resilience4j-2506.json transplant verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-fix.json",
+        "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/artifacts-fix.json",
+        "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-parent.json",
+        "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/artifacts-parent.json",
+        "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "f15dced70a9edf12765c0da2595616e1d72e8229",
+  "runnerRoles": {
+    "source": "f15dced70a9edf12765c0da2595616e1d72e8229",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4",
+          "bundleDigest": "7b6ec1fc170b643de0e6df6417aa277e1c6832c8be6eeed25b7ac269b0cf9ece",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-8907c68e197d-x4-resilience4j-250",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T17:58:56+00:00",
+  "finishedAt": "2026-12-07T18:01:12+00:00",
+  "wallSeconds": 136.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1854806,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1629777920,
+    "wallSeconds": 116.0,
+    "cpuSeconds": 310.3,
+    "memoryOfEstimate": 0.25,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x4-resilience4j-2506.json fix verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 42.074,
+      "cpuSeconds": 111.01,
+      "cpuThrottledSeconds": 6.55,
+      "peakMemoryBytes": 1629777920,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 272,
+        "bytes": 32710,
+        "sha256": "22db199376014432a1c22b1e08cd100e18d9b3600d971840752d49708541e7f1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    T extends Object declared in method <T>create()",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-fix-4vf_m2om/tree/resilience4j-reactor/src/test/j",
+        "        return new RateLimiterSubscriber<Integer>(RateLimiter.ofDefaults(\"verification\"), MonoProcessor.create()) {",
+        "                                                                                          ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-fix-4vf_m2om/tree/resilience4j-reactor/src/test/j",
+        "        return new RateLimiterSubscriber<Integer>(RateLimiter.ofDefaults(\"verification\"), MonoProcessor.create()) {",
+        "                                                                                                       ^",
+        "  where T is a type-variable:",
+        "    T extends Object declared in method <T>create()",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-fix-4vf_m2om/tree/resilience4j-reactor/src/test/j",
+        "            MonoProcessor.create(), false) {",
+        "            ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-fix-4vf_m2om/tree/resilience4j-reactor/src/test/j",
+        "            MonoProcessor.create(), false) {",
+        "                         ^",
+        "  where T is a type-variable:",
+        "    T extends Object declared in method <T>create()",
+        "6 warnings",
+        "",
+        "> Task :resilience4j-reactor:processTestResources NO-SOURCE",
+        "> Task :resilience4j-reactor:testClasses",
+        "OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended",
+        "> Task :resilience4j-reactor:test",
+        "> Task :resilience4j-bulkhead:itlRuntimeClasspath",
+        "> Task :resilience4j-reactor:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 40s",
+        "28 actionable tasks: 28 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"x4-resilience4j-2506\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.15.11.jar\", \"sha256\": \"316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5\"}], \"asked\": true, \"jvms\": 2}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched ",
+        "binding control on resilience4j-bulkhead-0.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/github/resilience4j/bulkhead/Bulkhead$BulkheadFuture.class changed it is not bound",
+        "8 jar(s) kept; changed classes found: 16"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 5,
+          "suites": [
+            "io.github.resilience4j.bulkhead.BulkheadTest",
+            "io.github.resilience4j.bulkhead.internal.SemaphoreBulkheadTest",
+            "io.github.resilience4j.reactor.bulkhead.operator.BulkheadOperatorQueueingTest",
+            "io.github.resilience4j.reactor.bulkhead.operator.FluxBulkheadTest",
+            "io.github.resilience4j.reactor.bulkhead.operator.MonoBulkheadTest"
+          ],
+          "executed": 112,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x4-resilience4j-2506.json parent verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 42.387,
+      "cpuSeconds": 112.258,
+      "cpuThrottledSeconds": 6.87,
+      "peakMemoryBytes": 1603502080,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 272,
+        "bytes": 32838,
+        "sha256": "6e10b1912713fd4fce819ddc69dff027d59f1042cc849cbc0c49074691b588b8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    T extends Object declared in method <T>create()",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-reactor/src/tes",
+        "        return new RateLimiterSubscriber<Integer>(RateLimiter.ofDefaults(\"verification\"), MonoProcessor.create()) {",
+        "                                                                                          ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-reactor/src/tes",
+        "        return new RateLimiterSubscriber<Integer>(RateLimiter.ofDefaults(\"verification\"), MonoProcessor.create()) {",
+        "                                                                                                       ^",
+        "  where T is a type-variable:",
+        "    T extends Object declared in method <T>create()",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-reactor/src/tes",
+        "            MonoProcessor.create(), false) {",
+        "            ^",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-reactor/src/tes",
+        "            MonoProcessor.create(), false) {",
+        "                         ^",
+        "  where T is a type-variable:",
+        "    T extends Object declared in method <T>create()",
+        "6 warnings",
+        "",
+        "> Task :resilience4j-reactor:processTestResources NO-SOURCE",
+        "> Task :resilience4j-reactor:testClasses",
+        "OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended",
+        "> Task :resilience4j-reactor:test",
+        "> Task :resilience4j-bulkhead:itlRuntimeClasspath",
+        "> Task :resilience4j-reactor:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 40s",
+        "28 actionable tasks: 28 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"x4-resilience4j-2506\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.15.11.jar\", \"sha256\": \"316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5\"}], \"asked\": true, \"jvms\": 2}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched ",
+        "binding control on resilience4j-bulkhead-0.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/github/resilience4j/bulkhead/Bulkhead$BulkheadFuture.class changed it is not bound",
+        "8 jar(s) kept; changed classes found: 12"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x4-resilience4j-2506.json transplant verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 31.549,
+      "cpuSeconds": 87.07,
+      "cpuThrottledSeconds": 6.325,
+      "peakMemoryBytes": 1344692224,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 692,
+        "bytes": 83394,
+        "sha256": "3c1edea223f29c1bd0839fca92e879adfb050311d5b3b5da5a0eacea9039156c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    symbol:   method acquirePermissionAsync()",
+        "    location: variable bulkhead of type Bulkhead",
+        "  /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-transplant-gv8miuv8/tree/resilience4j-reactor/s",
+        "          given(bulkhead.acquirePermissionAsync())",
+        "                        ^",
+        "    symbol:   method acquirePermissionAsync()",
+        "    location: variable bulkhead of type Bulkhead",
+        "  /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-transplant-gv8miuv8/tree/resilience4j-reactor/s",
+        "          given(bulkhead.acquirePermissionAsync())",
+        "                        ^",
+        "    symbol:   method acquirePermissionAsync()",
+        "    location: variable bulkhead of type Bulkhead",
+        "  /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-transplant-gv8miuv8/tree/resilience4j-reactor/s",
+        "          given(bulkhead.acquirePermissionAsync()).willReturn(permission);",
+        "                        ^",
+        "    symbol:   method acquirePermissionAsync()",
+        "    location: variable bulkhead of type Bulkhead",
+        "  /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-transplant-gv8miuv8/tree/resilience4j-reactor/s",
+        "          given(bulkhead.acquirePermissionAsync()).willReturn(permission);",
+        "                        ^",
+        "    symbol:   method acquirePermissionAsync()",
+        "    location: variable bulkhead of type Bulkhead",
+        "  16 errors",
+        "  6 warnings",
+        "",
+        "* Try:",
+        "> Check your code and dependencies to fix the compilation error(s)",
+        "> Run with --scan to get full insights from a Build Scan (powered by Develocity).",
+        "==============================================================================",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 29s",
+        "23 actionable tasks: 23 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"x4-resilience4j-2506\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the s"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1565,
+      "sha256": "ea134f601982f8e387556466c330e0ea58f4ccc91ec88c468332647f3c48c24b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 66643,
+      "sha256": "081e6c7a2f30b7c83f5d2b19523ba2fa8c4b2024ac845245b890e3b21f7396d7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1629,
+      "sha256": "94e342b61bf4804d94c440fe9731598ab9f33a2d633a4765b8d76dfa4f60b69d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 65438,
+      "sha256": "c1ddb63d2aafe9a432c430b20e277bcebeda56dc0d23818b7d1c6dc9895f8f3a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1004,
+      "sha256": "c3b01ea033a96d908b6266bedd027d686bddde50ab8f8a6895e88796d1f0299e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T18:15:57+00:00",
+    "applied": [
+      "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-fix.json",
+      "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/artifacts-fix.json",
+      "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-parent.json",
+      "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/artifacts-parent.json",
+      "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "c699ed091c2fc11d6e7b9c141a06f3f4b283e089f78af2b32eba000332591315",
+    "disk": {
+      "resultBytes": 339968,
+      "retainedBytes": 9220096
+    }
+  },
+  "attempt": {
+    "id": "20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1.001.f0da4c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/readiness/8907c68e197d1ef5",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/readiness/8907c68e197d1ef5/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/readiness/8907c68e197d1ef5/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/readiness/8907c68e197d1ef5/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "7b6ec1fc170b643de0e6df6417aa277e1c6832c8be6eeed25b7ac269b0cf9ece",
+      "receiptAt": "2026-12-07T17:58:18+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/resilience4j.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-8907c68e197d-x4-resilience4j-250",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 18.9,
+  "declared": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1.001.f0da4c"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1.001.f0da4c"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1.001.f0da4c"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1.001.f0da4c"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1.001.f0da4c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 141540.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 136.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 116.0,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 310.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 116.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T17:31:11+00:00",
+      "announcedAt": "2026-12-07T17:31:39+00:00",
+      "seenAt": "2026-12-07T17:36:51+00:00",
+      "admittedAt": "2026-12-07T17:58:56+00:00",
+      "startedAt": "2026-12-07T17:58:56+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 312.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1325.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1665.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261207-173201-resolve-8907c68e197d-x4-resilience4j-250 for readiness 8907c68e197d has not finished",
+          "at": "2026-12-07T17:36:52+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T180112Z-520459410353845a",
+      "outputs": "20261207T180112Z-5490141ae1c77bb7",
+      "diff": "20261207T180112Z-571736d2e000b249"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 562293854208,
+    "peakBytes": 3387650048,
+    "endBytes": 2974937088,
+    "retainedBytes": 9183232,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

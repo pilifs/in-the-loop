@@ -1,0 +1,746 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78",
+  "title": "x2-lucene-15590: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m18s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78.json",
+    "sha256": "dc4d079b850b892b697b0bb0fdd767d7b779f11bebfa683a4baf1c2a9ba2229b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78",
+      "title": "x2-lucene-15590: landed-tests on the prepared inputs",
+      "description": "A task of the setup concurrency-transfer-10 (request verification/setups/concurrency-transfer-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ec3cd824651f29f6f110a2ec6ac9b27eac94a4cdbf63f832e10d55887a28fcd7.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "concurrency-transfer-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "x2-lucene-15590",
+      "batch": {
+        "id": "concurrency-transfer-10",
+        "row": "x2-lucene-15590-landed-tests",
+        "work": "1d3d2d784fb9197d85be8f9c87e005e3abfec0fc49307261833bc24631ac053a"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+        "at": "2026-12-06T02:39:56+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "ec3cd824651f29f6f110a2ec6ac9b27eac94a4cdbf63f832e10d55887a28fcd7"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x2-lucene-15590.json fix verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x2-lucene-15590.json parent verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x2-lucene-15590.json transplant verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-fix.json",
+        "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/artifacts-fix.json",
+        "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-parent.json",
+        "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/artifacts-parent.json",
+        "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "f15dced70a9edf12765c0da2595616e1d72e8229",
+  "runnerRoles": {
+    "source": "f15dced70a9edf12765c0da2595616e1d72e8229",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "ec3cd824651f29f6f110a2ec6ac9b27eac94a4cdbf63f832e10d55887a28fcd7",
+          "bundleDigest": "9f8ee7a000b7738e3c97caa3abdbd33e81ce461ef31581590cf18c7aff328714",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-ec3cd824651f-x2-lucene-15590-bui",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T18:07:55+00:00",
+  "finishedAt": "2026-12-07T18:10:31+00:00",
+  "wallSeconds": 156.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1854806,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2424868864,
+    "wallSeconds": 138.7,
+    "cpuSeconds": 190.4,
+    "memoryOfEstimate": 0.38,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x2-lucene-15590.json fix verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 49.79,
+      "cpuSeconds": 67.31,
+      "cpuThrottledSeconds": 0.016,
+      "peakMemoryBytes": 2246856704,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 52,
+        "bytes": 5423,
+        "sha256": "a4dd2dcc100d4ce093ae1c4e00f0bfa5f5f2d21bc292d4692065d8f3be1a0e0a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        " - Error and warning improvements",
+        " - Build authoring improvements",
+        "",
+        "For more details see https://docs.gradle.org/9.3.1/release-notes.html",
+        "",
+        "To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.3.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.",
+        "Daemon will be stopped at the end of the build ",
+        "",
+        "> Task :build-infra:compileJava",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/work/verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/.build-x2-lucene-15590-fix-0albb4w4/tree/build-tools/build-infra/src/main/ja",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "",
+        "> Task :build-infra:pluginDescriptors",
+        "> Task :build-infra:processResources",
+        "> Task :build-infra:classes",
+        "> Task :build-infra:jar",
+        "The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.",
+        "The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.",
+        "> Task :errorProneSkipped SKIPPED",
+        "> Task :lucene:core:processResources",
+        "",
+        "> Task :lucene:core:compileJava",
+        "Note: Some input files use or override a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "",
+        "> Task :lucene:core:classes",
+        "> Task :lucene:core:compileMain25Java",
+        "> Task :lucene:core:processMain25Resources NO-SOURCE",
+        "> Task :lucene:core:main25Classes",
+        "> Task :lucene:core:jar",
+        "> Task :lucene:core:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/work/verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/.build-x2-lucene-15590-fix-0a",
+        "",
+        "BUILD SUCCESSFUL in 45s",
+        "9 actionable tasks: 9 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"x2-lucene-15590\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's",
+        "binding control on lucene-core-11.0.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/lucene/util/hnsw/OnHeapHnswGraph$EntryNode.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x2-lucene-15590.json parent verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 47.528,
+      "cpuSeconds": 65.878,
+      "cpuThrottledSeconds": 0.137,
+      "peakMemoryBytes": 2424868864,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 52,
+        "bytes": 5544,
+        "sha256": "00dbe0214fea6eb8491636e278f137ce72cfac24811ac84484df2446bef2c666",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        " - Error and warning improvements",
+        " - Build authoring improvements",
+        "",
+        "For more details see https://docs.gradle.org/9.3.1/release-notes.html",
+        "",
+        "To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.3.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.",
+        "Daemon will be stopped at the end of the build ",
+        "",
+        "> Task :build-infra:compileJava",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/work/verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/.build-x2-lucene-15590-parent-hhkdwcvr/tree/build-tools/build-infra/src/main",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "",
+        "> Task :build-infra:pluginDescriptors",
+        "> Task :build-infra:processResources",
+        "> Task :build-infra:classes",
+        "> Task :build-infra:jar",
+        "The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.",
+        "The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.",
+        "> Task :errorProneSkipped SKIPPED",
+        "> Task :lucene:core:processResources",
+        "",
+        "> Task :lucene:core:compileJava",
+        "Note: Some input files use or override a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "",
+        "> Task :lucene:core:classes",
+        "> Task :lucene:core:compileMain25Java",
+        "> Task :lucene:core:processMain25Resources NO-SOURCE",
+        "> Task :lucene:core:main25Classes",
+        "> Task :lucene:core:jar",
+        "> Task :lucene:core:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/work/verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/.build-x2-lucene-15590-parent",
+        "",
+        "BUILD SUCCESSFUL in 43s",
+        "9 actionable tasks: 9 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"x2-lucene-15590\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's",
+        "binding control on lucene-core-11.0.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/lucene/util/hnsw/OnHeapHnswGraph$EntryNode.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x2-lucene-15590.json transplant verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 41.356,
+      "cpuSeconds": 57.19,
+      "cpuThrottledSeconds": 0.081,
+      "peakMemoryBytes": 1977516032,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 58,
+        "bytes": 5653,
+        "sha256": "41d59c9c4ee5b5ed23c9acf53710a5d7f130d49f318eb0c11768f7f7ab02b847",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Daemon will be stopped at the end of the build ",
+        "",
+        "> Task :build-infra:compileJava",
+        "Note: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/work/verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/.build-x2-lucene-15590-transplant-graj6xvu/tree/build-tools/build-infra/src/",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "",
+        "> Task :build-infra:pluginDescriptors",
+        "> Task :build-infra:processResources",
+        "> Task :build-infra:classes",
+        "> Task :build-infra:jar",
+        "The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.",
+        "The eclint tool location is not set ('lucene.tool.eclint' option), will not apply eclint checks.",
+        "",
+        "> Task :help",
+        "",
+        "This is Lucene 11.0.0-SNAPSHOT build file (gradle 9.3.1). See some guidelines in files",
+        "found under the help/* folder or type any of these:",
+        "",
+        "  gradlew :helpWorkflow         # Typical workflow commands.",
+        "  gradlew :helpTests            # Tests, filtering, beasting, etc.",
+        "  gradlew :helpPrecommit        # Precommit checks.",
+        "  gradlew :helpFormatting       # Code formatting conventions.",
+        "  gradlew :helpJvms             # Using alternative or EA JVM toolchains.",
+        "  gradlew :helpDeps             # Declaring, inspecting and excluding dependencies.",
+        "  gradlew :helpForbiddenApis    # How to add/apply rules for forbidden APIs.",
+        "  gradlew :helpLocalSettings    # Local settings, overrides and build performance tweaks.",
+        "  gradlew :helpRegeneration     # How to refresh generated and derived resources.",
+        "  gradlew :helpJmh              # JMH micro-benchmarks.",
+        "  gradlew :helpGit              # Git assistance and guides.",
+        "  gradlew :helpIDEs             # IDE support.",
+        "  gradlew :helpPublishing       # Maven and other artifact publishing, signing, etc.",
+        "",
+        "For the impatient, build the project with 'gradlew assemble', run all tests with 'gradlew check', check your current build options with 'gradlew allOptions'.",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/work/verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/.build-x2-lucene-15590-transp",
+        "",
+        "BUILD SUCCESSFUL in 37s",
+        "5 actionable tasks: 5 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"x2-lucene-15590\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 985,
+      "sha256": "601441d7fb78dbdbd171900b9f9af08817bb5b33b951d6fef3fde47cb9d3a869",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 364386,
+      "sha256": "0109ef75ca7cbb7a860b9889e6ab43867a59e7aa12fd2a576f028d68439b3852",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1088,
+      "sha256": "e034f8f5d5074962c946d998a4d4985d47962fe37e4a79182043fe92a827259c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 364389,
+      "sha256": "5992638d03ac13e715e6e590c5c6c16c8766e497a118464de0a4da21c25c43af",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 961,
+      "sha256": "f88ed44050d722104ecce958a4088440f5e5c5a61719054d7ebd1c1d13d7a6c9",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T18:15:57+00:00",
+    "applied": [
+      "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-fix.json",
+      "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/artifacts-fix.json",
+      "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-parent.json",
+      "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/artifacts-parent.json",
+      "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "e031c8e28669f58cb0c575740d15d148f46c5fd9be956ca7cbe3d52b216bfed3",
+    "disk": {
+      "resultBytes": 806912,
+      "retainedBytes": 8134656
+    }
+  },
+  "attempt": {
+    "id": "20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78.001.47dd90",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "ec3cd824651f29f6f110a2ec6ac9b27eac94a4cdbf63f832e10d55887a28fcd7",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/readiness/ec3cd824651f29f6",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/readiness/ec3cd824651f29f6/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/readiness/ec3cd824651f29f6/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78/001-47dd90/readiness/ec3cd824651f29f6/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "9f8ee7a000b7738e3c97caa3abdbd33e81ce461ef31581590cf18c7aff328714",
+      "receiptAt": "2026-12-07T18:07:35+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/lucene.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-ec3cd824651f-x2-lucene-15590-bui",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 17.1,
+  "declared": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78.001.47dd90"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78.001.47dd90"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78.001.47dd90"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78.001.47dd90"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78.001.47dd90"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 142079.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 156.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 138.7,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 190.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 138.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T17:31:11+00:00",
+      "announcedAt": "2026-12-07T17:31:39+00:00",
+      "seenAt": "2026-12-07T17:36:51+00:00",
+      "admittedAt": "2026-12-07T18:07:55+00:00",
+      "startedAt": "2026-12-07T18:07:55+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 312.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1864.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 2204.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261207-173201-resolve-ec3cd824651f-x2-lucene-15590-bui for readiness ec3cd824651f has not finished",
+          "at": "2026-12-07T17:36:52+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T181031Z-413468bcfbf69d69",
+      "outputs": "20261207T181031Z-446418bc08089b94",
+      "diff": "20261207T181031Z-4757444a24a27882"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 559656058880,
+    "peakBytes": 3813261312,
+    "endBytes": 2974359552,
+    "retainedBytes": 8101888,
+    "samples": 12,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

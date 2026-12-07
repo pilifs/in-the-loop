@@ -1,0 +1,732 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2",
+  "title": "t2-pulsar-25988: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 4m00s, peak 3.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2.json",
+    "sha256": "8919f0e73ca7c9a454760b8dbe3507fb4a36e396b927dd99c667da19c2fa8ea8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2",
+      "title": "t2-pulsar-25988: landed-tests on the prepared inputs",
+      "description": "A task of the setup concurrency-transfer-10 (request verification/setups/concurrency-transfer-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "concurrency-transfer-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "t2-pulsar-25988",
+      "batch": {
+        "id": "concurrency-transfer-10",
+        "row": "t2-pulsar-25988-landed-tests",
+        "work": "2ea369f230ec4d446803c77d242392039488cbbe745a1eeb5b44bf2346ad8b48"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+        "at": "2026-12-06T02:39:56+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json fix verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json parent verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json transplant verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-fix.json",
+        "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/artifacts-fix.json",
+        "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-parent.json",
+        "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/artifacts-parent.json",
+        "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "f15dced70a9edf12765c0da2595616e1d72e8229",
+  "runnerRoles": {
+    "source": "f15dced70a9edf12765c0da2595616e1d72e8229",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf",
+          "bundleDigest": "c2b41b68a858dd56120298e4449245c80520a8da27d425afe16a24e74d232acd",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-9552c2c0497a-t2-pulsar-25988-bui",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T18:06:23+00:00",
+  "finishedAt": "2026-12-07T18:10:39+00:00",
+  "wallSeconds": 256.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1854806,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3687096320,
+    "wallSeconds": 240.8,
+    "cpuSeconds": 629.3,
+    "memoryOfEstimate": 0.57,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json fix verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 90.242,
+      "cpuSeconds": 232.996,
+      "cpuThrottledSeconds": 18.155,
+      "peakMemoryBytes": 3687096320,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 98,
+        "bytes": 8792,
+        "sha256": "9f6d5145cc95f6da02c74e36042db1e4353a285c471f013655b24a351ca1f274",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :pulsar-client-api:classes",
+        "> Task :pulsar-opentelemetry:jar",
+        "> Task :pulsar-client-api:jar",
+        "> Task :pulsar-client-admin-api:compileJava",
+        "> Task :pulsar-client-admin-api:classes",
+        "> Task :pulsar-client-admin-api:jar",
+        "",
+        "> Task :pulsar-common:compileJava",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-fix-0yl5tclv/tree/pulsar-common/src/main/java/org/apache/pu",
+        "            .expireAfterAccess(30, TimeUnit.MINUTES).build(new CacheLoader<String, NamespaceName>() {",
+        "            ^",
+        "  where K,V are type-variables:",
+        "    K extends Object declared in class CacheBuilder",
+        "    V extends Object declared in class CacheBuilder",
+        "1 warning",
+        "",
+        "> Task :pulsar-common:classes",
+        "> Task :pulsar-common:jar",
+        "> Task :pulsar-metadata:compileJava",
+        "> Task :pulsar-metadata:classes",
+        "> Task :pulsar-metadata:jar",
+        "> Task :managed-ledger:compileJava",
+        "> Task :managed-ledger:classes",
+        "> Task :managed-ledger:jar",
+        "> Task :managed-ledger:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-fix-0y",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 25s",
+        "28 actionable tasks: 28 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t2-pulsar-25988\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's",
+        "binding control on managed-ledger-5.0.0-M1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.class changed it is not bound",
+        "6 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json parent verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 87.764,
+      "cpuSeconds": 231.481,
+      "cpuThrottledSeconds": 21.413,
+      "peakMemoryBytes": 3400839168,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 98,
+        "bytes": 8922,
+        "sha256": "47b0c7e74ebec60b5b98d1a2f6d53082622df03136d010588e10929690e9b298",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :pulsar-client-api:classes",
+        "> Task :pulsar-opentelemetry:jar",
+        "> Task :pulsar-client-api:jar",
+        "> Task :pulsar-client-admin-api:compileJava",
+        "> Task :pulsar-client-admin-api:classes",
+        "> Task :pulsar-client-admin-api:jar",
+        "",
+        "> Task :pulsar-common:compileJava",
+        "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-parent-scj88rs9/tree/pulsar-common/src/main/java/org/apache",
+        "            .expireAfterAccess(30, TimeUnit.MINUTES).build(new CacheLoader<String, NamespaceName>() {",
+        "            ^",
+        "  where K,V are type-variables:",
+        "    K extends Object declared in class CacheBuilder",
+        "    V extends Object declared in class CacheBuilder",
+        "1 warning",
+        "",
+        "> Task :pulsar-common:classes",
+        "> Task :pulsar-common:jar",
+        "> Task :pulsar-metadata:compileJava",
+        "> Task :pulsar-metadata:classes",
+        "> Task :pulsar-metadata:jar",
+        "> Task :managed-ledger:compileJava",
+        "> Task :managed-ledger:classes",
+        "> Task :managed-ledger:jar",
+        "> Task :managed-ledger:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-parent",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 24s",
+        "28 actionable tasks: 28 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t2-pulsar-25988\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's",
+        "binding control on managed-ledger-5.0.0-M1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.class changed it is not bound",
+        "6 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json transplant verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 62.844,
+      "cpuSeconds": 164.819,
+      "cpuThrottledSeconds": 13.823,
+      "peakMemoryBytes": 3292938240,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 63,
+        "bytes": 5376,
+        "sha256": "1f284d0f786d5f1aadbebcff46110d837c4a79200d12a450fc73a2a99fe57e7d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :build-logic:conventions:generatePrecompiledScriptPluginAccessors",
+        "> Task :build-logic:conventions:compileKotlin",
+        "> Task :build-logic:conventions:compileJava NO-SOURCE",
+        "> Task :build-logic:conventions:classes",
+        "> Task :build-logic:conventions:jar",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-transp",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* Where:",
+        "Build file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-transplant-byi4o54w/tree/pulsar-broker/build.gr",
+        "",
+        "* What went wrong:",
+        "Plugin [id: 'com.google.protobuf', version: '0.10.0'] was not found in any of the following sources:",
+        "",
+        "- Gradle Core Plugins (plugin is not in 'org.gradle' namespace)",
+        "- Included Builds (No included builds contain this plugin)",
+        "- Plugin Repositories (could not resolve plugin artifact 'com.google.protobuf:com.google.protobuf.gradle.plugin:0.10.0')",
+        "  Searched in the following repositories:",
+        "    itlReadinessDoor(http://127.0.0.1:18480/)",
+        "    Gradle Central Plugin Repository(http://127.0.0.1:18480/)",
+        "    MavenRepo(http://127.0.0.1:18480/)",
+        "",
+        "* Try:",
+        "> Run with --stacktrace option to get the stack trace.",
+        "> Run with --info or --debug option to get more log output.",
+        "> Run with --scan to get full insights from a Build Scan (powered by Develocity).",
+        "> Get more help at https://help.gradle.org.",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 59s",
+        "9 actionable tasks: 9 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"t2-pulsar-25988\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 911,
+      "sha256": "1a03baa9cb90cae64691a0ada707a803ff34004505fb39844cdf94d51a132ee1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 269557,
+      "sha256": "fadc44e2ef251c48e1314c0e0e31af758a62f1bb8cc6eb5f79949720cf35136e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1014,
+      "sha256": "0a6001b779fb088f4bfbad19711d6c9899736b29cf27dd827858b0eff210e621",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 269560,
+      "sha256": "98bf877194a4b92e76e1e72828a80a72db25aabb534e57c5704331dcf3057389",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 666,
+      "sha256": "94625b4e4d0454cd087adc071e80afcf4f5962a13a9234a96c27a574d115e20a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T18:15:57+00:00",
+    "applied": [
+      "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-fix.json",
+      "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/artifacts-fix.json",
+      "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-parent.json",
+      "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/artifacts-parent.json",
+      "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "930cd33dd24f1abb7376de98d67e01b738acf0e8f55f7c182ef3c7ae9c4d4d43",
+    "disk": {
+      "resultBytes": 622592,
+      "retainedBytes": 20582400
+    }
+  },
+  "attempt": {
+    "id": "20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2.001.d82549",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/readiness/9552c2c0497a46ea",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/readiness/9552c2c0497a46ea/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/readiness/9552c2c0497a46ea/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/readiness/9552c2c0497a46ea/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "c2b41b68a858dd56120298e4449245c80520a8da27d425afe16a24e74d232acd",
+      "receiptAt": "2026-12-07T18:06:08+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/pulsar.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-9552c2c0497a-t2-pulsar-25988-bui",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 14.6,
+  "declared": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2.001.d82549"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2.001.d82549"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2.001.d82549"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2.001.d82549"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2.001.d82549"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 141987.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 256.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 240.8,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 629.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 240.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T17:31:11+00:00",
+      "announcedAt": "2026-12-07T17:31:39+00:00",
+      "seenAt": "2026-12-07T17:36:51+00:00",
+      "admittedAt": "2026-12-07T18:06:23+00:00",
+      "startedAt": "2026-12-07T18:06:23+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 312.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1772.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 2112.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261207-173201-resolve-9552c2c0497a-t2-pulsar-25988-bui for readiness 9552c2c0497a has not finished",
+          "at": "2026-12-07T17:36:52+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T181039Z-29615550f98d61ca",
+      "outputs": "20261207T181039Z-346146dac594ddc1",
+      "diff": "20261207T181039Z-37829395fe1eb434"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 561161535488,
+    "peakBytes": 4163129344,
+    "endBytes": 2986614784,
+    "retainedBytes": 20549632,
+    "samples": 18,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

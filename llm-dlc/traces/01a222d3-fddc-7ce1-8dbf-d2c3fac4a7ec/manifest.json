@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T18:00:31.340Z",
-  "duration_seconds": 785681,
+  "ended": "2026-12-07T18:17:02.371Z",
+  "duration_seconds": 786672,
   "stats": {
     "turns": 70,
-    "api_calls": 2171,
-    "tool_calls": 4458,
-    "tool_errors": 120,
-    "compactions": 5,
+    "api_calls": 2235,
+    "tool_calls": 4594,
+    "tool_errors": 125,
+    "compactions": 6,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7068506,
-      "output_tokens": 976582,
-      "cache_read_input_tokens": 667092224,
+      "input_tokens": 7213016,
+      "output_tokens": 1010982,
+      "cache_read_input_tokens": 679678848,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2334,
-    "exec": 1998,
+    "Bash": 2407,
+    "exec": 2061,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 10,
@@ -143,24 +143,38 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T18:00:31.340Z",
+      "ended": "2026-12-07T18:07:23.813Z",
       "turns": 4,
-      "api_calls": 411,
+      "api_calls": 422,
       "usage": {
-        "input_tokens": 357433,
-        "output_tokens": 200408,
-        "cache_read_input_tokens": 126132736,
+        "input_tokens": 361555,
+        "output_tokens": 213371,
+        "cache_read_input_tokens": 132674560,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 538957
+      "peak_context_tokens": 550194
+    },
+    {
+      "index": 6,
+      "started": "2026-12-07T18:07:23.821Z",
+      "ended": "2026-12-07T18:17:02.371Z",
+      "turns": 0,
+      "api_calls": 53,
+      "usage": {
+        "input_tokens": 140388,
+        "output_tokens": 21437,
+        "cache_read_input_tokens": 6044800,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 170632
     }
   ],
   "log": {
-    "sha256": "5dcffa215aace2e392a3fa37df6117f15d6e07a834eb5520f9a4f2dbc9a63b24",
-    "bytes": 36218343,
-    "lines": 16414,
-    "gzip_bytes": 7048879,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5dcffa215aace2e392a3fa37df6117f15d6e07a834eb5520f9a4f2dbc9a63b24.jsonl.gz"
+    "sha256": "abab0293d2c2ec69a1094666270e6a2f630c2c159dc319923e6c0654cdf912f2",
+    "bytes": 37861651,
+    "lines": 16890,
+    "gzip_bytes": 7386613,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/abab0293d2c2ec69a1094666270e6a2f630c2c159dc319923e6c0654cdf912f2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4987,6 +5001,30 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-173201-resolve-8907c68e197d-x4-resilience4j-250: passed: 1 passed step(s) in 3m06s, peak 2.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "5dcffa215aace2e392a3fa37df6117f15d6e07a834eb5520f9a4f2dbc9a63b24"
+    },
+    {
+      "change_id": "pylmxpwtwspkwyzyuloktqrwnynpwksx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate transfer slots from archive reporting",
+      "body": "Share the host-wide budget and measurements with the archive and runner capture. The archive fingerprints its budget implementation, including when selected from another checkout. All 25 command replays and the selected test suites passed after correcting the external archive loader.",
+      "log_sha256": "cf729f24ad2cec59470d00185b6247b88df924787bed8bea27a122d8b924bbbd"
+    },
+    {
+      "change_id": "mtkwpsmwlkkvlqynpxloswqnrvwnqlyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep standalone redaction diagnostics behind the policy owner",
+      "body": "Give detection-store commands and the profiler their configured rules explicitly. Outgoing-question checks request only masked results from the same policy owner via standard input. This retains machine-specific literals, approvals and fail-closed handling without importing the publishing orchestrator into store code.",
+      "log_sha256": "296070e420e9784ba77aafcc01f59d9f85db0809a35568129f5ffcae9b61d9f9"
+    },
+    {
+      "change_id": "rlmopttozklxknorymnrptoqrsmwzrnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 9 job(s)",
+      "body": "Outputs applied for 7 of the 9 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8: passed: 3 passed step(s) in 7m28s, peak 734.7 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2: passed: 3 passed step(s) in 4m00s, peak 3.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172: passed: 3 passed step(s) in 9m47s, peak 6.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78: passed: 3 passed step(s) in 2m18s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1: passed: 3 passed step(s) in 1m56s, peak 1.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261207-173201-resolve-9552c2c0497a-t2-pulsar-25988-bui: passed: 1 passed step(s) in 8m56s, peak 5.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-9e0bd7cbd53e-x3-ratis-1617-build: failed: 1 failed step(s) in 31.6s, peak 590.1 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261207-173201-resolve-cbd4a2699cf0-x1-flink-29386-buil: failed: 1 failed step(s) in 1m27s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261207-173201-resolve-ec3cd824651f-x2-lucene-15590-bui: passed: 1 passed step(s) in 4m18s, peak 3.6 GiB (estimated 1h00m, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "abab0293d2c2ec69a1094666270e6a2f630c2c159dc319923e6c0654cdf912f2"
     }
   ],
   "logs": {
@@ -5144,6 +5182,12 @@
       "bytes": 32418958,
       "lines": 14220,
       "gzip_bytes": 6440640,
+      "url": null
+    },
+    "296070e420e9784ba77aafcc01f59d9f85db0809a35568129f5ffcae9b61d9f9": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503": {
@@ -5645,9 +5689,9 @@
       "url": null
     },
     "a3935e64cf0b022af50849fc42357dad4ba664a94f05d87eeff612900a725ab8": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 36178082,
+      "lines": 16392,
+      "gzip_bytes": 7042474,
       "url": null
     },
     "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff": {
@@ -5685,6 +5729,12 @@
       "lines": 7012,
       "gzip_bytes": 2653133,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/ab7e310bd6b59ceed0a4d304fbbcb2c72af0228b39d25c31107e3992c8c01ef3.jsonl.gz"
+    },
+    "abab0293d2c2ec69a1094666270e6a2f630c2c159dc319923e6c0654cdf912f2": {
+      "bytes": 37861651,
+      "lines": 16890,
+      "gzip_bytes": 7386613,
+      "url": null
     },
     "af6f6ede368bfbc0bfe1d08603b27902d38f07aaa050a180ce01db6727782711": {
       "bytes": 10152598,
@@ -5859,6 +5909,12 @@
       "lines": 3303,
       "gzip_bytes": 1323636,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/cf07a1b8e765f2696d17e974779f119553fa49deafc3f73b0b3af9073fbcd0fa.jsonl.gz"
+    },
+    "cf729f24ad2cec59470d00185b6247b88df924787bed8bea27a122d8b924bbbd": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "d04ed04e2b68484449a7102d6a1067e9d2cf8a1ec7ccc70a9978a9cae9345a87": {
       "bytes": 10175452,
