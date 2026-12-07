@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T19:38:25.966Z",
-  "duration_seconds": 1908659,
+  "ended": "2026-12-07T19:47:05.582Z",
+  "duration_seconds": 1909179,
   "stats": {
-    "turns": 3276,
-    "api_calls": 14150,
-    "tool_calls": 12377,
+    "turns": 3278,
+    "api_calls": 14153,
+    "tool_calls": 12379,
     "tool_errors": 128,
     "compactions": 33,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35232,
-      "output_tokens": 5644351,
-      "cache_read_input_tokens": 4565881124,
-      "cache_creation_input_tokens": 19288846
+      "input_tokens": 35240,
+      "output_tokens": 5645716,
+      "cache_read_input_tokens": 4566656411,
+      "cache_creation_input_tokens": 19291301
     }
   },
   "tools": {
-    "Bash": 11840,
+    "Bash": 11842,
     "SendMessage": 277,
     "Edit": 80,
     "ToolSearch": 40,
@@ -566,24 +566,24 @@
     {
       "index": 33,
       "started": "2026-12-07T16:14:22.186Z",
-      "ended": "2026-12-07T19:38:25.966Z",
-      "turns": 40,
-      "api_calls": 166,
+      "ended": "2026-12-07T19:47:05.582Z",
+      "turns": 42,
+      "api_calls": 169,
       "usage": {
-        "input_tokens": 410,
-        "output_tokens": 69393,
-        "cache_read_input_tokens": 31684481,
-        "cache_creation_input_tokens": 240535
+        "input_tokens": 418,
+        "output_tokens": 70758,
+        "cache_read_input_tokens": 32459768,
+        "cache_creation_input_tokens": 242990
       },
-      "peak_context_tokens": 257658
+      "peak_context_tokens": 260113
     }
   ],
   "log": {
-    "sha256": "6cb1bb00992e1d58559e56cb706222df24a0f3d49f4440a12d05e57c9cad2f27",
-    "bytes": 220139691,
-    "lines": 127728,
-    "gzip_bytes": 34924686,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/6cb1bb00992e1d58559e56cb706222df24a0f3d49f4440a12d05e57c9cad2f27.jsonl.gz"
+    "sha256": "289363aa7884285bcdd01776bc0aed767507501257495b1e7c21b0b6f618ff4c",
+    "bytes": 220186952,
+    "lines": 127761,
+    "gzip_bytes": 34931710,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/289363aa7884285bcdd01776bc0aed767507501257495b1e7c21b0b6f618ff4c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -36906,6 +36906,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0: passed: 3 passed step(s) in 1m37s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "6cb1bb00992e1d58559e56cb706222df24a0f3d49f4440a12d05e57c9cad2f27"
+    },
+    {
+      "change_id": "xnkwsuousrknmvswvrlptxnwxullorvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for Vert.x's landed-tests on its rebuilt inputs and record RxJava's readiness for concurrency-transfer-10 (verification pending)",
+      "body": "RxJava's readiness (receipt 4e5175f25385, job 20261206-023956-concurrency-transfer-t3-rxjava-8405-lande-06aaeb39) passed at tests-run on Temurin 26: the one test of the landed class SubscriptionArbiterIsolatedTest, the brief's public oracle for T3, executed offline at the fix; the parent side is build-only because the parent has no copy of the class (judgment J16). Vert.x's rebuilt inputs (receipt 58d362942eea, job ...-t5-vertx-6112-rebuil-4d70a6e0) passed: vertx-dependencies at 03669e5e384e and vertx-codegen at 81dcd0f8d383 are rebuilt into one kept tree of 24 files, a reconstruction from their own repositories, not what Vert.x published.\n\nsetup.py tasks, run again once the rebuild's receipt was ready, wrote Vert.x's landed-tests on that tree (operation 456cc9f17411, at builds as J8 set). The submitted manifest kept the batch's other ten jobs and wrote job 20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0, superseding 39650ff7, which was withheld for the missing 5.1.0-SNAPSHOT. The setup record and its page were rewritten with setup.py record --into: 11 tasks asked, 8 ready, 3 not ready (Vert.x landed-tests pending; Flink and Ratis withheld under J13), 16 judgments.",
+      "log_sha256": "289363aa7884285bcdd01776bc0aed767507501257495b1e7c21b0b6f618ff4c"
+    },
+    {
+      "change_id": "xzyzmxurwzxxnplvxsmtpmysoutynoro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "289363aa7884285bcdd01776bc0aed767507501257495b1e7c21b0b6f618ff4c"
     }
   ],
   "logs": {
@@ -39225,6 +39241,12 @@
       "lines": 51242,
       "gzip_bytes": 14445539,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2820e9293ce08c72e0b70687a1bbfaebbaa4d619656696b4a592f6e4a5e3ed08.jsonl.gz"
+    },
+    "289363aa7884285bcdd01776bc0aed767507501257495b1e7c21b0b6f618ff4c": {
+      "bytes": 220186952,
+      "lines": 127761,
+      "gzip_bytes": 34931710,
+      "url": null
     },
     "28a55bd150ddc6844f9f1091b34f6f2cabe98443cb1ac98957d7b277adeed664": {
       "bytes": 67852862,
