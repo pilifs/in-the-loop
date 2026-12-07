@@ -396,7 +396,8 @@ class ANextThatLandsTheQueuesOwnCode(unittest.TestCase):
         self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.root, self.made = self.tmp / "checkout", self.tmp / "made"
         self.made.mkdir()
-        for folder, pattern in (("llm-dlc/tools", "*.py"), ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py")):
+        for folder, pattern in (("llm-dlc/tools", "*.py"), ("llm-dlc/tools/sync_commands", "*.py"),
+                                ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py")):
             (self.root / folder).mkdir(parents=True, exist_ok=True)
             for path in (TOOLS.parents[1] / folder).glob(pattern):
                 if not path.name.startswith("test_"):

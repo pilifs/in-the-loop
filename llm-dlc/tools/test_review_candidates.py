@@ -392,7 +392,7 @@ class ThePage(Checkout):
             with mock.patch.object(register.subprocess, "run", lambda argv, **kw: mock.Mock(returncode=2, stdout="", stderr=refused)):
                 self.assertEqual(register.commit(self.root, [register.PAGE], "S", "B", left=lambda *a: [register.PAGE]), "not committed: " + refused)
         # The sentence is the one `sync.py commit` says, word for word.
-        self.assertIn(f'print("{register.NOTHING_TO_COMMIT}"', (Path(register.__file__).with_name("sync.py")).read_text())
+        self.assertIn(f'print("{register.NOTHING_TO_COMMIT}"', (Path(register.__file__).parent / "sync_commands/commit.py").read_text())
 
     def test_the_commands_list_show_classify_and_check_the_page(self):
         self.publish(review(INTENT, REGRESSED, LEFT))

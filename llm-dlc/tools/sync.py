@@ -338,16 +338,8 @@ def save_perf(command: str) -> dict:
 
 
 def cmd_perf(args: list[str]) -> int:
-    """The last N command records (default 5), or those of one command: `perf [N] [COMMAND]`."""
-    n = int(args[0]) if args and args[0].isdigit() else 5
-    command = next((a for a in args if not a.isdigit()), None)
-    try:
-        records = [json.loads(line) for line in PERF_LOG.read_text().splitlines() if line.strip()]
-    except (OSError, ValueError):
-        records = []
-    records = [r for r in records if command in (None, r["command"])][-n:]
-    print("\n\n".join(format_perf(r) for r in records) or "no measurements yet")
-    return 0
+    from sync_commands.perf import run as command
+    return command(sys.modules[__name__], args)
 
 
 def _cmd(*args: str) -> str:
@@ -931,13 +923,14 @@ _tools_digest: str | None = None
 
 
 def tools_digest() -> str:
-    """SHA-256 of the source of sync.py, metrics.py and codex_rollout.py (how a Codex log is read), read once:
+    """SHA-256 of sync.py, its command modules, metrics.py and codex_rollout.py (how a Codex log is read), read once:
     for results that depend on more than the redactor and the rules (Redactor.fingerprint)."""
     global _tools_digest
     if _tools_digest is None:
         h = hashlib.sha256()
-        for source in (Path(__file__), Path(metrics.__file__), Path(codex_rollout.__file__)):
-            h.update(source.read_bytes() + b"\0")
+        commands = sorted(Path(__file__).with_name("sync_commands").glob("*.py"))
+        for source in (Path(__file__), Path(metrics.__file__), Path(codex_rollout.__file__), *commands):
+            h.update(source.name.encode() + b"\0" + source.read_bytes() + b"\0")
         _tools_digest = h.hexdigest()
     return _tools_digest
 
@@ -1138,34 +1131,8 @@ def standing_sessions() -> dict[str, dict]:
 
 
 def cmd_standing(args: list[str]) -> int:
-    """`sync.py standing [SESSION ROLE... | --end SESSION]`: list, record or end a standing session."""
-    entries = standing_sessions()
-    if args[:1] == ["--end"] and len(args) == 2:
-        sid = args[1]
-        if entries.pop(sid, None) is None:
-            print(f"{sid} is not a standing session", file=sys.stderr)
-            return 1
-    elif len(args) >= 2 and not args[0].startswith("-"):
-        sid, role = args[0], " ".join(args[1:]).strip()
-        if not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", sid):
-            print(f"not a session id: {sid}", file=sys.stderr)
-            return 2
-        was = entries.get(sid) or {}
-        entries[sid] = {"role": role, "since": was.get("since") or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                        "recordedBy": os.environ.get("CLAUDE_CODE_SESSION_ID") or os.environ.get("CODEX_THREAD_ID")
-                        or "a person, at their terminal"}
-    elif args:
-        print("usage: sync.py standing [SESSION ROLE... | --end SESSION]", file=sys.stderr)
-        return 2
-    if args:
-        write_if_changed(STANDING, json.dumps({"schema": "standing-sessions/v1", "sessions": dict(sorted(entries.items()))},
-                                              indent=2, ensure_ascii=False) + "\n")
-        write_index()
-    for sid, e in sorted(entries.items(), key=lambda kv: kv[1]["since"]):
-        print(f"{sid}  {e['role']}  (since {e['since']})")
-    if not entries:
-        print("no standing sessions")
-    return 0
+    from sync_commands.standing import run as command
+    return command(sys.modules[__name__], args)
 
 
 def redacted(transcript: Path, sid: str, known: str | None, redact: Redactor, key: str,
@@ -1485,53 +1452,8 @@ def set_trailer(desc: str, sid: str, sha: str) -> str:
 
 
 def cmd_trace(args: list[str]) -> int:
-    """`sync.py trace [REV]`: what the LLM-Trace lines of a commit (default @-) resolve to in this checkout now.
-    For each: the session and its summary, and the log: public at its URL, withdrawn and why, or pending, with
-    where it is stored meanwhile. Reads no working copy and contacts nothing."""
-    if len(args) > 1:
-        print("usage: sync.py trace [REV]", file=sys.stderr)
-        return 2
-    r = jj("--ignore-working-copy", "log", "--no-graph", "-r", args[0] if args else "@-", "-T", COMMIT_TEMPLATE)
-    if r.returncode:
-        print(f"cannot read that revision: {r.stderr.strip()[:200]}", file=sys.stderr)
-        return 1
-    roots = None
-    for row in r.stdout.splitlines():
-        change, commit, _, desc = row.split("\t", 3)
-        desc = json.loads(desc)
-        found = [(sid, sha) for sid, sha in TRAILER_RE.findall(desc)]
-        print(f"{change[:12]} {commit[:12]}  {commit_summary(desc) or '(no description)'}" + ("" if found else "\n  no LLM-Trace line"))
-        for sid, sha in found:
-            m = load_manifest(sid)
-            info = (m.get("logs") or {}).get(sha) if sha else None
-            print(f"  session {sid}" + (f"  {m.get('title') or ''}".rstrip() if m else "  (no manifest of it in this checkout: its workspace's line brings it)"))
-            if m:
-                print(f"    summary  {summary_path(sid).relative_to(REPO)}")
-            if not sha:
-                print("    log      not named (a trailer from before logs were named by their hash)")
-                continue
-            if info and info.get("withdrawn"):
-                state = f"withdrawn: {info['withdrawn']}"
-                if info.get("withheldOccurrence"):
-                    state += f" (restricted occurrence {info['withheldOccurrence']})"
-            elif info and info.get("url"):
-                state = f"public  {info['url']}"
-            elif (new := sealed_again(m.get("logs"), sha)):
-                url = published_as(m.get("logs"), sha)[1]
-                state = (f"sealed again before its upload as {new[:12]}, with the values a person approved put back and the "
-                         "values of review kinds nobody approved redacted: " + (f"public  {url}" if url else "pending")
-                         + "; the log as the commit names it is in the private archive")
-            elif log_path(sid, sha).exists():
-                state = "pending: stored in this workspace; a promotion uploads it"
-            else:
-                roots = workspace_roots() if roots is None else roots
-                rel = log_path(sid, sha).relative_to(REPO)
-                where = next((str(root) for root in roots if (root / rel).exists()), None)
-                state = (f"pending: stored in the workspace {where}; a promotion takes it from there" if where else
-                         "pending, and stored in no workspace of this machine" + ("" if info else "; the manifest here does not list it"))
-            print(f"    log      {sha[:12]}  {state}")
-            print(f"    originals  python3 llm-dlc/tools/artifacts.py list --session {sid}")
-    return 0
+    from sync_commands.trace import run as command
+    return command(sys.modules[__name__], args)
 
 
 def commit_summary(desc: str) -> str | None:
@@ -2875,92 +2797,8 @@ def upload_log(sid: str, sha: str, redact: Redactor) -> str:
 
 
 def cmd_upload(include_at: bool = False, full: bool = False) -> int:
-    """Upload every log a commit points at (and subagent logs), then record the URLs: each in its
-    manifest as soon as the CDN serves it, so an interrupted push keeps what it verified."""
-    try:
-        real_cdn("sync.py upload")  # a rehearsal publishes through its writer alone: an upload here would write URLs into manifests
-    except RuntimeError as e:
-        print(f"not uploaded: {e}", file=sys.stderr)
-        return 1
-    failed, redact = 0, Redactor()
-    full = full or full_audit([])
-    # @'s log can still be replaced; upload it only when @ is about to be frozen (include_at).
-    at = jj_commits("@")[0]["change_id"] if has_jj() and not include_at else None
-    manifests, todo = all_manifests(), []
-    for sid, m in manifests.items():
-        if m.get("schema") != SCHEMA:
-            continue
-        wanted = {sha for c in m.get("commits", []) if c["change_id"] != at for sha in commit_logs(c)}
-        wanted |= {s["log"]["sha256"] for s in m.get("subagents", [])}
-        # A push also publishes each session's current log, which its committed manifest names: a session
-        # that made no commit (one opened and left empty, say) would otherwise never be uploaded, and
-        # check fails on every other machine, where the log is neither stored nor on the CDN.
-        if include_at and m.get("log", {}).get("sha256"):
-            wanted.add(m["log"]["sha256"])
-        logs = m.setdefault("logs", {})
-        todo += [(sid, sha) for sha in sorted(wanted)
-                 if not logs.get(sha, {}).get("url") and not logs.get(sha, {}).get("withdrawn") and not published_as(logs, sha)[1]]
-    gone = withdrawn_logs()
-    # A withdrawal of the log a log was sealed again as stands for the log itself: sealed again it would be that log.
-    again_gone = {(sid, sha) for sid, sha in todo if (new := sealed_again(manifests[sid].get("logs"), sha))
-                  and ((sid, new) in gone or (manifests[sid]["logs"].get(new) or {}).get("withdrawn"))}
-    if kept_back := sorted((set(todo) & gone) | again_gone):
-        # Withheld in another workspace of this machine, whose manifest is not this one's: the fact is what says so.
-        print(f"{len(kept_back)} log(s) are on record as withdrawn on this machine and are not uploaded: "
-              + ", ".join(f"{sid[:8]}/{sha[:12]}" for sid, sha in kept_back))
-        todo = [pair for pair in todo if pair not in set(kept_back)]
-    record = UploadRecord()
-    if interrupted := [f"{sid[:8]}/{sha[:12]}" for sid, sha in todo if record.state(sid, sha)]:
-        print(f"{len(interrupted)} log(s) an earlier push started to upload are looked for on the CDN first: "
-              + ", ".join(interrupted))
-    jobs, puts = upload_jobs()
-    uploader = Uploader(redact, ScanCache(redact, trusted=not full), CheckCache(redact, trusted=not full), record, puts)
-    import promotion  # llm-dlc/tools/promotion.py: each publication is a fact, recorded when it is verified
-    facts = []
-
-    def served(sid: str, sha: str, url: str) -> None:
-        if again := uploader.resealed.get((sid, sha)):
-            # What went out is the log this one was sealed again as: the manifest names it beside the one the commits
-            # name, which is never public, and both are facts (promotion.resealed).
-            logs, named, sha = manifests[sid]["logs"], sha, again["sha256"]
-            logs.setdefault(named, {})["resealed"] = sha
-            logs[sha] = {**{k: again[k] for k in ("bytes", "lines", "gzip_bytes")}, "url": None, **(logs.get(sha) or {})}
-            facts.append(promotion.record_publication(sys.modules[__name__], sid, named, "resealed", **{"as": promotion.qualified(sha)},
-                                                    restored=again["restored"], marked=again["marked"]))
-        manifests[sid]["logs"].setdefault(sha, {})["url"] = url
-        save_manifest(sid, manifests[sid])
-        facts.append(promotion.record_publication(sys.modules[__name__], sid, sha, "public", url=url,
-                                                verified_how="read back through the CDN and hashed"))
-        perf.count("logs uploaded or found on the CDN")
-        print(f"uploaded {url}")
-
-    with perf.phase("upload"):
-        pool = ThreadPoolExecutor(max_workers=jobs)
-        running = {pool.submit(uploader, sid, sha): (sid, sha) for sid, sha in todo}
-        try:
-            for done in as_completed(running):
-                sid, sha = running.pop(done)
-                try:
-                    url = done.result()
-                except UploadStopped:  # the interrupt that stopped it is raised by its own future
-                    continue
-                except (OSError, RuntimeError) as e:
-                    print(f"ERROR {e}", file=sys.stderr)
-                    failed += 1
-                    continue
-                served(sid, sha, url)
-        finally:  # left early by an exception (Ctrl-C): start nothing new, keep what the CDN serves
-            uploader.stopped.set()
-            pool.shutdown(wait=True, cancel_futures=True)
-            for done, (sid, sha) in running.items():
-                if not done.cancelled() and done.exception() is None:
-                    served(sid, sha, done.result())
-    save_previewed(uploader.scans, uploader.checks)  # adds to what check keeps; drops nothing
-    promotion.seal_publications(sys.modules[__name__], facts)  # the copy of those facts that survives this machine
-    for sid, m in manifests.items():
-        if m.get("schema") == SCHEMA:
-            save_manifest(sid, m)
-    return 1 if failed else 0
+    from sync_commands.upload import run as command
+    return command(sys.modules[__name__], include_at, full)
 
 
 def cloudflare(method: str, path: str, token: str, body: dict | None = None) -> dict:
@@ -3010,66 +2848,8 @@ def withdrawal_occurrence(sid: str, sha: str) -> str:
 
 
 def cmd_unpublish(args: list[str]) -> int:
-    """Take one log off the CDN: delete the R2 object, purge the edge caches, forget the URL.
-    With --reason, require a verified restore first and record the reason and occurrence in the manifest.
-    The local snapshot stays in place."""
-    reason = None
-    if len(args) == 4 and args[2] == "--reason" and args[3].strip():
-        args, reason = args[:2], args[3].strip()
-    if len(args) != 2 or not re.fullmatch(r"[0-9a-f]{64}", args[1]):
-        print("usage: sync.py unpublish SESSION_ID SHA256 [--reason TEXT]", file=sys.stderr)
-        return 2
-    sid, sha = args
-    try:
-        real_cdn("unpublish")  # a withdrawal is of the real CDN: there is nothing of it to rehearse
-    except RuntimeError as e:
-        print(f"ERROR {e}", file=sys.stderr)
-        return 1
-    if reason:
-        try:
-            occurrence = withdrawal_occurrence(sid, sha)
-        except (OSError, RuntimeError, ValueError, EOFError) as e:
-            print(f"ERROR {e}", file=sys.stderr)
-            return 1
-    url = log_url(sid, sha)
-    if R2Client.configured():
-        try:
-            R2Client.from_file().delete(CDN_BUCKET, f"raw-traces/{sid}/{sha}.jsonl.gz")
-        except (OSError, RuntimeError, ValueError) as e:
-            print(f"ERROR {e}", file=sys.stderr)
-            return 1
-    else:
-        with transfers.budget().admit("wrangler", "DELETE", write=True):
-            r = subprocess.run([NODE, str(WRANGLER), "r2", "object", "delete",
-                                f"{CDN_BUCKET}/raw-traces/{sid}/{sha}.jsonl.gz", "--remote"],
-                               cwd=CDN_DIR, capture_output=True, text=True, timeout=300,
-                               env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
-        if r.returncode != 0:
-            print(f"ERROR wrangler r2 object delete failed:\n{r.stdout}{r.stderr}", file=sys.stderr)
-            return 1
-    try:
-        purge_url(url)
-    except (OSError, RuntimeError) as e:
-        print(f"ERROR deleted from R2 but not purged: {e}", file=sys.stderr)
-        return 1
-    UploadRecord().mark(sid, sha, None)
-    m = load_manifest(sid)
-    entry = m.setdefault("logs", {}).setdefault(sha, {})
-    entry.pop("url", None)
-    import promotion  # a later fact about the same log, and the latest stands: without one, the fact of its upload
-    me = sys.modules[__name__]  # would give every reader of the manifest its URL back, and no upload would send it again
-    if reason:
-        entry["withdrawn"] = reason
-        entry["withheldOccurrence"] = occurrence
-        fact = promotion.record_publication(me, sid, sha, "withdrawn", reason=reason, occurrence=occurrence)
-    else:
-        fact = promotion.record_publication(me, sid, sha, "unpublished", url=url)
-    promotion.seal_publications(me, [fact])
-    save_manifest(sid, m)
-    print(f"unpublished {url}" + (f" and withdrew it: {reason}" if reason else ""))
-    if any(sha in commit_logs(c) for c in m.get("commits", [])) and not reason:
-        print("note: a commit still points at this log; withdraw it with --reason, or `check` will fail")
-    return 0
+    from sync_commands.unpublish import run as command
+    return command(sys.modules[__name__], args)
 
 
 # --------------------------------------------------------------------------- the repository coordinator
@@ -3428,28 +3208,8 @@ def langfuse_send(sid: str, live: bool | None = None) -> None:
 
 
 def cmd_langfuse(args: list[str]) -> int:
-    """Send these sessions' finished turns to Langfuse by hand, redacted as the Stop hook does them:
-    for sessions whose hook ran while Langfuse was down or failed (langfuse_send). Commit and sync never contact
-    Langfuse. The first failure stops it, and only sent turns are recorded, so a rerun resumes.
-    --pending lists the sessions that may have turns to send; --all sends for all of them."""
-    if args == ["--pending"]:
-        for sid in langfuse_todo():
-            print(sid)
-        return 0
-    if args == ["--all"]:
-        args = langfuse_todo()
-    args = list(dict.fromkeys(args))  # a session named twice is sent once
-    for i, arg in enumerate(args):
-        sid, _, flag = arg.partition(":")
-        try:
-            langfuse_send(sid, True if flag == "live" else None)
-        except OSError as e:
-            log(f"langfuse export deferred for {sid}: {e}")
-            log("to send the sessions not sent yet: python3 llm-dlc/tools/sync.py langfuse " + " ".join(args[i:]))
-            return 1
-        except Exception:
-            log(traceback.format_exc())
-    return 0
+    from sync_commands.langfuse import run as command
+    return command(sys.modules[__name__], args)
 
 
 _MAY_BREAK = re.compile(rb"[\r\x0b\x0c\x1c-\x1e\x80-\xff]")
@@ -3531,29 +3291,8 @@ def hook_export(transcript: Path, redact: Redactor, live: bool = False) -> int:
 
 
 def cmd_hook() -> None:
-    """Stop and SessionEnd: send finished turns to Langfuse, and leave the repo alone. A transcript
-    is kept on disk until a commit or a push records it, so nothing depends on this running. Codex's Stop hook
-    gives the same payload (`transcript_path` is the session's rollout), and so does agent_client.py after a
-    turn it ran."""
-    try:
-        payload = json.load(sys.stdin)
-        if langfuse_config() is None:  # before reading and redacting the whole transcript
-            return
-        transcript = Path(payload["transcript_path"])
-        if not transcript.exists():
-            # A session that ended without writing a transcript (one opened and closed with no message, say)
-            # has nothing to send, now or later: marking it would leave a warning nothing can clear.
-            log(f"langfuse: no transcript at {transcript}, nothing to send")
-            return
-        # Marked before anything is read, cleared once all was sent: a hook that fails, times out
-        # or is killed leaves the mark, which `check` reports and `sync.py langfuse --all` acts on.
-        mark_hook_unsent(sid_of(transcript), True)
-        hook_export(transcript, Redactor())
-        mark_hook_unsent(sid_of(transcript), False)
-    except OSError as e:  # Langfuse down: those turns are retried next time
-        log(f"langfuse export deferred: {e}")
-    except Exception:
-        log(traceback.format_exc())
+    from sync_commands.hook import run as command
+    return command(sys.modules[__name__])
 
 
 def trace_owned(path: str) -> bool:
@@ -3567,31 +3306,8 @@ PLAIN_COMMIT = re.compile(r"\b(?:jj\s+(?:commit|ci|new)|git\s+commit)\b")
 
 
 def cmd_hook_commit() -> None:
-    """PostToolUse on Bash: a commit made without `sync.py commit` gets the same treatment, so it
-    carries this session's trailer and its manifest whichever way it was made. It reopens the new
-    commit as @, syncs into it exactly as `sync.py commit` does, and returns to the working copy."""
-    try:
-        payload = json.load(sys.stdin)
-        transcript = Path(payload["transcript_path"])
-        if not PLAIN_COMMIT.search(payload.get("tool_input", {}).get("command", "")) or not has_jj():
-            return
-        at = jj_commits("@")[0]
-        parents = jj_commits("parents(@)")
-        if len(parents) != 1 or parents[0]["immutable"] or commit_summary(parents[0]["description"]) is None:
-            return
-        if any(s == sid_of(transcript) and sha for s, sha in session_trailers(parents[0]["description"])):
-            return  # already recorded, for example by `sync.py commit`
-        try:
-            lock = Operation("hook-commit", wait=HOOK_LOCK_WAIT).__enter__()
-        except Busy as e:
-            log(f"hook-commit: {e} held the repository; the next sync records {parents[0]['change_id'][:12]}")
-            return
-        try:
-            hook_commit(transcript, at, parents[0])
-        finally:
-            lock.__exit__(*sys.exc_info())
-    except Exception:
-        log(traceback.format_exc())
+    from sync_commands.hook_commit import run as command
+    return command(sys.modules[__name__])
 
 
 def hook_commit(transcript: Path, at: dict, parent: dict) -> None:
@@ -3621,76 +3337,8 @@ def hook_commit(transcript: Path, at: dict, parent: dict) -> None:
 
 
 def cmd_sync(args: list[str], publishing: bool = False, redact: "Redactor | None" = None, render: bool = True) -> "Redactor":
-    """Sync the sessions named, or else every session whose state (session_state) differs from the
-    one recorded after it was last synced: one whose transcript grew, whose commits were described,
-    rewritten or became immutable, whose note or generated files changed, or that went from open to
-    ended. --all and --full sync every session, and so does a publish. With `render` off, as a commit
-    calls it, only the manifests are written (see RENDERING); a session synced that way is rendered by
-    the next sync that renders, whether or not it changed since."""
-    src, full = claude_project_dir(), full_audit(args)
-    named = [a for a in args if a not in ("--full", "--all")]
-    every = full or publishing or "--all" in args
-    paths = [transcript_of(a) for a in named] if named else session_transcripts()
-    me = running_session()
-    if not named and (mine := running_transcript(me, paths)) is not None:
-        paths.append(mine)
-    redact = redact or Redactor()
-    cache, states = transcript_cache(redact, full), sync_cache(redact, trusted=not every)
-    if said := literals_note(redact, states):
-        print(said, flush=True)
-    index, unchanged, synced = commit_index(), 0, []
-    with journaled("sync", render=render):
-        publish_runs(redact)  # before the sessions: their summaries list the copies
-        for p in paths:
-            live = time.time() - p.stat().st_mtime < LIVE_SECONDS
-            sid = sid_of(p)
-            status, current = "open" if live else "ended", current_here(sid, live, p, me)
-            was = states.entries.get(sid) or {}
-            if not named and not every and (was.get("rendered", True) or not render) and \
-                    {k: v for k, v in was.items() if k != "rendered"} == session_state(p, status, current, index):
-                unchanged += 1
-                perf.count("sessions unchanged, not synced")
-                continue
-            state = session_state(p, status, current, None)  # its sources, before they are read
-            synced.append(p)
-            described = _describes
-            with perf.phase("process"):
-                m = process(p, redact, status, live, current=current, publishing=publishing, cache=cache, render=render)
-            if _describes != described:
-                index = commit_index()  # process described changes: their descriptions and ids are new
-            else:
-                perf.count("commit index reused (nothing described)")
-            if publishing:  # its manifest records git SHAs that a sync outside a publish leaves out
-                states.entries.pop(sid, None)
-            else:
-                states.entries[sid] = {**session_state(p, status, current, index), "sources": state["sources"],
-                                       "rendered": render}
-            s = m["stats"]
-            print(f"{m['session_id']}  {s['turns']} turns  {s['tool_calls']} tools  log sha256:{m['log']['sha256'][:12]}… "
-                  f"{m['log']['bytes']:,} B  commits: {len(m['commits'])}{'  (live)' if live else ''}")
-        if unchanged:
-            print(f"{unchanged} sessions unchanged since their last sync (--all syncs them anyway)")
-        with perf.phase("seal transcripts"):
-            seal_transcripts(synced)
-            seal_run_records()
-        if render:
-            with perf.phase("metrics elsewhere"):
-                here = {sid_of(p) for p in session_transcripts()}
-                for sid in end_idle_elsewhere(here):
-                    print(f"{sid}  ended: idle for {LIVE_SECONDS // 60} minutes, in another workspace's folder or none")
-                refresh_metrics(here, redact, states)
-                bound_metrics()
-                render_elsewhere(here, redact, states)
-        publish_runs(redact)  # again, for a session whose trace the loop above started
-        if render:
-            for sid in sorted({p.parent.parent.name for p in TRACES.glob("*/runs/*.md")}):
-                splice_runs(sid)  # a session rendered above already lists its runs; one traced elsewhere does not
-        cache.save()
-        states.save()
-        if render:
-            with perf.phase("index"):
-                write_index()  # once, after every session: it reads all their manifests
-    return redact
+    from sync_commands.sync import run as command
+    return command(sys.modules[__name__], args, publishing, redact, render)
 
 
 def seal_transcripts(transcripts: list[Path]) -> None:
@@ -3907,64 +3555,8 @@ def bound_metrics() -> int:
 
 
 def cmd_events(args: list[str]) -> int:
-    """`sync.py events SESSION [--to FILE]`: the row for each model call and each tool call of a session, which its
-    metrics.json names by digest and does not hold. Built from the session's current log, its manifest and the
-    price list, as the file was: the log is read from this workspace, or from its public URL when it is not stored
-    here, and is checked against its name either way. Says whether the text is the one the file names (it is at the
-    revision that rendered the file; a later price list or metrics.py can give another). Changes nothing in the
-    checkout."""
-    to = None
-    if "--to" in args:
-        at = args.index("--to")
-        to, args = (args[at + 1] if at + 1 < len(args) else None), args[:at] + args[at + 2:]
-        if to is None:
-            args = []
-    if len(args) != 1:
-        print("usage: sync.py events SESSION [--to FILE]", file=sys.stderr)
-        return 2
-    sid = args[0]
-    m = load_manifest(sid)
-    if not m or not (m.get("log") or {}).get("sha256"):
-        print(f"no manifest with a log for session {sid} in this checkout", file=sys.stderr)
-        return 1
-
-    def log_of(sha: str) -> bytes | None:
-        if (data := load_log(sid, sha)) is None:
-            url = ((m.get("logs") or {}).get(sha) or {}).get("url")
-            if not url:
-                print(f"log {sha[:12]} is not stored in this workspace and has no public URL yet "
-                      f"(python3 llm-dlc/tools/sync.py adopt-logs takes it from the workspace that stores it)", file=sys.stderr)
-                return None
-            try:
-                data = fetch_log(url)
-            except (OSError, EOFError, gzip.BadGzipFile) as e:
-                print(f"log {sha[:12]} could not be read from {url}: {e}", file=sys.stderr)
-                return None
-        if hashlib.sha256(data).hexdigest() != sha:
-            print(f"log {sha[:12]} is not the content its name says", file=sys.stderr)
-            return None
-        return data
-
-    logs = [log_of(m["log"]["sha256"])] + [log_of(s["log"]["sha256"]) for s in m.get("subagents", [])]
-    if any(data is None for data in logs):
-        return 1
-    subagents = [(s["agent"], log_entries(data)) for s, data in zip(m.get("subagents", []), logs[1:])]
-    doc = whole_metrics(sid, m, log_entries(logs[0]), Redactor(), subagents)
-    text = metrics.events(doc)
-    digest = hashlib.sha256(text.encode()).hexdigest()
-    named = (json.loads(metrics_path(sid).read_text()).get("events") or {}) if metrics_path(sid).exists() else {}
-    print(f"{sid}: {len(doc['calls']):,} model calls, {len(doc['tools']):,} tool calls, {len(text.encode()):,} bytes, sha256:{digest}")
-    if not named:
-        print("  metrics.json here names no such text (it still holds the tables, or the session has no file yet)")
-    elif named.get("sha256") == digest:
-        print("  the text metrics.json names")
-    else:
-        print(f"  NOT the text metrics.json names (sha256:{named.get('sha256')}): the file was rendered from another log "
-              f"of the session, or under another price list or metrics.py; python3 llm-dlc/tools/sync.py sync {sid} renders it again")
-    if to:
-        Path(to).write_text(text)
-        print(f"  written to {to}")
-    return 0 if not named or named.get("sha256") == digest else 1
+    from sync_commands.events import run as command
+    return command(sys.modules[__name__], args)
 
 
 def render_elsewhere(here: set[str], redact: Redactor, states: LocalCache) -> int:
@@ -4025,41 +3617,8 @@ def save_previewed(scans: ScanCache, checks: CheckCache) -> None:
 
 
 def cmd_scan(args: list[str]) -> int:
-    """Preview a publish without writing anything: redact each transcript in memory, then report
-    what the redactor changed, what it would still change (an error: a rule that is not
-    idempotent) and what it leaves for a person to judge. Output is masked, because it lands in
-    the transcript of the session that runs it. Only what a transcript gained since its last
-    `sync` is redacted, and a log `check` scanned is not scanned again; --full does it all."""
-    src, full = claude_project_dir(), full_audit(args)
-    args = [a for a in args if a != "--full"]
-    named = args not in ([], ["--all"])
-    paths = [transcript_of(a) for a in args] if named else session_transcripts()
-    redact, errors = Redactor(), 0
-    scans, checks, transcripts = preview_caches(redact, full)
-    for p in paths:
-        for key, path in transcripts_of(p):
-            if not named and older_than_stamp(path):
-                continue
-            name = sid_of(p) if path == p else f"{sid_of(p)} agent {path.stem}"
-            raw, data = redacted_now(path, sid_of(p), key, redact, transcripts)
-            found = scans.hits(sid_of(p), sha256(data), data)
-            kinds = Counter(k.decode() for k in re.findall(rb"\[REDACTED:([a-z.\-]+)(?:#[0-9a-f]+)?\]", data))
-            print(f"{name}: {len(raw):,} B raw, {len(data):,} B redacted; "
-                  + (", ".join(f"{k} {n}" for k, n in kinds.most_common()) if kinds else "no redaction markers"))
-            for kind in redact.cached_leaks(found):
-                print(f"  ERROR still unredacted after redaction: {kind}")
-                errors += 1
-            for warning in redact.cached_review(found):
-                print(f"  warn  {warning}")
-            waiting, back = redact.marked_ids(found)
-            if waiting:
-                print(f"  note  {len(waiting)} value(s) of review kinds are redacted and not reviewed ({_kinds_of(waiting)})")
-            if back:
-                print(f"  note  {len(back)} value(s) approved since stand redacted: put back when the log is sealed again")
-    save_previewed(scans, checks)
-    if redact.skipped:
-        print(f"left out as reviewed false positives: {_skipped(redact)}")
-    return 1 if errors else 0
+    from sync_commands.scan import run as command
+    return command(sys.modules[__name__], args)
 
 
 def _skipped(redact: Redactor) -> str:
@@ -4425,15 +3984,8 @@ def unrecorded_decisions(rev: str | None = None) -> dict[str, dict[str, dict]]:
 
 
 def cmd_decisions(args: list[str]) -> int:
-    """`sync.py decisions [--at REV]`: the decisions no person is recorded as having taken, in this working copy or
-    in a commit. Status 1 when there is one: landing.py's `land` asks it of a workspace's line before merging."""
-    if args and (len(args) != 2 or args[0] != "--at"):
-        print("usage: sync.py decisions [--at REV]", file=sys.stderr)
-        return 2
-    problems = decision_problems(args[1] if args else None)
-    for line in problems or ["every decision in the allow list and the reviewed findings is published or recorded as a person's"]:
-        print(line)
-    return 1 if problems else 0
+    from sync_commands.decisions import run as command
+    return command(sys.modules[__name__], args)
 
 
 def decision_problems(rev: str | None = None) -> list[str]:
@@ -4512,33 +4064,8 @@ def show_finding(prefix: str, limit: int = 4) -> int:
 
 
 def cmd_stamp(args: list[str]) -> int:
-    """After a change to the rules: apply them to everything, then record that, so that the files
-    of this moment aren't scanned again. Findings in those files stop being reported at that point.
-    An open error refuses the stamp, since it must be fixed or settled first. An open warning does
-    not: it goes on the allow list as a proposal, unless it is there already, and `check` warns
-    about the proposal until a person approves or drops it. With --equivalent, the rules keep the
-    date of their last stamp instead, if they give the same results as the stamped ones."""
-    if args == ["--equivalent"]:
-        return stamp_equivalent()
-    if args not in ([], ["--full"]):
-        print("usage: sync.py stamp [--equivalent | --full]", file=sys.stderr)
-        return 2
-    found = open_findings(Redactor(), everything=True, full=args == ["--full"])
-    for fid, f in sorted(found.items()):
-        print(f"{fid[:8]}  {f['level']:5}  {f['kind']}  ×{f['count']}  {shown_mask(f)}  in {', '.join(sorted(f['where']))}")
-    blocking = {fid for fid, f in found.items() if f["level"] == "ERROR" or f["kind"] not in ALLOWABLE_KINDS}
-    if blocking:
-        print(f"refused: {len(blocking)} open error(s) would stop being reported; fix or settle them first", file=sys.stderr)
-        return 1
-    # Until policy 10 an open warning was carried onto the allow list as a proposal, so that it kept warning. A value
-    # of a review kind is now a marker in every log made, and one that stands as found in a log not uploaded yet is
-    # marked before its upload (Uploader.resealed): nothing waits for a person, and nothing is proposed for them.
-    if waiting := sum(1 for f in found.values() if f["level"] != "ERROR"):
-        print(f"note  {waiting} value(s) of review kinds are redacted, or will be before an upload, and nobody has reviewed "
-              "them: `sync.py review` lists them, and an approval puts one back")
-    redaction_rules.write_stamp()
-    print(f"stamped {redaction_rules.source_hash()[:12]}")
-    return 0
+    from sync_commands.stamp import run as command
+    return command(sys.modules[__name__], args)
 
 
 RULES_FILE = "llm-dlc/tools/redaction_rules.py"
@@ -4687,91 +4214,8 @@ def stamp_equivalent(rev: str = "@-") -> int:
 
 
 def cmd_review(args: list[str]) -> int:
-    """List open findings, masked, or record some as false positives. Listing is open to anyone.
-    Accepting is a person's decision, so it shows the real value and asks for it to be confirmed
-    at a terminal; an agent is sent back to ask. With `--checkpoint REV` the findings are those a checkpoint of REV
-    is refused for (checkpoint.reviewable): only values new to the remote's develop and main, worked out again for
-    an acceptance, never one of a kind that is never waived, and never a refusal of another sort."""
-    rev = None
-    head = args[:args.index("--reason")] if "--reason" in args else args
-    if "--checkpoint" in head:
-        at = args.index("--checkpoint")
-        if at + 1 >= len(head) or args[at + 1].startswith("--"):
-            print("usage: sync.py review --checkpoint REV | sync.py review accept ID... --checkpoint REV --reason TEXT",
-                  file=sys.stderr)
-            return 2
-        rev, args = args[at + 1], args[:at] + args[at + 2:]
-    if rev is not None and args == []:
-        import checkpoint  # llm-dlc/tools/checkpoint.py
-        try:
-            rows, other = checkpoint.reviewable(sys.modules[__name__], None, rev)  # under the decisions REV itself holds
-        except (ValueError, RuntimeError) as e:
-            print(f"cannot review a checkpoint of {rev}: {e}", file=sys.stderr)
-            return 1
-        for fid, f in sorted(rows.items(), key=lambda kv: (kv[1]["kind"], kv[0])):
-            print(f"{fid[:8]}  {f['kind']}  ×{f['count']}  {f['masked']}  in {', '.join(sorted(f['where']))}")
-        print(f"{len(rows)} value(s) new to the remote that a person may accept for a checkpoint of {rev}"
-              + (f"; {len(other)} refusal(s) no acceptance clears:" if other else ""))
-        for p in other:
-            print(f"  {p}")
-        return 0
-    if args in ([], ["--full"]):
-        found = open_findings(Redactor(), full=bool(args))
-        proposed = load_allowlist()
-        for fid, f in sorted(found.items(), key=lambda kv: (kv[1]["level"], kv[1]["kind"])):
-            print(f"{fid[:8]}  {f['level']:5}  {f['kind']}  ×{f['count']}  {shown_mask(f)}  in {', '.join(sorted(f['where']))}"
-                  + ("  (proposed for the allow list)" if fid in proposed else ""))
-        print(f"{len(found)} open finding(s)")
-        return 0
-    if args[0] == "show" and len(args) == 2:
-        return show_finding(args[1])
-    import delegation  # withhold, mask, escalate, close (delegation.py)
-    if (status := delegation.cmd_review(sys.modules[__name__], args)) is not None:
-        return status
-    ids = args[1:args.index("--reason")] if "--reason" in args else []
-    reason = " ".join(args[args.index("--reason") + 1:]).strip() if "--reason" in args else ""
-    if args[0] != "accept" or not ids or not reason:
-        print("usage: sync.py review [show ID | accept ID... [--checkpoint REV] --reason TEXT | --checkpoint REV | "
-              "withhold SESSION SHA256 --reason TEXT | mask ID... --reason TEXT | escalate ID... --reason TEXT | "
-              "close ESCALATION --reason TEXT]", file=sys.stderr)
-        return 2
-    if not person_at_terminal():
-        print("refused: a person must accept findings, from their own terminal. Ask them to run this command.",
-              file=sys.stderr)
-        return 1
-    if rev is not None:
-        import checkpoint  # llm-dlc/tools/checkpoint.py: the findings are worked out again for REV as it is now
-        try:
-            found = checkpoint.reviewable(sys.modules[__name__], None, rev)[0]
-        except (ValueError, RuntimeError) as e:
-            print(f"cannot review a checkpoint of {rev}: {e}", file=sys.stderr)
-            return 1
-    else:
-        found = open_findings(Redactor(), values=True)
-    chosen = {}
-    for prefix in ids:
-        matches = [fid for fid in found if fid.startswith(prefix)]
-        if len(matches) != 1 or found[matches[0]]["kind"] in NEVER_REVIEWED:
-            print(f"cannot accept {prefix}: it matches {len(matches)} open finding(s), or its kind can never be waived",
-                  file=sys.stderr)
-            return 1
-        chosen[matches[0]] = found[matches[0]]
-    for fid, f in chosen.items():
-        print(f"{fid[:8]}  {f['kind']}  ×{f['count']}  in {', '.join(sorted(f['where']))}\n    {f['value']}")
-    if input(f"Reason: {reason}\nType \"{CONFIRMATION}\" to record {len(chosen)} finding(s): ").strip() != CONFIRMATION:
-        print("nothing recorded")
-        return 1
-    reviewed = load_reviewed()
-    who = _cmd("git", "config", "--get", "user.name") or "maintainer"
-    for fid, f in chosen.items():
-        reviewed[fid] = {"kind": f["kind"], "masked": _mask(f["value"]), "reason": reason, "authorized_by": who,
-                         "date": time.strftime("%Y-%m-%d")}
-    save_reviewed(reviewed)
-    record_decisions(REVIEWED.name, {fid: reviewed[fid] for fid in chosen})
-    print(f"recorded {len(chosen)} finding(s) in {REVIEWED.relative_to(REPO)}; commit it to publish the decision"
-          + ("" if rev is None else f". A checkpoint applies the decisions of the commit it pushes: commit this on the line of {rev} "
-                                    "and checkpoint that commit"))
-    return 0
+    from sync_commands.review import run as command
+    return command(sys.modules[__name__], args)
 
 
 def reviewed_problems() -> list[str]:
@@ -4894,179 +4338,8 @@ def _value_problem(kind: str, value: str, redact: Redactor) -> str | None:
 
 
 def cmd_allow(args: list[str]) -> int:
-    """The allow list. Listing, proposing and dropping are open to anyone. Approving and adding
-    are a person's decision, made at a terminal where they see the real value. None of these
-    scans the logs unless a value is not known from the last scan."""
-    entries = load_allowlist()
-    if not args:
-        for fid, e in sorted(entries.items(), key=lambda kv: (kv[1]["status"], kv[1]["kind"])):
-            shown = e["value"] if e["status"] == "approved" else e.get("masked", "")
-            print(f"{fid[:8]}  {e['status']:8}  {e['kind']}  {shown}  ({e['reason']}; {e['proposed_by']}"
-                  + (f", approved by {e['authorized_by']}" if e["status"] == "approved" else "") + ")")
-        waiting = sum(e["status"] == "proposed" for e in entries.values())
-        print(f"{len(entries) - waiting} approved, {waiting} proposed"
-              + ("; a person approves with: python3 llm-dlc/tools/sync.py allow approve" if waiting else ""))
-        return 0
-    cmd, rest = args[0], args[1:]
-    if cmd == "propose":
-        # A proposal is committed by the command that makes it, as an approval is (commit_allowlist). On 2026-11-27 a
-        # setup agent's separate `sync.py commit --only llm-dlc/allowlist.json` of its proposal was denied by its
-        # client's permission check, and the uncommitted file kept its run from landing until the user committed it.
-        # --no-commit leaves it in @, for a caller that commits it with other work.
-        commit = "--no-commit" not in rest
-        rest = [a for a in rest if a != "--no-commit"]
-        ids, reason = _split_reason(rest)
-        if not ids or not reason:
-            print("usage: sync.py allow propose ID... --reason TEXT [--no-commit]", file=sys.stderr)
-            return 2
-        if refused := reason_names_home(reason, "proposed"):
-            print(refused, file=sys.stderr)
-            return 2
-        cache = load_findings_cache()
-        done, missing = _resolve(ids, cache)
-        if missing:  # not seen by the last scan: scan once
-            cache = {fid: {**f, "where": sorted(f["where"])} for fid, f in open_findings(Redactor(), values=True).items()}
-            done, missing = _resolve(ids, cache)
-        if missing:
-            print(f"cannot propose {', '.join(missing)}: no single finding has that id", file=sys.stderr)
-            return 1
-        redact = Redactor()
-        if not finding_key_kept():
-            print("cannot propose: this machine's key of the finding ids could not be read or made (the hook log says why), and a "
-                  "proposal named under a key that ends with this command would name nothing", file=sys.stderr)
-            return 1
-        for prefix, fid in done.items():
-            f = cache[fid]
-            if problem := _value_problem(f["kind"], f["value"], redact):
-                print(f"cannot propose {prefix}: {problem}", file=sys.stderr)
-                return 1
-        for fid in done.values():
-            # A proposal names its finding by the keyed id and says its kind: no value, and since policy 10 no masked
-            # value either. The list is published, and the first and last characters with the length narrow what an
-            # address or a name can be.
-            if entries.get(fid, {}).get("status") != "approved":
-                entries[fid] = {"kind": cache[fid]["kind"], "status": "proposed",
-                                "reason": reason, "proposed_by": _who(), "proposed_on": time.strftime("%Y-%m-%d")}
-        save_allowlist(entries)
-        print(f"proposed {len(done)} entr{'y' if len(done) == 1 else 'ies'} in {ALLOWLIST.relative_to(REPO)}. Nothing waits "
-              f"for them: each value stays redacted until a person runs: python3 llm-dlc/tools/sync.py allow approve")
-        if commit and has_jj():
-            return commit_allowlist({fid: entries[fid] for fid in done.values()}, _who(), "with sync.py allow propose",
-                                    verb="proposed")
-        return 0
-    if cmd == "drop":
-        done, missing = _resolve(rest, entries)
-        if not rest or missing:
-            print(f"usage: sync.py allow drop ID...; no single entry for {', '.join(missing)}", file=sys.stderr)
-            return 1
-        for fid in done.values():
-            del entries[fid]
-        save_allowlist(entries)
-        print(f"dropped {len(done)} entr{'y' if len(done) == 1 else 'ies'}")
-        return 0
-    if cmd == "rekey":
-        return rekey_allowlist(rest)
-    if cmd not in ("approve", "add", "vouch"):
-        print(__doc__)
-        return 2
-    no_commit = "--no-commit" in rest
-    rest = [a for a in rest if a != "--no-commit"]
-    if not person_at_terminal():
-        print("refused: a person must approve the allow list, from their own terminal. Ask them to run this command "
-              "(where they delegated it, the run's watcher has `sync.py delegate approve`).", file=sys.stderr)
-        return 1
-    if cmd == "vouch":
-        # A decision that is in a file with no record of who took it (see unrecorded_decisions): a person who did
-        # take it says so here, and nothing in the files changes.
-        missing = unrecorded_decisions()
-        if not missing:
-            print("every decision in the allow list and the reviewed findings is published or recorded as a person's")
-            return 0
-        for name, found in missing.items():
-            for fid, e in sorted(found.items()):
-                print(f"{name}  {fid[:8]}  {e.get('kind')}  {e.get('masked') or ''}  ({e.get('reason')}; {e.get('authorized_by')})")
-        count = sum(len(found) for found in missing.values())
-        if input(f"Type \"{CONFIRMATION}\" to say that a person took these {count} decision(s): ").strip() != CONFIRMATION:
-            print("nothing recorded")
-            return 1
-        for name, found in missing.items():
-            record_decisions(name, found)
-        print(f"recorded {count} decision(s) as a person's, on this machine")
-        return 0
-    redact, today, who = Redactor(), time.strftime("%Y-%m-%d"), _cmd("git", "config", "--get", "user.name") or "maintainer"
-    renamed: dict[str, str] = {}
-    if not finding_key_kept():
-        print("refused: this machine's key of the finding ids could not be read or made (the hook log says why), and an entry "
-              "named under a key that ends with this command would be named wrongly: nothing was recorded", file=sys.stderr)
-        return 1
-    if cmd == "add":
-        values, reason = _split_reason(rest)
-        kind = values[values.index("--kind") + 1] if "--kind" in values[:-1] else ""
-        values = [v for i, v in enumerate(values) if v != "--kind" and (i == 0 or values[i - 1] != "--kind")]
-        if len(values) != 1 or not kind or not reason:
-            print("usage: sync.py allow add VALUE --kind KIND --reason TEXT", file=sys.stderr)
-            return 2
-        if refused := reason_names_home(reason, "added"):
-            print(refused, file=sys.stderr)
-            return 2
-        if problem := _value_problem(kind, values[0], redact):
-            print(f"cannot allow it: {problem}", file=sys.stderr)
-            return 1
-        fid = finding_id(kind, values[0])
-        chosen = {fid: {"kind": kind, "masked": _mask(values[0]), "reason": reason, "proposed_by": who,
-                        "proposed_on": today, "value": values[0]}}
-        print(f"{fid[:8]}  {kind}\n    {values[0]}")
-    else:
-        proposed = {fid: e for fid, e in entries.items() if e["status"] == "proposed"}
-        done, missing = _resolve(rest, proposed) if rest else ({fid: fid for fid in proposed}, [])
-        if missing:
-            print(f"no single proposal for {', '.join(missing)}", file=sys.stderr)
-            return 1
-        if not done:
-            print("nothing proposed")
-            return 0
-        cache = load_findings_cache()
-        if any(fid not in cache for fid in done.values()):
-            print("some values are not known from the last scan; scanning…")
-            cache |= {fid: {**f, "where": sorted(f["where"])} for fid, f in open_findings(redact, values=True).items()}
-        chosen = {}
-        # A proposal made before policy 10 is named by the plain hash of its kind and value, and this machine's record
-        # may hold the value under that name or under the keyed one a later scan gave it.
-        by_plain = {unkeyed_id(f["kind"], f["value"]): f for f in cache.values() if isinstance(f.get("value"), str) and f.get("kind")}
-        for fid in done.values():
-            e = proposed[fid]
-            f = cache.get(fid) or by_plain.get(fid)
-            if f is None:
-                print(f"{fid[:8]}  {e['kind']}  no longer found anywhere; left as proposed (drop it with `allow drop`)")
-                continue
-            keyed = finding_id(e["kind"], f["value"])
-            problem = ("the cached value does not match the id" if fid not in (keyed, unkeyed_id(e["kind"], f["value"]))
-                       else _value_problem(e["kind"], f["value"], redact))
-            if problem:
-                print(f"{fid[:8]}  {e['kind']}  cannot be approved: {problem}")
-                continue
-            print(f"{fid[:8]}  {e['kind']}  ×{f['count']}  in {', '.join(f['where'])}  ({e['reason']}; {e['proposed_by']})"
-                  f"\n    {f['value']}")
-            renamed[keyed] = fid  # the approved entry is named under this machine's key, whatever named the proposal
-            chosen[keyed] = {**{k: v for k, v in e.items() if k != "masked"}, "value": f["value"]}
-        if not chosen:
-            return 1
-    if input(f"Type \"{CONFIRMATION}\" to allow {len(chosen)} value(s): ").strip() != CONFIRMATION:
-        print("nothing recorded")
-        return 1
-    for fid, e in chosen.items():
-        if renamed.get(fid, fid) != fid:
-            entries.pop(renamed[fid], None)
-        entries[fid] = {**e, "status": "approved", "authorized_by": who, "approved_on": today}
-    save_allowlist(entries)
-    record_decisions(ALLOWLIST.name, {fid: entries[fid] for fid in chosen})
-    print(f"allowed {len(chosen)} value(s) in {ALLOWLIST.relative_to(REPO)}. Nothing needs rescanning: a log made from now "
-          "on keeps these values as found, a log not uploaded yet is sealed again with them put back before its upload, "
-          "and a log already published stays as it is.")
-    if no_commit or not has_jj():
-        print("commit it to publish the decision")
-        return 0
-    return commit_allowlist(chosen, who)
+    from sync_commands.allow import run as command
+    return command(sys.modules[__name__], args)
 
 
 def rekey_allowlist(args: list[str]) -> int:
@@ -5512,88 +4785,8 @@ def adopt_outside_view() -> None:
 
 
 def cmd_commit(args: list[str]) -> int:
-    """Finish @ with a message whose trailers match the manifest in its tree, then start a new change. With
-    `--only PATH ...` before the message, the commit takes those files and folders alone and is made beside the
-    working copy (beside): whatever else is changed there stays uncommitted where it is, a merge in progress
-    included, and the command says of each path whether the commit holds it (only_report). It exits 1 when a
-    named path had a change that the commit does not hold, and when no named path has a change, in which case no
-    commit is made: until 2026-12-04 that made a commit of the trace manifests alone under the message given."""
-    global BESIDE
-    try:
-        only, args = only_paths(args)
-    except Ambiguous as unclear:
-        print(f"no commit was made: {unclear}", file=sys.stderr)
-        return 2
-    message = commit_message(args)
-    if message is None or only == []:
-        print("usage: sync.py commit [--only PATH ...] -m SUMMARY [-m PARAGRAPH ...]", file=sys.stderr)
-        return 2
-    if times := home_named(message):
-        # Before anything is described: the session's manifest copies a commit's message and is published, so the
-        # check after the commit raised this as an error that only a rewrite of the commit settled, three times on
-        # 2026-12-05/06 during a live run (the brief in-the-loop-round-workflow-fixes, item 8).
-        others = home_in_other_names(message)
-        print(f"no commit was made: the message names this machine's home directory ({times} time(s)), and a commit's "
-              f"message is published with the session. {HOME_INSTEAD}, and give the command again"
-              + (f". {others} of them {'is another name that holds' if others == 1 else 'are other names that hold'} the home's words (a "
-                 f"folder whose name begins like it, an option that ends like its dashed form): the check after a commit reads the "
-                 f"message with the redactor's two literals, which do not tell such a name from the home, so say it another way" if others else ""),
-              file=sys.stderr)
-        return 2
-    made = beside(only, message) if only else None
-    if made:
-        if made["theirs"]:
-            print(f"left uncommitted, as outside --only: {listed(made['theirs'])}")
-        if made["merge"]:
-            print("the working copy is a merge in progress: it stays the working copy's own, uncommitted, and the "
-                  "commit is made on the line below it")
-        if not made["change"]:
-            print("\n".join(only_report(only, made)[0]))
-            print("no commit was made: no path named after --only has a change that a commit could take", file=sys.stderr)
-            return 1
-    # Describe first: the sync then stamps the trailer onto this message and writes a manifest
-    # that lists @ under its real summary, before `jj new` freezes both into the commit.
-    with journaled("describe", summary=message.split("\n", 1)[0], **({"beside": made["change"]} if made else {})):
-        if made:
-            # Described already, where it was made. The sync stamps that change and lists it; the manifests it
-            # writes land in the working copy, and go into the commit as written.
-            since = jj_commits("@", must=True)[0]["commit_id"]
-            BESIDE = made
-            try:
-                redact = cmd_sync([], render=False)
-            finally:
-                BESIDE = None
-            traces_into(made, since)
-            at = {"change_id": made["change"]}
-            note_commit_made(at["change_id"], running_session())
-        else:
-            if jj("describe", "-r", "@", "-m", message).returncode:
-                print("jj describe failed", file=sys.stderr)
-                return 1
-            redact = cmd_sync([], render=False)  # the manifest alone: the rest is rendered when it is published
-            adopt_outside_view()
-            at = jj_commits("@")[0]
-            note_commit_made(at["change_id"], running_session())
-            if jj("new").returncode:
-                print("jj new failed", file=sys.stderr)
-                return 1
-    print(f"committed {at['change_id'][:12]}")
-    missed = []
-    if made:
-        lines, missed = only_report(only, made)
-        print("\n".join(lines))
-        if missed:
-            print(f"the commit {at['change_id'][:12]} does NOT hold {listed(missed)}, which had a change: it is still "
-                  f"uncommitted in the working copy. Read the lines above for why", file=sys.stderr)
-    nudge_queue(at["change_id"] if made else "@-")
-    # The check that used to follow every commit, run here on what the commit left: the same one as
-    # `sync.py check`, with its caches, so it rescans only what this commit added. The commit stands
-    # either way; an error is fixed by a later commit, as before.
-    with perf.phase("check"):
-        failed = cmd_check([], redact=redact, notes_listed=False)  # LLM_TRACES_FULL=1: trusting no cache
-    if failed:
-        print(f"the check after commit {at['change_id'][:12]} found errors: fix them and commit the fix", file=sys.stderr)
-    return failed or (1 if missed else 0)
+    from sync_commands.commit import run as command
+    return command(sys.modules[__name__], args)
 
 
 def uncommitted_work() -> list[str]:
@@ -5606,16 +4799,8 @@ RECORD_MESSAGE = ("Record session traces\n\nBrings the published traces up to th
 
 
 def cmd_push(args: list[str]) -> int:
-    """Publish everything and leave the repo clean. Whatever the trace tools have to say goes into
-    one last commit, which needs no follow-up: nothing is written after the push."""
-    if work := uncommitted_work():
-        print("uncommitted work in @; commit it first with `sync.py commit`:\n  " + "\n  ".join(work), file=sys.stderr)
-        return 1
-    args, skipped = without_skip_tests(args)
-    if not tests_gate(skipped):
-        return 1
-    with journaled("publish", stage="sync") as step:
-        return publish(args, step)
+    from sync_commands.push import run as command
+    return command(sys.modules[__name__], args)
 
 
 def without_skip_tests(args: list[str]) -> tuple[list[str], str | None]:
@@ -6308,28 +5493,8 @@ def adopt_logs() -> list[str]:
 
 
 def cmd_adopt_logs(args: list[str]) -> int:
-    """`sync.py adopt-logs [--json]`: exit 0 when every log a manifest names has a checked answer and every unpublished
-    trace line is bound, here or in a workspace it names; 1 when bytes or a binding are missing, each said."""
-    if set(args) - {"--json", "--local"}:
-        print("usage: sync.py adopt-logs [--json] [--local]", file=sys.stderr)
-        return 2
-    result = adoption(remote="--local" not in args)
-    problems = adoption_problems(result)
-    if "--json" in args:
-        print(json.dumps({**result, "problems": problems}, indent=1))
-    else:
-        for r in result["logs"]:
-            if r["state"] == "adopted":
-                print(f"{r['session']}: log {r['sha256'][:12]}, from {r['from']}" + (f" (a damaged file was set aside as {r['damaged']})" if r.get("damaged") else ""))
-            elif r.get("damaged") and r["state"] != "missing":  # a published log's copy here: said, since nothing else says it
-                print(f"{r['session']}: log {r['sha256'][:12]} is {r['state']}, and a damaged file here was set aside as {r['damaged']}")
-        c = result["counts"]
-        print(f"{c['present']} log(s) stored and sound, {c['adopted']} taken, {c['public']} published and not stored here, "
-              f"{c['withdrawn']} withdrawn, {c['missing']} missing; {len(result['unbound'])} trace line(s) with no binding here")
-        for p in problems:
-            print("MISSING", p, file=sys.stderr)
-    pending = [u for u in result["unbound"] if u["listed_in"]]
-    return 1 if any(r["state"] == "missing" for r in result["logs"]) or len(pending) != len(result["unbound"]) or result.get("unknown") else 0
+    from sync_commands.adopt_logs import run as command
+    return command(sys.modules[__name__], args)
 
 
 def rendered_again(inputs: list[str]) -> tuple[list[str], list[str]]:
@@ -6377,57 +5542,8 @@ def rendered_again(inputs: list[str]) -> tuple[list[str], list[str]]:
 
 
 def cmd_regenerate(args: list[str]) -> int:
-    """After a merge: rewrite the files generated from the per-session files (index.json,
-    traces/README.md, traces/metrics.json, traces/loops.json, traces/loops.md, and README.md's
-    index table), whether or not they conflict. Two lines that each committed a session conflict in
-    the first four, and in the loops' two when either ran a loop, and a clean textual
-    merge of them can still be wrong; every input (a session's manifest and metrics.json) is in a
-    directory of its own, so it merges cleanly and regenerating is always the right resolution.
-    The decision views (llm-dlc/decisions/*.md) are rewritten from their records the same way.
-    One session that both lines committed for is one session still: its manifest is the union of the two
-    (trace_publication.union), and its summary.md and metrics.json, which each line rendered from its own snapshot
-    when both met the session after they parted, are rendered again from that manifest (rendered_again).
-    A conflict anywhere else is left for a person or an agent and listed, and so is one in
-    README.md outside its index table: nothing is regenerated then if a session file conflicts,
-    since its outputs would be read from conflict markers. A decision record in conflict keeps its
-    view as it is, and both are listed. Exits 0 when no conflict is left."""
-    if args:
-        print("usage: sync.py regenerate", file=sys.stderr)
-        return 2
-    rollups = {INDEX, TRACES_README, METRICS_ROLLUP, loops_data_path(), loops_page_path()}
-    conflicted = conflicted_paths()
-    inputs = [p for p in conflicted if (REPO / p).resolve() not in rollups and (REPO / p).resolve() != CHANGES_README
-              and (REPO / p).resolve().is_relative_to(TRACES)]
-    from trace_publication import merged_manifests
-    for path, manifest in merged_manifests(REPO, jj, inputs, log_url):
-        write_if_changed(REPO / path, json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
-        if path in inputs:
-            inputs.remove(path)
-    inputs, reasons = rendered_again(inputs)
-    if inputs:
-        print("not regenerated: these session files are in conflict, and the generated files are read from them:",
-              *(f"  {p}" for p in inputs), *reasons, sep="\n", file=sys.stderr)
-        return 1
-    readme_conflicted = any((REPO / p).resolve() == CHANGES_README for p in conflicted)
-    if readme_conflicted:
-        text = CHANGES_README.read_text()
-        start, end = text.find(INDEX_BEGIN), text.rfind(INDEX_END)
-        hunks = [m.start() for m in CONFLICT_MARKER_RE.finditer(text)]
-        if 0 <= start < end and all(start < at < end for at in hunks):
-            atomic_write(CHANGES_README, text[:start + len(INDEX_BEGIN)] + "\n" + text[end:])  # write_index fills it
-    write_index()
-    for line in adopt_logs():  # the merged sessions' logs, stored only in the workspace they ran in
-        print(f"took {line}")
-    left = conflicted_paths()
-    resolved = [p for p in conflicted if p not in left]
-    for p in resolved:
-        print(f"regenerated: {p}")
-    if left:
-        print("still in conflict (not generated files, or README.md outside its index table):",
-              *(f"  {p}" for p in left), sep="\n", file=sys.stderr)
-        return 1
-    print("no conflict left" if conflicted else "regenerated; there was no conflict")
-    return 0
+    from sync_commands.regenerate import run as command
+    return command(sys.modules[__name__], args)
 
 
 def tree_files(wanted: list[tuple[str, str]], reduce=None) -> dict[tuple[str, str], bytes | None]:
@@ -6741,99 +5857,13 @@ def records_budget() -> tuple[list[str], list[str]]:
 
 
 def cmd_check(args: list[str] = (), redact: Redactor | None = None, notes_listed: bool = True) -> int:
-    """Everything published or about to be, checked. Logs already scanned with these rules and
-    tools are not scanned again (ScanCache), and .gz bytes already verified are not decompressed
-    again (CheckCache); --full does all of it again, trusting no earlier result. `commit` runs it
-    with notes_listed off: the notes are only counted, since they need no action."""
-    remote, full, rendered = "--remote" in args, full_audit(args), "--rendered" in args
-    redact, errors, notes, warnings = redact or Redactor(), [], [], []
-    scans, checks = ScanCache(redact, trusted=not full), CheckCache(redact, trusted=not full)
-    errors += reviewed_problems()
-    found_errors, found_notes = allowlist_problems(redact)
-    errors += found_errors + decision_problems()
-    notes += found_notes  # a proposal waits for no one since policy 10: it asks for a value back, for readability
-    manifests = all_manifests()
-    with perf.phase("sessions"):
-        found_errors, found_warnings, found_notes, left_out = check_sessions(manifests, redact, remote, scans, checks, rendered)
-    scans.save()
-    checks.save()
-    try:  # what was made of each log not yet public, as a fact with its time (promotion.py): it authorizes nothing
-        import promotion
-        promotion.record_decisions(sys.modules[__name__], scans.decided, scans.store.scanner[:16] if scans.store else scans.fingerprint[:16])
-    except Exception as e:
-        log(f"redaction decisions not recorded: {type(e).__name__}: {e}")
-    errors += found_errors
-    warnings += found_warnings
-    notes += found_notes
-    with perf.phase("trailers"):
-        found_errors, found_notes = check_trailers(manifests, full)
-        found_warnings, unbound_notes = unbound_commits()
-    errors += found_errors
-    warnings += found_warnings
-    notes += found_notes + unbound_notes
-    with perf.phase("global files"):
-        errors += check_global_files(manifests, redact, rendered)
-        warnings += loops_warnings()
-        if not rendered:
-            notes.append("the summaries, the metrics, the index and the overview are rendered at a promotion or by "
-                         "`sync.py sync`, not at each commit: `check --rendered` compares them with the manifests and logs")
-    with perf.phase("run records"):
-        notes += run_notes(redact)
-    if unsent := hook_unsent(older_than=HOOK_GRACE):
-        # One warning and one command for them all: `sync.py langfuse` takes several sessions.
-        since = ", ".join(f"{sid} since {when}" for sid, when in unsent)
-        warnings.append(f"Langfuse may be missing turns of {len(unsent)} session(s) whose end-of-turn hook has not "
-                        f"finished a send ({since}); with Langfuse up, run: python3 llm-dlc/tools/sync.py langfuse "
-                        + " ".join(sid for sid, _ in unsent))
-    import delegation
-    warnings += delegation.open_escalations(sys.modules[__name__])
-    with perf.phase("check: the queue's records"):
-        found_errors, found_notes = record_home_lines()
-    errors += found_errors
-    notes += found_notes
-    over, large = records_budget()
-    errors += over
-    warnings += large + unpublished_commits()
-    with perf.phase("check: result receipts"):  # a new result whose receipt lists thousands of files (verification/layout.py)
-        if (REPO / "verification").is_dir():
-            warnings += verification_layout().heavy_receipts(REPO)
-            notes += verification_layout().reviewed_heavy_receipts(REPO)
-    with perf.phase("check: sources outside the list"):  # fetched with a warning, and proposed for the list (jobs/pipeline.py)
-        for row in proposed_sources():
-            warnings.append(f"source {row['folder']} is outside the sources this machine allows, and its jobs fetched from it "
-                            f"({row['requests']} request(s), last {row['last']}; first {row['first']}): a person adds it with "
-                            f"`python3 jobs/pipeline.py sources allow {row['folder']}`, or says why not")
-    if redact.skipped:
-        notes.append(f"left out as reviewed false positives: {_skipped(redact)}")
-    if redaction_rules.RULES_HASH != redaction_rules.source_hash():
-        notes.append("the redaction rules changed since their stamp, so every file was scanned; "
-                     "run: python3 llm-dlc/tools/sync.py stamp")
-    elif left_out:
-        notes.append(f"{left_out} log(s) older than the rules' stamp of {redaction_rules.RULES_GENERATED} were not "
-                     f"scanned: they count as checked, and any findings in them are not reported")
-    for n in notes if notes_listed else ():
-        print("note ", n)
-    for w in warnings:
-        print("warn ", w)
-    for e in errors:
-        print("ERROR", e)
-    print(f"{len(manifests)} session(s): {len(errors)} error(s), {len(warnings)} warning(s) for a person to judge, "
-          f"{len(notes)} note(s) needing no action{'' if notes_listed or not notes else ' (sync.py check lists them)'}")
-    return 1 if errors else 0
+    from sync_commands.check import run as command
+    return command(sys.modules[__name__], args, redact, notes_listed)
 
 
 def cmd_init() -> None:
-    jj("config", "set", "--repo", "snapshot.max-new-file-size", "100MiB")
-    # `jj trace-push [ARGS]` from anywhere in the workspace.
-    jj("config", "set", "--repo", "aliases.trace-push", json.dumps(
-        ["util", "exec", "--", "bash", "-c",
-         'exec python3 "$JJ_WORKSPACE_ROOT/llm-dlc/tools/sync.py" push "$@"', "--"]))
-    jj("config", "set", "--repo", "aliases.trace-commit", json.dumps(
-        ["util", "exec", "--", "bash", "-c",
-         'exec python3 "$JJ_WORKSPACE_ROOT/llm-dlc/tools/sync.py" commit "$@"', "--"]))
-    print("jj repo config set: snapshot.max-new-file-size=100MiB, aliases trace-commit, trace-push")
-    r = subprocess.run([shutil.which("npm") or "npm", "ci", "--no-fund", "--no-audit"], cwd=CDN_DIR)
-    print("llm-dlc/infra/cdn: pinned wrangler installed" if r.returncode == 0 else "llm-dlc/infra/cdn: npm ci failed")
+    from sync_commands.init import run as command
+    return command(sys.modules[__name__])
 
 
 def log(msg: str) -> None:
