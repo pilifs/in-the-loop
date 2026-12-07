@@ -540,6 +540,11 @@ def subject_evidence(directory, routing, review):
         if q.get("conditionalScope"):
             conditional = {k: q[k] for k in ("conditionalScope", "entryConditions", "publicEntry")}
             refs.append(q["publicEntry"]["receipt"])
+            transfer = review.get("conditionalFrameTransfer", {})
+            if transfer.get("claim") == q["id"]:
+                conditional.update({k: transfer[k] for k in ("coverage", "firstOutside", "wholeCaller",
+                                    "javaScheduleDenominator", "remainingPremises") if k in transfer})
+                refs.extend(transfer.get(k) for k in ("bindings", "returnTypeEvidence", "returnClasses"))
         add(subject, {"kind": "registered question", "id": q["id"], "role": q["role"],
                       "method": q["evidenceClass"], "verdict": q["verdict"],
                       "sides": {side: data["outcome"] for side, data in q["sides"].items()},

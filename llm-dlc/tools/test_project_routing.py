@@ -139,6 +139,18 @@ class Routes(unittest.TestCase):
                          [(["Detector.java"], ["detect"]), (["Parser.java"], ["parse", "archive"])])
         self.assertEqual(parser["evidence"][0]["verdict"], "unknown")
         self.assertEqual(result["unattributed"][0]["id"], "unbound")
+        for q in report["qualifiedQuestions"]:
+            q.update(conditionalScope="two initialized frames", entryConditions="one slot",
+                     publicEntry={"receipt": "constructor.json"})
+        report["conditionalFrameTransfer"] = {
+            "claim": "detect", "coverage": {"completeOrders": 24}, "firstOutside": {"release": "load"},
+            "wholeCaller": "open", "javaScheduleDenominator": None, "returnClasses": "classes.zip"}
+        result = index()
+        bounded = result["subjects"][0]["evidence"][0]
+        self.assertEqual(bounded["coverage"], {"completeOrders": 24})
+        self.assertIsNone(bounded["javaScheduleDenominator"])
+        self.assertIn("classes.zip", bounded["receipts"])
+        self.assertNotIn("coverage", result["unattributed"][0])
         project_evidence.write(root / "check.json", {**request, "subjectId": "Detector"})
         self.assertEqual([r["id"] for r in index()["unattributed"]], ["unbound", "archive"])
         (root / "check.json").unlink()

@@ -390,9 +390,9 @@ def read_exchange():
             "usage": receipt["usage"], **exchange_fixture(folder, replay=True)}
 
 
-def read_round_four():
-    """Republish the sealed conditional proof in a disposable tree using the normal writer."""
-    report = sealed_round("4", "ee44f0ab4600f6d7206c22ad761d1460f1310aa0ad223cd8053ca9890665f746")
+def read_frame_round(number, seal):
+    """Rebuild a sealed Jackson review and its subject index without changing the first publication."""
+    report = sealed_round(number, seal)
     sys.path.insert(0, str(ROOT / "examples/tools"))
     from project_assessment import original_bytes, rollup
     from project_evidence import JobOutput, within
@@ -414,11 +414,16 @@ def read_round_four():
         raise ValueError("the frame collector differs from the sealed attempt")
     for name in collector.outputs:
         collector.output(name)
-    expected = json.loads(original_bytes(ROOT, evidence["commit"], case / "frame-readback.json"))
+    if number == "4":
+        expected = json.loads(original_bytes(ROOT, evidence["commit"], case / "frame-readback.json"))
+        first_verdict = "open"
+    else:
+        expected = prior["conditionalFrameTransfer"]
+        first_verdict = "established"
     claim = expected["claim"]
     original = next(q for q in prior["qualifiedQuestions"] if q["id"] == claim)
-    if original["verdict"] != "open" or expected["job"] != job:
-        raise ValueError("the original reporting stop or supplemental attempt differs")
+    if original["verdict"] != first_verdict or expected["job"] != job:
+        raise ValueError("the sealed conditional verdict or collector differs")
     pair = read(directory / "comparison.json")
     plan = read(directory / "plan.json")
     handoff = read(directory / "handoff.json")
@@ -455,17 +460,39 @@ def read_round_four():
                 or published["pairedProductProofs"] != prior["pairedProductProofs"]
                 or any(summary["strictProductProofs"].values()) or indexed["publicEntry"] != checked["publicEntry"]
                 or indexed["entryConditions"] != checked["entry"] or indexed["strict"]
-                or any(q["sides"] != old["sides"] or q["verdict"] != old["verdict"]
+                or any(indexed[key] != checked[key] for key in ("coverage", "firstOutside", "wholeCaller", "javaScheduleDenominator"))
+                or any(q["id"] != old["id"] or q["sides"] != old["sides"] or q["verdict"] != old["verdict"]
                        for q, old in zip(finite, [q for q in prior["qualifiedQuestions"] if q["id"] != claim], strict=True))
                 or checked["receipt"] not in markdown or checked["publicEntry"]["receipt"] not in markdown):
             raise ValueError("the ordinary publication differs from the independent readback or the prior caller claims")
-    return {"seal": report["sealSha256"], "reviews": report["denominator"]["byOutcome"], "job": job,
+    result = {"seal": report["sealSha256"], "reviews": report["denominator"]["byOutcome"], "job": job,
             "collectorSha256": attempt["receiptSha256"], "outputs": len(collector.outputs), "usage": collector.receipt["usage"],
             "originalAggregate": original["verdict"], "currentAggregate": qualified["verdict"],
             "historicalCallerQuestions": len(finite), "pairedStrictProofs": published["pairedProductProofs"],
             "coverage": checked["coverage"], "entry": checked["entry"], "firstOutside": checked["firstOutside"],
             "publicEntry": checked["publicEntry"], "wholeCaller": checked["wholeCaller"],
             "javaScheduleDenominator": checked["javaScheduleDenominator"]}
+    if number == "5":
+        registration = plan["registration"]
+        commissioning = registration["commissioning"]
+        for key in ("collector", "fixture", "firstAttempt"):
+            record = commissioning[key]
+            if digest(within(ROOT, record["path"])) != record["sha256"]:
+                raise ValueError("the registered mailbox input differs: " + record["path"])
+        commissioned, files = verified_collection(read(ROOT / commissioning["collector"]["path"]))
+        fixture, = (p for name, p in files.items() if Path(name).name == "result.json")
+        executor = registration["executor"]
+        if (read(fixture)["sharedSemanticsSha256"] != executor["sha256"]
+                or executor not in read(directory / plan["route"]["frameQuestion"])["proofInputs"]
+                or indexed["remainingPremises"] != checked["remainingPremises"]
+                or any(checked[k] not in indexed["receipts"] or checked[k] not in markdown
+                       for k in ("bindings", "returnTypeEvidence", "returnClasses"))):
+            raise ValueError("the two subjects used different executors or the index lost the narrowed return evidence")
+        result.update(fixtureJob=commissioned["id"], executor=executor, unchangedControls=checked["unchangedControls"],
+                      entryConditions=checked["entryConditions"], remainingPremises=checked["remainingPremises"],
+                      callerProjections=checked["callerProjections"], projectionOrder=checked["projectionOrder"],
+                      returnTypeEvidence=checked["returnTypeEvidence"], returnClasses=checked["returnClasses"])
+    return result
 
 
 def read_round_three():
@@ -778,7 +805,10 @@ def main():
         print(json.dumps(exchange_fixture(Path(sys.argv[2]), replay=sys.argv[1] == "--read-exchange-fixture"), indent=2))
         return
     if sys.argv[1:] == ["--read-round-4"]:
-        print(json.dumps(read_round_four(), indent=2))
+        print(json.dumps(read_frame_round("4", "ee44f0ab4600f6d7206c22ad761d1460f1310aa0ad223cd8053ca9890665f746"), indent=2))
+        return
+    if sys.argv[1:] == ["--read-round-5"]:
+        print(json.dumps(read_frame_round("5", "23bdb7a2d9156d96fee49161969a140677e20340d5426128d07f6e0eb1be206c"), indent=2))
         return
     if sys.argv[1:] == ["--read-field-order"]:
         print(json.dumps(read_field_order(), indent=2))
