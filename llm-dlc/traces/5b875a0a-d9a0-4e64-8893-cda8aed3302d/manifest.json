@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-06T02:37:16.885Z",
-  "ended": "2026-12-07T19:52:53.126Z",
-  "duration_seconds": 148536,
+  "ended": "2026-12-07T20:11:43.510Z",
+  "duration_seconds": 149667,
   "stats": {
-    "turns": 43,
-    "api_calls": 272,
-    "tool_calls": 278,
+    "turns": 48,
+    "api_calls": 298,
+    "tool_calls": 305,
     "tool_errors": 3,
-    "compactions": 8,
+    "compactions": 9,
     "peak_context_tokens": 174725,
     "usage": {
-      "input_tokens": 566,
-      "output_tokens": 151434,
-      "cache_read_input_tokens": 25804736,
-      "cache_creation_input_tokens": 978198
+      "input_tokens": 620,
+      "output_tokens": 165140,
+      "cache_read_input_tokens": 28015076,
+      "cache_creation_input_tokens": 1079762
     }
   },
   "tools": {
-    "Bash": 244,
-    "Read": 21,
-    "Edit": 7,
+    "Bash": 268,
+    "Read": 23,
+    "Edit": 8,
     "ToolSearch": 2,
     "Write": 2,
     "Monitor": 1,
@@ -157,24 +157,38 @@
     {
       "index": 8,
       "started": "2026-12-07T19:38:57.158Z",
-      "ended": "2026-12-07T19:52:53.126Z",
+      "ended": "2026-12-07T19:57:50.257Z",
       "turns": 5,
-      "api_calls": 37,
+      "api_calls": 38,
       "usage": {
-        "input_tokens": 76,
-        "output_tokens": 27217,
-        "cache_read_input_tokens": 3844748,
-        "cache_creation_input_tokens": 131933
+        "input_tokens": 78,
+        "output_tokens": 28890,
+        "cache_read_input_tokens": 3990443,
+        "cache_creation_input_tokens": 133798
       },
-      "peak_context_tokens": 145697
+      "peak_context_tokens": 147562
+    },
+    {
+      "index": 9,
+      "started": "2026-12-07T19:58:31.566Z",
+      "ended": "2026-12-07T20:11:43.510Z",
+      "turns": 5,
+      "api_calls": 25,
+      "usage": {
+        "input_tokens": 52,
+        "output_tokens": 12033,
+        "cache_read_input_tokens": 2064645,
+        "cache_creation_input_tokens": 99699
+      },
+      "peak_context_tokens": 113463
     }
   ],
   "log": {
-    "sha256": "2f9ce4e5c6e883e4ccbdfd55d71f10269b0d9eb695953b6dc09e2519718cbdda",
-    "bytes": 10147113,
-    "lines": 3186,
-    "gzip_bytes": 2252216,
-    "path": "llm-dlc/traces/5b875a0a-d9a0-4e64-8893-cda8aed3302d/logs/2f9ce4e5c6e883e4ccbdfd55d71f10269b0d9eb695953b6dc09e2519718cbdda.jsonl.gz"
+    "sha256": "8d13e3e4788aa91aedccfef6fd6393a83700eb3ea1574cc60eb55f28d5281240",
+    "bytes": 11304649,
+    "lines": 3490,
+    "gzip_bytes": 2502526,
+    "path": "llm-dlc/traces/5b875a0a-d9a0-4e64-8893-cda8aed3302d/logs/8d13e3e4788aa91aedccfef6fd6393a83700eb3ea1574cc60eb55f28d5281240.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -404,59 +418,67 @@
     },
     {
       "change_id": "xnkwsuousrknmvswvrlptxnwxullorvl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "62530e2e2eadc313d022a513e9cde108b5e42455",
+      "immutable": true,
       "summary": "Ask for Vert.x's landed-tests on its rebuilt inputs and record RxJava's readiness for concurrency-transfer-10 (verification pending)",
       "body": "RxJava's readiness (receipt 4e5175f25385, job 20261206-023956-concurrency-transfer-t3-rxjava-8405-lande-06aaeb39) passed at tests-run on Temurin 26: the one test of the landed class SubscriptionArbiterIsolatedTest, the brief's public oracle for T3, executed offline at the fix; the parent side is build-only because the parent has no copy of the class (judgment J16). Vert.x's rebuilt inputs (receipt 58d362942eea, job ...-t5-vertx-6112-rebuil-4d70a6e0) passed: vertx-dependencies at 03669e5e384e and vertx-codegen at 81dcd0f8d383 are rebuilt into one kept tree of 24 files, a reconstruction from their own repositories, not what Vert.x published.\n\nsetup.py tasks, run again once the rebuild's receipt was ready, wrote Vert.x's landed-tests on that tree (operation 456cc9f17411, at builds as J8 set). The submitted manifest kept the batch's other ten jobs and wrote job 20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0, superseding 39650ff7, which was withheld for the missing 5.1.0-SNAPSHOT. The setup record and its page were rewritten with setup.py record --into: 11 tasks asked, 8 ready, 3 not ready (Vert.x landed-tests pending; Flink and Ratis withheld under J13), 16 judgments.",
       "log_sha256": "e194b66df50652ce5810f4539ea862a734c03f288961ad3721014e85d80aec9d"
     },
     {
       "change_id": "kvyptlukxtuozyqyrwqwovvtsyxwulvq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7d6deb4e0fc6c1e89dad9026748fe228785ea422",
+      "immutable": true,
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "2f9ce4e5c6e883e4ccbdfd55d71f10269b0d9eb695953b6dc09e2519718cbdda"
     },
     {
       "change_id": "upzuxzvqqnqruqqvwztoqxwvnvpxysuo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a680ab1b5dbbe2229440293eadc1129eb1fc40da",
+      "immutable": true,
       "summary": "Record the watcher's eighth decision on transfer-10's setup run",
       "body": "Commits D008 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 19:37Z, when all that was left for the setup was Vert.x's landed-tests job on its rebuilt inputs, still out.",
       "log_sha256": "2f9ce4e5c6e883e4ccbdfd55d71f10269b0d9eb695953b6dc09e2519718cbdda"
     },
     {
       "change_id": "ywqkpqoxoywruyomvrsnqzmypylyusqm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7ba0912ee19dffb2e549bd2eadb2468b2f8532e0",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-193531-resolve-456cc9f17411-t5-vertx-6112-build: passed: 1 passed step(s) in 2m17s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "2f9ce4e5c6e883e4ccbdfd55d71f10269b0d9eb695953b6dc09e2519718cbdda"
     },
     {
       "change_id": "vqwtrmsptkswzstsswxwsovsnxntxskk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7981af8e5358b0f275218074d50627cda26571b7",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0: passed: 3 passed step(s) in 1m37s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "2f9ce4e5c6e883e4ccbdfd55d71f10269b0d9eb695953b6dc09e2519718cbdda"
     },
     {
       "change_id": "xzyzmxurwzxxnplvxsmtpmysoutynoro",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e866235427070be8037689bfeabce7324cbcacaf",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
       "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "2f9ce4e5c6e883e4ccbdfd55d71f10269b0d9eb695953b6dc09e2519718cbdda"
     },
     {
       "change_id": "pslpzqmwssslprnyxlxktvqkolzmkqkr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d4e9fa1cf2999b3ecdbdbd2f08b3d8ef78ed1805",
+      "immutable": true,
       "summary": "Record Vert.x's readiness and ask for a released input for Ratis's parent in concurrency-transfer-10 (verification pending)",
       "body": "Vert.x #6112's landed-tests came back passed: receipt 456cc9f17411, at builds, both pins built offline on the reconstructed vertx-dependencies and vertx-codegen tree (58d362942eea), with vertx-core's runtime closure kept and both HybridJacksonPool variants (the ordinary one and the Java 21 multi-release v3 entry) in the kept jar. Judgment J17 accepts it and states how far the reconstruction reaches: the class imports nothing of vertx-codegen, so only through the rebuilt BOM's choice of released Jackson versions.\n\nJ18 replaces J13 for Flink #29386 and Ratis #1617. Both stay withheld as builds of their pins (Maven 3.10.0 fails reading both projects; their wrappers name 3.9.16), but J13's claim that no released input was possible was wrong: a released-input job fetches its candidates against the repository's .sha1. Read from the local mirrors' release tags, no release contains either fix; Ratis 3.3.0 and 3.3.1 hold the parent's SegmentedRaftLog.java byte for byte, so under the user's standing decision of 2026-11-26 the request now asks for ratis-server and ratis-common 3.3.1 (then 3.3.0) from Maven Central as a released input of the parent side. Flink's backports (2.3.1, 2.2.2, 1.20.6) differ from both pins by a master-only constructor, so nothing is a released input there.",
       "log_sha256": "2f9ce4e5c6e883e4ccbdfd55d71f10269b0d9eb695953b6dc09e2519718cbdda"
+    },
+    {
+      "change_id": "tnpyvnwkupkqtovquqrryonrwqmtuvkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete concurrency-transfer-10's setup: Ratis's parent as the released 3.3.1",
+      "body": "The sixth pin job (20261206-023956-concurrency-transfer-pin-027311b9) and the released-input job (20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276) both passed. The input lock was composed again from them (48 entries, no problems); setup.py tasks wrote no new operation, since every task's key is unchanged, so the nine receipts stand. The released-input job matched Ratis 3.3.1 and 3.3.0: their sources jars on Maven Central hold the parent's SegmentedRaftLog.java by git blob id, each file held to the repository's .sha1.\n\nJudgment J19 takes 3.3.1 as X3's parent side only: AwaitToRun.java is the same blob at the parent, the fix and both release tags (read from the local mirror), and 3.3.1 differs from the parent in 13 main files of ratis-server and ratis-common, none on the close, eviction or write-lock path (3.3.0 in 21). The jars' signatures were not checked (key 3936B4CE0788DB07 is not held). The setup record now counts 12 asked, 11 ready (nine tasks and the two matched releases), 2 withheld (Flink, and Ratis's build, which need Maven 3.9.16), 19 judgments. Setup is complete.",
+      "log_sha256": "8d13e3e4788aa91aedccfef6fd6393a83700eb3ea1574cc60eb55f28d5281240"
     }
   ],
   "logs": {
@@ -488,6 +510,12 @@
       "bytes": 5634333,
       "lines": 1813,
       "gzip_bytes": 1261135,
+      "url": null
+    },
+    "8d13e3e4788aa91aedccfef6fd6393a83700eb3ea1574cc60eb55f28d5281240": {
+      "bytes": 11304649,
+      "lines": 3490,
+      "gzip_bytes": 2502526,
       "url": null
     },
     "94bfd0de7c6eb9c2288b11b9c54c13624e549b5c40b19bf2b58e8bd61b3676ff": {

@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T20:19:27.777Z",
-  "duration_seconds": 1911121,
+  "ended": "2026-12-07T20:36:41.992Z",
+  "duration_seconds": 1912155,
   "stats": {
-    "turns": 3286,
-    "api_calls": 14210,
-    "tool_calls": 12429,
+    "turns": 3287,
+    "api_calls": 14215,
+    "tool_calls": 12433,
     "tool_errors": 128,
     "compactions": 33,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35374,
-      "output_tokens": 5676846,
-      "cache_read_input_tokens": 4582943658,
-      "cache_creation_input_tokens": 19345517
+      "input_tokens": 35386,
+      "output_tokens": 5678929,
+      "cache_read_input_tokens": 4584523732,
+      "cache_creation_input_tokens": 19349047
     }
   },
   "tools": {
-    "Bash": 11892,
+    "Bash": 11896,
     "SendMessage": 277,
     "Edit": 80,
     "ToolSearch": 40,
@@ -566,24 +566,24 @@
     {
       "index": 33,
       "started": "2026-12-07T16:14:22.186Z",
-      "ended": "2026-12-07T20:19:27.777Z",
-      "turns": 50,
-      "api_calls": 226,
+      "ended": "2026-12-07T20:36:41.992Z",
+      "turns": 51,
+      "api_calls": 231,
       "usage": {
-        "input_tokens": 552,
-        "output_tokens": 101888,
-        "cache_read_input_tokens": 48747015,
-        "cache_creation_input_tokens": 297206
+        "input_tokens": 564,
+        "output_tokens": 103971,
+        "cache_read_input_tokens": 50327089,
+        "cache_creation_input_tokens": 300736
       },
-      "peak_context_tokens": 314607
+      "peak_context_tokens": 318137
     }
   ],
   "log": {
-    "sha256": "93d178d65cde4eb88d961b63102ebbf6cc979b62e3aed87163460db38ffb01fb",
-    "bytes": 221044780,
-    "lines": 128328,
-    "gzip_bytes": 35051845,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/93d178d65cde4eb88d961b63102ebbf6cc979b62e3aed87163460db38ffb01fb.jsonl.gz"
+    "sha256": "224e0f3d62d6320885130aae89b55f1428a028a471f4c71b0d50184a614ae370",
+    "bytes": 221098282,
+    "lines": 128376,
+    "gzip_bytes": 35057872,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/224e0f3d62d6320885130aae89b55f1428a028a471f4c71b0d50184a614ae370.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -37090,6 +37090,22 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "93d178d65cde4eb88d961b63102ebbf6cc979b62e3aed87163460db38ffb01fb"
+    },
+    {
+      "change_id": "tnpyvnwkupkqtovquqrryonrwqmtuvkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete concurrency-transfer-10's setup: Ratis's parent as the released 3.3.1",
+      "body": "The sixth pin job (20261206-023956-concurrency-transfer-pin-027311b9) and the released-input job (20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276) both passed. The input lock was composed again from them (48 entries, no problems); setup.py tasks wrote no new operation, since every task's key is unchanged, so the nine receipts stand. The released-input job matched Ratis 3.3.1 and 3.3.0: their sources jars on Maven Central hold the parent's SegmentedRaftLog.java by git blob id, each file held to the repository's .sha1.\n\nJudgment J19 takes 3.3.1 as X3's parent side only: AwaitToRun.java is the same blob at the parent, the fix and both release tags (read from the local mirror), and 3.3.1 differs from the parent in 13 main files of ratis-server and ratis-common, none on the close, eviction or write-lock path (3.3.0 in 21). The jars' signatures were not checked (key 3936B4CE0788DB07 is not held). The setup record now counts 12 asked, 11 ready (nine tasks and the two matched releases), 2 withheld (Flink, and Ratis's build, which need Maven 3.9.16), 19 judgments. Setup is complete.",
+      "log_sha256": "224e0f3d62d6320885130aae89b55f1428a028a471f4c71b0d50184a614ae370"
+    },
+    {
+      "change_id": "wrqwwrtppkuqsvowykuklkyqvvuoxzuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "224e0f3d62d6320885130aae89b55f1428a028a471f4c71b0d50184a614ae370"
     }
   ],
   "logs": {
@@ -39109,6 +39125,12 @@
       "lines": 9591,
       "gzip_bytes": 3877547,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/22498acc089e70a6bc8beef8522cfa93888111c99372920a51e886dd29ef640c.jsonl.gz"
+    },
+    "224e0f3d62d6320885130aae89b55f1428a028a471f4c71b0d50184a614ae370": {
+      "bytes": 221098282,
+      "lines": 128376,
+      "gzip_bytes": 35057872,
+      "url": null
     },
     "226098aa1ae474b9fb89530ef51810e647b808ea103c97ff0d70d8a145f6007f": {
       "bytes": 190001616,
