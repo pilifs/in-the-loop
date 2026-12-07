@@ -4,7 +4,6 @@
   "queue": [
     {
       "name": "architecture-hold",
-      "entries": [],
       "steps": [
         {
           "argv": [
@@ -42,26 +41,14 @@
             "resume"
           ]
         }
-      ]
+      ],
+      "before": {
+        "defaults": {},
+        "entries": []
+      }
     },
     {
       "name": "reorder-transfer",
-      "entries": [
-        {
-          "name": "java-pr-proof-transfer-20",
-          "done": [],
-          "runs": {},
-          "state": "queued",
-          "source": "java-pr-proof-transfer-20.md"
-        },
-        {
-          "name": "pr-commons-imaging-558-db574b819c7c",
-          "done": [],
-          "runs": {},
-          "state": "queued",
-          "source": "pr-commons-imaging-558-db574b819c7c.md"
-        }
-      ],
       "steps": [
         {
           "argv": [
@@ -88,19 +75,29 @@
             "absent"
           ]
         }
-      ]
+      ],
+      "before": {
+        "defaults": {},
+        "entries": [
+          {
+            "name": "java-pr-proof-transfer-20",
+            "done": [],
+            "runs": {},
+            "state": "queued",
+            "source": "java-pr-proof-transfer-20.md"
+          },
+          {
+            "name": "pr-commons-imaging-558-db574b819c7c",
+            "done": [],
+            "runs": {},
+            "state": "queued",
+            "source": "pr-commons-imaging-558-db574b819c7c.md"
+          }
+        ]
+      }
     },
     {
       "name": "change-session",
-      "entries": [
-        {
-          "name": "beyond-jbmc-java-change-verification-cam",
-          "done": [],
-          "runs": {},
-          "state": "queued",
-          "source": "beyond-jbmc-java-change-verification-cam.md"
-        }
-      ],
       "steps": [
         {
           "argv": [
@@ -126,19 +123,22 @@
             "cycles=invalid"
           ]
         }
-      ]
+      ],
+      "before": {
+        "defaults": {},
+        "entries": [
+          {
+            "name": "beyond-jbmc-java-change-verification-cam",
+            "done": [],
+            "runs": {},
+            "state": "queued",
+            "source": "beyond-jbmc-java-change-verification-cam.md"
+          }
+        ]
+      }
     },
     {
       "name": "remove-entry",
-      "entries": [
-        {
-          "name": "pr-spring-framewo-37234-7a405fbcacf2-brief",
-          "done": [],
-          "runs": {},
-          "state": "queued",
-          "source": "pr-spring-framewo-37234-7a405fbcacf2-brief.md"
-        }
-      ],
       "steps": [
         {
           "argv": [
@@ -159,24 +159,22 @@
             "absent"
           ]
         }
-      ]
+      ],
+      "before": {
+        "defaults": {},
+        "entries": [
+          {
+            "name": "pr-spring-framewo-37234-7a405fbcacf2-brief",
+            "done": [],
+            "runs": {},
+            "state": "queued",
+            "source": "pr-spring-framewo-37234-7a405fbcacf2-brief.md"
+          }
+        ]
+      }
     },
     {
       "name": "stage-concurrency-round",
-      "entries": [
-        {
-          "name": "in-the-loop-concurrency-proof-library",
-          "state": "domain",
-          "done": [
-            "domain-start"
-          ],
-          "runs": {
-            "domain": "in-the-loop-concurrency-proof-library"
-          },
-          "source": "brief.md",
-          "kind": "product"
-        }
-      ],
       "files": {
         "round.json": {
           "schema": "round-declaration/v1",
@@ -313,19 +311,27 @@
             "run": "in-the-loop-concurrency-proof-library"
           }
         }
-      ]
+      ],
+      "before": {
+        "defaults": {},
+        "entries": [
+          {
+            "name": "in-the-loop-concurrency-proof-library",
+            "state": "domain",
+            "done": [
+              "domain-start"
+            ],
+            "runs": {
+              "domain": "in-the-loop-concurrency-proof-library"
+            },
+            "source": "brief.md",
+            "kind": "product"
+          }
+        ]
+      }
     },
     {
       "name": "hold-after-visibility",
-      "entries": [
-        {
-          "name": "brief-generation-quality",
-          "state": "queued",
-          "done": [],
-          "runs": {},
-          "source": "brief-generation-quality.md"
-        }
-      ],
       "steps": [
         {
           "argv": [
@@ -350,7 +356,19 @@
             "--json"
           ]
         }
-      ]
+      ],
+      "before": {
+        "defaults": {},
+        "entries": [
+          {
+            "name": "brief-generation-quality",
+            "state": "queued",
+            "done": [],
+            "runs": {},
+            "source": "brief-generation-quality.md"
+          }
+        ]
+      }
     }
   ],
   "trace": {

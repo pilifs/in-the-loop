@@ -3,6 +3,8 @@
 import argparse
 import contextlib
 import difflib
+import gzip
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -39,7 +41,7 @@ def worker():
         store = Path("/work") / case["name"]
         state, journal = store / queue.QUEUE, store / queue.LOG
         state.parent.mkdir(parents=True)
-        state.write_text(json.dumps({"defaults": {}, "entries": case["entries"]}))
+        state.write_text(json.dumps(case["before"]))
         for name, obj in case.get("files", {}).items():
             (store / name).write_text(json.dumps(obj))
         steps = result[case["name"]] = []
@@ -102,7 +104,7 @@ def worker():
 
     source = sync.claude_project_dir() / "replay.jsonl"
     source.parent.mkdir(parents=True, exist_ok=True)
-    source.write_text(json.dumps({"type": "user", "message": {"role": "user", "content": "Inspect this synthetic example."}}) + "\n")
+    source.write_text(json.dumps({"type": "user", "timestamp": "2026-11-24T02:56:20Z", "message": {"role": "user", "content": "Inspect this synthetic example."}}) + "\n")
     # These exercise real command bodies; remote publication and person-only decisions are never requested.
     commands = [["check", "--unknown"], ["commit"], ["stamp", "--unknown"], ["allow"],
                 ["scan", "replay"], ["review"], ["push", "--bookmark", "develop"]]
@@ -134,6 +136,14 @@ def worker():
         args = ["-m", trace["description"].splitlines()[0]]
         result["post-commit-check"] = {**invoke("sync.py", ["commit", *args], lambda: sync.run("commit", args)),
                                        "effects": calls}
+    # A genuine sync writes the manifest and compressed log of the synthetic source inside the private namespace.
+    for label in ("initial", "repeated"):
+        args = ["replay"] if label == "initial" else []
+        obs = invoke("sync.py", ["sync", *args], lambda: sync.run("sync", args))
+        manifest = json.loads(sync.manifest_path("replay").read_bytes())
+        sha = manifest["log"]["sha256"]
+        actual_sha = hashlib.sha256(gzip.decompress(sync.log_path("replay", sha).read_bytes())).hexdigest()
+        result[f"sync-manifest-{label}"] = {**obs, "manifest": manifest, "storedLogSha256": actual_sha}
     print(json.dumps(result, sort_keys=True))
 
 
@@ -145,7 +155,7 @@ def replay(checkout):
            "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--dir", "/home/replay", "--dir", "/work",
            "--setenv", "HOME", "/home/replay", "--setenv", "PATH", "/tools:/bin", "--setenv", "LC_ALL", "C.UTF-8",
            "--setenv", "PYTHONHASHSEED", "0", "--setenv", "CODEX_THREAD_ID", "replay-worker"]
-    for path in ("llm-dlc/tools", "jobs", "lib/tools", "verification/layout.py", "verification/capture.py"):
+    for path in ("llm-dlc/tools", "jobs", "lib/tools", "verification/layout.py", "verification/capture.py", "llm-dlc/summary-template.md", "llm-dlc/traces-readme-template.md", "llm-dlc/pricing.json"):
         cmd += ["--ro-bind", str(checkout / path), "/case/" + path]
     cmd += ["--ro-bind", str(HERE.parents[1] / "llm-dlc/tools/test_wave_operations.py"), "/standins/llm-dlc/tools/test_wave_operations.py",
             "--symlink", "/case/lib", "/standins/lib", "--symlink", "/case/jobs", "/standins/jobs"]

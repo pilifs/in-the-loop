@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T13:43:29.593Z",
-  "duration_seconds": 770260,
+  "ended": "2026-12-07T13:44:08.073Z",
+  "duration_seconds": 770298,
   "stats": {
     "turns": 66,
-    "api_calls": 1671,
-    "tool_calls": 3408,
+    "api_calls": 1673,
+    "tool_calls": 3412,
     "tool_errors": 91,
     "compactions": 4,
     "peak_context_tokens": 550529,
     "usage": {
-      "input_tokens": 6678864,
-      "output_tokens": 730151,
-      "cache_read_input_tokens": 494510976,
+      "input_tokens": 6679463,
+      "output_tokens": 731533,
+      "cache_read_input_tokens": 495489152,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1773,
-    "exec": 1527,
+    "Bash": 1775,
+    "exec": 1529,
     "wait": 73,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -122,24 +122,24 @@
     {
       "index": 4,
       "started": "2026-12-07T11:21:16.782Z",
-      "ended": "2026-12-07T13:43:29.593Z",
+      "ended": "2026-12-07T13:44:08.073Z",
       "turns": 7,
-      "api_calls": 374,
+      "api_calls": 376,
       "usage": {
-        "input_tokens": 387057,
-        "output_tokens": 139280,
-        "cache_read_input_tokens": 106723072,
+        "input_tokens": 387656,
+        "output_tokens": 140662,
+        "cache_read_input_tokens": 107701248,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 487989
+      "peak_context_tokens": 490023
     }
   ],
   "log": {
-    "sha256": "fc73c0a3549881041970181002ffbd570b16e5485819e840d90aa997543f3b06",
-    "bytes": 29317907,
-    "lines": 12463,
-    "gzip_bytes": 5856404,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/fc73c0a3549881041970181002ffbd570b16e5485819e840d90aa997543f3b06.jsonl.gz"
+    "sha256": "6d014fc38acf3b60f1311f436b5bf9d577bbb237e96ecdec51d07712661f9197",
+    "bytes": 29336561,
+    "lines": 12483,
+    "gzip_bytes": 5859103,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/6d014fc38acf3b60f1311f436b5bf9d577bbb237e96ecdec51d07712661f9197.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4534,6 +4534,14 @@
       "summary": "Split brief queue CLI dispatch into command handlers",
       "body": "Keep argument parsing and error handling at the entry point. Each command owns its previous branch, with the existing URL, session-report and per-entry hold routes retaining precedence. The queue state and stage operations are unchanged. Verified against the pinned workflow replay and affected test suites.",
       "log_sha256": "fc73c0a3549881041970181002ffbd570b16e5485819e840d90aa997543f3b06"
+    },
+    {
+      "change_id": "uusmmvoszolukvxlvvxotszzxvqpzlst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay a complete trace sync and unchanged retry before splitting its commands",
+      "body": "Use a synthetic session inside the disposable namespace to check the persisted manifest and decompressed log digest across a real sync and a retry. Reference observations were captured at 85ea1051ae3a and matched on the candidate. A deliberately swallowed post-commit check failure changed the observed exit status and was rejected. Each queue case now supplies its complete before-state.",
+      "log_sha256": "6d014fc38acf3b60f1311f436b5bf9d577bbb237e96ecdec51d07712661f9197"
     }
   ],
   "logs": {
@@ -4610,9 +4618,9 @@
       "url": null
     },
     "187949a3e7c6d99526d173cc03a6610bc07e4239d9659cec7bab70983e2c6f00": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 29158932,
+      "lines": 12331,
+      "gzip_bytes": 5834116,
       "url": null
     },
     "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a": {
@@ -4823,6 +4831,12 @@
       "bytes": 24770269,
       "lines": 9998,
       "gzip_bytes": 5053662,
+      "url": null
+    },
+    "6d014fc38acf3b60f1311f436b5bf9d577bbb237e96ecdec51d07712661f9197": {
+      "bytes": 29336561,
+      "lines": 12483,
+      "gzip_bytes": 5859103,
       "url": null
     },
     "6d7b6763e3ac5402aea98e5995b793cb4f6928efed80421411ba8df66d78b9fe": {
