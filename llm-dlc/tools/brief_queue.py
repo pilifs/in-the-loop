@@ -2019,9 +2019,12 @@ def publish_sealed(root: Path, parent: str, round_: str) -> list[str]:
 
 
 def landed_bytes(root: Path, path: str, commit: str | None = None) -> bytes | None:
-    """A file as a commit of the line holds it (the landed line's last commit when none is named), or None."""
-    r = run_common.jj(root, "file", "show", "-r", commit or "@-", "--", Landed.named(path), snapshot=False)
-    return r.stdout.encode() if r.returncode == 0 else None
+    """A file as a commit of the line holds it (the landed line's last commit when none is named), or None. Its bytes
+    as committed, never decoded: a view's asset may be binary (an archive of classes), and its digest is of those bytes.
+    Until 2026-12-07 the output was read as text, and a round whose view named a zip could not be released."""
+    r = subprocess.run(["jj", "--ignore-working-copy", "file", "show", "-r", commit or "@-", "--", Landed.named(path)],
+                       cwd=root, capture_output=True)
+    return r.stdout if r.returncode == 0 else None
 
 
 def landed_reviews(root: Path, url: str) -> list[str]:

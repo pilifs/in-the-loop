@@ -53,6 +53,23 @@ DROPPED = a_case("other/thing#22", "https://github.com/other/thing/pull/22", ("I
 
 
 class TheQueuesRules(unittest.TestCase):
+    def test_a_landed_file_is_read_as_its_committed_bytes_so_a_binary_asset_keeps_its_digest(self):
+        # A zip's local header: byte 14 (0x95) is no UTF-8 start byte, which stopped round 6's release on 2026-12-07.
+        archive = b"PK\x03\x04\x14\x00\x00\x00\x00\x00\x00\x00!\x00\x95_og\x91\x18\xff\xfe"
+        calls = []
+
+        def jj(argv, **kw):
+            calls.append((argv, kw))
+            return subprocess.CompletedProcess(argv, 0, stdout=archive, stderr=b"")
+        with mock.patch.object(brief_queue.subprocess, "run", jj):
+            self.assertEqual(brief_queue.landed_bytes(Path("/made/up"), "runs/made-up/return-classes.zip"), archive)
+        argv, kw = calls[0]
+        self.assertNotIn("text", kw, "the output is bytes, never decoded")
+        self.assertEqual(argv[:3], ["jj", "--ignore-working-copy", "file"], "it leaves the working copy unread")
+        self.assertIn("@-", argv)
+        with mock.patch.object(brief_queue.subprocess, "run", lambda argv, **kw: subprocess.CompletedProcess(argv, 1, b"", b"no such path")):
+            self.assertIsNone(brief_queue.landed_bytes(Path("/made/up"), "gone.zip", "abc123"))
+
     def test_a_briefs_front_matter_and_settings_override_the_defaults_and_nothing_unknown_passes(self):
         text = "---\nqueue.setup: none\nqueue.session: new\ntitle: kept for the reader\n---\n# A brief\n"
         self.assertEqual(brief_queue.front_matter(text), {"setup": "none", "session": "new"})

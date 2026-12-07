@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T06:38:28.612Z",
-  "duration_seconds": 1861862,
+  "ended": "2026-12-07T06:49:18.519Z",
+  "duration_seconds": 1862512,
   "stats": {
     "turns": 3194,
-    "api_calls": 13710,
-    "tool_calls": 11998,
+    "api_calls": 13728,
+    "tool_calls": 12018,
     "tool_errors": 121,
     "compactions": 32,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 34162,
-      "output_tokens": 5450136,
-      "cache_read_input_tokens": 4441557824,
-      "cache_creation_input_tokens": 18792543
+      "input_tokens": 34198,
+      "output_tokens": 5458990,
+      "cache_read_input_tokens": 4445565051,
+      "cache_creation_input_tokens": 18816346
     }
   },
   "tools": {
-    "Bash": 11478,
+    "Bash": 11496,
     "SendMessage": 267,
-    "Edit": 78,
+    "Edit": 80,
     "ToolSearch": 40,
     "Read": 33,
     "Write": 32,
@@ -61,8 +61,10 @@
     "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief.md",
     "llm-dlc/operating-notes.md",
     "llm-dlc/prove-plan.schema.json",
+    "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/test_brief_queue.py",
     "llm-dlc/tools/test_brief_run.py",
     "llm-dlc/tools/test_proof_line.py",
     "llm-dlc/tools/test_review.py",
@@ -550,24 +552,24 @@
     {
       "index": 32,
       "started": "2026-12-06T20:47:06.517Z",
-      "ended": "2026-12-07T06:38:28.612Z",
+      "ended": "2026-12-07T06:49:18.519Z",
       "turns": 13,
-      "api_calls": 92,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 214,
-        "output_tokens": 34843,
-        "cache_read_input_tokens": 13332857,
-        "cache_creation_input_tokens": 194627
+        "input_tokens": 250,
+        "output_tokens": 43697,
+        "cache_read_input_tokens": 17340084,
+        "cache_creation_input_tokens": 218430
       },
-      "peak_context_tokens": 210319
+      "peak_context_tokens": 234122
     }
   ],
   "log": {
-    "sha256": "83be7787f4b08653e017801408ab22e875a0c4223c6e4b8e631f29095b23fbf4",
-    "bytes": 211839864,
-    "lines": 122981,
-    "gzip_bytes": 33488658,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/83be7787f4b08653e017801408ab22e875a0c4223c6e4b8e631f29095b23fbf4.jsonl.gz"
+    "sha256": "c73130f297a22ee79fac920dd53d9034993e6d8b25d077fb859f60e39f5eff92",
+    "bytes": 212132510,
+    "lines": 123167,
+    "gzip_bytes": 33528314,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c73130f297a22ee79fac920dd53d9034993e6d8b25d077fb859f60e39f5eff92.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -35170,6 +35172,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "83be7787f4b08653e017801408ab22e875a0c4223c6e4b8e631f29095b23fbf4"
+    },
+    {
+      "change_id": "pllvlmwmvswtrwzsywzokyxksqmrtkyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read a landed file as its committed bytes, so a round whose view names a binary asset can be released",
+      "body": "Round 6 of in-the-loop-concurrency-proof-library failed to release (2026-12-07 06:42Z, round-problem 'utf-8 codec can't decode byte 0x95 in position 14'). Its view repaired-callback lists the archive return-classes.zip from round 5's review job as an asset, and the release checks every asset's digest against the landed line through brief_queue.landed_bytes. That function ran jj file show through run_common.jj, which decodes the output as text, so the zip's header (byte 14 is 0x95, part of its CRC) raised UnicodeDecodeError before the member was made; a binary file that happened to decode would have come back re-encoded, with another digest. landed_bytes now runs jj file show itself, with --ignore-working-copy as before, and returns the bytes as committed. The zip's committed digest equals the one the declaration names (01d86a23...), so the view check passes once the release is asked again. A unit test feeds landed_bytes a zip header through a stand-in for subprocess.run and checks the bytes come back unchanged, that no text decoding is asked, and that a missing file is None. test_costs.py run --changed: 49 of 49 test files passed, test_round_handoff.py's 116 among them.",
+      "log_sha256": "c73130f297a22ee79fac920dd53d9034993e6d8b25d077fb859f60e39f5eff92"
     }
   ],
   "logs": {
@@ -45740,6 +45750,12 @@
       "lines": 82606,
       "gzip_bytes": 21654919,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c6f9b23761ae6b7b60c2d5884446bf1276e3507ae96382023c53368ee792dca9.jsonl.gz"
+    },
+    "c73130f297a22ee79fac920dd53d9034993e6d8b25d077fb859f60e39f5eff92": {
+      "bytes": 212132510,
+      "lines": 123167,
+      "gzip_bytes": 33528314,
+      "url": null
     },
     "c73f12676aec1b3f08d45e236fca4305a7d1449fcd6075a4c37b1294a74b8101": {
       "bytes": 58939021,
