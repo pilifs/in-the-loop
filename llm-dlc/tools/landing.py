@@ -13,7 +13,7 @@ line by `land` (single_run.py land NAME; the brief queue's handover):
   - trace output left uncommitted in the default working copy is nobody's work: it is dropped, and the next sync.py
     run writes it again;
   - a line that changes what only a person decides (the allow list, the reviewed findings) is not landed at all;
-  - the session logs the landed commits name are taken from the workspace that stores them (sync.py adopt-logs);
+  - the session references of the landed commit are checked against its tree and the host archive;
   - when the landed line has a script under verification/ that the inventory lacks, or lacks one it lists, the
     inventory is rendered again (jobs/script_inventory.py --write) in a commit of its own, so that a run's new
     script has its row without anyone's hand.
@@ -24,7 +24,7 @@ line by `land` (single_run.py land NAME; the brief queue's handover):
 
 Every attempt, a refused one too, leaves one line saying where its time went (landing_timing.py): the wait for the
 writer apart, then each stage under it once (the rebase or merge, the checks, each generated-file projection by
-name, the adoption of the logs, the commits), and what no stage accounts for. `land` returns it as `timing`.
+name, the trace input check, the commits), and what no stage accounts for. `land` returns it as `timing`.
 
 `onto_line` is the other direction: an idle workspace moved to the line's last commit, so that the next run there
 starts from everything landed. `trial_merge` says which files two commits would conflict in, beside every working
@@ -207,24 +207,20 @@ def sync_lock(root: Path):
         os.close(fd)
 
 
-def adopt_logs(root: Path) -> dict | None:
-    """Take the session logs the line now names and this workspace lacks (sync.py adopt-logs: from the private
-    archive by their digest, then from the workspace storing them), and return its checked answer: how many logs
-    are stored and sound, taken, published, withdrawn or missing, and every problem in words, a missing binding
-    apart from missing bytes. A command that fails is a Problem, as it was not until 2026-12-02, when its exit and
-    output were dropped and every later check here reported each log as an error nobody had been told of. None
-    where the checkout has no sync.py."""
-    sync = root / "llm-dlc" / "tools" / "sync.py"
+def check_logs(root: Path) -> dict | None:
+    """Check the integrated manifests and reachable trailers using host custody."""
+    sync = root / "llm-dlc/tools/sync.py"
     if not sync.exists():
         return None
-    r = subprocess.run([sys.executable, str(sync), "adopt-logs", "--json"], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    r = subprocess.run([sys.executable, str(sync), "check", "--trace-inputs", "--json"], cwd=root,
+                       capture_output=True, text=True, stdin=subprocess.DEVNULL)
     try:
-        result = json.loads(r.stdout)
-        return {"counts": result["counts"], "taken": [f"{x['session']}/{x['sha256'][:12]} from {x['from']}" for x in result["logs"]
-                                                      if x["state"] == "adopted"][:50],
-                "problems": result["problems"], "complete": r.returncode == 0}
+        report = json.loads(r.stdout)
+        if not isinstance(report["problems"], list) or (r.returncode and not report["problems"]):
+            raise ValueError("incomplete check")
+        return {**report, "complete": r.returncode == 0}
     except (ValueError, KeyError, TypeError):
-        raise Problem(f"the session logs could not be adopted: sync.py adopt-logs exited {r.returncode}: "
+        raise Problem(f"the integrated trace check failed (exit {r.returncode}): "
                       f"{(r.stderr or r.stdout).strip()[-600:]}") from None
 
 
@@ -424,9 +420,9 @@ def integrate(run, workspace, message, at_work):
         if files := conflicted(root, "@-"):
             raise Problem(f"the integration writer found a conflicted landed tree: {', '.join(files)}")
     # The landing stands whatever this finds: a log or a binding that is missing is said in the result, with its
-    # owner, and landing again asks again (it finds the line has the work, and adopts).
-    with timing.stage("publication", "adopt-logs"):
-        logs = adopt_logs(run.root)
+    # owner, and landing again asks again (it finds the line has the work, and checks its inputs again).
+    with timing.stage("checks", "trace-inputs"):
+        logs = check_logs(run.root)
     if logs is not None:
         out["logs"] = logs
     if workspace.startswith("proof-line-") and (run.root / "verification/test-costs/baseline.json.gz").exists():

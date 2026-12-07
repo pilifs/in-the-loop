@@ -28,14 +28,13 @@ from cost_tier import cost  # noqa: E402
 FAKE_SYNC = textwrap.dedent('''\
     import os, subprocess, sys
     from pathlib import Path
-    if sys.argv[1] == "adopt-logs":
+    if sys.argv[1:] == ["check", "--trace-inputs", "--json"]:
         open(os.environ["STATUSES"] + "/adopted", "a").write(os.getcwd() + "\\n")
         if os.environ.get("STANDIN_ADOPTION") == "crash":
             sys.exit("Traceback: the made-up adoption fell over")
         missing = os.environ.get("STANDIN_ADOPTION") == "missing"
-        print('{"counts": {"present": 3, "adopted": 1, "missing": %d}, "logs": [{"session": "s", "sha256": "%s", "state": "adopted", '
-              '"from": "the private archive on this machine"}], "problems": %s}'
-              % (missing, "ab" * 32, '["s: log %s has no verified copy"]' % ("cd" * 32) if missing else "[]"))
+        print('{"counts": {"sessions": 1}, "warnings": [], "problems": %s}'
+              % ('["s: log %s has no verified copy"]' % ("cd" * 32) if missing else "[]"))
         sys.exit(1 if missing else 0)
     if sys.argv[1] == "decisions":  # asked of a workspace's line before it is landed
         open(os.environ["STATUSES"] + "/decisions-asked", "a").write(" ".join(sys.argv[2:]) + "\\n")
@@ -194,11 +193,10 @@ class Landing(Fixture):
         self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "")
 
     @cost("tool")
-    def test_a_landing_returns_the_checked_answer_for_the_logs_and_a_failed_adoption_is_a_problem(self):
+    def test_a_landing_returns_the_trace_input_check_and_reports_a_failed_check(self):
         self.work()
         out = landing.land(self.run, "ws", MESSAGE)
-        self.assertEqual((out["logs"]["complete"], out["logs"]["counts"]["adopted"], out["logs"]["problems"]), (True, 1, []))
-        self.assertEqual(out["logs"]["taken"], [f"s/{'ab' * 6} from the private archive on this machine"])
+        self.assertEqual((out["logs"]["complete"], out["logs"]["counts"]["sessions"], out["logs"]["problems"]), (True, 1, []))
         # A log nothing holds does not undo the landing: the result names it, in full, for whoever reads the landing.
         with mock.patch.dict(os.environ, {"STANDIN_ADOPTION": "missing"}):
             out = landing.land(self.run, "ws", MESSAGE)
@@ -208,7 +206,7 @@ class Landing(Fixture):
         with mock.patch.dict(os.environ, {"STANDIN_ADOPTION": "crash"}):
             with self.assertRaises(run_common.Problem) as raised:
                 landing.land(self.run, "ws", MESSAGE)
-        self.assertIn("the session logs could not be adopted", str(raised.exception))
+        self.assertIn("the integrated trace check failed", str(raised.exception))
         self.assertIn("the made-up adoption fell over", str(raised.exception))
         self.assertTrue(landing.land(self.run, "ws", MESSAGE)["logs"]["complete"])
 

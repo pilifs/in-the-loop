@@ -492,6 +492,23 @@ user had already settled the matter (VF-036, "nothing to change now").
 
 ## A fresh jj workspace
 
+A worker inherits trace references from its parent. The trace payload work starts when a check or a rendering needs an input. Inspect the run's workspace timing, the queue's handover timing and `sync.py perf` together. A cold host can spend time recovering a required historical input at the first check.
+
+On 2026-12-08 an isolated replay used the Python tools from 16cdfa0d and the scoped reader on equivalent synthetic histories. Each cohort started ten real jj workspaces at one fixed parent. The historical session had 86,000 uncompressed bytes and the worker added 32. The handover lock covered workspace lookup and creation. The first worker operation was a trace check. The commit and fast-forward landing used the normal commands. No prover or model ran.
+
+| Elapsed seconds | Bulk adoption | Scoped reader |
+| --- | ---: | ---: |
+| Fresh checkout on a cold archive, handover held | 0.560 | 0.173 |
+| Cold checkout's first check | 0.530 | 0.534 |
+| Ten fresh checkouts on the warmed host, median handover held | 0.640 | 0.235 |
+| Ten fresh checkouts, median handover wait | 0.0002 | 0.0002 |
+| Existing checkout, handover held | 0.102 | 0.100 |
+| Recheck the first checkout after the tenth | 0.356 | 0.371 |
+| First checked commit adding a log | 0.563 | 0.762 |
+| Landing, including its trace operation | 0.851 | 0.877 |
+
+All ten scoped starts made zero historical payload reads, inflations, copies, links or fetches. The cold check recovered the one historical object from a peer. The checked commit examined two manifests, reused the historical session's result, copied 48 compressed bytes and verified the new log. The landed check examined two manifests and read zero compressed payload bytes. These fixture timings measure command overhead. Production handover and proof-step times depend on the proof host and its references. The ten-workspace regression and the 22-input metrics reconstruction live in [test_workspaces.py](tools/test_workspaces.py).
+
 - `python3 lib/tools/test_costs.py estimate` there has none of the session logs the default checkout has, so
   it rewrites the provenance and the `estimated` counts of every row of `lib/tests/costs.json`. Keep the old
   file, run `estimate`, take only the new tests' rows (whole) into the old file, set the changed files' summary
@@ -501,7 +518,7 @@ user had already settled the matter (VF-036, "nothing to change now").
 - `python3 llm-dlc/tools/sync.py adopt-logs` brings in the logs of the sessions whose commits the workspace
   holds: from this machine's private archive by their digest (since 2026-12-02 a commit seals the logs it names
   there), then from the workspace that stores them. It answers for every digest, exits 1 when a log has no
-  verified copy anywhere or a trace line's log is listed by no workspace's manifest, and tells a missing binding
+  verified copy anywhere or a trace line is unbound in this tree, and tells a missing binding
   (land the line whose manifest lists it) from missing bytes. `check` asks the same places itself for a log it
   would call "neither stored locally nor uploaded" (since 2026-12-03), so that error now means no verified copy is
   on this machine or in the store, and `adopt-logs` by hand is for the whole answer, not a step of a landing. Any agent may run it without asking, the user
@@ -835,7 +852,7 @@ this before you conclude that a landing is slow, hung, or held up by another one
 - Under the writer each stage is counted once, under one of five kinds: `merge` (the move forward or the merge,
   and what is given back to another session), `checks` (the incoming line's conflicts, a phase's declared outputs,
   the decisions only a person takes, the landed tree), `projections` by name (`trace-files`, `test-costs`,
-  `script-inventory-listing` and the render itself, `script-inventory`), `publication` (`adopt-logs`; the queue adds
+  `script-inventory-listing` and the render itself, `script-inventory`), `checks` (`trace-inputs`), and `publication` (the queue adds
   a review's publication and the develop checkpoint), and `commits`. A wait for sync.py's lock, which another
   session's commit holds, is a kind of its own, `waits`, and is not in the stage that waited.
 - A kind says `measured`, `skipped` with the reason (a move forward has no merge to commit), `not reached` (the

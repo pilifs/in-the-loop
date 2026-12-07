@@ -22,10 +22,10 @@ class NotInStandIn(FileNotFoundError):
     """The folder that stands in for the CDN has no object under a log's name."""
 
 
-def fetch_log(url: str, *, cdn_folder, base: str = CDN_BASE) -> bytes:
+def fetch_gzip(url: str, *, cdn_folder, base: str = CDN_BASE) -> bytes:
     if (folder := cdn_folder()) is not None:
         try:
-            return gzip.decompress((folder / url.removeprefix(base + "/")).read_bytes())
+            return (folder / url.removeprefix(base + "/")).read_bytes()
         except FileNotFoundError:
             raise NotInStandIn(f"the stand-in for the CDN has nothing at {url}") from None
     perf.count("network requests CDN")
@@ -34,7 +34,11 @@ def fetch_log(url: str, *, cdn_folder, base: str = CDN_BASE) -> bytes:
         with urllib.request.urlopen(req, timeout=60) as r:
             data = r.read()
         slot.record["bytes"] = len(data)
-    return gzip.decompress(data)
+    return data
+
+
+def fetch_log(url: str, *, cdn_folder, base: str = CDN_BASE) -> bytes:
+    return gzip.decompress(fetch_gzip(url, cdn_folder=cdn_folder, base=base))
 
 
 def served(url: str, sha: str, *, fetch_log) -> str:

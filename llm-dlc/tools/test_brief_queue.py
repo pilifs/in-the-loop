@@ -1577,7 +1577,7 @@ class TheHandover(unittest.TestCase):
             "args = sys.argv[1:]\n"
             "if args[:1] == ['commit']:\n"
             "    sys.exit(subprocess.run(['jj', '--quiet', 'commit', '-m', args[args.index('-m') + 1]]).returncode)\n"
-            "if args[:1] == ['adopt-logs']:\n"
+            "if args == ['check', '--trace-inputs', '--json']:\n"
             "    print('{\"counts\": {\"present\": 0, \"adopted\": 0, \"missing\": 0}, \"logs\": [], \"problems\": []}')\n")
         self.jj("describe", "-m", "The templates")
         self.jj("new")

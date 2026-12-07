@@ -2,22 +2,22 @@
 from __future__ import annotations
 
 from pathlib import Path
-import gzip
 import hashlib
 import metrics
+import re
 
 import sys
 import json
 
 
-def run(args: list[str], *, Redactor, fetch_log, load_log, load_manifest, log_entries, metrics_path, whole_metrics) -> int:
+def run(args: list[str], *, Redactor, reader, load_manifest, log_entries, metrics_path, whole_metrics) -> int:
     to = None
     if "--to" in args:
         at = args.index("--to")
         to, args = (args[at + 1] if at + 1 < len(args) else None), args[:at] + args[at + 2:]
         if to is None:
             args = []
-    if len(args) != 1:
+    if len(args) != 1 or not re.fullmatch(r"[A-Za-z0-9_-]+", args[0]):
         print("usage: sync.py events SESSION [--to FILE]", file=sys.stderr)
         return 2
     sid = args[0]
@@ -26,28 +26,12 @@ def run(args: list[str], *, Redactor, fetch_log, load_log, load_manifest, log_en
         print(f"no manifest with a log for session {sid} in this checkout", file=sys.stderr)
         return 1
 
-    def log_of(sha: str) -> bytes | None:
-        if (data := load_log(sid, sha)) is None:
-            url = ((m.get("logs") or {}).get(sha) or {}).get("url")
-            if not url:
-                print(f"log {sha[:12]} is not stored in this workspace and has no public URL yet "
-                      f"(python3 llm-dlc/tools/sync.py adopt-logs takes it from the workspace that stores it)", file=sys.stderr)
-                return None
-            try:
-                data = fetch_log(url)
-            except (OSError, EOFError, gzip.BadGzipFile) as e:
-                print(f"log {sha[:12]} could not be read from {url}: {e}", file=sys.stderr)
-                return None
-        if hashlib.sha256(data).hexdigest() != sha:
-            print(f"log {sha[:12]} is not the content its name says", file=sys.stderr)
-            return None
-        return data
-
-    logs = [log_of(m["log"]["sha256"])] + [log_of(s["log"]["sha256"]) for s in m.get("subagents", [])]
-    if any(data is None for data in logs):
+    try:
+        data, _ = reader.read(sid, m["log"]["sha256"], m["logs"], "events")
+        doc = whole_metrics(sid, m, log_entries(data), Redactor())
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
         return 1
-    subagents = [(s["agent"], log_entries(data)) for s, data in zip(m.get("subagents", []), logs[1:])]
-    doc = whole_metrics(sid, m, log_entries(logs[0]), Redactor(), subagents)
     text = metrics.events(doc)
     digest = hashlib.sha256(text.encode()).hexdigest()
     named = (json.loads(metrics_path(sid).read_text()).get("events") or {}) if metrics_path(sid).exists() else {}

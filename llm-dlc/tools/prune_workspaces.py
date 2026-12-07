@@ -57,6 +57,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import shlex
 import shutil
 import stat
@@ -136,10 +137,20 @@ class Repo:
     def archive_has(self, path: Path, size: int) -> bool:
         """Whether the private archive holds this file's exact bytes in an occurrence verified in the store. The
         archive is read once, and a file is hashed only when one of its length is there."""
+        import artifacts
+        if path.parent.name == "logs" and (log := re.fullmatch(r"([0-9a-f]{64})\.jsonl\.gz", path.name)):
+            if artifacts.off() or path.is_symlink():
+                return False
+            for held in artifacts.ordinary_log_paths(log[1]):
+                try:
+                    if artifacts.verified_trace(held, log[1]) is not None and artifacts.sha256_file(held) == artifacts.sha256_file(path):
+                        return True
+                except OSError:
+                    continue
+            return False
         if self._archived is None:
             self._archived = {}
             try:
-                import artifacts
                 if not artifacts.off():
                     archive = artifacts.Archive()
                     try:

@@ -199,7 +199,7 @@ class AFoldedCommitNamesTwoLogs(unittest.TestCase):
             self.assertEqual((entry["log_sha256"], entry["also_log_sha256"]), (first, [second]))
             self.assertEqual(sync.commit_logs(entry), [first, second])
             self.assertEqual(sorted(m["logs"]), sorted([first, second, current]))
-            self.assertEqual(sorted(f.name.split(".")[0] for f in logs.iterdir()), sorted([first, second, current]))
+            self.assertEqual(sorted(f.name.split(".")[0] for f in logs.iterdir()), sorted([first, second, current, "d" * 64]))  # no verified host object to retire it against
         # A commit with one trailer of the session is recorded as before: no `also_log_sha256` key.
         single = {**folded, "description": f"Summary\n\n{sync.TRAILER}: {sid} sha256:{first}\n"}
         with tempfile.TemporaryDirectory() as d, mock.patch.object(sync, "TRACES", Path(d)):

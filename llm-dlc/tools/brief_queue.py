@@ -277,10 +277,19 @@ def handover_lock(root: Path, wait: float | None = None):
     """One `next` at a time: its landings, publications and starts are not to interleave with another's. A second
     one says who is at work and for what, and gives up (queue_lock.Busy) after WAIT seconds."""
     path = (root / QUEUE).with_suffix(".next.lock")
+    began = time.monotonic()
     with locks.held(path, name="the queue's handover (`brief_queue.py next`)", by=who(),
                                   what="next: reading the queue", wait=HANDOVER_WAIT if wait is None else wait,
                                   say=_said) as mine:
-        yield mine
+        acquired = time.monotonic()
+        try:
+            yield mine
+        finally:
+            # A host measurement, including unsuccessful handovers, outside the versioned queue.
+            with contextlib.suppress(OSError):
+                with path.with_suffix(".timing.jsonl").open("a") as stream:
+                    stream.write(json.dumps({"at": now(), "waitSeconds": acquired - began,
+                                             "heldSeconds": time.monotonic() - acquired}) + "\n")
 
 
 def inbox_briefs(folder: Path) -> list[Path]:

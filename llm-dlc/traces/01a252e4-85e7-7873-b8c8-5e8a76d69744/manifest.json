@@ -1,0 +1,151 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+  "status": "open",
+  "title": null,
+  "first_prompt": "See brief below to address a major bottleneck in our process. Let's implement now in a new workspace so we can merge soon and unblock work. Ask questions to clarify if needed.\n\n# Fixing fresh-workspac",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-07T23:44:58.683Z",
+  "ended": "2026-12-08T00:15:17.556Z",
+  "duration_seconds": 1819,
+  "stats": {
+    "turns": 1,
+    "api_calls": 137,
+    "tool_calls": 265,
+    "tool_errors": 17,
+    "compactions": 0,
+    "peak_context_tokens": 323185,
+    "usage": {
+      "input_tokens": 265569,
+      "output_tokens": 67242,
+      "cache_read_input_tokens": 30242304,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 137,
+    "Bash": 128
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-07T23:44:58.683Z",
+      "ended": "2026-12-08T00:15:17.556Z",
+      "turns": 1,
+      "api_calls": 137,
+      "usage": {
+        "input_tokens": 265569,
+        "output_tokens": 67242,
+        "cache_read_input_tokens": 30242304,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 323185
+    }
+  ],
+  "log": {
+    "sha256": "f8ee1f2df7a718ebe4ec1be59474c228bb26df3f2db7507578c3ee4da1721022",
+    "bytes": 3143243,
+    "lines": 1063,
+    "gzip_bytes": 592157,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/f8ee1f2df7a718ebe4ec1be59474c228bb26df3f2db7507578c3ee4da1721022.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vluqyswnkwxmklqnltyrwvzsxmwrvnzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-pulsar-25988-5088fbc04987-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "803985ca06d7bd4a27f615e6450d7a4142867d9be7cbf6a15aab3e32b1772ae2"
+    },
+    {
+      "change_id": "mupmyooozsnoxwlryqurmurtzmvspntv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-commons-pool-452-37d7e79a2a12-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-commons-pool-452-37d7e79a2a12-brief-setup before landing its work.",
+      "log_sha256": "4bd9e02462745d5495393a215c8727ef560318cb9de2e3c499938b7f2f4c1bd3"
+    },
+    {
+      "change_id": "rtoyqlknqltvxvnmyuxzxylnxymnkpst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-commons-pool-452-37d7e79a2a12-brief-setup into the line",
+      "body": "The single-agent run pr-commons-pool-452-37d7e79a2a12-brief-setup (session 1703a969-2057-4d0b-941b-8199face37e2) worked in the workspace proof-line-2ebb39f5ad95b56189 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "64a04a3c98fe306085b70e49a05e5a642dbdaf7438cbf23869c87a87c03fae78"
+    },
+    {
+      "change_id": "mmrnspynpsmllpqnpxslqwywlssuwnqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-commons-pool-452-37d7e79a2a12-brief-setup finished its pinned setup phase.",
+      "log_sha256": "86f221785ba9b5425e65bc135bb4661b9232d4bb0ad0c36a455b714b54ae2add"
+    },
+    {
+      "change_id": "kltrtprrwpwpxpmwzlqmxyzkxxpmyovv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-commons-pool-452-37d7e79a2a12-brief into its brief",
+      "body": "The setup run pr-commons-pool-452-37d7e79a2a12-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-brief.md and ~/code/in-the-loop/verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-brief.md, for the domain agent.",
+      "log_sha256": "452df1c2bdf87db2d4e31e2aa94dc7b528679f8c3d260040504f135f17a148d4"
+    },
+    {
+      "change_id": "sqwmvssozzrtossvsyonsvyvrzvoxlov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve workspace trace inputs from verified host storage",
+      "body": "Start a worker at its jj parent without bulk adoption. Check session files and reachable trailers against their own tree, reuse verified ordinary archive objects, and recover missing metrics and prefix inputs by digest. Landing checks the committed integration parent. Explicit adoption and full audits remain available.\n\nReplayed ten independent fresh jj workspaces, a first checked commit and fast-forward landing, and a sparse 22-snapshot metrics rendering. Verified policy changes, missing bindings, eviction, same-size corruption, withdrawal and resealing. Ran the changed-test selection and reran its failing checks after correcting the module dependencies, summary handling and CLI replay fixture.",
+      "log_sha256": "f8ee1f2df7a718ebe4ec1be59474c228bb26df3f2db7507578c3ee4da1721022"
+    }
+  ],
+  "logs": {
+    "452df1c2bdf87db2d4e31e2aa94dc7b528679f8c3d260040504f135f17a148d4": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "4bd9e02462745d5495393a215c8727ef560318cb9de2e3c499938b7f2f4c1bd3": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "64a04a3c98fe306085b70e49a05e5a642dbdaf7438cbf23869c87a87c03fae78": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "803985ca06d7bd4a27f615e6450d7a4142867d9be7cbf6a15aab3e32b1772ae2": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "86f221785ba9b5425e65bc135bb4661b9232d4bb0ad0c36a455b714b54ae2add": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "f8ee1f2df7a718ebe4ec1be59474c228bb26df3f2db7507578c3ee4da1721022": {
+      "bytes": 3143243,
+      "lines": 1063,
+      "gzip_bytes": 592157,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-log-adoption"
+}
