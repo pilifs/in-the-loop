@@ -1,0 +1,76 @@
+{
+  "schema": "itl-case-task/v1",
+  "case": "x2-lucene-15590",
+  "repository": "apache/lucene",
+  "mirror": "~/.cache/in-the-loop/git-mirrors/lucene.git",
+  "revisions": {
+    "parent": "f523b6f890f7143895eaa9b106c4863c5d4a2cc6",
+    "fix": "3b8a0cdbcc6edacfd3ce1305f74c6540183d1ea8"
+  },
+  "tool": "gradle",
+  "jdk": "jdk-25.0.5-8-LTS",
+  "jdks": [
+    {
+      "id": "jdk-17.0.21-9",
+      "feature": 17,
+      "version": "17.0.21+9",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "feature": 21,
+      "version": "21.0.13+9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "feature": 25,
+      "version": "25.0.5+8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  ],
+  "settings": [
+    {
+      "id": "gradle-properties-generated",
+      "set": {
+        "prepare": [
+          [
+            "{java}",
+            "build-tools/build-infra/src/main/java/org/apache/lucene/gradle/GradlePropertiesGenerator.java",
+            "gradle/template.gradle.properties",
+            "gradle.properties"
+          ]
+        ]
+      },
+      "when": {
+        "pathExists": [
+          "build-tools/build-infra/src/main/java/org/apache/lucene/gradle/GradlePropertiesGenerator.java",
+          "gradle/template.gradle.properties"
+        ],
+        "pathAbsent": [
+          "gradle.properties"
+        ]
+      },
+      "reason": "Lucene's gradlew writes gradle.properties from gradle/template.gradle.properties before its first build. A step calls Gradle itself, so it runs the same generator the same way when the file is absent.",
+      "seenAt": [
+        "0c64c02c63d70b6addbf14bdf201dc49d85cf200",
+        "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+      ],
+      "judgment": "the java-pr-project-depth setup's case_task.sh (stage 2, 2026-12-01; no numbered judgment call)"
+    },
+    {
+      "id": "gradle-tmp-in-tree",
+      "set": {
+        "gradleTmp": "project"
+      },
+      "reason": "Lucene's gradlew makes the tree's .gradle/tmp and points java.io.tmpdir there (LUCENE-9471), and its build service lists that folder when the build ends: without it every task ran its landed tests and then failed on NoSuchFileException .gradle/tmp.",
+      "seenAt": [
+        "0c64c02c63d70b6addbf14bdf201dc49d85cf200",
+        "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6"
+      ],
+      "judgment": "java-pr-project-depth J12"
+    }
+  ],
+  "viewEnv": "CT10_VIEW",
+  "runtime": true
+}
