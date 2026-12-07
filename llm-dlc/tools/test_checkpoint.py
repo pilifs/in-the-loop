@@ -172,7 +172,7 @@ class Checkpoint(Sandbox):
         subprocess.run(["git", "clone", "-q", "--branch", "develop", str(self.remote), str(clone)], check=True)
         self.assertEqual(((clone / "lib/a.txt").read_text(), (clone / "lib/c.txt").read_text()), ("one\n", "three\n"))
         self.assertFalse((clone / "foreign.txt").exists())
-        receipt = json.loads(checkpoint.receipt_path(sync, head).read_text())
+        receipt = json.loads(checkpoint.receipt_path(sync.services(), head).read_text())
         self.assertEqual((receipt["after"], receipt["bookmark"], receipt["scan"]["commits"]), (head, "develop", 2))
         self.assertEqual(receipt["evidence"]["trace_logs"], {"public": 0, "pending": 1, "withdrawn": 0,
                                                              "pending_ids": [f"{SESSION}/{LOG[:12]}"]})
@@ -202,7 +202,7 @@ class Checkpoint(Sandbox):
         head = self.commit("Edit the test elsewhere", {"lib/test_fixture.py": f"TOKEN = '{TOKEN}'\n\ndef test():\n    pass\n"})
         status, out, err = self.run_checkpoint("--rev", "@-")
         self.assertEqual((status, self.remote_ref()), (0, head), out + err)
-        self.assertEqual(json.loads(checkpoint.receipt_path(sync, head).read_text())["scan"]["carried"], 1)
+        self.assertEqual(json.loads(checkpoint.receipt_path(sync.services(), head).read_text())["scan"]["carried"], 1)
         other = "gh" + "p_" + "Qw7" * 12
         self.commit("Add a second token", {"lib/test_fixture.py": f"TOKEN = '{TOKEN}'\nOTHER = '{other}'\n"})
         status, out, _ = self.run_checkpoint("--rev", "@-")
@@ -314,9 +314,9 @@ class Checkpoint(Sandbox):
             self.commit(f"Step {n}\n\nLLM-Trace: {SESSION} sha256:{hashlib.sha256(str(n).encode()).hexdigest()}", {f"lib/s{n}.txt": f"{n}\n"})
         head = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
         with mock.patch.object(checkpoint, "PAGE", 2):  # three pages: the oldest commit is on the last
-            commits, _ = checkpoint.outgoing(sync, head, [self.remote_ref()])
-            self.assertEqual([sha for sha, _ in checkpoint.messages(sync, commits)], commits)
-            self.assertEqual(checkpoint.evidence(sync, commits, head)["trace_logs"]["pending"], 6)
+            commits, _ = checkpoint.outgoing(sync.services(), head, [self.remote_ref()])
+            self.assertEqual([sha for sha, _ in checkpoint.messages(sync.services(), commits)], commits)
+            self.assertEqual(checkpoint.evidence(sync.services(), commits, head)["trace_logs"]["pending"], 6)
             status, out, err = self.run_checkpoint("--rev", "@-")
         self.assertEqual(status, 1, err)
         self.assertIn("its message holds github-token", out)
@@ -330,14 +330,14 @@ class Checkpoint(Sandbox):
             with self.assertRaises(KeyboardInterrupt):
                 self.run_checkpoint("--rev", "@-")
         self.assertEqual(self.remote_ref(), head)                       # the remote took it
-        self.assertFalse(checkpoint.receipt_path(sync, head).exists())  # and nothing here says so
+        self.assertFalse(checkpoint.receipt_path(sync.services(), head).exists())  # and nothing here says so
         with mock.patch.object(checkpoint, "push", side_effect=AssertionError("pushed a second time")):
             status, out, err = self.run_checkpoint("--rev", "@-")
         self.assertEqual(status, 0, err)
-        receipt = json.loads(checkpoint.receipt_path(sync, head).read_text())
+        receipt = json.loads(checkpoint.receipt_path(sync.services(), head).read_text())
         self.assertEqual((receipt["before"], receipt["after"], receipt["scan"]["commits"]), (develop, head, 1))
         self.assertIn("ended before its receipt was written", receipt["pushed"])
-        self.assertFalse(checkpoint.intent_path(sync, head).exists())
+        self.assertFalse(checkpoint.intent_path(sync.services(), head).exists())
         self.assertIn("nothing to push", self.run_checkpoint("--rev", "@-")[1])  # once: the third command has nothing to finish
         # A push the remote refused leaves no intent behind to be taken for one that went out.
         self.elsewhere("develop")
@@ -345,7 +345,7 @@ class Checkpoint(Sandbox):
         later = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
         with mock.patch.object(checkpoint, "remote_ref", side_effect=[head, self.remote_ref("main"), self.remote_ref()]):
             self.assertEqual(self.run_checkpoint("--rev", "@-")[0], 1)
-        self.assertFalse(checkpoint.intent_path(sync, later).exists())
+        self.assertFalse(checkpoint.intent_path(sync.services(), later).exists())
 
     @cost("tool")
     def test_a_conflict_in_an_outgoing_commit_is_refused(self):
@@ -401,7 +401,7 @@ class Checkpoint(Sandbox):
         with mock.patch.object(checkpoint, "git", lossy):
             status, out, err = self.run_checkpoint("--rev", "@-")
         self.assertEqual((status, self.remote_ref()), (0, head), err)
-        receipt = json.loads(checkpoint.receipt_path(sync, head).read_text())
+        receipt = json.loads(checkpoint.receipt_path(sync.services(), head).read_text())
         self.assertEqual((receipt["scan"]["blobs"], receipt["scan"]["scanned_blobs"], receipt["scan"]["kept_verdicts"]), (3, 1, 2))
         self.assertIn("answer was lost", receipt["pushed"])
         self.assertIn("nothing to push", self.run_checkpoint("--rev", "@-")[1])
@@ -463,8 +463,8 @@ class Checkpoint(Sandbox):
         head = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
 
         def scan():
-            commits, blobs = checkpoint.outgoing(sync, head, [develop])
-            problems, stats = checkpoint.scan(sync, sync.Redactor(), commits, blobs, head, [develop])
+            commits, blobs = checkpoint.outgoing(sync.services(), head, [develop])
+            problems, stats = checkpoint.scan(sync.services(), sync.Redactor(), commits, blobs, head, [develop])
             return problems, (stats["blobs"], stats["scanned_blobs"], stats["kept_verdicts"])
         problems, counts = scan()
         self.assertEqual((counts, len(problems)), ((3, 3, 0), 1))
@@ -729,11 +729,11 @@ class Reviewed(Sandbox):
             status, _, err = self.run_checkpoint("--rev", "@-")
         self.assertEqual((status, self.remote_ref()), (1, first))
         self.assertIn("not known whether origin took the push", err)
-        intent = checkpoint.intent_path(sync, first)
+        intent = checkpoint.intent_path(sync.services(), first)
         self.assertTrue(intent.exists())  # until 2026-12-02 it was removed here, and the push that landed had no receipt
         # A dry run finishes nothing, and says what waits.
         status, out, _ = self.run_checkpoint("--rev", "@-", "--dry-run")
-        self.assertEqual((status, intent.exists(), checkpoint.receipt_path(sync, first).exists()), (0, True, False))
+        self.assertEqual((status, intent.exists(), checkpoint.receipt_path(sync.services(), first).exists()), (0, True, False))
         self.assertIn("ended before its receipt was written", out)
         # The remote's `main` was at a commit this repository never fetched when the checkpoint ran: it is finished all the same.
         doc = json.loads(intent.read_text())
@@ -742,10 +742,10 @@ class Reviewed(Sandbox):
         second = self.commit("second", {"lib/c.txt": "three\n"})
         status, out, err = self.run_checkpoint("--rev", "@-")
         self.assertEqual((status, self.remote_ref()), (0, second), err)
-        receipt = json.loads(checkpoint.receipt_path(sync, first).read_text())
+        receipt = json.loads(checkpoint.receipt_path(sync.services(), first).read_text())
         self.assertEqual((receipt["after"], receipt["before"], intent.exists()), (first, develop, False))
         self.assertIn("nothing was pushed again", receipt["pushed"])
-        self.assertEqual(json.loads(checkpoint.receipt_path(sync, second).read_text())["before"], first)
+        self.assertEqual(json.loads(checkpoint.receipt_path(sync.services(), second).read_text())["before"], first)
 
     @cost("tool")
     def test_a_full_audit_reads_every_blob_again_at_a_checkpoint_too(self):
@@ -802,15 +802,15 @@ class ReviewedAgain(Sandbox):
             status, _, err = self.run_checkpoint("--rev", "@-")
         self.assertEqual(status, 1)
         self.assertIn("not known whether origin took the push", err)
-        self.assertTrue(checkpoint.intent_path(sync, first).exists())
+        self.assertTrue(checkpoint.intent_path(sync.services(), first).exists())
         second = self.commit("second", {"lib/c.txt": "three\n"})
         self.assertEqual((self.run_checkpoint("--rev", "@-")[0], self.remote_ref()), (0, second))
         # The second push published both commits, and its receipt covers both: nothing waits to be written of the first.
-        self.assertFalse(checkpoint.intent_path(sync, first).exists())
+        self.assertFalse(checkpoint.intent_path(sync.services(), first).exists())
         third = self.commit("third", {"lib/d.txt": "four\n"})
         self.assertEqual((self.run_checkpoint("--rev", "@-")[0], self.remote_ref()), (0, third))
-        self.assertFalse(checkpoint.receipt_path(sync, first).exists())  # no receipt of a push that never happened
-        self.assertEqual(json.loads(checkpoint.receipt_path(sync, second).read_text())["scan"]["commits"], 2)
+        self.assertFalse(checkpoint.receipt_path(sync.services(), first).exists())  # no receipt of a push that never happened
+        self.assertEqual(json.loads(checkpoint.receipt_path(sync.services(), second).read_text())["scan"]["commits"], 2)
         # A push given up on as unanswered may still land: it is not said to have failed, and what it would record stays.
         real = checkpoint.git
 
@@ -819,11 +819,11 @@ class ReviewedAgain(Sandbox):
                 raise subprocess.TimeoutExpired(args, 600)
             return real(s, *args, **kwargs)
         with mock.patch.object(checkpoint, "git", slow):
-            done, how = checkpoint.push(sync, third, "develop", third)
+            done, how = checkpoint.push(sync.services(), third, "develop", third)
         self.assertEqual(done, True)  # the remote holds it: settled by reading
         fourth = self.commit("fourth", {"lib/e.txt": "five\n"})
         with mock.patch.object(checkpoint, "git", slow):
-            done, how = checkpoint.push(sync, fourth, "develop", third)
+            done, how = checkpoint.push(sync.services(), fourth, "develop", third)
         self.assertEqual((done, "did not answer in time" in how), (None, True))
 
     @cost("tool")

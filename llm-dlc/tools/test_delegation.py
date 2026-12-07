@@ -93,7 +93,7 @@ class Case(unittest.TestCase):
         return sync.run("delegate", ["approve", self.ids[value][:8], "--evidence", evidence, "--reason", reason])
 
     def ledger(self) -> list[dict]:
-        return [json.loads(row) for row in delegation.ledger_path(sync).read_text().splitlines()]
+        return [json.loads(row) for row in delegation.ledger_path(sync.services()).read_text().splitlines()]
 
 
 class Who(Case):
@@ -111,32 +111,32 @@ class Who(Case):
         sync.run("delegate", ["request", "--run", "made-up-run"])
         code = re.findall(r"request ([0-9a-f]{6}):", self.out.getvalue())[-1]
         self.assertEqual(sync.run("delegate", ["on", code]), 1)  # an agent's shell: no terminal, no person
-        self.assertIsNone(delegation.actor(sync))
+        self.assertIsNone(delegation.actor(sync.services()))
         terminal, declined = self.as_person("yes")
         with terminal, declined:
             self.assertEqual(sync.run("delegate", ["on", code]), 1)
-        self.assertFalse(delegation.enabled(sync))
+        self.assertFalse(delegation.enabled(sync.services()))
         terminal, answer = self.as_person()
         with terminal, answer:
             self.assertEqual(sync.run("delegate", ["on", "000000"]), 1)  # no such request
             self.assertEqual(sync.run("delegate", ["on", code]), 0)
-        self.assertEqual(delegation.actor(sync)["run"], "made-up-run")
+        self.assertEqual(delegation.actor(sync.services())["run"], "made-up-run")
         # Another session is not the watcher, whatever its environment says, and neither is a later process that
         # got the same pid.
         self.me = WORKER
         with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": "the-watchers-session", "ITL_WATCHER": "1"}):
-            self.assertIsNone(delegation.actor(sync))
-        self.assertIn("not started by the designated watcher", delegation.why_not(sync))
+            self.assertIsNone(delegation.actor(sync.services()))
+        self.assertIn("not started by the designated watcher", delegation.why_not(sync.services()))
         self.me = {**WATCHER, "start": 999}
-        self.assertIsNone(delegation.actor(sync))
+        self.assertIsNone(delegation.actor(sync.services()))
         self.me = {**WATCHER, "boot": "boot-2"}
-        self.assertIsNone(delegation.actor(sync))
+        self.assertIsNone(delegation.actor(sync.services()))
         self.me = None  # no client session at all: a person's own shell, a cron job
-        self.assertIsNone(delegation.actor(sync))
+        self.assertIsNone(delegation.actor(sync.services()))
         self.assertEqual(sync.run("delegate", ["request", "--run", "x"]), 1)
         self.me = WATCHER
         self.assertEqual(sync.run("delegate", ["off"]), 0)
-        self.assertIsNone(delegation.actor(sync))
+        self.assertIsNone(delegation.actor(sync.services()))
 
     def test_a_request_whose_client_process_ended_cannot_be_granted(self):
         self.me = {**WATCHER, "pid": 4777}  # the stand-in says pid 4777 started at 222, not 111: another process now
@@ -168,7 +168,7 @@ class Decide(Case):
         self.assertEqual([(r["action"], r["actor"], r["run"], r["finding"], r["policy"]) for r in rows],
                          [("allow", "watcher", "made-up-run", self.ids[v], sync.REDACTION_POLICY) for v in (IP, LONG)])
         self.assertEqual(rows[0]["entry"], sync._decision_digest(entry))
-        for text in (delegation.ledger_path(sync).read_text(), self.said()):
+        for text in (delegation.ledger_path(sync.services()).read_text(), self.said()):
             self.assertNotIn(IP, text)
             self.assertNotIn(LONG, text)
         # A worker's command, the same minute: refused, though the delegation is on.
@@ -189,7 +189,7 @@ class Decide(Case):
         self.assertIn("the value is not in lib/fixture.txt", self.err.getvalue())
         self.assertEqual(self.approve(LONG, "main-file:lib/absent.txt"), 1)
         self.assertEqual(sync.load_allowlist()[self.ids[LONG]]["status"], "proposed")
-        self.assertFalse(delegation.ledger_path(sync).exists())
+        self.assertFalse(delegation.ledger_path(sync.services()).exists())
         # Another kind may rest on a stated public origin, and the record says it was not checked here.
         self.assertEqual(self.approve(IP, "public:https://example.org/documentation-range"), 0, self.err.getvalue())
         self.assertFalse(self.ledger()[0]["evidence"]["verified"])
@@ -224,13 +224,13 @@ class Decide(Case):
         sync.save_allowlist(good)
         self.assertEqual(sync.decision_problems(), [])
         # A line added to the record by something other than the command: named, and it counts for nothing.
-        path = delegation.ledger_path(sync)
+        path = delegation.ledger_path(sync.services())
         record = path.read_text()
         other = sync.finding_id("public-ip", "203.0." + "113.99")
         path.write_text(record + json.dumps({**self.ledger()[0], "seq": 2, "finding": other, "mac": "0" * 64}) + "\n")
         (problem,) = sync.decision_problems()
         self.assertIn("does not verify from line 2 of 2", problem)
-        self.assertNotIn(other, delegation.recorded(sync).get("allowlist.json", {}))
+        self.assertNotIn(other, delegation.recorded(sync.services()).get("allowlist.json", {}))
         # A recorded line edited: nothing from it on can be shown to follow, so the decision it held lapses.
         path.write_text(record.replace("a fixture of the tests", "a different reason"))
         self.assertEqual(len(sync.decision_problems()), 2)
@@ -320,13 +320,13 @@ class Contain(Case):
         # And a fact of this machine, which is what a promotion reads: it promotes a commit, never this workspace's
         # manifest, and until the manifest's change is in that commit nothing else keeps the log from being published.
         import promotion
-        fact = promotion.publications(sync)[SESSION, promotion.qualified(private)]
+        fact = promotion.publications(sync.services())[SESSION, promotion.qualified(private)]
         self.assertEqual((fact["disposition"], fact["occurrence"], fact["reason"]), ("withdrawn", occurrence, withdrawn))
         # A mark from before 2026-12-02 has no fact: withholding the log again records one.
-        (promotion.facts_dir(sync) / "publications.jsonl").unlink()
+        (promotion.facts_dir(sync.services()) / "publications.jsonl").unlink()
         with mock.patch.dict(os.environ, env):
             self.assertEqual(sync.run("delegate", ["withhold", SESSION, private, "--reason", "again"]), 0, self.err.getvalue())
-        self.assertEqual(promotion.publications(sync)[SESSION, promotion.qualified(private)]["reason"], withdrawn)
+        self.assertEqual(promotion.publications(sync.services())[SESSION, promotion.qualified(private)]["reason"], withdrawn)
         # A published log is not the watcher's to take down.
         self.assertEqual(sync.run("delegate", ["withhold", SESSION, public, "--reason", "r"]), 1)
         self.assertIn("taking it down is a person's", self.err.getvalue())
@@ -353,27 +353,27 @@ class Contain(Case):
         self.assertTrue(sync.log_path(SESSION, waiting).exists())
         self.assertNotIn("withdrawn", logs[clean])
         self.assertTrue(sync.log_path(SESSION, out).exists())  # published: a person's call
-        (escalation,) = delegation.open_escalations(sync)
+        (escalation,) = delegation.open_escalations(sync.services())
         self.assertIn("1 published log(s) hold a value that was masked", escalation)
         self.assertIn(f"{SESSION[:8]}/{out[:12]}", escalation)
         self.assertIn("the watcher of made-up-run", escalation)
         self.assertEqual({r["action"] for r in self.ledger()}, {"private-only", "mask"})
-        for text in (escalation, self.said(), delegation.ledger_path(sync).read_text(), delegation.escalations_path(sync).read_text()):
+        for text in (escalation, self.said(), delegation.ledger_path(sync.services()).read_text(), delegation.escalations_path(sync.services()).read_text()):
             self.assertNotIn(LONG, text)
         ident = re.search(r"escalation ([0-9a-f]{6})", escalation)[1]
         self.assertEqual(sync.cmd_review(["close", ident, "--reason", "left as it is"]), 1)  # an agent cannot close it
         terminal, answer = self.as_person()
         with terminal, answer:
             self.assertEqual(sync.cmd_review(["close", ident, "--reason", "left as it is"]), 0)
-        self.assertEqual(delegation.open_escalations(sync), [])
+        self.assertEqual(delegation.open_escalations(sync.services()), [])
 
     def test_anyone_escalates_with_masked_ids_only(self):
         self.me = WORKER
         self.assertEqual(sync.cmd_review(["escalate", self.ids[LONG][:8], "--reason", "looks like a live key", "--contained", "nothing yet"]), 0)
-        (escalation,) = delegation.open_escalations(sync)
+        (escalation,) = delegation.open_escalations(sync.services())
         self.assertIn("looks like a live key", escalation)
         self.assertIn(self.ids[LONG][:8], escalation)
-        self.assertNotIn(LONG, escalation + delegation.escalations_path(sync).read_text())
+        self.assertNotIn(LONG, escalation + delegation.escalations_path(sync.services()).read_text())
 
 
 if __name__ == "__main__":

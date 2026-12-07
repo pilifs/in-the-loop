@@ -10,14 +10,14 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `capture.py` | the pipeline | none | `test_coexistence.py`, `test_brief_queue.py`, `test_vm_inventory.py` | `jobs/pipeline.py`; `jobs/script_inventory.py`; `lib/benchmark/trusted-kernel/verdict_qualification.py`; 5 page(s), such as `jobs/schema/result.schema.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `layout.py` | the pipeline | none | `test_coexistence.py`, `test_script_inventory.py`, `test_run.py` | `examples/tools/accept.py`; `jobs/pipeline.py`; `jobs/records.py`; 5 page(s), such as `jobs/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `capture.py` | the pipeline | none | `test_coexistence.py`, `test_brief_queue.py`, `test_vm_inventory.py` | `jobs/pipeline.py`; `jobs/script_inventory.py`; `lib/benchmark/trusted-kernel/verdict_qualification.py`; 7 page(s), such as `jobs/schema/result.schema.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `layout.py` | the pipeline | none | `test_coexistence.py`, `test_script_inventory.py`, `test_run.py` | `examples/tools/accept.py`; `jobs/pipeline.py`; `jobs/records.py`; 7 page(s), such as `jobs/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 
 ## Compatibility entry point (1)
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `examples/tools/accept.py`; `examples/tools/build.py`; `examples/tools/targets/workflow_handoff.py`; 29 page(s), such as `ARCHITECTURE.md`; 39 run record(s), such as `llm-dlc/loops/application-core.md` |
+| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `examples/tools/accept.py`; `examples/tools/build.py`; `examples/tools/targets/workflow_handoff.py`; 33 page(s), such as `ARCHITECTURE.md`; 39 run record(s), such as `llm-dlc/loops/application-core.md` |
 
 ## Test (9)
 
@@ -56,7 +56,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `blind-caller/stage2_histories.py` | blind-caller | 3, the last `20261127-063922-recheck-the-witnessed-ranks-and-full-own` (passed) | none | 1 page(s), such as `verification/blind-caller/collector.json` |
 | `blind-caller/stock_profiles.py` | blind-caller | 2, the last `20261127-062828-check-stock-physical-input-reads-and-typ` (passed) | none | 1 page(s), such as `verification/blind-caller/collector.json` |
 | `blind-caller/strict_helper.py` | blind-caller | 3, the last `20261127-061038-count-both-commons-io-public-replays-for` (passed) | none | 1 page(s), such as `verification/blind-caller/collector.json` |
-| `experiments/concurrency-proof-library/commission.py` | experiments | 12, the last `20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48` (passed) | none | `examples/650-reference-array-atomics/controls/check_mailbox_history.py`; `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/check_public_history.py`; 6 page(s), such as `examples/650-reference-array-atomics/README.md`; 2 run record(s), such as `llm-dlc/loops/forks/in-the-loop-concurrency-proof-library.md` |
+| `experiments/concurrency-proof-library/commission.py` | experiments | 12, the last `20261206-190416-check-the-provenance-of-a-cleared-java-m-195e8ca4bc48` (passed) | none | `examples/650-reference-array-atomics/controls/check_mailbox_history.py`; `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/check_public_history.py`; 7 page(s), such as `examples/650-reference-array-atomics/README.md`; 2 run record(s), such as `llm-dlc/loops/forks/in-the-loop-concurrency-proof-library.md` |
 | `experiments/formal-verification-opportunities/audit.py` | experiments | 3, the last `20261205-082903-formal-stream-audit-reopen-7e473c54` (passed) | none | 6 page(s), such as `verification/experiments/formal-verification-opportunities/audit-job-congruence.json` |
 | `experiments/formal-verification-opportunities/codec_transition.py` | experiments | none | none | `verification/experiments/formal-verification-opportunities/methods.py`; `verification/experiments/formal-verification-opportunities/model_bridge.py`; 1 run record(s), such as `llm-dlc/loops/proof-follow-ups-brief.md` |
 | `experiments/formal-verification-opportunities/controls.py` | experiments | none | none | `verification/experiments/formal-verification-opportunities/audit.py`; `verification/experiments/formal-verification-opportunities/methods.py`; 1 run record(s), such as `llm-dlc/loops/proof-follow-ups-brief.md` |
