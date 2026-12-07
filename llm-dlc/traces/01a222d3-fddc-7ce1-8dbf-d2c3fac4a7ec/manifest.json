@@ -12,19 +12,19 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T10:29:08.073Z",
-  "duration_seconds": 758598,
+  "ended": "2026-12-07T10:30:17.046Z",
+  "duration_seconds": 758667,
   "stats": {
     "turns": 56,
-    "api_calls": 1204,
+    "api_calls": 1205,
     "tool_calls": 2429,
     "tool_errors": 58,
     "compactions": 3,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 6163819,
-      "output_tokens": 531588,
-      "cache_read_input_tokens": 342613504,
+      "input_tokens": 6164189,
+      "output_tokens": 533847,
+      "cache_read_input_tokens": 342994944,
       "cache_creation_input_tokens": 0
     }
   },
@@ -108,24 +108,24 @@
     {
       "index": 3,
       "started": "2026-12-05T14:12:29.086Z",
-      "ended": "2026-12-07T10:29:08.073Z",
+      "ended": "2026-12-07T10:30:17.046Z",
       "turns": 7,
-      "api_calls": 90,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 1040071,
-        "output_tokens": 91905,
-        "cache_read_input_tokens": 20695936,
+        "input_tokens": 1040441,
+        "output_tokens": 94164,
+        "cache_read_input_tokens": 21077376,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 381180
+      "peak_context_tokens": 381810
     }
   ],
   "log": {
-    "sha256": "5ee6c2178f5a446d77db94de73dea79d90974d196f002bf5102fecc7ad80cfab",
-    "bytes": 21372955,
-    "lines": 8865,
-    "gzip_bytes": 4354689,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5ee6c2178f5a446d77db94de73dea79d90974d196f002bf5102fecc7ad80cfab.jsonl.gz"
+    "sha256": "17b6cef9c164acceaa33c7600be3a8060f0b6cc440db3cfd29ac4ca68785fe98",
+    "bytes": 21398659,
+    "lines": 8874,
+    "gzip_bytes": 4358457,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/17b6cef9c164acceaa33c7600be3a8060f0b6cc440db3cfd29ac4ca68785fe98.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4008,6 +4008,22 @@
       "summary": "Change the settings of the family in-the-loop-merge-intake-hardening",
       "body": "{\"members.domain.session\": \"parent-fork\", \"members.domain.forkLife\": \"round\"}",
       "log_sha256": "5ee6c2178f5a446d77db94de73dea79d90974d196f002bf5102fecc7ad80cfab"
+    },
+    {
+      "change_id": "myppqqpwqkyunqutypvpkpxruuqswpwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of Jackson Core #1825 round 7 (pool-link-coverage-7)",
+      "body": "The brief for assessment pool-link-coverage-7 (two public release entries on one pool link, Q15/Q16 with the round 6 histories) names the existing setup request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json, case pr-1825, and its comparison says setup.created false. The setup reused that request, its pair and its three offline receipts (caller-runtime df090069cb9c at builds, landed-tests 90334fd130f2 at tests-run, rebuilt-inputs 13771c05f14b at builds), submitting no job and changing nothing in the request's folder.\n\nVerified with jobs/setup.py: check accepts the request; expand reads it for pool-link-coverage-7, changes nothing and finds no plan task missing; readiness.py entries checks all three receipts (exit 0), which name the plan's JARs (81dd264f, f24ef139) and JDK tree (254e8d04); the brief's routing file has the SHA-256 the request's routingIndex records; record --into wrote the Setup record section and reports the plan complete (caller-runtime and landed-tests ready). Every input the brief newly cites is already a file in this repository. Nothing waits for the user.",
+      "log_sha256": "17b6cef9c164acceaa33c7600be3a8060f0b6cc440db3cfd29ac4ca68785fe98"
+    },
+    {
+      "change_id": "nvzmrnwyykoyzxznskkzvuzxuwsvmqyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1825-0561784f4790-brief-setup into the line",
+      "body": "The single-agent run pr-jackson-core-1825-0561784f4790-brief-setup (session 7fa3e3b2-fd33-478e-a94e-bdd88372ba8d) worked in the workspace proof-line-600f2401953047f13e while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "17b6cef9c164acceaa33c7600be3a8060f0b6cc440db3cfd29ac4ca68785fe98"
     }
   ],
   "logs": {
@@ -4052,6 +4068,12 @@
       "lines": 6933,
       "gzip_bytes": 2557548,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/16aa1ff88ba1aa88b1069a63ec064d19d378853273c7119d29dbb895413dffe6.jsonl.gz"
+    },
+    "17b6cef9c164acceaa33c7600be3a8060f0b6cc440db3cfd29ac4ca68785fe98": {
+      "bytes": 21398659,
+      "lines": 8874,
+      "gzip_bytes": 4358457,
+      "url": null
     },
     "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a": {
       "bytes": 16790419,

@@ -12,8 +12,8 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T10:25:37.538Z",
-  "duration_seconds": 1720074,
+  "ended": "2026-12-07T10:30:31.162Z",
+  "duration_seconds": 1720368,
   "stats": {
     "turns": 629,
     "api_calls": 6846,
@@ -482,7 +482,7 @@
     {
       "index": 23,
       "started": "2026-12-07T10:25:21.207Z",
-      "ended": "2026-12-07T10:25:37.538Z",
+      "ended": "2026-12-07T10:30:31.162Z",
       "turns": 1,
       "api_calls": 3,
       "usage": {
@@ -495,11 +495,11 @@
     }
   ],
   "log": {
-    "sha256": "44fab47053660152966c93436c4e321d7704dc7c8883c1b46d0040e3f1d08328",
-    "bytes": 121016932,
-    "lines": 58500,
-    "gzip_bytes": 20602662,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/44fab47053660152966c93436c4e321d7704dc7c8883c1b46d0040e3f1d08328.jsonl.gz"
+    "sha256": "9f9d7a0d38f0bd07f5a035ca7348b9da8e237738ea86aceabc09117079f065e5",
+    "bytes": 121028258,
+    "lines": 58504,
+    "gzip_bytes": 20604595,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/9f9d7a0d38f0bd07f5a035ca7348b9da8e237738ea86aceabc09117079f065e5.jsonl.gz"
   },
   "subagents": [
     {
@@ -31727,6 +31727,22 @@
       "summary": "Change the settings of the family in-the-loop-merge-intake-hardening",
       "body": "{\"members.domain.session\": \"parent-fork\", \"members.domain.forkLife\": \"round\"}",
       "log_sha256": "44fab47053660152966c93436c4e321d7704dc7c8883c1b46d0040e3f1d08328"
+    },
+    {
+      "change_id": "myppqqpwqkyunqutypvpkpxruuqswpwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of Jackson Core #1825 round 7 (pool-link-coverage-7)",
+      "body": "The brief for assessment pool-link-coverage-7 (two public release entries on one pool link, Q15/Q16 with the round 6 histories) names the existing setup request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json, case pr-1825, and its comparison says setup.created false. The setup reused that request, its pair and its three offline receipts (caller-runtime df090069cb9c at builds, landed-tests 90334fd130f2 at tests-run, rebuilt-inputs 13771c05f14b at builds), submitting no job and changing nothing in the request's folder.\n\nVerified with jobs/setup.py: check accepts the request; expand reads it for pool-link-coverage-7, changes nothing and finds no plan task missing; readiness.py entries checks all three receipts (exit 0), which name the plan's JARs (81dd264f, f24ef139) and JDK tree (254e8d04); the brief's routing file has the SHA-256 the request's routingIndex records; record --into wrote the Setup record section and reports the plan complete (caller-runtime and landed-tests ready). Every input the brief newly cites is already a file in this repository. Nothing waits for the user.",
+      "log_sha256": "9f9d7a0d38f0bd07f5a035ca7348b9da8e237738ea86aceabc09117079f065e5"
+    },
+    {
+      "change_id": "nvzmrnwyykoyzxznskkzvuzxuwsvmqyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1825-0561784f4790-brief-setup into the line",
+      "body": "The single-agent run pr-jackson-core-1825-0561784f4790-brief-setup (session 7fa3e3b2-fd33-478e-a94e-bdd88372ba8d) worked in the workspace proof-line-600f2401953047f13e while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "9f9d7a0d38f0bd07f5a035ca7348b9da8e237738ea86aceabc09117079f065e5"
     }
   ],
   "logs": {
@@ -35289,6 +35305,12 @@
       "bytes": 107644082,
       "lines": 52200,
       "gzip_bytes": 18127736,
+      "url": null
+    },
+    "9f9d7a0d38f0bd07f5a035ca7348b9da8e237738ea86aceabc09117079f065e5": {
+      "bytes": 121028258,
+      "lines": 58504,
+      "gzip_bytes": 20604595,
       "url": null
     },
     "a19f92b8f1383fd1f057537e09d03ed8c1ac66139f9f3932a6be3e2044abbcd8": {
