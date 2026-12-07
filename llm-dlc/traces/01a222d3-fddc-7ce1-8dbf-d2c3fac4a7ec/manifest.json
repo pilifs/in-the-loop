@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T10:27:16.232Z",
-  "duration_seconds": 758486,
+  "ended": "2026-12-07T10:28:22.100Z",
+  "duration_seconds": 758552,
   "stats": {
     "turns": 56,
-    "api_calls": 1199,
-    "tool_calls": 2411,
+    "api_calls": 1201,
+    "tool_calls": 2419,
     "tool_errors": 58,
     "compactions": 3,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 6152022,
-      "output_tokens": 526876,
-      "cache_read_input_tokens": 340367104,
+      "input_tokens": 6158246,
+      "output_tokens": 528559,
+      "cache_read_input_tokens": 341102848,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1239,
-    "exec": 1065,
+    "Bash": 1245,
+    "exec": 1067,
     "wait": 72,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -108,24 +108,24 @@
     {
       "index": 3,
       "started": "2026-12-05T14:12:29.086Z",
-      "ended": "2026-12-07T10:27:16.232Z",
+      "ended": "2026-12-07T10:28:22.100Z",
       "turns": 7,
-      "api_calls": 85,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 1028274,
-        "output_tokens": 87193,
-        "cache_read_input_tokens": 18449536,
+        "input_tokens": 1034498,
+        "output_tokens": 88876,
+        "cache_read_input_tokens": 19185280,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 364891
+      "peak_context_tokens": 372333
     }
   ],
   "log": {
-    "sha256": "e1992302b7ed7811805818ee2841518af7e00e9d67237ed6871171ece2ab1e28",
-    "bytes": 21269871,
-    "lines": 8813,
-    "gzip_bytes": 4339039,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/e1992302b7ed7811805818ee2841518af7e00e9d67237ed6871171ece2ab1e28.jsonl.gz"
+    "sha256": "e658e6e32ce29df80953da3ca15af542ed20fe9a3d35bb8fb611cc983bcfc0c1",
+    "bytes": 21325312,
+    "lines": 8837,
+    "gzip_bytes": 4347820,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/e658e6e32ce29df80953da3ca15af542ed20fe9a3d35bb8fb611cc983bcfc0c1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -3992,6 +3992,14 @@
       "summary": "Queue the brief in-the-loop-merge-intake-hardening",
       "body": "The brief ~/code/scripts/analysis/in-the-loop-merge-intake-hardening-brief.md is copied unchanged to llm-dlc/loops/in-the-loop-merge-intake-hardening-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after in-the-loop-continuous-merged-pr-verific, with its own settings {\"kind\": \"product\", \"setup\": \"none\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"high\", \"session\": \"previous\"}.",
       "log_sha256": "e1992302b7ed7811805818ee2841518af7e00e9d67237ed6871171ece2ab1e28"
+    },
+    {
+      "change_id": "trtqnwknouyuotsxuyktszursruvprzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family in-the-loop-merge-intake-hardening",
+      "body": "`brief_queue.py families park`: the family in-the-loop-merge-intake-hardening is given no turn until the queue entry in-the-loop-continuous-merged-pr-verific is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's order (2026-12-07, through the advisor): the merge-intake hardening brief follows its parent capability, so it waits until in-the-loop-continuous-merged-pr-verific has landed.",
+      "log_sha256": "e658e6e32ce29df80953da3ca15af542ed20fe9a3d35bb8fb611cc983bcfc0c1"
     }
   ],
   "logs": {
@@ -4582,6 +4590,12 @@
       "lines": 5099,
       "gzip_bytes": 1913399,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/e566e19a0c6a95afd03d0730f590e47c05fa9f99f1ac606047e6e491504e60da.jsonl.gz"
+    },
+    "e658e6e32ce29df80953da3ca15af542ed20fe9a3d35bb8fb611cc983bcfc0c1": {
+      "bytes": 21325312,
+      "lines": 8837,
+      "gzip_bytes": 4347820,
+      "url": null
     },
     "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496": {
       "bytes": 13089973,
