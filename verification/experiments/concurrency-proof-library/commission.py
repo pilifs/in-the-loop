@@ -802,8 +802,8 @@ def read_round_eight(jdk=None):
         row = rows[name]
         packet = json.loads(primary.output(str(case / history["receipt"])))
         expected = {"coverage": packet["coverage"], "reachableSha256": packet["reachableSha256"]}
-        links = [history[k] for k in ("receipt", "localFrames", "independentCover", "observer")]
-        links.append(histories["wholeCaller"]["receipt"])
+        receipts = {k: history[k] for k in ("receipt", "localFrames", "independentCover", "observer")}
+        links = [*receipts.values(), histories["wholeCaller"]["receipt"]]
         if (independent["claims"][name] != expected or str(case / history["independentCover"]) != reread
                 or row["verdict"] != "established" or row["strict"] or row["implementationSides"] != ["fix"]
                 or row["coverage"] != expected["coverage"] or row["graphSha256"] != expected["reachableSha256"]
@@ -811,7 +811,8 @@ def read_round_eight(jdk=None):
                 or row["assumptions"] != question["trustedOperations"] or row["wholeCaller"] != histories["wholeCaller"]
                 or any(link not in row["receipts"] or f"]({link})" not in markdown for link in links)):
             raise ValueError("the independent cover or published scope differs for " + name)
-        claims[name] = {**expected, "control": row["control"], "localFrames": packet["localFrames"],
+        claims[name] = {**expected, "domain": row["domain"], "control": row["control"], "receipts": receipts,
+                        "localFrames": packet["localFrames"],
                         "localSteps": packet["localSteps"], "events": packet["events"], "seconds": packet["seconds"],
                         "peakProcessKiB": packet["peakProcessKiB"], "rejected": sorted(packet["rejected"]),
                         "witnesses": sorted(packet["witnesses"])}
@@ -824,7 +825,7 @@ def read_round_eight(jdk=None):
     jobs = [{"job": col.receipt["id"], "source": col.receipt["sourceCommit"], "receiptSha256": hashlib.sha256(col.raw).hexdigest(),
              "outputs": len(col.outputs), "stepSeconds": [s["wallSeconds"] for s in col.receipt["steps"]],
              "usage": col.receipt["usage"]} for col in (primary, second)]
-    result = {"seal": report["sealSha256"], "revisions": published["revisions"], "subject": subject["id"],
+    result = {"seal": report["sealSha256"], "case": str(case), "revisions": published["revisions"], "subject": subject["id"],
               "claims": claims, "jobs": jobs, "roundCost": report["costs"]["totals"], "pairedJvmControls": paired,
               "openHistories": open_claims, "wholeCaller": histories["wholeCaller"], "assumptions": histories["assumptions"]}
     if jdk is not None:
