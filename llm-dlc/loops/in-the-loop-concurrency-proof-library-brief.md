@@ -97,3 +97,5 @@ Kafka #24425 has a measured baseline. For its refinement, map each reachable Jav
 ## Stopping point
 
 Land the shared library route, its negative controls, normal project-plan and publication integration, a short library reference listing supported operations and memory semantics, and a results page with each gate marked established, refuted or open. A maintainer should be able to select one claim and see what “all schedules” means for that caller, which bound induction removed, and exactly what behavior the evidence still leaves undecided.
+
+**The user's decision (2026-12-07): at most one more round.** Round 9 may run, and there is no round 10. The leg after round 9's case returns is the last: curate its fork, then write the results page and the short library reference above, with each gate marked established, refuted or open. Name what stays open and what a later resumption would need. Declare no further round. If this leg judges the work done after round 8, write them now instead of staging round 9.
