@@ -667,6 +667,11 @@ def render(review, directory=Path(".")):
     if transfer := review.get("conditionalFrameTransfer"):
         from project_frame_transfer import render as frame_lines
         lines += frame_lines(transfer)
+    if histories := review.get("permissionHistories"):
+        from project_permission_history import render as history_lines
+        lines += history_lines(histories)
+        if review.get("subjectIndex"):
+            lines += [f"[Claims and evidence by changed subject]({review['subjectIndex']})", ""]
     lines += setup_mappings(review)
     lines += plan_revisions(review)
     if review.get("questions"):
@@ -978,6 +983,11 @@ def publish_current(root, pair, view):
     if plan.get("route", {}).get("frameQuestion") and review.get("qualifiedQuestions"):
         from project_frame_transfer import attach as attach_frame_transfer
         attach_frame_transfer(root, pair, review, view)
+    if plan.get("route", {}).get("permissionHistory") and review.get("qualifiedQuestions"):
+        from project_permission_history import attach as attach_histories
+        attach_histories(root, pair, review, view)
+        review["subjectIndex"] = "subject-evidence.json"
+        write(directory / review["subjectIndex"], project_assessment.subject_evidence(directory, review["routing"], review))
     if pair.get("routingSha256"):
         prior = load(directory / "review.json") if (directory / "review.json").is_file() else {}
         if prior.get("planSha256") == review["planSha256"] and prior.get("assessment") == review["assessment"]:

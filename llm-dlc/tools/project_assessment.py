@@ -560,6 +560,21 @@ def subject_evidence(directory, routing, review):
                     conditional.update({k: transfer[k] for k in ("firstOutside", "wholeCaller", "javaScheduleDenominator",
                                         "remainingPremises") if k in transfer})
                     refs.extend(transfer.get(k) for k in ("bindings", "returnTypeEvidence", "returnClasses", "prefixGraph"))
+        histories = review.get("permissionHistories", {})
+        history = histories.get("claims", {}).get(q["id"])
+        if (subject in subjects and history and history["status"] == q["verdict"]
+                and history["receipt"] == q["sides"].get("fix", {}).get("receipt")
+                and history["domain"] == q["domain"] and history["control"] == q.get("control")):
+            conditional.update(implementationSides=["fix"], domain=history["domain"], control=history["control"],
+                               wholeCaller=histories["wholeCaller"], assumptions=histories["assumptions"])
+            if history["status"] == "established":
+                conditional.update(coverage=history["coverage"], graphSha256=history["graphSha256"])
+                refs.append(history["localFrames"])
+                if history.get("independentCover"):
+                    refs.append(history["independentCover"])
+            else:
+                conditional.update(firstOperation=history["firstOperation"], diagnostic=history["diagnostic"])
+            refs.extend([history["observer"], histories["wholeCaller"]["receipt"]])
         add(subject, {"kind": "registered question", "id": q["id"], "role": q["role"],
                       "method": q["evidenceClass"], "verdict": q["verdict"],
                       "sides": {side: data["outcome"] for side, data in q["sides"].items()},
