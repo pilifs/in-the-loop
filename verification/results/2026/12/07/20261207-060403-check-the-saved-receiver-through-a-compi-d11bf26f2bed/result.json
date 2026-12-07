@@ -1,0 +1,405 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed",
+  "title": "Check the saved receiver through a compiled callback bridge",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 1.2s, peak 88.3 MiB (estimated 15.0s, 512.0 MiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/07/20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed.json",
+    "sha256": "3adbf6f1f1de1b26df363baa91d85ba67eb9d8af22647c48c9c35e7f48bae30e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed",
+      "title": "Check the saved receiver through a compiled callback bridge",
+      "description": "Compile the registered guarded delivery fixture on the pinned compiler and observe it on the pinned original JVM. Bind the exact null target, the saved sink and initiating argument, and the erased bridge through entry to the typed callback. Check three deliberately changed callers, record the first refusal of the prior executor, and replay the retained class files and observations in a fresh process.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "B9"
+        ]
+      },
+      "links": {
+        "examples": [
+          "650"
+        ]
+      },
+      "expected": "A null local returns without calling a sink. Each marked local enters precisely its typed receiver with the original owner. The wrong guard, wrong receiver and wrong argument are refused and independent JVM controls distinguish them. The callback body and inter-thread scheduling remain separate.",
+      "case": "in-the-loop-concurrency-proof-library",
+      "submitted": {
+        "at": "2026-12-07T06:04:03+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-in-the-loop-concurrency-proof-library"
+      },
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "512M",
+        "duration": "15s",
+        "memoryLimit": "1G",
+        "timeout": "2m"
+      },
+      "steps": [
+        {
+          "name": "Check the guard, bridge and independent JVM observations",
+          "run": "python3 examples/650-reference-array-atomics/controls/check_guarded_delivery.py \"examples/650-reference-array-atomics/records/guarded-delivery/$VERIFY_JOB_ID\"",
+          "cwd": ".",
+          "phase": "proof"
+        },
+        {
+          "name": "Reopen the compiled classes, endpoints and negative controls",
+          "run": "python3 examples/650-reference-array-atomics/controls/check_guarded_delivery.py --replay \"examples/650-reference-array-atomics/records/guarded-delivery/$VERIFY_JOB_ID\"",
+          "cwd": ".",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "examples/650-reference-array-atomics/records/guarded-delivery"
+      ]
+    }
+  },
+  "sourceCommit": "d8b62009f4b1f579ab523b07cb44b4200d826347",
+  "runnerRoles": {
+    "source": "d8b62009f4b1f579ab523b07cb44b4200d826347",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "da3eeb05940af7132b0ca8af54ba013e33abbebd",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "da3eeb05940af7132b0ca8af54ba013e33abbebd",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T06:08:48+00:00",
+  "finishedAt": "2026-12-07T06:09:01+00:00",
+  "wallSeconds": 13.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3568399,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "da3eeb05940af7132b0ca8af54ba013e33abbebd",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 1073741824,
+    "timeoutSeconds": 120.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 536870912,
+    "durationSeconds": 15.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 92594176,
+    "wallSeconds": 1.2,
+    "cpuSeconds": 1.5,
+    "memoryOfEstimate": 0.17,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check the guard, bridge and independent JVM observations",
+      "run": "python3 examples/650-reference-array-atomics/controls/check_guarded_delivery.py \"examples/650-reference-array-atomics/records/guarded-delivery/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 120.0,
+      "cancelled": false,
+      "wallSeconds": 1.003,
+      "cpuSeconds": 1.455,
+      "cpuThrottledSeconds": 0.085,
+      "peakMemoryBytes": 92594176,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-guard-bridge-and-ind.log",
+        "lines": 15,
+        "bytes": 418,
+        "sha256": "d9af641f281ec45e907b1a9472b9fe8b524bada00b3ccee452011bd60e78d186",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"classes\": 4,",
+        "  \"endpoints\": 4,",
+        "  \"firstStop\": \"unsupported frame transfer at deliver PC 0\",",
+        "  \"rejectedControls\": {",
+        "    \"otherArgument\": \"unsupported otherArgument instruction at PC 5\",",
+        "    \"otherReceiver\": \"unsupported otherReceiver instruction at PC 4\",",
+        "    \"inverted\": \"unsupported inverted instruction at PC 1\"",
+        "  },",
+        "  \"target\": [",
+        "    \"GuardedDelivery$Recorder\",",
+        "    \"accept\",",
+        "    \"(LGuardedDelivery;)V\"",
+        "  ]",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    },
+    {
+      "index": 2,
+      "name": "Reopen the compiled classes, endpoints and negative controls",
+      "run": "python3 examples/650-reference-array-atomics/controls/check_guarded_delivery.py --replay \"examples/650-reference-array-atomics/records/guarded-delivery/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 120.0,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.058,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 12541952,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-reopen-the-compiled-classes-en.log",
+        "lines": 15,
+        "bytes": 418,
+        "sha256": "d9af641f281ec45e907b1a9472b9fe8b524bada00b3ccee452011bd60e78d186",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"classes\": 4,",
+        "  \"endpoints\": 4,",
+        "  \"firstStop\": \"unsupported frame transfer at deliver PC 0\",",
+        "  \"rejectedControls\": {",
+        "    \"otherArgument\": \"unsupported otherArgument instruction at PC 5\",",
+        "    \"otherReceiver\": \"unsupported otherReceiver instruction at PC 4\",",
+        "    \"inverted\": \"unsupported inverted instruction at PC 1\"",
+        "  },",
+        "  \"target\": [",
+        "    \"GuardedDelivery$Recorder\",",
+        "    \"accept\",",
+        "    \"(LGuardedDelivery;)V\"",
+        "  ]",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "examples/650-reference-array-atomics/records/guarded-delivery/20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed/classes.zip",
+      "change": "added",
+      "bytes": 4906,
+      "sha256": "0f7ae928f0e06a33390360ff8fbcf5f04dc15612e7def0ffacce4e315f761293",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/records/guarded-delivery/20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed/jvm.txt",
+      "change": "added",
+      "bytes": 393,
+      "sha256": "98e9cfa27351a60e76c3272aaaf5873703fad2120b2bbc1691933516213e8e24",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/records/guarded-delivery/20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed/result.json",
+      "change": "added",
+      "bytes": 3013,
+      "sha256": "d1aa37a2f9741cdcacc42ad3898b52a8caff6ca24a7caeab68b9ba15577b0258",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T06:09:57+00:00",
+    "applied": [
+      "examples/650-reference-array-atomics/records/guarded-delivery/20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed/classes.zip",
+      "examples/650-reference-array-atomics/records/guarded-delivery/20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed/jvm.txt",
+      "examples/650-reference-array-atomics/records/guarded-delivery/20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0981654b1aed21625c91143c8690182f43db9f00f8364111a8ef12955637ac33",
+    "disk": {
+      "resultBytes": 36864,
+      "retainedBytes": 102400
+    }
+  },
+  "attempt": {
+    "id": "20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed.001.df2676",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed/001-df2676",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 12.0,
+  "declared": [
+    {
+      "path": "examples/650-reference-array-atomics/records/guarded-delivery",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed.001.df2676"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 285.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.2,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 1.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 1.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T06:04:03+00:00",
+      "announcedAt": "2026-12-07T06:08:48+00:00",
+      "seenAt": "2026-12-07T06:08:48+00:00",
+      "admittedAt": "2026-12-07T06:08:48+00:00",
+      "startedAt": "2026-12-07T06:08:48+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 285.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 285.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T060901Z-663738bc374e1695",
+      "outputs": "20261207T060901Z-6904948208c5bbcd",
+      "diff": "20261207T060901Z-71034535bc96f1b6"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 617603784704,
+    "peakBytes": 2957709312,
+    "endBytes": 2957709312,
+    "retainedBytes": 86016,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
