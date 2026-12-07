@@ -390,6 +390,23 @@ def read_exchange():
             "usage": receipt["usage"], **exchange_fixture(folder, replay=True)}
 
 
+def read_guarded_delivery():
+    """Authenticate the original JVM, class archive and both endpoints before reporting the bridge."""
+    receipt, files = verified_collection(read(HERE / "round-6/callback-job.json"))
+    example = ROOT / "examples/650-reference-array-atomics"
+    folder = example / "records/guarded-delivery" / receipt["id"]
+    if (set(files.values()) != {folder / n for n in ("classes.zip", "jvm.txt", "result.json")}
+            or receipt["status"] != "passed" or receipt["fulfillment"]["state"] != "fulfilled"
+            or [s["status"] for s in receipt["steps"]] != ["passed", "passed"]):
+        raise ValueError("the guarded delivery needs the fulfilled JVM and retained-class steps")
+    sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
+    import case_helpers
+
+    checker = case_helpers.load(example / "controls/check_guarded_delivery.py")
+    return {"job": receipt["id"], "source": receipt["sourceCommit"], "outputs": len(files),
+            "usage": receipt["usage"], **checker.run(folder, replay=True)}
+
+
 def read_frame_round(number, seal):
     """Rebuild a sealed Jackson review and its subject index without changing the first publication."""
     report = sealed_round(number, seal)
@@ -798,6 +815,9 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--read-guarded-delivery"]:
+        print(json.dumps(read_guarded_delivery(), indent=2))
+        return
     if sys.argv[1:] == ["--read-exchange"]:
         print(json.dumps(read_exchange(), indent=2))
         return
