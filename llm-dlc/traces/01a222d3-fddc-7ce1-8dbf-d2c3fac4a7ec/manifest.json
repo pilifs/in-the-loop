@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T22:09:23.132Z",
-  "duration_seconds": 800613,
+  "ended": "2026-12-07T22:11:03.758Z",
+  "duration_seconds": 800714,
   "stats": {
     "turns": 76,
-    "api_calls": 2865,
-    "tool_calls": 5786,
-    "tool_errors": 157,
+    "api_calls": 2871,
+    "tool_calls": 5797,
+    "tool_errors": 158,
     "compactions": 7,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7874734,
-      "output_tokens": 1301658,
-      "cache_read_input_tokens": 882568320,
+      "input_tokens": 7880753,
+      "output_tokens": 1305391,
+      "cache_read_input_tokens": 885796992,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2970,
-    "exec": 2641,
+    "Bash": 2975,
+    "exec": 2647,
     "wait": 111,
     "apply_patch": 41,
     "sleep": 10,
@@ -174,24 +174,24 @@
     {
       "index": 7,
       "started": "2026-12-07T20:11:00.599Z",
-      "ended": "2026-12-07T22:09:23.132Z",
+      "ended": "2026-12-07T22:11:03.758Z",
       "turns": 2,
-      "api_calls": 392,
+      "api_calls": 398,
       "usage": {
-        "input_tokens": 394268,
-        "output_tokens": 154597,
-        "cache_read_input_tokens": 119851264,
+        "input_tokens": 400287,
+        "output_tokens": 158330,
+        "cache_read_input_tokens": 123079936,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 532826
+      "peak_context_tokens": 543092
     }
   ],
   "log": {
-    "sha256": "1cf82f79a4c94c180bc6b1a03f22c23f67a264dcea8f6b061b24ce52c1ddb35b",
-    "bytes": 47637263,
-    "lines": 21637,
-    "gzip_bytes": 9128421,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/1cf82f79a4c94c180bc6b1a03f22c23f67a264dcea8f6b061b24ce52c1ddb35b.jsonl.gz"
+    "sha256": "1a3c41ec804745fce5f61d64707fc2e2a68e841f08dee10c54dbb63135e93d85",
+    "bytes": 47724442,
+    "lines": 21688,
+    "gzip_bytes": 9145296,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/1a3c41ec804745fce5f61d64707fc2e2a68e841f08dee10c54dbb63135e93d85.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5618,6 +5618,14 @@
       "summary": "Release in-the-loop-proof-storage-current-drive from its hold in the dead-letter list",
       "body": "`brief_queue.py release in-the-loop-proof-storage-current-drive`: it returns to the brief queue at its place, at the line's 818fc5359788.",
       "log_sha256": "1cf82f79a4c94c180bc6b1a03f22c23f67a264dcea8f6b061b24ce52c1ddb35b"
+    },
+    {
+      "change_id": "vtlnukqvuqluzpmqztkypwmuryusqumv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move in-the-loop-storage-hardening on the brief queue",
+      "body": "in-the-loop-storage-hardening (queued) is moved after in-the-loop-proof-storage-current-drive on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "1a3c41ec804745fce5f61d64707fc2e2a68e841f08dee10c54dbb63135e93d85"
     }
   ],
   "logs": {
@@ -5723,6 +5731,12 @@
       "gzip_bytes": 5903583,
       "url": null
     },
+    "1a3c41ec804745fce5f61d64707fc2e2a68e841f08dee10c54dbb63135e93d85": {
+      "bytes": 47724442,
+      "lines": 21688,
+      "gzip_bytes": 9145296,
+      "url": null
+    },
     "1a3d4bdf9309772d8821c4cc55239645a1ba846389639e1ff70b641361926501": {
       "bytes": 44773953,
       "lines": 19895,
@@ -5730,9 +5744,9 @@
       "url": null
     },
     "1a5509c3adbc434ef190ecbed25206b768f07793cdc17b18e2270cbe017ebf18": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 46632667,
+      "lines": 21140,
+      "gzip_bytes": 8954231,
       "url": null
     },
     "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a": {
@@ -5952,9 +5966,9 @@
       "url": null
     },
     "5253a11716f7985aa6bfbb18b2aef99e6b5962102b5590cd8d09ce7aad211ff6": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 47181898,
+      "lines": 21381,
+      "gzip_bytes": 9053287,
       "url": null
     },
     "53635f71890af0b91179e0f63a7c13cfad53763eb95f81b9d4ada93fdeb8c6f3": {
@@ -6114,9 +6128,9 @@
       "url": null
     },
     "7108e503bf2685c586db2edaaa01b70c864c715aac05d4c545fd2b8f77ff46c0": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 47433808,
+      "lines": 21526,
+      "gzip_bytes": 9094750,
       "url": null
     },
     "71599936888eeaeb3535e44eb061477c6424b4d0438271fc9934ba770731560b": {

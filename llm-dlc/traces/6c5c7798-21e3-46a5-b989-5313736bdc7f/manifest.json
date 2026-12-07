@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T22:08:47.131Z",
-  "duration_seconds": 1917680,
+  "ended": "2026-12-07T22:10:17.657Z",
+  "duration_seconds": 1917771,
   "stats": {
     "turns": 3296,
-    "api_calls": 14271,
-    "tool_calls": 12484,
+    "api_calls": 14272,
+    "tool_calls": 12485,
     "tool_errors": 128,
     "compactions": 33,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35518,
-      "output_tokens": 5716129,
-      "cache_read_input_tokens": 4604448655,
-      "cache_creation_input_tokens": 19427301
+      "input_tokens": 35520,
+      "output_tokens": 5716985,
+      "cache_read_input_tokens": 4604845802,
+      "cache_creation_input_tokens": 19428561
     }
   },
   "tools": {
-    "Bash": 11944,
+    "Bash": 11945,
     "SendMessage": 280,
     "Edit": 80,
     "ToolSearch": 40,
@@ -566,24 +566,24 @@
     {
       "index": 33,
       "started": "2026-12-07T16:14:22.186Z",
-      "ended": "2026-12-07T22:08:47.131Z",
+      "ended": "2026-12-07T22:10:17.657Z",
       "turns": 60,
-      "api_calls": 287,
+      "api_calls": 288,
       "usage": {
-        "input_tokens": 696,
-        "output_tokens": 141171,
-        "cache_read_input_tokens": 70252012,
-        "cache_creation_input_tokens": 378990
+        "input_tokens": 698,
+        "output_tokens": 142027,
+        "cache_read_input_tokens": 70649159,
+        "cache_creation_input_tokens": 380250
       },
-      "peak_context_tokens": 397149
+      "peak_context_tokens": 398409
     }
   ],
   "log": {
-    "sha256": "2e84a00d2526488f656de6f6b2843c4cd33dad49fad51db71849dd34924d5ebf",
-    "bytes": 222156784,
-    "lines": 128980,
-    "gzip_bytes": 35257302,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2e84a00d2526488f656de6f6b2843c4cd33dad49fad51db71849dd34924d5ebf.jsonl.gz"
+    "sha256": "32d10f4fda9d35995b9772572ac0aee4be6ec850f798690f449aa9da6df6a88c",
+    "bytes": 222196162,
+    "lines": 128996,
+    "gzip_bytes": 35265774,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/32d10f4fda9d35995b9772572ac0aee4be6ec850f798690f449aa9da6df6a88c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -37306,6 +37306,14 @@
       "summary": "Release in-the-loop-proof-storage-current-drive from its hold in the dead-letter list",
       "body": "`brief_queue.py release in-the-loop-proof-storage-current-drive`: it returns to the brief queue at its place, at the line's 818fc5359788.",
       "log_sha256": "2e84a00d2526488f656de6f6b2843c4cd33dad49fad51db71849dd34924d5ebf"
+    },
+    {
+      "change_id": "vtlnukqvuqluzpmqztkypwmuryusqumv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move in-the-loop-storage-hardening on the brief queue",
+      "body": "in-the-loop-storage-hardening (queued) is moved after in-the-loop-proof-storage-current-drive on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "32d10f4fda9d35995b9772572ac0aee4be6ec850f798690f449aa9da6df6a88c"
     }
   ],
   "logs": {
@@ -40215,6 +40223,12 @@
       "lines": 87515,
       "gzip_bytes": 22470364,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/32b741a82158fe18c34cfe91c2434ff83eec863a0b5cff3413b1105171b6e0da.jsonl.gz"
+    },
+    "32d10f4fda9d35995b9772572ac0aee4be6ec850f798690f449aa9da6df6a88c": {
+      "bytes": 222196162,
+      "lines": 128996,
+      "gzip_bytes": 35265774,
+      "url": null
     },
     "32d4e6f196cc5abc3781c90afe1fd792c8409d5e2feb2e2bfd38cdb2588fbf8b": {
       "bytes": 183023543,

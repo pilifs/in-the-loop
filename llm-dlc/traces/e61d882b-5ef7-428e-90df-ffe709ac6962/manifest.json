@@ -33033,6 +33033,14 @@
       "summary": "Release in-the-loop-proof-storage-current-drive from its hold in the dead-letter list",
       "body": "`brief_queue.py release in-the-loop-proof-storage-current-drive`: it returns to the brief queue at its place, at the line's 818fc5359788.",
       "log_sha256": "6cc9dfb3ae3f3a7d552613e768fb3916841199a9c00bccc6c5231fd2aab13ff1"
+    },
+    {
+      "change_id": "vtlnukqvuqluzpmqztkypwmuryusqumv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move in-the-loop-storage-hardening on the brief queue",
+      "body": "in-the-loop-storage-hardening (queued) is moved after in-the-loop-proof-storage-current-drive on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "6cc9dfb3ae3f3a7d552613e768fb3916841199a9c00bccc6c5231fd2aab13ff1"
     }
   ],
   "logs": {
