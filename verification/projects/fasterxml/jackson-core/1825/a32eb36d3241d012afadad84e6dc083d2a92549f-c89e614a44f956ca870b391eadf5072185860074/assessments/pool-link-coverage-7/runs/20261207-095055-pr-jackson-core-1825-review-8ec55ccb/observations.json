@@ -1,0 +1,55 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "3a1da72561969af62b263c3339d81808f7069ab1fca5802a5486dff5640ac954",
+  "runtimeSha256": "daab0dc7da962e294d402d05bfb1c3dc2aae4a709a3d02415645eb7aceaa37fd",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PoolFixture.java": "02a60fa39770618faa677d9dc14047e0b1b2451c92b7d775c6cd68aa999daede",
+    "caller/PublicCaller.java": "e07269cc760abf3ab470de5579c770acb35487f36e9e490835c7be15e6a5fd01"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PoolFixture$Pool.class": "e386dff3b53476edf548b1c50473696e83f385d0bb4ff3f0370b3082cf00a436",
+        "PoolFixture.class": "0c9e99486efa622d20b663a08fa6999cc07521c8f1d35cab8a2ca9d006f9ff94",
+        "PublicCaller$1.class": "e68b999af01031dfbf431997a493dda6abe9ff84a7ae2a05d3fa96e45b8b0403",
+        "PublicCaller.class": "8dedfa7c04229a0bde22af33f93f342f492c45706c9c84ae0c5662081f101070",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "q3",
+          "outcome": {
+            "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "q4",
+          "outcome": {
+            "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q3",
+          "outcome": {
+            "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "q4",
+          "outcome": {
+            "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
