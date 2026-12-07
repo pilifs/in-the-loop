@@ -10,6 +10,8 @@ links only. Whether a sentence is true is for whoever changes the owner (the pag
 Run: python3 llm-dlc/tools/test_architecture.py"""
 from __future__ import annotations
 
+import ast
+import json
 import re
 import tempfile
 import unittest
@@ -68,6 +70,64 @@ def broken(page: Path, root: Path) -> list[str]:
             elif anchor and to.is_file() and to.suffix == ".md" and anchor not in anchors(to.read_text()):
                 out.append(f"{page.name}: {target}: no such heading in {to.relative_to(root.resolve())}")
     return out
+
+
+LAYERS = Path(__file__).with_name("import-layers.json")
+
+
+def dependencies(folder):
+    """All in-tree production imports, including function-local and package imports."""
+    modules = {".".join(p.relative_to(folder).with_suffix("").parts).removesuffix(".__init__"): p
+               for p in folder.rglob("*.py") if not p.name.startswith("test_")}
+    edges, deferred = {}, {}
+    for module, path in modules.items():
+        imports, local = set(), 0
+        def visit(node, depth=0):
+            nonlocal local
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                prefix = node.module or ""
+                if node.level:
+                    parts = module.split(".") if path.stem == "__init__" else module.split(".")[:-1]
+                    prefix = ".".join([*parts[:len(parts) - node.level + 1], *([prefix] if prefix else [])])
+                names = [prefix, *(f"{prefix}.{a.name}" for a in node.names)]
+            else:
+                names = []
+            targets = {n for n in names if n in modules}
+            imports.update(targets)
+            local += bool(depth and targets)
+            for child in ast.iter_child_nodes(node):
+                visit(child, depth + isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)))
+        visit(ast.parse(path.read_bytes(), filename=str(path)))
+        edges[module], deferred[module] = imports, local
+    return edges, deferred
+
+
+def limits(edges, deferred, layer):
+    reach = {}
+    for module in edges:
+        pending, seen = list(edges[module]), set()
+        while pending:
+            n = pending.pop()
+            if n not in seen:
+                seen.add(n)
+                pending.extend(edges[n] - seen)
+        reach[module] = seen
+    return {"upward": sorted(f"{m} -> {n}" for m, deps in edges.items() for n in deps if layer[n] > layer[m]),
+            "cyclic": sorted(f"{m} -> {n}" for m, deps in edges.items() for n in deps if m in reach[n]),
+            "deferred": {m: n for m, n in sorted(deferred.items()) if n}}
+
+
+class ImportLayers(unittest.TestCase):
+    def test_workflow_imports_respect_the_recorded_layers_and_limits(self):
+        config = json.loads(LAYERS.read_bytes())
+        edges, deferred = dependencies(LAYERS.parent)
+        layer = {m: n for n, group in enumerate(config["layers"]) for m in group["modules"]}
+        self.assertEqual(set(layer), set(edges), "assign each production module a layer")
+        self.assertEqual(sum(len(g["modules"]) for g in config["layers"]), len(layer), "a module has one layer")
+        self.assertEqual(limits(edges, deferred, layer), config["limits"],
+                         "remove retired exceptions alongside the dependency; a new exception needs architectural review")
 
 
 class TheCheck(unittest.TestCase):
