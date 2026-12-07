@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,8 +12,8 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T12:53:46.041Z",
-  "duration_seconds": 767276,
+  "ended": "2026-12-07T13:14:31.274Z",
+  "duration_seconds": 768521,
   "stats": {
     "turns": 65,
     "api_calls": 1564,
@@ -122,7 +122,7 @@
     {
       "index": 4,
       "started": "2026-12-07T11:21:16.782Z",
-      "ended": "2026-12-07T12:53:46.041Z",
+      "ended": "2026-12-07T13:14:31.274Z",
       "turns": 6,
       "api_calls": 267,
       "usage": {
@@ -135,11 +135,11 @@
     }
   ],
   "log": {
-    "sha256": "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57",
-    "bytes": 27544157,
-    "lines": 11682,
-    "gzip_bytes": 5530973,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57.jsonl.gz"
+    "sha256": "7e03f66878140469ba8deb3c0a4283900621e23add24cadb0f9bd060d003ce4a",
+    "bytes": 27546211,
+    "lines": 11683,
+    "gzip_bytes": 5531793,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/7e03f66878140469ba8deb3c0a4283900621e23add24cadb0f9bd060d003ce4a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4398,6 +4398,46 @@
       "summary": "Render a parent’s staged round handoff from committed records",
       "body": "A successful await-round records the approved plan digest. The loop matches the current leg, staged plan and committed declaration before writing the pending decision, PR assessments, watcher reason, commit range and notes to its existing summary. The ordinary closing model call still handles final stops and unavailable evidence. Failed compaction keeps its existing exit and reporting path.\n\nVerified with all 65 selected suites and the cost lint. Replayed the eight concurrency-library handoffs from their historical declarations and revisions. Stand-in runs confirmed the successful handoff skipped the model summary while final stop, missing committed evidence and failed compaction retained it.",
       "log_sha256": "b30e05d61e1ac154ae700713d9bbfda8579dce80172b37383972835c1346a1be"
+    },
+    {
+      "change_id": "nwuvkznyvnxwqttlprmtopyxltqotuxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up round 8 of Jackson Core #1825 from the existing project request",
+      "body": "The setup phase of pr-jackson-core-1825-f5629b01bee8-brief (assessment pool-link-coverage-8) reuses the Proof Workflow request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json, its immutable pair and its three offline receipts (caller-runtime builds, landed-tests tests-run with 24 tests, rebuilt-inputs builds). setup.py check accepts the request, expand reads it for pool-link-coverage-8 with no change and no plan task lacking, readiness.py entries checks all three receipts (exit 0), and setup.py record --into accounts for every plan task and the pinned Temurin 21.0.13+9-LTS and exits 0. The pinned JDK holds jdk.jdi and jdk.jdwp.agent for the Q19/Q20 breakpoint observer; the brief's other inputs are files already in the repository. No job submitted, nothing waits for the user.",
+      "log_sha256": "7e03f66878140469ba8deb3c0a4283900621e23add24cadb0f9bd060d003ce4a"
+    },
+    {
+      "change_id": "svprvkxxyrrlrtuyrownpsvyoxotvwxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-f5629b01bee8-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "7e03f66878140469ba8deb3c0a4283900621e23add24cadb0f9bd060d003ce4a"
+    },
+    {
+      "change_id": "opwprnotwwywmqpwxyouszyktolztrqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the rendering of a parent's staged round handoff from committed records",
+      "body": "Brings change xmpnoyqmlvmz (8f1c84b8dab0, the user's 723e1f1e7256 rewritten with the same patch) from the domain-proof-mode workspace onto the default line. When a parent pauses for await-round, the loop now writes its summary from the matching watcher decision and the committed round declaration (the PR assessments, the pending decision, the commit range and links to the parent's notes) instead of a model summary call; final stops, failed compactions and missing or mismatched evidence still use the model summary. Its author replayed the eight historical concurrency-library handoffs at 0.07-0.09 s each against 41 min 35 s of original summary calls. Landed at the user's word (2026-12-07). The one conflict was the line's own session manifest, taken from its side, and the generated trace files were regenerated. test_costs.py run --changed --from the line's tip (svprvkxx): 65 of 65 test files passed.",
+      "log_sha256": "7e03f66878140469ba8deb3c0a4283900621e23add24cadb0f9bd060d003ce4a"
+    },
+    {
+      "change_id": "tuvonmxxwzlunnwwuqqywloyzmqyllzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1825-f5629b01bee8-brief-setup into the line",
+      "body": "The single-agent run pr-jackson-core-1825-f5629b01bee8-brief-setup (session f40f275a-6c7b-45da-ba0e-c22f2f29eb48) worked in the workspace proof-line-915825297dcba237a8 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "7e03f66878140469ba8deb3c0a4283900621e23add24cadb0f9bd060d003ce4a"
+    },
+    {
+      "change_id": "zsmymsntmplwoypsxtlvzksxmtyxmzls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-jackson-core-1825-f5629b01bee8-brief-setup finished its pinned setup phase.",
+      "log_sha256": "7e03f66878140469ba8deb3c0a4283900621e23add24cadb0f9bd060d003ce4a"
     }
   ],
   "logs": {
@@ -4754,6 +4794,12 @@
       "lines": 5265,
       "gzip_bytes": 1938183,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/7cf4aeb1392e7f713dde9c344e532a175ef755630998d10819840a65f29adc18.jsonl.gz"
+    },
+    "7e03f66878140469ba8deb3c0a4283900621e23add24cadb0f9bd060d003ce4a": {
+      "bytes": 27546211,
+      "lines": 11683,
+      "gzip_bytes": 5531793,
+      "url": null
     },
     "7e57efa0dfcc16046efad8a4a8b6c0c33799d7396283acf24cf34bf0c9deaffa": {
       "bytes": 10653876,
