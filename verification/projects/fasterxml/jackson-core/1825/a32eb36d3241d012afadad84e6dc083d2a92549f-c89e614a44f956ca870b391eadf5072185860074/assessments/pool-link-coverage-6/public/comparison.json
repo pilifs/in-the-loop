@@ -1,0 +1,111 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1825",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "entry": "tools.jackson.core.util.BufferRecycler",
+  "questions": [
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "q3"
+      ],
+      "history": "On fresh r sample the empty state and release. Link A, try a distinct non-null B while A is still linked, catch, release, then release once more.",
+      "prediction": "Both: false and zero entries across the empty release. The link returns r. B raises exactly IllegalStateException with (true,0) at catch. The next release enters A(r,false) once. The last release is silent and r ends unlinked.",
+      "basis": "The public owner contract gives a fresh recycler no delivery. The rejected attempt creates no second owner. The eventual callback independently identifies the retained owner.",
+      "refutation": "An early entry, B receiving r, loss of A, a second delivery, a different exception or a linked final read.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+        },
+        "fix": {
+          "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Control",
+      "args": [
+        "q4"
+      ],
+      "history": "Link r to A. Park m = r.allocByteBuffer(0) using r.releaseByteBuffer(0,m). Link a second exact recycler s to B. Release r, read both links and allocate byte lane 0 again. Release r once more, then release s.",
+      "prediction": "Both: first A(r,false), then r unlinked, s linked, zero entries at B and readback identical to m. Releasing r again adds nothing. Only then B(s,false). Both end unlinked.",
+      "basis": "Each allocation owns its own pool cell. Public buffer readback independently identifies the adjacent live array element, and releasing s identifies its owner.",
+      "refutation": "A wrong owner, callback argument, linked bit, count or order, or a different marker array.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        },
+        "fix": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        }
+      }
+    },
+    {
+      "id": "q10-entry",
+      "role": "Preservation",
+      "args": [
+        "q10-entry"
+      ],
+      "history": "A single public link of r to a recording pool. After L enters its typed recording callback on A, R calls release and returns. Then L returns.",
+      "prediction": "On both revisions only L delivers the identical unlinked recycler. R then L return normally and r stays unlinked.",
+      "basis": "The callback is already observing the cleared owner. The peer can inspect the same recycler while that user callback is pending.",
+      "refutation": "An extra entry, wrong receiver, argument, link bit or completion order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "entries=L:A(r,false)|returns=R,L|linked=false"
+        },
+        "fix": {
+          "return": "entries=L:A(r,false)|returns=R,L|linked=false"
+        }
+      }
+    },
+    {
+      "id": "q11-entry",
+      "role": "Variation",
+      "args": [
+        "q11-entry"
+      ],
+      "history": "A single public link of r to a recording pool. After R enters its typed recording callback on A, L calls release and returns. Then R returns.",
+      "prediction": "On both revisions only R delivers the identical unlinked recycler. L then R return normally and r stays unlinked.",
+      "basis": "The callback is already observing the cleared owner. The peer can inspect the same recycler while that user callback is pending.",
+      "refutation": "An extra entry, wrong receiver, argument, link bit or completion order.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "entries=R:A(r,false)|returns=L,R|linked=false"
+        },
+        "fix": {
+          "return": "entries=R:A(r,false)|returns=L,R|linked=false"
+        }
+      }
+    },
+    {
+      "id": "q12-serial",
+      "role": "Control",
+      "args": [
+        "q12-serial"
+      ],
+      "history": "Acquire and link from a new private concurrent deque. Complete one release, then acquire twice while retaining the first borrower.",
+      "prediction": "On both revisions the first borrower gets r and the second gets a different linked recycler. Both stay linked and the deque ends empty.",
+      "basis": "One returned object can satisfy one acquisition. The empty deque creates a second recycler.",
+      "refutation": "A wrong object, unlinked borrower, exception or retained deque entry.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "first=r|second=fresh|rLinked=true|secondLinked=true|pooledCount=0"
+        },
+        "fix": {
+          "return": "first=r|second=fresh|rLinked=true|secondLinked=true|pooledCount=0"
+        }
+      }
+    }
+  ]
+}

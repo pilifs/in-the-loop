@@ -17,7 +17,9 @@
     "module": ".",
     "provider": "tools.jackson.core.util.BufferRecycler",
     "setupTask": "caller-runtime",
-    "qualification": "Register original paired JVM outcomes for Q10–Q12 and preserve the original Q3/Q4 control receipts. Qualify Q13 and Q14 separately through the numbered target or change-plan job and the ordinary review. The two-release registration below sets the repaired interval and endpoint. Record the first failed step and partial coverage if it cannot be bound."
+    "qualification": "Register original paired JVM outcomes for Q10–Q12 and preserve the original Q3/Q4 control receipts. Qualify Q13 and Q14 separately through the numbered target or change-plan job and the ordinary review. The two-release registration below sets the repaired interval and endpoint. Record the first failed step and partial coverage if it cannot be bound.",
+    "frameQuestion": "callback-question.json",
+    "runtimeSha256": "daab0dc7da962e294d402d05bfb1c3dc2aae4a709a3d02415645eb7aceaa37fd"
   },
   "environments": {
     "compile": {
@@ -319,6 +321,11 @@
         "Substitute the other pool or a different recycler, with entry counts unchanged.",
         "Count the erased bridge as an entry, select the wrong typed target or invert the null branch."
       ]
+    },
+    "finiteRefinements": {
+      "q10-entry": "q10",
+      "q11-entry": "q11",
+      "q12-serial": "q12"
     }
   },
   "claims": [
@@ -498,6 +505,84 @@
       "falsifier": "An invented mark or callback, a missing peer path, or a terminal recorded before both original returns.",
       "implementationSides": [
         "fix"
+      ]
+    },
+    {
+      "id": "q10-entry",
+      "role": "Preservation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "A single public link of r to a recording pool. After L enters its typed recording callback on A, R calls release and returns. Then L returns.",
+      "statement": "On both revisions only L delivers the identical unlinked recycler. R then L return normally and r stays unlinked.",
+      "basis": "The callback is already observing the cleared owner. The peer can inspect the same recycler while that user callback is pending.",
+      "falsifier": "An extra entry, wrong receiver, argument, link bit or completion order.",
+      "expected": {
+        "parent": {
+          "return": "entries=L:A(r,false)|returns=R,L|linked=false"
+        },
+        "fix": {
+          "return": "entries=L:A(r,false)|returns=R,L|linked=false"
+        }
+      },
+      "parentQuestions": [
+        "q10"
+      ]
+    },
+    {
+      "id": "q11-entry",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "A single public link of r to a recording pool. After R enters its typed recording callback on A, L calls release and returns. Then R returns.",
+      "statement": "On both revisions only R delivers the identical unlinked recycler. L then R return normally and r stays unlinked.",
+      "basis": "The callback is already observing the cleared owner. The peer can inspect the same recycler while that user callback is pending.",
+      "falsifier": "An extra entry, wrong receiver, argument, link bit or completion order.",
+      "expected": {
+        "parent": {
+          "return": "entries=R:A(r,false)|returns=L,R|linked=false"
+        },
+        "fix": {
+          "return": "entries=R:A(r,false)|returns=L,R|linked=false"
+        }
+      },
+      "parentQuestions": [
+        "q11"
+      ]
+    },
+    {
+      "id": "q12-serial",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "Acquire and link from a new private concurrent deque. Complete one release, then acquire twice while retaining the first borrower.",
+      "statement": "On both revisions the first borrower gets r and the second gets a different linked recycler. Both stay linked and the deque ends empty.",
+      "basis": "One returned object can satisfy one acquisition. The empty deque creates a second recycler.",
+      "falsifier": "A wrong object, unlinked borrower, exception or retained deque entry.",
+      "expected": {
+        "parent": {
+          "return": "first=r|second=fresh|rLinked=true|secondLinked=true|pooledCount=0"
+        },
+        "fix": {
+          "return": "first=r|second=fresh|rLinked=true|secondLinked=true|pooledCount=0"
+        }
+      },
+      "parentQuestions": [
+        "q12"
       ]
     }
   ],
