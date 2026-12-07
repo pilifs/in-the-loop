@@ -32711,6 +32711,22 @@
       "summary": "Record verification results for 3 job(s)",
       "body": "Outputs applied for 3 of the 3 job(s). 20261206-023956-concurrency-transfer-t3-rxjava-8405-lande-06aaeb39: passed: 3 passed step(s) in 1m35s, peak 2.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0: passed: 1 passed step(s) in 32.3s, peak 753.8 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-192225-resolve-4e5175f25385-t3-rxjava-8405-buil: passed: 1 passed step(s) in 2m13s, peak 2.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "aa877d11a3c231e6d4efea5a698c37de43e55c7a53a3d6554db4a17084c3108c"
+    },
+    {
+      "change_id": "xqyuxqyysrsrvwptxonponqlpvnqypnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock Vert.x's rebuilt inputs and ask for RxJava's and Vert.x's readiness for concurrency-transfer-10 (verification pending)",
+      "body": "Pin job 20261206-023956-concurrency-transfer-pin-08368bd0 passed on the request narrowed by J15, and setup.py lock composed a pinned input lock with no problems (46 entries): vertx-dependencies at 03669e5e384e (from vert-x3) and vertx-codegen at 81dcd0f8d383 (from eclipse-vertx), each chosen by the pin job as the last commit of master at or before the fix that states 5.1.0-SNAPSHOT, each pinned by its id alone since neither is signed. The rebuilt inputs are reconstructions from their own repositories, not the snapshots Vert.x published.\n\nsetup.py tasks wrote two new readiness operations and the batch concurrency-transfer-10 gained their jobs: 20261206-023956-concurrency-transfer-t3-rxjava-8405-lande-06aaeb39 (RxJava's landed-tests on Temurin 26, J11, superseding 5b3fb761) and 20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0 (Vert.x's rebuilt-inputs). Vert.x's landed-tests waits for the rebuild; tasks runs again when its receipt is ready. The setup page and its record were written again by setup.py record (asked 11, ready 6, withheld 5 of which 3 are pending, judgments 15).",
+      "log_sha256": "aa877d11a3c231e6d4efea5a698c37de43e55c7a53a3d6554db4a17084c3108c"
+    },
+    {
+      "change_id": "ywqkmkxoortnzmovzpvznmplqqzplnwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "aa877d11a3c231e6d4efea5a698c37de43e55c7a53a3d6554db4a17084c3108c"
     }
   ],
   "logs": {
