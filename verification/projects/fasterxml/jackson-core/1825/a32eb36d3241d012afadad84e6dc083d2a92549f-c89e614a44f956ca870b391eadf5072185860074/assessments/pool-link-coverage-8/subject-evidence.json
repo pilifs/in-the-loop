@@ -1,0 +1,250 @@
+{
+  "subjects": [
+    {
+      "id": "subject-54c12695335f",
+      "subject": "unresolved",
+      "decision": "open",
+      "paths": [
+        "release-notes/CREDITS",
+        "release-notes/VERSION"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "subject-717b9bb83eab",
+      "subject": "shipped-runtime",
+      "decision": "build-proof",
+      "paths": [
+        "src/main/java/tools/jackson/core/util/BufferRecycler.java"
+      ],
+      "evidence": [
+        {
+          "kind": "registered question",
+          "id": "q10",
+          "role": "Intent",
+          "method": "finite original JVM",
+          "verdict": "open",
+          "sides": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "strict": {},
+          "receipts": [
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/prior-scope.json"
+          ]
+        },
+        {
+          "kind": "registered question",
+          "id": "q11",
+          "role": "Variation",
+          "method": "finite original JVM",
+          "verdict": "open",
+          "sides": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "strict": {},
+          "receipts": [
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/prior-scope.json"
+          ]
+        },
+        {
+          "kind": "registered question",
+          "id": "q3",
+          "role": "Control",
+          "method": "finite original JVM",
+          "verdict": "established",
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "strict": {},
+          "receipts": [
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/change-plan/receipts/85a78ed159d46b177613a26372e839a51edd89f01347ad4b7ef93b19a3ff4529.json",
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/observations.json"
+          ]
+        },
+        {
+          "kind": "registered question",
+          "id": "q4",
+          "role": "Control",
+          "method": "finite original JVM",
+          "verdict": "established",
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "strict": {},
+          "receipts": [
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/change-plan/receipts/b194527b5704b2475eb90e278152f3a4689aa5fb705836e9025b06a5530f9ffd.json",
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/observations.json"
+          ]
+        },
+        {
+          "kind": "registered question",
+          "id": "q12",
+          "role": "Challenge",
+          "method": "finite original JVM",
+          "verdict": "open",
+          "sides": {
+            "parent": "open",
+            "fix": "open"
+          },
+          "strict": {},
+          "receipts": [
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/prior-scope.json"
+          ]
+        },
+        {
+          "kind": "registered question",
+          "id": "q17",
+          "role": "Formal obligation",
+          "method": "cyclic original-instruction refinement",
+          "verdict": "established",
+          "sides": {
+            "parent": "outside the registered repaired induction",
+            "fix": "established"
+          },
+          "strict": {},
+          "receipts": [
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/q17-history.json",
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/q17-frames.json.gz",
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/typed-entries.json",
+            "../pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json"
+          ],
+          "implementationSides": [
+            "fix"
+          ],
+          "domain": "On the repaired class either idle actor may invoke a public non-null link to A or B, or release, after any reachable prefix. It may invoke again after its genuine normal return or duplicate-link exception. Admit arbitrary overlaps and repeated installations of the same Java object.",
+          "control": "q19",
+          "wholeCaller": {
+            "status": "open",
+            "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13 (java.lang.Thread.<init>() at PoolPrefix$Other.<init>:23). With --gaps assume it assumes instead that java.lang.Thread.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+            "receipt": "../pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json"
+          },
+          "assumptions": [
+            "Initialized application and bootstrap classes, correct linkage, sequential consistency, stable final fields, sufficient stack and allocation, no asynchronous exception or third writer. The public throwing endpoint transfers the constructed IllegalStateException to its invoking actor.",
+            "The bound strong array CAS succeeds exactly on identity match. The clearing exchange transfers the existing value and its installation mark. The original pool and recycler casts succeed in their defining application loader.",
+            "The pinned StringConcatFactory bootstrap links makeConcatWithConstants for the single String recipe. Allocating and initializing the exact IllegalStateException and recording its backtrace leave the enrolled cell, both pool objects and both actor frames untouched. Their private substeps may stutter while the peer advances.",
+            "Calls into Objects.requireNonNull and String.valueOf follow their actual non-null instructions, including virtual dispatch to the final leaf. The original erased bridge, typed body, literal-returning toString and public exits execute in the concrete relation."
+          ],
+          "coverage": {
+            "concreteStates": 90194,
+            "concreteEdges": 184444,
+            "terminalStates": 0,
+            "privateEdges": 171320,
+            "visibleEdges": 13124,
+            "modelStepsByAction": {
+              "enter callback": 3624,
+              "exchange": 1820,
+              "link A": 1820,
+              "link B": 1820,
+              "return": 3624,
+              "select link A": 208,
+              "select link B": 208
+            },
+            "distinctModelStates": 160,
+            "distinctModelEdges": 548
+          },
+          "graphSha256": "8b14286da1d55c07f6ed263f0cd3ef7ef4b91f0f2c53e5dda6d2c5f733a52f3a"
+        },
+        {
+          "kind": "registered question",
+          "id": "q18",
+          "role": "Formal obligation",
+          "method": "cyclic original-instruction refinement",
+          "verdict": "established",
+          "sides": {
+            "parent": "outside the registered repaired induction",
+            "fix": "established"
+          },
+          "strict": {},
+          "receipts": [
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/q18-history.json",
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/q18-frames.json.gz",
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/typed-entries.json",
+            "../pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json"
+          ],
+          "implementationSides": [
+            "fix"
+          ],
+          "domain": "On the repaired class complete one public link on an empty r to A or B, then let each actor release exactly once in all admitted interleavings to both real returns. From the resulting idle empty state allow another wave and repeat without a bound on their number.",
+          "control": "q20",
+          "wholeCaller": {
+            "status": "open",
+            "firstOperation": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.lang.Thread.<init>()V@jdk-21.0.13 (java.lang.Thread.<init>() at PoolPrefix$Other.<init>:23). With --gaps assume it assumes instead that java.lang.Thread.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+            "receipt": "../pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json"
+          },
+          "assumptions": [
+            "Initialized application and bootstrap classes, correct linkage, sequential consistency, stable final fields, sufficient stack and allocation, no asynchronous exception or third writer. The public throwing endpoint transfers the constructed IllegalStateException to its invoking actor.",
+            "The bound strong array CAS succeeds exactly on identity match. The clearing exchange transfers the existing value and its installation mark. The original pool and recycler casts succeed in their defining application loader.",
+            "The pinned StringConcatFactory bootstrap links makeConcatWithConstants for the single String recipe. Allocating and initializing the exact IllegalStateException and recording its backtrace leave the enrolled cell, both pool objects and both actor frames untouched. Their private substeps may stutter while the peer advances.",
+            "Calls into Objects.requireNonNull and String.valueOf follow their actual non-null instructions, including virtual dispatch to the final leaf. The original erased bridge, typed body, literal-returning toString and public exits execute in the concrete relation."
+          ],
+          "coverage": {
+            "concreteStates": 2666,
+            "concreteEdges": 4932,
+            "terminalStates": 0,
+            "privateEdges": 4348,
+            "visibleEdges": 584,
+            "modelStepsByAction": {
+              "enter callback": 156,
+              "exchange": 260,
+              "link A": 4,
+              "link B": 4,
+              "return": 156,
+              "select link A": 2,
+              "select link B": 2
+            },
+            "distinctModelStates": 32,
+            "distinctModelEdges": 76
+          },
+          "graphSha256": "18eeb3311099b74b7753bf3d503db77ae1906a04742b87cfc717a31ea4938c92"
+        },
+        {
+          "kind": "registered question",
+          "id": "q19",
+          "role": "Control",
+          "method": "finite original JVM",
+          "verdict": "established",
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "strict": {},
+          "receipts": [
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/change-plan/receipts/da0034fd0a6a262a011f0663d552f339e55b64e366158d3351a2e17983487c69.json",
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/observations.json"
+          ]
+        },
+        {
+          "kind": "registered question",
+          "id": "q20",
+          "role": "Control",
+          "method": "finite original JVM",
+          "verdict": "established",
+          "sides": {
+            "parent": "matched",
+            "fix": "matched"
+          },
+          "strict": {},
+          "receipts": [
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/change-plan/receipts/562294781b74ba9a2432114cc71f729ae3c51300cf2063126d35aacddac19fe7.json",
+            "runs/20261207-123046-pr-jackson-core-1825-review-b22ca629/observations.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subject-ce32392dd550",
+      "subject": "repository-test",
+      "decision": "scope",
+      "paths": [
+        "src/test/java/tools/jackson/core/unittest/util/BufferRecyclerTest.java"
+      ],
+      "evidence": []
+    }
+  ],
+  "unattributed": [],
+  "binding": "registered plan"
+}

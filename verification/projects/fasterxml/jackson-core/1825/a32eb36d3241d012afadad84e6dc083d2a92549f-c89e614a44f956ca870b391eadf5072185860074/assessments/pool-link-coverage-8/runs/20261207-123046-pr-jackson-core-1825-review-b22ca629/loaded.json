@@ -1,0 +1,52 @@
+{
+  "classes": {
+    "tools.jackson.core.util.BufferRecycler": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+    "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+    "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+    "Round8LeafPool": "096b4cc969f822d9e0ed3366875146ae2efb936fcde02707dc4b57785127f33e",
+    "java.util.Objects": "8fccf445af40ac88bbe8fff5fda8d95f5206eb99d6ec4678d8a7ce69f860ba34",
+    "java.lang.String": "831a11d5c76c84b8777a7813440b4570d49934dee05c285c9068a0ec43158412",
+    "java.lang.IllegalStateException": "120a4e16e853ff22e5875858e113ba39891471fd6d65d92069851b1e92b7576a",
+    "java.lang.invoke.VarHandleReferences$Array": "87d424aff87acdc9430e29e28126e134d150fcc4ea861137de9cd6f2c1c20a69",
+    "java.lang.invoke.StringConcatFactory": "06838e65c6768f32416c4e64fafb8756cc10b6199f115328f6d806f51ff860b5"
+  },
+  "checks": [
+    "coordinates=app-loader,bootstrap-array-handle,strong-CAS,clearing-exchange,73,32,guard-33",
+    "occupied-exit=IllegalStateException|BufferRecycler already linked to pool: pool"
+  ],
+  "classpath": {
+    "fix": [
+      {
+        "file": "fix/jackson-core-3.3.1-SNAPSHOT.jar",
+        "sha256": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+      },
+      {
+        "file": "dependencies/fastdoubleparser-2.0.1.jar",
+        "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+      }
+    ],
+    "parent": [
+      {
+        "file": "parent/jackson-core-3.3.1-SNAPSHOT.jar",
+        "sha256": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+      },
+      {
+        "file": "dependencies/fastdoubleparser-2.0.1.jar",
+        "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+      }
+    ]
+  },
+  "jdk": {
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "callerClasses": {
+    "LeafHistory.class": "5b24fb988e6a0d099c0ac8da933750dbd13cacfcbedda635deaefecd933d10da",
+    "LeafObserver.class": "0b174f33a511c5931691e47c3d41f12045874919f337e92be3aa89f9ed34c4da",
+    "PoolFixture$Pool.class": "e386dff3b53476edf548b1c50473696e83f385d0bb4ff3f0370b3082cf00a436",
+    "PoolFixture.class": "0c9e99486efa622d20b663a08fa6999cc07521c8f1d35cab8a2ca9d006f9ff94",
+    "PublicCaller.class": "a742fd06579c296018fd14d450af7e9dd72298b1d9c89faa4882d3ddd32e8579",
+    "Round8LeafPool.class": "096b4cc969f822d9e0ed3366875146ae2efb936fcde02707dc4b57785127f33e"
+  }
+}
