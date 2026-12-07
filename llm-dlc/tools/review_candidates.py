@@ -43,6 +43,7 @@ import sys
 from pathlib import Path
 
 import review_findings
+import queue_state
 from review_findings import BOTH, CHANGED, CONTRADICTED, MERGE_ONLY, ONE_SIDE, QUESTION, REMAINING, SIDES, UNOBSERVED, UNPREDICTED
 
 REPO = Path(__file__).resolve().parents[2]
@@ -521,7 +522,7 @@ def who() -> str:
 # -- reviews published before the first lines said what a review found
 
 
-HOLDS, QUEUE_LOG = "llm-dlc/loops/dead-letter-holds.json", "llm-dlc/loops/queue.jsonl"
+HOLDS, QUEUE_LOG = "llm-dlc/loops/dead-letter-holds.json", "the queue's log (llm-dlc/loops/queue-journal/, queue.jsonl)"
 
 
 def held_batches(root: Path) -> list[str]:
@@ -537,7 +538,7 @@ def held_batches(root: Path) -> list[str]:
         batches = said["batches"] if isinstance(said, dict) else None
         if not isinstance(batches, dict):
             raise ValueError("it has no `batches` table")
-        lines = (root / QUEUE_LOG).read_text().splitlines() if batches else []
+        lines = queue_state.journal_lines(root) if batches else []
     except (OSError, ValueError, KeyError) as e:
         raise Problem(f"which comparisons are held cannot be read ({HOLDS}, {QUEUE_LOG}: {e}): no page is rewritten "
                       f"until it can") from None

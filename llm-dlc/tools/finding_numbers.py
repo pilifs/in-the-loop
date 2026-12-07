@@ -55,7 +55,8 @@ HEADING = re.compile(r"^#{2,4}[ \t]+(VF-(?:\d+[a-z]?|NEW-[a-z0-9]+(?:-[a-z0-9]+)
 # What a numbering never rewrites: generated trace files and the queue's and the watcher's append-only logs, results
 # and job descriptions as they were collected and submitted, records that are named by their own digest or are a
 # phase's published evidence, and the map itself. A provisional id that stays in one of these resolves by the map.
-KEPT = ("llm-dlc/traces/", "llm-dlc/index.json", "llm-dlc/decisions/", "llm-dlc/loops/queue.jsonl", "verification/results/",
+KEPT = ("llm-dlc/traces/", "llm-dlc/index.json", "llm-dlc/decisions/", "llm-dlc/loops/queue.jsonl", "llm-dlc/loops/queue-journal/",
+        "verification/results/",
         "verification/jobs/", "verification/readiness/", "verification/assembly/", "verification/batches/",
         "verification/test-costs/", "lib/tests/costs.json", MAP,
         # A case's and a setup's records: a plan and its revisions are chained by their digests, a handoff and a

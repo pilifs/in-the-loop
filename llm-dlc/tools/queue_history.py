@@ -260,13 +260,14 @@ def replay(rows, snapshot=None, *, root=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("journal", type=Path)
+    parser.add_argument("journal", type=Path, nargs="?", help="a journal file; without it, the checkout's whole log "
+                        "(the frozen llm-dlc/loops/queue.jsonl, then llm-dlc/loops/queue-journal/), read as the queue reads it")
     parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2], help="checkout holding the matching assembly records")
     args = parser.parse_args()
-    with args.journal.open() as records:
-        report = replay((json.loads(line) for line in records if line.strip()),
-                        json.loads(args.snapshot.read_bytes()) if args.snapshot else None, root=args.root)
+    lines = args.journal.read_text().splitlines() if args.journal else state.journal_lines(args.root)
+    report = replay((json.loads(line) for line in lines if line.strip()),
+                    json.loads(args.snapshot.read_bytes()) if args.snapshot else None, root=args.root)
     print(json.dumps(report, indent=2))
     return bool(report["differences"])
 

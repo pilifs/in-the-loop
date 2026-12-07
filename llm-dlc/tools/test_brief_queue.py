@@ -441,7 +441,7 @@ class ANextThatLandsTheQueuesOwnCode(unittest.TestCase):
         return [json.loads(line) for line in (self.made / "steps.log").read_text().splitlines()]
 
     def logged(self, action):
-        return [e for e in map(json.loads, (self.root / brief_queue.LOG).read_text().splitlines()) if e["action"] == action]
+        return [e for e in map(json.loads, brief_queue.queue_state.journal_bytes(self.root).decode().splitlines()) if e["action"] == action]
 
     @cost("tool")
     def test_the_steps_after_the_landing_are_the_landed_codes_and_it_settles_at_once(self):
@@ -514,8 +514,7 @@ class TheHandoverToTheLandedCode(HeldQueue):
             self.addCleanup(p.stop)
 
     def logged(self, action):
-        log = self.root / brief_queue.LOG
-        return [e for e in map(json.loads, log.read_text().splitlines()) if e["action"] == action] if log.exists() else []
+        return [e for e in map(json.loads, brief_queue.queue_state.journal_lines(self.root)) if e["action"] == action]
 
     def ended(self):
         return json.loads((self.root / brief_queue.QUEUE).read_text())["entries"][0]
@@ -649,7 +648,7 @@ class TextsAndKinds(HeldQueue):
         self.assertEqual((code, err), (0, ""))
         self.assertEqual(self.entry()["settings"], {"first": "Implement {brief}, and say what you left out.", "continue": "Go on with {brief}."})
         self.assertEqual(self.texts(), ("Implement `b.md`, and say what you left out.\n", "Go on with `b.md`.\n"))
-        logged = json.loads((self.root / brief_queue.LOG).read_text().splitlines()[-1])
+        logged = json.loads(brief_queue.queue_state.journal_bytes(self.root).decode().splitlines()[-1])
         self.assertEqual((logged["action"], logged["settings"]["continue"]), ("set", "Go on with {brief}."))
         # One text of its own, the other the template's; and KEY= takes a text away again.
         self.assertEqual(self.run_queue("set", "waiting", "continue=")[0], 0)
@@ -750,7 +749,7 @@ class TheHold(HeldQueue):
         self.assertFalse(self.queue("resume")["resumed"])
         self.assertEqual(self.queue("next")["started"], "waiting")
         self.assertEqual(self.steps[-1], "waiting: setup-start")
-        actions = [json.loads(l)["action"] for l in (self.root / brief_queue.LOG).read_text().splitlines() if json.loads(l)["action"] != "transition"]
+        actions = [json.loads(l)["action"] for l in brief_queue.queue_state.journal_bytes(self.root).decode().splitlines() if json.loads(l)["action"] != "transition"]
         self.assertEqual([a for a in actions if a in ("hold", "held", "resume")], ["hold", "held", "held", "resume"])
 
 
@@ -890,8 +889,7 @@ class Reconciling(unittest.TestCase):
         return json.loads((self.root / brief_queue.QUEUE).read_text())
 
     def logged(self):
-        log = self.root / brief_queue.LOG
-        return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+        return [json.loads(line) for line in brief_queue.queue_state.journal_lines(self.root)]
 
     def queue(self, *args):
         out = io.StringIO()
@@ -972,7 +970,7 @@ class Reconciling(unittest.TestCase):
         self.assertIn("review on the landed line in state waiting for jobs: next is generation", second["next"])
         self.assertEqual((third["next"], "report" in second), ("removed: withdrawn", False))
         self.assertEqual([r["name"] for r in out["wouldReconcile"]], [self.original["name"]])
-        self.assertEqual(((self.root / brief_queue.QUEUE).read_bytes(), (self.root / brief_queue.LOG).exists(),
+        self.assertEqual(((self.root / brief_queue.QUEUE).read_bytes(), bool(brief_queue.queue_state.journal_bytes(self.root)),
                           (self.root / brief_queue.QUEUE).with_suffix(".lock").exists()), (before, False, False),
                          "a dry run takes no lock and writes neither the queue nor its log")
         text = self.queue("reconcile", "--dry-run")
@@ -1068,14 +1066,14 @@ class TheGeneratorRun(unittest.TestCase):
         self.assertEqual((out["brief"], out["waitingAt"], out["waitingFor"], steps), (entry["name"], "generate-start", "author", []),
                          "nothing starts for it, and nothing behind it either")
         self.assertIn("awaiting the landing of run author", out["next"])
-        self.assertFalse((self.home / brief_queue.LOG).exists(), "a wait changes nothing, so the log gets no line")
+        self.assertFalse(bool(brief_queue.queue_state.journal_bytes(self.home)), "a wait changes nothing, so the log gets no line")
         self.assertIn("awaiting the landing of run author", queue("status", "--json")["queue"][0]["waitingFor"])
         with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(brief_queue.main(["set", entry["name"], "generatorRun=author-2"], root=self.home), 1, "only `prove` names one")
             self.assertEqual(brief_queue.main(["set", entry["name"], "generatorRun=none"], root=self.home), 0)
         self.assertNotIn("generatorRun", brief_queue.read(self.home)["entries"][0])
         self.assertEqual((queue("next")["started"], steps), (entry["name"], [f"{entry['name']}: generate-start"]))
-        logged = [json.loads(line) for line in (self.home / brief_queue.LOG).read_text().splitlines()]
+        logged = [json.loads(line) for line in brief_queue.queue_state.journal_bytes(self.home).decode().splitlines()]
         self.assertEqual((logged[0]["action"], logged[0]["generatorRunRemoved"]["run"]), ("set", "author"))
 
 
@@ -1129,7 +1127,7 @@ class TheHandoverOfASession(unittest.TestCase):
                 mock.patch.object(brief_queue.single_run, "session_context", context):
             report = brief_queue.cmd_next(root, False)
         self.assertEqual(len(started), 1, report)
-        logged = json.loads((root / brief_queue.LOG).read_text().splitlines()[-1])
+        logged = json.loads(brief_queue.queue_state.journal_bytes(root).decode().splitlines()[-1])
         return report, started[0], brief_queue.read(root), logged, asked
 
     def test_a_domain_start_compacts_a_near_session_first_and_says_what_it_measured(self):
@@ -1218,8 +1216,7 @@ class Checkout(unittest.TestCase):
         return next(e for e in self.data()["entries"] if e["name"] == entry["name"])
 
     def logged(self):
-        log = self.root / brief_queue.LOG
-        return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+        return [json.loads(line) for line in brief_queue.queue_state.journal_lines(self.root)]
 
     def queue(self, *args, root=None, status=0):
         out, err = io.StringIO(), io.StringIO()
@@ -1309,7 +1306,7 @@ class TheReplayOneAfterTheOther(Checkout):
         self.assertEqual([(r["name"], r["assessment"], r["next"]) for r in out["entries"]],
                          [(self.original["name"], "original", "no review on the landed line: next is generation"),
                           (self.named["name"], SECOND, "no review on the landed line: next is generation")])
-        self.assertEqual(((self.root / brief_queue.QUEUE).read_bytes(), (self.root / brief_queue.LOG).exists(),
+        self.assertEqual(((self.root / brief_queue.QUEUE).read_bytes(), bool(brief_queue.queue_state.journal_bytes(self.root)),
                           (self.root / brief_queue.QUEUE).with_suffix(".lock").exists()), (before, False, False))
         self.assertEqual(subprocess.run(["jj", "--ignore-working-copy", "diff", "-r", "@", "--name-only"], cwd=self.root, capture_output=True,
                                         text=True).stdout, "", "no working copy was snapshotted")
@@ -1514,7 +1511,7 @@ class AConflictedLine(Checkout):
             self.assertEqual((out["conflicted"], list(out["conflictedCommits"].values())), (["shared.txt"], [["shared.txt"]]))
             self.assertIn("Resolve the conflict, or take the merge back", out["next"])
             self.assertIn(f"brief_queue.py {command[0]}` again", out["next"])
-        self.assertEqual(((self.root / brief_queue.QUEUE).read_bytes(), (self.root / brief_queue.LOG).exists(), self.starts, self.commits,
+        self.assertEqual(((self.root / brief_queue.QUEUE).read_bytes(), bool(brief_queue.queue_state.journal_bytes(self.root)), self.starts, self.commits,
                           self.commits_made(), (self.root / "llm-dlc/loops/waiting-brief.md").exists()),
                          (before, False, [], [], made, False), "no queue change, no log line, no step, no commit, and the inbox is left")
         # Reading is still allowed: a dry run lists the entries and what it would do once the line is whole.
@@ -1683,7 +1680,7 @@ class TheHandover(unittest.TestCase):
         report = self.data("report", "--json")
         self.assertEqual([(r["name"], r["state"], [x["run"] for x in r["runs"]]) for r in report],
                          [("other", "done", ["other"]), ("made-up-thing", "done", ["made-up-thing-setup", "made-up-thing"])])
-        actions = [json.loads(line)["action"] for line in (self.root / brief_queue.LOG).read_text().splitlines() if json.loads(line)["action"] != "transition"]
+        actions = [json.loads(line)["action"] for line in brief_queue.queue_state.journal_bytes(self.root).decode().splitlines() if json.loads(line)["action"] != "transition"]
         self.assertEqual(actions, ["defaults", "add", "add", "move", "start", "done", "start", "notes", "start", "done"])
         self.assertEqual(brief_queue.changed(self.root, [brief_queue.LOG]), [], "the log is committed with the queue's commits")
 
@@ -1780,10 +1777,10 @@ class TheHandover(unittest.TestCase):
         self.assertEqual([r["family"] for r in rows], ["tooling", "tooling", "waiting"], "the brief a list's generation wrote is for whom its list was")
         setup = json.loads((self.run_dir("prs-brief-setup") / "watch.json").read_text())
         self.assertEqual(setup["setup"]["brief"], "llm-dlc/loops/prs-brief.md")
-        actions = [json.loads(line)["action"] for line in (self.root / brief_queue.LOG).read_text().splitlines() if json.loads(line)["action"] != "transition"]
+        actions = [json.loads(line)["action"] for line in brief_queue.queue_state.journal_bytes(self.root).decode().splitlines() if json.loads(line)["action"] != "transition"]
         self.assertEqual(actions[:4], ["defaults", "add", "add", "start"])
         self.assertIn("brief", actions)
-        logged = [json.loads(line) for line in (self.root / brief_queue.LOG).read_text().splitlines()]
+        logged = [json.loads(line) for line in brief_queue.queue_state.journal_bytes(self.root).decode().splitlines()]
         self.assertEqual([e["caseRules"]["variation"] for e in logged if e["action"] == "brief"], [1], "the count is in the queue's log")
         self.assertEqual([e["earlierWork"]["proposalsNotNamed"] for e in logged if e["action"] == "brief"], [["EW-1"]], "and so is the lookup's")
 
@@ -1856,7 +1853,7 @@ class TheQueuesRecordsNameNoHome(unittest.TestCase):
                                          commit=lambda root, paths, title, body: messages.append((paths, title, body)))
         self.assertEqual(mark["blocker"]["why"], self.clean)
         self.assertEqual(data["deadLetter"][0]["deadLetter"]["blocker"]["why"], self.clean, "the queue's own file keeps it clean")
-        log = (self.tmp / brief_queue.LOG).read_text()
+        log = brief_queue.queue_state.journal_bytes(self.tmp).decode()
         self.no_home(log)
         first, second = [json.loads(line) for line in log.splitlines()]
         self.assertEqual(first["changed"], ["llm-dlc/loops/pr-x-brief.md", "~/code/briefs/pr-x.md"])

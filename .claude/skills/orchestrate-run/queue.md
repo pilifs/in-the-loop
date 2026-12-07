@@ -5,7 +5,8 @@ two briefs, and again after a compaction. What [`SKILL.md`](SKILL.md) says of ev
 
 When the user queues briefs, they run one after the other, each as a run of this skill with a setup phase first.
 The queue is data, not your memory: [`llm-dlc/tools/brief_queue.py`](../../../llm-dlc/tools/brief_queue.py)
-keeps it in `llm-dlc/loop-summaries/queue.json`, logs every change to the committed `llm-dlc/loops/queue.jsonl`,
+keeps it in `llm-dlc/loop-summaries/queue.json`, logs every change to the committed `llm-dlc/loops/queue-journal/`
+(a file a line since 2026-12-07; the lines before are in `llm-dlc/loops/queue.jsonl`, frozen),
 and does the handover between two briefs. Any session may add, move or remove a brief; a session that takes the
 watcher's place reads `brief_queue.py status` and carries on.
 

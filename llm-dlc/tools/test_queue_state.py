@@ -128,28 +128,45 @@ class DurableQueue(unittest.TestCase):
                 q.recover_audit(root)
                 q.recover_audit(root)
                 self.assertEqual(q.read(root)["entries"], [] if cut == "before state" else changed["entries"])
-                journal = root / q.JOURNAL
-                records = [json.loads(line) for line in journal.read_bytes().splitlines()] if journal.exists() else []
+                records = q.journal_rows(root)
                 self.assertEqual(len(records), int(cut != "before state"))
+                self.assertFalse((root / q.JOURNAL).exists(), "the frozen log is never written")
                 self.assertFalse(q.intent(root).exists())
 
-    def test_another_append_completes_a_torn_audit_row_before_its_command(self):
+    def test_an_intent_from_before_the_folder_writes_only_the_rows_the_log_lacks(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             doc = {"version": 1, "entries": [], "defaults": {}}
             q.write(root, doc)
-            changed = {**doc, "entries": [q.new_entry("sample")]}
-            recover = q.recover_audit
+            changed = {**doc, "entries": [q.new_entry("sample"), q.new_entry("other")]}
             with mock.patch.object(q, "recover_audit", side_effect=[None, InterruptedError("killed after write")]):
                 with self.assertRaises(InterruptedError):
                     q.write(root, changed, before=doc)
-            row = json.loads(q.intent(root).read_bytes())["rows"][0]
-            journal = root / q.JOURNAL
-            journal.parent.mkdir(parents=True, exist_ok=True)
-            journal.write_bytes(json.dumps(row, ensure_ascii=False).encode()[:23])
+            plan = json.loads(q.intent(root).read_bytes())
+            first, second = plan["rows"]
+            # The intent as it was written until 2026-12-07, with the first row already appended to the one file.
+            q.intent(root).write_text(json.dumps({k: plan[k] for k in ("before", "after", "rows")} | {"offset": 0, "inode": None}))
+            (root / q.JOURNAL).parent.mkdir(parents=True, exist_ok=True)
+            (root / q.JOURNAL).write_bytes(q.row_bytes(first))
             q.append_command(root, {"action": "move", "name": "sample"})
-            recover(root)
-            self.assertEqual([json.loads(l) for l in journal.read_bytes().splitlines()], [row, {"action": "move", "name": "sample"}])
+            q.recover_audit(root)
+            self.assertEqual(q.journal_rows(root), [first, {"action": "move", "name": "sample"}, second])
+            self.assertFalse(q.intent(root).exists())
+
+    def test_each_line_is_a_file_named_after_every_line_before_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / q.JOURNAL).parent.mkdir(parents=True)
+            (root / q.JOURNAL).write_text('{"action": "add", "name": "old"}\n')
+            with mock.patch.object(q.time, "time_ns", return_value=1_796_681_654_000_000_000):  # one instant for all
+                for n in range(3):
+                    q.append_command(root, {"action": "set", "name": f"e{n}"})
+            names = [str(p.relative_to(root)) for p in q.journal_files(root)]
+            self.assertEqual(len(set(names)), 3)
+            self.assertTrue(all(q.JOURNAL_NAME.fullmatch(n.removeprefix(q.JOURNAL_DIR + "/")) for n in names), names)
+            self.assertEqual([r["name"] for r in q.journal_rows(root)], ["old", "e0", "e1", "e2"])
+            self.assertEqual([p.read_bytes().count(b"\n") for p in q.journal_files(root)], [1, 1, 1], "a file holds one line")
+            self.assertFalse(list((root / q.QUEUE).parent.glob(".journal.*")), "no partial file is left")
 
     def test_old_removed_names_cannot_collapse_during_merge(self):
         gone = {**q.new_entry("sample"), "state": "removed"}

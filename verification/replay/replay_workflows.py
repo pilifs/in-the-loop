@@ -45,7 +45,7 @@ def worker():
     for case in corpus["queue"]:
         # Separate stores for independent cases. A sequence keeps its on-disk state across commands.
         store = Path("/work") / case["name"]
-        state, journal = store / queue.QUEUE, store / queue.LOG
+        state = store / queue.QUEUE
         state.parent.mkdir(parents=True)
         state.write_text(json.dumps(case["before"]))
         for name, obj in case.get("files", {}).items():
@@ -62,7 +62,7 @@ def worker():
                     patch.object(queue, "enclosing_run", return_value={"run": occurred["run"]} if "run" in occurred else None):
                 args = step["argv"]
                 observed = invoke("brief_queue.py", args, lambda: queue.main(args, root=store))
-            events = [json.loads(line) for line in journal.read_text().splitlines()] if journal.exists() else []
+            events = [json.loads(line) for line in queue.queue_state.journal_lines(store)]
             historical = [event for event in events if event["action"] != "transition"]
             if occurred and (not historical or any(historical[-1].get(k) != v for k, v in occurred.items())):
                 raise ValueError(f"{case['name']}: emitted event disagrees with journal line {step['line']}: {events[-1:]}")

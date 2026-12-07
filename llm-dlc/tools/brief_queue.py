@@ -8,7 +8,10 @@ after the current run. The queue is now data any session reads, the message is t
 between two briefs is one command.
 
   llm-dlc/loop-summaries/queue.json   the queue as it stands (gitignored: it changes too often to commit)
-  llm-dlc/loops/queue.jsonl           every change to it, one JSON line each, committed with the queue's own commits
+  llm-dlc/loops/queue-journal/        every change to it, one JSON line each, a file a line (DAY/TIME-DIGEST.json, so
+                                      that two sessions' lines never conflict), committed with the queue's own commits;
+                                      the lines before 2026-12-07 are in llm-dlc/loops/queue.jsonl, frozen. Read the
+                                      whole log with queue_state.journal_rows (`queue_history.py --root .`)
   ~/code/scripts/analysis/queue/      the inbox (BRIEF_QUEUE_INBOX overrides it): a brief copied or linked here is
                                       added by the next `inbox` or `next`, in the order the files were put there
 
@@ -202,7 +205,7 @@ import single_run
 
 REPO = Path(__file__).resolve().parents[2]
 from queue_state import QUEUE, Landed, last_kind_of, read, watcher_root
-LOG = project_pr.SUBMISSION_LOG  # llm-dlc/loops/queue.jsonl: a landing reads it too (landing.py, submission_sides)
+LOG = project_pr.SUBMISSION_LOG  # llm-dlc/loops/queue-journal, what a queue commit names; a landing reads it too
 SELF_COMMISSION = re.compile(r"brief_queue\.py\s+add\b|/orchestrate-run\b|single_run\.py\s+start\b")
 STEPS_GENERATE = ("generate-start", "generate-land", "brief")  # then the brief is queued (generatedBrief)
 STEPS_SETUP = ("setup-start", "setup-land", "notes")
@@ -1308,7 +1311,7 @@ def standing(root: Path, directory: Path) -> dict:
     submission back (withdrawn_submission)."""
     folder = root / directory
     return {"files": {str(p.relative_to(root)) for p in folder.rglob("*") if p.is_file()} if folder.is_dir() else set(),
-            "log": (root / LOG).stat().st_size if (root / LOG).is_file() else 0}
+            "journal": {str(p.relative_to(root)) for p in queue_state.journal_files(root)}}
 
 
 def on_the_line(root: Path, paths: list[str]) -> bool:
@@ -1349,12 +1352,12 @@ def withdrawn_submission(root: Path, directory: Path, name: str, stood: dict, re
         request.unlink(missing_ok=True)
         with contextlib.suppress(OSError):
             request.parent.rmdir()
-    log_file = root / LOG
-    if log_file.is_file() and log_file.stat().st_size > stood["log"]:
-        raw = log_file.read_bytes()
-        added = raw[stood["log"]:].decode(errors="replace").splitlines(keepends=True)
-        mine = lambda text: text.strip().startswith("{") and json.loads(text).get("name") == name and json.loads(text).get("action") == "add"
-        log_file.write_bytes(raw[:stood["log"]] + "".join(l for l in added if not mine(l)).encode())
+    for path in queue_state.journal_files(root):
+        if str(path.relative_to(root)) in stood["journal"]:
+            continue
+        row = next(iter(queue_state.parsed_rows(path.read_text(errors="replace").splitlines())), {})
+        if row.get("name") == name and row.get("action") == "add":
+            path.unlink()
     return kept
 
 
@@ -2977,7 +2980,7 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
     # What this call did is in the log: committed now, so that the default workspace is left clean. Not into a line
     # a step has left with an unresolved conflict (a landing that failed half-way).
     commit_log(root, report, "Record the brief queue's handover",
-               "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it "
+               "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it "
                "took, the runs it started, the briefs it finished, and the entries it settled as reported.")
     return report
 
@@ -3066,7 +3069,7 @@ def cmd_reconcile(root: Path, dry_run: bool) -> dict:
                   entries=reconcile_rows(root, data, landed, {e["name"] for e, _, _ in found}))
     if not dry_run:
         commit_log(root, report, "Record the brief queue's reconciliation",
-                   "The brief queue's log (llm-dlc/loops/queue.jsonl) records the entries `brief_queue.py reconcile` "
+                   "The brief queue's log (llm-dlc/loops/queue-journal/) records the entries `brief_queue.py reconcile` "
                    "settled as reported: their reviews were on the landed line already, so no run was started for them.")
     return report
 
@@ -3149,7 +3152,7 @@ def cmd_sessions(root: Path, *, session: str | None = None, brief: str | None = 
     workspace it reads the watcher's. A row from before the queue kept its sessions record says `reconstructed`."""
     root = root if (root / QUEUE).is_file() else watcher_root(root)
     data = read(root)
-    lines = session_record.read_log(root / LOG)
+    lines = queue_state.journal_rows(root)
     every = [p.parent.name.removeprefix("single-") for p in sorted((root / "llm-dlc" / "loop-summaries").glob("single-*/watch.json"))]
 
     def record(run: str) -> dict:

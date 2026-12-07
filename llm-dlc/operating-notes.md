@@ -701,8 +701,11 @@ merge that conflicts in real work and says in which files. Two ways on:
   1. make the merge of the line's last commit and the workspace's:
      `jj rebase -r @ -d @- -d WORKSPACE@-` (the working-copy change becomes the merge; the words for making a new
      change would set off the commit hook, see below);
-  2. run `python3 llm-dlc/tools/sync.py regenerate`, which settles the generated trace files and lists every other
-     conflict;
+  2. run `python3 llm-dlc/tools/merge_resolution.py resolve`, which settles every conflict that needs no judgment
+     (`--dry-run` says what it would do): the generated trace files by `sync.py regenerate` (a session's manifest
+     becomes the union of both sides), `lib/tests/costs.json` rendered again, the frozen queue log's lines from both
+     sides in time order, both sides' entries of `verification/findings.md`, and the script inventory and the
+     review candidates rendered again. It lists what is left, with the commit of each side that last changed it;
   3. resolve what it lists, and nothing else;
   4. run the tests of what came in (`python3 lib/tools/test_costs.py run --changed`);
   5. commit the merge with `sync.py commit`, saying what met and how it was settled;
@@ -725,10 +728,17 @@ taken back for it (03:10Z, 14:36Z, 21:16Z) and resolved by hand, each time by ta
   submission (a source disposition, reused evidence, a first stop), the landing takes the run's side for that file
   and names it in the merge's message and in its result (`submissionReviews`). It decides by content alone: the
   placeholder rendered again from the `comparison.json` beside it, byte for byte, or the digest the queue's log
-  recorded when `prove` wrote the file (a `wrote` line of `llm-dlc/loops/queue.jsonl`).
+  recorded when `prove` wrote the file (a `wrote` line of the queue's log).
 - Anything else at a review's path is somebody's work, and the merge is taken back as before: a text one byte off,
   a review the watcher published on the line (`project-publish`), a plan, a file the line deleted. Don't make a
   review "match" to get a landing through; settle it as above.
+
+**After any merge or rebase you make by hand, run `merge_resolution.py resolve` before touching a conflict**, in
+whatever workspace it is (`--workspace PATH`). Editing a generated file, a session's manifest, `costs.json` or a
+journal's conflict by hand is a mistake: on 2026-12-07 the watcher's manifest was resolved by taking the line's side
+after a merge was rebased in `merge-fixes`, which dropped a sealed log from it, and another commit (`vzrysuls`) had
+to list it again. The queue's own log no longer conflicts at all: each line is a file of its own since 2026-12-07
+(`llm-dlc/loops/queue-journal/`), and only a merge of lines still appended to the frozen `queue.jsonl` meets there.
 
 A session's manifest that both lines wrote is not such a conflict any more, nor are its summary and metrics when
 both lines rendered them: `sync.py regenerate` merges the first as a union and renders the other two from it, and
