@@ -36,6 +36,29 @@ class PublicReleaseFrames(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "enabled peer step"):
             check.account(None, only)
 
+    def test_index_keeps_the_occupied_and_empty_result_and_control_together(self):
+        counts = {name: {"completePaths": n, "prefixes": n+2, "labelledPrefixEdges": n+1}
+                  for name,n in (("A",7),("B",7),("empty",3))}
+        receipt = "runs/test/release-from-entry.json"
+        result = {"profile":check.PROFILE,"byClaim":{},"scope":"public entries","receipt":receipt,
+                  "coverage":{"cases":counts}}
+        for ident, kind, control in (("q15","occupied","q4"),("q16","empty","q3")):
+            part = check.claim_coverage(counts, kind, receipt, control)
+            result["byClaim"][ident] = part
+            row = {"id":ident,"conditionalScope":"public entries, "+kind+" slot","control":control,"conditionalCoverage":part}
+            self.assertEqual(check.coverage_for_question(result,row),part)
+            self.assertIsNone(check.coverage_for_question(result,{**row,"control":"other"}))
+            self.assertIsNone(check.coverage_for_question(result,{**row,"conditionalScope":"public entries, other slot"}))
+            changed = {**part, "prefixes":0}
+            self.assertIsNone(check.coverage_for_question({**result,"byClaim":{ident:changed}},
+                                                         {**row,"conditionalCoverage":changed}))
+
+    def test_callback_parks_and_keeps_the_unstarted_peer_frame(self):
+        state = check.expected_state("A", (6, 0), ("L", 11, 0, "L"))
+        self.assertEqual(state["events"], [["L","typed","A","i","r"]])
+        self.assertEqual(state["frames"][0][-1], ["typed", 0, ["A@i","r"], []])
+        self.assertEqual(state["frames"][1], [["release", 0, ["r",check.TOP], []]])
+
 
 if __name__ == "__main__":
     unittest.main()
