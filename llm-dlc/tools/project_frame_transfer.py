@@ -18,6 +18,7 @@ PROFILE = "compiled-pool-link-transfer/v1"
 SCOPE = "two compiled steps from the registered post-exchange entry, sequentially consistent"
 EXCHANGE_PROFILE = "compiled-pool-link-transfer/v2"
 EXCHANGE_SCOPE = "three compiled steps from the two registered atomic call sites, sequentially consistent"
+CALLBACK_PROFILE = "compiled-double-release-entry/v1"
 
 
 def require(condition, reason):
@@ -455,6 +456,13 @@ def attach(root, pair, review, view):
     if not config:
         return
     question = load(within(directory, config))
+    if question.get("schema") == CALLBACK_PROFILE:
+        from project_callback_entry import attach as attach_callback
+        try:
+            attach_callback(root, pair, review, view, question, within(directory, config))
+        except (KeyError, IndexError, TypeError, StopIteration, BadZipFile, OSError) as exc:
+            raise Problem(f"incomplete collected callback-entry proof: {exc}") from exc
+        return
     if question.get("schema") not in (PROFILE, EXCHANGE_PROFILE):
         raise Problem("unsupported registered frame-transfer question")
     claims = [c for c in review["claims"] if c["id"] == question["question"]]
@@ -492,6 +500,9 @@ def attach(root, pair, review, view):
 def render(result):
     if not result:
         return []
+    if result.get("profile") == CALLBACK_PROFILE:
+        from project_callback_entry import render as render_callback
+        return render_callback(result)
     coverage = result["coverage"]
     if result.get("profile") == EXCHANGE_PROFILE:
         lines = [

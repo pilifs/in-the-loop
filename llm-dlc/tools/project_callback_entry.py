@@ -4,16 +4,16 @@ from dataclasses import asdict
 from io import BytesIO
 import gzip
 import json
+from math import comb
 import os
 from pathlib import Path
 from zipfile import ZipFile
 
 from project_evidence import JobOutput, digest, job_setup, load, within
 from project_pr import Problem, folder
-from project_frame_transfer import permission_graph, require, unchanged_controls
+from project_frame_transfer import CALLBACK_PROFILE as PROFILE, permission_graph, require, unchanged_controls
 from slot_permission import ACTIONS, State
 
-PROFILE = "compiled-double-release-entry/v1"
 ACTORS = "LR"
 ROOT_NODE = ("-", 0, 0, "")
 
@@ -79,6 +79,10 @@ def enabled(initial, node):
 
 def account(initial, rows, graph):
     """Count all concrete labelled paths by depth, matching states before merging their multiplicities."""
+    if initial:
+        selected = ACTIONS.index("select link " + initial)
+        require(graph.get((State().number(), selected)) == observation(initial, ROOT_NODE)[1],
+                "initial marked cell lacks its collected installation predecessor")
     path_counts = {ROOT_NODE: 1}
     visited, model_states, model_edges = set(), set(), set()
     completed = Counter()
@@ -88,7 +92,8 @@ def account(initial, rows, graph):
         for node, ways in path_counts.items():
             key = identity(node)
             expected, before = observation(initial, node)
-            require(key in rows and rows[key]["state"] == expected, f"wrong frame, slot or typed event at {key}")
+            require(key in rows and json.dumps(rows[key]["state"], sort_keys=True) == json.dumps(expected, sort_keys=True),
+                    f"wrong frame, slot or typed event at {key}")
             visited.add(key)
             model_states.add(before.number())
             successors = dict(enabled(initial, node))
@@ -113,6 +118,13 @@ def account(initial, rows, graph):
         path_counts = later
     require(visited == set(rows), "unreachable or missing concrete states")
     require(set(completed) == {"L/LR", "L/RL", "R/LR", "R/RL"}, "missing endpoint order for a first exchanger")
+    # Fix the first exchange and the last endpoint. The remaining private instructions retain their order.
+    leader_steps, peer_steps = (11 if initial else 5), 5
+    for leader, other in (("L", "R"), ("R", "L")):
+        middle = leader_steps + peer_steps - 2
+        require(completed[f"{leader}/{leader}{other}"] == comb(middle, leader_steps - 1)
+                and completed[f"{leader}/{other}{leader}"] == comb(middle, leader_steps - 2),
+                "endpoint multiplicities differ from the two instruction lengths")
     summary = {"statesWithHistory": len(visited), "edgesBetweenStates": sum(len(r["next"]) for r in rows.values()),
                "prefixes": prefixes, "labelledPrefixEdges": edges, "completePaths": sum(completed.values()),
                "firstExchangeAndEndpointOrder": dict(sorted(completed.items()))}
@@ -207,3 +219,188 @@ def corruptions(cases, graph):
         else:
             raise Problem(f"accepted negative control {name}")
     return failures
+
+
+def attach(root, pair, review, view, q, qfile):
+    recognized = list(q["claims"].values())
+    claims = {row["id"]: row for row in review["claims"] if row["id"] in recognized}
+    require(set(claims) == set(recognized) and len(recognized) == 2, "missing occupied or empty registration")
+    records = [c["sides"]["fix"].get("conditionalTransfer") for c in claims.values()]
+    if not any(records):
+        return
+    require(all(records) and records[0] == records[1], "the two cases need the same original collector")
+    receipt_path = Path(records[0]["receipt"])
+    require(len(receipt_path.parts) == 3 and receipt_path.parts[0] == "runs" and receipt_path.name == "callback-entry.json",
+            "callback evidence is outside its own run")
+    job = receipt_path.parts[1]
+    attempt, = (a for a in review["attempts"] if a["job"] == job)
+    location = next(j.get("result") for j in view["jobs"] if j["id"] == job)
+    require(location and location.get("where") not in ("staged", "staged-elsewhere"), "collect the callback job first")
+    collected = JobOutput(root, job, location)
+    receipt = collected.receipt
+    source = receipt["sourceCommit"]
+    require(attempt["receiptSha256"] == digest(collected.raw) and attempt["sourceCommit"] == source
+            and attempt["status"] == receipt["status"] == "passed" and receipt["fulfillment"]["state"] == "fulfilled"
+            and receipt["job"]["spec"]["case"] == pair["entry"], "unfulfilled or foreign callback job")
+    case = folder(pair)
+    base = case / receipt_path.parent
+
+    def output(name):
+        return collected.output(str(base / name))
+
+    def pinned(ref):
+        raw = within(root, ref["path"]).read_bytes()
+        require(digest(raw) == ref["sha256"], "different registered input " + ref["path"])
+        return raw
+
+    def source_file(path):
+        raw = (root / path).read_bytes()
+        require(job_setup.shown(source, str(path)) == raw, "registration differs at the job source: " + str(path))
+        return raw
+
+    source_file(qfile.relative_to(root))
+    for name in ("plan", "handoff"):
+        require(q[name]["path"] == str(case / (name + ".json")) and
+                source_file(case / (name + ".json")) == pinned(q[name]), "different registered " + name)
+    plan, handoff = (json.loads(pinned(q[k])) for k in ("plan", "handoff"))
+    reg = plan["registration"]
+    require(q["revisions"] == plan["revisions"] == review["revisions"] == handoff["revisions"]
+            and q["domain"] == reg["twoReleaseEntry"] and q["domain"]["claimIds"] == recognized
+            and q["domain"]["initialSlot"] == ["A(i)", "B(i)", "empty"]
+            and q["domain"]["actors"] == q["domain"]["firstExchange"] == ["L", "R"]
+            and q["roles"] == {r: e["task"] for r, e in plan["environments"].items()}
+            and q["publicEntry"] == reg["wholeCallerStop"], "different claim domain, model or public-entry stop")
+    inputs = {f["path"]: f for f in q["frozen"].values()}
+    require(set(inputs) == {"examples/tools/targets/frame_transfer.py", "examples/tools/targets/callback_entry.py"},
+            "missing frozen original instruction executor")
+    for ref in inputs.values():
+        require(ref in reg["repairedView"]["assets"] and source_file(Path(ref["path"])) == pinned(ref),
+                "different frozen instruction executor")
+    evidence = json.loads(output(receipt_path.name))
+    require(evidence["schema"] == PROFILE and evidence["job"] == job and evidence["sourceCommit"] == source
+            and evidence["questionSha256"] == digest(qfile.read_bytes())
+            and evidence["planSha256"] == q["plan"]["sha256"] == review["planSha256"]
+            and evidence["entry"] == q["domain"]["entry"] and evidence["implementationSides"] == ["fix"]
+            and evidence["revisions"] == q["revisions"] and evidence["scope"] == q["scope"] == records[0]["scope"]
+            and evidence["publicEntry"] == q["publicEntry"] and evidence["wholeCaller"] == "open"
+            and evidence["javaScheduleDenominator"] is None and evidence["claims"] == q["claims"]
+            and evidence["subject"] == q["subject"] and evidence["model"] == q["model"]
+            and evidence["unchangedControls"] == q["independentControls"] and records[0]["status"] == "established",
+            "callback result belongs to a different scope or attempt")
+    steps = [step["run"].split() for step in receipt["job"]["spec"]["steps"] if step.get("phase") == "proof"]
+    require(["python3", str(case / "public/adapter/typed_returns.py"), evidence["workKey"],
+             evidence["questionSha256"]] in steps, "the original job did not run the registered callback check")
+    old = q["previous"]
+    old_packet = json.loads(pinned(old["qualification"]))
+    old_binding = json.loads(pinned(old["bindings"]))
+    require(old["qualification"] == reg["predecessor"]["result"] and old_packet["claim"] == "q9"
+            and old_packet["status"] == "established" and old_packet["revisions"] == q["revisions"]
+            and old_packet["bindingsSha256"] == old["bindings"]["sha256"]
+            and old_binding["returnClassesSha256"] == old["classes"]["sha256"]
+            and old_binding["loaderObservationSha256"] == old["loader"]["sha256"]
+            and old_binding["jdk"] == handoff["jdk"], "different qualified exchange or defining deployment")
+    require(set(evidence["sha256"]) == {"callback-classes.zip", "callback-prefixes.json.gz", "callback-loader.txt"}
+            and all(digest(output(n)) == sha for n, sha in evidence["sha256"].items()), "callback output bytes differ")
+    with ZipFile(BytesIO(output("callback-classes.zip"))) as archive:
+        require(len(archive.infolist()) == 4 and set(archive.namelist()) == set(q["domain"]["classesInFix"]),
+                "wrong callback archive membership")
+        classes = {n[:-6]: archive.read(n) for n in archive.namelist()}
+    with ZipFile(BytesIO(pinned(old["classes"]))) as archive:
+        require(len(archive.infolist()) == 3 and set(archive.namelist()) ==
+                {q[k] + ".class" for k in ("owner", "interface", "implementation")} and
+                all(archive.read(n) == classes[n[:-6]] for n in archive.namelist()), "three-class predecessor differs")
+    require(evidence["binding"] == check_binding(classes, output("callback-loader.txt"), q, handoff, old_binding),
+            "wrong compiled path, bridge or typed target")
+    model = q["model"]
+    cover = json.loads(pinned(model["result"]))["exploration"]["successorCover"]
+    require(cover == json.loads(pinned(model["cover"]))["successorCover"] and cover["semanticStates"] == 160
+            and cover["enabledTransitions"] == 656 and cover["implementationSides"] == [], "wrong abstract denominator")
+    graph = permission_graph(pinned(model["states"]).decode(), cover)
+    cases = json.loads(gzip.decompress(output("callback-prefixes.json.gz")))
+    counts = coverage(cases, graph)
+    require(counts == evidence["coverage"], "prefix counts or endpoint orders differ")
+    faults = corruptions(cases, graph)
+    faults.update({"wrong-bridge-target": f"unbound typed target at {q['callback']}(L{q['argument']};)V PC 5",
+                   "inverted-null-branch": "unsupported releaseToPool instruction at PC 17"})
+    require(set(faults) == set(q["controls"]["mutations"]) and faults == evidence["refused"],
+            "an identity, missing edge, entry-count or bytecode mutation was accepted")
+    first = json.loads(pinned(q["publicEntry"]))["firstOperation"]
+    require("Thread.<init>()" in first, "original public-entry stop differs")
+    public_entry = {"status": "open", "firstOperation": first,
+                    "receipt": os.path.relpath(root / q["publicEntry"]["path"], root / case)}
+    outside = {"typed": "PoolFixture$Pool.releasePooled(BufferRecycler) PC 0, before the body",
+               "empty": "original releaseToPool() returned normally at PC 27"}
+    require(evidence["firstOutside"] == outside, "different compiled endpoint")
+    result = {"profile": PROFILE, "status": "established", "scope": q["scope"], "job": job, "sourceCommit": source,
+              "collectorSha256": attempt["receiptSha256"], "receipt": str(receipt_path),
+              "receiptSha256": digest(output(receipt_path.name)), "coverage": counts, "byClaim": {},
+              "bindings": str(receipt_path.parent / "callback-classes.zip"),
+              "returnTypeEvidence": str(receipt_path.parent / "callback-loader.txt"),
+              "prefixGraph": str(receipt_path.parent / "callback-prefixes.json.gz"), "mutationsRejected": len(faults),
+              "publicEntry": public_entry, "firstOutside": outside, "implementationSides": ["fix"],
+              "javaScheduleDenominator": None, "wholeCaller": "open",
+              "remainingPremises": ["Reach both prepared frames after safe publication.",
+                                    "Linkage, casts and call-frame allocation succeed. Only the two exchanges write.",
+                                    "Effects after typed entry, reentry, other writers, weaker memory orders and arbitrary histories remain open."]}
+    by_question = {a["id"]: a for a in review["qualifiedQuestions"]}
+    for kind, ident in q["claims"].items():
+        claim = claims[ident]
+        require(claim["id"] == ident and claim["role"] == "Formal obligation" and claim["subjectId"] == q["subject"]
+                and claim["implementationSides"] == ["fix"] and claim["control"] == q["control"][ident]
+                and set(claim["requiresRoles"]) == {"compile", "observation", "checker"}
+                and claim["sides"]["fix"]["receipt"] == str(receipt_path), "unregistered conditional side or control")
+        unchanged_controls({**q, "control": claim["control"]}, claim, review, job)
+        names = ["A", "B"] if kind == "occupied" else ["empty"]
+        detail = {k: sum(counts["cases"][n][k] for n in names) for k in ("completePaths", "prefixes", "labelledPrefixEdges")}
+        summary = {"initialSlots": names, **detail, "maxEntriesAtAnyPrefix": int(kind == "occupied"),
+                   "entriesAtEndpoint": int(kind == "occupied"), "control": claim["control"], "receipt": str(receipt_path)}
+        result["byClaim"][ident] = summary
+        fixed = claim["sides"]["fix"]
+        fixed.update(kind="conditional compiled-step proof", conclusion="established", conditionalCoverage=summary,
+                     publicEntry=public_entry)
+        fixed.pop("blocker", None)
+        parent = claim["sides"]["parent"]
+        parent["conclusion"] = "outside the registered repaired interval"
+        qualified = by_question[ident]
+        qualified.update(verdict="established", expectedRelation="conditional preservation on fix",
+                         evidenceClass="conditional compiled-step proof", firstOperation=None, publicEntry=public_entry,
+                         conditionalScope=q["scope"] + ", " + kind + " slot", entryConditions=evidence["entry"],
+                         conditionalCoverage=summary)
+        qualified["sides"]["fix"].update(outcome="established", receipt=str(receipt_path))
+        qualified["sides"]["parent"]["outcome"] = parent["conclusion"]
+    review["conditionalFrameTransfer"] = result
+    review["evidenceClasses"] = dict(Counter(r["evidenceClass"] for r in review["qualifiedQuestions"]))
+    review["metrics"]["sideConclusions"] = dict(Counter(s["kind"] for c in review["claims"] for s in c["sides"].values()))
+    review["summary"] = (f"With two prepared releases on the repaired recycler, one installed recording pool received "
+                         f"exactly one typed entry on every completed path. An empty recycler returned silently on both "
+                         f"actors. The check covered {counts['completePaths']:,} complete instruction orders and "
+                         f"{counts['prefixes']:,} prefixes. The paired JVM controls and the earlier public histories "
+                         f"have separate results below.")
+
+
+def render(result):
+    counts = result["coverage"]
+    lines = ["## Two repaired releases through typed callback entry", "",
+             "With A or B installed, the first exchanging actor reached that exact pool with the original recycler. "
+             "Every prefix had at most one entry for the installation. Its peer could return before or after the "
+             "winner entered the typed callback. With an empty cell both actors returned silently. "
+             f"[Collected proof]({result['receipt']})", "",
+             "| Initial cell | Complete orders | Prefixes | Actor-labelled prefix edges | Typed entries per completed path |",
+             "|---|---:|---:|---:|---:|"]
+    for name in ("A", "B", "empty"):
+        c = counts["cases"][name]
+        lines.append(f"| {name} | {c['completePaths']:,} | {c['prefixes']:,} | {c['labelledPrefixEdges']:,} | "
+                     f"{int(name != 'empty')} |")
+    return [*lines, "",
+            f"Every step executes one original instruction. The checker kept the peer enabled after typed entry, "
+            f"rejected {result['mutationsRejected']} deliberate alterations, and matched {counts['projectedEdges']} "
+            f"distinct labelled transitions and {counts['projectedStates']} states in the 656-edge, 160-state "
+            f"permission model. Empty exchanges retain their actor label. "
+            f"[Concrete frame graph]({result['prefixGraph']})", "",
+            "The two clearing exchanges require sequential consistency and the same safely published, initialized "
+            "receiver. The actual defining loader accepted both recording pools and the original recycler. "
+            f"[JVM observations]({result['returnTypeEvidence']}) · [Four bound classes]({result['bindings']})", "",
+            "The occupied path stops before the first instruction of the typed callback. A cast, linkage or allocation "
+            "failure could leave a cleared slot without a typed entry. The empty path reaches the original return "
+            "at PC 27. Deriving the entry frames from public calls first stops at thread construction in "
+            f"`PoolPrefix$Other.<init>`. [Original strict stop]({result['publicEntry']['receipt']})", ""]
