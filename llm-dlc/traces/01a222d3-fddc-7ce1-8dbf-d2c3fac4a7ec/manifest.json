@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T22:11:03.758Z",
-  "duration_seconds": 800714,
+  "ended": "2026-12-07T22:12:44.140Z",
+  "duration_seconds": 800814,
   "stats": {
     "turns": 76,
-    "api_calls": 2871,
-    "tool_calls": 5797,
+    "api_calls": 2877,
+    "tool_calls": 5810,
     "tool_errors": 158,
     "compactions": 7,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7880753,
-      "output_tokens": 1305391,
-      "cache_read_input_tokens": 885796992,
+      "input_tokens": 7883588,
+      "output_tokens": 1309379,
+      "cache_read_input_tokens": 889076480,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2975,
-    "exec": 2647,
+    "Bash": 2982,
+    "exec": 2653,
     "wait": 111,
     "apply_patch": 41,
     "sleep": 10,
@@ -174,24 +174,24 @@
     {
       "index": 7,
       "started": "2026-12-07T20:11:00.599Z",
-      "ended": "2026-12-07T22:11:03.758Z",
+      "ended": "2026-12-07T22:12:44.140Z",
       "turns": 2,
-      "api_calls": 398,
+      "api_calls": 404,
       "usage": {
-        "input_tokens": 400287,
-        "output_tokens": 158330,
-        "cache_read_input_tokens": 123079936,
+        "input_tokens": 403122,
+        "output_tokens": 162318,
+        "cache_read_input_tokens": 126359424,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 543092
+      "peak_context_tokens": 550046
     }
   ],
   "log": {
-    "sha256": "1a3c41ec804745fce5f61d64707fc2e2a68e841f08dee10c54dbb63135e93d85",
-    "bytes": 47724442,
-    "lines": 21688,
-    "gzip_bytes": 9145296,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/1a3c41ec804745fce5f61d64707fc2e2a68e841f08dee10c54dbb63135e93d85.jsonl.gz"
+    "sha256": "672d7f96a10f6b2aec9471391db4e350be9f39b571a3b5e4166cdf92831af8a7",
+    "bytes": 47798362,
+    "lines": 21737,
+    "gzip_bytes": 9155457,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/672d7f96a10f6b2aec9471391db4e350be9f39b571a3b5e4166cdf92831af8a7.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5626,6 +5626,14 @@
       "summary": "Move in-the-loop-storage-hardening on the brief queue",
       "body": "in-the-loop-storage-hardening (queued) is moved after in-the-loop-proof-storage-current-drive on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "1a3c41ec804745fce5f61d64707fc2e2a68e841f08dee10c54dbb63135e93d85"
+    },
+    {
+      "change_id": "tmorknqqrqyvlotpounnrksyvkropukm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family proof-follow-ups",
+      "body": "`brief_queue.py families park`: the family proof-follow-ups is given no turn until the queue entry in-the-loop-storage-hardening is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's order (2026-12-07 ~20:25Z, through the advisor; storage released by the user ~22:15Z): after transfer-10, storage-current-drive, then storage-hardening, then proof-follow-ups. proof-follow-ups has started (generate) and cannot be moved behind them, so its family waits for storage-hardening instead of transfer-10.",
+      "log_sha256": "672d7f96a10f6b2aec9471391db4e350be9f39b571a3b5e4166cdf92831af8a7"
     }
   ],
   "logs": {
@@ -6089,6 +6097,12 @@
       "bytes": 44972288,
       "lines": 20077,
       "gzip_bytes": 8672785,
+      "url": null
+    },
+    "672d7f96a10f6b2aec9471391db4e350be9f39b571a3b5e4166cdf92831af8a7": {
+      "bytes": 47798362,
+      "lines": 21737,
+      "gzip_bytes": 9155457,
       "url": null
     },
     "69ad636b04419fecf983a04a69f1dea16299fd8f3e76af39e187e598d599bc10": {
