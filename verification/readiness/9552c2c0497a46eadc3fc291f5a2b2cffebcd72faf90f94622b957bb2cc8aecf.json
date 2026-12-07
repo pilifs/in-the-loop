@@ -1,0 +1,113 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal, and Central's snapshot repository for a SNAPSHOT parent or BOM a pin may name), and each build tool distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "CT10_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "t2-pulsar-25988: build the jars, at the fix and at the parent (the task template)",
+  "consumer": "t2-pulsar-25988",
+  "describes": {
+    "batch": "concurrency-transfer-10",
+    "case": "t2-pulsar-25988",
+    "project": "https://github.com/apache/pulsar.git",
+    "pullRequest": "https://github.com/apache/pulsar/pull/25988",
+    "revisions": {
+      "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+      "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25.0.5-8-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/case_task.py",
+    "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+    "spec": {
+      "path": "verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json",
+      "sha256": "e7b3158e29ae97c88552826f00404572dd752365682eb7d99b20a253cafd0ae3"
+    },
+    "build": "gradle on JDK 25",
+    "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "gradleHome": "the step's own, kept between a resolution's rounds",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "apache/pulsar",
+      "settings": []
+    }
+  },
+  "level": "builds",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/pulsar.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.5.1-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.5.1-bin.zip",
+      "sha256": "bafc141b619ad6350fd975fc903156dd5c151998cc8b058e8c1044ab5f7b031f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/concurrency-transfer-10/input-lock.json",
+    "entries": [
+      "revision:pulsar@94de2b6806bbc39bddf9c32bde6755ee3a206716",
+      "revision:pulsar@fbcfacf324ef02c7c6fe639056fc7aa779262767",
+      "tool:gradle-9.5.1",
+      "tool:jdk-25.0.5-8-LTS"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}

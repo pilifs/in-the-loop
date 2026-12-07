@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-173201-resolve-115f3a491c55-t3-rxjava-8405-buil",
+  "title": "Resolve readiness 115f3a491c55: t3-rxjava-8405: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/115f3a491c55c8cb7cd583c0f4f42f463292e22d19db506924d23d2eef02ecae.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261206-023956-concurrency-transfer-t3-rxjava-8405-lande-5b3fb761.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "115f3a491c55c8cb7cd583c0f4f42f463292e22d19db506924d23d2eef02ecae"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261206-023956-concurrency-transfer-t3-rxjava-8405-lande-5b3fb761"
+    ],
+    "paths": [
+      "verification/readiness/115f3a491c55c8cb7cd583c0f4f42f463292e22d19db506924d23d2eef02ecae.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "t3-rxjava-8405",
+  "submitted": {
+    "at": "2026-12-07T17:32:01+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-concurrency-transfer-10-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "f15dced70a9edf12765c0da2595616e1d72e8229"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/115f3a491c55c8cb7cd583c0f4f42f463292e22d19db506924d23d2eef02ecae.json --receipt verification/readiness/receipts/115f3a491c55c8cb7cd583c0f4f42f463292e22d19db506924d23d2eef02ecae.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/115f3a491c55c8cb7cd583c0f4f42f463292e22d19db506924d23d2eef02ecae.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

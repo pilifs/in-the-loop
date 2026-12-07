@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-173201-resolve-cbd4a2699cf0-x1-flink-29386-buil",
+  "title": "Resolve readiness cbd4a2699cf0: x1-flink-29386: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/cbd4a2699cf0c12233bf2cff5b12489a4bd58c61403c1a69fa1dc8368dd6df4d.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261206-023956-concurrency-transfer-x1-flink-29386-lande-0cf24af4.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "cbd4a2699cf0c12233bf2cff5b12489a4bd58c61403c1a69fa1dc8368dd6df4d"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261206-023956-concurrency-transfer-x1-flink-29386-lande-0cf24af4"
+    ],
+    "paths": [
+      "verification/readiness/cbd4a2699cf0c12233bf2cff5b12489a4bd58c61403c1a69fa1dc8368dd6df4d.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "x1-flink-29386",
+  "submitted": {
+    "at": "2026-12-07T17:32:01+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-concurrency-transfer-10-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "f15dced70a9edf12765c0da2595616e1d72e8229"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/cbd4a2699cf0c12233bf2cff5b12489a4bd58c61403c1a69fa1dc8368dd6df4d.json --receipt verification/readiness/receipts/cbd4a2699cf0c12233bf2cff5b12489a4bd58c61403c1a69fa1dc8368dd6df4d.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/cbd4a2699cf0c12233bf2cff5b12489a4bd58c61403c1a69fa1dc8368dd6df4d.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
