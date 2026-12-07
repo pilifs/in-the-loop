@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T14:13:47.079Z",
-  "duration_seconds": 1733764,
+  "ended": "2026-12-07T14:22:54.350Z",
+  "duration_seconds": 1734311,
   "stats": {
-    "turns": 640,
-    "api_calls": 6955,
-    "tool_calls": 6067,
+    "turns": 641,
+    "api_calls": 6959,
+    "tool_calls": 6071,
     "tool_errors": 50,
     "compactions": 23,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116261,
-      "output_tokens": 4527777,
-      "cache_read_input_tokens": 2334117735,
-      "cache_creation_input_tokens": 13669357
+      "input_tokens": 116271,
+      "output_tokens": 4530313,
+      "cache_read_input_tokens": 2335273407,
+      "cache_creation_input_tokens": 13673555
     }
   },
   "tools": {
-    "Bash": 5396,
+    "Bash": 5400,
     "SendMessage": 256,
     "Edit": 114,
     "Read": 84,
@@ -482,24 +482,24 @@
     {
       "index": 23,
       "started": "2026-12-07T10:25:21.207Z",
-      "ended": "2026-12-07T14:13:47.079Z",
-      "turns": 12,
-      "api_calls": 112,
+      "ended": "2026-12-07T14:22:54.350Z",
+      "turns": 13,
+      "api_calls": 116,
       "usage": {
-        "input_tokens": 268,
-        "output_tokens": 91066,
-        "cache_read_input_tokens": 21514326,
-        "cache_creation_input_tokens": 270704
+        "input_tokens": 278,
+        "output_tokens": 93602,
+        "cache_read_input_tokens": 22669998,
+        "cache_creation_input_tokens": 274902
       },
-      "peak_context_tokens": 287269
+      "peak_context_tokens": 291467
     }
   ],
   "log": {
-    "sha256": "bca2fd68073bc5fa6a2ab2d8475937d6bc5067b3b3f43b29b3bd03f9893efc43",
-    "bytes": 122786776,
-    "lines": 59508,
-    "gzip_bytes": 20872542,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/bca2fd68073bc5fa6a2ab2d8475937d6bc5067b3b3f43b29b3bd03f9893efc43.jsonl.gz"
+    "sha256": "f23f2bc879453f0849bb14cb6ef8940ba8269d6a49157c0a521695dc7d497e1e",
+    "bytes": 122858633,
+    "lines": 59549,
+    "gzip_bytes": 20882449,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f23f2bc879453f0849bb14cb6ef8940ba8269d6a49157c0a521695dc7d497e1e.jsonl.gz"
   },
   "subagents": [
     {
@@ -32311,6 +32311,14 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-proving-8cb52e890168 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/check_public_history.py, verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/history_cover.py, verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/leaf_steps.py, verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/readback/check_cover.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "bca2fd68073bc5fa6a2ab2d8475937d6bc5067b3b3f43b29b3bd03f9893efc43"
+    },
+    {
+      "change_id": "lsnlvukquospqwrmuusutrkmoxputmwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the review candidates up to the landed reviews",
+      "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (0 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
+      "log_sha256": "f23f2bc879453f0849bb14cb6ef8940ba8269d6a49157c0a521695dc7d497e1e"
     }
   ],
   "logs": {
@@ -37895,6 +37903,12 @@
       "lines": 17349,
       "gzip_bytes": 6931023,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/f20a359e21efc6773e457928e3031e6eb0eeaeab93f529d44a1653efc31ebc72.jsonl.gz"
+    },
+    "f23f2bc879453f0849bb14cb6ef8940ba8269d6a49157c0a521695dc7d497e1e": {
+      "bytes": 122858633,
+      "lines": 59549,
+      "gzip_bytes": 20882449,
+      "url": null
     },
     "f28adcddf5b56df97f884ee30202a10c15df0daeb4d5b6af4882bd20d2c5b8bb": {
       "bytes": 32659021,
