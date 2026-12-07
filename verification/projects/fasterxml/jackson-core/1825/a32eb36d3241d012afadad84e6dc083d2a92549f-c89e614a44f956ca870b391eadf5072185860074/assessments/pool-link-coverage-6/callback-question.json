@@ -1,0 +1,247 @@
+{
+  "schema": "compiled-double-release-entry/v1",
+  "claims": {
+    "occupied": "q13",
+    "empty": "q14"
+  },
+  "subject": "subject-717b9bb83eab",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "plan": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/plan.json",
+    "sha256": "28539db785875f5eb0fe7fd3268d9793f13ba715c0daa7477ce99be20abaaa84"
+  },
+  "handoff": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/handoff.json",
+    "sha256": "acdd9c9578d733250f4ddfcccdb598125d2d3232b566582a7bcb7a56116b47b1"
+  },
+  "roles": {
+    "compile": "caller-runtime",
+    "observation": "caller-runtime",
+    "checker": "caller-runtime",
+    "upstream-test": "landed-tests"
+  },
+  "control": {
+    "q13": "q4",
+    "q14": "q3"
+  },
+  "independentControls": [
+    "q3",
+    "q4"
+  ],
+  "domain": {
+    "implementationSides": [
+      "fix"
+    ],
+    "subjects": [
+      "subject-717b9bb83eab"
+    ],
+    "claimIds": [
+      "q13",
+      "q14"
+    ],
+    "initialSlot": [
+      "A(i)",
+      "B(i)",
+      "empty"
+    ],
+    "actors": [
+      "L",
+      "R"
+    ],
+    "firstExchange": [
+      "L",
+      "R"
+    ],
+    "entry": "Two distinct private releaseToPool()V frames, local 0 identical to the initialized, safely published exact r. At PC 12 the only operands are the original Object[] element VarHandle, r's same 73-element Object array, integer 32 and null. Only the two clearing exchanges write. Assume sequential consistency for them, successful linkage, space for the call frames and no external interference. Track one ghost mark for the successful installation if occupied.",
+    "originalClass": {
+      "path": "tools/jackson/core/util/BufferRecycler.class",
+      "parent": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+      "fix": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5"
+    },
+    "classesInFix": {
+      "tools/jackson/core/util/BufferRecycler.class": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+      "tools/jackson/core/util/RecyclerPool.class": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+      "tools/jackson/core/util/RecyclerPool$WithPool.class": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+      "PoolFixture$Pool.class": "d0c4a2f7e576b6988d1065564252cba4cbb544a059c68a93e721cdc9eb07e072"
+    },
+    "loader": "Reopen Q9 original classes/bindings and selected JDK array accessor. Recover WithPool from the original fixed JAR, observe all four actual Class objects, definitions, same defining loader and assignability of exact r, A and B. Bind call, null target, exact bridge, cast and exact typed target from those classes.",
+    "endpoint": "Null reaches original caller return PC 27. Non-null passes through releasePooled(RecyclerPool.WithPool) on the exact recording pool, then enters releasePooled(BufferRecycler) at PC 0 with that pool and the original r. Park at that entry. Keep the peer enabled until its own endpoint. For each fixed first exchange, cover typed entry both before and after the peer's silent return on occupied paths. No instruction of the typed body executes in this interval.",
+    "permissionGraph": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model-readback.json",
+      "sha256": "d638440437c0dcb98a6fc6c89beb3ec98119c8035ed04c6d63fe9af1155926d0"
+    },
+    "coverage": "Independently enumerate every enabled actor-labelled successor for all prefixes; preserve installation, actor and actual argument through exchange, private store, guard, interface dispatch, bridge and typed entry. Compare terminal observations. If combining private steps, justify commutation in both orders with every enabled peer step through dispatch and preserve event attribution. Report concrete interleavings and projected graph counts separately. Do not require fairness. Project each clearing exchange, including a null result, to the corresponding actor's Release edge and typed entry to Enter. Synchronize private stack/PC progress while the permission state is unchanged.",
+    "negativeControls": [
+      "Omit an enabled peer-first path (including when empty).",
+      "Duplicate one typed entry or drop it. Reject each on the occupied case.",
+      "Substitute the other pool or a different recycler, with entry counts unchanged.",
+      "Count the erased bridge as an entry, select the wrong typed target or invert the null branch."
+    ]
+  },
+  "scope": "two prepared clearing releases under sequential consistency through typed callback entry or original null return",
+  "owner": "tools/jackson/core/util/BufferRecycler",
+  "interface": "tools/jackson/core/util/RecyclerPool",
+  "implementation": "PoolFixture$Pool",
+  "argument": "tools/jackson/core/util/RecyclerPool$WithPool",
+  "method": "releaseToPool",
+  "descriptor": "()V",
+  "callback": "releasePooled",
+  "initialPC": 12,
+  "storePC": 15,
+  "guardPC": 16,
+  "savedLocal": 1,
+  "arrayLength": 73,
+  "arrayIndex": 32,
+  "snapshot": [
+    12,
+    15,
+    16,
+    17,
+    20,
+    21,
+    22,
+    27
+  ],
+  "bridge": [
+    0,
+    1,
+    2,
+    5
+  ],
+  "controls": {
+    "originalJVM": [
+      "q3",
+      "q4",
+      "q10-entry",
+      "q11-entry",
+      "q12-serial"
+    ],
+    "mutations": [
+      "missing-peer-first",
+      "missing-empty-peer-first",
+      "peer-disabled-at-typed-entry",
+      "duplicate-entry",
+      "missing-entry",
+      "wrong-receiver",
+      "wrong-recycler",
+      "wrong-installation",
+      "wrong-actor",
+      "entry-at-bridge",
+      "wrong-bridge-target",
+      "inverted-null-branch"
+    ]
+  },
+  "frozen": {
+    "frozen-callback-binding": {
+      "path": "examples/tools/targets/callback_entry.py",
+      "role": "frozen-callback-binding",
+      "sha256": "581d051a65b4553b6d81124f7eb8d0dffbff0a0b979a3f2e463cfa80b01feaee"
+    },
+    "frozen-frame-executor": {
+      "path": "examples/tools/targets/frame_transfer.py",
+      "role": "frozen-frame-executor",
+      "sha256": "ed6d1dc22186ef5716507b3add30d1325a2fff9aa26dda020701386430946645"
+    }
+  },
+  "model": {
+    "states": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/states.txt",
+      "sha256": "d03c642319eaeb2dced08a4b55ca75a6f440c9d12d07027ec8055a7ea7c39cba"
+    },
+    "result": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/result.json",
+      "sha256": "82c738f05a67b28fb4b3ca56344036a73b1eecfb6c8f9976cd633f885245750f"
+    },
+    "cover": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model-readback.json",
+      "sha256": "d638440437c0dcb98a6fc6c89beb3ec98119c8035ed04c6d63fe9af1155926d0"
+    }
+  },
+  "previous": {
+    "qualification": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-5/runs/20261206-193601-pr-jackson-core-1825-review-c8705cfa/frame-transfer.json",
+      "sha256": "2cb694cf515909b193a00518fbd3b7b8c58a4568096e169100aba23f4f735f8d"
+    },
+    "bindings": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-5/runs/20261206-193601-pr-jackson-core-1825-review-c8705cfa/original-bindings.json",
+      "sha256": "252c2fe8ce8a56152324ecfabbcf6491095f8e4d8598264bb7ff926de7e89130"
+    },
+    "classes": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-5/runs/20261206-193601-pr-jackson-core-1825-review-c8705cfa/return-classes.zip",
+      "sha256": "01d86a23f036ccf1e8ba1cdaa2a4b18d466a7629777441102378ca92e4400507"
+    },
+    "loader": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-5/runs/20261206-193601-pr-jackson-core-1825-review-c8705cfa/jvm-return-types.txt",
+      "sha256": "156a3626f5840cfd711ec47e382cd7a14809e26f432f6e8a4e8c59f57787d664"
+    },
+    "sourcePlan": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-5/plan.json",
+      "sha256": "38bd162d15a247c08b447c28db38941a964da6ebc4d850cb5d721bfd7e37e0cb"
+    },
+    "question": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-5/exchange-question.json",
+      "sha256": "5ad7a59dc9f7bd6bf9b4d29fcf7754ca13e47d25703f6e34c84662ef5aaadd84"
+    }
+  },
+  "collectors": {
+    "20261206-071605-pr-jackson-core-1825-review-794919a7": {
+      "manifest": {
+        "path": "verification/assembly/attempts/20261206-071605-pr-jackson-core-1825-review-794919a7/20261206-071605-pr-jackson-core-1825-review-794919a7.001.892f8e/manifest.json",
+        "sha256": "d64d88fa86de0094c8a5a5e1289dcc64b83ecf8bafde75c44e9985538cb07221"
+      },
+      "receipt": {
+        "path": "verification/assembly/attempts/20261206-071605-pr-jackson-core-1825-review-794919a7/20261206-071605-pr-jackson-core-1825-review-794919a7.001.892f8e/receipt.json",
+        "sha256": "28c5f364238f8ad8e3570b626faf1d2c48987d8b7802b2dce6abbcf984ac2229"
+      }
+    },
+    "20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7": {
+      "manifest": {
+        "path": "verification/assembly/attempts/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7.001.52b164/manifest.json",
+        "sha256": "cd89038d186373f261734b9d48d67dd1da1694a2b58d166c6ff6e94cae84ccc5"
+      },
+      "receipt": {
+        "path": "verification/assembly/attempts/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7.001.52b164/receipt.json",
+        "sha256": "8f2f32920843445adb546456822f823e5e09d641a29e1a2d358536cba69b2df7"
+      }
+    },
+    "20261206-193601-pr-jackson-core-1825-review-c8705cfa": {
+      "manifest": {
+        "path": "verification/assembly/attempts/20261206-193601-pr-jackson-core-1825-review-c8705cfa/20261206-193601-pr-jackson-core-1825-review-c8705cfa.001.4f8433/manifest.json",
+        "sha256": "623a2a44b8e18aa5ee7596b04387bc56b277ed16ff46a46c18028130c50211dd"
+      },
+      "receipt": {
+        "path": "verification/assembly/attempts/20261206-193601-pr-jackson-core-1825-review-c8705cfa/20261206-193601-pr-jackson-core-1825-review-c8705cfa.001.4f8433/receipt.json",
+        "sha256": "d136a88539e3bbd017dddbee6e4a9ded6e603d328ee446e56b6aab5019a4b32a"
+      }
+    }
+  },
+  "controlReceipts": {
+    "q3": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/54a39a8813697c67b2a717d050c5156c3d0017003be3e894f59979200689bb79.json",
+      "sha256": "e02dfea5ca89891b8c894f9ab77f799cb41b72062c3d33f371f94096baf1df00"
+    },
+    "q4": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/change-plan/receipts/431ce53454f35167589e38c990cb4a6cdd08eef93919729563c2f70cc768735e.json",
+      "sha256": "b90eee4c1b23f2c502b2b6b3d4ddb1d6b1aabbd6eadf92f303901b95a73929f9"
+    }
+  },
+  "publicEntry": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json",
+    "sha256": "7c7b4cf113905bd7a6762b3eadf3229c7248760087e1b28dea7cf8a785ae8166"
+  },
+  "openHistories": {
+    "q10": "No independent record of the full designated caller history with actor, owner, argument and both normal exits. The recorded callback-entry handoff begins later.",
+    "q11": "The reverse priority needs its own complete original caller recording. The reversed callback-entry handoff begins later.",
+    "q12": "No paired original deque borrower readback after the registered overlapping returns. The serial deque control has one completed release."
+  },
+  "exclusions": [
+    "Original loader evidence for WithPool and bridge/argument/typed entry binding on the deployed classes.",
+    "Derivation of both prepared frames from the public entries, initialization, thread construction, safe publication and full Java memory ordering.",
+    "Failure to resolve or cast, insufficient stack, active writers, reentry, a throwing callback or its effects require separate evidence. Report the first missing instruction/premise, any remaining prefix bound and the actual exception/endpoint when observed.",
+    "Downstream packaging of both release-note files.",
+    "At typed PC 0 the selected concrete body has yet to execute. A throwing or reentrant callback can have different return, installation and interference effects."
+  ]
+}
