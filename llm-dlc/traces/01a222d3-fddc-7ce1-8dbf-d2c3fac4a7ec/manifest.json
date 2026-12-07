@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T12:28:27.346Z",
-  "duration_seconds": 765757,
+  "ended": "2026-12-07T12:32:34.305Z",
+  "duration_seconds": 766004,
   "stats": {
-    "turns": 63,
-    "api_calls": 1507,
-    "tool_calls": 3073,
+    "turns": 64,
+    "api_calls": 1508,
+    "tool_calls": 3077,
     "tool_errors": 78,
     "compactions": 4,
     "peak_context_tokens": 550529,
     "usage": {
-      "input_tokens": 6533664,
-      "output_tokens": 654386,
-      "cache_read_input_tokens": 428924288,
+      "input_tokens": 6533875,
+      "output_tokens": 654721,
+      "cache_read_input_tokens": 429217152,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1600,
-    "exec": 1365,
+    "Bash": 1603,
+    "exec": 1366,
     "wait": 73,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -122,24 +122,24 @@
     {
       "index": 4,
       "started": "2026-12-07T11:21:16.782Z",
-      "ended": "2026-12-07T12:28:27.346Z",
-      "turns": 4,
-      "api_calls": 210,
+      "ended": "2026-12-07T12:32:34.305Z",
+      "turns": 5,
+      "api_calls": 211,
       "usage": {
-        "input_tokens": 241857,
-        "output_tokens": 63515,
-        "cache_read_input_tokens": 41136384,
+        "input_tokens": 242068,
+        "output_tokens": 63850,
+        "cache_read_input_tokens": 41429248,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 292624
+      "peak_context_tokens": 293075
     }
   ],
   "log": {
-    "sha256": "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d",
-    "bytes": 26856145,
-    "lines": 11249,
-    "gzip_bytes": 5417524,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d.jsonl.gz"
+    "sha256": "ef60caefa71f6d51e49d8693731919625f96bb2dc7970fdf043777b6c5ddd881",
+    "bytes": 26878379,
+    "lines": 11263,
+    "gzip_bytes": 5421048,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/ef60caefa71f6d51e49d8693731919625f96bb2dc7970fdf043777b6c5ddd881.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4310,6 +4310,22 @@
       "summary": "Queue a brief to be generated from 1 pull requests: pr-jackson-core-1825-f5629b01bee8",
       "body": "The list of pull requests ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/pr-jackson-core-1825-f5629b01bee8-urls.md is copied unchanged to verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/pr-jackson-core-1825-f5629b01bee8-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-jackson-core-1825-f5629b01bee8-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d"
+    },
+    {
+      "change_id": "tskotsylpvnxonnowtlzmmuyoxtnowuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "ef60caefa71f6d51e49d8693731919625f96bb2dc7970fdf043777b6c5ddd881"
+    },
+    {
+      "change_id": "tqzwqvqxxytokqktoyrltturquurpyvt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release round 8 of in-the-loop-concurrency-proof-library",
+      "body": "Each membership of round 8 of the brief in-the-loop-concurrency-proof-library (plan ec3d59d5f16f) has its record under llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/8/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
+      "log_sha256": "ef60caefa71f6d51e49d8693731919625f96bb2dc7970fdf043777b6c5ddd881"
     }
   ],
   "logs": {
@@ -5050,6 +5066,12 @@
       "lines": 3769,
       "gzip_bytes": 1519888,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/eec7b4d9b3da49c57fbd5d369367075cce65b0c11f75ca33d1c0f4366438fcce.jsonl.gz"
+    },
+    "ef60caefa71f6d51e49d8693731919625f96bb2dc7970fdf043777b6c5ddd881": {
+      "bytes": 26878379,
+      "lines": 11263,
+      "gzip_bytes": 5421048,
+      "url": null
     },
     "ef742e9aa276620cecb3384019fd70178aaf095f31d1cd361a125394ce6a314b": {
       "bytes": 6073750,
