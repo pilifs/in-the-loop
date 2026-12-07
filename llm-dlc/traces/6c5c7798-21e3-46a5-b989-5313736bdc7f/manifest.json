@@ -36802,6 +36802,22 @@
       "summary": "Record the watcher's sixth decision on transfer-10's setup run",
       "body": "Commits D006 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 19:12Z, when the cycle's only open job (the fifth pin job, 20261206-023956-concurrency-transfer-pin-08368bd0) had already passed and been collected on the line, so that landing and continuing the run lets the agent see it.",
       "log_sha256": "13e75dd00ca103b379c7b62e0649c30d7036cef601b921d5ae4de7092a147a21"
+    },
+    {
+      "change_id": "tnuuoyzolxkunopnqwlyxllrlzntvmrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Narrow Vert.x's rebuilt inputs to vertx-dependencies and vertx-codegen for concurrency-transfer-10 (verification pending)",
+      "body": "Pin job 20261206-023956-concurrency-transfer-pin-f202ac36 cloned vertx-dependencies and vertx-docgen from vert-x3 (the addresses J14 named were right) and chose vertx-dependencies at 03669e5e384e, but blocked on vertx-docgen: no commit of its master at or before the fix states 5.1.0-SNAPSHOT, because vertx-docgen keeps its own version line (0.9.x). The BOM at 03669e5e384e manages vertx-docgen-api and vertx-docgen-processor at the release 0.9.9, so vertx-docgen is not rebuilt and its source is out of the request (judgment J15; read from the local mirrors the pin job made, nothing fetched inline). The blocked lock from f202ac36 is committed as setup.py lock composed it; expand rewrote the rebuilt-inputs task for the two remaining inputs, setup.py check accepts the request, and a fifth pin job, 20261206-023956-concurrency-transfer-pin-08368bd0 (batch concurrency-transfer-10-pin), pins the narrowed request. The setup page says so, and its setup record was written again by setup.py record.",
+      "log_sha256": "13e75dd00ca103b379c7b62e0649c30d7036cef601b921d5ae4de7092a147a21"
+    },
+    {
+      "change_id": "owmykmzpmrmsvqlnmtprvpmxtkrtruuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "13e75dd00ca103b379c7b62e0649c30d7036cef601b921d5ae4de7092a147a21"
     }
   ],
   "logs": {
