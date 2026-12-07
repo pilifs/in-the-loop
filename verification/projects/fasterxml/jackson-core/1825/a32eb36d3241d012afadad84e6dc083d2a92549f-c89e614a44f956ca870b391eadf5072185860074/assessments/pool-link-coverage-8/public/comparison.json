@@ -1,0 +1,91 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1825",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "entry": "tools.jackson.core.util.BufferRecycler",
+  "questions": [
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "q3"
+      ],
+      "history": "On fresh r sample the empty state and release. Link A, try a distinct non-null B while A is still linked, catch, release, then release once more.",
+      "prediction": "Both: false and zero entries across the empty release. The link returns r. B raises exactly IllegalStateException with (true,0) at catch. The next release enters A(r,false) once. The last release is silent and r ends unlinked.",
+      "basis": "The public owner contract gives a fresh recycler no delivery. The rejected attempt creates no second owner. The eventual callback independently identifies the retained owner.",
+      "refutation": "An early entry, B receiving r, loss of A, a second delivery, a different exception or a linked final read.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+        },
+        "fix": {
+          "return": "empty=false:0,false:0|link=r|duplicate=IllegalStateException,true:0|A(r,false)|end=false:1"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Control",
+      "args": [
+        "q4"
+      ],
+      "history": "Link r to A. Park m = r.allocByteBuffer(0) using r.releaseByteBuffer(0,m). Link a second exact recycler s to B. Release r, read both links and allocate byte lane 0 again. Release r once more, then release s.",
+      "prediction": "Both: first A(r,false), then r unlinked, s linked, zero entries at B and readback identical to m. Releasing r again adds nothing. Only then B(s,false). Both end unlinked.",
+      "basis": "Each allocation owns its own pool cell. Public buffer readback independently identifies the adjacent live array element, and releasing s identifies its owner.",
+      "refutation": "A wrong owner, callback argument, linked bit, count or order, or a different marker array.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        },
+        "fix": {
+          "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+        }
+      }
+    },
+    {
+      "id": "q19",
+      "role": "Control",
+      "args": [
+        "q19"
+      ],
+      "history": "Start fresh empty r with distinct exact leaf instances A and B. Release empty r. Link r to A and attempt B while occupied. At catch record exception and retained link. Release r, link the same r to the very same A again, then release again. Count typed entries cumulatively at the empty release and both successful drains.",
+      "prediction": "On both revisions the empty release returns normally with zero entries. Both successful links return the identical r. B throws exactly IllegalStateException with A still installed and zero entries at catch. The next two drains return normally and enter only A(r), raising the cumulative count first to one and then to two. r ends unlinked.",
+      "basis": "Two serial installations are independently known from their successful public returns. Two distinct releases of the same receiver and pool must give two independently observable entries to the same typed method. A failed B installation confers no delivery.",
+      "refutation": "The JVM observer confuses one entry with two, counts the bridge or empty release, sees B receive r, loses a link/return, changes the exception or post-state, or misidentifies the argument.",
+      "control": "q20",
+      "expected": {
+        "parent": {
+          "return": "entries=empty:0,first:1,second:2|typed=A(r),A(r)|links=r,r|duplicate=IllegalStateException|end=false"
+        },
+        "fix": {
+          "return": "entries=empty:0,first:1,second:2|typed=A(r),A(r)|links=r,r|duplicate=IllegalStateException|end=false"
+        }
+      }
+    },
+    {
+      "id": "q20",
+      "role": "Control",
+      "args": [
+        "q20"
+      ],
+      "history": "On two fresh exact recyclers r and s, link r to A and retain that binding. Release still-empty s, link s to distinct B, release s, release s a second time, then release r. Read both linked flags at each cut and the exact typed events in order.",
+      "prediction": "Both revisions return r then s from the links. The initially empty release of s returns normally without an entry and leaves r linked. The first linked release of s enters B(s) once and leaves s unlinked. The second release of s is silent, with r still linked. Finally A(r) enters once on release of r and both end unlinked. All releases return normally.",
+      "basis": "Each default recycler owns an independent cell. The two named pool instances and two distinct argument identities make a crossed delivery visible. A separate empty release checks silence and the later drain of r independently reads back its retained owner.",
+      "refutation": "An early or repeated entry, wrong order, receiver, argument or return identity, a lost independent link, non-silent release of empty s, or a linked final read.",
+      "control": "q19",
+      "expected": {
+        "parent": {
+          "return": "links=r,s|emptyEntries=0|typed=B(s),A(r)|secondReleaseSilent=true|rLinkedUntilLast=true|end=false,false"
+        },
+        "fix": {
+          "return": "links=r,s|emptyEntries=0|typed=B(s),A(r)|secondReleaseSilent=true|rLinkedUntilLast=true|end=false,false"
+        }
+      }
+    }
+  ]
+}

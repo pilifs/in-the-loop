@@ -1,0 +1,183 @@
+{
+  "schema": "public-slot-histories-question/v1",
+  "assessment": "pool-link-coverage-8",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "subject": "subject-717b9bb83eab",
+  "implementationSides": [
+    "fix"
+  ],
+  "roles": {
+    "compile": "caller-runtime",
+    "observation": "caller-runtime",
+    "checker": "caller-runtime",
+    "upstream-test": "landed-tests"
+  },
+  "claims": {
+    "q17": {
+      "domain": "On the repaired class either idle actor may invoke a public non-null link to A or B, or release, after any reachable prefix. It may invoke again after its genuine normal return or duplicate-link exception. Admit arbitrary overlaps and repeated installations of the same Java object.",
+      "statement": "For every finite prefix, each successful installation permits at most one actual typed entry, on its exact pool with r. Failed links create no installation. An empty exchange adds no entry. A pending callback or release may end the prefix. This induction applies only to the fix; the parent's split capture and clear admit duplicate delivery for one installation.",
+      "falsifier": "Two entries spend one selected installation, an unentitled callback, a missing peer or selection, a wrong receiver or mark for an older A, an erased failed CAS/empty clear, or an unmatched original failure/exit or restart edge.",
+      "control": "q19",
+      "basis": "A successful empty-to-pool CAS is the sole creator of an installation. A clearing exchange transfers its unique reference to one actor, and typed entry on that reference spends the selected permission. Check this correspondence on the authenticated permission graph against independently derived original steps and the Q19 JVM observer.",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ]
+    },
+    "q18": {
+      "domain": "On the repaired class complete one public link on an empty r to A or B, then let each actor release exactly once in all admitted interleavings to both real returns. From the resulting idle empty state allow another wave and repeat without a bound on their number.",
+      "statement": "Every prefix has at most one typed entry for each installation. At the end of every completed wave the installed pool has received the identical r exactly once, both releases have returned, the cell is empty, and another public link from that state can start the next wave. The parent's one-wave duplicate-delivery case already violates the guarantee.",
+      "falsifier": "A completed wave has zero or two entries, a wrong pool or original argument, either release still pending, a live owner at both returns, a missing winning order, or a missing next invocation from a reachable wave boundary.",
+      "control": "q20",
+      "basis": "Exactly one of the two exchanges in a completed wave can take the sole installed value. Both public releases have actually returned, so the non-null path has already entered and returned from the bound callback. Check closure of the return-to-invocation cycle for A followed by A and A followed by B, with the independent Q20 serial receiver and checked empty release.",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ]
+    }
+  },
+  "observations": {
+    "q19": {
+      "parent": {
+        "return": "entries=empty:0,first:1,second:2|typed=A(r),A(r)|links=r,r|duplicate=IllegalStateException|end=false"
+      },
+      "fix": {
+        "return": "entries=empty:0,first:1,second:2|typed=A(r),A(r)|links=r,r|duplicate=IllegalStateException|end=false"
+      }
+    },
+    "q20": {
+      "parent": {
+        "return": "links=r,s|emptyEntries=0|typed=B(s),A(r)|secondReleaseSilent=true|rLinkedUntilLast=true|end=false,false"
+      },
+      "fix": {
+        "return": "links=r,s|emptyEntries=0|typed=B(s),A(r)|secondReleaseSilent=true|rLinkedUntilLast=true|end=false,false"
+      }
+    }
+  },
+  "handoffSha256": "2259aa66504cec9d529bc9a433d2df08cd6696f721e06502f2b8f6a288739797",
+  "environment": {
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "classpaths": {
+    "fix": [
+      {
+        "file": "fix/jackson-core-3.3.1-SNAPSHOT.jar",
+        "sha256": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+      },
+      {
+        "file": "dependencies/fastdoubleparser-2.0.1.jar",
+        "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+      }
+    ],
+    "parent": [
+      {
+        "file": "parent/jackson-core-3.3.1-SNAPSHOT.jar",
+        "sha256": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+      },
+      {
+        "file": "dependencies/fastdoubleparser-2.0.1.jar",
+        "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+      }
+    ]
+  },
+  "productMembers": {
+    "parent": {
+      "tools.jackson.core.util.BufferRecycler": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+      "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+      "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3"
+    },
+    "fix": {
+      "tools.jackson.core.util.BufferRecycler": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+      "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+      "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3"
+    }
+  },
+  "callerClasses": {
+    "LeafHistory.class": "5b24fb988e6a0d099c0ac8da933750dbd13cacfcbedda635deaefecd933d10da",
+    "LeafObserver.class": "0b174f33a511c5931691e47c3d41f12045874919f337e92be3aa89f9ed34c4da",
+    "PoolFixture$Pool.class": "e386dff3b53476edf548b1c50473696e83f385d0bb4ff3f0370b3082cf00a436",
+    "PoolFixture.class": "0c9e99486efa622d20b663a08fa6999cc07521c8f1d35cab8a2ca9d006f9ff94",
+    "PublicCaller.class": "a742fd06579c296018fd14d450af7e9dd72298b1d9c89faa4882d3ddd32e8579",
+    "Round8LeafPool.class": "096b4cc969f822d9e0ed3366875146ae2efb936fcde02707dc4b57785127f33e"
+  },
+  "loadedClasses": {
+    "tools.jackson.core.util.BufferRecycler": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+    "tools.jackson.core.util.RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+    "tools.jackson.core.util.RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3",
+    "java.util.Objects": "8fccf445af40ac88bbe8fff5fda8d95f5206eb99d6ec4678d8a7ce69f860ba34",
+    "java.lang.String": "831a11d5c76c84b8777a7813440b4570d49934dee05c285c9068a0ec43158412",
+    "java.lang.IllegalStateException": "120a4e16e853ff22e5875858e113ba39891471fd6d65d92069851b1e92b7576a",
+    "java.lang.invoke.VarHandleReferences$Array": "87d424aff87acdc9430e29e28126e134d150fcc4ea861137de9cd6f2c1c20a69",
+    "java.lang.invoke.StringConcatFactory": "06838e65c6768f32416c4e64fafb8756cc10b6199f115328f6d806f51ff860b5",
+    "Round8LeafPool": "096b4cc969f822d9e0ed3366875146ae2efb936fcde02707dc4b57785127f33e"
+  },
+  "sources": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/LeafCoordinates.java",
+      "sha256": "32c8129fc019a8cb4d35af7e71a081ec32b6c4fbcaa4a2ace91ff14cddcb4646"
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/check_public_history.py",
+      "sha256": "f93602c56f8b6f75f9b0ca2421d76dc53c15d87bb7ab857bdfb7401c39999127"
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/history_cover.py",
+      "sha256": "26d57e992598cf14c9ddc831c95d7b4fe6a02ce12f883def80b9aa18f171b97f"
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/leaf_steps.py",
+      "sha256": "5df25fcf17aefb7323a392d52775ad5c5e08d860a395cb8b1143ec59a7327e96"
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/caller/LeafHistory.java",
+      "sha256": "f5d6aab01b06bc8ae0da4259a785f9b0397201a2d903ba5b67e2731e4459afda"
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/caller/LeafObserver.java",
+      "sha256": "86a759ce50311f55b3cc07f25bde69c14a36d18209e7f30cc478e1d9b4712ed7"
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/caller/PoolFixture.java",
+      "sha256": "02a60fa39770618faa677d9dc14047e0b1b2451c92b7d775c6cd68aa999daede"
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/caller/PublicCaller.java",
+      "sha256": "8c547e8144a9560f5cfca403d30df024bae865ed2137443960c26174a9b3c09d"
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/caller/Round8LeafPool.java",
+      "sha256": "d4c158a6253daf5bdd6162dda1a53c2eb741e00bef393a2602beba837c765bf7"
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/comparison.json",
+      "sha256": "157a88ec94d38c244988c4da117c67ca37e78b2fe976cc1b7af28f3bf8ddd1e7"
+    },
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/runtime.json",
+      "sha256": "daab0dc7da962e294d402d05bfb1c3dc2aae4a709a3d02415645eb7aceaa37fd"
+    }
+  ],
+  "model": {
+    "path": "verification/experiments/concurrency-proof-library/round-3/permission-job.json",
+    "role": "permission-model-receipt",
+    "sha256": "cc767b90c65cf8f7593df804e66b1439adb6b821fa370d4ea0b4eeb9d8308099"
+  },
+  "firstWholeCaller": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json",
+    "sha256": "7c7b4cf113905bd7a6762b3eadf3229c7248760087e1b28dea7cf8a785ae8166"
+  },
+  "trustedOperations": [
+    "Initialized application and bootstrap classes, correct linkage, sequential consistency, stable final fields, sufficient stack and allocation, no asynchronous exception or third writer. The public throwing endpoint transfers the constructed IllegalStateException to its invoking actor.",
+    "The bound strong array CAS succeeds exactly on identity match. The clearing exchange transfers the existing value and its installation mark. The original pool and recycler casts succeed in their defining application loader.",
+    "The pinned StringConcatFactory bootstrap links makeConcatWithConstants for the single String recipe. Allocating and initializing the exact IllegalStateException and recording its backtrace leave the enrolled cell, both pool objects and both actor frames untouched. Their private substeps may stutter while the peer advances.",
+    "Calls into Objects.requireNonNull and String.valueOf follow their actual non-null instructions, including virtual dispatch to the final leaf. The original erased bridge, typed body, literal-returning toString and public exits execute in the concrete relation."
+  ],
+  "method": "Compute both enabled actor choices from fully bound private JVM frames, then compare to separate control-flow and ownership equations and to each collected TLC edge. The only shared mutable input is the enrolled cell at CAS or exchange. No fairness or bound on the number of public invocations."
+}
