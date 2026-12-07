@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-203315-resolve-28d4f596937a-x1-flink-29386-buil",
+  "title": "Resolve readiness 28d4f596937a: x1-flink-29386: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076"
+    ],
+    "paths": [
+      "verification/readiness/28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "x1-flink-29386",
+  "submitted": {
+    "at": "2026-12-07T20:33:15+00:00",
+    "session": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+    "by": "setup orchestration acceptance",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "7668f4bf5a706ed00a0fee1a99b72d73cb10df28"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061.json --receipt verification/readiness/receipts/28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

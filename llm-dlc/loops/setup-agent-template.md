@@ -13,7 +13,7 @@ fetching nothing. Until 2026-11-28 the setup agent did the fetching and building
 what it had done as free notes. On the S batch that cost what [VF-070](../../verification/findings.md) and
 [VF-072](../../verification/findings.md) record: agents built inline and split cases across helpers, 41 of 49
 first jobs failed for setup reasons, and steps passed with no test. The texts below keep what those runs taught:
-- the work is jobs, and the agent's turn doesn't wait on them;
+- the runner executes the jobs; the setup agent may wait briefly for their results in this cycle;
 - a repository that is gone has a stand-in a person approves, and is not routed round;
 - a pinned build that no public repository can configure any more is set up from released inputs;
 - a digest, revision or path is copied whole, by a command, never retyped;
@@ -44,7 +44,7 @@ DO NOT, under any circumstances:
 
 If a command is refused (a permission prompt, the auto-mode classifier), record what was refused and move on. Do not look for a way around it. A task that fetched from an https source outside the machine's list is warned and the source proposed (`python3 jobs/pipeline.py sources`): say in your summary which, and why you named it, and go on. One that waits (strict mode, or a source that is not https) is listed the same way: say so, with the command that is the user's to run, and go on with the rest. A public repository that has gone away is not routed round: if a mirror on this machine holds what it served, name that mirror under the request's `resolveFrom`; otherwise propose a stand-in under its `replacements`, with your evidence, for a person to add. A signature that fails to verify blocks its pin: report it, and never leave the revision out to get past it. When a pinned revision's build can't be configured from the sources the machine may use (a build plugin or milestone that only a private or closed repository served), don't ask the user, change the build, or look for credentials: set the case up from released inputs, as the skill's fourth step says (the user's standing decision, 2026-11-26), so that the domain agent can compile the pin's changed files against those releases and label that evidence as such.
 
-When only jobs are left, don't wait for them in your turn: end it, naming the batch and what it waits for. The watcher runs them and continues you to read their results.
+For short batches, run `python3 jobs/setup.py wait REQUEST --phase pin` (or `--phase tasks`). Read the result and continue in this cycle, including when a pin needs correcting. If the wait times out, finish independent work, then end the turn naming the batch and outstanding rows. The watcher can resume you when those rows settle.
 
 When setup is complete, end your turn with a summary of what is ready and at which level, what was withheld and why, what you decided, and what waits for the user, and say plainly that setup is complete.
 

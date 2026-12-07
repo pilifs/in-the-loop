@@ -87,6 +87,28 @@ def thread_named(data: dict) -> str | None:
     return None
 
 
+def text_of(text: str | None, file: str | None, what: str) -> str | None:
+    """A text given on the command line or in a file; None when neither is."""
+    if text is not None and file is not None:
+        raise Problem(f"{what}: give the text or a file, not both")
+    if file is not None:
+        try:
+            text = Path(file).expanduser().read_text()
+        except OSError as e:
+            raise Problem(f"{what}: {file} can't be read ({e.strerror})")
+    if text is not None and not text.strip():
+        raise Problem(f"{what}: the text is empty")
+    return text.strip() + "\n" if text is not None else None
+
+
+def write(path: Path, text: str) -> None:
+    """In one step: the loop reads the continue message whenever a cycle starts."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text)
+    os.replace(tmp, path)
+
+
 def template_texts(template: str, fills: dict[str, str], name: str = SETUP_TEMPLATE) -> tuple[str, str]:
     """A template's first text and continue message: its two sections, with each `{KEY}` of FILLS filled in. What
     comes before the first section is the template's own explanation, not a text."""
@@ -148,3 +170,24 @@ def record_state(text: str) -> tuple[str, list[str]]:
     gaps = record_gaps(notes)
     return ("gaps", gaps) if gaps else ("written", [])
 
+
+
+def setup_record_owed(data: dict, root: Path) -> dict | None:
+    """What the setup still owes from its five-section record, as read in its own checkout."""
+    setup = data.get("setup") or {}
+    if not setup.get("record"):
+        return None
+    folder = Path(data.get("folder") or root)
+    page = next((p for p in (folder / setup["record"], root / setup["record"]) if p.is_file()), None)
+    state, gaps = record_state(page.read_text()) if page else ("missing", [])
+    if state != "written":
+        said = {"missing": "has no `## Setup record` section, or an empty one", "gaps": "lacks, or has empty: " + "; ".join(gaps),
+                "free-form": "has the free-form notes of setups before 2026-11-28 and no `## Setup record`"}[state]
+        return {"kind": "record", "why": f"{setup['record']} {said}: `python3 jobs/setup.py record REQUEST --into {setup['record']}` writes it"}
+    return None
+
+
+def unfinished_setup(run: Run) -> dict | None:
+    if owed := setup_record_owed(run.read(), run.root):
+        return {"stopped": run.name, "unfinished": run.name, "owed": owed, "next": f"single_run.py start {run.name}"}
+    return None

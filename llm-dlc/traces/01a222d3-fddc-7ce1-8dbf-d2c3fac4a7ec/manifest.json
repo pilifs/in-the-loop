@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T22:24:43.179Z",
-  "duration_seconds": 801533,
+  "ended": "2026-12-07T22:38:47.136Z",
+  "duration_seconds": 802377,
   "stats": {
     "turns": 76,
-    "api_calls": 2944,
-    "tool_calls": 5977,
+    "api_calls": 2997,
+    "tool_calls": 6072,
     "tool_errors": 163,
     "compactions": 8,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7992701,
-      "output_tokens": 1334596,
-      "cache_read_input_tokens": 896476032,
+      "input_tokens": 8009765,
+      "output_tokens": 1343932,
+      "cache_read_input_tokens": 904632832,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3084,
-    "exec": 2716,
-    "wait": 112,
+    "Bash": 3125,
+    "exec": 2758,
+    "wait": 124,
     "apply_patch": 41,
     "sleep": 10,
     "followup_task": 4,
@@ -188,24 +188,24 @@
     {
       "index": 8,
       "started": "2026-12-07T22:15:00.241Z",
-      "ended": "2026-12-07T22:24:43.179Z",
+      "ended": "2026-12-07T22:38:47.136Z",
       "turns": 0,
-      "api_calls": 66,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 109056,
-        "output_tokens": 20072,
-        "cache_read_input_tokens": 6849280,
+        "input_tokens": 126120,
+        "output_tokens": 29408,
+        "cache_read_input_tokens": 15006080,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 138099
+      "peak_context_tokens": 160607
     }
   ],
   "log": {
-    "sha256": "d16564e76b9b0879ad00d98c93fa2277958eff4b20e6bcc7bb8c26ac360553f4",
-    "bytes": 49194031,
-    "lines": 22273,
-    "gzip_bytes": 9448484,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/d16564e76b9b0879ad00d98c93fa2277958eff4b20e6bcc7bb8c26ac360553f4.jsonl.gz"
+    "sha256": "3cf5365b6abd349758ac3c51c59bd572ee407777ab75ed8992968a38d081d62c",
+    "bytes": 49533966,
+    "lines": 22644,
+    "gzip_bytes": 9495518,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/3cf5365b6abd349758ac3c51c59bd572ee407777ab75ed8992968a38d081d62c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5627,48 +5627,48 @@
     },
     {
       "change_id": "otvosopllzlsnywnszutrslpyrvrvpzo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ae1d72276fa2fcb3a34fb74ca86618d786d46b8b",
+      "immutable": true,
       "summary": "Release in-the-loop-proof-storage-current-drive from its hold in the dead-letter list",
       "body": "`brief_queue.py release in-the-loop-proof-storage-current-drive`: it returns to the brief queue at its place, at the line's 818fc5359788.",
       "log_sha256": "1cf82f79a4c94c180bc6b1a03f22c23f67a264dcea8f6b061b24ce52c1ddb35b"
     },
     {
       "change_id": "vtlnukqvuqluzpmqztkypwmuryusqumv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "23e1f2b3b64270d7d5e51739fece0c378462c1df",
+      "immutable": true,
       "summary": "Move in-the-loop-storage-hardening on the brief queue",
       "body": "in-the-loop-storage-hardening (queued) is moved after in-the-loop-proof-storage-current-drive on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "1a3c41ec804745fce5f61d64707fc2e2a68e841f08dee10c54dbb63135e93d85"
     },
     {
       "change_id": "tmorknqqrqyvlotpounnrksyvkropukm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "91ed734466b0cf944395f8df3bc1f76f46bd6e49",
+      "immutable": true,
       "summary": "Park the family proof-follow-ups",
       "body": "`brief_queue.py families park`: the family proof-follow-ups is given no turn until the queue entry in-the-loop-storage-hardening is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's order (2026-12-07 ~20:25Z, through the advisor; storage released by the user ~22:15Z): after transfer-10, storage-current-drive, then storage-hardening, then proof-follow-ups. proof-follow-ups has started (generate) and cannot be moved behind them, so its family waits for storage-hardening instead of transfer-10.",
       "log_sha256": "672d7f96a10f6b2aec9471391db4e350be9f39b571a3b5e4166cdf92831af8a7"
     },
     {
       "change_id": "pvsullozqryurynnttzymmxlsukurqny",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6d4f2844ae49a10a6df6fc3716a625da0304f3ac",
+      "immutable": true,
       "summary": "Stage round 1 of in-the-loop-concurrency-transfer-10",
       "body": "The brief in-the-loop-concurrency-transfer-10 declared its round 1 (10 position(s), 10 membership(s), plan bf09d2bb5e39). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "23354f5307e52663c134bb138e729d9912b395795ab2d7bad843a4522c5b77b1"
     },
     {
       "change_id": "kzwnoqmylnzxnxmosuvuvkqzmwszzqxz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cf7c039aeead9bf8c008ba39caea6a070eeb5e3e",
+      "immutable": true,
       "summary": "Lift transfer-10's guard hold and keep the queue log whole after a race with its round staging",
       "body": "At the user's word (2026-12-07 ~22:15Z: release storage-current-drive, ahead of storage-hardening) the watcher released in-the-loop-proof-storage-current-drive from the dead-letter list, moved in-the-loop-storage-hardening behind it, parked proof-follow-ups' family until storage-hardening is done (it has started and cannot be moved), and set holdAfter=no on in-the-loop-concurrency-transfer-10, whose hold was only the guard for the user's setup enhancements, now landed. That last write met the proving agent's staging of round 1 (brief_queue.py delegate, committed as pvsulloz) in the default working copy, and queue.jsonl conflicted: both sides held the agent's first delegate line, the watcher's side added its set line. Resolved by keeping both in order; the agent's second delegate line (22:14:34), written to the log after the race and left uncommitted, is committed here with it. The queue's state file already held both writes (holdAfter no, round 1 staged).",
       "log_sha256": "23354f5307e52663c134bb138e729d9912b395795ab2d7bad843a4522c5b77b1"
     },
     {
       "change_id": "ttkmvlzlwwqkuttxslxurkqxxuptvwkw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1e67bd18f73982a229f2fc05859c818550156219",
+      "immutable": true,
       "summary": "Record the watcher's await-round on transfer-10's round 1",
       "body": "Commits D002 of single-in-the-loop-concurrency-transfer-10: the watcher's await-round at 22:19Z, when the parent had staged and committed round 1 (kwkvmrkr, plan bf09d2bb5e39): ten first attempts under the library frozen at 4df18de2034a, Flink and Ratis included by the user's word on the VF-128 setup.",
       "log_sha256": "000516a420be4ad7dbbe31b88bf953e717715c452878077fc48063bd7525f778"
@@ -5680,13 +5680,93 @@
       "summary": "Separate trace publishing and guarded CDN transport from sync",
       "body": "Trace rendering, the publication gate and regeneration now share one publisher. The uploader owns immutable writes, read-back verification, withdrawals and transport credentials. The redactor still reads its protected literals independently. The promotion fixture blocks network requests and exercises the same transport binding as a live command.\n\nThe 25 workflow replays and the full scan previews of six sessions matched the previous output byte for byte. All 65 selected suites passed, including the corrected withdrawal fixture, and a separate run of the promotion and rehearsal tests passed all 46. The earlier writer's retirement is indexed and CLAUDE.md directs readers to release show.",
       "log_sha256": "d16564e76b9b0879ad00d98c93fa2277958eff4b20e6bcc7bb8c26ac360553f4"
+    },
+    {
+      "change_id": "kwkvmrkrpsyltxnyuvnmknkovsnwxlvo",
+      "commit_id": "429ab1c5aace330f913b302d15d82a57af786410",
+      "immutable": true,
+      "summary": "Register the concurrency transfer study and stage its round 1",
+      "body": "The brief asks how many of six concurrency properties from six unfamiliar Java projects the concurrency library, frozen as this campaign found it, establishes on the merged bytecode, with four further cases to show where it ends. This commit fixes what the answer is measured against, before any case has a plan, a job or a result, and declares the round that makes the ten first attempts. Nothing ran.\n\nverification/experiments/concurrency-transfer-10/registration.md freezes the library at commit 4df18de2034a (three folders by their git trees, six publishers by their digests, repeated as data in frozen-baseline.json with a check that is empty today), lists the seven routes with their bounds and what the library left open against the cards each gap touches, and sets how a result is counted: a core transfer needs exhaustive coverage of the original merged bytecode and a control that shows the wrong answer; parent witnesses, stretch results, the Pulsar induction and the Vert.x memory-model row are counted apart; the bar is 4 of 6 core, one stretch property and one replayed parent counterexample. It also says when a case stops and that a case writes only its own folder. cards/ holds one hint a case: pins, what is prepared and by which receipt, the property on each revision with the call that observes it, the controls and what counts. All ten pass case_material.py check.\n\nRound 1 (llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/declaration.json, plan bf09d2bb5e39) is ten positions, one a pull request, pinned to the brief's commits, each under the line as it stands with its card and the registration as hints. No shared write is declared: a shared repair is chosen only after the seal. rounds.py check validates it and brief_queue.py delegate staged it.\n\nOne change to shared workflow code, none to proof semantics: setup_request in llm-dlc/tools/project_pr.py now takes, among the setups that asked for a pull request's exact pair, one in which the asked task is itself ready before one that has only another task of the case ready. Ratis #1617 had been asked for twice: the first setup by name held its build withheld beside the parent's released jars, and the second (VF-128, merged at 818fc53597) built both pins on the Maven its wrapper names, so the case would have started on a setup with nothing built. Verified by a new unit test of the three orders, and on the real records: Ratis and Flink take vf128-wrapper-readiness and the other eight keep concurrency-transfer-10. test_costs.py run --changed: 66 of 66 test files passed.\n\nA decision the user may overturn before the round is released: Flink and Ratis are in round 1 with the other eight, on that second setup. The watcher's record of the earlier stop (D001) left open whether they return to this brief. They are included because their setup was ready before the round was declared and a first attempt made after a shared repair would no longer be against the frozen library. An earlier turn's own Maven-wrapper change duplicated VF-128 and was never committed.\n\nRound 1 now waits for the watcher's word await-round. The results page (llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md) says no case has a result yet.",
+      "log_sha256": "9aa7c496a7c1d90f2aa9d05b349a871b121045f85639998e157d88c450e06059"
+    },
+    {
+      "change_id": "rsvptvuqmytmwouytrvqvpkswklwzvov",
+      "commit_id": "16cdfa0d4819a492ebf15c37af495cb65388bc04",
+      "immutable": true,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10 into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10 (session 2dca147d-9441-4ae8-ae79-418de6a68614) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "9aa7c496a7c1d90f2aa9d05b349a871b121045f85639998e157d88c450e06059"
+    },
+    {
+      "change_id": "trvznwytrtnuqtwzswqzpspzmwoymuvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-pool-452-37d7e79a2a12",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-urls.md is copied unchanged to verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-pool-452-37d7e79a2a12-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "840071fe15338d376bd87348e92461d9c9fa1b239888a822f9fd0af80a5a0758"
+    },
+    {
+      "change_id": "rqzxtmpnplpssvkzuxwksmlvpzmwztlt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "efec075bd6a6301c51ce525a6ff8c8bc7e63bb73f29cb36229af49735b2ab486"
+    },
+    {
+      "change_id": "xxwzsquyklzskzqoormmvwmkxoqypwws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-pulsar-25988-5088fbc04987",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-urls.md is copied unchanged to verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-pulsar-25988-5088fbc04987-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "5b470201fc3582dbc49d05e8493f787eee87f487ef47504f2b2577544fdf8f28"
+    },
+    {
+      "change_id": "kktumuuwpnwnzrrlzspumxtmzulqrukl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "cc1ce2db80c4d99aa3fa2237e31682ba914b949ee1faad69d727463ebfaa7af3"
+    },
+    {
+      "change_id": "xzvmolnoozmqypqytqrvlxytsltqyxpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-rxjava-8405-92b4b095fdc8",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299/pr-rxjava-8405-92b4b095fdc8-urls.md is copied unchanged to verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299/pr-rxjava-8405-92b4b095fdc8-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-rxjava-8405-92b4b095fdc8-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "67afda74f40642db262e0a4ed53b14f76125ebe7d60323cc9ed771c0aa18576e"
+    },
+    {
+      "change_id": "yktnxlzkxmvlxyqkmrkvxqnnsnpmwrxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "2a9c8fb02aa703c0edef95aa39e30792f0f7b6bece37b6efc77240927ab6281a"
+    },
+    {
+      "change_id": "zytwsvtlryowtnuwtwktvrxpyqonkxkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-hadoop-8518-014646c519af",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/pr-hadoop-8518-014646c519af-urls.md is copied unchanged to verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/pr-hadoop-8518-014646c519af-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-hadoop-8518-014646c519af-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "bf967aa48cbc4ff428bb744cc2225cf6fb5f324e545c5c9cf671115aedcedb52"
+    },
+    {
+      "change_id": "nsuurznkxzwntlrwslopuznwylxrqlwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile the workflow limits with the landed setup loop",
+      "body": "The setup landed while the workflow refactor was in progress. Keep its same-cycle waits and recorded decisions. Separate phase landing from dispatch, completed job reporting from polling, and move run message I/O and entry naming to their existing owners. The merged session manifest retains every log digest from both parents.\n\nThe architecture checks, the 25 recorded workflow cases and all 105 selected suites passed on this merge without increasing a single budget.",
+      "log_sha256": "3cf5365b6abd349758ac3c51c59bd572ee407777ab75ed8992968a38d081d62c"
     }
   ],
   "logs": {
     "000516a420be4ad7dbbe31b88bf953e717715c452878077fc48063bd7525f778": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49131105,
+      "lines": 22210,
+      "gzip_bytes": 9439618,
       "url": null
     },
     "00d1324c378c2f961ab23fdba90c26392eac31e09fb24b389d0080c262b5e8bd": {
@@ -5792,9 +5872,9 @@
       "url": null
     },
     "1a3c41ec804745fce5f61d64707fc2e2a68e841f08dee10c54dbb63135e93d85": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 47724442,
+      "lines": 21688,
+      "gzip_bytes": 9145296,
       "url": null
     },
     "1a3d4bdf9309772d8821c4cc55239645a1ba846389639e1ff70b641361926501": {
@@ -5822,9 +5902,9 @@
       "url": null
     },
     "1cf82f79a4c94c180bc6b1a03f22c23f67a264dcea8f6b061b24ce52c1ddb35b": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 47637263,
+      "lines": 21637,
+      "gzip_bytes": 9128421,
       "url": null
     },
     "1e37e505b7d079305f504cf199d33b2684b5fe7704e2e486466fa31676fd7873": {
@@ -5858,9 +5938,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/22e93666bb3d6bdafeb27c28bd9f637ed9e2971ac740bb2d0809fc6f0346c1aa.jsonl.gz"
     },
     "23354f5307e52663c134bb138e729d9912b395795ab2d7bad843a4522c5b77b1": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 48422119,
+      "lines": 21831,
+      "gzip_bytes": 9320351,
       "url": null
     },
     "25fc6239e047793a973f9b4323656ba2295d20c849468c67102119d04e8d5051": {
@@ -5892,6 +5972,12 @@
       "lines": 2511,
       "gzip_bytes": 918752,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503.jsonl.gz"
+    },
+    "2a9c8fb02aa703c0edef95aa39e30792f0f7b6bece37b6efc77240927ab6281a": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "2b4f0d2a6dcc03cf6cad9c6535d8be202fc482bc0ca1efc027ef07cdddee5355": {
       "bytes": 34757691,
@@ -5963,6 +6049,12 @@
       "bytes": 40486711,
       "lines": 18249,
       "gzip_bytes": 7833558,
+      "url": null
+    },
+    "3cf5365b6abd349758ac3c51c59bd572ee407777ab75ed8992968a38d081d62c": {
+      "bytes": 49533966,
+      "lines": 22644,
+      "gzip_bytes": 9495518,
       "url": null
     },
     "4004745d6148472bbab44c1ea83a68de9d979e5d2fd34f8d616eff6a8a6b4792": {
@@ -6091,6 +6183,12 @@
       "gzip_bytes": 666117,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/5b3f114b29adb30fa3008968b80cba830510e2f4d2df51a3af54272cca1ba38c.jsonl.gz"
     },
+    "5b470201fc3582dbc49d05e8493f787eee87f487ef47504f2b2577544fdf8f28": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "5d3bc85d5a91a7a87a51f615beb2f119c84121db117aea95a4916d8cd2b094ff": {
       "bytes": 27571491,
       "lines": 11689,
@@ -6158,6 +6256,12 @@
       "url": null
     },
     "672d7f96a10f6b2aec9471391db4e350be9f39b571a3b5e4166cdf92831af8a7": {
+      "bytes": 47798362,
+      "lines": 21737,
+      "gzip_bytes": 9155457,
+      "url": null
+    },
+    "67afda74f40642db262e0a4ed53b14f76125ebe7d60323cc9ed771c0aa18576e": {
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
@@ -6373,6 +6477,12 @@
       "gzip_bytes": 1974097,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/8359b9e829106433a8b82939d64ea87779d69b2cd34f6b5eee86333d690d58ba.jsonl.gz"
     },
+    "840071fe15338d376bd87348e92461d9c9fa1b239888a822f9fd0af80a5a0758": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "8539da44faee3fff9df4e01348fa0f2aef30b168ffb4e67ef280bd22bb37abb7": {
       "bytes": 10425265,
       "lines": 5169,
@@ -6491,6 +6601,12 @@
       "bytes": 25663082,
       "lines": 10530,
       "gzip_bytes": 5223790,
+      "url": null
+    },
+    "9aa7c496a7c1d90f2aa9d05b349a871b121045f85639998e157d88c450e06059": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "9b1c3dfa998720427cdf3c86dd4a12c8225132b311c53d87b1028267567461ca": {
@@ -6697,6 +6813,12 @@
       "gzip_bytes": 6658907,
       "url": null
     },
+    "bf967aa48cbc4ff428bb744cc2225cf6fb5f324e545c5c9cf671115aedcedb52": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "bfb73d95122d481b489d66f9bfa1aac34480c48243b1ab057737ff82829f18ed": {
       "bytes": 29984593,
       "lines": 13134,
@@ -6786,6 +6908,12 @@
       "lines": 3018,
       "gzip_bytes": 1118106,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/cbd76adc285a7190d546926688c9e2a0cfbfd091bedd62c273860774470a37d4.jsonl.gz"
+    },
+    "cc1ce2db80c4d99aa3fa2237e31682ba914b949ee1faad69d727463ebfaa7af3": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "cc8355b08fbe13603ccb444fb53bc439a13150be580a6cbd99a03499bb01ebfb": {
       "bytes": 30520091,
@@ -7050,6 +7178,12 @@
       "lines": 2981,
       "gzip_bytes": 1109422,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/ef742e9aa276620cecb3384019fd70178aaf095f31d1cd361a125394ce6a314b.jsonl.gz"
+    },
+    "efec075bd6a6301c51ce525a6ff8c8bc7e63bb73f29cb36229af49735b2ab486": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "f0bf02d4bcb4391853e822ea97edb93fc14ed9ec68fbe2562abf1785cdb343f5": {
       "bytes": 8381535,

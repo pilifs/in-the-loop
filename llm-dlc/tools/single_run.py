@@ -134,11 +134,11 @@ import landing
 import loop_stats
 import queue_keeping
 import run_common
-from run_record import (record_gaps, GENERATE_CLIENT, GENERATE_COMPACT, GENERATE_EFFORT, GENERATE_HANDOFF, GENERATE_KINDS,
+from run_record import (unfinished_setup, record_gaps, GENERATE_CLIENT, GENERATE_COMPACT, GENERATE_EFFORT, GENERATE_HANDOFF, GENERATE_KINDS,
                         GENERATE_MODEL, GENERATE_TEMPLATE, NAME, PLANNING_HANDOFF, PLANNING_TEMPLATE, Problem,
                         Run, SETUP_CLIENT, SETUP_EFFORT, SETUP_MODEL, SETUP_NOTES, SETUP_RECORD,
                         SETUP_SECTIONS, SETUP_TEMPLATE, SIGN_IN_STATUS, needs_now, notes_of,
-                        person_at_terminal, record_state, template_texts, thread_named)
+                        person_at_terminal, record_state, template_texts, text_of, thread_named, write)
 import session_costs
 import proving
 import rounds
@@ -155,28 +155,6 @@ DEFAULT_CONTINUE = ("Continue the work toward the outcome you were given. Take t
                     "is left needs a decision from the user, don't start something new: say so plainly at the end "
                     "of your reply, with what is left.")
 REPORT_LIMIT = 8000  # characters of a cycle's report a question carries: the watcher's context is the run's memory
-def text_of(text: str | None, file: str | None, what: str) -> str | None:
-    """A text given on the command line or in a file; None when neither is."""
-    if text is not None and file is not None:
-        raise Problem(f"{what}: give the text or a file, not both")
-    if file is not None:
-        try:
-            text = Path(file).expanduser().read_text()
-        except OSError as e:
-            raise Problem(f"{what}: {file} can't be read ({e.strerror})")
-    if text is not None and not text.strip():
-        raise Problem(f"{what}: the text is empty")
-    return text.strip() + "\n" if text is not None else None
-
-
-def write(path: Path, text: str) -> None:
-    """In one step: the loop reads the continue message whenever a cycle starts."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(text)
-    os.replace(tmp, path)
-
-
 def set_message(run: Run, text: str, why: str) -> bool:
     """Make TEXT the continue message, and keep when it was set. False when it is the message already."""
     if run.message.exists() and run.message.read_text() == text:
@@ -1586,6 +1564,10 @@ def cmd_land(run: Run) -> int:
         raise Problem(f"the run {run.name} worked in this checkout: its commits are on this line already")
     if run.running():
         raise Problem(f"the run {run.name} is under way: stop it first, or wait for its end")
+    # Proof Workflow entries have their own bounded continuation and explicit as-is landing.
+    if not workspace.startswith("proof-line-") and (owed := unfinished_setup(run)):
+        print(json.dumps(owed, indent=1))
+        return 0
     left = uncommitted(Path(data["folder"]))
     if left:
         raise Problem(f"the workspace {workspace} has uncommitted files ({', '.join(left[:5])}): `single_run.py start "
@@ -1629,16 +1611,23 @@ def cmd_jobs(run: Run, timeout: float) -> int:
         thing = queue_keeping.tend(run) if keeps_queue(run) else None
         if thing is not None and thing["kind"] in ("results", "attention"):
             came.append({k: v for k, v in thing.items() if k != "note"})
-        left = queue_keeping.left(queue_keeping.queue(run.root))
+        status = queue_keeping.queue(run.root)
+        batch = queue_keeping.setup_batch(run, status)
+        left = batch["left"] if batch else queue_keeping.left(status)
         flagged = [c for c in came if c.get("attention") or c["kind"] == "attention"]
-        if left == 0 or flagged:
-            print(json.dumps({"kind": "jobs", "left": left, "came": came,
-                              "note": RESULTS_NOTE if flagged else
-                              f"the queue is clear: `single_run.py start {run.name}` continues the run" + (
+        if batch and batch["held"]:
+            print(json.dumps({"kind": "jobs-held", "setupBatch": batch, "came": came,
+                              "note": "All remaining setup jobs are held. Read their reasons before continuing."}, indent=1))
+            return 5
+        if left == 0 or (flagged and not batch):
+            print(json.dumps({"kind": "jobs", "left": left, "came": came, **({"setupBatch": batch} if batch else {}),
+                              "note": RESULTS_NOTE if flagged and not batch else
+                              (f"the setup batch {batch['batch']} is settled; continue with `single_run.py start {run.name}`" if batch else
+                               f"the queue is clear: `single_run.py start {run.name}` continues the run") + (
                                   f"; its results are committed on this line, not in the workspace "
                                   f"{run.read()['workspace']}: `single_run.py land {run.name}` first, so that `start` "
                                   f"moves the workspace onto the line and the agent sees them"
-                                  if came and run.read().get("workspace") else "")}, indent=1))
+                                  if came and not batch and run.read().get("workspace") else "")}, indent=1))
             return 0
         if time.monotonic() >= until:
             print(json.dumps({"kind": "nothing", "left": left, "came": came, "note": "jobs are still out: wait again"}))

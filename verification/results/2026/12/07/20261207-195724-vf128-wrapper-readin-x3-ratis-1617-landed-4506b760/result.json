@@ -1,0 +1,733 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760",
+  "title": "x3-ratis-1617: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m57s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/07/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760.json",
+    "sha256": "722693bc0a59f724b51d61f239a445640b5c1c9dbd3c6478c6b01aaaef226092",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760",
+      "title": "x3-ratis-1617: landed-tests on the prepared inputs",
+      "description": "A task of the setup vf128-wrapper-readiness (request verification/setups/vf128-wrapper-readiness/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4c3f979915840ea3229a85a7fe0f2454bc3846fc7208d41eb9e8d5ad58498c62.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "vf128-wrapper-readiness"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "x3-ratis-1617",
+      "batch": {
+        "id": "vf128-wrapper-readiness",
+        "row": "x3-ratis-1617-landed-tests",
+        "work": "4506b7601c8f25c54953aacb5ec8fb59fe5449702343a5b96ff8ad35529cbf63"
+      },
+      "submitted": {
+        "by": "setup orchestration acceptance",
+        "at": "2026-12-07T19:57:24+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "4c3f979915840ea3229a85a7fe0f2454bc3846fc7208d41eb9e8d5ad58498c62"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json fix verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json parent verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json transplant verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-fix.json",
+        "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-fix.json",
+        "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-parent.json",
+        "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-parent.json",
+        "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "8703971b597d89719d34bc0343c294add829e5ad",
+  "runnerRoles": {
+    "source": "8703971b597d89719d34bc0343c294add829e5ad",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "448f5545d966208a3a931cab884849eaece2da22",
+        "digest": "d44719c1a711356b0fc18958c56c027455c1e2a680dec0ee5b72a135e248b967",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "4c3f979915840ea3229a85a7fe0f2454bc3846fc7208d41eb9e8d5ad58498c62",
+          "bundleDigest": "97bf9e57d7bc7cb7d41b235824de7c81ee7168ca2c6e7df77a982707e4047aac",
+          "resolvedBy": {
+            "job": "20261207-202349-resolve-4c3f97991584-x3-ratis-1617-build",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "448f5545d966208a3a931cab884849eaece2da22",
+        "digest": "d44719c1a711356b0fc18958c56c027455c1e2a680dec0ee5b72a135e248b967",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T20:29:36+00:00",
+  "finishedAt": "2026-12-07T20:33:56+00:00",
+  "wallSeconds": 260.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1660324,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d44719c1a711356b0fc18958c56c027455c1e2a680dec0ee5b72a135e248b967",
+      "commit": "448f5545d966208a3a931cab884849eaece2da22",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1249218560,
+    "wallSeconds": 237.9,
+    "cpuSeconds": 202.9,
+    "memoryOfEstimate": 0.29,
+    "durationOfEstimate": 0.13
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json fix verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 81.427,
+      "cpuSeconds": 67.24,
+      "cpuThrottledSeconds": 11.345,
+      "peakMemoryBytes": 1249218560,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 879,
+        "bytes": 144125,
+        "sha256": "6a3a16c7a200da0579fcf00e4321ec45895887d1fad96ebcea3456cb9ef35b09",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)",
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)",
+        "    at com.gradle.maven.common.b.k.a (SourceFile:63)",
+        "    at com.gradle.maven.common.b.c.b (SourceFile:66)",
+        "    at com.gradle.maven.common.b.c.a (SourceFile:36)",
+        "    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:30)",
+        "    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:389)",
+        "    at com.gradle.maven.scan.extension.MvnBuildScanExtension.d (SourceFile:57)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.lambda$transitionTo$11 (SourceFile:414)",
+        "    at java.lang.Iterable.forEach (Iterable.java:75)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:412)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:355)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)",
+        "    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)",
+        "    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)",
+        "    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)",
+        "    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)",
+        "    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)",
+        "    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)",
+        "    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)",
+        "    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)",
+        "    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:355)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:298)",
+        "    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:921)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:285)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:207)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"x3-ratis-1617\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LT",
+        "binding control on ratis-server-3.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog$1.class changed it is not bound",
+        "6 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json parent verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 81.159,
+      "cpuSeconds": 66.765,
+      "cpuThrottledSeconds": 10.167,
+      "peakMemoryBytes": 1247690752,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 879,
+        "bytes": 144947,
+        "sha256": "e75f78240850ad8bdebf98792ef1695ed832efabb9c63abd3a37055d9822862d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)",
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)",
+        "    at com.gradle.maven.common.b.k.a (SourceFile:63)",
+        "    at com.gradle.maven.common.b.c.b (SourceFile:66)",
+        "    at com.gradle.maven.common.b.c.a (SourceFile:36)",
+        "    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:30)",
+        "    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:389)",
+        "    at com.gradle.maven.scan.extension.MvnBuildScanExtension.d (SourceFile:57)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.lambda$transitionTo$11 (SourceFile:414)",
+        "    at java.lang.Iterable.forEach (Iterable.java:75)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:412)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:355)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)",
+        "    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)",
+        "    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)",
+        "    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)",
+        "    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)",
+        "    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)",
+        "    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)",
+        "    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)",
+        "    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)",
+        "    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:355)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:298)",
+        "    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:921)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:285)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:207)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"x3-ratis-1617\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LT",
+        "binding control on ratis-server-3.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog$1.class changed it is not bound",
+        "6 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json transplant verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 75.286,
+      "cpuSeconds": 68.93,
+      "cpuThrottledSeconds": 11.696,
+      "peakMemoryBytes": 1243066368,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 852,
+        "bytes": 141680,
+        "sha256": "9d09d210ceb91bc55874b60a71b9d9505d642e81adcc0ff9b6c1e4acb8a76286",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:72)",
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:221)",
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)",
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)",
+        "    at com.gradle.maven.common.b.k.a (SourceFile:63)",
+        "    at com.gradle.maven.common.b.c.b (SourceFile:66)",
+        "    at com.gradle.maven.common.b.c.a (SourceFile:36)",
+        "    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:30)",
+        "    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:389)",
+        "    at com.gradle.maven.scan.extension.MvnBuildScanExtension.d (SourceFile:57)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.lambda$transitionTo$11 (SourceFile:414)",
+        "    at java.lang.Iterable.forEach (Iterable.java:75)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:412)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:355)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)",
+        "    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)",
+        "    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)",
+        "    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)",
+        "    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)",
+        "    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)",
+        "    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)",
+        "    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)",
+        "    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)",
+        "    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:355)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:298)",
+        "    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:921)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:285)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:207)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"x3-ratis-1617\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LT"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 818,
+      "sha256": "41abb87e954e9cf9a7e480222be73fb215d2f41b0d98eed1142def4631955635",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 167993,
+      "sha256": "35a01e4bf3d72d85de43708d742b296ba37565e680c2729c082c304a1f1b80c1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 921,
+      "sha256": "b08a447890fe4f495e45b64c743f9c604aeee8cae82b301b83b8ce2a4de22bbb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 167996,
+      "sha256": "1d7473b24d53ede9b5f23b577605974b5296a2dcf2122f4001c639be6031fe0e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 612,
+      "sha256": "7da2db34004e2c773c0480ec8364235c8b37a945a5a92d394818d94544cb43cc",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T20:34:19+00:00",
+    "applied": [
+      "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-fix.json",
+      "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-fix.json",
+      "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-parent.json",
+      "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-parent.json",
+      "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "bd020b6bb245df232b35dd23b8ba8cba18eb5ba277675de25aa1a72f3eec624f",
+    "disk": {
+      "resultBytes": 827392,
+      "retainedBytes": 21835776
+    }
+  },
+  "attempt": {
+    "id": "20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760.001.6d0c75",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "4c3f979915840ea3229a85a7fe0f2454bc3846fc7208d41eb9e8d5ad58498c62",
+      "view": "/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/readiness/4c3f979915840ea3",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/readiness/4c3f979915840ea3/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/readiness/4c3f979915840ea3/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/readiness/4c3f979915840ea3/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "97bf9e57d7bc7cb7d41b235824de7c81ee7168ca2c6e7df77a982707e4047aac",
+      "receiptAt": "2026-12-07T20:29:15+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/ratis.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-202349-resolve-4c3f97991584-x3-ratis-1617-build",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 21.8,
+  "declared": [
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760.001.6d0c75"
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760.001.6d0c75"
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760.001.6d0c75"
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760.001.6d0c75"
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760.001.6d0c75"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1932.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 260.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 21.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 237.9,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 202.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 237.9
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T20:21:09+00:00",
+      "announcedAt": "2026-12-07T20:23:31+00:00",
+      "seenAt": "2026-12-07T20:24:46+00:00",
+      "admittedAt": "2026-12-07T20:29:36+00:00",
+      "startedAt": "2026-12-07T20:29:36+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 142.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 75.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 290.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 507.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261207-202349-resolve-4c3f97991584-x3-ratis-1617-build for readiness 4c3f97991584 has not finished",
+          "at": "2026-12-07T20:24:47+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T203356Z-8940197154d81d57",
+      "outputs": "20261207T203356Z-9349557c47b5fd62",
+      "diff": "20261207T203356Z-966222decffd6a79"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 548747034624,
+    "peakBytes": 3223605248,
+    "endBytes": 3009585152,
+    "retainedBytes": 21803008,
+    "samples": 18,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
