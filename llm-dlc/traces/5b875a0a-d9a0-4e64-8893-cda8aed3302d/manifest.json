@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-06T02:37:16.885Z",
-  "ended": "2026-12-07T17:06:45.148Z",
-  "duration_seconds": 138568,
+  "ended": "2026-12-07T17:31:22.288Z",
+  "duration_seconds": 140045,
   "stats": {
-    "turns": 7,
-    "api_calls": 48,
-    "tool_calls": 49,
+    "turns": 12,
+    "api_calls": 64,
+    "tool_calls": 67,
     "tool_errors": 0,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 120916,
     "usage": {
-      "input_tokens": 100,
-      "output_tokens": 28017,
-      "cache_read_input_tokens": 4187416,
-      "cache_creation_input_tokens": 243887
+      "input_tokens": 134,
+      "output_tokens": 36197,
+      "cache_read_input_tokens": 5329225,
+      "cache_creation_input_tokens": 322850
     }
   },
   "tools": {
-    "Bash": 42,
-    "Read": 4,
-    "Edit": 1,
+    "Bash": 57,
+    "Read": 6,
+    "Edit": 2,
     "ToolSearch": 1,
     "Write": 1
   },
@@ -56,24 +56,38 @@
     {
       "index": 1,
       "started": "2026-12-06T02:47:30.101Z",
-      "ended": "2026-12-07T17:06:45.148Z",
+      "ended": "2026-12-07T17:13:24.334Z",
       "turns": 5,
-      "api_calls": 15,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 34,
+        "output_tokens": 10110,
+        "cache_read_input_tokens": 1408624,
+        "cache_creation_input_tokens": 139891
+      },
+      "peak_context_tokens": 112542
+    },
+    {
+      "index": 2,
+      "started": "2026-12-07T17:14:05.209Z",
+      "ended": "2026-12-07T17:31:22.288Z",
+      "turns": 5,
+      "api_calls": 14,
       "usage": {
         "input_tokens": 30,
-        "output_tokens": 8693,
-        "cache_read_input_tokens": 1187379,
-        "cache_creation_input_tokens": 136735
+        "output_tokens": 6763,
+        "cache_read_input_tokens": 920564,
+        "cache_creation_input_tokens": 75807
       },
-      "peak_context_tokens": 109386
+      "peak_context_tokens": 89571
     }
   ],
   "log": {
-    "sha256": "94bfd0de7c6eb9c2288b11b9c54c13624e549b5c40b19bf2b58e8bd61b3676ff",
-    "bytes": 2122683,
-    "lines": 570,
-    "gzip_bytes": 517355,
-    "path": "llm-dlc/traces/5b875a0a-d9a0-4e64-8893-cda8aed3302d/logs/94bfd0de7c6eb9c2288b11b9c54c13624e549b5c40b19bf2b58e8bd61b3676ff.jsonl.gz"
+    "sha256": "15924a1e1a5496af6bb118756f69d1565518a7ac18ad0e896427c6aca46a5a65",
+    "bytes": 3034229,
+    "lines": 802,
+    "gzip_bytes": 742663,
+    "path": "llm-dlc/traces/5b875a0a-d9a0-4e64-8893-cda8aed3302d/logs/15924a1e1a5496af6bb118756f69d1565518a7ac18ad0e896427c6aca46a5a65.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -87,24 +101,24 @@
     },
     {
       "change_id": "zrqxoxmoutmzworlkukkuutrnxsltqnq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6ca7cb0250840243134786f82bc7e8bceed58563",
+      "immutable": true,
       "summary": "Record the watcher's decisions on in-the-loop-concurrency-transfer-10-setup",
       "body": "The watcher's verdicts on the single-agent run in-the-loop-concurrency-transfer-10-setup (llm-dlc/decisions/single-in-the-loop-concurrency-transfer-10-setup.jsonl), committed before the run lands, with the brief queue's log.",
       "log_sha256": "94bfd0de7c6eb9c2288b11b9c54c13624e549b5c40b19bf2b58e8bd61b3676ff"
     },
     {
       "change_id": "uulqklruptkwpkvomzzqqyvnztkkmnor",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9d1d754ae61b6df8ef84c6cbb15d2018fb8e7f8f",
+      "immutable": true,
       "summary": "Number the findings the landing brought",
       "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-concurrency-library-resume is VF-127. The ids were rewritten in 1 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
       "log_sha256": "94bfd0de7c6eb9c2288b11b9c54c13624e549b5c40b19bf2b58e8bd61b3676ff"
     },
     {
       "change_id": "vtlpxlknmpvxqpmnvtpztnuptozylmrn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9146afda897a693fce1784b2d9974fd6b1d2f8ca",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "94bfd0de7c6eb9c2288b11b9c54c13624e549b5c40b19bf2b58e8bd61b3676ff"
@@ -116,9 +130,31 @@
       "summary": "Lock the concurrency-transfer-10 pins, expand all ten cases and pin their tools (verification pending)",
       "body": "The first pin job (20261206-023956-concurrency-transfer-pin-0cc27522) passed; setup.py lock composed the input lock from it (35 entries, no problems). Commons Pool's parent is signed by a key outside the batch's keys, and Flink's pins and Lucene's parent are unsigned, so those are pinned by id alone. expand then wrote the nine remaining case specs: tests-run for Commons Pool, RxJava, Hadoop, Flink and Resilience4j (and JUnit, from before), builds for Pulsar, Vert.x, Lucene and Ratis, whose landings have no test class; judgments J7-J10 record why builds is enough there. expand added Maven 3.10.0, Gradle 9.3.1/9.4.1/9.5.1/9.9.2 and JDK 11 to the tools, so the request is pinned again.",
       "log_sha256": "94bfd0de7c6eb9c2288b11b9c54c13624e549b5c40b19bf2b58e8bd61b3676ff"
+    },
+    {
+      "change_id": "sotrmyolumunpzwzxuworllpwykrzrxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "15924a1e1a5496af6bb118756f69d1565518a7ac18ad0e896427c6aca46a5a65"
+    },
+    {
+      "change_id": "tkktlpwtnmwwylkwsnuupqkxlmwtkvqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the ten concurrency-transfer-10 tasks ready (verification pending)",
+      "body": "The second pin job of the concurrency-transfer-10 setup (20261206-023956-concurrency-transfer-pin-0bb26033) passed, pinning the tools the case expansion added: Maven 3.10.0, Gradle 9.3.1, 9.4.1, 9.5.1 and 9.9.2, and JDK 11. jobs/setup.py lock composed the input lock again from it (41 entries, no problems). jobs/setup.py tasks then wrote one readiness operation for each case's landed-tests task, six at tests-run (Commons Pool, RxJava, Hadoop, JUnit, Flink, Resilience4j) and four at builds (Pulsar, Vert.x, Lucene, Ratis), submitted as batch concurrency-transfer-10 (ten jobs, 20261206-023956-concurrency-transfer-*). The setup page records the step. Nothing was built or fetched in the session: the jobs do that.",
+      "log_sha256": "15924a1e1a5496af6bb118756f69d1565518a7ac18ad0e896427c6aca46a5a65"
     }
   ],
   "logs": {
+    "15924a1e1a5496af6bb118756f69d1565518a7ac18ad0e896427c6aca46a5a65": {
+      "bytes": 3034229,
+      "lines": 802,
+      "gzip_bytes": 742663,
+      "url": null
+    },
     "94bfd0de7c6eb9c2288b11b9c54c13624e549b5c40b19bf2b58e8bd61b3676ff": {
       "bytes": 2122683,
       "lines": 570,

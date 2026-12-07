@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a25188-3441-7590-8ef5-b71aa319c407",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": null,
   "client": {
@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T17:23:30.512Z",
-  "ended": "2026-12-07T17:49:46.663Z",
-  "duration_seconds": 1576,
+  "ended": "2026-12-07T18:22:54.454Z",
+  "duration_seconds": 3564,
   "stats": {
     "turns": 0,
-    "api_calls": 65,
-    "tool_calls": 378,
-    "tool_errors": 0,
+    "api_calls": 75,
+    "tool_calls": 394,
+    "tool_errors": 1,
     "compactions": 1,
-    "peak_context_tokens": 494066,
+    "peak_context_tokens": 500927,
     "usage": {
-      "input_tokens": 83179,
-      "output_tokens": 17209,
-      "cache_read_input_tokens": 25998336,
+      "input_tokens": 88138,
+      "output_tokens": 19746,
+      "cache_read_input_tokens": 30983552,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 285,
-    "Bash": 67,
-    "send_message": 13,
+    "exec": 291,
+    "Bash": 75,
+    "send_message": 15,
     "sleep": 11,
     "request_user_input_async": 1,
     "spawn_agent": 1
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-07T17:23:30.513Z",
-      "ended": "2026-12-07T17:49:46.663Z",
+      "ended": "2026-12-07T18:22:54.454Z",
       "turns": 0,
-      "api_calls": 65,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 83179,
-        "output_tokens": 17209,
-        "cache_read_input_tokens": 25998336,
+        "input_tokens": 88138,
+        "output_tokens": 19746,
+        "cache_read_input_tokens": 30983552,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 494066
+      "peak_context_tokens": 500927
     }
   ],
   "log": {
-    "sha256": "5e09ad5d89d7bf97f1755155c7990b5e465a7337179d0af9d23ed7d43b510a83",
-    "bytes": 3137861,
-    "lines": 1372,
-    "gzip_bytes": 717032,
-    "path": "llm-dlc/traces/01a25188-3441-7590-8ef5-b71aa319c407/logs/5e09ad5d89d7bf97f1755155c7990b5e465a7337179d0af9d23ed7d43b510a83.jsonl.gz"
+    "sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96",
+    "bytes": 3231488,
+    "lines": 1439,
+    "gzip_bytes": 730585,
+    "path": "llm-dlc/traces/01a25188-3441-7590-8ef5-b71aa319c407/logs/ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -123,6 +123,38 @@
       "summary": "Record verification results for 5 job(s)",
       "body": "Outputs applied for 4 of the 5 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e: passed: 3 passed step(s) in 3m58s, peak 2.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261207-173201-resolve-0d50af0c2848-t4-hadoop-8518-buil: passed: 1 passed step(s) in 9m34s, peak 3.3 GiB (estimated 30m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261207-173201-resolve-1a72b5b98efb-t6-junit-6261-build: passed: 1 passed step(s) in 12m58s, peak 8.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452: passed: 1 passed step(s) in 9m06s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build: failed: 1 failed step(s) in 11.1s, peak 785.4 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "5e09ad5d89d7bf97f1755155c7990b5e465a7337179d0af9d23ed7d43b510a83"
+    },
+    {
+      "change_id": "tkktlpwtnmwwylkwsnuupqkxlmwtkvqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the ten concurrency-transfer-10 tasks ready (verification pending)",
+      "body": "The second pin job of the concurrency-transfer-10 setup (20261206-023956-concurrency-transfer-pin-0bb26033) passed, pinning the tools the case expansion added: Maven 3.10.0, Gradle 9.3.1, 9.4.1, 9.5.1 and 9.9.2, and JDK 11. jobs/setup.py lock composed the input lock again from it (41 entries, no problems). jobs/setup.py tasks then wrote one readiness operation for each case's landed-tests task, six at tests-run (Commons Pool, RxJava, Hadoop, JUnit, Flink, Resilience4j) and four at builds (Pulsar, Vert.x, Lucene, Ratis), submitted as batch concurrency-transfer-10 (ten jobs, 20261206-023956-concurrency-transfer-*). The setup page records the step. Nothing was built or fetched in the session: the jobs do that.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    },
+    {
+      "change_id": "yrlpoosotrmrwxrqmnuukpnvrmyorzum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-173201-resolve-8907c68e197d-x4-resilience4j-250: passed: 1 passed step(s) in 3m06s, peak 2.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    },
+    {
+      "change_id": "rlmopttozklxknorymnrptoqrsmwzrnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 9 job(s)",
+      "body": "Outputs applied for 7 of the 9 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8: passed: 3 passed step(s) in 7m28s, peak 734.7 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2: passed: 3 passed step(s) in 4m00s, peak 3.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172: passed: 3 passed step(s) in 9m47s, peak 6.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78: passed: 3 passed step(s) in 2m18s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1: passed: 3 passed step(s) in 1m56s, peak 1.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261207-173201-resolve-9552c2c0497a-t2-pulsar-25988-bui: passed: 1 passed step(s) in 8m56s, peak 5.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-9e0bd7cbd53e-x3-ratis-1617-build: failed: 1 failed step(s) in 31.6s, peak 590.1 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261207-173201-resolve-cbd4a2699cf0-x1-flink-29386-buil: failed: 1 failed step(s) in 1m27s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261207-173201-resolve-ec3cd824651f-x2-lucene-15590-bui: passed: 1 passed step(s) in 4m18s, peak 3.6 GiB (estimated 1h00m, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    },
+    {
+      "change_id": "yspkruyrsyuqlsqylwsmmqroqorpswvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
     }
   ],
   "logs": {
@@ -142,6 +174,12 @@
       "bytes": 3137861,
       "lines": 1372,
       "gzip_bytes": 717032,
+      "url": null
+    },
+    "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96": {
+      "bytes": 3231488,
+      "lines": 1439,
+      "gzip_bytes": 730585,
       "url": null
     }
   },

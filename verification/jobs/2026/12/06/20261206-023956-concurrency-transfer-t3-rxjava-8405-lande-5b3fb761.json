@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-023956-concurrency-transfer-t3-rxjava-8405-lande-5b3fb761",
+  "title": "t3-rxjava-8405: landed-tests on the prepared inputs",
+  "description": "A task of the setup concurrency-transfer-10 (request verification/setups/concurrency-transfer-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/115f3a491c55c8cb7cd583c0f4f42f463292e22d19db506924d23d2eef02ecae.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "concurrency-transfer-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "t3-rxjava-8405",
+  "batch": {
+    "id": "concurrency-transfer-10",
+    "row": "t3-rxjava-8405-landed-tests",
+    "work": "5b3fb7615dfb7a02ad46c422363828887e02584e8fbfe378be510e3bd244a07f"
+  },
+  "submitted": {
+    "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+    "at": "2026-12-06T02:39:56+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "115f3a491c55c8cb7cd583c0f4f42f463292e22d19db506924d23d2eef02ecae"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t3-rxjava-8405.json fix verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t3-rxjava-8405.json parent verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t3-rxjava-8405.json transplant verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests/tests-fix.json",
+    "verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests/artifacts-fix.json",
+    "verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests/tests-parent.json",
+    "verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests/artifacts-parent.json",
+    "verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests/tests-transplant.json"
+  ]
+}

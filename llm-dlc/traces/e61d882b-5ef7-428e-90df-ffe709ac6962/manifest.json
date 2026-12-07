@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T18:01:48.763Z",
-  "duration_seconds": 1747445,
+  "ended": "2026-12-07T18:26:38.372Z",
+  "duration_seconds": 1748935,
   "stats": {
     "turns": 650,
-    "api_calls": 7097,
-    "tool_calls": 6201,
+    "api_calls": 7105,
+    "tool_calls": 6209,
     "tool_errors": 52,
     "compactions": 24,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116587,
-      "output_tokens": 4652982,
-      "cache_read_input_tokens": 2379954163,
-      "cache_creation_input_tokens": 14011886
+      "input_tokens": 116605,
+      "output_tokens": 4658760,
+      "cache_read_input_tokens": 2381447363,
+      "cache_creation_input_tokens": 14022705
     }
   },
   "tools": {
-    "Bash": 5523,
+    "Bash": 5531,
     "SendMessage": 259,
     "Edit": 114,
     "Read": 84,
@@ -498,24 +498,24 @@
     {
       "index": 24,
       "started": "2026-12-07T17:40:51.040Z",
-      "ended": "2026-12-07T18:01:48.763Z",
+      "ended": "2026-12-07T18:26:38.372Z",
       "turns": 3,
-      "api_calls": 27,
+      "api_calls": 35,
       "usage": {
-        "input_tokens": 60,
-        "output_tokens": 29662,
-        "cache_read_input_tokens": 3998875,
-        "cache_creation_input_tokens": 166318
+        "input_tokens": 78,
+        "output_tokens": 35440,
+        "cache_read_input_tokens": 5492075,
+        "cache_creation_input_tokens": 177137
       },
-      "peak_context_tokens": 181946
+      "peak_context_tokens": 192765
     }
   ],
   "log": {
-    "sha256": "a38455fa273bed85ef1ff9df9b58043bd4c00e175b9484bac476ac31d8219bdd",
-    "bytes": 126246324,
-    "lines": 60955,
-    "gzip_bytes": 21511388,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/a38455fa273bed85ef1ff9df9b58043bd4c00e175b9484bac476ac31d8219bdd.jsonl.gz"
+    "sha256": "dfe91e8a1c948c80c93e6dd36006ae33275ffee44c5a1a48bb13228471812549",
+    "bytes": 126350916,
+    "lines": 61024,
+    "gzip_bytes": 21523862,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/dfe91e8a1c948c80c93e6dd36006ae33275ffee44c5a1a48bb13228471812549.jsonl.gz"
   },
   "subagents": [
     {
@@ -32591,6 +32591,22 @@
       "summary": "Record verification results for 9 job(s)",
       "body": "Outputs applied for 7 of the 9 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8: passed: 3 passed step(s) in 7m28s, peak 734.7 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2: passed: 3 passed step(s) in 4m00s, peak 3.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172: passed: 3 passed step(s) in 9m47s, peak 6.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78: passed: 3 passed step(s) in 2m18s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1: passed: 3 passed step(s) in 1m56s, peak 1.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261207-173201-resolve-9552c2c0497a-t2-pulsar-25988-bui: passed: 1 passed step(s) in 8m56s, peak 5.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-9e0bd7cbd53e-x3-ratis-1617-build: failed: 1 failed step(s) in 31.6s, peak 590.1 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261207-173201-resolve-cbd4a2699cf0-x1-flink-29386-buil: failed: 1 failed step(s) in 1m27s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261207-173201-resolve-ec3cd824651f-x2-lucene-15590-bui: passed: 1 passed step(s) in 4m18s, peak 3.6 GiB (estimated 1h00m, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "a38455fa273bed85ef1ff9df9b58043bd4c00e175b9484bac476ac31d8219bdd"
+    },
+    {
+      "change_id": "tkktlpwtnmwwylkwsnuupqkxlmwtkvqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the ten concurrency-transfer-10 tasks ready (verification pending)",
+      "body": "The second pin job of the concurrency-transfer-10 setup (20261206-023956-concurrency-transfer-pin-0bb26033) passed, pinning the tools the case expansion added: Maven 3.10.0, Gradle 9.3.1, 9.4.1, 9.5.1 and 9.9.2, and JDK 11. jobs/setup.py lock composed the input lock again from it (41 entries, no problems). jobs/setup.py tasks then wrote one readiness operation for each case's landed-tests task, six at tests-run (Commons Pool, RxJava, Hadoop, JUnit, Flink, Resilience4j) and four at builds (Pulsar, Vert.x, Lucene, Ratis), submitted as batch concurrency-transfer-10 (ten jobs, 20261206-023956-concurrency-transfer-*). The setup page records the step. Nothing was built or fetched in the session: the jobs do that.",
+      "log_sha256": "dfe91e8a1c948c80c93e6dd36006ae33275ffee44c5a1a48bb13228471812549"
+    },
+    {
+      "change_id": "yspkruyrsyuqlsqylwsmmqroqorpswvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "dfe91e8a1c948c80c93e6dd36006ae33275ffee44c5a1a48bb13228471812549"
     }
   ],
   "logs": {
@@ -37804,6 +37820,12 @@
       "lines": 4093,
       "gzip_bytes": 2036516,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/dfaf011093aa8e69f8363e63b138bfe45e48412b238687d643432feec8fb1620.jsonl.gz"
+    },
+    "dfe91e8a1c948c80c93e6dd36006ae33275ffee44c5a1a48bb13228471812549": {
+      "bytes": 126350916,
+      "lines": 61024,
+      "gzip_bytes": 21523862,
+      "url": null
     },
     "dff45189b6598e568ec899fd129cf95931543c4c9c49e129effd4d92f7a4c062": {
       "bytes": 57450957,
