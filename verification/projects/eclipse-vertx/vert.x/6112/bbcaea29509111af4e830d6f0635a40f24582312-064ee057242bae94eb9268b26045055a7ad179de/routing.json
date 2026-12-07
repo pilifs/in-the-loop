@@ -1,0 +1,88 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/eclipse-vertx/vert.x/pull/6112",
+  "revisions": {
+    "parent": "bbcaea29509111af4e830d6f0635a40f24582312",
+    "fix": "064ee057242bae94eb9268b26045055a7ad179de"
+  },
+  "trees": {
+    "parent": "3eaa9b67d106601121d594016cd4db6e16dbba50",
+    "fix": "45713e77b7f0fc3d0821e13943512b645a596f82"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-d9993600dd11",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "vertx-core/src/main/java/io/vertx/core/json/jackson/HybridJacksonPool.java",
+          "blob": "af0c498434a305be6c49284c25e2efddd36b9bfd",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "vertx-core",
+            "type": "jar",
+            "path": "vertx-core/pom.xml",
+            "blob": "bbea525bed2368ece7719c54a8989cf15c72e587"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "vertx-core/src/main/java/io/vertx/core/json/jackson/HybridJacksonPool.java",
+          "blob": "0056d54e6042ffede05e3a53924bcb31b4f7db44",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "vertx-core",
+            "type": "jar",
+            "path": "vertx-core/pom.xml",
+            "blob": "bbea525bed2368ece7719c54a8989cf15c72e587"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "vertx-core/src/main/java21/io/vertx/core/json/jackson/v3/HybridJacksonPool.java",
+          "blob": "77fd51326743589c85aeaab66e93abf42f772af4",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "vertx-core",
+            "type": "jar",
+            "path": "vertx-core/pom.xml",
+            "blob": "bbea525bed2368ece7719c54a8989cf15c72e587"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "vertx-core/src/main/java21/io/vertx/core/json/jackson/v3/HybridJacksonPool.java",
+          "blob": "d2dcffc8510f76ad27391457e69d9f5b671ef709",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "vertx-core",
+            "type": "jar",
+            "path": "vertx-core/pom.xml",
+            "blob": "bbea525bed2368ece7719c54a8989cf15c72e587"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
