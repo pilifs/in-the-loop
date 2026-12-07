@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -4281,56 +4281,56 @@
     },
     {
       "change_id": "zwtsukokskvlwqmtnnqqslsoyqnnszss",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9218d8aeee6f88ed60c9fae73545e5a339bc3798",
+      "immutable": true,
       "summary": "Queue a brief to be generated from 1 pull requests: pr-jackson-core-1825-f5629b01bee8",
       "body": "The list of pull requests ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/pr-jackson-core-1825-f5629b01bee8-urls.md is copied unchanged to verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/pr-jackson-core-1825-f5629b01bee8-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-jackson-core-1825-f5629b01bee8-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d"
     },
     {
       "change_id": "tskotsylpvnxonnowtlzmmuyoxtnowuz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7148268419a89fc9dca5890a02881cefbd754afd",
+      "immutable": true,
       "summary": "Record the revision pairs and input order of a project submission",
       "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
       "log_sha256": "ef60caefa71f6d51e49d8693731919625f96bb2dc7970fdf043777b6c5ddd881"
     },
     {
       "change_id": "tqzwqvqxxytokqktoyrltturquurpyvt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "15fbab3cc844211d1274ebf46e64cfc73086573c",
+      "immutable": true,
       "summary": "Release round 8 of in-the-loop-concurrency-proof-library",
       "body": "Each membership of round 8 of the brief in-the-loop-concurrency-proof-library (plan ec3d59d5f16f) has its record under llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/8/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
       "log_sha256": "ef60caefa71f6d51e49d8693731919625f96bb2dc7970fdf043777b6c5ddd881"
     },
     {
       "change_id": "tqsyypkunxkkvvptkvvromwwkyslonss",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "80a5a1537ff4cbef55c355a24dd891781c5f60aa",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-f5629b01bee8-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "36e2ef743b059ce20373035348260894de410736c44c26dfffb3a2017715cb59"
     },
     {
       "change_id": "nzwkvnmunqvqpotwppmnssmspwmksqnm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f86fc6fe3675efe2135370c8de0c0bf09147deef",
+      "immutable": true,
       "summary": "Let one proof worker own a PR and overlap two assisted cases",
       "body": "A brief-lived parent fork can retain the complete registered proof work for a PR and continue a technical leg within its budget. While a cleanly stopped run awaits jobs, the dispatcher can land its scoped progress and give the same session a second eligible PR. Each run retains its producer identity, receipts, charges and final review. Blind members keep independent sessions.\n\nVerified with all 65 suites selected by test_costs.py run --changed and with the cost inventory lint. The dispatcher regression covers a refused intermediate landing, returning jobs, the two-case limit, one parent return for a batch and recovery of a charged leg after interruption.",
       "log_sha256": "6c773cee94d8625abe1c2336baae565a1472b508de0d9c2d47346dcb85d12a4e"
     },
     {
       "change_id": "vuqknqrqqvwqvyymtoslkooxrvqqsqlr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e015ffa101323bc9f3bb35accccc4c24d3e14491",
+      "immutable": true,
       "summary": "Keep product domain implementation and proof work in one session",
       "body": "The product domain first and continuation prompts ask one session to implement, register and queue proofs, follow their receipts and evaluate the result. The agent can overlap independent jobs and recover its place after compaction. Clarify the instructions for separately commissioned rounds and leave brief generation, setup and queue settings in place.\n\nRecord two deferred comparisons in one finding: a second model for another perspective and concurrent domain sessions for routine PR proofs. Rendered both prompts with the concurrency library's resolved settings, checked the finding, and exercised the selected suites, including the round handoff and isolated trace tests.",
       "log_sha256": "99660ec96d4ad50a7594cb96c44ca6be08d67b4c6d469a8804e3ada759967da9"
     },
     {
       "change_id": "lzotoumottwyzotqvzwprrqztoppxlws",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "05c0d3160fb535d9036918c4ccec244782f53f64",
+      "immutable": true,
       "summary": "Select single-parent or two-PR fork proofs for each queued brief",
       "body": "Integrate the persistent proof worker and single-session product workflow. The queue selects ownership for each domain leg and freezes it when a round is staged. The concurrency proof library and concurrency transfer study select the brief-lived fork. Other new product briefs use their own session. An explicit per-entry choice overrides the preset.\n\nThe same role instructions reach each model cycle without replacing a person's continuation message. Blind arms retain their own sessions and each PR keeps its producer, costs and receipts. Generation and setup use their existing phase settings.\n\nVerified the selected Python suites, queue setting precedence, the two-case dispatcher, same-session round returns, both loop texts and test cost inventory. Regenerated the merged trace records using the repository writer.",
       "log_sha256": "d0b23e8b8e0bdec387f31a85a7f16bf2940bd6e5fd013f43694d496510d4a31f"
@@ -4345,56 +4345,56 @@
     },
     {
       "change_id": "sokqnqpyrolvnlvllluykvyomynzwyly",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c6757692dcb9b5ef1c60f9eead8eda54caab3c9f",
+      "immutable": true,
       "summary": "Merge the domain-proof-mode line: select single-parent or two-PR fork proofs for each queued brief",
       "body": "Brings change lzotoumottwy (b2566fc89ca8) from the domain-proof-mode workspace onto the default line, with its two parents: c424059dbb02, which lets one proof worker own a PR and overlap two assisted cases, and d8606ad1fc69, which keeps a product brief's implementation and proof work in one session. A queued brief now has a proofMode: single-parent, where one session owns implementation, proof jobs and evaluation (the default for new product briefs), or two-pr-fork, where the parent owns product decisions and one persistent fork owns the assigned PR proofs and can work a second PR while the first awaits jobs. The presets put in-the-loop-concurrency-proof-library and in-the-loop-concurrency-transfer-10 on two-pr-fork from this landing; brief_queue.py set BRIEF proofMode=... overrides. Landed at the user's word (2026-12-07). Conflicts were only in generated trace files and the line's own session manifest, taken from its side and regenerated. test_costs.py run --changed --from the line's tip (tqsyypku): 68 of 68 test files passed, test_round_handoff.py, test_forked_proving.py and verification/test_pipeline.py among them.",
       "log_sha256": "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57"
     },
     {
       "change_id": "vvsywrokmsttruntppylynwywxpwrvxz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b76603ae4fbcc56239360c72c6ae8151c5e26f62",
+      "immutable": true,
       "summary": "Record a housekeeping finding: job outputs at the root, and the examples table oldest first",
       "body": "At the user's word (2026-12-07), VF-NEW-root-housekeeping records two things to take on later. The three folders at the repository root, runtime-calibration, runtime-mutant and runtime-upstream, are the outputs of three example-targets runtime jobs of 2026-11-14 and read as parts of the product. The advisor proposes verification/example-targets-runtime/ for them, beside verification's other campaign folders, with a check that warns on a new top-level folder. The table of all examples in examples/README.md lists 001 first; the user wants the newest first, which is a change to examples/tools/build.py's rendering. Nothing is moved or rendered here.",
       "log_sha256": "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57"
     },
     {
       "change_id": "mwyztopmxzlsoyoryzlqquopylspvrvv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a241406d98d584b4e4e7cf997e5fd2755a1a0475",
+      "immutable": true,
       "summary": "Merge the advisor's housekeeping finding on the root's job-output folders and the examples table",
       "body": "Brings change vvsywrokmstt (605f20f63b8a) onto the default line: VF-NEW-root-housekeeping at the top of Open in verification/findings.md, the user's housekeeping for later (the three runtime-* job-output folders at the repository root, and the examples table to list the newest examples first). Nothing is moved or rendered. verification/findings.md conflicted only because the domain-proof-mode line had just added VF-NEW-product-domain-handoffs at the same place; both entries are kept, that one first. The advisor's trace manifest was taken from its side and the generated trace files regenerated.",
       "log_sha256": "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57"
     },
     {
       "change_id": "movxyotryqkyorkokoprrspwxpukxvlr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0eed7933a1aaba878f7fe22f0cdb8a34858fef7f",
+      "immutable": true,
       "summary": "Register repeated pool-link histories for Jackson Core #1825",
       "body": "Freeze separate predictions for arbitrary overlap and repeated waves on the repaired recycler. Track each successful installation even when its pool is reused, and distinguish typed callback entry from both public returns. Keep the earlier paired controls and the original limits on three caller histories.\n\nMatched the complete four-file landing to the submitted edits, checked the nine claim rows and 44 plan file digests, and validated the brief and its local links. All 182 selected repository tests passed.",
       "log_sha256": "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57"
     },
     {
       "change_id": "stlvmqzpuxzlktmmnzsytutqmxtsxkpn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e6c21b270017a4af4824ad0d2c6f60def074fe31",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-jackson-core-1825-f5629b01bee8-generate into the line",
       "body": "The single-agent run pr-jackson-core-1825-f5629b01bee8-generate (session 4bc487be-ce26-4aea-a681-b49f9debd49f) worked in the workspace proof-line-915825297dcba237a8 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57"
     },
     {
       "change_id": "lmquyrspymkzsukutwnxwvqsrwrxmylu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "225651832e51c88f9e00f2d327721b94aaba19cd",
+      "immutable": true,
       "summary": "Number the findings the landing brought",
       "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-root-housekeeping is VF-125; VF-NEW-product-domain-handoffs is VF-126. The ids were rewritten in 1 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
       "log_sha256": "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57"
     },
     {
       "change_id": "oryoyylxkvvqsxzstnvrmmxrmyyluvkp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f2781ddcee43653a614367ff5f51a361b3bae13a",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1825-f5629b01bee8-generate finished its pinned generate phase.",
       "log_sha256": "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57"
