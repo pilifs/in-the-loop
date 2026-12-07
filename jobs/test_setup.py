@@ -78,6 +78,22 @@ def lock(**over) -> dict:
 
 
 class TheRequestAndTheRecord(unittest.TestCase):
+    def test_transfer_10_short_pin_rounds_return_in_the_same_cycle(self):
+        # Replay D003–D007. The two long batches were still out; the three pins already had results on another line.
+        source = HERE / "fixtures/transfer-10-waits.json"
+        for item in json.loads(source.read_bytes()):
+            pin = item["batch"].endswith("-pin")
+            job = item.get("job", "still-running")
+            document = {"batch": item["batch"], "title": "transfer-10", "rows": {"pin" if pin else "case": {"current": job, "history": []}}}
+            status = {"idle": False, "jobs": [{"id": job, "state": "recorded-elsewhere" if pin else "running",
+                                               "result": {"status": item.get("status")}}]}
+            problems = ["pin withheld"] if item.get("status") == "failed" else []
+            with self.subTest(item["decision"]), unittest.mock.patch.object(setup.batch, "read_map", return_value=document), \
+                 unittest.mock.patch.object(setup, "queue_view", return_value=status), \
+                 unittest.mock.patch.object(setup, "compose_lock", return_value={"state": "blocked" if problems else "pinned", "problems": problems}):
+                code, report = setup.setup_wait({"batch": "concurrency-transfer-10"}, "request.json", "pin" if pin else "tasks", 0)
+                self.assertEqual((code, report["outcome"]), ((1, "blocked") if problems else (0, "settled")) if pin else (3, "timeout"))
+
     def test_a_request_says_everything_that_is_wrong_with_it_before_anything_is_written(self):
         self.assertEqual(setup.problems(request()), [])
         wrong = request(batch="Made Up", created="yesterday", resolveFrom=["repo.example.invalid"],
@@ -1061,6 +1077,8 @@ class ASetupThroughThePipeline(Fixture):
         self.assertTrue(any(p.endswith("tool-3.tar.gz.sha256") for p in Quiet.seen))        # the job asked for the publisher's checksum; no command did
         # The lock, composed from what the job wrote (its result is not collected yet: it is read where it is).
         with self.fetching_nothing():
+            settled = json.loads(self.setup("wait", "request.json", "--phase", "pin", "--timeout", "0").stdout)
+            self.assertEqual((settled["outcome"], settled["rows"][0]["job"]), ("settled", pin_job["current"]))
             locked = json.loads(self.setup("lock", "request.json").stdout)
         self.assertEqual((locked["state"], locked["entries"], locked["problems"], locked["from"][0]["job"]), ("pinned", 5, [], pin_job["current"]))
         lock_path = self.repo.dir / "verification/setups/made-up/input-lock.json"
@@ -1068,6 +1086,18 @@ class ASetupThroughThePipeline(Fixture):
         wrapper = next(e for e in lock_file["entries"] if e["id"] == "tool:wrapper")
         self.assertEqual((wrapper["sha256"], wrapper["wrapperOf"]["buildPins"]), (hashlib.sha256(self.tool).hexdigest(), False))
         self.assertEqual(lock_file["request"], {"path": "request.json", "inputs": setup.inputs_digest(asked)})
+        # An applied path on another line can already hold the next pin. Use this result's immutable tree.
+        result_path = f"verification/results/{pin_job['current']}/result.json"
+        original = b"the first pin"
+        record = json.dumps({"status": "passed", "outputs": [{"path": "pins.json", "sha256": setup.sha256(original)}]}).encode()
+        files = {("tip", result_path): record, ("tip", "pins.json"): b"the second pin", ("birth", "pins.json"): original}
+        with unittest.mock.patch.object(setup, "shown", side_effect=lambda rev, path: files.get((rev, path))), \
+             unittest.mock.patch.object(setup.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "birth\n")):
+            job = {"id": pin_job["current"], "result": {"where": "other-head", "commit": "tip"}}
+            self.assertEqual(setup.output_of(job, "pins.json"), (original, "passed"))
+            files["birth", "pins.json"] = b"different"
+            with self.assertRaisesRegex(setup.Problem, "records another digest"):
+                setup.output_of(job, "pins.json")
         # The lock is what the pin job's output gives, and nothing else: one edited by hand is refused by whatever reads
         # it, and so is a job's output that is no longer what the job's own result recorded.
         edited = json.loads(lock_path.read_text())

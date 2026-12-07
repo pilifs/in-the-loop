@@ -12,6 +12,7 @@ runs it: only the `--run` forms do work, and those are the steps of jobs.
     python3 jobs/setup.py expand REQUEST               write, for each case that uses the task template, its tools, its task and its spec
     python3 jobs/setup.py fallback REQUEST             for a task withheld because a SNAPSHOT parent has gone: the next step of the ladder
     python3 jobs/setup.py pin REQUEST                  write the manifest of the pin job (and of each released-input job)
+    python3 jobs/setup.py wait REQUEST --phase pin|tasks   wait for this setup batch within the current cycle
     python3 jobs/setup.py lock REQUEST                 compose the input lock from what those jobs wrote
     python3 jobs/setup.py tasks REQUEST                from the lock: a readiness operation a task, and their manifest
     python3 jobs/setup.py add REQUEST --case C --task FILE --missing TEXT --by WHO     one more task, asked mid-proof
@@ -131,6 +132,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import zipfile
 from pathlib import Path
 
@@ -1417,13 +1419,37 @@ def output_of(job: dict | None, path: str) -> tuple[bytes | None, str | None]:
     result = (job or {}).get("result") or {}
     folders = [f"verification/results/{job['id']}", f"verification/results/{job['id'][:4]}/{job['id'][4:6]}/{job['id'][6:8]}/{job['id']}"] if job else []
     if result.get("where") == "other-head":
-        said = next((raw for raw in (shown(result["commit"], f"{f}/result.json") for f in folders) if raw), None)
-        status = json.loads(said).get("status") if said else None
-        data = next((raw for raw in (shown(result["commit"], p) for p in (*(f"{f}/outputs/{path}" for f in folders), path)) if raw is not None), None)
-        if data is None:
-            data = next((raw for raw in (from_diff(shown(result["commit"], f"{f}/{name}"), path, said) for f in folders for name in ("changes.diff", "changes.diff.gz"))
-                         if raw is not None), None)
-        return as_written(job["id"], path, data, said), status
+        commit = result["commit"]
+        for folder in folders:
+            result_path = f"{folder}/result.json"
+            if said := shown(commit, result_path):
+                break
+        else:
+            return None, None
+        status = json.loads(said).get("status")
+        data = shown(commit, f"{folder}/outputs/{path}")
+        if data is not None:
+            return as_written(job["id"], path, data, said), status
+        applied = shown(commit, path)
+        mismatch = None
+        if applied is not None:
+            try:
+                return as_written(job["id"], path, applied, said), status
+            except Problem as exc:
+                mismatch = exc
+        for name in ("changes.diff", "changes.diff.gz"):
+            data = from_diff(shown(commit, f"{folder}/{name}"), path, said)
+            if data is not None:
+                return data, status
+        # A newer pin can replace or remove the applied path. Recover this result's own version.
+        origin = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--diff-filter=A", "--format=%H",
+                                 commit, "--", result_path], capture_output=True, text=True)
+        saved = shown(origin.stdout.strip(), path) if origin.returncode == 0 and origin.stdout.strip() else None
+        if saved is not None:
+            return as_written(job["id"], path, saved, said), status
+        if mismatch:
+            raise mismatch
+        return None, status
     if not result:
         return None, None
     # Finished and not collected yet: in the state of the workspace whose runner ran it, this one or another on the machine.
@@ -1449,7 +1475,62 @@ def batch_rows(name: str, view: dict) -> dict:
     if document is None:
         return {}
     jobs = {job["id"]: job for job in view["jobs"]}
-    return {row: jobs.get(entry["current"]) or {"id": entry["current"], "state": "missing"} for row, entry in document["rows"].items()}
+    return {r["row"]: jobs.get(r["job"]) or {"id": r["job"], "state": "missing"} for r in batch.view(document, jobs)["rows"]}
+
+
+def setup_wait(request: dict, path: str, phase: str, timeout: float) -> tuple[int, dict]:
+    """Wait for this submitted batch's outputs, including an immutable result on another head."""
+    if not 0 <= timeout <= 86400:
+        raise Problem("setup wait timeout must be between 0 and 86400 seconds")
+    name = request["batch"] + ("-pin" if phase == "pin" else "")
+    document = batch.read_map(ROOT, name)
+    if not document or not document.get("rows"):
+        raise Problem(f"batch {name} has no submitted rows in this workspace")
+    document = {**document, "rows": {row: r for row, r in document["rows"].items() if row not in document.get("withdrawn", [])}}
+    if not document["rows"]:
+        raise Problem(f"batch {name} has no current rows")
+    ids = {row: r["current"] for row, r in document["rows"].items()}
+    loop, leg = os.environ.get("FEATURE_LOOP_RECORD_AS", ""), os.environ.get("FEATURE_LOOP_LEG", "")
+    if re.fullmatch(r"single-[a-z0-9][a-z0-9-]*", loop) and leg.isdecimal():
+        write_json(ROOT / "verification/.state/setup-waits" / (loop + ".json"),
+                   {"batch": name, "phase": phase, "leg": int(leg), "rows": ids})
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            status = queue_view()
+        except Problem as exc:
+            return 4, {"batch": name, "outcome": "unknown", "why": str(exc)}
+        if status.get("idle") is None:
+            return 4, {"batch": name, "outcome": "unknown", "why": "the job queue could not be read"}
+        jobs = {j["id"]: j for j in status["jobs"]}
+        result = batch.view(document, jobs, "admission is drained" if status.get("drain") else None)
+        rows = [{k: r[k] for k in ("row", "job", "state", "status", "why") if k in r} for r in result["rows"]]
+        report = {"batch": name, "phase": phase, "rows": rows}
+        # output_of checks the result's recorded hash in staged and committed locations alike.
+        if all(row["state"] in batch.SETTLED for row in rows):
+            if phase == "pin":
+                if any(r["state"] in ("blocked", "unschedulable", "invalid") for r in rows):
+                    return 1, {**report, "outcome": "blocked"}
+                try:
+                    lock = compose_lock(request, path, status)
+                except Problem as exc:
+                    return 1, {**report, "outcome": "blocked", "why": str(exc)}
+                report["problems"] = lock["problems"]
+                if lock["problems"] or lock["state"] != "pinned":
+                    return 1, {**report, "outcome": "blocked"}
+            return 0, {**report, "outcome": "settled", "next": f"setup.py {'lock' if phase == 'pin' else 'record'} {path}"}
+        if result["allHeld"]:
+            return 5, {**report, "outcome": "held"}
+        left = deadline - time.monotonic()
+        if left <= 0:
+            return 3, {**report, "outcome": "timeout", "next": "report the remaining jobs to the watcher"}
+        time.sleep(min(left, 5))
+
+
+def cmd_wait(args) -> int:
+    code, report = setup_wait(load(Path(args.request)), rel(args.request), args.phase, args.timeout)
+    print(json.dumps(report, indent=1))
+    return code
 
 
 def compose_lock(request: dict, request_path: str, view: dict) -> dict:
@@ -2778,7 +2859,7 @@ def cmd_pin(args) -> int:
     write_json(target, pin_manifest(request, rel(args.request)))
     print(json.dumps({"manifest": rel(target), "batch": f"{request['batch']}-pin",
                       "next": [f"python3 jobs/pipeline.py submit --manifest {rel(target)}", "commit the request, the manifest, the jobs and the batch's map, "
-                               "with (verification pending)", f"python3 jobs/pipeline.py wait --batch {request['batch']}-pin   (as a background task)",
+                               "with (verification pending)", f"python3 jobs/setup.py wait {rel(args.request)} --phase pin",
                                f"python3 jobs/setup.py lock {rel(args.request)}"]}, indent=1))
     return 0
 
@@ -2829,7 +2910,7 @@ def cmd_tasks(args) -> int:
                          if waiting else {}),
                       "next": [f"python3 jobs/pipeline.py submit --manifest {rel(target)}", f"commit {readiness.FOLDER}, the manifest, the jobs and the batch's map, "
                                "with (verification pending): whoever keeps the queue admits a resolution job for each operation",
-                               f"python3 jobs/pipeline.py wait --batch {request['batch']}   (as a background task)", f"python3 jobs/setup.py record {rel(args.request)}",
+                               f"python3 jobs/setup.py wait {rel(args.request)} --phase tasks", f"python3 jobs/setup.py record {rel(args.request)}",
                                "a job of your own that needs one of these: python3 jobs/pipeline.py submit ... --needs-readiness OPERATION"]}, indent=1))
     return 0
 
@@ -3311,6 +3392,7 @@ def main(argv=None) -> int:
                               ("pin", cmd_pin, "write the manifest of the pin job; with --run, the pin job's own step"),
                               ("released", cmd_released, "a released-input job's step"),
                               ("lock", cmd_lock, "compose the input lock from what the pin job and the released-input jobs wrote"),
+                              ("wait", cmd_wait, "wait briefly for this setup batch and read the pin output wherever it was collected"),
                               ("expand", cmd_expand, "write each template case's tools, task and spec, from the mirror, the build profile and this machine's JDKs"),
                               ("fallback", cmd_fallback, "the next step of the ladder for a task withheld because a SNAPSHOT parent has gone"),
                               ("hold-jdks", cmd_hold_jdks, "hold each JDK the lock pins as a distribution, once fetched, as a folder of this machine"),
@@ -3323,6 +3405,9 @@ def main(argv=None) -> int:
         p = sub.add_parser(name, help=about)
         p.add_argument("request", help="the setup request (itl-setup-request/v1)")
         p.set_defaults(func=func)
+        if name == "wait":
+            p.add_argument("--phase", choices=("pin", "tasks"), default="pin")
+            p.add_argument("--timeout", type=float, default=180, help="maximum seconds to wait in this cycle (default 180)")
         if name in ("pin", "released"):
             p.add_argument("--run", action="store_true", help="do the job's work: only a job's step says this")
             p.add_argument("--out", help="with --run: where the result is written")

@@ -551,6 +551,8 @@ by [`readiness_gate.py`](../verification/merged-pr-links/s01-s50/maven-war/readi
 
 ## Setup as a tool
 
+`python3 jobs/setup.py wait REQUEST --phase pin|tasks` waits for this setup's batch in its current cycle (180 seconds by default, adjustable with `--timeout`). It follows resubmissions. The pin check reads the output and its receipt where they were staged or committed. Run `lock` after a successful pin or `record` after the tasks settle. The report lists each row and its reason. A timeout passes the batch to the watcher, whose `single_run.py jobs` can finish when these rows are done or blocked.
+
 A resolution job uses the requesting consumer's immutable source revision when that revision contains
 the operation with its verified key. This also brings the consumer's build script into the resolver's
 checkout when the watcher admits work from another line. A setup output may be a path or an object

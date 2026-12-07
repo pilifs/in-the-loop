@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import queue_state
 import dead_letter
+import decisions
 
 import contextlib
 import fcntl
@@ -259,6 +260,70 @@ def onto_line(root: Path, workspace: str) -> str:
     return f"moved onto {heads[0][:12]}"
 
 
+def pending_decision_paths(run: Run) -> list[str]:
+    """Validate this run’s appended conductor decisions and prepare its generated page."""
+    root = run.root
+    name = "single-" + run.name
+    directory = root / "llm-dlc/decisions"
+    if not directory.is_dir():
+        return []
+    record = directory / (name + ".jsonl")
+    page = record.with_suffix(".md")
+    paths = [str(p.relative_to(root)) for p in (record, page)]
+    diff = jj(root, "diff", "--name-only", "--", *paths)
+    if diff.returncode:
+        raise Problem("could not check the watcher's pending decision record: " + diff.stderr.strip())
+    if paths[0] not in diff.stdout.splitlines():
+        return []  # a generated-page-only change follows the ordinary landing projection
+    parents = working_parents(root)
+    if len(parents) != 1:
+        raise Problem("the default working copy is a merge in progress; finish it before committing decisions")
+    listed = jj(root, "file", "list", "-r", parents[0], "--", paths[0], snapshot=False)
+    if listed.returncode or not record.is_file():
+        raise Problem(f"could not read the watcher's decision record {paths[0]}")
+    old = ""
+    if listed.stdout.strip():
+        base = jj(root, "file", "show", "-r", parents[0], paths[0], snapshot=False)
+        if base.returncode:
+            raise Problem(f"could not read the committed decision record {paths[0]}")
+        old = base.stdout
+    new = record.read_text()
+    if not new.startswith(old):
+        raise Problem(f"{paths[0]} changes previously recorded decisions; review it before landing")
+    try:
+        previous = decisions.parse(old, paths[0])
+        rows = decisions.parse(new, paths[0])
+    except decisions.RecordError as exc:
+        raise Problem(str(exc)) from exc
+    errors = decisions.record_problems(name, rows, paths[0])
+    if errors:
+        raise Problem(errors[0])
+    appended = rows[len(previous):]
+    if not appended or any(r["kind"] != "decision" or (r.get("decision") or {}).get("by") not in (None, "conductor")
+                           for r in appended):
+        raise Problem(f"{paths[0]} needs its author's commit before landing")
+    expected = decisions.render(name, rows)
+    if page.exists() and page.read_text() not in (expected, decisions.render(name, previous)):
+        raise Problem(f"{paths[1]} contains edits beyond this run's generated decision page")
+    if not page.exists() or page.read_text() != expected:
+        page.write_text(expected)
+    return paths
+
+
+def commit_pending_decisions(run: Run) -> None:
+    paths = pending_decision_paths(run)
+    if not paths:
+        return
+    root = run.root
+    sync = root / "llm-dlc/tools/sync.py"
+    result = subprocess.run([sys.executable, str(sync), "commit", "--only", *paths,
+                             "-m", f"Record the watcher's decisions on {run.name}", "-m",
+                             "Keep the pending decision entries and their generated view before landing the run."],
+                            cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    if result.returncode:
+        raise Problem("committing the watcher's decisions: " + (result.stderr or result.stdout)[-600:])
+
+
 def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_work: bool = False) -> dict:
     """Bring WORKSPACE's line to the default workspace's (see the header), and the session logs it names. AT_WORK:
     its session is still working there, and what it has not committed stays there."""
@@ -274,6 +339,9 @@ def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_wo
         with writer(run.root), collector_lock(shared / "assembly-writer"):
             attempt.holds()
             try:
+                if len(working_parents(run.root)) != 1:
+                    raise Problem("the default working copy is a merge in progress; finish it or take it back before landing")
+                commit_pending_decisions(run)
                 out = integrate(run, workspace, message, at_work)
             finally:
                 attempt.released()

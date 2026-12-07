@@ -390,6 +390,9 @@ class SingleRunTest(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("is not committed as it stands", err)
         (self.root / "notes/later.md").unlink()
+        from test_landing import FAKE_SYNC
+        (self.root / "llm-dlc/tools/sync.py").write_text(FAKE_SYNC)
+        self.enterContext(mock.patch.dict(os.environ, {"STATUSES": str(self.tmp)}))
         self.jj("describe", "-m", "The brief")
         self.jj("new")
         started = self.start("--prompt", PROMPT, "--workspace", "apart", "--brief", "notes/brief.md")
@@ -405,9 +408,10 @@ class SingleRunTest(unittest.TestCase):
         self.assertFalse((self.root / "work.txt").exists())
         self.assertIn("Made-up work, turn 1", self.record(folder=folder))
         landed = json.loads(self.tool("land", "thing")[1])
-        self.assertIn("moved forward", landed["landed"])
+        self.assertIn("merged", landed["landed"])
         self.assertTrue((self.root / "work.txt").exists())
-        self.assertIn("Made-up work, turn 1", self.jj("log", "--no-graph", "-r", "@-", "-T", "description"))
+        self.assertIn("Made-up work, turn 1", self.jj("log", "--no-graph", "-r", "parents(@-)", "-T", "description"))
+        self.assertIn("Done.", self.jj("file", "show", "-r", "@-", "llm-dlc/decisions/single-thing.jsonl"))
         # What the watcher collects while the run is stopped is committed on the line; a restart brings the workspace
         # onto the line, so the agent sees it (VF-070, item 7).
         (self.root / "result.json").write_text("{}\n")
@@ -1411,6 +1415,17 @@ class TheSetupPhase(unittest.TestCase):
         cut = notes.replace("### What was withheld, and why\n\n- something\n\n", "").replace("### The judgment calls, and by whom\n\n- something", "### The judgment calls, and by whom\n")
         self.assertEqual(single_run.record_gaps(cut), ["What was withheld, and why", "The judgment calls, and by whom"])
         self.assertEqual(single_run.record_gaps("## Setup Agent Notes\n\n- free prose\n"), [])       # an older record had no fixed sections
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            run = single_run.Run(folder, "setup-test")
+            run.update(setup={"record": "case.md"}, folder=directory, workspace="setup-work")
+            (folder / "case.md").write_text(cut)
+            with mock.patch.object(single_run.landing, "land") as land, contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(single_run.cmd_land(run), 0)
+                self.assertEqual(json.loads(out.getvalue())["unfinished"], run.name)
+                land.assert_not_called()
+            (folder / "case.md").write_text(record)
+            self.assertIsNone(single_run.unfinished_setup(run))
         # A brief that carries the older notes takes the record in their place, once.
         brief = "# Brief\n\nBody.\n\n## Setup Agent Notes\n\n- from an earlier setup\n"
         once = single_run.with_notes(brief, notes)

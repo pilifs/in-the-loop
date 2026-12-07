@@ -231,6 +231,20 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertEqual(queue_keeping.tend(self.run)["kind"], "results")  # the next look collects it
         self.assertIsNone(self.run.read()["collectFailed"])
 
+    def test_setup_wait_settles_its_current_batch_and_leg_even_with_unrelated_jobs(self):
+        self.run.update(setup={"record": "setup.md"}, folder=str(self.root), legs=[{}])
+        marker = self.root / "verification/.state/setup-waits/single-made-up.json"
+        marker.parent.mkdir(parents=True)
+        marker.write_text(json.dumps({"batch": "setup", "phase": "tasks", "leg": 1, "rows": {"case": self.JOB}}))
+        status = {"jobs": [{"id": self.JOB, "state": "waiting", "supersededBy": [self.OTHER]},
+                           {"id": self.OTHER, "state": "blocked", "why": "missing JDK"},
+                           {"id": "another-brief", "state": "running"}]}
+        batch = queue_keeping.setup_batch(self.run, status)
+        self.assertEqual((batch["left"], batch["jobs"][0]["job"], batch["jobs"][0]["why"]), (0, self.OTHER, "missing JDK"))
+        self.run.update(legs=[{}, {}])
+        self.assertIsNone(queue_keeping.setup_batch(self.run, status))
+        self.assertIsNone(queue_keeping.start_runner(self.run, {"jobs": [{"id": self.JOB, "state": "queued", "result": {"status": "passed"}}]}))
+
     def test_jobs_waiting_with_no_runner_start_one_and_a_job_that_comes_while_it_runs_is_announced_once(self):
         self.waiting(f"{self.JOB} queued", "20260101-000009-too-big unschedulable", "20260101-000010-behind-it blocked")
         thing = queue_keeping.tend(self.run)

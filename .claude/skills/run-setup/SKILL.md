@@ -128,14 +128,12 @@ setup made, and each is now a default that is recorded where a domain agent read
 
 2. **Pin.** `python3 jobs/setup.py pin REQUEST` writes the pin job's manifest. Submit it (`python3
    jobs/pipeline.py submit --manifest FILE`) and commit the request, the manifest, the jobs and the batch's map
-   with `(verification pending)`, as [`CLAUDE.md`](../../../CLAUDE.md#verification-jobs) says. Wait with `python3
-   jobs/pipeline.py wait --batch BATCH-pin`, as a background task of its own, never in your turn. When it is
-   settled, `python3 jobs/setup.py lock REQUEST` composes the **input lock** from what the job wrote, wherever
-   its result is recorded, and you commit it. A wait is settled only once each result is collected where it ran
-   (a job that has finished in the watcher's workspace and is not in a commit yet keeps the wait open, and is
-   named at the timeout). A wait that exits 5 says `held`: every job left needs something outside the queue (a
-   runner of a newer line, a drain lifted), each with its reason. Don't start the wait again around it: carry on
-   with what does not depend on those jobs, and say in your record what they wait for.
+   with `(verification pending)`, as [`CLAUDE.md`](../../../CLAUDE.md#verification-jobs) says. For pins and other short jobs, run
+   `python3 jobs/setup.py wait REQUEST --phase pin` in this cycle. It waits up to three minutes for this
+   batch and checks the pin output wherever the runner staged or collected it. When it settles, run
+   `python3 jobs/setup.py lock REQUEST` and continue. A failed pin returns its problems for you to act on
+   here. At a timeout (exit 3), finish independent work, then name the batch for the watcher. A held batch
+   (exit 5) needs the action it names. An unreadable queue (exit 4) has unknown status.
    - A pin that is **blocked** says why, in the lock's `problems`: a revision the mirror lacks, a signature that
      fails to verify, a tool nothing pins, digests that disagree. Put right what is yours (a wrong commit id, a
      digest to add from the publisher's own page) and **pin again**: `setup.py pin REQUEST` writes the manifest
@@ -148,8 +146,8 @@ setup made, and each is now a default that is recorded where a domain agent read
      records it, and the record says the revision is pinned by its id alone.
 
 3. **Make the tasks ready.** `python3 jobs/setup.py tasks REQUEST` writes one readiness operation a task, from
-   the lock, and the manifest of the jobs that need them. Submit and commit as in step 2, and wait with `wait
-   --batch BATCH`. Whoever keeps the queue (a run's watcher, or the session managing the pipeline with
+   the lock, and the manifest of the jobs that need them. Submit and commit as in step 2, and use
+   `python3 jobs/setup.py wait REQUEST --phase tasks` for a short batch. Whoever keeps the queue (a run's watcher, or the session managing the pipeline with
    `/run-verification`) admits one resolution job for each operation: it runs the task's own steps once behind a
    repository door, which fetches and verifies what the build asks for from `resolveFrom`, and then proves the
    task with no network. Each task's job then runs on what was prepared.
