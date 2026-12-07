@@ -904,7 +904,8 @@
     "lib/benchmark/trusted-kernel/verdict_qualification.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/vm_inventory.py",
-    "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py"
+    "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
+    "verification/replay/replay_workflows.py"
    ],
    "pages": [
     "jobs/schema/result.schema.json",
@@ -3024,10 +3025,12 @@
     "llm-dlc/tools/promote.py",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/sync_commands/check.py",
     "llm-dlc/tools/vm_inventory.py",
     "verification/capture.py",
     "verification/experiments/redact-by-default/replay.py",
-    "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py"
+    "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
+    "verification/replay/replay_workflows.py"
    ],
    "pages": [
     "jobs/README.md",
@@ -4074,6 +4077,7 @@
     "llm-dlc/tools/run_common.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/sync_commands/check.py",
     "llm-dlc/tools/worker_view.py",
     "verification/blind-caller/collector.py",
     "verification/capture.py",
@@ -5422,8 +5426,10 @@
     "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/permission-history.json"
    ],
    "pagesCount": 2,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/forks/in-the-loop-concurrency-proof-library.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/leaf_steps.py",
@@ -5447,8 +5453,10 @@
     "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/permission-history.json"
    ],
    "pagesCount": 2,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/forks/in-the-loop-concurrency-proof-library.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/readback/check_cover.py",
@@ -5474,8 +5482,10 @@
     "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/fork-story.md"
    ],
    "pagesCount": 3,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/forks/in-the-loop-concurrency-proof-library.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/projects/fasterxml/jackson-dataformats-binary/905/bf62063ba958ab87da720d80b207988b9d054572-fc173b57683278d55aadaef7a1e8b8e0ebdf9abc/producer/observe.py",
@@ -5650,6 +5660,30 @@
    "code": [],
    "pages": [
     "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/runs/20261203-202000-guided-java-pr-calib-sqlite-jdbc-1486-c44a79be/observations.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/replay/replay_workflows.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "replay",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/test_workflow_replay.py"
+   },
+   "tests": [
+    "verification/test_workflow_replay.py"
+   ],
+   "code": [],
+   "pages": [
+    "verification/replay/README.md"
    ],
    "pagesCount": 1,
    "records": [],
@@ -6502,6 +6536,29 @@
    "recordsCount": 10
   },
   {
+   "script": "verification/test_workflow_replay.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "the pipeline",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/test_workflow_replay.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "lib/tests/costs.json",
+    "verification/test-costs/observations/d6/d648a192b4089b06a9a24c3d2bcb71eb08125f1ff7e9dc0ed6955fc3c782f055.json"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/triage/stub-reachability.sh",
    "class": "historical-only tool",
    "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
@@ -6623,12 +6680,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 257,
+  "of": 259,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 8,
-   "supported campaign replay": 148,
+   "test": 9,
+   "supported campaign replay": 149,
    "historical-only tool": 72,
    "orphan candidate": 26
   }

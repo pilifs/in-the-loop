@@ -3012,7 +3012,8 @@ START_STEPS = ("generate-start", "setup-start", "domain-start")
 # only after a landing it made, never twice to the same code, and at most HANDOVER_LIMIT times.
 CODE_ROOT = REPO  # the checkout this code is in: a landing into it changes the code a later step should run
 # What `next` runs, its imports included: the run tools, and the pipeline's modules they load by path.
-OWN_CODE = (("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"), ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"))
+OWN_CODE = (("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"), ("llm-dlc/tools/sync_commands", "*.py"),
+            ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"))
 HANDOVER_ENV = "ITL_QUEUE_NEXT_CARRY"  # where the call that handed over left what it had done, for the one it became
 HANDOVER_LIMIT = 8
 AS_COMMAND = False  # this file is the command at work (set under __main__): only a command can become another
@@ -4582,8 +4583,732 @@ def rounds_text(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def main(argv: list[str] | None = None, root: Path = REPO) -> int:
+def cli_routing_report(root: Path, args: argparse.Namespace):
+    import project_assessment
+    members = json.loads(args.submission.read_bytes())["members"]
+    print(json.dumps(project_assessment.rollup(root, members), indent=2))
+
+
+def cli_classify(root: Path, args: argparse.Namespace):
+    import immutable
+    decisions = project_routing.generation_batch(project_routing.pinned_list(args.pins), isolated=args.isolated)
+    if args.output:
+        immutable.publish(args.output, immutable.encoded(decisions))
+        print(args.output)
+    else:
+        print(json.dumps(decisions, indent=2))
+
+
+def cli_prove(root: Path, args: argparse.Namespace):
+    if args.command == "add" and (args.no_setup or args.settings or args.name or any(position(args))):
+        raise Problem("use prove URL for project admission; queue overrides apply to a supplied brief")
+    projects = submit_project(root, args.url_or_list if args.command == "prove" else args.brief,
+                              assessment=getattr(args, "reassess", None), revision=getattr(args, "revision", None),
+                              audit=getattr(args, "audit", False), reuse_from=getattr(args, "reuse_from", None),
+                              routing_index=getattr(args, "routing_index", None), correction=getattr(args,"correction",None))
+    if getattr(args, "reassess", None):
+        link_reassessment(watcher_root(root), projects, args.reassess)
+    if getattr(args, "family", None):
+        home = watcher_root(root)
+        with locked(home) as data:
+            named_ = {project_pr.run_name(p) for p in projects}
+            for e in dead_letter.everywhere(data):
+                if e["name"] in named_ and e["state"] not in ("done", "removed"):
+                    families.assign(e, args.family, method="named when it was submitted (`prove --family`)", by=who(), at=now())
+                    log(home, "family-assigned", e["name"], family=e["family"])
+        commit(home, [LOG], f"Assign the submitted entries to the family {args.family}"[:72],
+               "`prove --family`: the entries of this submission belong to the named family, and not to business as usual.")
+    if getattr(args, "json", False):
+        print(json.dumps(projects, indent=2))
+    else:
+        for project in projects:
+            show_project(project)
+        if projects:
+            print(f"Submission batch  {projects[0]['submissionBatch']}")
+
+
+def cli_project_publish(root: Path, args: argparse.Namespace):
+    import project_evidence
+    import project_review
+    pair = project_pr.lookup(root, args.url, args.revision, args.assessment)
+    try:
+        review = project_review.publish(root, pair, project_evidence.job_setup.queue_view())
+    except (KeyError, ValueError, OSError, project_evidence.job_setup.Problem) as exc:
+        raise Problem(f"cannot publish the project review: {exc}") from None
+    print(json.dumps({"state": review["state"], "report": str(project_pr.folder(pair) / "review.md"),
+                      "metrics": review["metrics"]}, indent=2))
+
+
+def cli_project_inputs(root: Path, args: argparse.Namespace):
+    import project_evidence
+    pair = project_pr.lookup(root, args.url, args.revision, args.assessment)
+    path = project_pr.folder(pair) / ("handoff.json" if args.command == "project-setup" else "job.manifest.json")
+    try:
+        verified = (project_evidence.handoff(root, pair, project_evidence.job_setup.queue_view())
+                    if args.command == "project-setup" else project_evidence.job_manifest(root, pair))
+        directory = root / project_pr.folder(pair)
+        if (directory / "plan.json").is_file():
+            plan = project_evidence.registered_plan(directory, pair)
+            if plan.get("route") and plan["route"]["kind"] != "pinned-source":
+                setup = verified if args.command == "project-setup" else project_evidence.load(directory / "handoff.json")
+                bound = project_evidence.ordered_inputs(root, pair, plan, setup)
+                project_evidence.write(directory / "original-deployment.json", bound)
+    except (project_evidence.job_setup.Problem, FileNotFoundError) as exc:
+        raise Problem(str(exc)) from None
+    if args.command == "project-setup" and (root / path).is_file() and (pin := pinned_by_views(root, read(watcher_root(root))).get(str(path))):
+        raise Problem(f"{path} is pinned by {pin}: a file a view names with its digest is not written again while that view is out")
+    project_evidence.write(root / path, verified)
+    print(path)
+
+
+def cli_session_report(root: Path, args: argparse.Namespace):
+    # Which session worked which brief, in both directions (session_record.py). A URL is a project's review.
+    if args.url and (args.sessions or args.session):
+        raise Problem("give a brief's name, or --session ID, or --sessions: one of them")
+    found = cmd_sessions(root, session=args.session, brief=None if args.sessions or args.session else args.url, since=args.since)
+    if args.json:
+        print(json.dumps(found, indent=1))
+    elif "brief" in found:
+        print(session_record.brief_text(found["brief"], found["worked"]))
+    else:
+        print("\n\n".join(session_record.session_text(s) for s in found["sessions"]) or "no session is on record")
+    if not args.json:
+        print("\n[reconstructed]: read from the runs' own records, their loop records and the queue's log; "
+              "[the sessions record]: as the queue recorded it at the start. What no record holds is said, not guessed.")
+
+
+def cli_project_report(root: Path, args: argparse.Namespace):
+    if not project_pr.history(root, args.url):
+        root = watcher_root(root)
+    row = project_status(root, args.url, args.revision, live=args.command == "status", assessment=args.assessment)
+    path = root / row["report"]
+    if args.command == "report" and not args.json and path.is_file():
+        print(path.read_text(), end="")
+    elif args.command == "report" and args.json and path.with_suffix(".json").is_file():
+        print(path.with_suffix(".json").read_text(), end="")
+    elif args.json:
+        print(json.dumps(row, indent=2))
+    else:
+        show_project(row)
+
+
+def cli_add(root: Path, args: argparse.Namespace):
+    if args.brief.lower().startswith(("https:", "http:")):
+        return cli_prove(root, args)
+    over = settings(args.settings)
+    if args.no_setup:
+        over["setup"] = "none"
+    auto = ("generate",) if args.generate and "generate" not in over else ()  # --generate names no model: the kind's
+    if args.generate:
+        over.setdefault("generate", single_run.GENERATE_MODEL)
+    w, other = position(args)
+    print(json.dumps(add(root, Path(args.brief), args.name, w, other, over, auto=auto), indent=1))
+
+
+def cli_inbox(root: Path, args: argparse.Namespace):
+    print(json.dumps({"added": take_inbox(root)}, indent=1))
+
+
+def cli_status(root: Path, args: argparse.Namespace):
+    if args.url:
+        return cli_project_report(root, args)
+    if args.revision:
+        raise Problem("--revision needs the PR URL")
+    d = describe(root)
+    if args.json:
+        print(json.dumps(d, indent=1))
+    else:
+        for waits in d.get("needsAPerson") or []:
+            print(f"A PERSON IS NEEDED: the run {waits['run']} ({waits.get('client')}) stopped: {waits['reason']}. {waits.get('next') or ''}")
+        for i, r in enumerate(d["queue"], 1):
+            runs = ", ".join(f"{k}: {v}" for k, v in r["runs"].items()) or "no run yet"
+            given = (f"{r['source']} ({r['pullRequests']} pull requests) -> {r['brief']}" if r.get("brief")
+                     else r["source"] + (f" (generated by {r['generatedBy']})" if r.get("generatedBy") else ""))
+            spent = ", ".join(f"{k} ${c['usd']:.2f} over {c['turns']} turn(s)"
+                              + (f", {c['unknownTurns']} of them of unknown cost" if c.get("unknownTurns") else "")
+                              for k, c in (r.get("costs") or {}).items())
+            whose = "" if r["family"] in (r["name"], families.BAU) and not r.get("member") else f", family {r['family']}"
+            if r.get("member"):
+                whose += f", {r['member']['slot']} of round {r['member']['round']} of {r['member']['parent']}"
+            if r.get("awaitingRound"):
+                whose += f", waits for its round {r['awaitingRound']}"
+            print(f"{i}. {r['name']} [{r['workflow']}, {r['state']}{whose}] {given}: {runs}; next step {r['nextStep'] or '-'}"
+                  + (f"; cost by its own turns: {spent}" if spent else "")
+                  + (f"; {r['waitingFor']}" if r.get("waitingFor") else "")
+                  + (f"; {r['waitingOnJobs']['why']} since {r['waitingOnJobs']['since']}" if r.get("waitingOnJobs") else "")
+                  + (f"; NEEDS THE WATCHER: {r['attention']['why']}" if r.get("attention") else "")
+                  + (f"; PROBLEM {r['problem']}" if r.get("problem") else ""))
+        for flag in d.get("costly") or []:
+            print("costly: " + flag["said"])
+        if len(d["families"]["families"]) > 1 or d["rounds"]:
+            print(families_text(d["families"]))
+        if d["rounds"]:
+            print(rounds_text(d["rounds"]))
+        if d["deadLetter"]:
+            print(f"dead-letter list ({len(d['deadLetter'])}): blocked entries set aside so that the queue moves on; "
+                  f"`release NAME` asks one again, `hold NAME` keeps one there")
+            for row in d["deadLetter"]:
+                print(f"  - {dead_letter.line_of(row)}")
+        for batch, hold in (d.get("heldBatches") or {}).items():
+            print(f"held batch {batch[:12]}: its entries stay in the dead-letter list ({hold.get('reason') or hold.get('until')})")
+        if d["inboxNotYetAdded"]:
+            print("inbox, not yet added: " + ", ".join(d["inboxNotYetAdded"]))
+        if not d["queue"] and not d["inboxNotYetAdded"] and not d["deadLetter"]:
+            print("the queue is empty")
+        if d.get("hold"):
+            print(f"HELD since {d['hold']['since']} by {d['hold']['by']}"
+                  + (f": {d['hold']['reason']}" if d["hold"].get("reason") else "")
+                  + "; `next` lands what finishes and starts nothing until `resume`")
+
+
+def cli_move(root: Path, args: argparse.Namespace):
+    w, other = position(args)
+    if w is None:
+        raise Problem("say where: --first, --after NAME or --before NAME")
+    with locked(root) as data:
+        e = movable(root, data, args.name)
+        give_back(root, e)
+        was = {"index": data["entries"].index(e), "state": e["state"]}
+        data["entries"].remove(e)
+        placed(data["entries"], e, w, other)
+    log(root, "move", args.name, position=w, other=other, **was)
+    at = "to the head" if w == "first" else f"{w} {other}"
+    commit(root, [LOG], f"Move {args.name} on the brief queue",
+           f"{args.name} ({was['state']}) is moved {at} on the brief queue (llm-dlc/tools/brief_queue.py move). Until "
+           f"2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into "
+           f"whichever commit came next. Its records, its runs and the steps it has taken stay as they are.")
+    print(json.dumps(describe(root)["queue"], indent=1))
+
+
+def cli_remove(root: Path, args: argparse.Namespace):
+    saved = None
+    with locked(root) as data:
+        found = dead_letter.find(data, args.name)
+        if found is None:
+            raise Problem(f"no brief {args.name} on the queue or in its dead-letter list")
+        e = found[1]
+        if any(run_state(root, r) == "running" for r in e.get("runs", {}).values()):
+            raise Problem(f"a run of {args.name} is under way: stop it first (`single_run.py stop`)")
+        if e.get("project") and data.get("assembly"):
+            if not e.get("generation"):
+                pair = json.loads((root / e["project"] / "comparison.json").read_bytes())
+                proof_line.stamp(e, pair, landing.commit_id(root, "@-"))
+            if args.generation != e["generation"]:
+                raise Problem(f"withdraw this exact generation with --generation {e['generation']}")
+            active = next((s for s in proof_line.STAGES if s + "-start" in e["done"] and s + "-land" not in e["done"]), None)
+            if active and args.run != e["runs"][active]:
+                raise Problem(f"withdraw this stopped phase with --run {e['runs'][active]}")
+            if active:
+                proof_line.HostBudget(root).release(args.run)
+            e["disposition"] = "withdrawn"
+            saved = proof_line.event(root, e, "withdrawn", active or "queue", args.run or e["name"])
+        if e.get(dead_letter.LIST):
+            # Set aside and now removed: it goes back to its place among the entries, as a removed one, so that
+            # `reopen` finds it where it was.
+            was = dead_letter.back(data, e, at=now(), commit=line(root), why="removed from the queue")
+            e["history"][-1].update(action="removed-from-the-dead-letter-list")
+            e["blockedBefore"] = was["blocker"]
+            e.pop("retries", None)
+        dead_letter.history(e, "withdrawn" if e.get("disposition") == "withdrawn" else "removed", now(), by=who())
+        e["state"] = "removed"
+    log(root, "remove", args.name, **({"generation": e["generation"]} if e.get("generation") else {}))
+    commit(root, [*([saved] if saved else []), LOG],
+           "Withdraw one project generation" if saved else f"Take {args.name} off the brief queue",
+           f"{e['name']} is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever "
+           f"of it landed stay as they are" + (", and `brief_queue.py reopen` returns a withdrawn generation with them."
+                                                if saved else "."))
+    print(json.dumps({"removed": args.name}, indent=1))
+
+
+def cli_set(root: Path, args: argparse.Namespace):
+    over = settings(args.settings)
+    if "holdAfter" in over:
+        person_or_watcher("saying whether a brief holds the queue after it")   # not a run's own to take back
+    with locked(root) as data:
+        e = next((e for e in dead_letter.everywhere(data) if e["name"] == args.name and e["state"] != "removed"), None)
+        if e is None:
+            raise Problem(f"no brief {args.name} on the queue or in its dead-letter list")
+        # `generatorRun=none` gives an entry back to the queue: the run that submitted it (a `prove` from
+        # inside the run) will not land a review for it, and nothing else ends the wait for one that stopped
+        # and is never landed.
+        if (family_ := over.pop("family", None)) is not None:
+            # Whom the entry is for (families.py). Refused for a delegated case, which keeps its parent's
+            # family, and for an entry that has begun.
+            try:
+                families.assign(e, family_, method="named by `set`", by=who(), at=now())
+            except families.Problem as exc:
+                raise Problem(str(exc)) from None
+            over_family = e["family"]
+        else:
+            over_family = None
+        freed = over.pop("generatorRun", None)
+        if freed is not None and freed != "none":
+            raise Problem("generatorRun is set by `prove` from inside a run; `generatorRun=none` takes it off the entry")
+        checked(over, allow_run=True, root=root, source=e.get("source"))
+        freed = e.pop("generatorRun", None) if freed else None
+        if "run" in over:
+            kind = next((k for k in ("domain", "setup", "generate") if f"{k}-start" in e["done"] or e["state"] == k),
+                        "generate" if e.get("brief") else "setup")
+            single_run.Run(root, over["run"])
+            e["runs"][kind] = over.pop("run")
+        if "client" in over and (turn_of_ := proving.key_of(e)) and turn_of_.rsplit("/", 1)[1] != over["client"]:
+            # As at its release (round_handoff.resolve_member): a session is continued by the client that keeps it.
+            raise Problem(f"{args.name} takes its turn in the proving session {turn_of_}, which is {turn_of_.rsplit('/', 1)[1]}'s, and "
+                          f"`client={over['client']}` would have {over['client']} continue it: a session is continued by "
+                          f"the client that keeps it. Its model and effort can be changed; another client works it in a "
+                          f"new round, on a position that names that client")
+        e.setdefault("settings", {}).update(over)
+        for (phase_, field_), key_ in rounds.SETTING_KEYS.items():
+            # A member's resolved settings are what it starts with (proof_line.admit): a change made here is
+            # one of them from now on, and its record says who made it.
+            if key_ in over and (e.get("member") or {}).get("settings"):
+                e["member"]["settings"].setdefault(phase_, {})[field_] = over[key_]
+                e["member"].setdefault("settingsFrom", {}).setdefault(phase_, {})[field_] = f"`set` by {who()}, {now()}"
+        for key in TEXT_KEYS:  # KEY= takes an inline text away: the template's is back
+            if key in over and not over[key]:
+                e["settings"].pop(key)
+    log(root, "set", args.name, settings=over, **({"generatorRunRemoved": freed} if freed else {}),
+        **({"family": over_family} if over_family else {}))
+    commit(root, [LOG], f"Change the settings of {args.name} on the brief queue",
+           f"`brief_queue.py set {args.name}`: {json.dumps(over) if over else 'no setting'}"
+           + (", and the entry is given back to the queue (generatorRun=none)" if freed else "")
+           + ". The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.")
+    said = describe(root)
+    print(json.dumps(next(r for r in [*said["queue"], *said.get("deadLetter", [])] if r["name"] == args.name), indent=1))
+
+
+def cli_defaults(root: Path, args: argparse.Namespace):
+    given_pairs = settings(args.settings)
+    if args.new and not args.kind:
+        raise Problem("--new defines a kind: name it with --kind")
+    # With --kind the pairs are that kind's, in the kinds' file; without, the queue's own defaults.
+    over = {} if args.kind else checked(given_pairs, root=root)
+    for given in (args.last_session, args.last_generate_session):
+        if given and not run_common.SESSION.fullmatch(given):
+            raise Problem(f"not a session id: {given}")
+    changed_kind = None
+    if args.kind and (given_pairs or args.new):
+        with locked(root):
+            changed_kind = set_kind(root, args.kind, given_pairs, args.new)
+        log(root, "defaults", None, kind=args.kind, settings=given_pairs, before=changed_kind["before"],
+            **({"new": True} if args.new else {}))
+        commit(root, [KINDS, LOG], f"Change the settings of the kind {args.kind}"[:72],
+               f"`brief_queue.py defaults --kind {args.kind}` changed what a brief or phase of the kind {args.kind} "
+               f"is started with when nothing is given with its entry ({KINDS}): {json.dumps(given_pairs)}; before, "
+               f"{json.dumps(changed_kind['before'])}. An entry's own settings still stand over its kind's, and "
+               f"the queue's defaults under them.")
+    if over or args.last_session or args.last_generate_session:
+        with locked(root) as data:
+            data["defaults"].update(over)
+            if args.last_session:
+                client = args.last_session_client or resolved(data, {"name": "-", "settings": {}, "kind": args.kind or "",
+                                                                     **({SETTINGS_BY: "kind"} if args.kind else {})})[0]["client"]
+                if args.kind:
+                    if args.kind not in brief_kinds(data.get("kinds")):
+                        raise Problem(f"--last-session --kind names a kind of brief ({', '.join(brief_kinds(data.get('kinds')))}): "
+                                      "a phase of the Proof Workflow starts in a session of its own")
+                    data.setdefault("lastSessionsByKind", {}).setdefault(args.kind, {})[client] = args.last_session
+                else:
+                    # Told for the client, whatever the kind: it stands over what each kind had for it.
+                    record_session(data, client, args.last_session)
+                    data.setdefault("lastSessionKinds", {})[client] = None
+                    for sessions in (data.get("lastSessionsByKind") or {}).values():
+                        sessions.pop(client, None)
+            if args.last_generate_session:
+                data["lastGenerateSession"] = args.last_generate_session
+        log(root, "defaults", None, settings=over, **({"lastSession": args.last_session} if args.last_session else {}),
+            **({"lastSessionKind": args.kind} if args.last_session and args.kind else {}),
+            **({"lastGenerateSession": args.last_generate_session} if args.last_generate_session else {}))
+    state = read(root)
+    # A queue default that a kind settles reaches only the entries queued before the kinds' file: said, since
+    # `defaults client=...` used to change what every brief without a client of its own ran with.
+    for key in over:
+        settled = [k for k, v in (state.get("kinds") or {}).items() if key in v["settings"]]
+        if settled:
+            print(f"note: {key} is settled by the kind(s) {', '.join(settled)} for every entry queued since {KINDS} "
+                  f"was there: `defaults --kind KIND {key}=...` changes it for them", file=sys.stderr)
+    print(json.dumps({**DEFAULTS, **state["defaults"], "lastSession": state.get("lastSession"),
+                      "lastSessions": state.get("lastSessions") or {},
+                      "lastGenerateSession": state.get("lastGenerateSession"),
+                      **({"lastSessionsByKind": state["lastSessionsByKind"]} if state.get("lastSessionsByKind") else {}),
+                      **({"kinds": kinds_view(state), "kindsFile": KINDS} if state.get("kinds") else {}),
+                      **({"changed": changed_kind} if changed_kind else {})}, indent=1))
+
+
+def cli_hold_entry(root: Path, args: argparse.Namespace):
+    print(json.dumps(cmd_hold_entry(root, args.name, args.batch, args.reason, args.policy), indent=1))
+
+
+def cli_release(root: Path, args: argparse.Namespace):
+    print(json.dumps(cmd_release(root, args.name, args.batch), indent=1))
+
+
+def cli_reopen(root: Path, args: argparse.Namespace):
+    report = cmd_reopen(root, args.name, args.generation, args.dry_run)
+    print(json.dumps(report, indent=1))
+
+
+def cli_blocked(root: Path, args: argparse.Namespace):
+    rows = cmd_blocked(root)
+    if args.json:
+        print(json.dumps(rows, indent=1))
+    else:
+        for row in rows:
+            held = row.get("wouldBeHeld")
+            print(f"- {row['name']} [{row['state']}] blocked at {row['nextStep']}: {row['blocker']['why']}"
+                  + (f"; batch {row['batch'][:12]}" if row.get("batch") else "")
+                  + (f"; it would be held in the list ({held.get('reason') or held.get('until')})" if held else ""))
+        print(f"{len(rows)} entr{'y' if len(rows) == 1 else 'ies'} of the queue would be set aside by the next `next`")
+
+
+def cli_reassess(root: Path, args: argparse.Namespace):
+    print(json.dumps(cmd_reassess(root, args.name, args.key, args.audit), indent=1))
+
+
+def cli_unblocked(root: Path, args: argparse.Namespace):
+    rows = cmd_unblocked(root, args.name)
+    if args.json:
+        print(json.dumps(rows, indent=1))
+    else:
+        for row in rows:
+            print(f"- {row['name']}: {row['outcome']}")
+        if not rows:
+            print(f"{args.name} names no dead-lettered entry it aims to unblock (the setting `aimsToUnblock`)")
+
+
+def cli_hold(root: Path, args: argparse.Namespace):
+    if args.name or args.batch:
+        return cli_hold_entry(root, args)
+    with locked(root) as data:
+        was = data.get("hold")
+        data["hold"] = was or {"since": now(), "by": who(), "reason": args.reason}
+        if was and args.reason:
+            data["hold"]["reason"] = args.reason
+    if not was:
+        log(root, "hold", None, reason=args.reason)
+    print(json.dumps({"hold": read(root)["hold"], **({"already": True} if was else {})}, indent=1))
+
+
+def cli_delegate(root: Path, args: argparse.Namespace):
+    if args.withdraw:
+        if not args.reason:
+            raise Problem("say why the round is given up: --reason TEXT")
+        person_or_watcher("withdrawing a staged round")
+        print(json.dumps(round_handoff.withdraw(sys.modules[__name__], watcher_root(root), *args.withdraw, args.reason), indent=1))
+    elif args.declaration is None:
+        raise Problem("delegate takes the round's declaration: `brief_queue.py delegate FILE` (`rounds.py check FILE` validates one)")
+    else:
+        print(json.dumps(round_handoff.delegate(sys.modules[__name__], root, args.declaration), indent=1))
+
+
+def cli_families(root: Path, args: argparse.Namespace):
+    home = watcher_root(root)
+    if args.action == "next":
+        person_or_watcher("asking for a family's turn")
+        with locked(home) as data:
+            try:
+                families.ask_next(data, args.family or "", sys.modules[__name__])
+            except families.Problem as exc:
+                raise Problem(str(exc)) from None
+        log(home, "family-asked", None, family=args.family)
+        commit(home, [LOG], f"Ask for the next turn for the family {args.family}"[:72],
+               "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.")
+    elif args.action in ("park", "unpark"):
+        person_or_watcher("parking a family, or lifting a park")
+        try:
+            with locked(home) as data:
+                key = families.checked_key(args.family)
+                if args.action == "park":
+                    row = families.park(data, key, families.until_of(args.until), by=who(), at=now(), reason=args.reason)
+                else:
+                    row = families.unpark(data, key)
+        except families.Problem as exc:
+            raise Problem(str(exc)) from None
+        if args.action == "park":
+            log(home, "family-parked", None, family=key, until=row["until"], **({"reason": args.reason} if args.reason else {}))
+            commit(home, [LOG], f"Park the family {key}"[:72],
+                   f"`brief_queue.py families park`: the family {key} is given no turn until "
+                   + (f"the queue entry {row['until']['landed']} is done" if row["until"].get("landed") else "`families unpark` says so")
+                   + ". Its entries keep their places in the queue, and nothing at work is interrupted."
+                   + (f" Reason: {args.reason}" if args.reason else ""))
+        else:
+            log(home, "family-unparked", None, family=key, why="a person's or the watcher's word", parkedAt=row.get("at"),
+                **({"reason": args.reason} if args.reason else {}))
+            commit(home, [LOG], f"Lift the park of the family {key}"[:72],
+                   f"`brief_queue.py families unpark`: the family {key} takes its turns again, in the queue's order."
+                   + (f" Reason: {args.reason}" if args.reason else ""))
+    elif args.action == "set":
+        person_or_watcher("changing a family's settings")
+        given_ = settings(args.settings)
+        usage = ("a family's settings: `families set KEY projectShare=N` (0: off; how many cases of one upstream project may be "
+                 "ahead in the family's generation at once), and `families set KEY members.PHASE.FIELD=VALUE` (what the "
+                 "family's delegated cases are started with: " + "; ".join(f"{p}: {', '.join(f)}" for p, f in rounds.PHASE_FIELDS.items())
+                 + "; an empty VALUE takes a setting back)")
+        members_ = {k: v for k, v in given_.items() if k.startswith("members.")}
+        plain_ = {k: v for k, v in given_.items() if k not in members_}
+        if set(plain_) - {"projectShare"} or not all(v.isdigit() for v in plain_.values()) or not args.family or not given_:
+            raise Problem(usage)
+        asked_ = {}
+        for name_, value_ in members_.items():
+            parts_ = name_.split(".")
+            if len(parts_) != 3:
+                raise Problem(usage)
+            asked_.setdefault(parts_[1], {})[parts_[2]] = value_
+        try:
+            rounds.checked_settings({p: {f: v for f, v in fields.items() if v} for p, fields in asked_.items()}, f"the family {args.family}")
+            for phase_, fields_ in asked_.items():   # a field that is only taken back is checked by its name
+                if phase_ not in rounds.PHASE_FIELDS or set(fields_) - set(rounds.PHASE_FIELDS[phase_]):
+                    raise rounds.Problem(usage)
+        except rounds.Problem as exc:
+            raise Problem(str(exc)) from None
+        with locked(home) as data:
+            own_ = families.record(data).setdefault("settings", {}).setdefault(families.checked_key(args.family), {})
+            own_.update({k: int(v) for k, v in plain_.items()})
+            for phase_, fields_ in asked_.items():
+                table_ = own_.setdefault("members", {}).setdefault(phase_, {})
+                for field_, value_ in fields_.items():
+                    if value_:
+                        table_[field_] = value_
+                    else:
+                        table_.pop(field_, None)
+                if not table_:
+                    own_["members"].pop(phase_)
+            if "members" in own_ and not own_["members"]:
+                own_.pop("members")
+            # A phase the family now names whole (client, model and effort) is asked of the clients' own rule
+            # here; one it names in part is asked when a member is released, with what its kind adds.
+            if wrong_ := rounds.triple_problems(own_.get("members") or {}, single_run.agent_client.plan, single_run.SETUP_CLIENT, set(asked_)):
+                raise Problem(f"the family {args.family}: {'; '.join(wrong_)}. Give the client, the model and the effort "
+                              f"that go together in one command; nothing was changed")
+            # With forking on, the cases follow their brief's client: a member setting that names another is
+            # refused here, so that a mismatch cannot fall back to a cold session unnoticed (the user, 2026-12-06).
+            if wrong_ := fork_client_problem(data, args.family, (own_.get("members") or {}).get("domain") or {}):
+                raise Problem(f"the family {args.family}: {wrong_}; nothing was changed")
+        log(home, "family-settings", None, family=args.family, settings=given_)
+        commit(home, [LOG], f"Change the settings of the family {args.family}"[:72], json.dumps(given_))
+    data = read(home)
+    if args.action == "costs":
+        print(json.dumps(round_handoff.family_costs(sys.modules[__name__], home, data, args.family or families.active(data) or families.BAU), indent=1))
+    elif args.action == "forks":
+        # Read only: what the first case of each family that delegates would fork, as the queue stands.
+        seen = [row for key in ([args.family] if args.family else families.known(data)) for row in fork_view(home, data, key)]
+        print(json.dumps(seen, indent=1) if args.json else fork_view_text(seen))
+    else:
+        seen = families.view(home, data, sys.modules[__name__])
+        for row in seen["families"]:
+            if family_forks(data, row["family"]) and (forks_ := fork_view(home, data, row["family"])):
+                row["forks"] = forks_
+        if args.json:
+            print(json.dumps(seen, indent=1))
+        else:
+            print(families_text(seen))
+
+
+def cli_rounds(root: Path, args: argparse.Namespace):
+    home = watcher_root(root)
+    if args.action == "abandon":
+        if not args.parent or not args.reason:
+            raise Problem("`rounds abandon PARENT --reason TEXT` closes a brief whose round is out, and gives it nothing")
+        person_or_watcher("abandoning a round")
+        print(json.dumps(round_handoff.abandon(sys.modules[__name__], home, args.parent, args.reason), indent=1))
+    elif args.action == "project":
+        if bool(args.parent) == bool(args.batch):
+            raise Problem("`rounds project PARENT` or `rounds project --batch ID`: what a brief's run submitted, or a submitted batch")
+        seen = round_handoff.projection(sys.modules[__name__], home, read(home), batch=args.batch, parent=args.parent)
+        print(json.dumps(seen, indent=1) if args.json else round_handoff.projection_text(seen))
+    else:
+        rows = [r for r in round_handoff.status(sys.modules[__name__], home, read(home)) if not args.action or r["parent"] == args.action]
+        print(json.dumps(rows, indent=1) if args.json else (rounds_text(rows) or "no brief has declared a round"))
+
+
+def cli_resume(root: Path, args: argparse.Namespace):
+    if str((read(root).get("hold") or {}).get("by") or "").startswith("a person"):
+        person_or_watcher("ending a hold a person set")
+    with locked(root) as data:
+        was = data.pop("hold", None)
+    if was:
+        log(root, "resume", None, heldSince=was["since"])
+    print(json.dumps({"resumed": bool(was), **({"heldSince": was["since"]} if was else {}),
+                      "next": "run `brief_queue.py next` (with --finished if a run has ended) to start what is due"
+                      if was else "the queue was not held"}, indent=1))
+
+
+def cli_assembly(root: Path, args: argparse.Namespace):
+    root = watcher_root(root)
+    if args.integrate:
+        import assembly_records
+        if refusal := run_common.nested_run_refusal("integrate a shared source proposal"):
+            raise Problem(refusal)
+        url, proposal = args.integrate
+        if not re.fullmatch("[0-9a-f]{64}", proposal):
+            raise Problem("select a committed proposal by its complete SHA-256")
+        case = str(project_pr.folder(project_pr.lookup(root, url, args.revision)))
+        def original(rev, path):
+            if subprocess.run(["git","cat-file","-e",rev+"^{commit}"], cwd=root, capture_output=True).returncode:
+                raise Problem("the proposed base commit is unavailable")
+            raw = subprocess.run(["git","show",rev+":"+path], cwd=root, capture_output=True)
+            return None if raw.returncode else raw.stdout
+        store = Path(run_common.store(root) or root / "verification/.state")
+        with landing.writer(root), assembly_records.collector_lock(store / "assembly-writer"):
+            if changed(root, [str(Path(case) / "proposals" / proposal)]):
+                raise Problem("commit the proposed manifest and blobs before selecting them for integration")
+            result = assembly_records.integrate_proposal(root, case, proposal, original, landing.commit_id(root, "@-"))
+            files = [result["record"]] if result["state"] == "overlap" else result["paths"]
+            if result["state"] == "applied" and (root / "verification/test-costs/baseline.json.gz").is_file():
+                subprocess.run([sys.executable, str(root / "lib/tools/test_costs.py"), "estimate"],
+                               cwd=root, check=True, stdout=subprocess.DEVNULL)
+                files = [*files, "lib/tests/costs.json"]
+            commit(root, files, "Integrate the selected project proposal" if result["state"] == "applied" else
+                   "Retain overlapping source changes for integration", f"{url} · {proposal}")
+        print(json.dumps(result, indent=1))
+        return 0
+    if args.reserve_example:
+        import assembly_records
+        pair = project_pr.lookup(root, args.reserve_example, args.revision)
+        path, number = assembly_records.reserve_example(root, str(project_pr.folder(pair)))
+        commit(root, [str(path.relative_to(root))], "Reserve the project's example number", pair["url"])
+        print(json.dumps(number))
+        return 0
+    if args.batch:
+        if not re.fullmatch("[a-f0-9]{64}", args.batch):
+            raise Problem("a submission batch is the full identifier returned by prove")
+        editions = {}
+        for path in sorted((root / "verification/project-submissions" / args.batch).glob("*.json")):
+            members = json.loads(path.read_bytes())["members"]
+            editions[path.stem] = [{"position": m["position"], **project_status(root, m["url"], selected=json.loads(
+                (root / m["case"] / "comparison.json").read_bytes()))} for m in members]
+        if not editions:
+            raise Problem("no such submitted project batch")
+        print(json.dumps(editions, indent=1))
+        return 0
+    if args.controls or args.measured:
+        with locked(root) as data:
+            # The measured operating point changes its two controls and no other: given every default, as it
+            # was until 2026-12-04, it put a spend cap or a reservation a person had set back to the default.
+            measured = {"setup": 2, "cpus": 12} if args.measured else {}
+            policy = proof_line.configured({**data.get("assembly", {}), **measured, **settings(args.controls)})
+            proof_line.HostBudget(root).configure(policy)
+            data["assembly"] = policy
+    state = read(root)
+    # `spend` is the cap as it stands now: each phase at what its run's turns have reported (the turn's own
+    # cost, session_costs.py), or at its reservation while it runs or reported nothing. Read here, written
+    # into the ledger by the next `next`.
+    policy = {**proof_line.DEFAULTS, **state["assembly"]} if state.get("assembly") else None
+    from types import SimpleNamespace
+    usage = json.loads(json.dumps(state.get("assemblyLedger", {})))
+    print(json.dumps({"policy": policy, "queue": str(root / QUEUE),
+                      **({"spend": proof_line.settle_spend(usage, SimpleNamespace(spent=lambda run: proof_line.run_spent(root, run)), policy)}
+                         if policy else {}),
+                      "usage": usage}, indent=1))
+
+
+def cli_code(root: Path, args: argparse.Namespace):
+    print(json.dumps({"digest": own_code_digest(), "files": len(own_code_files()), "root": str(CODE_ROOT)}, indent=1))
+
+
+def cli_watch(root: Path, args: argparse.Namespace):
     global NEXT_ARGV
+    person_or_watcher("watching the queue")
+    NEXT_ARGV = [*(["--root", str(args.root)] if args.root else []), "next"]
+    code, seen = cmd_watch(root, args.timeout, args.interval)
+    print(json.dumps(seen, indent=1))
+    return code
+
+
+def cli_next(root: Path, args: argparse.Namespace):
+    global NEXT_ARGV
+    NEXT_ARGV = [*(["--root", str(args.root)] if args.root else []), "next"]
+    report = cmd_next(root, args.finished, acknowledge=args.finish, parked=args.park, resume_run=args.resume_run)
+    print(json.dumps(report, indent=1))
+    if report.get("refused") or report.get("busy") is not None:
+        return 1  # nothing was recorded and no step was taken: not a handover that went through
+
+
+def cli_reconcile(root: Path, args: argparse.Namespace):
+    report = cmd_reconcile(root, args.dry_run)
+    if args.json or report.get("refused"):
+        print(json.dumps(report, indent=1))
+    else:
+        for row in report["entries"]:
+            print(f"- {row['name']} [{row['state']}] {row['url']} · {row['assessment']}: {row['next']}")
+            if row.get("report"):
+                print(f"    landed report: {row['report']['review']} at {row['report']['commit'][:12]} ({row['report']['note']})")
+        if not report["entries"]:
+            print("the queue has no Proof Workflow entry")
+        done = report.get("reconciled", report.get("wouldReconcile")) or []
+        print(("would settle as reported: " if args.dry_run else "settled as reported: ") + (", ".join(r["name"] for r in done) or "none")
+              + (f"; the landed line is {report['landedCommit'][:12]}" if report.get("landedCommit") else f"; {report.get('landedLine')}")
+              + ("; the queue is held" if report.get("hold") else ""))
+        if report.get("logNotCommitted"):
+            print(f"the log is not committed: {report['logNotCommitted']}")
+    if report.get("refused"):
+        return 1
+
+
+def cli_rules(root: Path, args: argparse.Namespace):
+    out = {}
+    for path in args.briefs:
+        try:
+            rules = case_rules(path.read_text())
+        except OSError:
+            raise Problem(f"no brief at {path}")
+        out[str(path)] = {**rules, "note": rules_note(rules)}
+    print(json.dumps(out, indent=1))
+
+
+def cli_report(root: Path, args: argparse.Namespace):
+    if args.sessions or args.session or (args.url and not args.url.lower().startswith(("http:", "https:"))):
+        return cli_session_report(root, args)
+    if args.url:
+        return cli_project_report(root, args)
+    if args.revision:
+        raise Problem("--revision needs the PR URL")
+    rows = cmd_report(root)
+    if args.json:
+        print(json.dumps(rows, indent=1))
+    else:
+        for r in rows:
+            runs = "; ".join(f"{x['kind']} {x['run']} {x['state']}, {x['legs']} leg(s)"
+                             + (f", landed {str(x['landed'])[:12]}" if x["landed"] else "") for x in r["runs"]) or "not started"
+            print(f"- {r['name']} [{r['workflow']}, {r['state']}]: {runs}" + (f"; ended {r['ended']}" if r.get("ended") else ""))
+
+
+COMMAND_HANDLERS = {
+    "add": cli_add,
+    "assembly": cli_assembly,
+    "blocked": cli_blocked,
+    "classify": cli_classify,
+    "code": cli_code,
+    "defaults": cli_defaults,
+    "delegate": cli_delegate,
+    "families": cli_families,
+    "hold": cli_hold,
+    "inbox": cli_inbox,
+    "list": cli_status,
+    "move": cli_move,
+    "next": cli_next,
+    "project-job": cli_project_inputs,
+    "project-publish": cli_project_publish,
+    "project-setup": cli_project_inputs,
+    "prove": cli_prove,
+    "reassess": cli_reassess,
+    "reconcile": cli_reconcile,
+    "release": cli_release,
+    "remove": cli_remove,
+    "reopen": cli_reopen,
+    "report": cli_report,
+    "resume": cli_resume,
+    "rounds": cli_rounds,
+    "routing-report": cli_routing_report,
+    "rules": cli_rules,
+    "set": cli_set,
+    "status": cli_status,
+    "unblocked": cli_unblocked,
+    "watch": cli_watch,
+}
+
+
+def queue_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", type=Path, help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="command", required=True)
@@ -4726,626 +5451,18 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     sub.add_parser("rules", help="what a written brief shows of the four case rules").add_argument("briefs", nargs="+", type=Path)
     for command in ("status", "report", "project-setup", "project-job", "project-publish"):
         sub.choices[command].add_argument("--assessment", help="select a recorded reassessment of the pinned pair")
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv: list[str] | None = None, root: Path = REPO) -> int:
+    args = queue_parser().parse_args(argv)
     root = (args.root or root).resolve()
     try:
-        if args.command == "routing-report":
-            import project_assessment
-            members = json.loads(args.submission.read_bytes())["members"]
-            print(json.dumps(project_assessment.rollup(root, members), indent=2))
-        elif args.command == "classify":
-            import immutable
-            decisions = project_routing.generation_batch(project_routing.pinned_list(args.pins), isolated=args.isolated)
-            if args.output:
-                immutable.publish(args.output, immutable.encoded(decisions))
-                print(args.output)
-            else:
-                print(json.dumps(decisions, indent=2))
-        elif args.command == "prove" or (args.command == "add" and args.brief.lower().startswith(("https:", "http:"))):
-            if args.command == "add" and (args.no_setup or args.settings or args.name or any(position(args))):
-                raise Problem("use prove URL for project admission; queue overrides apply to a supplied brief")
-            projects = submit_project(root, args.url_or_list if args.command == "prove" else args.brief,
-                                      assessment=getattr(args, "reassess", None), revision=getattr(args, "revision", None),
-                                      audit=getattr(args, "audit", False), reuse_from=getattr(args, "reuse_from", None),
-                                      routing_index=getattr(args, "routing_index", None), correction=getattr(args,"correction",None))
-            if getattr(args, "reassess", None):
-                link_reassessment(watcher_root(root), projects, args.reassess)
-            if getattr(args, "family", None):
-                home = watcher_root(root)
-                with locked(home) as data:
-                    named_ = {project_pr.run_name(p) for p in projects}
-                    for e in dead_letter.everywhere(data):
-                        if e["name"] in named_ and e["state"] not in ("done", "removed"):
-                            families.assign(e, args.family, method="named when it was submitted (`prove --family`)", by=who(), at=now())
-                            log(home, "family-assigned", e["name"], family=e["family"])
-                commit(home, [LOG], f"Assign the submitted entries to the family {args.family}"[:72],
-                       "`prove --family`: the entries of this submission belong to the named family, and not to business as usual.")
-            if getattr(args, "json", False):
-                print(json.dumps(projects, indent=2))
-            else:
-                for project in projects:
-                    show_project(project)
-                if projects:
-                    print(f"Submission batch  {projects[0]['submissionBatch']}")
-        elif args.command == "project-publish":
-            import project_evidence
-            import project_review
-            pair = project_pr.lookup(root, args.url, args.revision, args.assessment)
-            try:
-                review = project_review.publish(root, pair, project_evidence.job_setup.queue_view())
-            except (KeyError, ValueError, OSError, project_evidence.job_setup.Problem) as exc:
-                raise Problem(f"cannot publish the project review: {exc}") from None
-            print(json.dumps({"state": review["state"], "report": str(project_pr.folder(pair) / "review.md"),
-                              "metrics": review["metrics"]}, indent=2))
-        elif args.command in ("project-setup", "project-job"):
-            import project_evidence
-            pair = project_pr.lookup(root, args.url, args.revision, args.assessment)
-            path = project_pr.folder(pair) / ("handoff.json" if args.command == "project-setup" else "job.manifest.json")
-            try:
-                verified = (project_evidence.handoff(root, pair, project_evidence.job_setup.queue_view())
-                            if args.command == "project-setup" else project_evidence.job_manifest(root, pair))
-                directory = root / project_pr.folder(pair)
-                if (directory / "plan.json").is_file():
-                    plan = project_evidence.registered_plan(directory, pair)
-                    if plan.get("route") and plan["route"]["kind"] != "pinned-source":
-                        setup = verified if args.command == "project-setup" else project_evidence.load(directory / "handoff.json")
-                        bound = project_evidence.ordered_inputs(root, pair, plan, setup)
-                        project_evidence.write(directory / "original-deployment.json", bound)
-            except (project_evidence.job_setup.Problem, FileNotFoundError) as exc:
-                raise Problem(str(exc)) from None
-            if args.command == "project-setup" and (root / path).is_file() and (pin := pinned_by_views(root, read(watcher_root(root))).get(str(path))):
-                raise Problem(f"{path} is pinned by {pin}: a file a view names with its digest is not written again while that view is out")
-            project_evidence.write(root / path, verified)
-            print(path)
-        elif args.command == "report" and (args.sessions or args.session or
-                                           (args.url and not args.url.lower().startswith(("http:", "https:")))):
-            # Which session worked which brief, in both directions (session_record.py). A URL is a project's review.
-            if args.url and (args.sessions or args.session):
-                raise Problem("give a brief's name, or --session ID, or --sessions: one of them")
-            found = cmd_sessions(root, session=args.session, brief=None if args.sessions or args.session else args.url, since=args.since)
-            if args.json:
-                print(json.dumps(found, indent=1))
-            elif "brief" in found:
-                print(session_record.brief_text(found["brief"], found["worked"]))
-            else:
-                print("\n\n".join(session_record.session_text(s) for s in found["sessions"]) or "no session is on record")
-            if not args.json:
-                print("\n[reconstructed]: read from the runs' own records, their loop records and the queue's log; "
-                      "[the sessions record]: as the queue recorded it at the start. What no record holds is said, not guessed.")
-        elif args.command in ("status", "report", "list") and args.url:
-            if not project_pr.history(root, args.url):
-                root = watcher_root(root)
-            row = project_status(root, args.url, args.revision, live=args.command == "status", assessment=args.assessment)
-            path = root / row["report"]
-            if args.command == "report" and not args.json and path.is_file():
-                print(path.read_text(), end="")
-            elif args.command == "report" and args.json and path.with_suffix(".json").is_file():
-                print(path.with_suffix(".json").read_text(), end="")
-            elif args.json:
-                print(json.dumps(row, indent=2))
-            else:
-                show_project(row)
-        elif args.command in ("status", "report", "list") and args.revision:
-            raise Problem("--revision needs the PR URL")
-        elif args.command == "add":
-            over = settings(args.settings)
-            if args.no_setup:
-                over["setup"] = "none"
-            auto = ("generate",) if args.generate and "generate" not in over else ()  # --generate names no model: the kind's
-            if args.generate:
-                over.setdefault("generate", single_run.GENERATE_MODEL)
-            w, other = position(args)
-            print(json.dumps(add(root, Path(args.brief), args.name, w, other, over, auto=auto), indent=1))
-        elif args.command == "inbox":
-            print(json.dumps({"added": take_inbox(root)}, indent=1))
-        elif args.command in ("list", "status"):
-            d = describe(root)
-            if args.json:
-                print(json.dumps(d, indent=1))
-            else:
-                for waits in d.get("needsAPerson") or []:
-                    print(f"A PERSON IS NEEDED: the run {waits['run']} ({waits.get('client')}) stopped: {waits['reason']}. {waits.get('next') or ''}")
-                for i, r in enumerate(d["queue"], 1):
-                    runs = ", ".join(f"{k}: {v}" for k, v in r["runs"].items()) or "no run yet"
-                    given = (f"{r['source']} ({r['pullRequests']} pull requests) -> {r['brief']}" if r.get("brief")
-                             else r["source"] + (f" (generated by {r['generatedBy']})" if r.get("generatedBy") else ""))
-                    spent = ", ".join(f"{k} ${c['usd']:.2f} over {c['turns']} turn(s)"
-                                      + (f", {c['unknownTurns']} of them of unknown cost" if c.get("unknownTurns") else "")
-                                      for k, c in (r.get("costs") or {}).items())
-                    whose = "" if r["family"] in (r["name"], families.BAU) and not r.get("member") else f", family {r['family']}"
-                    if r.get("member"):
-                        whose += f", {r['member']['slot']} of round {r['member']['round']} of {r['member']['parent']}"
-                    if r.get("awaitingRound"):
-                        whose += f", waits for its round {r['awaitingRound']}"
-                    print(f"{i}. {r['name']} [{r['workflow']}, {r['state']}{whose}] {given}: {runs}; next step {r['nextStep'] or '-'}"
-                          + (f"; cost by its own turns: {spent}" if spent else "")
-                          + (f"; {r['waitingFor']}" if r.get("waitingFor") else "")
-                          + (f"; {r['waitingOnJobs']['why']} since {r['waitingOnJobs']['since']}" if r.get("waitingOnJobs") else "")
-                          + (f"; NEEDS THE WATCHER: {r['attention']['why']}" if r.get("attention") else "")
-                          + (f"; PROBLEM {r['problem']}" if r.get("problem") else ""))
-                for flag in d.get("costly") or []:
-                    print("costly: " + flag["said"])
-                if len(d["families"]["families"]) > 1 or d["rounds"]:
-                    print(families_text(d["families"]))
-                if d["rounds"]:
-                    print(rounds_text(d["rounds"]))
-                if d["deadLetter"]:
-                    print(f"dead-letter list ({len(d['deadLetter'])}): blocked entries set aside so that the queue moves on; "
-                          f"`release NAME` asks one again, `hold NAME` keeps one there")
-                    for row in d["deadLetter"]:
-                        print(f"  - {dead_letter.line_of(row)}")
-                for batch, hold in (d.get("heldBatches") or {}).items():
-                    print(f"held batch {batch[:12]}: its entries stay in the dead-letter list ({hold.get('reason') or hold.get('until')})")
-                if d["inboxNotYetAdded"]:
-                    print("inbox, not yet added: " + ", ".join(d["inboxNotYetAdded"]))
-                if not d["queue"] and not d["inboxNotYetAdded"] and not d["deadLetter"]:
-                    print("the queue is empty")
-                if d.get("hold"):
-                    print(f"HELD since {d['hold']['since']} by {d['hold']['by']}"
-                          + (f": {d['hold']['reason']}" if d["hold"].get("reason") else "")
-                          + "; `next` lands what finishes and starts nothing until `resume`")
-        elif args.command == "move":
-            w, other = position(args)
-            if w is None:
-                raise Problem("say where: --first, --after NAME or --before NAME")
-            with locked(root) as data:
-                e = movable(root, data, args.name)
-                give_back(root, e)
-                was = {"index": data["entries"].index(e), "state": e["state"]}
-                data["entries"].remove(e)
-                placed(data["entries"], e, w, other)
-            log(root, "move", args.name, position=w, other=other, **was)
-            at = "to the head" if w == "first" else f"{w} {other}"
-            commit(root, [LOG], f"Move {args.name} on the brief queue",
-                   f"{args.name} ({was['state']}) is moved {at} on the brief queue (llm-dlc/tools/brief_queue.py move). Until "
-                   f"2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into "
-                   f"whichever commit came next. Its records, its runs and the steps it has taken stay as they are.")
-            print(json.dumps(describe(root)["queue"], indent=1))
-        elif args.command == "remove":
-            saved = None
-            with locked(root) as data:
-                found = dead_letter.find(data, args.name)
-                if found is None:
-                    raise Problem(f"no brief {args.name} on the queue or in its dead-letter list")
-                e = found[1]
-                if any(run_state(root, r) == "running" for r in e.get("runs", {}).values()):
-                    raise Problem(f"a run of {args.name} is under way: stop it first (`single_run.py stop`)")
-                if e.get("project") and data.get("assembly"):
-                    if not e.get("generation"):
-                        pair = json.loads((root / e["project"] / "comparison.json").read_bytes())
-                        proof_line.stamp(e, pair, landing.commit_id(root, "@-"))
-                    if args.generation != e["generation"]:
-                        raise Problem(f"withdraw this exact generation with --generation {e['generation']}")
-                    active = next((s for s in proof_line.STAGES if s + "-start" in e["done"] and s + "-land" not in e["done"]), None)
-                    if active and args.run != e["runs"][active]:
-                        raise Problem(f"withdraw this stopped phase with --run {e['runs'][active]}")
-                    if active:
-                        proof_line.HostBudget(root).release(args.run)
-                    e["disposition"] = "withdrawn"
-                    saved = proof_line.event(root, e, "withdrawn", active or "queue", args.run or e["name"])
-                if e.get(dead_letter.LIST):
-                    # Set aside and now removed: it goes back to its place among the entries, as a removed one, so that
-                    # `reopen` finds it where it was.
-                    was = dead_letter.back(data, e, at=now(), commit=line(root), why="removed from the queue")
-                    e["history"][-1].update(action="removed-from-the-dead-letter-list")
-                    e["blockedBefore"] = was["blocker"]
-                    e.pop("retries", None)
-                dead_letter.history(e, "withdrawn" if e.get("disposition") == "withdrawn" else "removed", now(), by=who())
-                e["state"] = "removed"
-            log(root, "remove", args.name, **({"generation": e["generation"]} if e.get("generation") else {}))
-            commit(root, [*([saved] if saved else []), LOG],
-                   "Withdraw one project generation" if saved else f"Take {args.name} off the brief queue",
-                   f"{e['name']} is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever "
-                   f"of it landed stay as they are" + (", and `brief_queue.py reopen` returns a withdrawn generation with them."
-                                                        if saved else "."))
-            print(json.dumps({"removed": args.name}, indent=1))
-        elif args.command == "set":
-            over = settings(args.settings)
-            if "holdAfter" in over:
-                person_or_watcher("saying whether a brief holds the queue after it")   # not a run's own to take back
-            with locked(root) as data:
-                e = next((e for e in dead_letter.everywhere(data) if e["name"] == args.name and e["state"] != "removed"), None)
-                if e is None:
-                    raise Problem(f"no brief {args.name} on the queue or in its dead-letter list")
-                # `generatorRun=none` gives an entry back to the queue: the run that submitted it (a `prove` from
-                # inside the run) will not land a review for it, and nothing else ends the wait for one that stopped
-                # and is never landed.
-                if (family_ := over.pop("family", None)) is not None:
-                    # Whom the entry is for (families.py). Refused for a delegated case, which keeps its parent's
-                    # family, and for an entry that has begun.
-                    try:
-                        families.assign(e, family_, method="named by `set`", by=who(), at=now())
-                    except families.Problem as exc:
-                        raise Problem(str(exc)) from None
-                    over_family = e["family"]
-                else:
-                    over_family = None
-                freed = over.pop("generatorRun", None)
-                if freed is not None and freed != "none":
-                    raise Problem("generatorRun is set by `prove` from inside a run; `generatorRun=none` takes it off the entry")
-                checked(over, allow_run=True, root=root, source=e.get("source"))
-                freed = e.pop("generatorRun", None) if freed else None
-                if "run" in over:
-                    kind = next((k for k in ("domain", "setup", "generate") if f"{k}-start" in e["done"] or e["state"] == k),
-                                "generate" if e.get("brief") else "setup")
-                    single_run.Run(root, over["run"])
-                    e["runs"][kind] = over.pop("run")
-                if "client" in over and (turn_of_ := proving.key_of(e)) and turn_of_.rsplit("/", 1)[1] != over["client"]:
-                    # As at its release (round_handoff.resolve_member): a session is continued by the client that keeps it.
-                    raise Problem(f"{args.name} takes its turn in the proving session {turn_of_}, which is {turn_of_.rsplit('/', 1)[1]}'s, and "
-                                  f"`client={over['client']}` would have {over['client']} continue it: a session is continued by "
-                                  f"the client that keeps it. Its model and effort can be changed; another client works it in a "
-                                  f"new round, on a position that names that client")
-                e.setdefault("settings", {}).update(over)
-                for (phase_, field_), key_ in rounds.SETTING_KEYS.items():
-                    # A member's resolved settings are what it starts with (proof_line.admit): a change made here is
-                    # one of them from now on, and its record says who made it.
-                    if key_ in over and (e.get("member") or {}).get("settings"):
-                        e["member"]["settings"].setdefault(phase_, {})[field_] = over[key_]
-                        e["member"].setdefault("settingsFrom", {}).setdefault(phase_, {})[field_] = f"`set` by {who()}, {now()}"
-                for key in TEXT_KEYS:  # KEY= takes an inline text away: the template's is back
-                    if key in over and not over[key]:
-                        e["settings"].pop(key)
-            log(root, "set", args.name, settings=over, **({"generatorRunRemoved": freed} if freed else {}),
-                **({"family": over_family} if over_family else {}))
-            commit(root, [LOG], f"Change the settings of {args.name} on the brief queue",
-                   f"`brief_queue.py set {args.name}`: {json.dumps(over) if over else 'no setting'}"
-                   + (", and the entry is given back to the queue (generatorRun=none)" if freed else "")
-                   + ". The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.")
-            said = describe(root)
-            print(json.dumps(next(r for r in [*said["queue"], *said.get("deadLetter", [])] if r["name"] == args.name), indent=1))
-        elif args.command == "defaults":
-            given_pairs = settings(args.settings)
-            if args.new and not args.kind:
-                raise Problem("--new defines a kind: name it with --kind")
-            # With --kind the pairs are that kind's, in the kinds' file; without, the queue's own defaults.
-            over = {} if args.kind else checked(given_pairs, root=root)
-            for given in (args.last_session, args.last_generate_session):
-                if given and not run_common.SESSION.fullmatch(given):
-                    raise Problem(f"not a session id: {given}")
-            changed_kind = None
-            if args.kind and (given_pairs or args.new):
-                with locked(root):
-                    changed_kind = set_kind(root, args.kind, given_pairs, args.new)
-                log(root, "defaults", None, kind=args.kind, settings=given_pairs, before=changed_kind["before"],
-                    **({"new": True} if args.new else {}))
-                commit(root, [KINDS, LOG], f"Change the settings of the kind {args.kind}"[:72],
-                       f"`brief_queue.py defaults --kind {args.kind}` changed what a brief or phase of the kind {args.kind} "
-                       f"is started with when nothing is given with its entry ({KINDS}): {json.dumps(given_pairs)}; before, "
-                       f"{json.dumps(changed_kind['before'])}. An entry's own settings still stand over its kind's, and "
-                       f"the queue's defaults under them.")
-            if over or args.last_session or args.last_generate_session:
-                with locked(root) as data:
-                    data["defaults"].update(over)
-                    if args.last_session:
-                        client = args.last_session_client or resolved(data, {"name": "-", "settings": {}, "kind": args.kind or "",
-                                                                             **({SETTINGS_BY: "kind"} if args.kind else {})})[0]["client"]
-                        if args.kind:
-                            if args.kind not in brief_kinds(data.get("kinds")):
-                                raise Problem(f"--last-session --kind names a kind of brief ({', '.join(brief_kinds(data.get('kinds')))}): "
-                                              "a phase of the Proof Workflow starts in a session of its own")
-                            data.setdefault("lastSessionsByKind", {}).setdefault(args.kind, {})[client] = args.last_session
-                        else:
-                            # Told for the client, whatever the kind: it stands over what each kind had for it.
-                            record_session(data, client, args.last_session)
-                            data.setdefault("lastSessionKinds", {})[client] = None
-                            for sessions in (data.get("lastSessionsByKind") or {}).values():
-                                sessions.pop(client, None)
-                    if args.last_generate_session:
-                        data["lastGenerateSession"] = args.last_generate_session
-                log(root, "defaults", None, settings=over, **({"lastSession": args.last_session} if args.last_session else {}),
-                    **({"lastSessionKind": args.kind} if args.last_session and args.kind else {}),
-                    **({"lastGenerateSession": args.last_generate_session} if args.last_generate_session else {}))
-            state = read(root)
-            # A queue default that a kind settles reaches only the entries queued before the kinds' file: said, since
-            # `defaults client=...` used to change what every brief without a client of its own ran with.
-            for key in over:
-                settled = [k for k, v in (state.get("kinds") or {}).items() if key in v["settings"]]
-                if settled:
-                    print(f"note: {key} is settled by the kind(s) {', '.join(settled)} for every entry queued since {KINDS} "
-                          f"was there: `defaults --kind KIND {key}=...` changes it for them", file=sys.stderr)
-            print(json.dumps({**DEFAULTS, **state["defaults"], "lastSession": state.get("lastSession"),
-                              "lastSessions": state.get("lastSessions") or {},
-                              "lastGenerateSession": state.get("lastGenerateSession"),
-                              **({"lastSessionsByKind": state["lastSessionsByKind"]} if state.get("lastSessionsByKind") else {}),
-                              **({"kinds": kinds_view(state), "kindsFile": KINDS} if state.get("kinds") else {}),
-                              **({"changed": changed_kind} if changed_kind else {})}, indent=1))
-        elif args.command == "hold" and (args.name or args.batch):
-            print(json.dumps(cmd_hold_entry(root, args.name, args.batch, args.reason, args.policy), indent=1))
-        elif args.command == "release":
-            print(json.dumps(cmd_release(root, args.name, args.batch), indent=1))
-        elif args.command == "reopen":
-            report = cmd_reopen(root, args.name, args.generation, args.dry_run)
-            print(json.dumps(report, indent=1))
-        elif args.command == "blocked":
-            rows = cmd_blocked(root)
-            if args.json:
-                print(json.dumps(rows, indent=1))
-            else:
-                for row in rows:
-                    held = row.get("wouldBeHeld")
-                    print(f"- {row['name']} [{row['state']}] blocked at {row['nextStep']}: {row['blocker']['why']}"
-                          + (f"; batch {row['batch'][:12]}" if row.get("batch") else "")
-                          + (f"; it would be held in the list ({held.get('reason') or held.get('until')})" if held else ""))
-                print(f"{len(rows)} entr{'y' if len(rows) == 1 else 'ies'} of the queue would be set aside by the next `next`")
-        elif args.command == "reassess":
-            print(json.dumps(cmd_reassess(root, args.name, args.key, args.audit), indent=1))
-        elif args.command == "unblocked":
-            rows = cmd_unblocked(root, args.name)
-            if args.json:
-                print(json.dumps(rows, indent=1))
-            else:
-                for row in rows:
-                    print(f"- {row['name']}: {row['outcome']}")
-                if not rows:
-                    print(f"{args.name} names no dead-lettered entry it aims to unblock (the setting `aimsToUnblock`)")
-        elif args.command == "hold":
-            with locked(root) as data:
-                was = data.get("hold")
-                data["hold"] = was or {"since": now(), "by": who(), "reason": args.reason}
-                if was and args.reason:
-                    data["hold"]["reason"] = args.reason
-            if not was:
-                log(root, "hold", None, reason=args.reason)
-            print(json.dumps({"hold": read(root)["hold"], **({"already": True} if was else {})}, indent=1))
-        elif args.command == "delegate":
-            if args.withdraw:
-                if not args.reason:
-                    raise Problem("say why the round is given up: --reason TEXT")
-                person_or_watcher("withdrawing a staged round")
-                print(json.dumps(round_handoff.withdraw(sys.modules[__name__], watcher_root(root), *args.withdraw, args.reason), indent=1))
-            elif args.declaration is None:
-                raise Problem("delegate takes the round's declaration: `brief_queue.py delegate FILE` (`rounds.py check FILE` validates one)")
-            else:
-                print(json.dumps(round_handoff.delegate(sys.modules[__name__], root, args.declaration), indent=1))
-        elif args.command == "families":
-            home = watcher_root(root)
-            if args.action == "next":
-                person_or_watcher("asking for a family's turn")
-                with locked(home) as data:
-                    try:
-                        families.ask_next(data, args.family or "", sys.modules[__name__])
-                    except families.Problem as exc:
-                        raise Problem(str(exc)) from None
-                log(home, "family-asked", None, family=args.family)
-                commit(home, [LOG], f"Ask for the next turn for the family {args.family}"[:72],
-                       "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.")
-            elif args.action in ("park", "unpark"):
-                person_or_watcher("parking a family, or lifting a park")
-                try:
-                    with locked(home) as data:
-                        key = families.checked_key(args.family)
-                        if args.action == "park":
-                            row = families.park(data, key, families.until_of(args.until), by=who(), at=now(), reason=args.reason)
-                        else:
-                            row = families.unpark(data, key)
-                except families.Problem as exc:
-                    raise Problem(str(exc)) from None
-                if args.action == "park":
-                    log(home, "family-parked", None, family=key, until=row["until"], **({"reason": args.reason} if args.reason else {}))
-                    commit(home, [LOG], f"Park the family {key}"[:72],
-                           f"`brief_queue.py families park`: the family {key} is given no turn until "
-                           + (f"the queue entry {row['until']['landed']} is done" if row["until"].get("landed") else "`families unpark` says so")
-                           + ". Its entries keep their places in the queue, and nothing at work is interrupted."
-                           + (f" Reason: {args.reason}" if args.reason else ""))
-                else:
-                    log(home, "family-unparked", None, family=key, why="a person's or the watcher's word", parkedAt=row.get("at"),
-                        **({"reason": args.reason} if args.reason else {}))
-                    commit(home, [LOG], f"Lift the park of the family {key}"[:72],
-                           f"`brief_queue.py families unpark`: the family {key} takes its turns again, in the queue's order."
-                           + (f" Reason: {args.reason}" if args.reason else ""))
-            elif args.action == "set":
-                person_or_watcher("changing a family's settings")
-                given_ = settings(args.settings)
-                usage = ("a family's settings: `families set KEY projectShare=N` (0: off; how many cases of one upstream project may be "
-                         "ahead in the family's generation at once), and `families set KEY members.PHASE.FIELD=VALUE` (what the "
-                         "family's delegated cases are started with: " + "; ".join(f"{p}: {', '.join(f)}" for p, f in rounds.PHASE_FIELDS.items())
-                         + "; an empty VALUE takes a setting back)")
-                members_ = {k: v for k, v in given_.items() if k.startswith("members.")}
-                plain_ = {k: v for k, v in given_.items() if k not in members_}
-                if set(plain_) - {"projectShare"} or not all(v.isdigit() for v in plain_.values()) or not args.family or not given_:
-                    raise Problem(usage)
-                asked_ = {}
-                for name_, value_ in members_.items():
-                    parts_ = name_.split(".")
-                    if len(parts_) != 3:
-                        raise Problem(usage)
-                    asked_.setdefault(parts_[1], {})[parts_[2]] = value_
-                try:
-                    rounds.checked_settings({p: {f: v for f, v in fields.items() if v} for p, fields in asked_.items()}, f"the family {args.family}")
-                    for phase_, fields_ in asked_.items():   # a field that is only taken back is checked by its name
-                        if phase_ not in rounds.PHASE_FIELDS or set(fields_) - set(rounds.PHASE_FIELDS[phase_]):
-                            raise rounds.Problem(usage)
-                except rounds.Problem as exc:
-                    raise Problem(str(exc)) from None
-                with locked(home) as data:
-                    own_ = families.record(data).setdefault("settings", {}).setdefault(families.checked_key(args.family), {})
-                    own_.update({k: int(v) for k, v in plain_.items()})
-                    for phase_, fields_ in asked_.items():
-                        table_ = own_.setdefault("members", {}).setdefault(phase_, {})
-                        for field_, value_ in fields_.items():
-                            if value_:
-                                table_[field_] = value_
-                            else:
-                                table_.pop(field_, None)
-                        if not table_:
-                            own_["members"].pop(phase_)
-                    if "members" in own_ and not own_["members"]:
-                        own_.pop("members")
-                    # A phase the family now names whole (client, model and effort) is asked of the clients' own rule
-                    # here; one it names in part is asked when a member is released, with what its kind adds.
-                    if wrong_ := rounds.triple_problems(own_.get("members") or {}, single_run.agent_client.plan, single_run.SETUP_CLIENT, set(asked_)):
-                        raise Problem(f"the family {args.family}: {'; '.join(wrong_)}. Give the client, the model and the effort "
-                                      f"that go together in one command; nothing was changed")
-                    # With forking on, the cases follow their brief's client: a member setting that names another is
-                    # refused here, so that a mismatch cannot fall back to a cold session unnoticed (the user, 2026-12-06).
-                    if wrong_ := fork_client_problem(data, args.family, (own_.get("members") or {}).get("domain") or {}):
-                        raise Problem(f"the family {args.family}: {wrong_}; nothing was changed")
-                log(home, "family-settings", None, family=args.family, settings=given_)
-                commit(home, [LOG], f"Change the settings of the family {args.family}"[:72], json.dumps(given_))
-            data = read(home)
-            if args.action == "costs":
-                print(json.dumps(round_handoff.family_costs(sys.modules[__name__], home, data, args.family or families.active(data) or families.BAU), indent=1))
-            elif args.action == "forks":
-                # Read only: what the first case of each family that delegates would fork, as the queue stands.
-                seen = [row for key in ([args.family] if args.family else families.known(data)) for row in fork_view(home, data, key)]
-                print(json.dumps(seen, indent=1) if args.json else fork_view_text(seen))
-            else:
-                seen = families.view(home, data, sys.modules[__name__])
-                for row in seen["families"]:
-                    if family_forks(data, row["family"]) and (forks_ := fork_view(home, data, row["family"])):
-                        row["forks"] = forks_
-                if args.json:
-                    print(json.dumps(seen, indent=1))
-                else:
-                    print(families_text(seen))
-        elif args.command == "rounds":
-            home = watcher_root(root)
-            if args.action == "abandon":
-                if not args.parent or not args.reason:
-                    raise Problem("`rounds abandon PARENT --reason TEXT` closes a brief whose round is out, and gives it nothing")
-                person_or_watcher("abandoning a round")
-                print(json.dumps(round_handoff.abandon(sys.modules[__name__], home, args.parent, args.reason), indent=1))
-            elif args.action == "project":
-                if bool(args.parent) == bool(args.batch):
-                    raise Problem("`rounds project PARENT` or `rounds project --batch ID`: what a brief's run submitted, or a submitted batch")
-                seen = round_handoff.projection(sys.modules[__name__], home, read(home), batch=args.batch, parent=args.parent)
-                print(json.dumps(seen, indent=1) if args.json else round_handoff.projection_text(seen))
-            else:
-                rows = [r for r in round_handoff.status(sys.modules[__name__], home, read(home)) if not args.action or r["parent"] == args.action]
-                print(json.dumps(rows, indent=1) if args.json else (rounds_text(rows) or "no brief has declared a round"))
-        elif args.command == "resume":
-            if str((read(root).get("hold") or {}).get("by") or "").startswith("a person"):
-                person_or_watcher("ending a hold a person set")
-            with locked(root) as data:
-                was = data.pop("hold", None)
-            if was:
-                log(root, "resume", None, heldSince=was["since"])
-            print(json.dumps({"resumed": bool(was), **({"heldSince": was["since"]} if was else {}),
-                              "next": "run `brief_queue.py next` (with --finished if a run has ended) to start what is due"
-                              if was else "the queue was not held"}, indent=1))
-        elif args.command == "assembly":
-            root = watcher_root(root)
-            if args.integrate:
-                import assembly_records
-                if refusal := run_common.nested_run_refusal("integrate a shared source proposal"):
-                    raise Problem(refusal)
-                url, proposal = args.integrate
-                if not re.fullmatch("[0-9a-f]{64}", proposal):
-                    raise Problem("select a committed proposal by its complete SHA-256")
-                case = str(project_pr.folder(project_pr.lookup(root, url, args.revision)))
-                def original(rev, path):
-                    if subprocess.run(["git","cat-file","-e",rev+"^{commit}"], cwd=root, capture_output=True).returncode:
-                        raise Problem("the proposed base commit is unavailable")
-                    raw = subprocess.run(["git","show",rev+":"+path], cwd=root, capture_output=True)
-                    return None if raw.returncode else raw.stdout
-                store = Path(run_common.store(root) or root / "verification/.state")
-                with landing.writer(root), assembly_records.collector_lock(store / "assembly-writer"):
-                    if changed(root, [str(Path(case) / "proposals" / proposal)]):
-                        raise Problem("commit the proposed manifest and blobs before selecting them for integration")
-                    result = assembly_records.integrate_proposal(root, case, proposal, original, landing.commit_id(root, "@-"))
-                    files = [result["record"]] if result["state"] == "overlap" else result["paths"]
-                    if result["state"] == "applied" and (root / "verification/test-costs/baseline.json.gz").is_file():
-                        subprocess.run([sys.executable, str(root / "lib/tools/test_costs.py"), "estimate"],
-                                       cwd=root, check=True, stdout=subprocess.DEVNULL)
-                        files = [*files, "lib/tests/costs.json"]
-                    commit(root, files, "Integrate the selected project proposal" if result["state"] == "applied" else
-                           "Retain overlapping source changes for integration", f"{url} · {proposal}")
-                print(json.dumps(result, indent=1))
-                return 0
-            if args.reserve_example:
-                import assembly_records
-                pair = project_pr.lookup(root, args.reserve_example, args.revision)
-                path, number = assembly_records.reserve_example(root, str(project_pr.folder(pair)))
-                commit(root, [str(path.relative_to(root))], "Reserve the project's example number", pair["url"])
-                print(json.dumps(number))
-                return 0
-            if args.batch:
-                if not re.fullmatch("[a-f0-9]{64}", args.batch):
-                    raise Problem("a submission batch is the full identifier returned by prove")
-                editions = {}
-                for path in sorted((root / "verification/project-submissions" / args.batch).glob("*.json")):
-                    members = json.loads(path.read_bytes())["members"]
-                    editions[path.stem] = [{"position": m["position"], **project_status(root, m["url"], selected=json.loads(
-                        (root / m["case"] / "comparison.json").read_bytes()))} for m in members]
-                if not editions:
-                    raise Problem("no such submitted project batch")
-                print(json.dumps(editions, indent=1))
-                return 0
-            if args.controls or args.measured:
-                with locked(root) as data:
-                    # The measured operating point changes its two controls and no other: given every default, as it
-                    # was until 2026-12-04, it put a spend cap or a reservation a person had set back to the default.
-                    measured = {"setup": 2, "cpus": 12} if args.measured else {}
-                    policy = proof_line.configured({**data.get("assembly", {}), **measured, **settings(args.controls)})
-                    proof_line.HostBudget(root).configure(policy)
-                    data["assembly"] = policy
-            state = read(root)
-            # `spend` is the cap as it stands now: each phase at what its run's turns have reported (the turn's own
-            # cost, session_costs.py), or at its reservation while it runs or reported nothing. Read here, written
-            # into the ledger by the next `next`.
-            policy = {**proof_line.DEFAULTS, **state["assembly"]} if state.get("assembly") else None
-            from types import SimpleNamespace
-            usage = json.loads(json.dumps(state.get("assemblyLedger", {})))
-            print(json.dumps({"policy": policy, "queue": str(root / QUEUE),
-                              **({"spend": proof_line.settle_spend(usage, SimpleNamespace(spent=lambda run: proof_line.run_spent(root, run)), policy)}
-                                 if policy else {}),
-                              "usage": usage}, indent=1))
-        elif args.command == "code":
-            print(json.dumps({"digest": own_code_digest(), "files": len(own_code_files()), "root": str(CODE_ROOT)}, indent=1))
-        elif args.command == "watch":
-            person_or_watcher("watching the queue")
-            NEXT_ARGV = [*(["--root", str(args.root)] if args.root else []), "next"]
-            code, seen = cmd_watch(root, args.timeout, args.interval)
-            print(json.dumps(seen, indent=1))
-            return code
-        elif args.command == "next":
-            NEXT_ARGV = [*(["--root", str(args.root)] if args.root else []), "next"]
-            report = cmd_next(root, args.finished, acknowledge=args.finish, parked=args.park, resume_run=args.resume_run)
-            print(json.dumps(report, indent=1))
-            if report.get("refused") or report.get("busy") is not None:
-                return 1  # nothing was recorded and no step was taken: not a handover that went through
-        elif args.command == "reconcile":
-            report = cmd_reconcile(root, args.dry_run)
-            if args.json or report.get("refused"):
-                print(json.dumps(report, indent=1))
-            else:
-                for row in report["entries"]:
-                    print(f"- {row['name']} [{row['state']}] {row['url']} · {row['assessment']}: {row['next']}")
-                    if row.get("report"):
-                        print(f"    landed report: {row['report']['review']} at {row['report']['commit'][:12]} ({row['report']['note']})")
-                if not report["entries"]:
-                    print("the queue has no Proof Workflow entry")
-                done = report.get("reconciled", report.get("wouldReconcile")) or []
-                print(("would settle as reported: " if args.dry_run else "settled as reported: ") + (", ".join(r["name"] for r in done) or "none")
-                      + (f"; the landed line is {report['landedCommit'][:12]}" if report.get("landedCommit") else f"; {report.get('landedLine')}")
-                      + ("; the queue is held" if report.get("hold") else ""))
-                if report.get("logNotCommitted"):
-                    print(f"the log is not committed: {report['logNotCommitted']}")
-            if report.get("refused"):
-                return 1
-        elif args.command == "rules":
-            out = {}
-            for path in args.briefs:
-                try:
-                    rules = case_rules(path.read_text())
-                except OSError:
-                    raise Problem(f"no brief at {path}")
-                out[str(path)] = {**rules, "note": rules_note(rules)}
-            print(json.dumps(out, indent=1))
-        elif args.command == "report":
-            rows = cmd_report(root)
-            if args.json:
-                print(json.dumps(rows, indent=1))
-            else:
-                for r in rows:
-                    runs = "; ".join(f"{x['kind']} {x['run']} {x['state']}, {x['legs']} leg(s)"
-                                     + (f", landed {str(x['landed'])[:12]}" if x["landed"] else "") for x in r["runs"]) or "not started"
-                    print(f"- {r['name']} [{r['workflow']}, {r['state']}]: {runs}" + (f"; ended {r['ended']}" if r.get("ended") else ""))
+        result = COMMAND_HANDLERS[args.command](root, args)
     except (Problem, single_run.Problem, ValueError) as e:
         print(f"brief_queue.py: {e}", file=sys.stderr)
         return 1
-    return 0
+    return 0 if result is None else result
 
 
 if __name__ == "__main__":

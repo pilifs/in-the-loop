@@ -1,0 +1,424 @@
+{
+  "revision": "85ea1051ae3a085a0006607f8e828bfc9debd134",
+  "journal": "llm-dlc/loops/queue.jsonl",
+  "queue": [
+    {
+      "name": "architecture-hold",
+      "steps": [
+        {
+          "argv": [
+            "hold",
+            "--reason",
+            "the user, 2026-11-27: pause after entry 27 for architecture work"
+          ],
+          "line": 139,
+          "event": {
+            "time": "2026-11-27T14:25:57Z",
+            "action": "hold",
+            "by": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+            "reason": "the user, 2026-11-27: pause after entry 27 for architecture work"
+          }
+        },
+        {
+          "argv": [
+            "hold"
+          ]
+        },
+        {
+          "argv": [
+            "resume"
+          ],
+          "line": 143,
+          "event": {
+            "time": "2026-11-27T14:50:45Z",
+            "action": "resume",
+            "by": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+            "heldSince": "2026-11-27T14:25:57Z"
+          }
+        },
+        {
+          "argv": [
+            "resume"
+          ]
+        }
+      ],
+      "before": {
+        "defaults": {},
+        "entries": []
+      }
+    },
+    {
+      "name": "reorder-transfer",
+      "steps": [
+        {
+          "argv": [
+            "move",
+            "java-pr-proof-transfer-20",
+            "--after",
+            "pr-commons-imaging-558-db574b819c7c"
+          ],
+          "line": 348,
+          "event": {
+            "time": "2026-12-03T22:47:35Z",
+            "action": "move",
+            "name": "java-pr-proof-transfer-20",
+            "by": "Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962",
+            "position": "after",
+            "other": "pr-commons-imaging-558-db574b819c7c"
+          }
+        },
+        {
+          "argv": [
+            "move",
+            "java-pr-proof-transfer-20",
+            "--before",
+            "absent"
+          ]
+        }
+      ],
+      "before": {
+        "defaults": {},
+        "entries": [
+          {
+            "name": "java-pr-proof-transfer-20",
+            "done": [],
+            "runs": {},
+            "state": "queued",
+            "source": "java-pr-proof-transfer-20.md"
+          },
+          {
+            "name": "pr-commons-imaging-558-db574b819c7c",
+            "done": [],
+            "runs": {},
+            "state": "queued",
+            "source": "pr-commons-imaging-558-db574b819c7c.md"
+          }
+        ]
+      }
+    },
+    {
+      "name": "change-session",
+      "steps": [
+        {
+          "argv": [
+            "set",
+            "beyond-jbmc-java-change-verification-cam",
+            "session=new"
+          ],
+          "line": 12,
+          "event": {
+            "time": "2026-11-24T05:20:38Z",
+            "action": "set",
+            "name": "beyond-jbmc-java-change-verification-cam",
+            "by": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+            "settings": {
+              "session": "new"
+            }
+          }
+        },
+        {
+          "argv": [
+            "set",
+            "beyond-jbmc-java-change-verification-cam",
+            "cycles=invalid"
+          ]
+        }
+      ],
+      "before": {
+        "defaults": {},
+        "entries": [
+          {
+            "name": "beyond-jbmc-java-change-verification-cam",
+            "done": [],
+            "runs": {},
+            "state": "queued",
+            "source": "beyond-jbmc-java-change-verification-cam.md"
+          }
+        ]
+      }
+    },
+    {
+      "name": "remove-entry",
+      "steps": [
+        {
+          "argv": [
+            "remove",
+            "pr-spring-framewo-37234-7a405fbcacf2-brief"
+          ],
+          "line": 388,
+          "event": {
+            "time": "2026-12-04T12:42:06Z",
+            "action": "remove",
+            "name": "pr-spring-framewo-37234-7a405fbcacf2-brief",
+            "by": "Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962"
+          }
+        },
+        {
+          "argv": [
+            "remove",
+            "absent"
+          ]
+        }
+      ],
+      "before": {
+        "defaults": {},
+        "entries": [
+          {
+            "name": "pr-spring-framewo-37234-7a405fbcacf2-brief",
+            "done": [],
+            "runs": {},
+            "state": "queued",
+            "source": "pr-spring-framewo-37234-7a405fbcacf2-brief.md"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stage-concurrency-round",
+      "files": {
+        "round.json": {
+          "schema": "round-declaration/v1",
+          "parent": "in-the-loop-concurrency-proof-library",
+          "round": "1",
+          "requires": [],
+          "decision": "Which exact compiled atomics, ownership or callback edge is already qualified on the repaired Jackson and Kafka callers, and which successor or refinement obligation should the shared library implement next?",
+          "accepts": "parent",
+          "policy": {
+            "budget": "park"
+          },
+          "views": {
+            "jackson-scope": {
+              "name": "jackson-scope",
+              "mode": "assisted-assets",
+              "snapshot": "26305c3dff110948eb4050b9d94e3fec721f4680",
+              "assets": [
+                {
+                  "path": "verification/experiments/concurrency-proof-library/round-1/jackson.md",
+                  "sha256": "95ff90afa2443070e7aae1153e64773661078705be1bcd492d1a6b0cb86c389c",
+                  "role": "hint"
+                }
+              ],
+              "sha256": "03c79da538abdc0165c589bd9d481dfa6e48893225342b1a9ff17f8fa45c0884"
+            },
+            "kafka-scope": {
+              "name": "kafka-scope",
+              "mode": "assisted-assets",
+              "snapshot": "26305c3dff110948eb4050b9d94e3fec721f4680",
+              "assets": [
+                {
+                  "path": "verification/experiments/concurrency-proof-library/round-1/kafka.md",
+                  "sha256": "af5e49284dd3f89e606af75c79869aec34f06ff65031cda28e89786d02ba2d54",
+                  "role": "hint"
+                },
+                {
+                  "path": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/review.md",
+                  "sha256": "87379b12b79629a996a75f299d985ce1af05139e81a076ef9a17f07dc3f4b96f",
+                  "role": "previous-report"
+                }
+              ],
+              "sha256": "82483cfe6d1abbdf4364a774d4cd4357b739a7feb3d3d2633df3e190e95702d4"
+            },
+            "line": {
+              "name": "line",
+              "mode": "ordinary",
+              "sha256": "486be0d120666e8d9bcfb841abb94c3cc89aa99f9ae6f578420080ec7e25b8eb"
+            }
+          },
+          "positions": [
+            {
+              "position": "jackson-recycler",
+              "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+              "revisions": {
+                "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+                "fix": "c89e614a44f956ca870b391eadf5072185860074"
+              },
+              "workType": "proof-case",
+              "writes": [],
+              "after": [],
+              "members": [
+                {
+                  "slot": "jackson-recycler--pool-link-coverage-1",
+                  "assessment": "pool-link-coverage-1",
+                  "arm": "released-caller",
+                  "operation": "delegate",
+                  "attempt": "first",
+                  "mode": "assisted-assets",
+                  "session": "fresh",
+                  "view": "jackson-scope"
+                }
+              ],
+              "note": "Read the frozen pool-link question, preserve both original deployments and register the ordinary controls and the repaired caller obligations before measuring."
+            },
+            {
+              "position": "kafka-owner",
+              "url": "https://github.com/apache/kafka/pull/24425",
+              "revisions": {
+                "parent": "9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f",
+                "fix": "23d53d245fbabf46a820258f6c0245e5a047c08d"
+              },
+              "workType": "proof-case",
+              "writes": [],
+              "after": [],
+              "members": [
+                {
+                  "slot": "kafka-owner--protocol-1",
+                  "assessment": "protocol-1",
+                  "arm": "existing-model-and-jvm",
+                  "operation": "observe",
+                  "attempt": "first",
+                  "mode": "ordinary",
+                  "session": "fresh",
+                  "view": "line",
+                  "review": "verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/review.json",
+                  "commit": "722522c5ad967a1afc8f2a4a86ba03741d36d03b"
+                },
+                {
+                  "slot": "kafka-owner--callback-ownership-1",
+                  "assessment": "callback-ownership-1",
+                  "arm": "java-to-model",
+                  "operation": "delegate",
+                  "attempt": "first",
+                  "mode": "assisted-assets",
+                  "session": "fresh",
+                  "view": "kafka-scope"
+                }
+              ],
+              "note": "Retain the landed model and the independent JVM measurements. The fresh assessment binds a Java ownership transition and its observable listener boundary."
+            }
+          ],
+          "planSha256": "6edb35b731e5badaaef33caef5ad0d108a897eba6f6f0a2675834a8bf94701d0"
+        }
+      },
+      "source": "llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/1/declaration.json",
+      "steps": [
+        {
+          "argv": [
+            "delegate",
+            "/work/stage-concurrency-round/round.json"
+          ],
+          "line": 461,
+          "event": {
+            "time": "2026-12-05T14:26:55Z",
+            "action": "delegate",
+            "name": "in-the-loop-concurrency-proof-library",
+            "by": "Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+            "round": "1",
+            "planSha256": "6edb35b731e5badaaef33caef5ad0d108a897eba6f6f0a2675834a8bf94701d0",
+            "declaration": "llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/1/declaration.json",
+            "positions": 2,
+            "members": 3,
+            "family": "in-the-loop-concurrency-proof-library",
+            "run": "in-the-loop-concurrency-proof-library"
+          }
+        }
+      ],
+      "before": {
+        "defaults": {},
+        "entries": [
+          {
+            "name": "in-the-loop-concurrency-proof-library",
+            "state": "domain",
+            "done": [
+              "domain-start"
+            ],
+            "runs": {
+              "domain": "in-the-loop-concurrency-proof-library"
+            },
+            "source": "brief.md",
+            "kind": "product"
+          }
+        ]
+      }
+    },
+    {
+      "name": "hold-after-visibility",
+      "steps": [
+        {
+          "argv": [
+            "set",
+            "brief-generation-quality",
+            "holdAfter=yes"
+          ],
+          "event": {
+            "time": "2026-11-27T14:50:45Z",
+            "action": "set",
+            "name": "brief-generation-quality",
+            "by": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+            "settings": {
+              "holdAfter": "yes"
+            }
+          },
+          "line": 142
+        },
+        {
+          "argv": [
+            "list",
+            "--json"
+          ]
+        }
+      ],
+      "before": {
+        "defaults": {},
+        "entries": [
+          {
+            "name": "brief-generation-quality",
+            "state": "queued",
+            "done": [],
+            "runs": {},
+            "source": "brief-generation-quality.md"
+          }
+        ]
+      }
+    }
+  ],
+  "trace": {
+    "commit": "85ea1051ae3a085a0006607f8e828bfc9debd134",
+    "change": "xnzytumrmlzrlpvpknxlyvuuywpxsosu",
+    "description": "Record the admitted project phase\n\npr-jackson-core-1825-f5629b01bee8-brief owns the domain phase of its pinned comparison.\n\nLLM-Trace: 6c5c7798-21e3-46a5-b989-5313736bdc7f sha256:8e15be0879c08052cde8f5b1cf5140e78e084d21c2c7de0a53fba2d5e03f634b\nLLM-Trace: e61d882b-5ef7-428e-90df-ffe709ac6962 sha256:f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771\nLLM-Trace: 01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec sha256:5d3bc85d5a91a7a87a51f615beb2f119c84121db117aea95a4916d8cd2b094ff\n",
+    "manifests": {
+      "6c5c7798-21e3-46a5-b989-5313736bdc7f": {
+        "title": "Moonshot loop status",
+        "logs": {
+          "8e15be0879c08052cde8f5b1cf5140e78e084d21c2c7de0a53fba2d5e03f634b": {
+            "url": null
+          }
+        }
+      },
+      "e61d882b-5ef7-428e-90df-ffe709ac6962": {
+        "title": "/run-brief invocation options",
+        "logs": {
+          "f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771": {
+            "url": null
+          }
+        }
+      },
+      "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec": {
+        "title": null,
+        "logs": {
+          "5d3bc85d5a91a7a87a51f615beb2f119c84121db117aea95a4916d8cd2b094ff": {
+            "url": null
+          }
+        }
+      }
+    }
+  },
+  "start": {
+    "line": 4,
+    "event": {
+      "time": "2026-11-24T02:57:12Z",
+      "action": "start",
+      "name": "trusted-kernel-and-receiver-recovery",
+      "by": "a session",
+      "run": "trusted-kernel-and-receiver-recovery-setup",
+      "session": "029d6ffd-7f50-45f4-8e24-9e04dfc875a6"
+    }
+  },
+  "landing": {
+    "line": 474,
+    "name": "pr-kafka-24425-8bb0dfe85a66",
+    "action": "dead-letter",
+    "stage": "generate",
+    "step": "generate-land",
+    "time": "2026-12-05T16:20:17Z"
+  }
+}

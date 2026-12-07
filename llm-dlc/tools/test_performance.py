@@ -1186,6 +1186,7 @@ class Fingerprints(unittest.TestCase):
 
     def fingerprints(self, edited: str | None) -> tuple[str, str]:
         with tempfile.TemporaryDirectory() as d:
+            shutil.copytree(self.TOOLS / "sync_commands", Path(d) / "sync_commands")
             for name in self.SOURCES:
                 shutil.copy(self.TOOLS / name, d)
             if edited:
@@ -1198,7 +1199,7 @@ class Fingerprints(unittest.TestCase):
     def test_an_edit_to_sync_keeps_the_content_caches_and_drops_what_depends_on_it(self):
         before = self.fingerprints(None)
         self.assertEqual(self.fingerprints(None), before)  # by content, not by path
-        for edited, redactor_changes, tools_change in (("sync.py", False, True), ("metrics.py", False, True),
+        for edited, redactor_changes, tools_change in (("sync.py", False, True), ("sync_commands/scan.py", False, True), ("metrics.py", False, True),
                                                        ("measure.py", False, False), ("redactor.py", True, False),
                                                        ("redaction_rules.py", True, False)):
             after = self.fingerprints(edited)

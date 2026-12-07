@@ -359,14 +359,8 @@ def fork_source(root: Path, client: str, session: str) -> Path | None:
     return None
 
 
-def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int:
-    if refusal := run_common.nested_run_refusal(f"single_run.py start {run.name}"):
-        raise Problem(refusal)
-    data = run.read()
-    if run.running():
-        print(f"the run {run.name} is already under way (pid {data['loop']['pid']}): `single_run.py wait {run.name}`")
-        return 0
-    new = not data.get("session")
+def start_texts(run, a, data, new):
+    """Read the requested messages and check whether they apply to a new or continued session."""
     prompt = text_of(a.prompt, a.prompt_file, "--prompt")
     given = text_of(getattr(a, "continue"), a.continue_file, "--continue")
     if new and prompt is None:
@@ -382,12 +376,11 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
     for flag, value in (("--session", a.session), ("--fork", a.fork)):
         if value and not run_common.SESSION.fullmatch(value):
             raise Problem(f"{flag}: not a session id: {value}")
-    workspace = a.workspace or data.get("workspace")
-    if not new and a.workspace and a.workspace != data.get("workspace"):
-        raise Problem(f"the run {run.name} works in {data.get('workspace') or 'this checkout'}, where its session is: "
-                      f"a run of another name works elsewhere")
-    brief = brief_named(run, a.brief, workspace) if a.brief else data.get("brief")
-    folder, made = workspace_folder(run, workspace) if workspace else (run.root, False)
+    return prompt, given
+
+
+def claim_start_scope(run, folder, workspace, data, new, extra, prompt, given):
+    """Bind a project workspace to the producer and include the declared outputs in the messages."""
     narrowed = None   # for a delegated case under a declared view: whether its checkout holds only the view
     claimed = None    # for a case of the proof line: the case it was started for, kept where its session's checkout is not
     if workspace and workspace.startswith("proof-line-"):
@@ -438,6 +431,11 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                 given = (given if given is not None else DEFAULT_CONTINUE).rstrip() + "\n\n" + told + "\n"
         else:
             marker.touch()
+    return claimed, narrowed, prompt, given
+
+
+def ready_start_workspace(run, folder, workspace, new, made):
+    """Bring a continued workspace onto the line when possible and check that its loop can start."""
     # A run restarted in its own workspace starts from the line when it can (VF-070, item 7): what the watcher
     # collected for it while it was stopped (its jobs' results) is committed on the line, not in the workspace, and an
     # agent that does not see it reads "recorded on another head", or waits for a commit that is already there. Moved
@@ -460,6 +458,11 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
     if at_work:
         raise Problem(f"another loop is at work in {folder} (pid {at_work[0]}): two loops in one working copy commit over "
                       f"each other. --workspace NAME gives this run a folder of its own")
+    return onto
+
+
+def start_client(run, a, data, new, folder):
+    """Resolve the model and the client session that can be continued or forked in this workspace."""
     # The client is chosen once, when the run starts, and a run keeps it: a session belongs to the client that began it.
     client = data.get("client") or a.client or "claude"
     if a.client and a.client != client:
@@ -506,6 +509,59 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
             raise Problem(f"no session {a.session} of {folder} to continue ({run_common.transcript(folder, a.session).parent})")
         if a.fork and client == "claude" and not list(projects.glob(f"*/{a.fork}.jsonl")):
             raise Problem(f"no transcript of session {a.fork} to fork, under {projects}")
+    return client, resolved, fork_folder
+
+
+def start_queue_record(a, data):
+    """Read the queue settings for the new leg or keep the existing record."""
+    # What the brief queue started this run for (its entry, phase and kind) and with which settings, each with where
+    # it came from: the run's record names them, whatever the kinds' settings are changed to later. A run started by
+    # hand has none, and a leg keeps the first one's unless the queue gives its own.
+    queued_as = data.get("queue")
+    if getattr(a, "queue_record", None):
+        try:
+            queued_as = json.loads(a.queue_record)
+        except ValueError:
+            raise Problem("--queue-record takes the brief queue's record of the start, as JSON")
+        if not isinstance(queued_as, dict):
+            raise Problem("--queue-record takes the brief queue's record of the start, as a JSON object")
+    return queued_as
+
+
+def prepare_leg_files(run, new, prompt, given, owes):
+    """Write the messages and clear the conductor files belonging to the previous leg."""
+    run.dir.mkdir(parents=True, exist_ok=True)
+    set_message(run, given or (run.message.read_text() if run.message.exists() else DEFAULT_CONTINUE + "\n"),
+                "at the start" if new else "at a restart")
+    # A copy that has not had the run's first text yet is still owed it, whether an earlier leg made the copy or this
+    # one has to (cmd_loop): the text says which checkout is the copy's own, where the session it was copied from
+    # worked in another. A restart that gives no text keeps the one the run began with.
+    owed = prompt is None and not new and bool(owes.get("firstText")) and run.first.exists()
+    if not owed:
+        write(run.first, prompt or run.message.read_text())
+    for stale in ("events.jsonl", "ended.seen", "commands", "commands.taken", *[p.name for p in run.dir.glob("verdict-*.json")]):
+        (run.dir / stale).unlink(missing_ok=True)
+    return owed
+
+
+def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int:
+    if refusal := run_common.nested_run_refusal(f"single_run.py start {run.name}"):
+        raise Problem(refusal)
+    data = run.read()
+    if run.running():
+        print(f"the run {run.name} is already under way (pid {data['loop']['pid']}): `single_run.py wait {run.name}`")
+        return 0
+    new = not data.get("session")
+    prompt, given = start_texts(run, a, data, new)
+    workspace = a.workspace or data.get("workspace")
+    if not new and a.workspace and a.workspace != data.get("workspace"):
+        raise Problem(f"the run {run.name} works in {data.get('workspace') or 'this checkout'}, where its session is: "
+                      f"a run of another name works elsewhere")
+    brief = brief_named(run, a.brief, workspace) if a.brief else data.get("brief")
+    folder, made = workspace_folder(run, workspace) if workspace else (run.root, False)
+    claimed, narrowed, prompt, given = claim_start_scope(run, folder, workspace, data, new, extra, prompt, given)
+    onto = ready_start_workspace(run, folder, workspace, new, made)
+    client, resolved, fork_folder = start_client(run, a, data, new, folder)
     session = data.get("session") or a.session or str(uuid.uuid4())
     # A session that is continued near its compaction point is compacted before the leg's first text, not in the
     # middle of its first cycle (the brief queue asks for it at a handover: handover, handoverCompactAt). It is this
@@ -541,33 +597,13 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
         cycles = data["cycles"]
         kept.append(f"cycles: {cycles}, as the leg before (--cycles N changes it, --cycles 0 removes the limit)")
     cycles = cycles or None  # 0 is no limit
-    # What the brief queue started this run for (its entry, phase and kind) and with which settings, each with where
-    # it came from: the run's record names them, whatever the kinds' settings are changed to later. A run started by
-    # hand has none, and a leg keeps the first one's unless the queue gives its own.
-    queued_as = data.get("queue")
-    if getattr(a, "queue_record", None):
-        try:
-            queued_as = json.loads(a.queue_record)
-        except ValueError:
-            raise Problem("--queue-record takes the brief queue's record of the start, as JSON")
-        if not isinstance(queued_as, dict):
-            raise Problem("--queue-record takes the brief queue's record of the start, as a JSON object")
+    queued_as = start_queue_record(a, data)
     queue = "off" if a.no_verification else "on" if is_default(run.root) else "off: this checkout is not the default workspace"
     if not new and not a.no_verification and not a.verification and data.get("verification") == "off":
         queue = "off"
         kept.append("verificationQueue: off, as the leg before (--verification turns it on)")
 
-    run.dir.mkdir(parents=True, exist_ok=True)
-    set_message(run, given or (run.message.read_text() if run.message.exists() else DEFAULT_CONTINUE + "\n"),
-                "at the start" if new else "at a restart")
-    # A copy that has not had the run's first text yet is still owed it, whether an earlier leg made the copy or this
-    # one has to (cmd_loop): the text says which checkout is the copy's own, where the session it was copied from
-    # worked in another. A restart that gives no text keeps the one the run began with.
-    owed = prompt is None and not new and bool(owes.get("firstText")) and run.first.exists()
-    if not owed:
-        write(run.first, prompt or run.message.read_text())
-    for stale in ("events.jsonl", "ended.seen", "commands", "commands.taken", *[p.name for p in run.dir.glob("verdict-*.json")]):
-        (run.dir / stale).unlink(missing_ok=True)
+    owed = prepare_leg_files(run, new, prompt, given, owes)
     base = change_id(folder)
     legs = list(data.get("legs") or []) + [{"started": conductor.now(), "first": "the prompt" if prompt or owed else "the continue message",
                                             "base": base, **({"compactFirst": True} if compact_first else {})}]

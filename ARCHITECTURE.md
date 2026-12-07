@@ -119,6 +119,10 @@ Landing puts the example, its evidence and any implementation changes on the lin
 
 **A transfer that happened.** The team froze the shared plan and helper-proof code after ThreeTenBP #77, then used it on Apache POI #1420. On a retained formatter, the US-English currency output changed from `0.001` to `0.001000000тг.`. Ordinary number and date formatting stayed stable across the registered locale histories. Three of the four claim-and-revision combinations reused evidence when the plan ran again. The stronger strict public attempt still stopped at `Locale.equals`. The next project gained a working capability with a recorded limit. [Frozen implementation](lib/benchmark/organic-composition/freeze.json) · [POI registration](lib/benchmark/organic-composition/poi/registration.json) · [Landed results](llm-dlc/loops/organic-java-pr-capability-composition-fast-follow-results.md#apache-poi-1420)
 
+The trace CLI and its importable services live in `llm-dlc/tools/sync.py`. Its [command package](llm-dlc/tools/sync_commands/__init__.py) owns the implementations behind the historical `cmd_*` functions. Checkpoint, promotion and delegation keep their existing owners. The tool cache fingerprint and the queue's code-change check include the package sources.
+
+The [workflow replay](verification/replay/README.md) checks command behavior across changes to the queue, run controller and trace tools using recorded inputs and a disposable store.
+
 ## Who owns what
 
 The shared coverage checker owns exact membership of a finite proof domain and verification of a registered actor frontier. The numbered monitor adapter supplies the bound Java instructions, original-JVM observations, and start and join semantics used to reopen a certificate. The seat and selector readers use the same membership check for their respective domains. [Bounded schedule coverage](lib/README.md#bounded-schedule-coverage)
