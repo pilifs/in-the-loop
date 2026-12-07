@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T06:49:18.519Z",
-  "duration_seconds": 1862512,
+  "ended": "2026-12-07T06:50:00.944Z",
+  "duration_seconds": 1862554,
   "stats": {
     "turns": 3194,
-    "api_calls": 13728,
-    "tool_calls": 12018,
+    "api_calls": 13729,
+    "tool_calls": 12019,
     "tool_errors": 121,
     "compactions": 32,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 34198,
-      "output_tokens": 5458990,
-      "cache_read_input_tokens": 4445565051,
-      "cache_creation_input_tokens": 18816346
+      "input_tokens": 34200,
+      "output_tokens": 5459474,
+      "cache_read_input_tokens": 4445799171,
+      "cache_creation_input_tokens": 18817542
     }
   },
   "tools": {
-    "Bash": 11496,
+    "Bash": 11497,
     "SendMessage": 267,
     "Edit": 80,
     "ToolSearch": 40,
@@ -552,24 +552,24 @@
     {
       "index": 32,
       "started": "2026-12-06T20:47:06.517Z",
-      "ended": "2026-12-07T06:49:18.519Z",
+      "ended": "2026-12-07T06:50:00.944Z",
       "turns": 13,
-      "api_calls": 110,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 250,
-        "output_tokens": 43697,
-        "cache_read_input_tokens": 17340084,
-        "cache_creation_input_tokens": 218430
+        "input_tokens": 252,
+        "output_tokens": 44181,
+        "cache_read_input_tokens": 17574204,
+        "cache_creation_input_tokens": 219626
       },
-      "peak_context_tokens": 234122
+      "peak_context_tokens": 235318
     }
   ],
   "log": {
-    "sha256": "c73130f297a22ee79fac920dd53d9034993e6d8b25d077fb859f60e39f5eff92",
-    "bytes": 212132510,
-    "lines": 123167,
-    "gzip_bytes": 33528314,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c73130f297a22ee79fac920dd53d9034993e6d8b25d077fb859f60e39f5eff92.jsonl.gz"
+    "sha256": "1c3cd9c8d417ee660f841a115d6df39bf46d7d2fb884b300bf69b9c80635b8ca",
+    "bytes": 212155053,
+    "lines": 123183,
+    "gzip_bytes": 33531587,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/1c3cd9c8d417ee660f841a115d6df39bf46d7d2fb884b300bf69b9c80635b8ca.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -35180,6 +35180,14 @@
       "summary": "Read a landed file as its committed bytes, so a round whose view names a binary asset can be released",
       "body": "Round 6 of in-the-loop-concurrency-proof-library failed to release (2026-12-07 06:42Z, round-problem 'utf-8 codec can't decode byte 0x95 in position 14'). Its view repaired-callback lists the archive return-classes.zip from round 5's review job as an asset, and the release checks every asset's digest against the landed line through brief_queue.landed_bytes. That function ran jj file show through run_common.jj, which decodes the output as text, so the zip's header (byte 14 is 0x95, part of its CRC) raised UnicodeDecodeError before the member was made; a binary file that happened to decode would have come back re-encoded, with another digest. landed_bytes now runs jj file show itself, with --ignore-working-copy as before, and returns the bytes as committed. The zip's committed digest equals the one the declaration names (01d86a23...), so the view check passes once the release is asked again. A unit test feeds landed_bytes a zip header through a stand-in for subprocess.run and checks the bytes come back unchanged, that no text decoding is asked, and that a missing file is None. test_costs.py run --changed: 49 of 49 test files passed, test_round_handoff.py's 116 among them.",
       "log_sha256": "c73130f297a22ee79fac920dd53d9034993e6d8b25d077fb859f60e39f5eff92"
+    },
+    {
+      "change_id": "vrroprrqqowrnmmnsstulxwlmnuzmyvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-jackson-core-1825-e08e8f2d47ce",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/pr-jackson-core-1825-e08e8f2d47ce-urls.md is copied unchanged to verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/pr-jackson-core-1825-e08e8f2d47ce-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-jackson-core-1825-e08e8f2d47ce-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "1c3cd9c8d417ee660f841a115d6df39bf46d7d2fb884b300bf69b9c80635b8ca"
     }
   ],
   "logs": {
@@ -36850,6 +36858,12 @@
       "lines": 29678,
       "gzip_bytes": 9392497,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1b9031849607cad721d3976aba6b1f63d9ee391dc572476da32ac6ffe45f6254.jsonl.gz"
+    },
+    "1c3cd9c8d417ee660f841a115d6df39bf46d7d2fb884b300bf69b9c80635b8ca": {
+      "bytes": 212155053,
+      "lines": 123183,
+      "gzip_bytes": 33531587,
+      "url": null
     },
     "1c3d80b6c01b9c41fe6e52be7311915d47fd2c9dc1a9c924bc7a0bddaf5c5b10": {
       "bytes": 208063826,
