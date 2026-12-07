@@ -10,7 +10,7 @@ import re
 
 
 def run(args: list[str], *, CDN_BUCKET, CDN_DIR, NODE, R2Client, UploadRecord, WRANGLER, commit_logs, load_manifest,
-        log_url, purge_url, real_cdn, record_publication, save_manifest, seal_publications, withdrawal_occurrence) -> int:
+        log_url, purge_url, real_cdn, record_publication, save_manifest, seal_publications, withdrawal_occurrence, without_home) -> int:
     reason = None
     if len(args) == 4 and args[2] == "--reason" and args[3].strip():
         args, reason = args[:2], args[3].strip()
@@ -56,7 +56,7 @@ def run(args: list[str], *, CDN_BUCKET, CDN_DIR, NODE, R2Client, UploadRecord, W
     entry.pop("url", None)
     # would give every reader of the manifest its URL back, and no upload would send it again
     if reason:
-        entry["withdrawn"] = reason
+        entry["withdrawn"] = without_home(reason)
         entry["withheldOccurrence"] = occurrence
         fact = record_publication(sid, sha, "withdrawn", reason=reason, occurrence=occurrence)
     else:

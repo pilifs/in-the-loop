@@ -8,7 +8,7 @@ import redaction_rules
 def run(args: list[str] = (), redact=None, notes_listed: bool = True, *, CheckCache, HOOK_GRACE, REPO, Redactor,
         ScanCache, _skipped, all_manifests, allowlist_problems, check_global_files, check_sessions, check_trailers,
         decision_problems, full_audit, hook_unsent, log, loops_warnings, open_escalations, proposed_sources,
-        record_home_lines, record_scan_decisions, records_budget, reviewed_problems, run_notes, unbound_commits,
+        record_scan_decisions, records_budget, reviewed_problems, run_notes, unbound_commits,
         unpublished_commits, verification_layout) -> int:
     remote, full, rendered = "--remote" in args, full_audit(args), "--rendered" in args
     redact, errors, notes, warnings = redact or Redactor(), [], [], []
@@ -50,10 +50,6 @@ def run(args: list[str] = (), redact=None, notes_listed: bool = True, *, CheckCa
                         f"finished a send ({since}); with Langfuse up, run: python3 llm-dlc/tools/sync.py langfuse "
                         + " ".join(sid for sid, _ in unsent))
     warnings += open_escalations()
-    with perf.phase("check: the queue's records"):
-        found_errors, found_notes = record_home_lines()
-    errors += found_errors
-    notes += found_notes
     over, large = records_budget()
     errors += over
     warnings += large + unpublished_commits()

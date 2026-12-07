@@ -388,7 +388,7 @@ class ThePage(Checkout):
             with mock.patch.object(register.subprocess, "run", lambda argv, **kw: mock.Mock(returncode=1, stdout="", stderr=said)):
                 self.assertIsNone(register.commit(self.root, [register.PAGE], "S", "B", left=lambda *a: []))   # nothing was owed
             # Another refusal that begins with the same words is a refusal of a commit that was owed.
-            refused = "no commit was made: the message names this machine's home directory (1 time(s)), and a commit's message is published"
+            refused = "no commit was made: the selected paths are ambiguous"
             with mock.patch.object(register.subprocess, "run", lambda argv, **kw: mock.Mock(returncode=2, stdout="", stderr=refused)):
                 self.assertEqual(register.commit(self.root, [register.PAGE], "S", "B", left=lambda *a: [register.PAGE]), "not committed: " + refused)
         # The sentence is the one `sync.py commit` says, word for word.

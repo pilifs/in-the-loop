@@ -303,7 +303,10 @@ class Contain(Case):
             self.assertEqual(sync.run("delegate", ["withhold", SESSION, private, "--reason", "r"]), 1)
             self.assertNotIn("withdrawn", sync.load_manifest(SESSION)["logs"][private])
             occurrence = self.verify_snapshot(private)
-            self.assertEqual(sync.run("delegate", ["withhold", SESSION, private, "--reason", "it may name a customer"]), 0, self.err.getvalue())
+            home = "/ho" + "me/fixture-reader"
+            reason = f"Review the note in {home}/record"
+            with mock.patch.object(sync, "home_literals", return_value=[(home, "~")]):
+                self.assertEqual(sync.run("delegate", ["withhold", SESSION, private, "--reason", reason]), 0, self.err.getvalue())
             archive = artifacts.Archive()
             (sealed,) = archive.rows(kind="withheld-log")
             archive.close()
@@ -311,7 +314,8 @@ class Contain(Case):
         self.assertTrue(sync.log_path(SESSION, private).exists())
         self.assertEqual(sync.load_manifest(SESSION)["logs"][private]["withheldOccurrence"], occurrence)
         withdrawn = sync.load_manifest(SESSION)["logs"][private]["withdrawn"]
-        self.assertEqual(withdrawn, "withheld before publication by the watcher of made-up-run: it may name a customer")
+        self.assertEqual(withdrawn, "withheld before publication by the watcher of made-up-run: Review the note in ~/record")
+        self.assertEqual(self.ledger()[0]["rationale"], reason)
         self.assertEqual([(r["action"], r["finding"]) for r in self.ledger()], [("private-only", f"{SESSION}/{private}")])
         # And a fact of this machine, which is what a promotion reads: it promotes a commit, never this workspace's
         # manifest, and until the manifest's change is in that commit nothing else keeps the log from being published.

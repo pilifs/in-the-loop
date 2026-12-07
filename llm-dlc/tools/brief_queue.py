@@ -322,8 +322,7 @@ def commit(root: Path, paths: list[str], title: str, body: str) -> None:
     paths = changed(root, paths)
     if not paths:
         return
-    # `sync.py commit` refuses a message that names this machine's home, before any commit exists: the queue's own
-    # words never do, whatever a failing command printed into them.
+    # Keep paths in the queue's generated messages portable across checkouts.
     title, body = recordable(root, title), recordable(root, body)
     r = subprocess.Popen([sys.executable, str(root / "llm-dlc/tools/sync.py"), "commit", "--only", *paths, "-m", title,
                           "-m", body], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)

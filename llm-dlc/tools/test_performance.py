@@ -1760,9 +1760,8 @@ class CommitChecks(unittest.TestCase):
         layout = sync.verification_layout()
         layout.REVIEWED_HEAVY_RECEIPTS = {}  # the repository's reviewed receipts would add a note of their own
 
-        def report(listed, records=([], []), status=0):
+        def report(listed):
             with mock.patch.object(sync, "reviewed_problems", return_value=[]), \
-                 mock.patch.object(sync, "record_home_lines", return_value=records), \
                  mock.patch.object(sync, "allowlist_problems", return_value=([], [])), \
                  mock.patch.object(sync, "decision_problems", return_value=[]), \
                  mock.patch.object(sync, "all_manifests", return_value={}), \
@@ -1774,7 +1773,7 @@ class CommitChecks(unittest.TestCase):
                  mock.patch.object(sync, "proposed_sources", return_value=[]), \
                  mock.patch.object(sync.redaction_rules, "source_hash", return_value=sync.redaction_rules.RULES_HASH), \
                  mock.patch.object(sync, "Redactor", MadeUpRedactor), mock.patch("sys.stdout", io.StringIO()) as out:
-                self.assertEqual(sync.cmd_check([], notes_listed=listed), status)
+                self.assertEqual(sync.cmd_check([], notes_listed=listed), 0)
             return out.getvalue()
         listed, counted = report(True), report(False)
         self.assertIn("note  n1", listed)
@@ -1782,13 +1781,6 @@ class CommitChecks(unittest.TestCase):
         self.assertIn("warn  made-up warning", counted)
         self.assertIn("3 note(s) needing no action (sync.py check lists them)", counted)  # n1, n2, and what is not compared
         self.assertIn("rendered at a promotion", listed)
-        # A line of the queue's records that names this machine's home is an error of the check, as a commit's message
-        # is, and the lines the published line already holds are a note (record_home_lines).
-        held = report(True, (["llm-dlc/loops/queue.jsonl names this machine's home directory in 1 line(s)"], ["2 line(s) stand as published"]), status=1)
-        self.assertIn("ERROR llm-dlc/loops/queue.jsonl names this machine's home directory in 1 line(s)", held)
-        self.assertIn("note  2 line(s) stand as published", held)
-        self.assertIn(" 1 error(s), ", held)
-        self.assertIn(" 4 note(s) needing no action", held)
 
 
 class PublicationGate(unittest.TestCase):

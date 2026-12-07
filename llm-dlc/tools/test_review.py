@@ -75,6 +75,25 @@ class Review(unittest.TestCase):
         self.assertEqual(self.r.leaks(line(secret)), ["local-secret"])
 
 
+class DecisionPaths(unittest.TestCase):
+    def test_decision_text_allows_home_and_still_reports_overlapping_and_separate_credentials(self):
+        home, user = HOME_B, Path(HOME_B).name
+        secret = home + "/private-fixture"
+        self.enterContext(mock.patch.object(Path, "home", return_value=Path(home)))
+        pairs = [(value, shown, 0, "home") for value, shown in sync.home_literals()]
+        policy = sync.redactor.Redactor((pairs + [(user, "user", 0, "email"), (secret, "masked", 0, "local-secret")], user), {})
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name, path in {"REPO": root, "DECISIONS": root / "decisions", "ALLOWLIST": root / "allowlist.json",
+                           "REVIEWED": root / "reviewed-findings.json"}.items():
+            self.enterContext(mock.patch.object(sync, name, path))
+        for listed in (sync.ALLOWLIST, sync.REVIEWED):
+            listed.write_text(json.dumps({"reason": f"Read {home}/record and -home-bravo-project"}))
+        self.assertEqual(sync.check_global_files({}, policy, rendered=False), [])
+        self.assertIn("email", sync.decision_file_leaks(f"{home}/record and separately {user}", policy))
+        self.assertIn("local-secret", sync.decision_file_leaks(secret, policy))
+        self.assertIn("home", policy.leaks(home + "/record"))
+
+
 class Authorization(unittest.TestCase):
     def accept(self):
         err = io.StringIO()
@@ -104,14 +123,15 @@ class Authorization(unittest.TestCase):
                     mock.patch.object(sync, "person_at_terminal", return_value=True), \
                     mock.patch.object(sync, "open_findings", return_value=open_now), \
                     mock.patch("sys.stdout", io.StringIO()):
+                reason = f"Documented in {HOME_B}/notes"
                 with mock.patch("builtins.input", return_value="no"):
-                    self.assertEqual(sync.cmd_review(["accept", fid[:8], "--reason", "test"]), 1)
+                    self.assertEqual(sync.cmd_review(["accept", fid[:8], "--reason", reason]), 1)
                 self.assertFalse(path.exists())
                 with mock.patch("builtins.input", return_value=sync.CONFIRMATION):
-                    self.assertEqual(sync.cmd_review(["accept", fid[:8], "--reason", "test"]), 0)
+                    self.assertEqual(sync.cmd_review(["accept", fid[:8], "--reason", reason]), 0)
                 entry = sync.load_reviewed()[fid]
                 self.assertNotIn(HOME_A, path.read_text())
-                self.assertEqual((entry["kind"], entry["reason"]), ("other-home-dir", "test"))
+                self.assertEqual((entry["kind"], entry["reason"]), ("other-home-dir", reason))
                 self.assertEqual(sync.reviewed_problems(), [])
 
 
@@ -143,7 +163,10 @@ class Allowlist(unittest.TestCase):
             mock.patch("builtins.input", return_value=answer)
 
     def test_a_proposal_holds_no_value_and_does_not_hide_the_finding(self):
-        self.assertEqual(sync.cmd_allow(["propose", self.fid[:8], "--reason", "a version"]), 0)
+        reason = f"Documented in {HOME_B}/notes"
+        with mock.patch.object(sync, "home_literals", return_value=[(HOME_B, "~")]):
+            self.assertEqual(sync.cmd_allow(["propose", self.fid[:8], "--reason", reason]), 0)
+        self.assertEqual(sync.load_allowlist()[self.fid]["reason"], reason)
         self.assertNotIn(self.IP, self.path.read_text())
         self.assertEqual(sync.load_allowlist()[self.fid]["status"], "proposed")
         self.assertIn("public-ip", sync.Redactor().review_hits(line(self.IP)))
@@ -187,7 +210,7 @@ class Allowlist(unittest.TestCase):
         self.assertEqual(sync.load_allowlist()[self.fid]["status"], "approved")
         return jj_calls, commits
 
-    def propose_in(self, at, *extra):
+    def propose_in(self, at, *extra, reason="a version"):
         """Propose the finding with @ as given, in a jj checkout; what was committed, how."""
         jj_calls, commits = [], []
         rel = str(sync.ALLOWLIST.relative_to(sync.REPO))
@@ -196,19 +219,23 @@ class Allowlist(unittest.TestCase):
                 mock.patch.object(sync, "uncommitted_work", return_value=[rel] + at["changed"]), \
                 mock.patch.object(sync, "jj", side_effect=lambda *a: jj_calls.append(a) or mock.Mock(returncode=0)), \
                 mock.patch.object(sync, "cmd_commit", side_effect=lambda a: commits.append(a) or 0):
-            self.assertEqual(sync.cmd_allow(["propose", self.fid[:8], "--reason", "a version", *extra]), 0)
+            self.assertEqual(sync.cmd_allow(["propose", self.fid[:8], "--reason", reason, *extra]), 0)
         self.assertEqual(sync.load_allowlist()[self.fid]["status"], "proposed")
         return jj_calls, commits
 
     def test_a_proposal_commits_itself_so_a_run_is_not_left_with_it_uncommitted(self):
         # 2026-11-27: a setup agent's separate commit of its proposal was denied, and the uncommitted allow list kept
         # its run from landing. The proposing command commits it, as an approval does, with the value masked.
-        jj_calls, commits = self.propose_in({"description": "", "changed": []})
+        reason = f"See {HOME_B}/versions"
+        self.enterContext(mock.patch.object(sync, "home_literals", return_value=[(HOME_B, "~")]))
+        jj_calls, commits = self.propose_in({"description": "", "changed": []}, reason=reason)
+        self.assertIn(reason, commits[0][3])
         self.assertEqual((jj_calls, len(commits)), ([], 1))
         self.assertTrue(commits[0][1].startswith("Allow list: ") and " proposed " in commits[0][1] and self.fid[:8] in commits[0][1])
         self.assertIn("waives nothing until a person approves it", commits[0][3])
         self.assertNotIn(self.IP, "\n".join(commits[0]))
-        jj_calls, commits = self.propose_in({"description": "", "changed": ["src/Other.java"]})
+        jj_calls, commits = self.propose_in({"description": "", "changed": ["src/Other.java"]}, reason=reason)
+        self.assertIn(reason, jj_calls[0][-1])
         self.assertEqual((commits, len(jj_calls)), ([], 1))  # the allow list alone; the other work stays in @
         jj_calls, commits = self.propose_in({"description": "", "changed": []}, "--no-commit")
         self.assertEqual((jj_calls, commits), ([], []))

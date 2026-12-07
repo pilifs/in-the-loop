@@ -385,31 +385,9 @@ def rotating_literals() -> list[str]:
 def home_literals() -> list[tuple[str, str]]:
     """This machine's home directory in the two forms a text holds it, each with what is written in its place: the
     path (`~`) and the path with every other character a dash, as a client names a project's folder
-    (`-home-user`). The redactor's kind `home` is these two (personal_literals), and so are the forms a commit
-    message is refused for (home_named) and a line of the queue's records is an error for (record_home_lines);
-    run_common.portable and jobs/setup.py's portable write the same replacements."""
+    (`-home-user`). Both are redacted in session logs and in the copies of commit text in trace manifests."""
     home = str(Path.home())
     return [(home, "~"), (re.sub(r"[^A-Za-z0-9]", "-", home), "-home-user")]
-
-
-def home_named(text: str) -> int:
-    """How many times TEXT names this machine's home directory, in either form, as the redactor reads it: wherever
-    one of the two literals stands, also inside another name (a folder that begins like the home, an option that
-    ends like its dashed form). The redactor's literals have no boundary, and the check after a commit reads the
-    manifest's copy of the message with them, so a narrower count here would let through what that check then
-    raises as an error. home_in_other_names says how many of the count are such names."""
-    return sum(text.count(literal) for literal, _ in home_literals())
-
-
-def home_in_other_names(text: str) -> int:
-    """How many of home_named's count are not the home itself: the path where another name goes on after it
-    (`/home/annette` for the home `/home/ann`) or where it stands inside a longer path, and the dashed form where
-    it does not begin a client's folder name (`go-home-annual`). They are refused and redacted like the home, and
-    whoever is refused is told that they are there."""
-    (path, _), (dashed, _) = home_literals()
-    whole = (len(re.findall(rf"(?<![A-Za-z0-9_.\-]){re.escape(path)}(?![A-Za-z0-9_\-]|\.[A-Za-z0-9_])", text))
-             + len(re.findall(rf"(?<![A-Za-z0-9_\-]){re.escape(dashed)}(?![A-Za-z0-9_])", text)))
-    return home_named(text) - whole
 
 
 def without_home(text: str) -> str:
@@ -1511,11 +1489,12 @@ def link_commits(sid: str, m: dict, current: bool, publishing: bool = False) -> 
     # jj lists children first; the manifest lists commits oldest first.
     for c in reversed(jj_commits(f'description(substring:"{TRAILER}: {sid}")')):
         shas = [s for s_id, s in TRAILER_RE.findall(c["description"]) if s_id == sid]
+        description = without_home(c["description"])  # the trace copy; Git retains the original wording
         commits.append({"change_id": c["change_id"],
                         "commit_id": c["commit_id"] if c["immutable"] or (publishing and c["change_id"] != at) else None,
                         "immutable": c["immutable"],
-                        "summary": commit_summary(c["description"]),
-                        "body": commit_body(c["description"]),
+                        "summary": commit_summary(description),
+                        "body": commit_body(description),
                         "log_sha256": (shas[0] or None) if shas else None,
                         # A fold keeps both descriptions: every further log of the session it names (VF-096).
                         **({"also_log_sha256": list(dict.fromkeys(x for x in shas[1:] if x and x != shas[0]))}
@@ -2808,7 +2787,7 @@ def cmd_unpublish(args: list[str]) -> int:
                    UploadRecord=UploadRecord, WRANGLER=WRANGLER, commit_logs=commit_logs,
                    load_manifest=load_manifest, log_url=log_url, purge_url=purge_url, real_cdn=real_cdn,
                    record_publication=record_publication, save_manifest=save_manifest,
-                   seal_publications=seal_publications, withdrawal_occurrence=withdrawal_occurrence)
+                   seal_publications=seal_publications, withdrawal_occurrence=withdrawal_occurrence, without_home=without_home)
 
 
 # --------------------------------------------------------------------------- the repository coordinator
@@ -4183,17 +4162,6 @@ def _who() -> str:
     return "agent" if in_agent_session() else _cmd("git", "config", "--get", "user.name") or "maintainer"
 
 
-def reason_names_home(reason: str, done: str) -> str | None:
-    """Why a reason given for an entry of the allow list is refused, or None: it names this machine's home, and a
-    reason is published twice as written, in the list and in the message of the commit the command makes. Asked
-    before anything is recorded: until 2026-12-06 the list was written first, and the commit was refused after it
-    or, with other work in the working copy, made with the path in its message."""
-    if not home_named(reason):
-        return None
-    return (f"nothing was {done}: the reason names this machine's home directory, and it is published as written, in "
-            f"{ALLOWLIST.name} and in the commit's message. {HOME_INSTEAD}, and give the command again")
-
-
 def _split_reason(args: list[str]) -> tuple[list[str], str]:
     if "--reason" not in args:
         return args, ""
@@ -4236,7 +4204,7 @@ def cmd_allow(args: list[str]) -> int:
                    _who=_who, commit_allowlist=commit_allowlist, finding_id=finding_id,
                    finding_key_kept=finding_key_kept, has_jj=has_jj, load_allowlist=load_allowlist,
                    load_findings_cache=load_findings_cache, open_findings=open_findings,
-                   person_at_terminal=person_at_terminal, reason_names_home=reason_names_home,
+                   person_at_terminal=person_at_terminal,
                    record_decisions=record_decisions, rekey_allowlist=rekey_allowlist,
                    save_allowlist=save_allowlist, unkeyed_id=unkeyed_id, unrecorded_decisions=unrecorded_decisions,
                    usage=__doc__)
@@ -4336,7 +4304,7 @@ def commit_allowlist(chosen: dict[str, dict], who: str, how: str = "at their ter
 
 
 def commit_allowlist_file(summary: str, body: str) -> int:
-    return decisions_store.commit_allowlist_file(summary, body, str(ALLOWLIST.relative_to(REPO)), without_home=without_home,
+    return decisions_store.commit_allowlist_file(summary, body, str(ALLOWLIST.relative_to(REPO)),
                                                   uncommitted_work=uncommitted_work, jj_commits=jj_commits, cmd_commit=cmd_commit, jj=jj)
 
 
@@ -4668,9 +4636,9 @@ def cmd_commit(args: list[str]) -> int:
     named path had a change that the commit does not hold, and when no named path has a change, in which case no
     commit is made: until 2026-12-04 that made a commit of the trace manifests alone under the message given."""
     from sync_commands.commit import run as command
-    return command(args, Ambiguous=Ambiguous, sync_beside=sync_beside, HOME_INSTEAD=HOME_INSTEAD,
+    return command(args, Ambiguous=Ambiguous, sync_beside=sync_beside,
                    adopt_outside_view=adopt_outside_view, beside=beside, cmd_check=cmd_check, cmd_sync=cmd_sync,
-                   commit_message=commit_message, home_in_other_names=home_in_other_names, home_named=home_named,
+                   commit_message=commit_message,
                    jj=jj, jj_commits=jj_commits, journaled=journaled, listed=listed,
                    note_commit_made=note_commit_made, nudge_queue=nudge_queue, only_paths=only_paths,
                    only_report=only_report, running_session=running_session, traces_into=traces_into)
@@ -5455,6 +5423,27 @@ def tree_files(wanted: list[tuple[str, str]], reduce=None) -> dict[tuple[str, st
     return git_objects.tree_files(REPO, jj, wanted, reduce)
 
 
+def decision_file_leaks(text: str, redact: Redactor) -> list[str]:
+    """Decision text is published verbatim. Only the machine's home and identity matches inside it are permitted."""
+    portable = without_home(text)
+    if portable == text:
+        return redact.leaks(text)
+    # A home path can also match the username, hostname or the local part of a configured email.
+    # Check the original for credentials, including values that span the path, and the rest for bare identities.
+    original = redact.leak_hits(text)
+    outside, _ = redact.raw_hits(portable)
+    homes = [path.casefold() for path, _ in home_literals()]
+    identity = {"home", "username", "hostname", "email"}
+    kinds = original.keys() - identity
+    for kind in original.keys() & identity:
+        for value in original[kind]:
+            inside_home = any(value.casefold() in home for home in homes)
+            if not inside_home or value in outside.get(kind, {}):
+                kinds.add(kind)
+                break
+    return sorted(kinds)
+
+
 def check_global_files(manifests: dict[str, dict], redact: Redactor, rendered: bool = True) -> list[str]:
     """Errors in the files generated over all sessions, in the review lists, and in the decision records. The
     generated files are compared with what the manifests give only when `rendered`: between two renderings they
@@ -5473,199 +5462,10 @@ def check_global_files(manifests: dict[str, dict], redact: Redactor, rendered: b
                 errors.append(f"{path.relative_to(REPO)} does not match the session metrics, the run records and "
                               "the verification jobs (run sync)")
     for listed in (REVIEWED, ALLOWLIST, *sorted(DECISIONS.glob("*.jsonl"))):
-        if listed.exists() and (leaks := redact.leaks(listed.read_text())):
+        if listed.exists() and (leaks := decision_file_leaks(listed.read_text(), redact)):
             errors.append(f"unredacted {leaks} in {listed.relative_to(REPO)}")
     errors += decisions.problems(DECISIONS, str(DECISIONS.relative_to(REPO)))
     return errors
-
-
-HOME_INSTEAD = "Write the path relative to the repository's root, or with `~` in place of the home directory"
-# What the queue writes and commits, and what is copied into it: its log, the rounds' records and results, the briefs
-# and their setup records, the results pages; and a setup's record where `jobs/setup.py record` keeps it. A line there
-# that names this machine's home is treated as a commit's message is: an error. The pipeline's own records (a job's
-# log, a readiness receipt, an attempt) name the files a step read where they were, by design, and so does a setup's
-# request, whose local mirror a resolution reads by its real address: none of them is held to this.
-QUEUE_RECORDS = ("llm-dlc/loops", ":(glob)verification/setups/*/setup-record.json", ":(glob)verification/setups/*/setup-record.md")
-RECORDS_SAID = "llm-dlc/loops, and each setup's setup-record"
-EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # git's tree with nothing in it: what a line with nothing published is compared with
-
-
-# How a commit's tree says the rule had arrived where it was made: this file holds this function. A tree without the
-# file at all is not this repository's older code (a stand-in repository), and is held to the rule.
-RULE_ARRIVED = ("llm-dlc/tools/sync.py", "def record_home_lines(")
-# The queue's log, which is appended to and never edited, and how long after the rule arrived on a line a line of it
-# may still be the old code's. A call of the queue that was running when the landing brought the rule goes on with
-# the code it had loaded until its next step, where it hands over to the code on disk (brief_queue.hand_over), and
-# what it wrote meanwhile is committed by the `sync.py` on disk, which has the rule: RULE_ARRIVED does not see it.
-# An hour covers a step. The new code cannot write such a line into the log at all (brief_queue.log makes every
-# field portable), so the window lets nothing of the new code's through; a line that is not dated as the log dates
-# its lines is held to the rule whenever it was written.
-QUEUE_LOG = "llm-dlc/loops/queue.jsonl"
-CUT_OVER = 3600
-
-
-def _unquoted(name: str) -> str:
-    """A path as git prints it in a diff's header, without the quoting git gives one that holds a quote, a
-    backslash or a control character."""
-    if not (len(name) > 1 and name.startswith('"') and name.endswith('"')):
-        return name
-    body, out, at = name[1:-1].encode("utf-8", "surrogateescape"), bytearray(), 0
-    simple = {ord("n"): 10, ord("t"): 9, ord("r"): 13, ord("a"): 7, ord("b"): 8, ord("f"): 12, ord("v"): 11}
-    while at < len(body):
-        if body[at] == 92 and at + 1 < len(body):
-            if body[at + 1:at + 4].isdigit() and len(body[at + 1:at + 4]) == 3:
-                out.append(int(body[at + 1:at + 4], 8) & 255)
-                at += 4
-            else:
-                out.append(simple.get(body[at + 1], body[at + 1]))
-                at += 2
-        else:
-            out.append(body[at])
-            at += 1
-    return out.decode("utf-8", "replace")
-
-
-def added_lines(diff: str) -> dict[str, dict[int, str]]:
-    """The lines a unified diff adds, by file and by the line's number in the new file: {path: {number: text}}.
-
-    Read by each hunk's own count of lines, so that a line of a file is never taken for a header: until 2026-12-06
-    any line beginning `+++ ` named the file, and a record whose text began `++ b/...` moved every line after it to
-    another file's name. A file's name is the header's `+++ ` line, which follows its `--- ` line, with git's
-    quoting undone (a diff made with `core.quotepath=off` quotes only what must be: until then a file with a letter
-    outside ASCII in its name was never read at all)."""
-    found: dict[str, dict[int, str]] = {}
-    path, at, minus, plus, header = None, 0, 0, 0, False
-    for line in diff.split("\n"):
-        if minus or plus:
-            if line.startswith("+") and plus:
-                if path:
-                    found.setdefault(path, {})[at] = line[1:]
-                at, plus = at + 1, plus - 1
-                continue
-            if line.startswith("-") and minus:
-                minus -= 1
-                continue
-            if line.startswith("\\"):        # `\ No newline at end of file` belongs to the line before it
-                continue
-            minus = plus = 0                 # not a line of the hunk: read on as a header
-        if line.startswith("\\"):
-            continue
-        if line.startswith("@@ "):
-            said = re.match(r"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
-            if said:
-                minus, at, plus = int(said.group(1) or 1), int(said.group(2)), int(said.group(3) or 1)
-        elif line.startswith("--- "):
-            header = True
-        elif line.startswith("+++ ") and header:
-            name = _unquoted(line[4:].removesuffix("\t"))
-            path = name[2:] if name.startswith("b/") else None        # `/dev/null`: the file is gone
-            header = False
-        else:
-            header = False
-    return found
-
-
-def record_home_lines() -> tuple[list[str], list[str]]:
-    """(errors, notes) for the queue's records (QUEUE_RECORDS) that name this machine's home directory.
-
-    An error for each file with such a line that the published line (`develop` on the remote, `main`) does not
-    hold: the same answer a commit's message gets, since both are published as written. The words a commit message
-    is refused for before the commit exists (cmd_commit) are an error here once they are in a committed file, and
-    a later commit that changes the line settles it: nothing is rewritten. A line the published line already holds
-    is standing: it is counted in a note and left for a person to decide, and a copy of it elsewhere in the records
-    (a setup record taken into its brief) is standing too, whether or not this line has merged the commit that
-    published it. So is a line that was committed where this rule had not arrived (RULE_ARRIVED), and a line of the
-    queue's log that the code before the rule wrote and a commit made with the rule carried (CUT_OVER): the queue's
-    log is never edited, and a landing must not fail on what the code before it wrote. Says nothing where git or jj
-    cannot be asked."""
-    literals = [literal for literal, _ in home_literals()]
-    published = "(remote_bookmarks(exact:develop) | trunk())"
-    # One question: the line's tip, the published commits it stands on (what the diff is taken from), and the published
-    # heads themselves (what stands). A commit may be more than one of the three.
-    asked = jj("log", "--no-graph", "-r", f"heads(::@- & ::{published}) | @- | heads({published})",
-               "-T", f'if(self.contained_in("@-"), "tip", "-") ++ " " ++ if(self.contained_in("heads(::@- & ::{published})"), "base", "-") ++ " " '
-                     f'++ if(self.contained_in("heads({published})"), "published", "-") ++ " " ++ commit_id ++ "\\n"')
-    rows = [line.split() for line in asked.stdout.splitlines() if len(line.split()) == 4] if not asked.returncode else []
-    tip = next((commit for is_tip, _, _, commit in rows if is_tip == "tip"), None)
-    if tip is None:
-        return [], []
-    # A line with nothing published below it (its only base is jj's root) is compared with an empty tree; a tip that
-    # is itself published has nothing new.
-    bases = [EMPTY_TREE if not commit.strip("0") else commit for is_tip, is_base, _, commit in rows if is_base == "base" and is_tip != "tip"] or [tip]
-    heads = [commit for _, _, is_head, commit in rows if is_head == "published" and commit.strip("0")]
-
-    def git(*args: str) -> str | None:
-        r = subprocess.run(["git", "-C", str(REPO), "-c", "core.quotepath=off", *args], capture_output=True, text=True, errors="replace")
-        return r.stdout if r.returncode in (0, 1) else None
-
-    # What stands is every such line of the published heads themselves, not of the commit this line shares with them:
-    # a line `develop` published after this line forked is as published as one from before, and a record that quotes
-    # it is a copy of a standing line. Until 2026-12-06 it was read from the shared commit, and such a copy was an error.
-    standing: set[str] = set()
-    for head in heads:
-        held = git("grep", "-h", "-I", "-F", *[a for literal in literals for a in ("-e", literal)], head, "--", *QUEUE_RECORDS)
-        standing |= {line.strip() for line in (held or "").splitlines()}
-    new: dict[str, dict[int, str]] | None = None
-    for base in bases:
-        diff = git("diff", "--no-ext-diff", "--no-color", "--no-renames", "-U0", base, tip, "--", *QUEUE_RECORDS)
-        if diff is None:
-            return [], []
-        found = {path: {n: text.strip() for n, text in lines.items() if any(literal in text for literal in literals) and text.strip() not in standing}
-                 for path, lines in added_lines(diff).items()}
-        found = {path: lines for path, lines in found.items() if lines}
-        # With several published heads below the line, a line is new only if it is new against each.
-        new = found if new is None else {p: {n: text for n, text in rows.items() if n in found.get(p, {})} for p, rows in new.items()
-                                         if set(rows) & set(found.get(p, {}))}
-    # Which of them were committed where this rule had not arrived: asked only when there is such a line at all.
-    earlier: set[str] = set()
-    if new:
-        commits: list[str] = []
-        for base in bases:
-            listed = git("rev-list", "--no-merges", tip if base == EMPTY_TREE else f"{base}..{tip}", "--", *sorted(new))
-            commits += [c for c in (listed or "").split() if c not in commits]
-        for commit in commits:
-            held = (git("ls-tree", "--name-only", commit, "--", RULE_ARRIVED[0]) or "").strip()
-            if not held or (git("grep", "-c", "-F", RULE_ARRIVED[1], commit, "--", RULE_ARRIVED[0]) or "").strip():
-                continue   # a tree with the rule, or with no such tool at all (nothing there wrote by the old one)
-            shown = git("show", "--format=", "--no-ext-diff", "--no-color", "--no-renames", "-U0", commit, "--", *sorted(new)) or ""
-            earlier |= {text.strip() for lines in added_lines(shown).values() for text in lines.values() if any(literal in text for literal in literals)}
-    # And which lines of the queue's log the code before the rule wrote, though a commit made with the rule carried
-    # them (CUT_OVER): those the log itself dates no later than that long after the rule arrived on this line. Asked
-    # only when a line of the log is still an error.
-    carried = 0
-    left = {text for text in (new or {}).get(QUEUE_LOG, {}).values() if text not in earlier}
-    if left:
-        arrived: int | None = None
-        for base in bases:
-            # The first commit of this line's own history whose tree gained the rule. By first parents: a landing's
-            # merge is one commit of the line, made when the landing was, whenever the rule itself was written.
-            listed = git("log", "--first-parent", "-m", "-S", RULE_ARRIVED[1], "--format=%ct", tip if base == EMPTY_TREE else f"{base}..{tip}",
-                         "--", RULE_ARRIVED[0])
-            arrived = min([int(t) for t in (listed or "").split() if t.isdigit()] + ([arrived] if arrived is not None else []), default=None)
-        for text in left:
-            try:
-                written = datetime.fromisoformat(json.loads(text)["time"].replace("Z", "+00:00")).timestamp()
-            except (ValueError, KeyError, AttributeError, TypeError):
-                continue        # not a line as the queue's log dates one: held to the rule
-            if arrived is not None and written <= arrived + CUT_OVER:
-                earlier.add(text)
-                carried += 1
-    before = sum(1 for rows in (new or {}).values() for text in rows.values() if text in earlier) - carried
-    new = {path: sorted(n for n, text in rows.items() if text not in earlier) for path, rows in (new or {}).items()}
-    errors = [f"{path} names this machine's home directory in {len(rows)} line(s) the published line does not hold "
-              f"(line {rows[0]}{' is the first' if len(rows) > 1 else ''}). {HOME_INSTEAD}: a commit that changes the line settles it"
-              for path, rows in sorted(new.items()) if rows]
-    notes = [f"{len(standing)} different line(s) of the queue's records ({RECORDS_SAID}) on the published line name this "
-             f"machine's home directory: they stand as published, for a person to decide"] if standing else []
-    if before:
-        notes.append(f"{before} line(s) of the queue's records that name this machine's home directory were committed where the rule "
-                     f"against it had not arrived (a workspace made before it, the queue's own code before the landing that brought it): "
-                     f"they are not edited, and stand as published once a checkpoint has published them")
-    if carried:
-        notes.append(f"{carried} line(s) of the queue's log ({QUEUE_LOG}) that name this machine's home directory are dated no later "
-                     f"than {CUT_OVER // 60} minutes after the rule against it arrived on this line: the code that was running when it "
-                     f"landed wrote them, the log is never edited, and they stand as published once a checkpoint has published them")
-    return errors, notes
 
 
 UNPUBLISHED_MANY = 100
@@ -5711,7 +5511,7 @@ def cmd_check(args: list[str] = (), redact: Redactor | None = None, notes_listed
                    check_sessions=check_sessions, check_trailers=check_trailers,
                    decision_problems=decision_problems, full_audit=full_audit, hook_unsent=hook_unsent, log=log,
                    loops_warnings=loops_warnings, open_escalations=open_escalations,
-                   proposed_sources=proposed_sources, record_home_lines=record_home_lines,
+                   proposed_sources=proposed_sources,
                    record_scan_decisions=record_scan_decisions, records_budget=records_budget,
                    reviewed_problems=reviewed_problems, run_notes=run_notes, unbound_commits=unbound_commits,
                    unpublished_commits=unpublished_commits, verification_layout=verification_layout)
@@ -5829,7 +5629,7 @@ def delegated_review_services() -> sync_interfaces.DelegatedReview:
                            all_manifests=all_manifests, atomic_write=atomic_write,
                            in_agent_session=in_agent_session, load_findings_cache=load_findings_cache,
                            load_manifest=load_manifest, log_path=log_path, person_at_terminal=person_at_terminal,
-                           save_manifest=save_manifest, withdrawal_occurrence=withdrawal_occurrence)
+                           save_manifest=save_manifest, withdrawal_occurrence=withdrawal_occurrence, without_home=without_home)
 
 
 def delegation_services() -> sync_interfaces.Delegation:
@@ -5839,7 +5639,7 @@ def delegation_services() -> sync_interfaces.Delegation:
                            atomic_write=atomic_write, in_agent_session=in_agent_session,
                            load_findings_cache=load_findings_cache, load_manifest=load_manifest, log_path=log_path,
                            person_at_terminal=person_at_terminal, running_session=running_session,
-                           save_manifest=save_manifest, withdrawal_occurrence=withdrawal_occurrence)
+                           save_manifest=save_manifest, withdrawal_occurrence=withdrawal_occurrence, without_home=without_home)
 
 
 def rehearsal_services() -> sync_interfaces.Rehearsal:

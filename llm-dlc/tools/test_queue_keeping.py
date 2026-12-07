@@ -143,8 +143,7 @@ class KeepingTheQueue(test_landing.Fixture):
 
     @cost("tool")
     def test_the_pipelines_words_reach_the_commit_naming_no_home_and_files_from_the_checkout(self):
-        # The pipeline's summary may quote a job's title or a path of this machine. `sync.py commit` refuses a message
-        # that names the home, and a collection must not fail on one: the words are made portable on the way.
+        # Generated collection messages shorten paths in the job's own words.
         self.back(self.JOB, "passed")
         home = Path.home()
         os.environ["STANDIN_SAYS"] = f" Its log is {self.root}/verification/results/{self.JOB}/log.txt, and its tools are under {home}/made-up-tools."

@@ -189,6 +189,8 @@ Claude Code runs this procedure in this repo. `CLAUDE.md` points here, and the h
 
 A commit that carries an `In-The-Loop-Runtime` trailer was contributed from a released copy of the repository on a user's machine, where nothing was traced (runtime mode, retired on 2026-11-27: [`retired.md`](retired.md#plugin-and-runtime-mode)). No session of this repository made it, and `sync.py` never stamps one on it.
 
+Commit messages, briefs, results, setup records and review reasons may use this machine’s home path as written. Sync automatically shortens it to `~` in the published session log and in the trace manifest’s copy of a commit message.
+
 **What happens without you.** The repo changes only when something is committed or pushed, so it stays clean between commits. At the end of every turn, a hook only sends finished turns to Langfuse. If a commit is made with plain `jj commit` or `git commit`, a hook traces it straight after, as `sync.py commit` would have. Never edit the generated files or the trailer lines by hand.
 
 **What you do: commit each feature when it is done.**

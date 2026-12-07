@@ -117,6 +117,24 @@ class Sandbox(unittest.TestCase):
 
 class Checkpoint(Sandbox):
     @cost("tool")
+    def test_home_paths_in_commit_and_repository_prose_pass_while_trace_files_require_redaction(self):
+        self.bootstrapped()
+        home = "/ho" + "me/fixture-reader"
+        dashed = "-home-fixture-reader"
+        policy = sync.redactor.Redactor(([(home, "~", 0, "home"), (dashed, "-home-user", 0, "home")], "fixture-reader"), {})
+        with mock.patch.object(sync, "Redactor", return_value=policy):
+            text = f"Look in {home}/work or {dashed}-work."
+            self.commit(text, {"llm-dlc/loops/example.md": text, "verification/setups/sample/setup-record.md": text,
+                               "verification/results/sample/notes.md": text, f"llm-dlc/traces/{SESSION}/notes.md": policy.string(text)})
+            status, _, err = self.run_checkpoint("--rev", "@-", "--dry-run")
+            self.assertEqual(status, 0, err)
+            self.commit("Trace copy with a raw home", {f"llm-dlc/traces/{SESSION}/notes.md": text})
+            status, out, err = self.run_checkpoint("--rev", "@-", "--dry-run")
+            self.assertEqual(status, 1)
+            self.assertIn("home", out)
+            self.assertIn("notes.md", out)
+
+    @cost("tool")
     def test_bootstrap_creates_develop_where_main_is_once(self):
         main = self.remote_ref("main")
         status, out, _ = self.run_checkpoint("--bootstrap")

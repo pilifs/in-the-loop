@@ -7,7 +7,7 @@ import time
 
 def run(args: list[str], *, ALLOWLIST, CONFIRMATION, REPO, Redactor, _cmd, _mask, _resolve, _split_reason,
         _value_problem, _who, commit_allowlist, finding_id, finding_key_kept, has_jj, load_allowlist,
-        load_findings_cache, open_findings, person_at_terminal, reason_names_home, record_decisions,
+        load_findings_cache, open_findings, person_at_terminal, record_decisions,
         rekey_allowlist, save_allowlist, unkeyed_id, unrecorded_decisions, usage) -> int:
     entries = load_allowlist()
     if not args:
@@ -30,9 +30,6 @@ def run(args: list[str], *, ALLOWLIST, CONFIRMATION, REPO, Redactor, _cmd, _mask
         ids, reason = _split_reason(rest)
         if not ids or not reason:
             print("usage: sync.py allow propose ID... --reason TEXT [--no-commit]", file=sys.stderr)
-            return 2
-        if refused := reason_names_home(reason, "proposed"):
-            print(refused, file=sys.stderr)
             return 2
         cache = load_findings_cache()
         done, missing = _resolve(ids, cache)
@@ -117,9 +114,6 @@ def run(args: list[str], *, ALLOWLIST, CONFIRMATION, REPO, Redactor, _cmd, _mask
         values = [v for i, v in enumerate(values) if v != "--kind" and (i == 0 or values[i - 1] != "--kind")]
         if len(values) != 1 or not kind or not reason:
             print("usage: sync.py allow add VALUE --kind KIND --reason TEXT", file=sys.stderr)
-            return 2
-        if refused := reason_names_home(reason, "added"):
-            print(refused, file=sys.stderr)
             return 2
         if problem := _value_problem(kind, values[0], redact):
             print(f"cannot allow it: {problem}", file=sys.stderr)

@@ -16,6 +16,8 @@ press for it. When they want it, run `python3 llm-dlc/tools/sync.py delegate req
 code it prints; they grant it from their own terminal (`sync.py delegate on CODE`). The grant is this session's
 alone: an agent you start has none, and it ends with this session or at `sync.py delegate off`.
 
+A review or allow-list reason may name this machine’s home directory as written. Published session logs automatically show that path as `~`.
+
 While it is on, for what `sync.py review` lists (masked; `review show ID` shows where). A redacted value needs
 nothing from you: decide one only where it helps a reader.
 
