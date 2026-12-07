@@ -12,29 +12,29 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T23:32:13.168Z",
-  "duration_seconds": 1767270,
+  "ended": "2026-12-07T23:46:23.701Z",
+  "duration_seconds": 1768120,
   "stats": {
-    "turns": 667,
-    "api_calls": 7452,
-    "tool_calls": 6551,
+    "turns": 671,
+    "api_calls": 7492,
+    "tool_calls": 6589,
     "tool_errors": 54,
-    "compactions": 25,
+    "compactions": 26,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 117357,
-      "output_tokens": 5003941,
-      "cache_read_input_tokens": 2489088923,
-      "cache_creation_input_tokens": 14728500
+      "input_tokens": 117447,
+      "output_tokens": 5030521,
+      "cache_read_input_tokens": 2495958879,
+      "cache_creation_input_tokens": 14902354
     }
   },
   "tools": {
-    "Bash": 5856,
-    "SendMessage": 263,
+    "Bash": 5892,
+    "SendMessage": 264,
     "Edit": 115,
     "Write": 89,
     "Read": 85,
-    "ToolSearch": 43,
+    "ToolSearch": 44,
     "AskUserQuestion": 25,
     "ListAgents": 20,
     "CronCreate": 13,
@@ -517,24 +517,38 @@
     {
       "index": 25,
       "started": "2026-12-07T22:28:20.600Z",
-      "ended": "2026-12-07T23:32:13.168Z",
-      "turns": 7,
-      "api_calls": 226,
+      "ended": "2026-12-07T23:34:09.131Z",
+      "turns": 8,
+      "api_calls": 228,
       "usage": {
-        "input_tokens": 468,
-        "output_tokens": 188839,
-        "cache_read_input_tokens": 69382874,
-        "cache_creation_input_tokens": 448136
+        "input_tokens": 474,
+        "output_tokens": 189681,
+        "cache_read_input_tokens": 70302993,
+        "cache_creation_input_tokens": 449688
       },
-      "peak_context_tokens": 459898
+      "peak_context_tokens": 461450
+    },
+    {
+      "index": 26,
+      "started": "2026-12-07T23:34:09.791Z",
+      "ended": "2026-12-07T23:46:23.701Z",
+      "turns": 3,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 84,
+        "output_tokens": 25738,
+        "cache_read_input_tokens": 5949837,
+        "cache_creation_input_tokens": 172302
+      },
+      "peak_context_tokens": 186036
     }
   ],
   "log": {
-    "sha256": "f26511e55d8af1c10d57a670121390ebe28f04564f7c3ca83e43fc4819d79c5b",
-    "bytes": 132807110,
-    "lines": 64131,
-    "gzip_bytes": 22589528,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f26511e55d8af1c10d57a670121390ebe28f04564f7c3ca83e43fc4819d79c5b.jsonl.gz"
+    "sha256": "94cf83d979bdffcd2c29a951cb35a71f4ab7feb6414cdfc41a8396202917022d",
+    "bytes": 134586809,
+    "lines": 64622,
+    "gzip_bytes": 23021510,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/94cf83d979bdffcd2c29a951cb35a71f4ab7feb6414cdfc41a8396202917022d.jsonl.gz"
   },
   "subagents": [
     {
@@ -33346,6 +33360,22 @@
       "summary": "Record the admitted project phase",
       "body": "pr-commons-pool-452-37d7e79a2a12-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "f26511e55d8af1c10d57a670121390ebe28f04564f7c3ca83e43fc4819d79c5b"
+    },
+    {
+      "change_id": "mvlllvzsrvykllwrsnwuvqsrnrryvwou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep published snapshots in merged manifests and settle more landing conflicts by rule",
+      "body": "Keep published snapshots when two manifests join. trace_publication.union kept only the logs a commit names (plus the current, the subagents', the withheld and the withdrawn), so a snapshot uploaded and named by no commit lost its manifest entry, the record of its address that a withdrawal looks for, in every merged landing since 2026-12-03: 107 of the watcher's in the replay of that day's refactor merge. A log either side records an address for is now kept too; one never published and named by nothing is still left out. Replayed on the two real sides of that merge, the union lists all 2,341 logs either side listed (it listed 2,234).\n\nA landing settles by rule what needs no judgment beyond the generated trace files: the frozen queue log, the entries of verification/findings.md and lib/tests/costs.json (merge_resolution.settle, LANDING_KINDS), excluding a file another session has uncommitted, names them in the merge's words and in its result (`settledByRule`), and keeps them in the merge; until now each of them took the merge back for a hand merge. When real work is left in conflict as well, the merge is taken back with the settled files put back as the line has them. The user approved the change of landing behaviour on 2026-12-07.\n\nThe audit record of an await-round now carries the awaited round's plan in its input, so it replays to its own result; queue_history.py reads the one row recorded without it (transfer-10's round 1, 2026-12-07 22:26Z, journal line 694) as a historical exception, and the real log replays with no difference (it had one).\n\n`pipeline.py submit` warns of each command a step calls that is on no folder of this machine's PATH (unfound_commands: the words in a command's place, outside quotes and comments; the shell's own words, paths and variables left alone), and writes the job all the same: on 2026-12-06 a step that called `rg`, which agents have in their own shells and this machine does not, failed 127 (backlog #20). jobs/README.md says so.\n\nTwo messages: `test_costs.py python FILE` now says on the console why a file whose import failed ran no tests (only its record had it; it read \"NO TESTS RAN\"), and a rehearsal whose outside checks are cut off after the writer finished records \"the writer finished; the checks from outside it did not\" rather than \"not run\" (P93). Nothing reads either value but people.",
+      "log_sha256": "f9e232e439222fa6ad24a96947f4f22578751a697f133e7767b9bf2b67a0d4ee"
+    },
+    {
+      "change_id": "vluqyswnkwxmklqnltyrwvzsxmwrvnzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-pulsar-25988-5088fbc04987-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "94cf83d979bdffcd2c29a951cb35a71f4ab7feb6414cdfc41a8396202917022d"
     }
   ],
   "logs": {
@@ -36884,6 +36914,12 @@
       "gzip_bytes": 20869487,
       "url": null
     },
+    "94cf83d979bdffcd2c29a951cb35a71f4ab7feb6414cdfc41a8396202917022d": {
+      "bytes": 134586809,
+      "lines": 64622,
+      "gzip_bytes": 23021510,
+      "url": null
+    },
     "94ed91063eaeb7b4d739e51e1105bab32010f39f770b98f115d5ceef12e1b50a": {
       "bytes": 19303672,
       "lines": 7067,
@@ -39381,6 +39417,12 @@
       "lines": 1567,
       "gzip_bytes": 898970,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/f9a03c59044607197c9620b9f0316285b55d44dc196fc1b084e03c63fa0eae4f.jsonl.gz"
+    },
+    "f9e232e439222fa6ad24a96947f4f22578751a697f133e7767b9bf2b67a0d4ee": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "fa50b5e345ddae054c981de05bb9cadb286d0561811f7fc2bccbc1ce0aa07769": {
       "bytes": 93205053,

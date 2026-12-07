@@ -1,0 +1,81 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+  "status": "open",
+  "title": null,
+  "first_prompt": "See brief below to address a major bottleneck in our process. Let's implement now in a new workspace so we can merge soon and unblock work. Ask questions to clarify if needed.\n\n# Fixing fresh-workspac",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-07T23:44:58.683Z",
+  "ended": "2026-12-07T23:50:00.388Z",
+  "duration_seconds": 302,
+  "stats": {
+    "turns": 1,
+    "api_calls": 28,
+    "tool_calls": 56,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 147434,
+    "usage": {
+      "input_tokens": 126708,
+      "output_tokens": 12141,
+      "cache_read_input_tokens": 2628096,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 28,
+    "exec": 28
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-07T23:44:58.683Z",
+      "ended": "2026-12-07T23:50:00.388Z",
+      "turns": 1,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 126708,
+        "output_tokens": 12141,
+        "cache_read_input_tokens": 2628096,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 147434
+    }
+  ],
+  "log": {
+    "sha256": "803985ca06d7bd4a27f615e6450d7a4142867d9be7cbf6a15aab3e32b1772ae2",
+    "bytes": 1397552,
+    "lines": 204,
+    "gzip_bytes": 319697,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/803985ca06d7bd4a27f615e6450d7a4142867d9be7cbf6a15aab3e32b1772ae2.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vluqyswnkwxmklqnltyrwvzsxmwrvnzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-pulsar-25988-5088fbc04987-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "803985ca06d7bd4a27f615e6450d7a4142867d9be7cbf6a15aab3e32b1772ae2"
+    }
+  ],
+  "logs": {
+    "803985ca06d7bd4a27f615e6450d7a4142867d9be7cbf6a15aab3e32b1772ae2": {
+      "bytes": 1397552,
+      "lines": 204,
+      "gzip_bytes": 319697,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}
