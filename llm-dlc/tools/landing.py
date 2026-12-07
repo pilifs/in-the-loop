@@ -37,6 +37,9 @@ Nothing in this file is a command. Standard library only, and project_pr.py for 
 """
 from __future__ import annotations
 
+import queue_state
+import dead_letter
+
 import contextlib
 import fcntl
 import hashlib
@@ -289,12 +292,11 @@ def with_declared_writes(root, scope):
     """SCOPE with what its case declared it writes beyond its own folder, as the queue has it (the round's
     declaration, bound to the case's entries when the round was released). The marker in the worker's checkout is not
     asked for this: the session can write that file, and a scope it widened there would admit whatever it named."""
-    import brief_queue   # here, not at the top: brief_queue imports this module
     try:
-        data = brief_queue.read(brief_queue.watcher_root(root))
+        data = queue_state.read(queue_state.watcher_root(root))
     except (OSError, ValueError, Problem):
         data = {}
-    writes = sorted({w for e in brief_queue.dead_letter.everywhere(data) if e.get("project") == scope.get("case") and e.get("state") != "removed"
+    writes = sorted({w for e in dead_letter.everywhere(data) if e.get("project") == scope.get("case") and e.get("state") != "removed"
                      for w in (e.get("work") or {}).get("writes") or []})
     out = {k: v for k, v in scope.items() if k != "writes"}
     if writes:

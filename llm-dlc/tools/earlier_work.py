@@ -54,7 +54,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from brief_queue import PULL  # a pull request's link, as the queue reads a list of them
+from project_pr import PULL  # a pull request's link, as the queue reads a list of them
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = "itl-earlier-work/v1"

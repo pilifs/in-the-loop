@@ -30,6 +30,8 @@ Standard library only.
 """
 from __future__ import annotations
 
+from queue_state import everywhere
+
 import json
 from pathlib import Path
 
@@ -137,11 +139,6 @@ def history(entry: dict, action: str, at: str, **fields) -> None:
 def landings(data: dict) -> int:
     """How many landings the queue has made (brief_queue.step counts each): what "after each landing" is measured by."""
     return (data.get("landings") or {}).get("n", 0)
-
-
-def everywhere(data: dict) -> list[dict]:
-    """Every entry the queue knows, in the queue or set aside: a name or a source is taken when either list has it."""
-    return [*(data.get("entries") or []), *(data.get(LIST) or [])]
 
 
 def put(root: Path, data: dict, entry: dict, blocker: dict, *, commit: str | None, at: str, hold: dict | None = None) -> dict:

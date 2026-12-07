@@ -12,30 +12,31 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T17:26:35.168Z",
-  "duration_seconds": 783645,
+  "ended": "2026-12-07T17:33:51.458Z",
+  "duration_seconds": 784081,
   "stats": {
     "turns": 70,
-    "api_calls": 2041,
-    "tool_calls": 4208,
-    "tool_errors": 110,
+    "api_calls": 2065,
+    "tool_calls": 4255,
+    "tool_errors": 112,
     "compactions": 5,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7004337,
-      "output_tokens": 903186,
-      "cache_read_input_tokens": 604839808,
+      "input_tokens": 7016301,
+      "output_tokens": 920426,
+      "cache_read_input_tokens": 615504896,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2210,
-    "exec": 1875,
+    "Bash": 2233,
+    "exec": 1898,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 10,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2,
+    "followup_task": 1,
     "spawn_agent": 1
   },
   "files_touched": [
@@ -142,24 +143,24 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T17:26:35.168Z",
+      "ended": "2026-12-07T17:33:51.458Z",
       "turns": 4,
-      "api_calls": 281,
+      "api_calls": 305,
       "usage": {
-        "input_tokens": 293264,
-        "output_tokens": 127012,
-        "cache_read_input_tokens": 63880320,
+        "input_tokens": 305228,
+        "output_tokens": 144252,
+        "cache_read_input_tokens": 74545408,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 412603
+      "peak_context_tokens": 439832
     }
   ],
   "log": {
-    "sha256": "2c6e644e89d2e03ce88acaa8fa22e79acb6fe89323cf8f2b144188d9bbcc2f23",
-    "bytes": 34479145,
-    "lines": 15418,
-    "gzip_bytes": 6790475,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/2c6e644e89d2e03ce88acaa8fa22e79acb6fe89323cf8f2b144188d9bbcc2f23.jsonl.gz"
+    "sha256": "872e6b10a401435d935c3f5d7265cceb8b3ba2d0188cd194169e1250c208ef47",
+    "bytes": 34842532,
+    "lines": 15609,
+    "gzip_bytes": 6846430,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/872e6b10a401435d935c3f5d7265cceb8b3ba2d0188cd194169e1250c208ef47.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4898,6 +4899,38 @@
       "summary": "Read run identity and phase records below the controller",
       "body": "Use the run record implementation from worker views, admission and the controller. The workflow replay passes. The worker-view test was updated to patch the record owner and passed on rerun.",
       "log_sha256": "2c6e644e89d2e03ce88acaa8fa22e79acb6fe89323cf8f2b144188d9bbcc2f23"
+    },
+    {
+      "change_id": "zzqpwrzkqtstyuyptxqxxzzovqoslrnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock the concurrency-transfer-10 pins, expand all ten cases and pin their tools (verification pending)",
+      "body": "The first pin job (20261206-023956-concurrency-transfer-pin-0cc27522) passed; setup.py lock composed the input lock from it (35 entries, no problems). Commons Pool's parent is signed by a key outside the batch's keys, and Flink's pins and Lucene's parent are unsigned, so those are pinned by id alone. expand then wrote the nine remaining case specs: tests-run for Commons Pool, RxJava, Hadoop, Flink and Resilience4j (and JUnit, from before), builds for Pulsar, Vert.x, Lucene and Ratis, whose landings have no test class; judgments J7-J10 record why builds is enough there. expand added Maven 3.10.0, Gradle 9.3.1/9.4.1/9.5.1/9.9.2 and JDK 11 to the tools, so the request is pinned again.",
+      "log_sha256": "a5c13ec47616c37469de93f3f4a25aa5afce0c0529ad60340e7faaae687e6583"
+    },
+    {
+      "change_id": "sotrmyolumunpzwzxuworllpwykrzrxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "a5c13ec47616c37469de93f3f4a25aa5afce0c0529ad60340e7faaae687e6583"
+    },
+    {
+      "change_id": "ulxvroznvmxyummntorrxoorktvmsuor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 10 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "2b4f0d2a6dcc03cf6cad9c6535d8be202fc482bc0ca1efc027ef07cdddee5355"
+    },
+    {
+      "change_id": "vopuusxoslrmvmyuyquysqvzxtootwkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move queue persistence and settings out of the orchestrator",
+      "body": "Share the queue store and validated settings between existing CLI entry points, run records and read-only consumers. The handover keeps its indefinite save lock and observer. The replay and selected tests pass after updating the fork fixture to inject its watcher root at the reader.",
+      "log_sha256": "872e6b10a401435d935c3f5d7265cceb8b3ba2d0188cd194169e1250c208ef47"
     }
   ],
   "logs": {
@@ -5050,6 +5083,12 @@
       "lines": 2511,
       "gzip_bytes": 918752,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503.jsonl.gz"
+    },
+    "2b4f0d2a6dcc03cf6cad9c6535d8be202fc482bc0ca1efc027ef07cdddee5355": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "2b55760887f922e08339640c05774c89f840bbf514764c2d249251addbaf2eea": {
       "bytes": 21034499,
@@ -5411,6 +5450,12 @@
       "gzip_bytes": 3854534,
       "url": null
     },
+    "872e6b10a401435d935c3f5d7265cceb8b3ba2d0188cd194169e1250c208ef47": {
+      "bytes": 34842532,
+      "lines": 15609,
+      "gzip_bytes": 6846430,
+      "url": null
+    },
     "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935": {
       "bytes": 14422283,
       "lines": 7072,
@@ -5524,6 +5569,12 @@
       "lines": 6999,
       "gzip_bytes": 2643142,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/a4303b0fe019abdb978b7a7864fcbb9eff72b7e699374e90ad8c600ea049859b.jsonl.gz"
+    },
+    "a5c13ec47616c37469de93f3f4a25aa5afce0c0529ad60340e7faaae687e6583": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "a8310fcdcd73966db088de6ace2cd58764ecf13b5ec46449a0e9a1a1f0e9e4b0": {
       "bytes": 16713579,

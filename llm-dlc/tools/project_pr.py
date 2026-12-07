@@ -25,6 +25,9 @@ class Unreachable(Problem):
     record a refusal for good asks again instead (round_handoff.release)."""
 
 
+PULL = re.compile(r"https?://github\.com/([\w.-]+)/([\w.-]+)/pull/(\d+)")
+
+
 def atomic_text(path, content):
     temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     temporary.write_text(content)

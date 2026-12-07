@@ -70,6 +70,8 @@ Paths in a record are relative to the repository. Standard library and this fold
 """
 from __future__ import annotations
 
+import queue_state
+
 import run_record
 
 import argparse
@@ -1735,17 +1737,16 @@ def _queue_data(root: Path) -> dict:
     """The queue's file for an ask that was given none. In a jj workspace of the repository it is the watcher's
     checkout's, and it must be read: it is what says whether a session is flagged, and an ask that could not read it
     went on as if none were (until 2026-12-06). A folder that is no workspace (a test's) has its own file, or none."""
-    import brief_queue
     if not (root / ".jj").exists():
         try:
-            return brief_queue.read(root) if (root / brief_queue.QUEUE).is_file() else {}
+            return queue_state.read(root) if (root / queue_state.QUEUE).is_file() else {}
         except Exception:  # noqa: BLE001
             return {}
     try:
-        home = Path(brief_queue.watcher_root(root))
-        if not (home / brief_queue.QUEUE).is_file():
-            raise OSError(f"{brief_queue.QUEUE} is not in the watcher's checkout")
-        return brief_queue.read(home)
+        home = Path(queue_state.watcher_root(root))
+        if not (home / queue_state.QUEUE).is_file():
+            raise OSError(f"{queue_state.QUEUE} is not in the watcher's checkout")
+        return queue_state.read(home)
     except Exception as exc:  # noqa: BLE001: whatever kept it from being read, the answer is the same
         raise Problem(f"cannot tell whether the session is flagged: the queue's file of this repository could not be read "
                       f"({_said(exc, root)}). No question is put to a session the queue cannot vouch for") from None
@@ -1919,17 +1920,15 @@ def seed(root, family: str, parent: str, rounds, held=(), *, text: str | None = 
 
 def _home(repo: Path) -> Path:
     """The watcher's checkout of this repository, which has the queue's file and the runs' directories."""
-    import brief_queue
     try:
-        return Path(brief_queue.watcher_root(repo))
+        return Path(queue_state.watcher_root(repo))
     except Exception:  # noqa: BLE001: a checkout that cannot say is its own
         return repo
 
 
 def _data(home: Path) -> dict:
-    import brief_queue
     try:
-        return brief_queue.read(home)
+        return queue_state.read(home)
     except Exception:  # noqa: BLE001: no queue here: the record is read by itself
         return {}
 

@@ -112,6 +112,8 @@ Standard library only.
 """
 from __future__ import annotations
 
+import queue_state
+
 import argparse
 import fcntl
 import json
@@ -930,8 +932,7 @@ def stopping_point(folder: Path, brief: str | None) -> dict | None:
 def waiting_behind(root: Path, name: str) -> list[str] | None:
     """The briefs that wait on the queue behind this run, in order; None when the run is no queue entry's."""
     try:
-        import brief_queue  # llm-dlc/tools/brief_queue.py, which imports this file: asked for when it is needed
-        entries = [e for e in brief_queue.read(root)["entries"] if e.get("state") != "removed"]
+        entries = [e for e in queue_state.read(root)["entries"] if e.get("state") != "removed"]
     except Exception:
         return None
     for i, e in enumerate(entries):
@@ -1271,8 +1272,7 @@ def cmd_handoff(run: Run, verdict: str, reason: str) -> int:
 def staged_round(root: Path, name: str) -> dict | None:
     """The round a run's brief has staged for the line, when it has: what `await-round` would release."""
     try:
-        import brief_queue  # asked for when it is needed: it imports this file
-        for e in brief_queue.read(brief_queue.watcher_root(root))["entries"]:
+        for e in queue_state.read(queue_state.watcher_root(root))["entries"]:
             if name in (e.get("runs") or {}).values() and e.get("staged"):
                 return {k: e["staged"].get(k) for k in ("round", "planSha256", "positions", "members", "decision", "declaration")}
     except Exception:

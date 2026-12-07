@@ -125,6 +125,8 @@ The repository context owns checkout paths, guarded atomic writes and jj executi
 
 Served-log verification hashes the decompressed response from the CDN or the validated rehearsal stand-in. The trace store owns manifest views, recorded publication overlays and durable upload receipts. The decisions store owns finding aggregation, masking, terminal checks and decision documents. Command handlers and the delegated watcher retain their authorization and confirmation steps. [Served logs](llm-dlc/tools/served_logs.py) · [Trace store](llm-dlc/tools/trace_store.py) · [Decisions store](llm-dlc/tools/decisions_store.py)
 
+The [queue state store](llm-dlc/tools/queue_state.py) owns the queue file, its lock and concurrent saves. The [settings reader](llm-dlc/tools/queue_settings.py) resolves per-entry settings across kinds and defaults.
+
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py).
 
 The [workflow replay](verification/replay/README.md) checks command behavior across changes to the queue, run controller and trace tools using recorded inputs and a disposable store.
