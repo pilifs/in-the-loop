@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T17:32:30.424Z",
-  "duration_seconds": 784000,
+  "ended": "2026-12-07T17:35:34.207Z",
+  "duration_seconds": 784184,
   "stats": {
     "turns": 70,
-    "api_calls": 2060,
-    "tool_calls": 4243,
-    "tool_errors": 111,
+    "api_calls": 2070,
+    "tool_calls": 4265,
+    "tool_errors": 112,
     "compactions": 5,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7013016,
-      "output_tokens": 916601,
-      "cache_read_input_tokens": 612882688,
+      "input_tokens": 7018220,
+      "output_tokens": 924505,
+      "cache_read_input_tokens": 617716736,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2227,
-    "exec": 1892,
+    "Bash": 2238,
+    "exec": 1903,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 10,
@@ -143,24 +143,24 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T17:32:30.424Z",
+      "ended": "2026-12-07T17:35:34.207Z",
       "turns": 4,
-      "api_calls": 300,
+      "api_calls": 310,
       "usage": {
-        "input_tokens": 301943,
-        "output_tokens": 140427,
-        "cache_read_input_tokens": 71923200,
+        "input_tokens": 307147,
+        "output_tokens": 148331,
+        "cache_read_input_tokens": 76757248,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 433445
+      "peak_context_tokens": 445774
     }
   ],
   "log": {
-    "sha256": "2b4f0d2a6dcc03cf6cad9c6535d8be202fc482bc0ca1efc027ef07cdddee5355",
-    "bytes": 34757691,
-    "lines": 15565,
-    "gzip_bytes": 6833204,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/2b4f0d2a6dcc03cf6cad9c6535d8be202fc482bc0ca1efc027ef07cdddee5355.jsonl.gz"
+    "sha256": "e8a61f7b3dee3f90a8c553a88994d881b84eb20ec258f893fa8b31393774c753",
+    "bytes": 34922999,
+    "lines": 15642,
+    "gzip_bytes": 6857814,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/e8a61f7b3dee3f90a8c553a88994d881b84eb20ec258f893fa8b31393774c753.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4923,6 +4923,22 @@
       "summary": "Queue the resolution of 10 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "2b4f0d2a6dcc03cf6cad9c6535d8be202fc482bc0ca1efc027ef07cdddee5355"
+    },
+    {
+      "change_id": "vopuusxoslrmvmyuyquysqvzxtootwkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move queue persistence and settings out of the orchestrator",
+      "body": "Share the queue store and validated settings between existing CLI entry points, run records and read-only consumers. The handover keeps its indefinite save lock and observer. The replay and selected tests pass after updating the fork fixture to inject its watcher root at the reader.",
+      "log_sha256": "872e6b10a401435d935c3f5d7265cceb8b3ba2d0188cd194169e1250c208ef47"
+    },
+    {
+      "change_id": "uxvrrwoukotvxvnnqwnnopmsvqyzqxrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's second decision on transfer-10's setup run",
+      "body": "Commits D002 of single-in-the-loop-concurrency-transfer-10-setup to its decision record: the watcher's stop at 17:13Z, when the cycle's only open job (pin job 20261206-023956-concurrency-transfer-pin-0bb26033) had already been collected on the line, so that landing and restarting the run would let it see the result. The answer had been appended to the record in the default working copy but was left uncommitted when the run landed, so the line's rendered decision page listed D002 while its record held only D001, and the setup's commit check reported that as an error. The page already shows D002, so nothing is re-rendered.",
+      "log_sha256": "e8a61f7b3dee3f90a8c553a88994d881b84eb20ec258f893fa8b31393774c753"
     }
   ],
   "logs": {
@@ -5442,6 +5458,12 @@
       "gzip_bytes": 3854534,
       "url": null
     },
+    "872e6b10a401435d935c3f5d7265cceb8b3ba2d0188cd194169e1250c208ef47": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935": {
       "bytes": 14422283,
       "lines": 7072,
@@ -5878,6 +5900,12 @@
       "bytes": 21325312,
       "lines": 8837,
       "gzip_bytes": 4347820,
+      "url": null
+    },
+    "e8a61f7b3dee3f90a8c553a88994d881b84eb20ec258f893fa8b31393774c753": {
+      "bytes": 34922999,
+      "lines": 15642,
+      "gzip_bytes": 6857814,
       "url": null
     },
     "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496": {

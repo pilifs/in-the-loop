@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T17:30:28.720Z",
-  "duration_seconds": 1900982,
+  "ended": "2026-12-07T17:35:08.849Z",
+  "duration_seconds": 1901262,
   "stats": {
-    "turns": 3243,
-    "api_calls": 14028,
-    "tool_calls": 12278,
+    "turns": 3246,
+    "api_calls": 14034,
+    "tool_calls": 12283,
     "tool_errors": 128,
     "compactions": 33,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 34924,
-      "output_tokens": 5594811,
-      "cache_read_input_tokens": 4540398331,
-      "cache_creation_input_tokens": 19192655
+      "input_tokens": 34940,
+      "output_tokens": 5597352,
+      "cache_read_input_tokens": 4541372190,
+      "cache_creation_input_tokens": 19198297
     }
   },
   "tools": {
-    "Bash": 11741,
+    "Bash": 11746,
     "SendMessage": 277,
     "Edit": 80,
     "ToolSearch": 40,
@@ -566,24 +566,24 @@
     {
       "index": 33,
       "started": "2026-12-07T16:14:22.186Z",
-      "ended": "2026-12-07T17:30:28.720Z",
-      "turns": 7,
-      "api_calls": 44,
+      "ended": "2026-12-07T17:35:08.849Z",
+      "turns": 10,
+      "api_calls": 50,
       "usage": {
-        "input_tokens": 102,
-        "output_tokens": 19853,
-        "cache_read_input_tokens": 6201688,
-        "cache_creation_input_tokens": 144344
+        "input_tokens": 118,
+        "output_tokens": 22394,
+        "cache_read_input_tokens": 7175547,
+        "cache_creation_input_tokens": 149986
       },
-      "peak_context_tokens": 160477
+      "peak_context_tokens": 166119
     }
   ],
   "log": {
-    "sha256": "cc4e6aa3d9ee1f2cb6217ea2811e1b4f2ab8346991718605293d1337cba2d2b9",
-    "bytes": 218594338,
-    "lines": 126501,
-    "gzip_bytes": 34726014,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/cc4e6aa3d9ee1f2cb6217ea2811e1b4f2ab8346991718605293d1337cba2d2b9.jsonl.gz"
+    "sha256": "dac53d6ad0443cea4a4e13571005d955f4488c1a408828b0d164a84e09c3643d",
+    "bytes": 218689798,
+    "lines": 126573,
+    "gzip_bytes": 34740444,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/dac53d6ad0443cea4a4e13571005d955f4488c1a408828b0d164a84e09c3643d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -36642,6 +36642,14 @@
       "summary": "Queue the resolution of 10 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "cc4e6aa3d9ee1f2cb6217ea2811e1b4f2ab8346991718605293d1337cba2d2b9"
+    },
+    {
+      "change_id": "uxvrrwoukotvxvnnqwnnopmsvqyzqxrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's second decision on transfer-10's setup run",
+      "body": "Commits D002 of single-in-the-loop-concurrency-transfer-10-setup to its decision record: the watcher's stop at 17:13Z, when the cycle's only open job (pin job 20261206-023956-concurrency-transfer-pin-0bb26033) had already been collected on the line, so that landing and restarting the run would let it see the result. The answer had been appended to the record in the default working copy but was left uncommitted when the run landed, so the line's rendered decision page listed D002 while its record held only D001, and the setup's commit check reported that as an error. The page already shows D002, so nothing is re-rendered.",
+      "log_sha256": "dac53d6ad0443cea4a4e13571005d955f4488c1a408828b0d164a84e09c3643d"
     }
   ],
   "logs": {
@@ -48464,6 +48472,12 @@
       "bytes": 198348502,
       "lines": 116633,
       "gzip_bytes": 30898345,
+      "url": null
+    },
+    "dac53d6ad0443cea4a4e13571005d955f4488c1a408828b0d164a84e09c3643d": {
+      "bytes": 218689798,
+      "lines": 126573,
+      "gzip_bytes": 34740444,
       "url": null
     },
     "dad0485930eb0253da1a9c65cea738d308886f6d2b8e803ec0e3becfafda32f3": {
