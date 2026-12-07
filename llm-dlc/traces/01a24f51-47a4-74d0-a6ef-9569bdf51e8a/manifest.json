@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a24f51-47a4-74d0-a6ef-9569bdf51e8a",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessment",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-07T07:04:17.203Z",
+  "ended": "2026-12-07T07:15:30.376Z",
+  "duration_seconds": 673,
+  "stats": {
+    "turns": 1,
+    "api_calls": 55,
+    "tool_calls": 183,
+    "tool_errors": 4,
+    "compactions": 0,
+    "peak_context_tokens": 146107,
+    "usage": {
+      "input_tokens": 115526,
+      "output_tokens": 22212,
+      "cache_read_input_tokens": 5741056,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 122,
+    "exec": 47,
+    "apply_patch": 10,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1825-e08e8f2d47ce-brief-generation.md",
+    "llm-dlc/loops/pr-jackson-core-1825-e08e8f2d47ce-brief.md",
+    "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/plan.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-07T07:04:17.203Z",
+      "ended": "2026-12-07T07:15:30.376Z",
+      "turns": 1,
+      "api_calls": 55,
+      "usage": {
+        "input_tokens": 115526,
+        "output_tokens": 22212,
+        "cache_read_input_tokens": 5741056,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 146107
+    }
+  ],
+  "log": {
+    "sha256": "3880c77e82c345d98d143d8463208d7277f890fa0fe05c742c1e31bb32e97811",
+    "bytes": 1576819,
+    "lines": 484,
+    "gzip_bytes": 348484,
+    "path": "llm-dlc/traces/01a24f51-47a4-74d0-a6ef-9569bdf51e8a/logs/3880c77e82c345d98d143d8463208d7277f890fa0fe05c742c1e31bb32e97811.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "slpptpqkwtmopyrtsnnvstykxuvoqqyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register Jackson #1825 concurrent releases through typed pool entry",
+      "body": "Pin the four-file comparison and register who can return a single installation when two callers release the same recycler. The brief covers the reversed schedule, the next two deque acquisitions, and separate occupied and empty obligations on the repaired class. It identifies the earlier JVM controls and the loader evidence still needed.\n\nThe plan and brief agree on seven claims. Checked the aggregate PR change against the landed blobs, verified the cited evidence digests and links, and ran the case-material check. All 182 selected repository tests passed.",
+      "log_sha256": "3880c77e82c345d98d143d8463208d7277f890fa0fe05c742c1e31bb32e97811"
+    }
+  ],
+  "logs": {
+    "3880c77e82c345d98d143d8463208d7277f890fa0fe05c742c1e31bb32e97811": {
+      "bytes": 1576819,
+      "lines": 484,
+      "gzip_bytes": 348484,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-a45490333abd72d489"
+}
