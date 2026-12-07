@@ -32609,14 +32609,6 @@
       "log_sha256": "dfe91e8a1c948c80c93e6dd36006ae33275ffee44c5a1a48bb13228471812549"
     },
     {
-      "change_id": "wxoxukyssluozkvowsklorylqlxkksmr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Pin the Vert.x inputs again from vert-x3 for concurrency-transfer-10 (verification pending)",
-      "body": "Pin job 20261206-023956-concurrency-transfer-pin-08a98dcf pinned Temurin 26 for RxJava and cloned vertx-codegen, but could not clone vertx-dependencies or vertx-docgen from eclipse-vertx: GitHub has no repository there. The request now takes both from https://github.com/vert-x3/ (judgment J14, which corrects the sources J12 named; the decision to rebuild them stands). The blocked input lock that job gave is committed as composed by setup.py lock, and a new pin job, 20261206-023956-concurrency-transfer-pin-f202ac36 (batch concurrency-transfer-10-pin), pins the corrected sources. The setup page says so, and its setup record was written again by setup.py record; it lists nothing as ready until the new pin job's lock exists. setup.py check accepts the request; nothing was fetched inline.",
-      "log_sha256": "990644fbcaf837f85af959e4a7ef905877b2042e88fd5f10db7334f9c3d8bdf4"
-    },
-    {
       "change_id": "xxyzwzsmqlxrurrwokspuwzlzqmzutvz",
       "commit_id": null,
       "immutable": false,
@@ -32633,12 +32625,28 @@
       "log_sha256": "990644fbcaf837f85af959e4a7ef905877b2042e88fd5f10db7334f9c3d8bdf4"
     },
     {
+      "change_id": "wxoxukyssluozkvowsklorylqlxkksmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the Vert.x inputs again from vert-x3 for concurrency-transfer-10 (verification pending)",
+      "body": "Pin job 20261206-023956-concurrency-transfer-pin-08a98dcf pinned Temurin 26 for RxJava and cloned vertx-codegen, but could not clone vertx-dependencies or vertx-docgen from eclipse-vertx: GitHub has no repository there. The request now takes both from https://github.com/vert-x3/ (judgment J14, which corrects the sources J12 named; the decision to rebuild them stands). The blocked input lock that job gave is committed as composed by setup.py lock, and a new pin job, 20261206-023956-concurrency-transfer-pin-f202ac36 (batch concurrency-transfer-10-pin), pins the corrected sources. The setup page says so, and its setup record was written again by setup.py record; it lists nothing as ready until the new pin job's lock exists. setup.py check accepts the request; nothing was fetched inline.",
+      "log_sha256": "990644fbcaf837f85af959e4a7ef905877b2042e88fd5f10db7334f9c3d8bdf4"
+    },
+    {
       "change_id": "lqmokkoyolrxruztlryvyrkzmmrxvpkl",
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
       "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "990644fbcaf837f85af959e4a7ef905877b2042e88fd5f10db7334f9c3d8bdf4"
+    },
+    {
+      "change_id": "tnuuoyzolxkunopnqwlyxllrlzntvmrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Narrow Vert.x's rebuilt inputs to vertx-dependencies and vertx-codegen for concurrency-transfer-10 (verification pending)",
+      "body": "Pin job 20261206-023956-concurrency-transfer-pin-f202ac36 cloned vertx-dependencies and vertx-docgen from vert-x3 (the addresses J14 named were right) and chose vertx-dependencies at 03669e5e384e, but blocked on vertx-docgen: no commit of its master at or before the fix states 5.1.0-SNAPSHOT, because vertx-docgen keeps its own version line (0.9.x). The BOM at 03669e5e384e manages vertx-docgen-api and vertx-docgen-processor at the release 0.9.9, so vertx-docgen is not rebuilt and its source is out of the request (judgment J15; read from the local mirrors the pin job made, nothing fetched inline). The blocked lock from f202ac36 is committed as setup.py lock composed it; expand rewrote the rebuilt-inputs task for the two remaining inputs, setup.py check accepts the request, and a fifth pin job, 20261206-023956-concurrency-transfer-pin-08368bd0 (batch concurrency-transfer-10-pin), pins the narrowed request. The setup page says so, and its setup record was written again by setup.py record.",
+      "log_sha256": "aa877d11a3c231e6d4efea5a698c37de43e55c7a53a3d6554db4a17084c3108c"
     },
     {
       "change_id": "snvruxxxvlsrlxktoxqlmnnnxpnmkmsy",
@@ -32662,14 +32670,6 @@
       "immutable": false,
       "summary": "Record the watcher's sixth decision on transfer-10's setup run",
       "body": "Commits D006 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 19:12Z, when the cycle's only open job (the fifth pin job, 20261206-023956-concurrency-transfer-pin-08368bd0) had already passed and been collected on the line, so that landing and continuing the run lets the agent see it.",
-      "log_sha256": "aa877d11a3c231e6d4efea5a698c37de43e55c7a53a3d6554db4a17084c3108c"
-    },
-    {
-      "change_id": "tnuuoyzolxkunopnqwlyxllrlzntvmrt",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Narrow Vert.x's rebuilt inputs to vertx-dependencies and vertx-codegen for concurrency-transfer-10 (verification pending)",
-      "body": "Pin job 20261206-023956-concurrency-transfer-pin-f202ac36 cloned vertx-dependencies and vertx-docgen from vert-x3 (the addresses J14 named were right) and chose vertx-dependencies at 03669e5e384e, but blocked on vertx-docgen: no commit of its master at or before the fix states 5.1.0-SNAPSHOT, because vertx-docgen keeps its own version line (0.9.x). The BOM at 03669e5e384e manages vertx-docgen-api and vertx-docgen-processor at the release 0.9.9, so vertx-docgen is not rebuilt and its source is out of the request (judgment J15; read from the local mirrors the pin job made, nothing fetched inline). The blocked lock from f202ac36 is committed as setup.py lock composed it; expand rewrote the rebuilt-inputs task for the two remaining inputs, setup.py check accepts the request, and a fifth pin job, 20261206-023956-concurrency-transfer-pin-08368bd0 (batch concurrency-transfer-10-pin), pins the narrowed request. The setup page says so, and its setup record was written again by setup.py record.",
       "log_sha256": "aa877d11a3c231e6d4efea5a698c37de43e55c7a53a3d6554db4a17084c3108c"
     },
     {
@@ -32702,6 +32702,14 @@
       "immutable": false,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-192225-resolve-58d362942eea-t5-vertx-6112-rebui: passed: 1 passed step(s) in 1m34s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "aa877d11a3c231e6d4efea5a698c37de43e55c7a53a3d6554db4a17084c3108c"
+    },
+    {
+      "change_id": "vlpyrmnoqvtrqllruwsmqqpvozlqmrkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261206-023956-concurrency-transfer-t3-rxjava-8405-lande-06aaeb39: passed: 3 passed step(s) in 1m35s, peak 2.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0: passed: 1 passed step(s) in 32.3s, peak 753.8 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-192225-resolve-4e5175f25385-t3-rxjava-8405-buil: passed: 1 passed step(s) in 2m13s, peak 2.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "aa877d11a3c231e6d4efea5a698c37de43e55c7a53a3d6554db4a17084c3108c"
     }
   ],
