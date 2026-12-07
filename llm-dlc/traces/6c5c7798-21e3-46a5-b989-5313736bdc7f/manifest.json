@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T20:55:03.482Z",
-  "duration_seconds": 1913257,
+  "ended": "2026-12-07T20:56:19.604Z",
+  "duration_seconds": 1913333,
   "stats": {
     "turns": 3288,
-    "api_calls": 14224,
-    "tool_calls": 12442,
+    "api_calls": 14226,
+    "tool_calls": 12444,
     "tool_errors": 128,
     "compactions": 33,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35406,
-      "output_tokens": 5687400,
-      "cache_read_input_tokens": 4587430332,
-      "cache_creation_input_tokens": 19359978
+      "input_tokens": 35410,
+      "output_tokens": 5688319,
+      "cache_read_input_tokens": 4588090680,
+      "cache_creation_input_tokens": 19363027
     }
   },
   "tools": {
-    "Bash": 11905,
+    "Bash": 11907,
     "SendMessage": 277,
     "Edit": 80,
     "ToolSearch": 40,
@@ -566,24 +566,24 @@
     {
       "index": 33,
       "started": "2026-12-07T16:14:22.186Z",
-      "ended": "2026-12-07T20:55:03.482Z",
+      "ended": "2026-12-07T20:56:19.604Z",
       "turns": 52,
-      "api_calls": 240,
+      "api_calls": 242,
       "usage": {
-        "input_tokens": 584,
-        "output_tokens": 112442,
-        "cache_read_input_tokens": 53233689,
-        "cache_creation_input_tokens": 311667
+        "input_tokens": 588,
+        "output_tokens": 113361,
+        "cache_read_input_tokens": 53894037,
+        "cache_creation_input_tokens": 314716
       },
-      "peak_context_tokens": 329068
+      "peak_context_tokens": 332117
     }
   ],
   "log": {
-    "sha256": "a139b28f7e7acc3ffda9cc1925b9e8741852467a7c644930d87fda0f189363fe",
-    "bytes": 221217947,
-    "lines": 128472,
-    "gzip_bytes": 35070304,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a139b28f7e7acc3ffda9cc1925b9e8741852467a7c644930d87fda0f189363fe.jsonl.gz"
+    "sha256": "3ed20fed3c05b598195f39286449dac24df7276fbfa1a07cfb11823c18bc5213",
+    "bytes": 221259774,
+    "lines": 128491,
+    "gzip_bytes": 35077152,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3ed20fed3c05b598195f39286449dac24df7276fbfa1a07cfb11823c18bc5213.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -37122,6 +37122,14 @@
       "summary": "Hold in-the-loop-proof-storage-current-drive in the dead-letter list",
       "body": "in-the-loop-proof-storage-current-drive stays in the brief queue's dead-letter list whatever the line does: Started out of the user's order at 20:52:13Z and interrupted by the watcher at 20:53:49Z: the queue passed the turn on when transfer-10's domain-start failed for want of a landing (the setup's last commit), but the user's order (2026-12-07 ~20:25Z, relayed by the advisor) keeps transfer-10's turn through its proving, and holds this entry until the user's setup-enhancements phase 1 (jobs/readiness.py, jobs/template.py) has landed, since it edits the same jobs/ files. Its uncommitted work (jobs/storage_inventory.py and one unsubmitted job) is kept in a side commit in foundation-domain-streams. The user releases it.. `brief_queue.py release in-the-loop-proof-storage-current-drive` ends the hold.",
       "log_sha256": "a139b28f7e7acc3ffda9cc1925b9e8741852467a7c644930d87fda0f189363fe"
+    },
+    {
+      "change_id": "nxwnqxyptnyzzumzktqskyxnsmqwyxol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-concurrency-transfer-10 on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-concurrency-transfer-10`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "3ed20fed3c05b598195f39286449dac24df7276fbfa1a07cfb11823c18bc5213"
     }
   ],
   "logs": {
@@ -40733,6 +40741,12 @@
       "lines": 105711,
       "gzip_bytes": 27542157,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3ecd48a80c1235214c3fb68c0dca3fb88ff95f6b6408760beb4c066dd7844fd1.jsonl.gz"
+    },
+    "3ed20fed3c05b598195f39286449dac24df7276fbfa1a07cfb11823c18bc5213": {
+      "bytes": 221259774,
+      "lines": 128491,
+      "gzip_bytes": 35077152,
+      "url": null
     },
     "3edd2ca42c2a1795fd613dbb370630636c2cc5a742f87cb5d02003f298ee8cb4": {
       "bytes": 203103745,
