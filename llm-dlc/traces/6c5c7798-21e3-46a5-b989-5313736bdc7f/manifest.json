@@ -35167,90 +35167,98 @@
     },
     {
       "change_id": "qwznrmrlxlqunqxklonypmkrtoyswotn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a81ebcdc627228094a2937d7615f4b642b048caa",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "83be7787f4b08653e017801408ab22e875a0c4223c6e4b8e631f29095b23fbf4"
     },
     {
       "change_id": "pllvlmwmvswtrwzsywzokyxksqmrtkyq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1ddee5ef1fdf6dd1f5f70834f0d2b8e162a077cd",
+      "immutable": true,
       "summary": "Read a landed file as its committed bytes, so a round whose view names a binary asset can be released",
       "body": "Round 6 of in-the-loop-concurrency-proof-library failed to release (2026-12-07 06:42Z, round-problem 'utf-8 codec can't decode byte 0x95 in position 14'). Its view repaired-callback lists the archive return-classes.zip from round 5's review job as an asset, and the release checks every asset's digest against the landed line through brief_queue.landed_bytes. That function ran jj file show through run_common.jj, which decodes the output as text, so the zip's header (byte 14 is 0x95, part of its CRC) raised UnicodeDecodeError before the member was made; a binary file that happened to decode would have come back re-encoded, with another digest. landed_bytes now runs jj file show itself, with --ignore-working-copy as before, and returns the bytes as committed. The zip's committed digest equals the one the declaration names (01d86a23...), so the view check passes once the release is asked again. A unit test feeds landed_bytes a zip header through a stand-in for subprocess.run and checks the bytes come back unchanged, that no text decoding is asked, and that a missing file is None. test_costs.py run --changed: 49 of 49 test files passed, test_round_handoff.py's 116 among them.",
       "log_sha256": "c73130f297a22ee79fac920dd53d9034993e6d8b25d077fb859f60e39f5eff92"
     },
     {
       "change_id": "vrroprrqqowrnmmnsstulxwlmnuzmyvx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e7915005012d12023335d8a33d214c10ea279e31",
+      "immutable": true,
       "summary": "Queue a brief to be generated from 1 pull requests: pr-jackson-core-1825-e08e8f2d47ce",
       "body": "The list of pull requests ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/pr-jackson-core-1825-e08e8f2d47ce-urls.md is copied unchanged to verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/pr-jackson-core-1825-e08e8f2d47ce-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-jackson-core-1825-e08e8f2d47ce-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "1c3cd9c8d417ee660f841a115d6df39bf46d7d2fb884b300bf69b9c80635b8ca"
     },
     {
       "change_id": "qnvsrprutrqznonnsyyxlupypupuvkss",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "125084d565b67bb450bb1c0f4d45a3ffbc6c3383",
+      "immutable": true,
       "summary": "Record the revision pairs and input order of a project submission",
       "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
       "log_sha256": "1c3cd9c8d417ee660f841a115d6df39bf46d7d2fb884b300bf69b9c80635b8ca"
     },
     {
       "change_id": "lturzruzpvsstrwspkzyslnzvxmqwqvu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c70f83e1623ecf3b0069b9fe756a6fc3540182ed",
+      "immutable": true,
       "summary": "Release round 6 of in-the-loop-concurrency-proof-library",
       "body": "Each membership of round 6 of the brief in-the-loop-concurrency-proof-library (plan bc7ada4e2a28) has its record under llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/6/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
       "log_sha256": "1c3cd9c8d417ee660f841a115d6df39bf46d7d2fb884b300bf69b9c80635b8ca"
     },
     {
       "change_id": "kwxtxwlzuwkkntytywkqtvpylvnqmuup",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7281faacfb6af6ae27a162a2aeb73adbe92e21c2",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-e08e8f2d47ce-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "7780563f2416ac0398c1a53d7876c47714520d04859670b2c7cc1cc8595792a3"
     },
     {
       "change_id": "slpptpqkwtmopyrtsnnvstykxuvoqqyn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4a64681ff13527b97a1810bb2257b7231e22f244",
+      "immutable": true,
       "summary": "Register Jackson #1825 concurrent releases through typed pool entry",
       "body": "Pin the four-file comparison and register who can return a single installation when two callers release the same recycler. The brief covers the reversed schedule, the next two deque acquisitions, and separate occupied and empty obligations on the repaired class. It identifies the earlier JVM controls and the loader evidence still needed.\n\nThe plan and brief agree on seven claims. Checked the aggregate PR change against the landed blobs, verified the cited evidence digests and links, and ran the case-material check. All 182 selected repository tests passed.",
       "log_sha256": "e53d010878c5aff8228dedd32add9f79996218dde80e6324fd445dc0b7cf3a9b"
     },
     {
       "change_id": "yvonntlsstwtmxkvssnxlurmovxuwzut",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "984d1ec7da065acc6d0923175dcc6254e2a99f20",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-jackson-core-1825-e08e8f2d47ce-generate into the line",
       "body": "The single-agent run pr-jackson-core-1825-e08e8f2d47ce-generate (session c163d2fc-91f4-4c73-9c6a-33fc074890dd) worked in the workspace proof-line-a45490333abd72d489 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "e53d010878c5aff8228dedd32add9f79996218dde80e6324fd445dc0b7cf3a9b"
     },
     {
       "change_id": "ntuxylxzpqmlutqqspsszuyxnmptrvpp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "43457d9f64a45437a9400cf9a9f320ffc16aaef3",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1825-e08e8f2d47ce-generate finished its pinned generate phase.",
       "log_sha256": "e53d010878c5aff8228dedd32add9f79996218dde80e6324fd445dc0b7cf3a9b"
     },
     {
       "change_id": "xtwvmqwzopqlysowuozxwvmzswrntosu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4aed8217771ad45001ecf9304e34345350f48299",
+      "immutable": true,
       "summary": "Queue the brief pr-jackson-core-1825-e08e8f2d47ce-brief",
       "body": "The brief ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/pr-jackson-core-1825-e08e8f2d47ce-brief.md is copied unchanged to verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/pr-jackson-core-1825-e08e8f2d47ce-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-jackson-core-1825-e08e8f2d47ce, with its own settings {\"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"generate\": \"none\"}. It was written by the generation run pr-jackson-core-1825-e08e8f2d47ce-generate from the pull requests of ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/pr-jackson-core-1825-e08e8f2d47ce-urls.md.",
       "log_sha256": "e53d010878c5aff8228dedd32add9f79996218dde80e6324fd445dc0b7cf3a9b"
     },
     {
       "change_id": "tzxysnxutkntyvzxyukztkzyqoyuymos",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "92e5683f23d53540a35ed7ca530175c6b33c9be1",
+      "immutable": true,
       "summary": "Freeze the generated project brief",
       "body": "The domain handoff uses these exact authored questions.",
+      "log_sha256": "e53d010878c5aff8228dedd32add9f79996218dde80e6324fd445dc0b7cf3a9b"
+    },
+    {
+      "change_id": "qtxyxsyzmuyuyntowoypllrmqqklnovt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-e08e8f2d47ce-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "e53d010878c5aff8228dedd32add9f79996218dde80e6324fd445dc0b7cf3a9b"
     }
   ],
