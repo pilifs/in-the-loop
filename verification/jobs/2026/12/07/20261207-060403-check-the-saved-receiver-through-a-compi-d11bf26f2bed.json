@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed",
+  "title": "Check the saved receiver through a compiled callback bridge",
+  "description": "Compile the registered guarded delivery fixture on the pinned compiler and observe it on the pinned original JVM. Bind the exact null target, the saved sink and initiating argument, and the erased bridge through entry to the typed callback. Check three deliberately changed callers, record the first refusal of the prior executor, and replay the retained class files and observations in a fresh process.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "B9"
+    ]
+  },
+  "links": {
+    "examples": [
+      "650"
+    ]
+  },
+  "expected": "A null local returns without calling a sink. Each marked local enters precisely its typed receiver with the original owner. The wrong guard, wrong receiver and wrong argument are refused and independent JVM controls distinguish them. The callback body and inter-thread scheduling remain separate.",
+  "case": "in-the-loop-concurrency-proof-library",
+  "submitted": {
+    "at": "2026-12-07T06:04:03+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-in-the-loop-concurrency-proof-library"
+  },
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "512M",
+    "duration": "15s",
+    "memoryLimit": "1G",
+    "timeout": "2m"
+  },
+  "steps": [
+    {
+      "name": "Check the guard, bridge and independent JVM observations",
+      "run": "python3 examples/650-reference-array-atomics/controls/check_guarded_delivery.py \"examples/650-reference-array-atomics/records/guarded-delivery/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "phase": "proof"
+    },
+    {
+      "name": "Reopen the compiled classes, endpoints and negative controls",
+      "run": "python3 examples/650-reference-array-atomics/controls/check_guarded_delivery.py --replay \"examples/650-reference-array-atomics/records/guarded-delivery/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "examples/650-reference-array-atomics/records/guarded-delivery"
+  ]
+}
