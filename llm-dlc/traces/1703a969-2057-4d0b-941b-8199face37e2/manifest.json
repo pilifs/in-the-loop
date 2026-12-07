@@ -1,0 +1,81 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "1703a969-2057-4d0b-941b-8199face37e2",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-brief.md`.",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.339"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-07T23:32:32.080Z",
+  "ended": "2026-12-07T23:36:49.557Z",
+  "duration_seconds": 257,
+  "stats": {
+    "turns": 1,
+    "api_calls": 27,
+    "tool_calls": 28,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 129034,
+    "usage": {
+      "input_tokens": 54,
+      "output_tokens": 12913,
+      "cache_read_input_tokens": 2470914,
+      "cache_creation_input_tokens": 117271
+    }
+  },
+  "tools": {
+    "Bash": 27,
+    "Read": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-07T23:32:32.080Z",
+      "ended": "2026-12-07T23:36:49.557Z",
+      "turns": 1,
+      "api_calls": 27,
+      "usage": {
+        "input_tokens": 54,
+        "output_tokens": 12913,
+        "cache_read_input_tokens": 2470914,
+        "cache_creation_input_tokens": 117271
+      },
+      "peak_context_tokens": 129034
+    }
+  ],
+  "log": {
+    "sha256": "e579ada53d7b2321799b2f58262c9047cddd9f09806a65ab71157ebdd221e4cf",
+    "bytes": 1137708,
+    "lines": 287,
+    "gzip_bytes": 234536,
+    "path": "llm-dlc/traces/1703a969-2057-4d0b-941b-8199face37e2/logs/e579ada53d7b2321799b2f58262c9047cddd9f09806a65ab71157ebdd221e4cf.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "zpxoskpkmnnskzxoxmulnsuqzqnytqmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Setup of commons-pool #452: reuse the concurrency-transfer-10 request",
+      "body": "The comparison names verification/setups/concurrency-transfer-10/request.json, case t1-commons-pool-452 (created: false). The plan's only task, landed-tests, serves the route and all four roles. It is ready at tests-run by receipt 26fb5522f53f: 213 tests ran, the runtime closure was kept, and each side's jar matches the plan's digests, on the pinned Temurin 21.0.13+9. No job was submitted and nothing in the shared request changed. An in-memory handoff binds lock 079be08e and passes plan coverage, and the admission gate admits T1.1-T1.12. The page records the decisions, among them no routingIndex in a request shared by ten cases. It also records a tool gap: a reused case without a comparison field gets expand and record writing into the shared folder, and those writes were restored by hand.",
+      "log_sha256": "e579ada53d7b2321799b2f58262c9047cddd9f09806a65ab71157ebdd221e4cf"
+    }
+  ],
+  "logs": {
+    "e579ada53d7b2321799b2f58262c9047cddd9f09806a65ab71157ebdd221e4cf": {
+      "bytes": 1137708,
+      "lines": 287,
+      "gzip_bytes": 234536,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-2ebb39f5ad95b56189"
+}

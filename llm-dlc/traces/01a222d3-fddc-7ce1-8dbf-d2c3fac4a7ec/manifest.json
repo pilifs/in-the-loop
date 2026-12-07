@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T23:55:38.322Z",
-  "duration_seconds": 806988,
+  "ended": "2026-12-07T23:57:28.813Z",
+  "duration_seconds": 807099,
   "stats": {
     "turns": 77,
-    "api_calls": 3206,
-    "tool_calls": 6458,
-    "tool_errors": 171,
+    "api_calls": 3218,
+    "tool_calls": 6482,
+    "tool_errors": 172,
     "compactions": 8,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8127722,
-      "output_tokens": 1429777,
-      "cache_read_input_tokens": 955509248,
+      "input_tokens": 8135390,
+      "output_tokens": 1433520,
+      "cache_read_input_tokens": 959751680,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3296,
-    "exec": 2943,
+    "Bash": 3308,
+    "exec": 2955,
     "wait": 147,
     "apply_patch": 48,
     "sleep": 10,
@@ -195,24 +195,24 @@
     {
       "index": 8,
       "started": "2026-12-07T22:15:00.241Z",
-      "ended": "2026-12-07T23:55:38.322Z",
+      "ended": "2026-12-07T23:57:28.813Z",
       "turns": 1,
-      "api_calls": 328,
+      "api_calls": 340,
       "usage": {
-        "input_tokens": 244077,
-        "output_tokens": 115253,
-        "cache_read_input_tokens": 65882496,
+        "input_tokens": 251745,
+        "output_tokens": 118996,
+        "cache_read_input_tokens": 70124928,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 348859
+      "peak_context_tokens": 359185
     }
   ],
   "log": {
-    "sha256": "be49dc2f2093d1fea8ea7102190a4ba001630152a180bbf7a694bee6cfa8e14e",
-    "bytes": 51967859,
-    "lines": 24167,
-    "gzip_bytes": 9917056,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/be49dc2f2093d1fea8ea7102190a4ba001630152a180bbf7a694bee6cfa8e14e.jsonl.gz"
+    "sha256": "e8ad5496d8f4da8fd1099c9870c223d8e4f0d2644495e64ab5fd0a4b6c974110",
+    "bytes": 52091307,
+    "lines": 24249,
+    "gzip_bytes": 9935705,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/e8ad5496d8f4da8fd1099c9870c223d8e4f0d2644495e64ab5fd0a4b6c974110.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6047,6 +6047,22 @@
       "summary": "Record the watcher’s decisions and queue log for pr-commons-pool-452-37d7e79a2a12-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-commons-pool-452-37d7e79a2a12-brief-setup before landing its work.",
       "log_sha256": "be49dc2f2093d1fea8ea7102190a4ba001630152a180bbf7a694bee6cfa8e14e"
+    },
+    {
+      "change_id": "zpxoskpkmnnskzxoxmulnsuqzqnytqmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Setup of commons-pool #452: reuse the concurrency-transfer-10 request",
+      "body": "The comparison names verification/setups/concurrency-transfer-10/request.json, case t1-commons-pool-452 (created: false). The plan's only task, landed-tests, serves the route and all four roles. It is ready at tests-run by receipt 26fb5522f53f: 213 tests ran, the runtime closure was kept, and each side's jar matches the plan's digests, on the pinned Temurin 21.0.13+9. No job was submitted and nothing in the shared request changed. An in-memory handoff binds lock 079be08e and passes plan coverage, and the admission gate admits T1.1-T1.12. The page records the decisions, among them no routingIndex in a request shared by ten cases. It also records a tool gap: a reused case without a comparison field gets expand and record writing into the shared folder, and those writes were restored by hand.",
+      "log_sha256": "e8ad5496d8f4da8fd1099c9870c223d8e4f0d2644495e64ab5fd0a4b6c974110"
+    },
+    {
+      "change_id": "rtoyqlknqltvxvnmyuxzxylnxymnkpst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-commons-pool-452-37d7e79a2a12-brief-setup into the line",
+      "body": "The single-agent run pr-commons-pool-452-37d7e79a2a12-brief-setup (session 1703a969-2057-4d0b-941b-8199face37e2) worked in the workspace proof-line-2ebb39f5ad95b56189 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "e8ad5496d8f4da8fd1099c9870c223d8e4f0d2644495e64ab5fd0a4b6c974110"
     }
   ],
   "logs": {
@@ -7542,6 +7558,12 @@
       "bytes": 34922999,
       "lines": 15642,
       "gzip_bytes": 6857814,
+      "url": null
+    },
+    "e8ad5496d8f4da8fd1099c9870c223d8e4f0d2644495e64ab5fd0a4b6c974110": {
+      "bytes": 52091307,
+      "lines": 24249,
+      "gzip_bytes": 9935705,
       "url": null
     },
     "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496": {
