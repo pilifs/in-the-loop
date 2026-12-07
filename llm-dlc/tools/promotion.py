@@ -844,7 +844,7 @@ def publish_pending(s: Services, state: dict, doc: dict, folder: Path) -> dict:
 
 
 def tests_checkout(s: Services, head: str) -> Path:
-    """The promotions' own workspace (promote.py's candidate), with its working copy on the frozen commit: where the
+    """The promotions' own workspace (the jj workspace named `promote`), with its working copy on the frozen commit: where the
     default run is made when no passed run covers the tree. It holds no one's work."""
     root = promotion_records.candidate_workspace(s, head)
     run = lambda *a: subprocess.run([s.repo.JJ, "--quiet", *a], cwd=root, capture_output=True, text=True, timeout=1800)
@@ -1395,8 +1395,8 @@ def _asked(s: Services, target: dict, there: dict, dry: bool, skipped: str | Non
         answer, why = one_update(s, main)
         if answer in ("no", "refused"):
             blockers += 1
-            whole = (f"{REMOTE} does not take `{MAIN}` and the tag in one update ({why}), and this writer moves both or neither. The earlier "
-                     f"writer (`sync.py promote`) is the way to promote to this remote" if answer == "no" else
+            whole = (f"{REMOTE} does not take `{MAIN}` and the tag in one update ({why}), and this writer moves both or neither. Enable atomic "
+                     f"push support on the remote before retrying" if answer == "no" else
                      f"{REMOTE} let no push be prepared ({why})")
             view += f"BLOCKS: {whole}. Asked before anything is published.\n"
         else:

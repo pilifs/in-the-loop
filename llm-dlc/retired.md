@@ -146,6 +146,11 @@ outdated.
   `llm-dlc/tools/test_contribute.py`
 - **Removed in:** change `vwytpwxyvmrr` (2026-11-27)
 
-## The earlier promotion writer
+### The earlier promotion writer
 
-Retired on 2026-12-07. `sync.py release --rev REV` publishes the selected develop commit and its promotion tag. `release show REV` reads the earlier writer’s summary from its record commit, and `release inventory --of ID` compares a saved inventory. For the former implementation, read `llm-dlc/tools/promote.py` at `2b09d29fbdfc`.
+- **Status:** retired
+- **What it was:** the candidate-workspace writer that committed the publication record on top of the frozen revision and merged it back into develop.
+- **Replaced by:** `sync.py release --rev REV`. Read an earlier summary with `release show REV`, and compare an archived inventory with `release inventory --of ID`.
+- **Names:** `sync.py promote`, `promote.py`
+- **Files:** `llm-dlc/tools/promote.py`
+- **Removed in:** change `npoznkptymox` (2026-12-07). Its parent holds the earlier writer.

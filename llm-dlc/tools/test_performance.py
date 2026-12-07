@@ -31,13 +31,14 @@ import promotion
 import redaction_rules
 import redactor
 import sync
+import trace_uploader
 import transfers
 from redaction_rules import EMAIL_RE, WIN_USER_RE, email_spans
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 # No test reaches R2: the real token file, if this machine has one, is never read.
-sync.R2_CREDENTIALS = Path(tempfile.gettempdir()) / "llm-traces-tests-no-r2-credentials"
+trace_uploader.R2_CREDENTIALS = Path(tempfile.gettempdir()) / "llm-traces-tests-no-r2-credentials"
 
 USER = "qzuser"
 SECRET = "made" + "up" + "-local-" + "value-0001"
@@ -1280,7 +1281,7 @@ class Fingerprints(unittest.TestCase):
 
     TOOLS = Path(__file__).resolve().parent
     SOURCES = ("sync.py", "redactor.py", "redaction_rules.py", "measure.py", "metrics.py", "loop_stats.py",
-               "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "transfers.py", "transfer_budget.py", "artifacts.py", "policy_client.py", "detections.py")
+               "trace_uploader.py", "trace_literals.py", "trace_publisher.py", "trace_publication.py", "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "transfers.py", "transfer_budget.py", "artifacts.py", "policy_client.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
         tree = ast.parse((self.TOOLS / name).read_text())
@@ -1370,7 +1371,7 @@ class Fingerprints(unittest.TestCase):
         self.assertEqual(self.fingerprints(None), before)  # by content, not by path
         for edited, redactor_changes, tools_change in (("sync.py", False, True), ("sync_commands/scan.py", False, True), ("metrics.py", False, True),
                                                      *((name + ".py", False, True) for name in ("repo_context", "git_objects", "served_logs",
-                                                                                              "trace_store", "decisions_store", "sync_interfaces")),
+                                                                                              "trace_store", "decisions_store", "sync_interfaces", "trace_publisher", "trace_uploader", "trace_literals")),
                                                        ("measure.py", False, False), ("redactor.py", True, False),
                                                        ("redaction_rules.py", True, False)):
             after = self.fingerprints(edited)
@@ -2549,7 +2550,7 @@ class Uploads(unittest.TestCase):
             response = mock.MagicMock(status=200)
             response.__enter__.return_value = response
             return response
-        return [mock.patch.object(sync, "R2_CREDENTIALS", creds),
+        return [mock.patch.object(trace_uploader, "R2_CREDENTIALS", creds),
                 mock.patch.object(sync.urllib.request, "urlopen", side_effect=urlopen),
                 mock.patch.object(sync, "wrangler_put", side_effect=AssertionError("wrangler used with an R2 token"))]
 

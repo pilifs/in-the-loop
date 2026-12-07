@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for promotion.py: the release inventory as a function of the frozen Git range and the recorded facts, on a real
-jj repository with a bare git remote and a private archive on disk (test_promote's fixture). Every value is made up.
+jj repository with a bare git remote and a private archive on disk (the shared promotion fixture). Every value is made up.
 Run: python3 llm-dlc/tools/test_promotion.py"""
 from __future__ import annotations
 
@@ -129,10 +129,11 @@ class Inventory(Promotion):
         promotion.record_publication(sync.services(), SESSION, LOG, "public", url=url, verified_how="read back through the CDN and hashed")
         self.assertEqual(sync.load_manifest(SESSION)["logs"][LOG]["url"], url)  # read from the fact: the manifest on disk has none
         bucket = mock.Mock()
-        with mock.patch.object(sync.R2Client, "configured", staticmethod(lambda: True)), \
-                mock.patch.object(sync.R2Client, "from_file", classmethod(lambda cls, path=None: bucket)), \
+        with mock.patch.object(sync, "R2Client", autospec=True) as transport, \
                 mock.patch.object(sync, "purge_url", lambda url: None), mock.patch.object(sync, "UPLOADS", Path(self.tmp.name) / "uploads.json"), \
                 contextlib.redirect_stdout(io.StringIO()):
+            transport.configured.return_value = True
+            transport.from_file.return_value = bucket
             self.assertEqual(sync.cmd_unpublish([SESSION, LOG]), 0)
         bucket.delete.assert_called_once()
         # Until 2026-12-02 only a withdrawal with a reason was recorded: the fact of the upload stayed the latest, every

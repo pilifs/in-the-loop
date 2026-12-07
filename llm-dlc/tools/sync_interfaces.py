@@ -15,6 +15,8 @@ import subprocess
 
 @dataclass(frozen=True)
 class Repository:
+    push_revisions: Callable
+    repo_web_url: Callable
     COMMIT_TEMPLATE: str
     JJ: str
     REPO: Path
@@ -41,6 +43,8 @@ class Repository:
 
 @dataclass(frozen=True)
 class LocalState:
+    remember_marked: Callable
+    tools_digest: Callable
     Ambiguous: type[Exception]
     Busy: type[Exception]
     CHECK_CACHE: Path
@@ -122,8 +126,41 @@ class Decisions:
 
 @dataclass(frozen=True)
 class Traces:
+    regenerate_projections: Callable[[], int]
+    delete_log: Callable[[str, str], None]
+    CHANGES: Path
+    DECISIONS: Path
+    LOGS_PUBLISHED: str
+    LOOP_SUMMARIES: Path
+    PRICING: Path
+    RECORD_MESSAGE: str
+    SESSION_NOTES: Path
+    SUMMARY_TEMPLATE: Path
+    TRACES_README_TEMPLATE: Path
+    blocks: Callable
+    cmd_upload: Callable
+    edited_paths: Callable
+    metrics_files: Callable
+    promotion_watermark: Callable
+    publication_gate: Callable
+    publishes_runs: Callable
+    put_log: Callable
+    remote_matches: Callable
+    render_loops: Callable
+    render_rollup: Callable
+    render_traces_readme: Callable
+    served: Callable
+    session_dir: Callable
+    session_metrics: Callable
+    store_log: Callable
+    text_of: Callable
+    turns_of: Callable
+    verification_jobs: Callable
+    wrangler_get: Callable
+    wrangler_holds: Callable
+    wrangler_put: Callable
     CDN_BUCKET: str
-    CDN_DIR: str
+    CDN_DIR: Path
     CHANGES_README: Path
     CONFLICT_MARKER_RE: re.Pattern
     GZIP_LEVEL: int
@@ -132,7 +169,6 @@ class Traces:
     INDEX_END: str
     METRICS_ROLLUP: Path
     NODE: str
-    R2Client: Callable
     REHEARSAL_CHECKOUT: str
     REHEARSAL_MARK: str
     SCHEMA: str
@@ -204,6 +240,8 @@ class Traces:
 
 @dataclass(frozen=True)
 class Operations:
+    checked_files: Callable
+    journal_update: Callable
     adopt_logs: Callable
     adopt_outside_view: Callable
     beside: Callable

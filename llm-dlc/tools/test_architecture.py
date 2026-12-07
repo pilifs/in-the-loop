@@ -293,6 +293,41 @@ class ImportLayers(unittest.TestCase):
         self.assertTrue(increases({"cyclic": ["a -> b"]}, {"cyclic": ["b -> a"]}))
         self.assertFalse(increases({"deferred": {"a": 2}}, {"deferred": {"a": 1}}))
 
+    def test_storage_credentials_have_only_their_transport_archive_and_redaction_readers(self):
+        # Include path construction and imports through an alias as well as calls to the reader.
+        protected = {"R2_CREDENTIALS", "PURGE_TOKEN", "WRANGLER_CONFIGS", "ORIGINALS_CREDENTIALS",
+                     "read_r2_credentials", "cloudflare-token", "r2-credentials", "r2-originals-*",
+                     "r2-originals-writer", "r2-originals-reader", ".wrangler"}
+        readers = set()
+        for path in LAYERS.parent.rglob("*.py"):
+            if path.name.startswith("test_"):
+                continue
+            tree = ast.parse(path.read_bytes())
+            parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                    names = {node.value, *node.value.split("/")}
+                elif isinstance(node, ast.ImportFrom):
+                    names = {alias.name for alias in node.names}
+                else:
+                    names = {getattr(node, "id", None), getattr(node, "attr", None)}
+                if names & protected:
+                    readers.add(path.relative_to(LAYERS.parent).as_posix())
+                if "R2Client" in names and path.name != "trace_uploader.py":
+                    parent = parents.get(node)
+                    call = parents.get(parent)
+                    base = isinstance(parent, ast.ClassDef) and node in parent.bases
+                    transport = (isinstance(parent, ast.keyword) and parent.arg == "client" and isinstance(call, ast.Call)
+                                 and ast.unparse(call.func) in {"trace_uploader.delete_log", "trace_uploader.put_log",
+                                                               "trace_uploader.upload_jobs"})
+                    self.assertTrue(path.name == "sync.py" and (base or transport), str(path))
+                if "storage_literals" in names and path.name != "trace_literals.py":
+                    scope = parents.get(node)
+                    while scope and not isinstance(scope, ast.FunctionDef):
+                        scope = parents.get(scope)
+                    self.assertTrue(path.name == "sync.py" and scope and scope.name == "personal_literals", str(path))
+        self.assertEqual(readers, {"trace_uploader.py", "trace_literals.py", "artifacts.py"})
+
     def test_only_the_store_writes_the_queue_file_and_lifecycle_fields(self):
         cases = ["(root / QUEUE).write_bytes(b'x')", "p = root / 'queue.json'\np.open('w')",
                  "entry['awaiting']['settled'] = {}", "entry['done'].append('domain-land')",

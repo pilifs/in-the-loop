@@ -3,10 +3,6 @@ from __future__ import annotations
 
 from sync_interfaces import Services
 
-import os
-import subprocess
-import transfer_budget as transfers
-
 import sys
 import re
 
@@ -31,21 +27,11 @@ def run(services: Services, args: list[str]) -> int:
             print(f"ERROR {e}", file=sys.stderr)
             return 1
     url = services.traces.log_url(sid, sha)
-    if services.traces.R2Client.configured():
-        try:
-            services.traces.R2Client.from_file().delete(services.traces.CDN_BUCKET, f"raw-traces/{sid}/{sha}.jsonl.gz")
-        except (OSError, RuntimeError, ValueError) as e:
-            print(f"ERROR {e}", file=sys.stderr)
-            return 1
-    else:
-        with transfers.budget().admit("wrangler", "DELETE", write=True):
-            r = subprocess.run([services.traces.NODE, str(services.traces.WRANGLER), "r2", "object", "delete",
-                                f"{services.traces.CDN_BUCKET}/raw-traces/{sid}/{sha}.jsonl.gz", "--remote"],
-                               cwd=services.traces.CDN_DIR, capture_output=True, text=True, timeout=300,
-                               env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
-        if r.returncode != 0:
-            print(f"ERROR wrangler r2 object delete failed:\n{r.stdout}{r.stderr}", file=sys.stderr)
-            return 1
+    try:
+        services.traces.delete_log(sid, sha)
+    except (OSError, RuntimeError, ValueError) as e:
+        print(f"ERROR {e}", file=sys.stderr)
+        return 1
     try:
         services.traces.purge_url(url)
     except (OSError, RuntimeError) as e:

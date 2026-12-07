@@ -1156,6 +1156,7 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 
 ### VF-069: an agent's wait loop matches its own command line in pgrep and never ends; a hung run needs the user
 
+- **Retired (2026-12-07, change `npoznkpt`):** this entry names `sync.py promote`, which is no longer in the repository. See [`llm-dlc/retired.md#The earlier promotion writer`](../llm-dlc/retired.md#The earlier promotion writer) for what replaced it and the last commit that has it.
 - **Status**: open. It needs a robust way to wait, a rule in the operating notes, and a sanctioned way for the watcher to clear a hung wait.
 - **Raised**: 2026-11-25 by the watcher, from the advisor's draft, at the user's request, after the m01-m10 setup run hung.
 - **What happened.**
@@ -2599,6 +2600,7 @@ that did not execute can also cause refusal.
 
 ### VF-095: show which build bytes changed, where missing traces live, and what a throwing call produced
 
+- **Retired (2026-12-07, change `npoznkpt`):** this entry names `promote.py`, which is no longer in the repository. See [`llm-dlc/retired.md#The earlier promotion writer`](../llm-dlc/retired.md#The earlier promotion writer) for what replaced it and the last commit that has it.
 - **Status**: closed 2026-12-01. The three changes are `wznknxkolyuo`, `yvqvyrrvmozn` and `ntuvlyxzvnmt`. The T05.4 verification passed on `1ee50f71190e`, and the watcher collected its result in jj change `yvwkllpyztkl`.
 - **Raised**: 2026-12-01, from the JUnit #5839 PR review, the promotion dry run for `086f91cab058`, and the Spring Boot T05 comparison. In each case the run had evidence that the shared tool left a reviewer to recover separately.
 
