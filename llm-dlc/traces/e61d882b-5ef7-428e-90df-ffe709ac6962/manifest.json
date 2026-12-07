@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T10:11:10.380Z",
-  "duration_seconds": 1719207,
+  "ended": "2026-12-07T10:15:37.942Z",
+  "duration_seconds": 1719474,
   "stats": {
-    "turns": 627,
-    "api_calls": 6835,
-    "tool_calls": 5959,
+    "turns": 628,
+    "api_calls": 6840,
+    "tool_calls": 5965,
     "tool_errors": 49,
     "compactions": 22,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 115971,
-      "output_tokens": 4430342,
-      "cache_read_input_tokens": 2308923345,
-      "cache_creation_input_tokens": 13388859
+      "input_tokens": 115983,
+      "output_tokens": 4434902,
+      "cache_read_input_tokens": 2311213461,
+      "cache_creation_input_tokens": 13394926
     }
   },
   "tools": {
-    "Bash": 5303,
-    "SendMessage": 247,
+    "Bash": 5307,
+    "SendMessage": 249,
     "Edit": 114,
     "Write": 81,
     "Read": 80,
@@ -468,24 +468,24 @@
     {
       "index": 22,
       "started": "2026-12-06T12:27:25.093Z",
-      "ended": "2026-12-07T10:11:10.380Z",
-      "turns": 16,
-      "api_calls": 280,
+      "ended": "2026-12-07T10:15:37.942Z",
+      "turns": 17,
+      "api_calls": 285,
       "usage": {
-        "input_tokens": 718,
-        "output_tokens": 190659,
-        "cache_read_input_tokens": 86728106,
-        "cache_creation_input_tokens": 437903
+        "input_tokens": 730,
+        "output_tokens": 195219,
+        "cache_read_input_tokens": 89018222,
+        "cache_creation_input_tokens": 443970
       },
-      "peak_context_tokens": 455657
+      "peak_context_tokens": 461724
     }
   ],
   "log": {
-    "sha256": "5421f7926312d44593befa6fcfe7191a64ccd21e3305645f1024279f6842d8a1",
-    "bytes": 119736149,
-    "lines": 58237,
-    "gzip_bytes": 20260845,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/5421f7926312d44593befa6fcfe7191a64ccd21e3305645f1024279f6842d8a1.jsonl.gz"
+    "sha256": "cd2c7c7a661e1bde9d51969387dfcb32da1230c8b42aab23abfb45ce5c74555d",
+    "bytes": 119832465,
+    "lines": 58295,
+    "gzip_bytes": 20273735,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/cd2c7c7a661e1bde9d51969387dfcb32da1230c8b42aab23abfb45ce5c74555d.jsonl.gz"
   },
   "subagents": [
     {
@@ -31601,6 +31601,22 @@
       "summary": "Split the user's storage and merge-intake fast-follow into two briefs",
       "body": "At the user's word (2026-12-07), ~/code/scripts/analysis/in-the-loop-storage-and-merge-intake-fast-follow.md is split into in-the-loop-storage-fast-follow-brief.md (three storage replays: Commons Lang #1635 concurrent readers, Commons Numbers #225 recovery by key, Guava #8921 interrupted attempt and cleanup; to run after in-the-loop-proof-storage-current-drive) and in-the-loop-merge-intake-fast-follow-brief.md (six merges discovered from three repository windows: Jackson Core #1772/#1769, Commons Text #770/#768, JSON-java #1078/#1083; to run after in-the-loop-continuous-merged-pr-verification, with Fable case forks of its parent). The user's text is kept; each brief takes its own row, section, references and stopping-point items, and says where its other half is.",
       "log_sha256": "5421f7926312d44593befa6fcfe7191a64ccd21e3305645f1024279f6842d8a1"
+    },
+    {
+      "change_id": "wutrontyyzqpuorzwrxryxrqlvmvvwzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's split of the storage and merge-intake fast-follow into two briefs",
+      "body": "Brings change zmrqxponklts (e593d9dccef3) onto the default line: it adds llm-dlc/loops/in-the-loop-storage-fast-follow-brief.md and llm-dlc/loops/in-the-loop-merge-intake-fast-follow-brief.md, the user's fast-follow brief split in two, so that each can be queued right after its parent capability. The one conflict was the advisor session's trace manifest, taken from the advisor's side; the generated trace files were regenerated.",
+      "log_sha256": "80c6d1ae6a0486309bb8125c6cb42f348231cc20354314b20d0f0e9a73edc4ae"
+    },
+    {
+      "change_id": "vvxvxpnzlkvlwrqywpwyppopsnwoosxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the two storage and merge-intake follow-up briefs as hardening briefs",
+      "body": "At the user's word (2026-12-07), for consistency with the other hardening briefs: in-the-loop-storage-fast-follow-brief.md becomes in-the-loop-storage-hardening-brief.md and in-the-loop-merge-intake-fast-follow-brief.md becomes in-the-loop-merge-intake-hardening-brief.md, both here and in ~/code/scripts/analysis/. Their titles read Hardening, and each names the other by its new file. The content is otherwise unchanged; neither had been queued yet.",
+      "log_sha256": "cd2c7c7a661e1bde9d51969387dfcb32da1230c8b42aab23abfb45ce5c74555d"
     }
   ],
   "logs": {
@@ -32562,9 +32578,9 @@
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/311c93e0fe79378c3ef2ed4498dcbe87093342aeedd65cbcd305d137e45bb1ea.jsonl.gz"
     },
     "312f99a4dbf0d208bee20b034816c4cabb8226ce45170998c663fcb6cd2b9e81": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 119598051,
+      "lines": 58185,
+      "gzip_bytes": 20240050,
       "url": null
     },
     "3175e6511317a85651acb3499a90fa09f2035e7310e4126befca0ac088348e83": {
@@ -34431,6 +34447,12 @@
       "gzip_bytes": 18023766,
       "url": null
     },
+    "80c6d1ae6a0486309bb8125c6cb42f348231cc20354314b20d0f0e9a73edc4ae": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "813fbb094b5f2ef94537cd8611d8ef48518c9517e22f9190805b335ffb271051": {
       "bytes": 101867565,
       "lines": 49453,
@@ -36184,6 +36206,12 @@
       "lines": 48530,
       "gzip_bytes": 16911313,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/cd09e969d895463660db810813899e7c877c939ef66fe98e6bce38014ba4df43.jsonl.gz"
+    },
+    "cd2c7c7a661e1bde9d51969387dfcb32da1230c8b42aab23abfb45ce5c74555d": {
+      "bytes": 119832465,
+      "lines": 58295,
+      "gzip_bytes": 20273735,
+      "url": null
     },
     "cd5b8230947c6d20629f8d303584f7298cf979ca1b47e2afbf699e74a2d8cc61": {
       "bytes": 39214055,
