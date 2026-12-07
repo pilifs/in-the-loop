@@ -88,7 +88,7 @@ POLICY_NOTE = ("the case is neither retried nor rerouted to another model or cli
 # every member of the family (`brief_queue.py families set KEY members.PHASE.FIELD=VALUE`), a round's declaration for
 # its round (`settings`), and a position for itself. The setup phase's client is the setup tool's own.
 PHASE_FIELDS = {"generate": ("client", "model", "effort"), "setup": ("model", "effort"),
-                "domain": ("client", "model", "effort", "session", "forkLife")}
+                "domain": ("client", "model", "effort", "session", "forkLife", "openCases")}
 SETTING_KEYS = {("generate", "client"): "generateClient", ("generate", "model"): "generate", ("generate", "effort"): "generateEffort",
                 ("setup", "model"): "setup", ("setup", "effort"): "setupEffort",
                 ("domain", "client"): "client", ("domain", "model"): "model", ("domain", "effort"): "effort"}
@@ -137,6 +137,8 @@ def checked_settings(value, what: str) -> dict:
                 raise Problem(f"{what}: domain.session is `fresh` (a session of the case's own), `family` (the family's proving "
                               f"session for the phase's client), `{PARENT_FORK}` (that session, started as a compacted fork of "
                               f"the parent brief's own) or a proving session's key (FAMILY/CLIENT), not {given!r}")
+            if field == "openCases" and given not in ("1", "2"):
+                raise Problem(f"{what}: domain.openCases is 1 or 2")
             if field == "forkLife" and given not in FORK_LIVES:
                 raise Problem(f"{what}: domain.forkLife is `round` (each round forks the parent afresh, and its fork is closed "
                               f"when the round seals) or `brief` (one fork serves all the brief's rounds), not {given!r}")

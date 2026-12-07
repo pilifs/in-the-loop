@@ -14,7 +14,7 @@ member may therefore name the session its domain phase works in (`settings.domai
 
 A proving session lives in one jj workspace of its own (a session is continued where its client keeps it), and
 has one turn at a time: a case's domain run is a turn of it, started when no other case's domain phase is open in
-it (started and not landed). A case whose session is busy waits, and holds nobody up; the cases that wait are the
+it (started and neither landed nor checkpointed while waiting for jobs). A case whose session is busy waits, and holds nobody up; the cases that wait are the
 session's inbox, in the queue's order. Each turn is the case's own run, with the case's own workspace marker (the
 start replaces the marker of the turn before: single_run.claim_workspace), record, landing and cost, so a round's
 seal and receipts read as they did. A case that shares a session is labelled `assisted`: the session knows the
@@ -67,6 +67,7 @@ from __future__ import annotations
 import hashlib
 
 import dead_letter
+import rounds
 
 HISTORY = 60   # how many turns a session's record keeps (each case's run has its own record of every one)
 PREFIX = "proof-line-proving-"
@@ -75,6 +76,12 @@ PREFIX = "proof-line-proving-"
 def key_of(entry: dict) -> str | None:
     """The proving session a case's domain phase works in, or None for a session of its own."""
     return (entry.get("member") or {}).get("proving")
+
+
+def open_cases(entry: dict) -> int:
+    """How many PRs this owner may have unfinished. Zero for the ordinary single-case protocol."""
+    settings = (entry.get("member") or {}).get("settings") or {}
+    return int(settings.get("domain", {}).get("openCases", 0))
 
 
 def forks(entry: dict) -> dict | None:
@@ -170,7 +177,7 @@ def open_turn(data: dict, key: str, but: dict | None = None) -> dict | None:
     in the session's workspace and may still return. Either way no other turn begins. A turn that will never land
     (`left`) is not open."""
     for entry in dead_letter.everywhere(data):
-        if entry is but or key_of(entry) != key or not _turn_open(entry) or left(data, entry):
+        if entry is but or key_of(entry) != key or entry.get("jobCheckpoint") or not _turn_open(entry) or left(data, entry):
             continue
         return entry
     return None
@@ -182,12 +189,46 @@ def inbox(data: dict, key: str, steps_due) -> list[str]:
             and steps_due(e) == "domain-start"]
 
 
-def busy(data: dict, entry: dict) -> str | None:
+def busy(data: dict, entry: dict, waiting: set[str] | None = None) -> str | None:
     """Why ENTRY's domain phase does not start now, or None: another case has the turn of its proving session."""
     key = key_of(entry)
-    other = open_turn(data, key, entry) if key else None
+    if not key:
+        return None
+    limit = open_cases(entry)
+    occupied = [e for e in dead_letter.everywhere(data)
+                if key_of(e) == key and _turn_open(e) and not left(data, e)]
+    other = next((e for e in occupied if e is not entry and not e.get("jobCheckpoint")), None)
+    # A checkpointed case keeps its place, its session and its round. Never resume a closed
+    # session, even if a different one has since taken the same key.
+    checkpoint = entry.get("jobCheckpoint")
+    if limit and _turn_open(entry):
+        expected = (checkpoint or forks(entry) or {}).get("session")
+        if expected and (expected != session_for(data, key) or flag_of(data, expected)):
+            return "the proving session that owns this PR is closed"
+        if checkpoint and left_behind(data, key):
+            return "the proving workspace holds another abandoned turn; its checkpointed PR needs attention"
+    for e in occupied:
+        if e is entry:
+            continue
+        if e.get("jobCheckpoint") and (not limit or e["member"].get("parent") != entry["member"].get("parent")):
+            return "another PR owns a checkpoint in this proving session"
+        if limit and not _turn_open(entry):
+            domain = entry["member"]["settings"]["domain"]
+            previous = ((e["member"].get("settings") or {}).get("domain") or {})
+            if e.get("jobCheckpoint") and previous.get("model") != domain.get("model"):
+                return "the checkpointed PR owns this model session"
+            clash = rounds.overlap((e.get("work") or {}).get("writes") or [], (entry.get("work") or {}).get("writes") or [])
+            if clash:
+                return f"the open PR {e['name']} still owns the shared write to {clash[0][0]}"
+    if limit and not _turn_open(entry) and len(occupied) >= limit:
+        return f"proving session {key} has {len(occupied)} open cases (limit {limit})"
     if other is None:
         return None
+    if (limit == open_cases(other) == 2 and session_for(data, key) and not other.get(dead_letter.LIST)
+            and entry["member"].get("parent") == other["member"].get("parent")
+            and entry["member"]["settings"]["domain"].get("model") == other["member"]["settings"]["domain"].get("model")
+            and (other["name"] in waiting if waiting is not None else bool(other.get("waiting")))):
+        return None  # the dispatcher must land the other run's committed progress before switching
     mark = other.get(dead_letter.LIST)
     if mark:
         why = (mark.get("blocker") or {}).get("why") or "set aside in the dead-letter list"
@@ -305,7 +346,8 @@ def began(data: dict, key: str, entry: dict, run: str, session: str | None, *, c
 
 def _free(data: dict, key: str) -> bool:
     """Whether the key's session can be ended now: no case has a turn open in it."""
-    return open_turn(data, key) is None
+    return not any(key_of(e) == key and _turn_open(e) and not left(data, e)
+                   for e in dead_letter.everywhere(data))
 
 
 def retire(data: dict, key: str, *, why: str, at: str) -> dict | None:
@@ -453,7 +495,7 @@ def left_behind(data: dict, key: str) -> list[tuple[str, str]]:
         return []
     here, counted, rows = workspace_of(data, key), set(rec.get("leftBehind") or []), []
     for entry in dead_letter.everywhere(data):
-        if key_of(entry) != key or not _turn_open(entry) or entry["name"] in counted:
+        if key_of(entry) != key or not _turn_open(entry) or entry.get("jobCheckpoint") or entry["name"] in counted:
             continue
         why = left(data, entry)
         turn = next((t for t in reversed(rec.get("turns") or []) if t.get("entry") == entry["name"]), None)
@@ -494,6 +536,8 @@ def view(data: dict, steps_due) -> list[dict]:
                      **({"turn": {"entry": turn["name"], "run": (turn.get("runs") or {}).get("domain"),
                                   **({"setAside": aside.get("why") or "set aside in the dead-letter list"} if turn.get(dead_letter.LIST) else {})}}
                         if turn else {}),
+                     "jobCheckpoints": [e["name"] for e in dead_letter.everywhere(data)
+                                        if key_of(e) == key and e.get("jobCheckpoint") and not left(data, e)],
                      "inbox": inbox(data, key, steps_due),
                      **({"closed": rec["closed"]} if rec.get("closed") else {}),
                      **({"flags": rec["flags"]} if rec.get("flags") else {}),

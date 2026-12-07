@@ -483,12 +483,19 @@ def member_settings(q, data: dict, child: dict, family: str, member: dict, paren
         for field in fields:
             if named_ := said(phase, field):
                 value, where = named_
+            elif field == "openCases":
+                if not forks or table[phase].get("forkLife") != "brief":
+                    continue
+                value, where = "2", "the brief-lived PR owner may overlap two cases"
             elif field == "session":
                 value, where = "fresh", "the default: a session of its own"
             elif field == "forkLife":
                 if not forks:
                     continue   # no fork, no life: a member of any other session has no such setting
-                value, where = "round", "the default: each round forks its parent afresh"
+                if said("domain", "openCases"):
+                    value, where = "brief", "the PR owner continues across its brief"
+                else:
+                    value, where = "round", "the default: each round forks its parent afresh"
             elif phase == "domain" and follows:
                 value, where = follows[field], f"its parent {parent}: a case of a forked session follows the brief it was forked from"
             else:
@@ -555,6 +562,12 @@ def resolve_member(q, data: dict, child: dict, family: str, member: dict, view: 
         session = table["domain"]["session"] = "fresh"
         origin["domain"]["session"] = (f"its view {view.get('name')} is `{view['mode']}`: a session of its own, whatever the "
                                        f"family {family} says for its members")
+    if "openCases" in table["domain"]:
+        if view.get("mode") == "blind" and session == "fresh":
+            table["domain"].pop("openCases")
+            origin["domain"].pop("openCases")
+        elif session != rounds.PARENT_FORK or table["domain"].get("forkLife") != "brief":
+            raise families.Problem("domain.openCases needs a parent-fork with brief lifetime")
     client = table["domain"]["client"]
     if session == rounds.PARENT_FORK:
         follows = parent_domain(q, data, parent)
@@ -577,7 +590,7 @@ def resolve_member(q, data: dict, child: dict, family: str, member: dict, view: 
         if not own and key not in (data.get("proving") or {}):
             raise families.Problem(f"no proving session {key} is on record ({', '.join(sorted(data.get('proving') or {})) or 'none is'}): "
                                    f"`family` names this family's own, which is started with its first case")
-    named = {phase for phase, fields in origin.items() if any(where != "its kind's settings" for f, where in fields.items() if f not in ("session", "forkLife"))}
+    named = {phase for phase, fields in origin.items() if any(where != "its kind's settings" for f, where in fields.items() if f not in ("session", "forkLife", "openCases"))}
     wrong = rounds.triple_problems(table, q.single_run.agent_client.plan, q.single_run.SETUP_CLIENT, named)
     if wrong:
         raise families.Problem(f"{'; '.join(wrong)}. What the family and the round say for a phase names a client, a model and "

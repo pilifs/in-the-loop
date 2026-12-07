@@ -3194,6 +3194,7 @@ class WhatTheRecordsOfARoundAndOfASessionSay(unittest.TestCase):
         belongs to a different project comparison`), which no test saw: each stood in for the start. Here the real
         start runs up to that check, in a folder of this test's, and is cut off behind it."""
         import argparse
+        import subprocess
         import tempfile
         import assembly_records
         import run_common
@@ -3210,6 +3211,8 @@ class WhatTheRecordsOfARoundAndOfASessionSay(unittest.TestCase):
         marker = folder / "verification/.state/assembly-worker"
         case = lambda n: f"verification/projects/made/up/{n}/{PARENT_PIN}-{FIX_PIN}"     # noqa: E731
         at_work = []
+        dirty = []
+        self.enterContext(mock.patch.object(run_common, "jj", side_effect=lambda *a: subprocess.CompletedProcess(a, 0, stdout="\n".join(dirty))))
 
         def start(name: str, number: int, workspace: str) -> str:
             a = argparse.Namespace(prompt="prove it", prompt_file=None, continue_file=None, session=None, fork=None, workspace=workspace, brief=None,
@@ -3237,6 +3240,10 @@ class WhatTheRecordsOfARoundAndOfASessionSay(unittest.TestCase):
         self.assertIn("is at work for another case (pid 4242): a proving session has one turn at a time", start("pr-up-14-brief", 14, shared))
         self.assertEqual(json.loads(marker.read_text())["case"], case(13))
         del at_work[:]
+        dirty.append("unfinished-proof.py")
+        self.assertIn("previous turn's work is not known to be clean", start("pr-up-14-brief", 14, shared))
+        self.assertEqual(json.loads(marker.read_text())["case"], case(13))
+        dirty.clear()
         # A case's own workspace belongs to that case, as before.
         self.assertEqual(start("pr-up-15-brief", 15, "proof-line-0123456789abcdef01"), "this workspace belongs to a different project comparison")
         self.assertEqual(json.loads(marker.read_text())["case"], case(13))

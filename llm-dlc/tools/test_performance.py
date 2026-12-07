@@ -1236,7 +1236,7 @@ class SyncFixture(unittest.TestCase):
                         mock.patch.object(sync, "claude_project_dir", return_value=self.src),
                         mock.patch.object(sync, "Redactor", MadeUpRedactor),
                         mock.patch.object(sync, "write_index"),
-                        mock.patch.dict(sync.os.environ, {"CLAUDE_CODE_SESSION_ID": ""}),
+                        mock.patch.dict(sync.os.environ, {"CLAUDE_CODE_SESSION_ID": "", "CODEX_THREAD_ID": ""}),
                         mock.patch("sys.stdout", io.StringIO())]
         for p in self.patches:
             p.start()

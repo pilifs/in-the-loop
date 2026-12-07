@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import sys
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -24,6 +25,8 @@ import round_handoff
 import rounds
 import single_run
 from test_round_handoff import FABLE, Campaign, position
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 REAL_STEP = brief_queue.step   # before any test stands in for it
 
@@ -91,6 +94,98 @@ class Forks(Campaign):
 
     def receipt(self, parent: str, round_: str) -> dict:
         return json.loads((self.root / self.named(parent)["rounds"][round_]["results"]).read_text())
+
+
+class OwnedPullRequests(Forks):
+    @cost("tool")
+    def test_a_waiting_pr_hands_the_fork_to_a_second_pr_then_continues_its_own_run(self):
+        parent = self.product("campaign-brief.md")
+        self.poll()
+        self.forking(parent, "members.domain.openCases=2")
+        self.delegate(parent, "1", [position("alpha", 11), position("beta", 12), position("gamma", 13)])
+        self.hand_off(parent)
+        runs = [f"pr-up-{n}-brief" for n in (11, 12, 13)]
+
+        def reach(run, leg=1):
+            record = single_run.Run(self.root, run)
+            for _ in range(25):
+                self.poll()
+                if record.running() and len(record.read()["legs"]) == leg:
+                    return record
+                for active in self.running():
+                    if active not in runs:
+                        self.end(active)
+            self.fail(f"{run} never started leg {leg}")
+
+        a = reach(runs[0])
+        self.job_out[a.name] = ["job-a"]
+        self.end(a.name)
+        # The landing command enforces the case scope and cleanliness. A refusal cannot
+        # reassign the checkout or mark A done. Let other phases finish while A waits.
+        actual_tool = brief_queue.run_tool
+        refused = []
+        def fail_checkpoint(root, command, name, *args):
+            if command == "land" and name == a.name:
+                refused.append(name)
+                raise brief_queue.Problem("uncommitted case work")
+            return actual_tool(root, command, name, *args)
+        with mock.patch.object(brief_queue, "run_tool", fail_checkpoint):
+            for _ in range(12):
+                self.poll()
+                if refused:
+                    break
+                for active in self.running():
+                    self.end(active)
+        self.assertTrue(refused)
+        self.assertNotIn("jobCheckpoint", self.named(a.name))
+        self.assertNotIn(runs[1], self.domain_runs())
+        b = reach(runs[1])
+        first = self.named(a.name)
+        self.assertEqual(first["jobCheckpoint"]["session"], b.read()["session"])
+        self.assertNotIn("domain-land", first["done"])
+        self.assertIn(a.name, self.landed)
+        self.assertEqual(self.session_of(a.name), self.session_of(b.name))
+        # A's result arriving during B's turn cannot replace B's workspace marker.
+        self.job_out[a.name] = []
+        self.poll()
+        self.assertFalse(a.running())
+        self.assertTrue(b.running())
+        self.job_out[a.name] = ["job-a"]
+        self.job_out[b.name] = ["job-b"]
+        self.end(b.name)
+        self.poll()
+        self.assertNotIn(runs[2], self.domain_runs(), "only two unfinished PRs")
+
+        self.job_out[a.name] = []
+        reach(a.name, 2)
+        self.assertNotIn("jobCheckpoint", self.named(a.name))
+        self.assertIn("jobCheckpoint", self.named(b.name))
+        a.continuation(a.read()).touch()
+        self.end(a.name)
+        self.policy(maxStarts=1)
+        self.poll()
+        self.assertFalse(a.running(), "a technical continuation respects the model budget")
+        self.policy(maxStarts="unlimited")
+        commit = brief_queue.commit
+
+        def interrupted(root, paths, title, body):
+            if title == "Record the continued project phase":
+                raise InterruptedError("watcher stopped after the leg started")
+            return commit(root, paths, title, body)
+
+        with mock.patch.object(brief_queue, "commit", interrupted):
+            self.poll()
+        reach(a.name, 3)
+        ledger = self.data()["assemblyLedger"]["admissionLog"]
+        self.assertEqual(sum(r.get("continuation") == "owner-2" and r["run"] == a.name for r in ledger), 1)
+        self.assertFalse(a.continuation(a.read()).exists(), "a technical continuation was for one leg")
+        self.end(a.name)
+        self.job_out[b.name] = []
+        self.drain()
+        self.assertEqual(len(self.receipt(parent, "1")["members"]), 3)
+        self.assertEqual(len({self.session_of(run) for run in runs}), 1)
+        self.assertEqual(len(self.named(parent)["phases"]), 1, "one parent return for the whole batch")
+        self.assertEqual(self.named(a.name)["member"]["settings"]["domain"]["forkLife"], "brief")
 
 
 class TheFirstTurnForksTheParent(Forks):
@@ -441,7 +536,7 @@ class AForkCaseAndItsView(Forks):
         self.poll()
         brief_session = self.session_of(parent)
         views, hint = self.views()
-        self.forking(parent)
+        self.forking(parent, "members.domain.openCases=2")
         # alpha is given the fork by the family's settings and gamma by its own position; beta is blind.
         self.delegate(parent, "1", [position("alpha", 11, members=[{"view": "given", "assessment": "a"}]),
                                     position("beta", 12, members=[{"view": "hidden", "assessment": "b"}]),
@@ -458,6 +553,7 @@ class AForkCaseAndItsView(Forks):
                              (True, key, False, False), "its entry keeps the view as declared and says it was not applied")
         self.assertEqual((beta["member"]["settings"]["domain"]["session"], beta["member"].get("proving"), rounds.narrows(beta["view"])),
                          ("fresh", None, True), "a blind member keeps a session of its own, and its view")
+        self.assertNotIn("openCases", beta["member"]["settings"]["domain"])
         self.assertIn("its view hidden is `blind`: a session of its own", beta["member"]["settingsFrom"]["domain"]["session"])
         self.assertEqual(("forkLife" in beta["member"]["settings"]["domain"], "fork" in beta["member"], beta["member"]["settingsFrom"]["domain"]["client"]),
                          (False, False, "its kind's settings"), "and nothing of a fork: no life, and its kind's own client, model and effort")

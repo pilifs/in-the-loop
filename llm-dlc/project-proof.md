@@ -65,6 +65,22 @@ Then commit (the declaration is part of your phase), say in your last message wh
 
 What comes back is `results/SEAL.md` and its receipt beside the declaration: every declared position with its outcome and review, each blocker exactly as the line recorded it, any exposure, and the round's cost. A blocked, refused or budget-stopped member is in the denominator, never dropped. A member that is `held-by-policy` (a provider's filter stopped its run) is not a blocked case: nothing repairs or returns it, and it is neither retried nor rerouted. Replace the position with another pull request, or decide without it; don't declare a reassessment of the same material. A member that your round sealed as blocked stays with that round: when you have what unblocks it, declare it again as a `reassessment` that names the slot, which gets a folder and a setup handoff of its own, and never pin a file of the blocked attempt that the line may write again. `reported` means the review is landed for that exact question; read it for what it proved and what it left open. A campaign's whole plan can be checked without starting anything: `python3 llm-dlc/tools/rounds.py forecast FILE` reads a list of rounds and prints their sizes, the unique comparisons, the first-attempt memberships, the evaluator phases and the handoffs. [Records and rules](specification.md#families-and-rounds)
 
+### One fork owns the proof work for each PR
+
+An assisted product batch can give each PR one assessment covering its agreed obligations and let a single fork work through the batch. Declare the pins, controls, permitted shared writes and stopping conditions once. If the proof boundary changes, use `project_plan.py revise` to register the new prediction and control before gathering their evidence. Keep the initial attempts, counterexamples and reproducible blockers in the case. The parent gets the sealed batch when its positions have dispositions.
+
+For new members the watcher can select this policy by family (or the parent can name the same domain settings in its round):
+
+```sh
+python3 llm-dlc/tools/brief_queue.py families set FAMILY members.domain.session=parent-fork members.domain.forkLife=brief members.domain.openCases=2
+```
+
+New members of a brief-lived parent fork default to two open cases. With `openCases=1` the fork finishes one PR at a time. With `2`, when the first PR's agent has stopped successfully with committed work and outstanding jobs, the dispatcher can give the same session a second authorized case. It first lands the waiting run's committed progress under the ordinary scope and conflict checks. The queue records a job checkpoint and keeps the assessment open. When its jobs return, the dispatcher reacquires the workspace, restores the case's own producer scope and resumes its run. A failed intermediate landing keeps the checkout assigned to its owner. One model turn uses the workspace at a time. Blind arms use their separate sessions.
+
+A worker can take another leg for unfinished technical work within the same assessment. Commit the next action in the case notes and `touch "$ITL_CASE_CONTINUE"` before ending the leg. The request applies to that leg alone and the next technical start goes through the configured admission budget. Job returns use the existing job continuation. A normal finish lands and publishes the case once. Use a new assessment for an independent transfer trial. The parent is needed again for a new campaign decision, an exhausted budget or a blocker outside the delegated scope.
+
+`brief_queue.py status --json` exposes the waiting entry's `jobCheckpoint` with the session, landed commit, leg count and time. Queued switches are decided from current job state and capacity, so an isolated short wait with nobody ready incurs no intermediate landing.
+
 ## Worker handoff
 
 For a changed direct Maven runtime dependency, intake asks which class a downstream JVM actually loads and from which archive. For changed service merging, check the published bundle's descriptor, enumerate and instantiate the provider, and check its defining archive. Register an unchanged public call or a second provider on both revisions. Test-scoped dependencies keep their build consumer. The proposed observation in `routing.json` guides the caller author and needs its own measured result.

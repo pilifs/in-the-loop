@@ -2317,6 +2317,17 @@ def fork_texts(root: Path, data: dict, entry: dict, s: dict, plan: dict | None, 
     else:
         head = (f"This is the next case of your proving session. Your checkout is `{checkout}`; the record of the family's "
                 f"past forks is `{fork_record.path_of(family)}`, which is guidance and not a script.")
+    if proving.open_cases(entry):
+        owner = (f"You own the full registered proof backlog for `{entry['project']}` through a result or a "
+                 "reproducible blocker for each obligation. Within the declared write scope, register revised "
+                 "predictions before measuring them and keep intermediate attempts in this case. Ordinary technical "
+                 "steps do not require another round. Commit your work before yielding for jobs. To request another "
+                 "leg for unfinished work without a pending job, commit your next action in the case notes, then "
+                 'touch "$ITL_CASE_CONTINUE" before ending this leg. Finish normally once the review is ready. '
+                 "On resuming, reopen this case's notes, pinned plan and own job receipts before editing: your "
+                 "session may have worked on a different PR in the meantime.")
+        head += "\n\n" + owner
+        cont.write_text(cont.read_text().rstrip() + "\n\n" + owner + "\n")
     story = fork_record.story_text(entry["project"])
     first.write_text(head.rstrip() + "\n\n" + first.read_text().rstrip() + "\n\n" + story.rstrip() + "\n")
     cont.write_text(cont.read_text().rstrip() + "\n\n" + story.rstrip() + "\n")
@@ -2527,6 +2538,8 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         # What this run is started with, and where each setting came from: kept with the entry, in the queue's log
         # and in the run's own record, so that a run names its kind and its settings long after the kinds have changed.
         ran = ran_with(entry, s, *resolved(data, entry), kind)
+        if kind == "domain" and proving.open_cases(entry):
+            ran["openCases"] = proving.open_cases(entry)
         common = ["--workspace", s["workspace"], "--memory", s["memory"], "--cycles", s["cycles"],
                   "--queue-record", json.dumps(ran, sort_keys=True)]
         by_kind = None if entry.get("project") else s["kind"]  # a Proof Workflow phase has a session of its own
@@ -2583,6 +2596,8 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                 session = None
             elif session:  # a session is continued: is it near its compaction point? (handover, handoverCompactAt)
                 handed = handover(root, s, session)
+                if proving.open_cases(entry) and handed["did"] == "new-session":
+                    handed = {**handed, "did": "compact-first", "why": "compact the session that owns this PR batch"}
                 if handed["did"] == "new-session":
                     session = None
                 elif handed["did"] == "compact-first":
@@ -3165,6 +3180,7 @@ def run_end(root: Path, name: str) -> dict:
             asked = asked or any(command.split()[:1] == ["stop"] for command in (run.dir / taken).read_text().splitlines())
     needs = single_run.needs_now(data) or {}  # what the loop left for a person (cmd_loop, sign_in_needed)
     return {"status": loop.get("status"), "ended": loop.get("ended"), "stopAsked": asked, "legs": len(data.get("legs") or []),
+            **({"continueCase": True} if (data.get("queue") or {}).get("openCases") and run.continuation(data).is_file() else {}),
             "signIn": ((needs.get("reason") or "the client's login no longer works") if needs.get("kind") == "sign-in" or loop.get("status") == single_run.SIGN_IN_STATUS else None),
             **({"signInNext": needs["next"]} if needs.get("next") else {})}
 
@@ -3945,6 +3961,7 @@ def describe(root: Path) -> dict:
                      **({"disposition": e["disposition"]} if e.get("disposition") else {}),
                      **({"waitingFor": awaited} if (awaited := generator_wait(root, e)) else {}),
                      # A phase with no agent at work: it waits on its own jobs, or it stopped in a way that takes judgment.
+                     **({"jobCheckpoint": e["jobCheckpoint"]} if e.get("jobCheckpoint") else {}),
                      **({"waitingOnJobs": e["waiting"]} if e.get("waiting") else {}),
                      **({"attention": e["attention"]} if e.get("attention") else {}),
                      **({"brief": e["brief"], "pullRequests": len(e.get("pullRequests") or []),

@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import immutable
 
+import dead_letter
 import families
 import proving
 import rounds
@@ -268,7 +269,7 @@ def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
         exhausted = "configured model admission budget exhausted"
     elif not per_batch and cap != UNLIMITED and spent >= cap:
         exhausted = f"configured model spend budget exhausted: {spent} of {cap} cents are charged"
-    if exhausted and not any(r.get("resume") and not r.get("active") and not r.get("why") for r in rows):
+    if exhausted and not any(r.get("resume") and not r.get("ownerContinue") and not r.get("active") and not r.get("why") for r in rows):
         return None, exhausted
     mode = policy["mode"]
     if mode == "drain":
@@ -283,12 +284,12 @@ def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
         stage = r["stage"]
         if r.get("active") or r.get("why") or active[stage] >= policy[stage]:
             continue
-        if exhausted and not r.get("resume"):
+        if exhausted and (not r.get("resume") or r.get("ownerContinue")):
             continue
         if r.get("opens") and in_flight is not None and in_flight >= in_flight_cap(policy):
             capped = True  # a case that is not open yet: nothing new while the open ones are at their cap
             continue
-        if per_batch:
+        if per_batch and (not r.get("resume") or r.get("ownerContinue")):
             b_started, b_spent = usage(r)
             if (most != UNLIMITED and b_started >= most) or (cap != UNLIMITED and b_spent + reservation(policy, stage) > cap):
                 spent_out = (f"configured model budget of the batch {str(r.get('batch'))[:12]} exhausted: {b_started} "
@@ -309,7 +310,7 @@ def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
                           f"and nothing new is opened until one is done")
         return None, exhausted or spent_out or "waiting for a case's gates or a stage slot"
     best = min(candidates, key=lambda x: x[:3])[-1]
-    if best.get("resume"):
+    if best.get("resume") and not best.get("ownerContinue"):
         return best, None  # a leg of an admitted phase: it reserves nothing more
     # The phase that is next by priority must fit with its reservation. A cheaper phase behind it is not started in
     # its place: a setup whose domain phase can no longer be paid for would be spent for nothing.
@@ -471,7 +472,8 @@ def snapshot(root, rows, run_state, steps, settings, now, awaited=None, phase=No
                 blocker = "handoff"
         work.append(dict(case=entry["project"], name=entry["name"], stage=stage, age=entry.get("readySince") or entry.get("added") or str(i),
                          active=active, why=why, run=run, state=current, due=due, blocker=blocker,
-                         waiting=stands == "waiting", resume=stands == "resume", attention=stands == "attention",
+                         waiting=stands == "waiting", resume=stands in ("resume", "owner-continue"),
+                         ownerContinue=stands == "owner-continue", attention=stands == "attention",
                          unblocks=bool(entry.get("unblocks"))))
     return work, boundaries
 
@@ -656,6 +658,8 @@ def phase_of(root, entry, stage, run, end, jobs):
     seen_waiting = (entry.get("waiting") or {}).get("run") == run and (entry["waiting"].get("legs") == end.get("legs"))
     if seen_waiting or jobs.get("returnedSince"):
         return "resume", None
+    if stage == "domain" and proving.open_cases(entry) and end.get("continueCase"):
+        return "owner-continue", None
     return "ended", None
 
 
@@ -702,6 +706,25 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         if not entries:
             break
         for entry in entries:
+            owner_run = (entry.get("runs") or {}).get("domain")
+            if owner_run and proving.open_cases(entry) and "domain-land" not in (entry.get("done") or []):
+                legs = budget.legs(owner_run)
+                saved = entry.get("jobCheckpoint")
+                if saved and legs > saved["legs"]:
+                    # A restart after the case took its workspace back.
+                    entry.pop("jobCheckpoint")
+                # A start may have succeeded just before its event was committed or the ledger
+                # saved. The per-leg intent and the run's new leg together prove the admission.
+                operation = f"owner-{legs - 1}"
+                if legs > 1 and digest([owner_run, operation]) not in ledger.get("admissions", {}):
+                    intent = resume_record(root, entry, operation, owner_run, "continue")
+                    if intent.is_file():
+                        api.commit(root, [str(intent.relative_to(root))], "Recover the PR owner's continuation", owner_run)
+                        charge_admission(ledger, policy, owner_run, operation, "domain",
+                                         batch=dead_letter.batch_of(root, data, entry) if policy.get("limitScope") == "batch" else None,
+                                         at=clock(),
+                                         epoch=epoch and epoch(), family=families.key_of(entry),
+                                         turn=(data.get("families") or {}).get("epoch"))
             if "generation" not in entry:
                 pair = json.loads((root / entry["project"] / "comparison.json").read_bytes())
                 entry["profile"] = [{"path": p, "sha256": immutable.digest((root / p).read_bytes())}
@@ -804,6 +827,16 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         waits = getattr(api, "generator_wait", None)
         work, boundaries = snapshot(root, entries, api.run_state, api.steps_of, settings, getattr(api, "now", lambda: ""),
                                     (lambda e: waits(root, e)) if waits else None, stands)
+        # Only a cleanly stopped domain run whose own jobs are still outstanding can give up its
+        # workspace. Recompute eligibility every poll; yesterday's waiting flag is not evidence.
+        job_waiters = {r["name"] for r in work if r["stage"] == "domain" and r["waiting"]}
+        for e in entries:
+            parked_run = (e.get("parked") or {}).get("run")
+            if parked_run and not e.get("resumeReady") and proving.open_cases(e) == 2 and hasattr(api, "run_end"):
+                if api.run_state(root, parked_run) == "stopped":
+                    end = api.run_end(root, parked_run)
+                    if end and end.get("status") == 0 and not end.get("stopAsked") and not end.get("signIn"):
+                        job_waiters.add(e["name"])
         gone = False
         for row in work:
             e = next(e for e in entries if e["name"] == row["name"])
@@ -816,9 +849,15 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     e["scopeHeld"] = held
                 else:
                     e.pop("scopeHeld", None)
-            if row["due"] == "domain-start" and not row["why"] and proving.key_of(e):
+            acquiring = row["due"] == "domain-start" or row.get("resume") or e.get("resumeReady")
+            if row["stage"] == "domain" and acquiring and not row["why"] and proving.key_of(e):
                 # Its proving session has one turn at a time: it waits in the session's inbox, and holds nobody up.
-                row["why"] = proving.busy(data, e)
+                row["why"] = proving.busy(data, e, job_waiters)
+            if row.get("ownerContinue"):
+                legs = budget.legs(row["run"])
+                if e.get("ownerReadyLeg") != legs:
+                    budget.release(row["run"])
+                    e["ownerReadyLeg"] = legs
             if row["waiting"] or row["attention"]:
                 # No agent is at work for it: it gives its session reservation back, once, and keeps its case open.
                 key = "waiting" if row["waiting"] else "attention"
@@ -899,7 +938,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 recorded = event(root, entry, "finish", kind, run)
                 with getattr(api, "following_landing", _untimed)(root, run) as timed, timed("commits", "phase-event"):
                     api.commit(root, [recorded], "Record the completed project phase", f"{run} finished its pinned {kind} phase.")
-                for key in ("finished", "waiting", "attention"):
+                for key in ("finished", "waiting", "attention", "jobCheckpoint", "ownerReadyLeg"):
                     entry.pop(key, None)
                 if kind == "domain" and (key := proving.key_of(entry)):
                     # The turn has landed. A fork whose round was sealed or abandoned, or whose brief ended, while
@@ -945,7 +984,6 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 row["why"] = "awaiting another poll"
             row["opens"] = row["due"].endswith("-start") and row["case"] not in flying
             if per_batch:
-                import dead_letter
                 row["batch"] = dead_letter.batch_of(root, data, next(e for e in entries if e["name"] == row["name"]))
         usage = lambda row=None: scope_usage(ledger, policy, (row or {}).get("batch"), epoch and epoch())
         # Fairness between upstream projects is a family's own setting: the policy's `projectShare` for the standalone
@@ -983,15 +1021,41 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     events["planRevision"] = {"revision": state["revision"], "planSha256": state["planSha256"]}
             except (ImportError, OSError, ValueError, KeyError):
                 pass
+        if kind == "domain" and proving.open_cases(entry) == 2:
+            other = proving.open_turn(data, proving.key_of(entry), entry)
+            if other:
+                # choose admitted this switch after the normal capacity, write scope, family and
+                # budget gates. Save the stopped run through its own checked landing. Its final
+                # domain-land, review publication and spend settlement are still ahead of it.
+                previous = other["runs"]["domain"]
+                budget.release(run)  # choose again against the current capacity after landing
+                try:
+                    landed = api.run_tool(root, "land", previous)
+                except (api.Problem, ValueError, OSError) as exc:
+                    report["blocked"][entry["name"]] = f"cannot switch from {previous}: {exc}"
+                    skipped.add((row["name"], row["due"]))
+                    continue
+                other["jobCheckpoint"] = {"session": proving.session_for(data, proving.key_of(other)),
+                                          "legs": budget.legs(previous), "commit": landed["commit"], "at": clock()}
+                if hasattr(api, "log"):
+                    api.log(root, "case-job-checkpoint", other["name"], run=previous, forEntry=entry["name"],
+                            **other["jobCheckpoint"])
+                report.setdefault("jobCheckpoints", []).append(previous)
+                if getattr(api, "code_landed", lambda: False)():
+                    report["codeLanded"] = True
+                    break
+                continue  # persist the checkpoint and reconsider jobs, holds and the candidate
         try:
             continuation = entry.get("resumeReady")
             doing(f"starting {run}")
             with budget.worker(scope):
+                if entry.get("jobCheckpoint"):
+                    api.onto_line(root, proving.workspace_of(data, proving.key_of(entry)))
                 if row.get("resume"):
                     # Its jobs are back and it has not read them: the same run is continued, in the same session, as
                     # the watcher did by hand (`single_run.py jobs` and then `start`).
                     legs = budget.legs(run) if hasattr(budget, "legs") else len(entry.get("continued", []))
-                    continuation = f"jobs-{legs}"
+                    continuation = f"owner-{legs}" if row.get("ownerContinue") else f"jobs-{legs}"
                     # A setup that is continued for what it owes (`owe`): asked once it is continued, for whatever reason.
                     owed = owed_of(entry, run)
                     pending = owed.get("pending")
@@ -1000,7 +1064,10 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     out = api.run_tool(root, "start", run)
                     api.commit(root, [saved], "Record the continued project phase",
                                f"{run} is continued for what its setup still owes ({pending['kind']}): {pending['why']}" if pending else
+                               f"{run} continues its registered PR work." if row.get("ownerContinue") else
                                f"{run} reads what its jobs returned.")
+                    entry.pop("ownerReadyLeg", None)
+                    checkpoint = entry.pop("jobCheckpoint", None)
                     entry.pop("asIs", None)   # a landing asked for the run as it stood: this leg's is another
                     if pending:
                         pending = counted(entry, run, legs, api.now())
@@ -1008,6 +1075,8 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                         if hasattr(api, "log"):
                             api.log(root, "setup-continued", entry["name"], run=run, owed=pending["kind"], why=pending["why"], leg=legs + 1)
                     entry.setdefault("continued", []).append({"run": run, "at": api.now(),
+                                                              **({"fromJobCheckpoint": checkpoint} if checkpoint else {}),
+                                                              **({"ownerRequested": True} if row.get("ownerContinue") else {}),
                                                               "after": (entry.pop("waiting", None) or {}).get("why") or (pending or {}).get("why")})
                 elif entry.get("resumeReady"):
                     key = entry["resumeReady"]
@@ -1016,6 +1085,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     out = api.run_tool(root, "start", run)
                     saved = event(root, entry, "resume", kind, run, operation=key)
                     api.commit(root, [saved], "Record the resumed project phase", run)
+                    entry.pop("jobCheckpoint", None)
                     del entry["resumeReady"], entry["parked"]
                 else:
                     remembered = {k: data.get(k) for k in ("lastSession", "lastSessions", "lastSessionClient", "lastGenerateSession")}
@@ -1069,7 +1139,6 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
             skipped.add((row["name"], row["due"]))
             # A start that fails the same way poll after poll is a blocker with a name, not a wait: after RETRIES
             # more tries its entry is set aside, and the queue reaches what is behind it.
-            import dead_letter
             failures = entry.get("startFailures") or {}
             failures = {"due": row["due"], "why": why, "n": failures.get("n", 0) + 1 if (failures.get("due"), failures.get("why")) == (row["due"], why) else 1}
             entry["startFailures"] = failures
