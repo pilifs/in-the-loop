@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378",
+  "title": "Check Java field reads from public entry to a clearing exchange",
+  "description": "Compile the registered two-actor mailbox, observe its exact array and neighboring index on the pinned JVM, and bind every original method entry instruction to its operand stack. Check independent prefix counts for empty and occupied starts and reopen the retained observations in a separate process.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "B9"
+    ]
+  },
+  "links": {
+    "examples": [
+      "650"
+    ]
+  },
+  "expected": "In each start all 3,432 orders supply the registered operands, including a release before its peer has finished loading the fields. Preserve the earlier executor stop and reject a different array field, index field, mutable index and a barrier that loses valid orders.",
+  "case": "in-the-loop-concurrency-proof-library",
+  "submitted": {
+    "at": "2026-12-07T09:15:24+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-in-the-loop-concurrency-proof-library"
+  },
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "512M",
+    "duration": "15s",
+    "memoryLimit": "1G",
+    "timeout": "2m"
+  },
+  "steps": [
+    {
+      "name": "Commission the public coordinate loads and independent JVM controls",
+      "run": "python3 examples/650-reference-array-atomics/controls/check_exchange_entry.py \"examples/650-reference-array-atomics/records/exchange-entry/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "phase": "proof"
+    },
+    {
+      "name": "Reopen the original class, field bindings and successor counts",
+      "run": "python3 examples/650-reference-array-atomics/controls/check_exchange_entry.py --replay \"examples/650-reference-array-atomics/records/exchange-entry/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "examples/650-reference-array-atomics/records/exchange-entry"
+  ]
+}

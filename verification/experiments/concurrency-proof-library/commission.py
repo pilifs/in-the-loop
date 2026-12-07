@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -390,30 +391,40 @@ def read_exchange():
             "usage": receipt["usage"], **exchange_fixture(folder, replay=True)}
 
 
-def read_guarded_delivery():
-    """Authenticate the original JVM, class archive and both endpoints before reporting the bridge."""
-    receipt, files = verified_collection(read(HERE / "round-6/callback-job.json"))
+def read_compiled_fixture(index, record_dir, class_file, checker):
+    """Authenticate both collector steps and the original class, JVM and checked result before replay."""
+    receipt, files = verified_collection(read(HERE / index))
     example = ROOT / "examples/650-reference-array-atomics"
-    folder = example / "records/guarded-delivery" / receipt["id"]
-    if (set(files.values()) != {folder / n for n in ("classes.zip", "jvm.txt", "result.json")}
+    folder = example / "records" / record_dir / receipt["id"]
+    script = example / "controls" / checker
+    output = str(folder.parent.relative_to(ROOT) / "$VERIFY_JOB_ID")
+    command = ["python3", str(script.relative_to(ROOT))]
+    steps = [shlex.split(s["run"]) for s in receipt["job"]["spec"]["steps"] if s.get("phase") == "proof"]
+    if (set(files.values()) != {folder / n for n in (class_file, "jvm.txt", "result.json")}
             or receipt["status"] != "passed" or receipt["fulfillment"]["state"] != "fulfilled"
-            or [s["status"] for s in receipt["steps"]] != ["passed", "passed"]):
-        raise ValueError("the guarded delivery needs the fulfilled JVM and retained-class steps")
+            or [s["status"] for s in receipt["steps"]] != ["passed", "passed"]
+            or steps != [[*command, output], [*command, "--replay", output]]):
+        raise ValueError("the compiled fixture needs its registered JVM and retained-class replay steps")
     sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
     import case_helpers
 
-    checker = case_helpers.load(example / "controls/check_guarded_delivery.py")
     return {"job": receipt["id"], "source": receipt["sourceCommit"], "outputs": len(files),
-            "usage": receipt["usage"], **checker.run(folder, replay=True)}
+            "usage": receipt["usage"], **case_helpers.load(script).run(folder, replay=True)}
 
 
-def read_frame_round(number, seal):
-    """Rebuild a sealed Jackson review and its subject index without changing the first publication."""
-    report = sealed_round(number, seal)
+def read_guarded_delivery():
+    return read_compiled_fixture("round-6/callback-job.json", "guarded-delivery", "classes.zip", "check_guarded_delivery.py")
+
+
+def read_exchange_entry():
+    return read_compiled_fixture("round-7/entry-job.json", "exchange-entry", "ExchangeEntry.class.gz", "check_exchange_entry.py")
+
+
+def sealed_project_attempt(report):
+    """Verify every original output and the exact publication named by the round."""
     sys.path.insert(0, str(ROOT / "examples/tools"))
-    from project_assessment import original_bytes, rollup
-    from project_evidence import JobOutput, within
-    import project_review
+    from project_assessment import original_bytes
+    from project_evidence import JobOutput
 
     member, = report["members"]
     evidence = member["outcome"]["evidence"]
@@ -431,16 +442,17 @@ def read_frame_round(number, seal):
         raise ValueError("the frame collector differs from the sealed attempt")
     for name in collector.outputs:
         collector.output(name)
-    if number == "4":
-        expected = json.loads(original_bytes(ROOT, evidence["commit"], case / "frame-readback.json"))
-        first_verdict = "open"
-    else:
-        expected = prior["conditionalFrameTransfer"]
-        first_verdict = "established"
-    claim = expected["claim"]
-    original = next(q for q in prior["qualifiedQuestions"] if q["id"] == claim)
-    if original["verdict"] != first_verdict or expected["job"] != job:
-        raise ValueError("the sealed conditional verdict or collector differs")
+    return case, prior, collector
+
+
+def republish_collected(case, collector, additional=()):
+    """Rebuild the ordinary JSON, Markdown and subject index on private copies of the inputs."""
+    from project_assessment import rollup
+    from project_evidence import within
+    import project_review
+
+    directory = ROOT / case
+    job = collector.receipt["id"]
     pair = read(directory / "comparison.json")
     plan = read(directory / "plan.json")
     handoff = read(directory / "handoff.json")
@@ -453,7 +465,7 @@ def read_frame_round(number, seal):
         paths += [Path(t["receipt"]) for t in handoff["tasks"]]
         paths += [Path(v["path"]) for v in plan["registration"]["deployment"].values()
                   if isinstance(v, dict) and "path" in v and "sha256" in v]
-        for path in paths:
+        for path in [*paths, *additional]:
             source = within(ROOT, str(path))
             dest = scratch / path
             if dest.exists():
@@ -465,23 +477,51 @@ def read_frame_round(number, seal):
                 shutil.copyfile(source, dest)
         view = {"jobs": [{"id": job, "state": "collected", "result": {"where": "here"}}]}
         published = project_review.publish(scratch, pair, view)
-        checked = published["conditionalFrameTransfer"]
-        qualified = next(q for q in published["qualifiedQuestions"] if q["id"] == claim)
-        finite = [q for q in published["qualifiedQuestions"] if q["id"] != claim]
+        if read(scratch / case / "review.json") != published:
+            raise ValueError("the written project review differs from its qualified result")
         markdown = (scratch / case / "review.md").read_text()
         summary = rollup(scratch, [{"position": 1, "case": str(case), "url": pair["url"]}])
-        by_subject = summary["positions"][0]["subjectEvidence"]["subjects"]
-        indexed, = (row for subject in by_subject for row in subject["evidence"] if row["id"] == claim)
-        if (read(scratch / case / "review.json") != published or checked != expected
-                or qualified["verdict"] != "established" or qualified["formal"] or qualified["pairedFormal"]
-                or published["pairedProductProofs"] != prior["pairedProductProofs"]
-                or any(summary["strictProductProofs"].values()) or indexed["publicEntry"] != checked["publicEntry"]
-                or indexed["entryConditions"] != checked["entry"] or indexed["strict"]
-                or any(indexed[key] != checked[key] for key in ("coverage", "firstOutside", "wholeCaller", "javaScheduleDenominator"))
-                or any(q["id"] != old["id"] or q["sides"] != old["sides"] or q["verdict"] != old["verdict"]
-                       for q, old in zip(finite, [q for q in prior["qualifiedQuestions"] if q["id"] != claim], strict=True))
-                or checked["receipt"] not in markdown or checked["publicEntry"]["receipt"] not in markdown):
-            raise ValueError("the ordinary publication differs from the independent readback or the prior caller claims")
+        return published, markdown, summary
+
+
+def read_frame_round(number, seal):
+    """Rebuild a sealed Jackson review and its subject index without changing the first publication."""
+    report = sealed_round(number, seal)
+    from project_assessment import original_bytes
+    from project_evidence import within
+
+    case, prior, collector = sealed_project_attempt(report)
+    evidence = report["members"][0]["outcome"]["evidence"]
+    directory = ROOT / case
+    attempt, = prior["attempts"]
+    job = attempt["job"]
+    if number == "4":
+        expected = json.loads(original_bytes(ROOT, evidence["commit"], case / "frame-readback.json"))
+        first_verdict = "open"
+    else:
+        expected = prior["conditionalFrameTransfer"]
+        first_verdict = "established"
+    claim = expected["claim"]
+    original = next(q for q in prior["qualifiedQuestions"] if q["id"] == claim)
+    if original["verdict"] != first_verdict or expected["job"] != job:
+        raise ValueError("the sealed conditional verdict or collector differs")
+    plan = read(directory / "plan.json")
+    published, markdown, summary = republish_collected(case, collector)
+    by_subject = summary["positions"][0]["subjectEvidence"]["subjects"]
+    checked = published["conditionalFrameTransfer"]
+    qualified = next(q for q in published["qualifiedQuestions"] if q["id"] == claim)
+    finite = [q for q in published["qualifiedQuestions"] if q["id"] != claim]
+    indexed, = (row for subject in by_subject for row in subject["evidence"] if row["id"] == claim)
+    if (checked != expected
+            or qualified["verdict"] != "established" or qualified["formal"] or qualified["pairedFormal"]
+            or published["pairedProductProofs"] != prior["pairedProductProofs"]
+            or any(summary["strictProductProofs"].values()) or indexed["publicEntry"] != checked["publicEntry"]
+            or indexed["entryConditions"] != checked["entry"] or indexed["strict"]
+            or any(indexed[key] != checked[key] for key in ("coverage", "firstOutside", "wholeCaller", "javaScheduleDenominator"))
+            or any(q["id"] != old["id"] or q["sides"] != old["sides"] or q["verdict"] != old["verdict"]
+                   for q, old in zip(finite, [q for q in prior["qualifiedQuestions"] if q["id"] != claim], strict=True))
+            or checked["receipt"] not in markdown or checked["publicEntry"]["receipt"] not in markdown):
+        raise ValueError("the ordinary publication differs from the independent readback or the prior caller claims")
     result = {"seal": report["sealSha256"], "reviews": report["denominator"]["byOutcome"], "job": job,
             "collectorSha256": attempt["receiptSha256"], "outputs": len(collector.outputs), "usage": collector.receipt["usage"],
             "originalAggregate": original["verdict"], "currentAggregate": qualified["verdict"],
@@ -510,6 +550,62 @@ def read_frame_round(number, seal):
                       callerProjections=checked["callerProjections"], projectionOrder=checked["projectionOrder"],
                       returnTypeEvidence=checked["returnTypeEvidence"], returnClasses=checked["returnClasses"])
     return result
+
+
+def read_round_six():
+    """Requalify both conditional claims and the five paired controls from the sealed collector."""
+    report = sealed_round("6", "4ac514872a59855a493c4fa258ec7fb8e8e30dea0101c6018b30280baa651a59")
+    case, prior, collector = sealed_project_attempt(report)
+    import case_helpers
+    from io import BytesIO
+    from zipfile import ZipFile
+    from project_assessment import original_bytes
+
+    directory = ROOT / case
+    question = read(directory / "callback-question.json")
+    sources = [Path(v["path"]) for v in question["frozen"].values()]
+    published, markdown, summary = republish_collected(case, collector, sources)
+    transfer = published["conditionalFrameTransfer"]
+    if (transfer != prior["conditionalFrameTransfer"] or published["qualifiedQuestions"] != prior["qualifiedQuestions"]
+            or published["planRevision"] != prior["planRevision"] or published["pairedProductProofs"]
+            or any(summary["strictProductProofs"].values())):
+        raise ValueError("the sealed claims, controls or first plan amendment differ on publication")
+    subjects = summary["positions"][0]["subjectEvidence"]["subjects"]
+    subject, = (s for s in subjects if s["id"] == question["subject"])
+    indexed = {r["id"]: r for r in subject["evidence"]}
+    for claim, counts in transfer["byClaim"].items():
+        row = indexed[claim]
+        required = [transfer[key] for key in ("receipt", "bindings", "returnTypeEvidence", "prefixGraph")]
+        required.append(transfer["publicEntry"]["receipt"])
+        if (row["coverage"] != counts or row["verdict"] != "established" or row["strict"]
+                or any(link not in row["receipts"] or link not in markdown for link in required)
+                or any(row[k] != transfer[k] for k in ("firstOutside", "wholeCaller", "javaScheduleDenominator",
+                                                        "remainingPremises", "publicEntry"))):
+            raise ValueError("the subject index lost the domain, evidence or boundary of " + claim)
+    open_claims = [q["id"] for q in published["qualifiedQuestions"] if q["verdict"] == "open"]
+    paired = [q["id"] for q in published["qualifiedQuestions"]
+              if q["verdict"] == "established" and q["evidenceClass"] == "finite original JVM" and q["pairedReceipt"]]
+    if set(open_claims) != set(question["openHistories"]):
+        raise ValueError("an original history changed disposition on readback")
+
+    # Replay the two static binding refusals from the original producer on the four collected classes.
+    adapter = case / "public/adapter/callback_paths.py"
+    if original_bytes(ROOT, collector.receipt["sourceCommit"], adapter) != (ROOT / adapter).read_bytes():
+        raise ValueError("the negative control producer differs from the job source")
+    with ZipFile(BytesIO(collector.output(str(case / transfer["bindings"])))) as archive:
+        classes = {n.removesuffix(".class"): archive.read(n) for n in archive.namelist()}
+    producer = case_helpers.load(ROOT / adapter)
+    packet = json.loads(collector.output(str(case / transfer["receipt"])))
+    for fault in ("wrong-bridge-target", "inverted-null-branch"):
+        if producer.altered_binding(classes, question, fault) != packet["refused"][fault]:
+            raise ValueError("the original bytecode control stopped elsewhere: " + fault)
+    return {"seal": report["sealSha256"], "job": collector.receipt["id"], "collectorSha256": transfer["collectorSha256"],
+            "outputs": len(collector.outputs), "usage": collector.receipt["usage"], "coverage": transfer["coverage"],
+            "byClaim": transfer["byClaim"], "unchangedControls": packet["unchangedControls"], "openHistories": open_claims,
+            "pairedCallerQuestions": paired, "pairedStrictProofs": published["pairedProductProofs"],
+            "mutationsRejected": transfer["mutationsRejected"], "publicEntry": transfer["publicEntry"],
+            "firstOutside": transfer["firstOutside"], "remainingPremises": transfer["remainingPremises"],
+            "wholeCaller": transfer["wholeCaller"], "javaScheduleDenominator": transfer["javaScheduleDenominator"]}
 
 
 def read_round_three():
@@ -815,6 +911,12 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--read-public-exchange-entry"]:
+        print(json.dumps(read_exchange_entry(), indent=2))
+        return
+    if sys.argv[1:] == ["--read-round-6"]:
+        print(json.dumps(read_round_six(), indent=2))
+        return
     if sys.argv[1:] == ["--read-guarded-delivery"]:
         print(json.dumps(read_guarded_delivery(), indent=2))
         return

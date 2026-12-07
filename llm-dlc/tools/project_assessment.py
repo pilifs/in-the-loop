@@ -541,12 +541,21 @@ def subject_evidence(directory, routing, review):
             conditional = {k: q[k] for k in ("conditionalScope", "entryConditions", "publicEntry")}
             refs.append(q["publicEntry"]["receipt"])
             transfer = review.get("conditionalFrameTransfer", {})
-            if (transfer.get("claim") == q["id"] and transfer.get("status") == q["verdict"] == "established"
-                    and transfer.get("scope") == q["conditionalScope"] and transfer.get("publicEntry") == q["publicEntry"]
+            if (subject in subjects and transfer.get("status") == q["verdict"] == "established"
+                    and transfer.get("publicEntry") == q["publicEntry"]
                     and transfer.get("receipt") and transfer["receipt"] == q["sides"].get("fix", {}).get("receipt")):
-                conditional.update({k: transfer[k] for k in ("coverage", "firstOutside", "wholeCaller",
-                                    "javaScheduleDenominator", "remainingPremises") if k in transfer})
-                refs.extend(transfer.get(k) for k in ("bindings", "returnTypeEvidence", "returnClasses"))
+                if transfer.get("byClaim"):
+                    from project_callback_entry import coverage_for_question
+                    counts = coverage_for_question(transfer, q)
+                elif transfer.get("claim") == q["id"] and transfer.get("scope") == q["conditionalScope"]:
+                    counts = transfer.get("coverage")
+                else:
+                    counts = None
+                if counts is not None:
+                    conditional["coverage"] = counts
+                    conditional.update({k: transfer[k] for k in ("firstOutside", "wholeCaller", "javaScheduleDenominator",
+                                        "remainingPremises") if k in transfer})
+                    refs.extend(transfer.get(k) for k in ("bindings", "returnTypeEvidence", "returnClasses", "prefixGraph"))
         add(subject, {"kind": "registered question", "id": q["id"], "role": q["role"],
                       "method": q["evidenceClass"], "verdict": q["verdict"],
                       "sides": {side: data["outcome"] for side, data in q["sides"].items()},

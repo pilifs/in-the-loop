@@ -1,0 +1,48 @@
+{
+  "schema": "exchange-entry-fixture/v1",
+  "owner": "ExchangeEntry",
+  "method": "take",
+  "descriptor": "()Ljava/lang/Object;",
+  "handle": "ELEMENT",
+  "array": "cells",
+  "index": "index",
+  "returned": "Ljava/lang/Object;",
+  "domain": "Two already running actors enter the no-argument method on one exact, initialized and safely published receiver in one defining loader. They read stable final coordinate fields. Only the two enrolled sequentially consistent exchanges can write the selected element. Each fixture interval ends immediately after its exchange.",
+  "prediction": "The public prefix supplies the enrolled handle, the receiver's own array and index, and null. On a singly occupied cell the first exchanger obtains the installed reference and the second obtains null. An initially empty cell remains empty. The neighboring element and a separate receiver keep their own values.",
+  "independentJvm": [
+    "bound=true,distinct=true,index=1,length=2",
+    "take=middle,again=null,neighbor=left",
+    "other-array=other-middle,other-index=left",
+    "separate=left,neighbor=middle",
+    "mutable=middle"
+  ],
+  "falsifiers": ["otherArray", "otherIndex", "mutableIndex"],
+  "expectedFirstStop": "unsupported frame transfer at take PC 0",
+  "expectedRefusals": {
+    "otherArray": "unbound stable field ExchangeEntry.cells at otherArray PC 4",
+    "otherIndex": "unbound stable field ExchangeEntry.index at otherIndex PC 8",
+    "mutableIndex": "unbound stable field ExchangeEntry.mutable at mutableIndex PC 8"
+  },
+  "schedule": {
+    "actors": ["L", "R"],
+    "prefixStepsPerActor": 6,
+    "suffixStepsPerActor": 1,
+    "completeOrders": 3432,
+    "prefixes": 12869,
+    "labelledPrefixEdges": 12868,
+    "ordersPerFirstExchanger": 1716,
+    "oracle": "Two chains of seven instructions each give C(14,7) orders and sum of C(i+j,i) over 0<=i,j<=7 prefixes. Either actor can exchange while its peer is still at method entry."
+  },
+  "toolchains": "examples/651-volatile-publication/memory-order.json",
+  "inputs": [
+    {"path": "examples/650-reference-array-atomics/controls/ExchangeEntry.java", "sha256": "fa72aaead301c8a2298d7111125f8f9f61c7a18eb03633b787064d9138a12ce4"},
+    {"path": "examples/650-reference-array-atomics/controls/check_exchange_entry.py", "sha256": "11d633f76be7c8265ea6cbbcb1e6b96cf7cba8ea6f95394992b38d18c0cee211"},
+    {"path": "examples/651-volatile-publication/memory-order.json", "sha256": "544d98cb65d644dbe9558255e37b591ba3c7db8ae89c4313910377665b9fb8be"},
+    {"path": "examples/tools/targets/exchange_entry.py", "sha256": "5766071bf5901024970e2384702cd96b79bf39ce1e1f678b7d4503c9937347f2"},
+    {"path": "examples/tools/targets/frame_transfer.py", "sha256": "ed6d1dc22186ef5716507b3add30d1325a2fff9aa26dda020701386430946645"},
+    {"path": "examples/tools/targets/callback_entry.py", "sha256": "581d051a65b4553b6d81124f7eb8d0dffbff0a0b979a3f2e463cfa80b01feaee"},
+    {"path": "examples/tools/targets/runtime_jar.py", "sha256": "3583c96043401fdb1efcac3f0141fb4794ff7e7aa6ff00197daaa47a6443bdcd"},
+    {"path": "examples/tools/targets/change_inventory.py", "sha256": "ed5d0e64e74ad7399ec854dc9cfa88f0a53baed50544a4e82c92461d24f7d903"}
+  ],
+  "limits": ["Thread construction and publication precede the registered entry.", "The input fields, array length, defining loader and handle access mode need independent deployment evidence.", "The fixture stops at the exchange. A longer interval needs a separately checked successor graph and its own endpoints."]
+}
