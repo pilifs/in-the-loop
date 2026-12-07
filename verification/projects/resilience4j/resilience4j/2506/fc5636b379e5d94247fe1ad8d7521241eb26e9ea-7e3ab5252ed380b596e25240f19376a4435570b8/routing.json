@@ -1,0 +1,236 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/resilience4j/resilience4j/pull/2506",
+  "revisions": {
+    "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+    "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
+  },
+  "trees": {
+    "parent": "1ffdccdb0f0f2eb0771739bdcc1782c4c9339aad",
+    "fix": "4bcfea1f432ac8c7ba8bb39258077b9e618e02bb"
+  },
+  "changedFiles": 13,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "controlled-schedule",
+      "decision": "build-proof",
+      "minimumInput": "original implementation and a registered concurrency invariant",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/Bulkhead.java",
+          "blob": "ab6c23ac9b38b861cbea9c041748b855cc9fcc20",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/Bulkhead.java",
+          "blob": "8ef502f66e9b53f14e55a15b199114086c455b0e",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/internal/SchedulerFactory.java",
+          "blob": "943204b277c83d5fa36d249d41688e58f729d776",
+          "mode": "100644",
+          "change": "A"
+        },
+        {
+          "side": "parent",
+          "path": "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.java",
+          "blob": "c5edbdf3773b571a4e2eb5a6173a57ddc1694dd4",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.java",
+          "blob": "63765076dafeb7dd414a2a316ea1dc210f88d63a",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/FluxBulkhead.java",
+          "blob": "70789f5df47184ff27c7b4b8a13ecc809634323c",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/FluxBulkhead.java",
+          "blob": "e0324f1b9cd2d7e5041eadbfc95a0ccee31e5bba",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/MonoBulkhead.java",
+          "blob": "2256d57df6b3348e5a6cc177f7e6a63f840cd7eb",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/MonoBulkhead.java",
+          "blob": "9267816750ec3c5f6e3d369144a8ad63a49233fc",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/PermissionAwaitingSubscription.java",
+          "blob": "ce086196069d07f8b9d8cc370b62445e32bc7470",
+          "mode": "100644",
+          "change": "A"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "rationale": [
+        "The complete Java sources have identical code after lexing comments."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/BulkheadConfig.java",
+          "blob": "d5f4e4da78ab389279b4b6272f3316425e1db3d0",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/BulkheadConfig.java",
+          "blob": "5db0ad6ac1c3bbf4bec6650bab08314fa00858e4",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/BulkheadOperator.java",
+          "blob": "0d31b8fb40c93082a1a8684d48ba52651e9df11c",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/BulkheadOperator.java",
+          "blob": "d81e5b90f94f988d499b8211f7cc46c3b703fa1e",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "changedDocumentation": [
+        "+ * <p>",
+        "+ * The permission is acquired with {@link Bulkhead#acquirePermissionAsync()}, which does not",
+        "+ * block the subscribing thread for Bulkhead implementations that support asynchronous",
+        "+ * acquisition, such as the semaphore based Bulkhead. When the Bulkhead is full and a max wait",
+        "+ * duration is configured, the subscription to the upstream Publisher is deferred until a",
+        "+ * permission has been granted, or a {@link BulkheadFullException} is emitted once the max wait",
+        "+ * duration has elapsed."
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/BulkheadTest.java",
+          "blob": "914e3c549a1057bee52c5b69fd09c25d44a71090",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/BulkheadTest.java",
+          "blob": "148a9ed2a6c8878c257add52dc5bd64b3b61a9d1",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/internal/SemaphoreBulkheadTest.java",
+          "blob": "fe7412f69e9494e946c60c210e89c485f5177516",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/internal/SemaphoreBulkheadTest.java",
+          "blob": "c645b1551ca2fc8eb9d1afe44eb7cc7f81b49b59",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/BulkheadOperatorQueueingTest.java",
+          "blob": "e51f6d918932f0309a474a4f019ca7ce70ad4e21",
+          "mode": "100644",
+          "change": "A"
+        },
+        {
+          "side": "parent",
+          "path": "resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/FluxBulkheadTest.java",
+          "blob": "2f23b010fe7afea7728c226dbcbca68730a5cb52",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/FluxBulkheadTest.java",
+          "blob": "ad454f7146be8392cee6fda4e0b8a9c2fd228acf",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/MonoBulkheadTest.java",
+          "blob": "f005d213998627c8f0b0d065de3592043310ff12",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/MonoBulkheadTest.java",
+          "blob": "e27364ece9cf93e7683d6115029eb721c4cb7048",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
