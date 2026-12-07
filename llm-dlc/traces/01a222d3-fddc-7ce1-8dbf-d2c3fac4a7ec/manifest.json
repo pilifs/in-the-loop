@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T13:18:50.310Z",
-  "duration_seconds": 768780,
+  "ended": "2026-12-07T13:19:46.524Z",
+  "duration_seconds": 768836,
   "stats": {
     "turns": 66,
-    "api_calls": 1572,
-    "tool_calls": 3209,
+    "api_calls": 1576,
+    "tool_calls": 3215,
     "tool_errors": 80,
     "compactions": 4,
     "peak_context_tokens": 550529,
     "usage": {
-      "input_tokens": 6608363,
-      "output_tokens": 680975,
-      "cache_read_input_tokens": 450716672,
+      "input_tokens": 6612530,
+      "output_tokens": 682377,
+      "cache_read_input_tokens": 451870976,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1673,
-    "exec": 1428,
+    "Bash": 1676,
+    "exec": 1431,
     "wait": 73,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -122,24 +122,24 @@
     {
       "index": 4,
       "started": "2026-12-07T11:21:16.782Z",
-      "ended": "2026-12-07T13:18:50.310Z",
+      "ended": "2026-12-07T13:19:46.524Z",
       "turns": 7,
-      "api_calls": 275,
+      "api_calls": 279,
       "usage": {
-        "input_tokens": 316556,
-        "output_tokens": 90104,
-        "cache_read_input_tokens": 62928768,
+        "input_tokens": 320723,
+        "output_tokens": 91506,
+        "cache_read_input_tokens": 64083072,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 382797
+      "peak_context_tokens": 387837
     }
   ],
   "log": {
-    "sha256": "905fd87df0b026866e274a1a69717023c70d6c31a1029735d1389fbd02c9d144",
-    "bytes": 27898440,
-    "lines": 11755,
-    "gzip_bytes": 5612260,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/905fd87df0b026866e274a1a69717023c70d6c31a1029735d1389fbd02c9d144.jsonl.gz"
+    "sha256": "98383efa6412181d6ca8fdcfe62f93c6602609ab0e757d6c768235df70dfe36f",
+    "bytes": 27965193,
+    "lines": 11782,
+    "gzip_bytes": 5623380,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/98383efa6412181d6ca8fdcfe62f93c6602609ab0e757d6c768235df70dfe36f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4470,6 +4470,14 @@
       "summary": "Change the settings of in-the-loop-storage-hardening on the brief queue",
       "body": "`brief_queue.py set in-the-loop-storage-hardening`: {\"client\": \"claude\", \"model\": \"claude-opus-5-5\", \"effort\": \"xhigh\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "905fd87df0b026866e274a1a69717023c70d6c31a1029735d1389fbd02c9d144"
+    },
+    {
+      "change_id": "smtttzvwyllmyxzuxnzuzzmvkqvnmvrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of pr-first-attempt-evidence on the brief queue",
+      "body": "`brief_queue.py set pr-first-attempt-evidence`: {\"effort\": \"xhigh\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "98383efa6412181d6ca8fdcfe62f93c6602609ab0e757d6c768235df70dfe36f"
     }
   ],
   "logs": {
@@ -4922,6 +4930,12 @@
       "lines": 7473,
       "gzip_bytes": 2998394,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/96c9718950e1f16c62c0beb91409febf1427d26a20d75ca66ea2b5a2872940f2.jsonl.gz"
+    },
+    "98383efa6412181d6ca8fdcfe62f93c6602609ab0e757d6c768235df70dfe36f": {
+      "bytes": 27965193,
+      "lines": 11782,
+      "gzip_bytes": 5623380,
+      "url": null
     },
     "99660ec96d4ad50a7594cb96c44ca6be08d67b4c6d469a8804e3ada759967da9": {
       "bytes": 25663082,
