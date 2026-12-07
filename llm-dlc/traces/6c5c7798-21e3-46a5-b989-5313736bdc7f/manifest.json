@@ -12,29 +12,29 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-06T19:51:10.215Z",
-  "duration_seconds": 1823024,
+  "ended": "2026-12-07T04:39:29.458Z",
+  "duration_seconds": 1854723,
   "stats": {
-    "turns": 3181,
-    "api_calls": 13614,
-    "tool_calls": 11915,
+    "turns": 3183,
+    "api_calls": 13622,
+    "tool_calls": 11922,
     "tool_errors": 118,
-    "compactions": 31,
+    "compactions": 32,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 33940,
-      "output_tokens": 5413781,
-      "cache_read_input_tokens": 4427248903,
-      "cache_creation_input_tokens": 18595550
+      "input_tokens": 33956,
+      "output_tokens": 5416305,
+      "cache_read_input_tokens": 4428478403,
+      "cache_creation_input_tokens": 18663892
     }
   },
   "tools": {
-    "Bash": 11400,
+    "Bash": 11406,
     "SendMessage": 264,
     "Edit": 78,
     "ToolSearch": 39,
     "Read": 33,
-    "Write": 31,
+    "Write": 32,
     "TaskStop": 22,
     "AskUserQuestion": 21,
     "ListAgents": 10,
@@ -84,6 +84,7 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/resume-on-5xx.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/run-7-verdict-test.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/vm-restart-2026-12-06-midday.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/vm-shutdown-2026-12-06-evening.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/wait-as-background-task.md",
     "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/checkpoint.py",
     "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/sync.py",
@@ -535,24 +536,38 @@
     {
       "index": 31,
       "started": "2026-12-06T14:27:51.680Z",
-      "ended": "2026-12-06T19:51:10.215Z",
+      "ended": "2026-12-06T19:52:18.397Z",
       "turns": 34,
-      "api_calls": 152,
+      "api_calls": 156,
       "usage": {
-        "input_tokens": 372,
-        "output_tokens": 60907,
-        "cache_read_input_tokens": 28183479,
-        "cache_creation_input_tokens": 227161
+        "input_tokens": 380,
+        "output_tokens": 62419,
+        "cache_read_input_tokens": 29159543,
+        "cache_creation_input_tokens": 229527
       },
-      "peak_context_tokens": 242987
+      "peak_context_tokens": 245353
+    },
+    {
+      "index": 32,
+      "started": "2026-12-06T20:47:06.517Z",
+      "ended": "2026-12-07T04:39:29.458Z",
+      "turns": 2,
+      "api_calls": 4,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 1012,
+        "cache_read_input_tokens": 253436,
+        "cache_creation_input_tokens": 65976
+      },
+      "peak_context_tokens": 81604
     }
   ],
   "log": {
-    "sha256": "8a05bbc195d2fc9cfa6691b8bff393d7bc85491324df1e8786301f90286a8d12",
-    "bytes": 208965328,
-    "lines": 121940,
-    "gzip_bytes": 32892085,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8a05bbc195d2fc9cfa6691b8bff393d7bc85491324df1e8786301f90286a8d12.jsonl.gz"
+    "sha256": "ae7879337c287528381247afdc29a8ee1a2bdaa5b06a36d358c49da692cc782b",
+    "bytes": 210338507,
+    "lines": 122076,
+    "gzip_bytes": 33269756,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/ae7879337c287528381247afdc29a8ee1a2bdaa5b06a36d358c49da692cc782b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -34790,43 +34805,51 @@
     },
     {
       "change_id": "qwllxqwsprykuyzkkttxpxzqkryolqqn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6d440f33e236bd58b806765c216a8298f9e06f50",
+      "immutable": true,
       "summary": "Queue a brief to be generated from 1 pull requests: pr-jackson-core-1825-e2749e428842",
       "body": "The list of pull requests ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-5/pr-jackson-core-1825-e2749e428842-urls.md is copied unchanged to verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-5/pr-jackson-core-1825-e2749e428842-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-jackson-core-1825-e2749e428842-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "49315b39db84eadc3ab1832334f05141cd0a8ff3758d92b61bf574d18686c79b"
     },
     {
       "change_id": "ntqursxosxnlqpzymvlnxsmpsxoltrmx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f37974d827285d46340e476d311d9d6416e0a34d",
+      "immutable": true,
       "summary": "Record the revision pairs and input order of a project submission",
       "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
       "log_sha256": "49315b39db84eadc3ab1832334f05141cd0a8ff3758d92b61bf574d18686c79b"
     },
     {
       "change_id": "lknxtwkqqkzonnnkxssvoqtqnkupxstw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6830e7c768854c9b701590966829a4c2f8e44071",
+      "immutable": true,
       "summary": "Release round 5 of in-the-loop-concurrency-proof-library",
       "body": "Each membership of round 5 of the brief in-the-loop-concurrency-proof-library (plan efb647289067) has its record under llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/5/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
       "log_sha256": "49315b39db84eadc3ab1832334f05141cd0a8ff3758d92b61bf574d18686c79b"
     },
     {
       "change_id": "wzwvqnntzmvnmrvvullozrlouvtwutmx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9cc2bc2ea54e053b5dae434883f5ed6757f36d44",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-e2749e428842-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "eb0d182b7e63321e54188b206f8e153eae3c53cd1795579e0e1039212cd0d194"
     },
     {
       "change_id": "xplzlvzlymutyxqyqsyrzxpqtryqquqo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "574ba9cd8bbb89b4d755ab51246877a35a29daeb",
+      "immutable": true,
       "summary": "Park the family in-the-loop-concurrency-proof-library",
       "body": "`brief_queue.py families park`: the family in-the-loop-concurrency-proof-library is given no turn until `families unpark` says so. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's VM shutdown (2026-12-06 ~19:50Z): round 5's generate run was stopped mid-cycle; nothing of the family starts until the watcher's word after the restart.",
       "log_sha256": "8a05bbc195d2fc9cfa6691b8bff393d7bc85491324df1e8786301f90286a8d12"
+    },
+    {
+      "change_id": "ryozrrqlnrrlnuovlkxwwvposnwqlvkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lift the park of the family in-the-loop-concurrency-proof-library",
+      "body": "`brief_queue.py families unpark`: the family in-the-loop-concurrency-proof-library takes its turns again, in the queue's order.",
+      "log_sha256": "ae7879337c287528381247afdc29a8ee1a2bdaa5b06a36d358c49da692cc782b"
     }
   ],
   "logs": {
@@ -44007,6 +44030,12 @@
       "lines": 72632,
       "gzip_bytes": 18881333,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/ae6f64c4877a9a4ee83619f17aaedf11b8fc378bbf63c56767922c48dadf0cb0.jsonl.gz"
+    },
+    "ae7879337c287528381247afdc29a8ee1a2bdaa5b06a36d358c49da692cc782b": {
+      "bytes": 210338507,
+      "lines": 122076,
+      "gzip_bytes": 33269756,
+      "url": null
     },
     "ae94bc3ddaaf7cbcf5eb819b7af15c2bf47c980257f63a6c15363fe592b6ac26": {
       "bytes": 49248989,
