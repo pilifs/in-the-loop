@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T19:42:38.207Z",
-  "duration_seconds": 791808,
+  "ended": "2026-12-07T19:45:34.146Z",
+  "duration_seconds": 791984,
   "stats": {
     "turns": 73,
-    "api_calls": 2395,
-    "tool_calls": 4909,
-    "tool_errors": 133,
+    "api_calls": 2409,
+    "tool_calls": 4937,
+    "tool_errors": 134,
     "compactions": 6,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7378217,
-      "output_tokens": 1099280,
-      "cache_read_input_tokens": 724566144,
+      "input_tokens": 7384264,
+      "output_tokens": 1105244,
+      "cache_read_input_tokens": 730834944,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2560,
-    "exec": 2212,
+    "Bash": 2574,
+    "exec": 2226,
     "wait": 74,
     "apply_patch": 41,
     "sleep": 10,
@@ -160,24 +160,24 @@
     {
       "index": 6,
       "started": "2026-12-07T18:07:23.821Z",
-      "ended": "2026-12-07T19:42:38.207Z",
+      "ended": "2026-12-07T19:45:34.146Z",
       "turns": 3,
-      "api_calls": 213,
+      "api_calls": 227,
       "usage": {
-        "input_tokens": 305589,
-        "output_tokens": 109735,
-        "cache_read_input_tokens": 50932096,
+        "input_tokens": 311636,
+        "output_tokens": 115699,
+        "cache_read_input_tokens": 57200896,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 411961
+      "peak_context_tokens": 422973
     }
   ],
   "log": {
-    "sha256": "9700a37598f13ff0a2dfd603925c3564d06cff024d6196ab42c39647042b62c5",
-    "bytes": 40362306,
-    "lines": 18138,
-    "gzip_bytes": 7815331,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/9700a37598f13ff0a2dfd603925c3564d06cff024d6196ab42c39647042b62c5.jsonl.gz"
+    "sha256": "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b",
+    "bytes": 40486711,
+    "lines": 18249,
+    "gzip_bytes": 7833558,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5260,6 +5260,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-193531-resolve-456cc9f17411-t5-vertx-6112-build: passed: 1 passed step(s) in 2m17s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "9700a37598f13ff0a2dfd603925c3564d06cff024d6196ab42c39647042b62c5"
+    },
+    {
+      "change_id": "ooyxnunkzttvqoytpoqxmylmuslyylxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow the local home path in commit messages and repository records",
+      "body": "Keep home paths as written in Git and in review and allow-list reasons. Remove the queue-record history scan that existed solely to reject them. Shorten the home only in trace copies of commit text and withdrawal annotations so the existing log and checkpoint protections continue to apply.\n\nAll 66 selected suites passed and all 25 workflow replays matched. Disposable repositories verified ordinary and path-limited commits and a checkpoint dry run. The controls still refuse a raw home in a trace and report credentials in decision text, including one overlapping the allowed path. The agent instructions and workflow documentation now describe the same policy.",
+      "log_sha256": "cd1ed0757c2a3494e6fc0fc0e7b3122d28e5dbb804e05bce6f0d68980ee9ac99"
+    },
+    {
+      "change_id": "vqwtrmsptkswzstsswxwsovsnxntxskk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0: passed: 3 passed step(s) in 1m37s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b"
     }
   ],
   "logs": {
@@ -5489,6 +5505,12 @@
       "bytes": 19706816,
       "lines": 8452,
       "gzip_bytes": 3905291,
+      "url": null
+    },
+    "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b": {
+      "bytes": 40486711,
+      "lines": 18249,
+      "gzip_bytes": 7833558,
       "url": null
     },
     "4004745d6148472bbab44c1ea83a68de9d979e5d2fd34f8d616eff6a8a6b4792": {
@@ -6173,6 +6195,12 @@
       "bytes": 19397971,
       "lines": 8348,
       "gzip_bytes": 3849937,
+      "url": null
+    },
+    "cd1ed0757c2a3494e6fc0fc0e7b3122d28e5dbb804e05bce6f0d68980ee9ac99": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "cdb8040bca19c6ca25ad4abe57dc7835429aef42c784444286e36976ac9ad07e": {

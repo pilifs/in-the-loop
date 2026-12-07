@@ -1,0 +1,758 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0",
+  "title": "t5-vertx-6112: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m37s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0.json",
+    "sha256": "8999a79e2e018bbd1e355a808fd771fc8326e319cb7e98fd59cdff57ce34b0a9",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0",
+      "title": "t5-vertx-6112: landed-tests on the prepared inputs",
+      "description": "A task of the setup concurrency-transfer-10 (request verification/setups/concurrency-transfer-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "concurrency-transfer-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "t5-vertx-6112",
+      "batch": {
+        "id": "concurrency-transfer-10",
+        "row": "t5-vertx-6112-landed-tests",
+        "work": "ca2a4ce065a5daae1572456a18927f74afb1e88065d06dbdcb9454fe59d2a7b5"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+        "at": "2026-12-06T02:39:56+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json fix verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json parent verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json transplant verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-fix.json",
+        "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/artifacts-fix.json",
+        "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-parent.json",
+        "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/artifacts-parent.json",
+        "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261206-023956-concurrency-transfer-t5-vertx-6112-landed-39650ff7",
+      "format": 4
+    }
+  },
+  "sourceCommit": "1cff5dbf23179096f67eaf0200549eaaecdabd85",
+  "runnerRoles": {
+    "source": "1cff5dbf23179096f67eaf0200549eaaecdabd85",
+    "requiredLevel": 4,
+    "capabilities": [
+      "door.held.read"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3e4bd039d3ce1eeee3de143dfd8773127e1406a5",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615",
+          "bundleDigest": "cdc8dbf2fc5eb6b41afe5bd68cd69c8caa9e42f96b3fe1e63df07fcbebd383d0",
+          "resolvedBy": {
+            "job": "20261207-193531-resolve-456cc9f17411-t5-vertx-6112-build",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3e4bd039d3ce1eeee3de143dfd8773127e1406a5",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T19:41:27+00:00",
+  "finishedAt": "2026-12-07T19:43:24+00:00",
+  "wallSeconds": 117.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 241314,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "3e4bd039d3ce1eeee3de143dfd8773127e1406a5",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1155313664,
+    "wallSeconds": 97.6,
+    "cpuSeconds": 131.7,
+    "memoryOfEstimate": 0.27,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json fix verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 32.678,
+      "cpuSeconds": 44.035,
+      "cpuThrottledSeconds": 5.426,
+      "peakMemoryBytes": 1155313664,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 408,
+        "bytes": 79222,
+        "sha256": "5d0fedfc6c8053a9a57ca60a9acb0ee2ea5df8695ebd77b9b61ba4a992ab521d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:jar-no-fork (attach-sources) @ vertx-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:test-jar-no-fork (attach-sources) @ vertx-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:2.3.1:test-jar (attach-test-jar) @ vertx-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-fix-xp5699bx/tree/vertx-core/target/vertx-",
+        "[INFO] ",
+        "[INFO] --- assembly:3.7.1:single (package-docs) @ vertx-core ---",
+        "[INFO] Building zip: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-fix-xp5699bx/tree/vertx-core/target/vertx-",
+        "[INFO] ",
+        "[INFO] --- assembly:3.7.1:single (default-jar) @ vertx-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-fix-xp5699bx/tree/vertx-core/target/vertx-",
+        "[WARNING] Configuration option 'appendAssemblyId' is set to false.",
+        "Instead of attaching the assembly file: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-fix-xp5699bx/tree/vertx",
+        "NOTE: If multiple descriptors or descriptor-formats are provided for this project, the value of this file will be non-deterministic!",
+        "[WARNING] Replacing pre-existing project main-artifact file: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-fi",
+        "with assembly file: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-fix-xp5699bx/tree/vertx-core/target/vertx-c",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ vertx-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-fix-xp5699bx/tree/vertx-core/targe",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Vert.x Core Aggregator 5.1.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Vert.x Core Aggregator ............................. SUCCESS [  5.906 s]",
+        "[INFO] Vert.x Core Logging ................................ SUCCESS [  5.159 s]",
+        "[INFO] Vert.x Core ........................................ SUCCESS [ 18.060 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  30.899 s",
+        "[INFO] Finished at: 2026-12-07T19:42:18Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t5-vertx-6112\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-11.0.33-10\":",
+        "binding control on vertx-core-5.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool$Node.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json parent verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 32.865,
+      "cpuSeconds": 44.848,
+      "cpuThrottledSeconds": 5.112,
+      "peakMemoryBytes": 1032716288,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 408,
+        "bytes": 79844,
+        "sha256": "0094f9a46232306312e69e0d26d718e57429e3b16283e1bff911a6d2ae5d74ea",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:jar-no-fork (attach-sources) @ vertx-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:test-jar-no-fork (attach-sources) @ vertx-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:2.3.1:test-jar (attach-test-jar) @ vertx-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-parent-_b1y2fsb/tree/vertx-core/target/ver",
+        "[INFO] ",
+        "[INFO] --- assembly:3.7.1:single (package-docs) @ vertx-core ---",
+        "[INFO] Building zip: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-parent-_b1y2fsb/tree/vertx-core/target/ver",
+        "[INFO] ",
+        "[INFO] --- assembly:3.7.1:single (default-jar) @ vertx-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-parent-_b1y2fsb/tree/vertx-core/target/ver",
+        "[WARNING] Configuration option 'appendAssemblyId' is set to false.",
+        "Instead of attaching the assembly file: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-parent-_b1y2fsb/tree/ve",
+        "NOTE: If multiple descriptors or descriptor-formats are provided for this project, the value of this file will be non-deterministic!",
+        "[WARNING] Replacing pre-existing project main-artifact file: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-pa",
+        "with assembly file: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-parent-_b1y2fsb/tree/vertx-core/target/vert",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ vertx-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-parent-_b1y2fsb/tree/vertx-core/ta",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Vert.x Core Aggregator 5.1.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Vert.x Core Aggregator ............................. SUCCESS [  5.946 s]",
+        "[INFO] Vert.x Core Logging ................................ SUCCESS [  5.045 s]",
+        "[INFO] Vert.x Core ........................................ SUCCESS [ 18.212 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  30.961 s",
+        "[INFO] Finished at: 2026-12-07T19:42:51Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t5-vertx-6112\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-11.0.33-10\":",
+        "binding control on vertx-core-5.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool$Node.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json transplant verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 32.059,
+      "cpuSeconds": 42.773,
+      "cpuThrottledSeconds": 4.902,
+      "peakMemoryBytes": 945733632,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 396,
+        "bytes": 78747,
+        "sha256": "3c2bd40869b24562f86ac87f8f95e2acb6a98ead20ecac826b8aebba66d2593a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "  processing is enabled explicitly (-proc:only, -proc:full).",
+        "  Use -Xlint:-options to suppress this message.",
+        "  Use -proc:none to disable annotation processing.",
+        "[INFO] ",
+        "[INFO] --- surefire:3.5.3:test (default-test) @ vertx-core ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:jar-no-fork (attach-sources) @ vertx-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:test-jar-no-fork (attach-sources) @ vertx-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:2.3.1:test-jar (attach-test-jar) @ vertx-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-transplant-tz34os6s/tree/vertx-core/target",
+        "[INFO] ",
+        "[INFO] --- assembly:3.7.1:single (package-docs) @ vertx-core ---",
+        "[INFO] Building zip: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-transplant-tz34os6s/tree/vertx-core/target",
+        "[INFO] ",
+        "[INFO] --- assembly:3.7.1:single (default-jar) @ vertx-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-transplant-tz34os6s/tree/vertx-core/target",
+        "[WARNING] Configuration option 'appendAssemblyId' is set to false.",
+        "Instead of attaching the assembly file: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-transplant-tz34os6s/tre",
+        "NOTE: If multiple descriptors or descriptor-formats are provided for this project, the value of this file will be non-deterministic!",
+        "[WARNING] Replacing pre-existing project main-artifact file: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-tr",
+        "with assembly file: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/.build-t5-vertx-6112-transplant-tz34os6s/tree/vertx-core/target/",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Vert.x Core Aggregator 5.1.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Vert.x Core Aggregator ............................. SUCCESS [  3.150 s]",
+        "[INFO] Vert.x Core Logging ................................ SUCCESS [  8.479 s]",
+        "[INFO] Vert.x Core ........................................ SUCCESS [ 17.573 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  30.360 s",
+        "[INFO] Finished at: 2026-12-07T19:43:23Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t5-vertx-6112\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-11.0.33-10\":"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 770,
+      "sha256": "7429da08ac926f3f0884ec3aaf12c48832b4443a1f8cb629a94f2ed1948b38e5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 161284,
+      "sha256": "c6a65ceaa5dfef6e0ed5f15b2bb826df11935e0ecdc5a3488097da86e78ea5ac",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 873,
+      "sha256": "ea23d4c6102d5c85fe421d85d78467a9a26ae3c9581e08b9b57a77e66da15006",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 161287,
+      "sha256": "e4218d144fe2f8eb5f57207cc1317d1a6be6f6eabe5efba04e443fa80048bd36",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 707,
+      "sha256": "c4cd5189fc647615f5da87fa85dea944c2e2eb0811a22132f1b634ec6bfa0a33",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T19:45:35+00:00",
+    "applied": [
+      "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-fix.json",
+      "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/artifacts-fix.json",
+      "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-parent.json",
+      "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/artifacts-parent.json",
+      "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "d8c0848f653515dd7cc3c158b87b6fe2e382aceab42e84cbc29d5489d0473a4a",
+    "disk": {
+      "resultBytes": 622592,
+      "retainedBytes": 13799424
+    }
+  },
+  "attempt": {
+    "id": "20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0.001.974270",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/readiness/456cc9f17411d487",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/readiness/456cc9f17411d487/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/readiness/456cc9f17411d487/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0/001-974270/readiness/456cc9f17411d487/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "cdc8dbf2fc5eb6b41afe5bd68cd69c8caa9e42f96b3fe1e63df07fcbebd383d0",
+      "receiptAt": "2026-12-07T19:41:18+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/vert.x.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/produced/6ad8b2673e7d555797d624ebf9e644f2796b957fff79fb21a3a8578c869411aa",
+          "verified": true,
+          "sha256": "6ad8b2673e7d555797d624ebf9e644f2796b957fff79fb21a3a8578c869411aa",
+          "files": 24,
+          "bytes": 1954036
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-193531-resolve-456cc9f17411-t5-vertx-6112-build",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 17.8,
+  "declared": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0.001.974270"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0.001.974270"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0.001.974270"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0.001.974270"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0.001.974270"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 147691.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 117.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 97.6,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 131.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 97.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T19:33:36+00:00",
+      "announcedAt": "2026-12-07T19:34:55+00:00",
+      "seenAt": "2026-12-07T19:38:48+00:00",
+      "admittedAt": "2026-12-07T19:41:27+00:00",
+      "startedAt": "2026-12-07T19:41:27+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 79.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 233.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 159.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 471.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261207-193531-resolve-456cc9f17411-t5-vertx-6112-build for readiness 456cc9f17411 has not finished",
+          "at": "2026-12-07T19:38:49+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T194324Z-0460455067043279",
+      "outputs": "20261207T194324Z-0837642bf4cac550",
+      "diff": "20261207T194324Z-119017c68fc7b7f5"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 559227060224,
+    "peakBytes": 3128639488,
+    "endBytes": 2998743040,
+    "retainedBytes": 13762560,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
