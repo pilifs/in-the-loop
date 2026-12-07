@@ -3,11 +3,11 @@ queue.kind: product
 queue.setup: none
 ---
 
-# Fast-follow · Six merges discovered from three repositories
+# Hardening · Six merges discovered from three repositories
 
 Run this check after its parent capability has landed: [`in-the-loop-continuous-merged-pr-verification`][continuous] (continuous merged-PR verification). Give the collector three repository windows and see whether it discovers, assesses and follows through on every merge. The most informative result is whether the **second PR** can use what the first left behind.
 
-Split by the user (2026-12-07) from `in-the-loop-storage-and-merge-intake-fast-follow.md`. Its other half, the three storage replays, is `in-the-loop-storage-fast-follow-brief.md` and runs after the storage brief.
+Split by the user (2026-12-07), and named as a hardening brief, from `in-the-loop-storage-and-merge-intake-fast-follow.md`. Its other half, the three storage replays, is `in-the-loop-storage-hardening-brief.md` and runs after the storage brief.
 
 | Run | Entry point | Ownership |
 | --- | --- | --- |

@@ -3,11 +3,11 @@ queue.kind: product
 queue.setup: none
 ---
 
-# Fast-follow · Three storage replays on the current drive
+# Hardening · Three storage replays on the current drive
 
 Run this check after its parent capability has landed: [`in-the-loop-proof-storage-current-drive`][storage] (storage on the current drive). Replay three PRs whose proof outcomes are already known. The most informative result is whether the **second attempt** can use what the first left behind.
 
-Split by the user (2026-12-07) from `in-the-loop-storage-and-merge-intake-fast-follow.md`. Its other half, the merge-intake replay, is `in-the-loop-merge-intake-fast-follow-brief.md` and runs after the continuous merged-PR verification brief.
+Split by the user (2026-12-07), and named as a hardening brief, from `in-the-loop-storage-and-merge-intake-fast-follow.md`. Its other half, the merge-intake replay, is `in-the-loop-merge-intake-hardening-brief.md` and runs after the continuous merged-PR verification brief.
 
 | Run | Entry point | Ownership |
 | --- | --- | --- |

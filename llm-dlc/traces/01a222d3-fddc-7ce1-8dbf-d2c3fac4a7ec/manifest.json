@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,11 +12,11 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T04:52:33.535Z",
-  "duration_seconds": 738403,
+  "ended": "2026-12-07T10:18:57.072Z",
+  "duration_seconds": 757987,
   "stats": {
-    "turns": 54,
-    "api_calls": 1186,
+    "turns": 55,
+    "api_calls": 1187,
     "tool_calls": 2373,
     "tool_errors": 58,
     "compactions": 3,
@@ -108,9 +108,9 @@
     {
       "index": 3,
       "started": "2026-12-05T14:12:29.086Z",
-      "ended": "2026-12-07T04:52:33.535Z",
-      "turns": 5,
-      "api_calls": 72,
+      "ended": "2026-12-07T10:18:57.072Z",
+      "turns": 6,
+      "api_calls": 73,
       "usage": {
         "input_tokens": 683916,
         "output_tokens": 78575,
@@ -121,11 +121,11 @@
     }
   ],
   "log": {
-    "sha256": "62145cf59f15274f0727e95ee044cbc78b18ccc1a66ad2af3b321f6265adf90e",
-    "bytes": 20752531,
-    "lines": 8703,
-    "gzip_bytes": 4224857,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/62145cf59f15274f0727e95ee044cbc78b18ccc1a66ad2af3b321f6265adf90e.jsonl.gz"
+    "sha256": "b9b0f540289e254ed9ca21171cd323c09c665fd9892a39d1940266141822e27f",
+    "bytes": 20760395,
+    "lines": 8710,
+    "gzip_bytes": 4226398,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/b9b0f540289e254ed9ca21171cd323c09c665fd9892a39d1940266141822e27f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -3856,6 +3856,70 @@
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-e2749e428842-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "62145cf59f15274f0727e95ee044cbc78b18ccc1a66ad2af3b321f6265adf90e"
+    },
+    {
+      "change_id": "zmrqxponkltsqzwwksltmplxnupqxsxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Split the user's storage and merge-intake fast-follow into two briefs",
+      "body": "At the user's word (2026-12-07), ~/code/scripts/analysis/in-the-loop-storage-and-merge-intake-fast-follow.md is split into in-the-loop-storage-fast-follow-brief.md (three storage replays: Commons Lang #1635 concurrent readers, Commons Numbers #225 recovery by key, Guava #8921 interrupted attempt and cleanup; to run after in-the-loop-proof-storage-current-drive) and in-the-loop-merge-intake-fast-follow-brief.md (six merges discovered from three repository windows: Jackson Core #1772/#1769, Commons Text #770/#768, JSON-java #1078/#1083; to run after in-the-loop-continuous-merged-pr-verification, with Fable case forks of its parent). The user's text is kept; each brief takes its own row, section, references and stopping-point items, and says where its other half is.",
+      "log_sha256": "b9b0f540289e254ed9ca21171cd323c09c665fd9892a39d1940266141822e27f"
+    },
+    {
+      "change_id": "vvxvxpnzlkvlwrqywpwyppopsnwoosxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the two storage and merge-intake follow-up briefs as hardening briefs",
+      "body": "At the user's word (2026-12-07), for consistency with the other hardening briefs: in-the-loop-storage-fast-follow-brief.md becomes in-the-loop-storage-hardening-brief.md and in-the-loop-merge-intake-fast-follow-brief.md becomes in-the-loop-merge-intake-hardening-brief.md, both here and in ~/code/scripts/analysis/. Their titles read Hardening, and each names the other by its new file. The content is otherwise unchanged; neither had been queued yet.",
+      "log_sha256": "b9b0f540289e254ed9ca21171cd323c09c665fd9892a39d1940266141822e27f"
+    },
+    {
+      "change_id": "zwkslnxrumpzuskwuunqnulqwunqklwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-jackson-core-1825-0561784f4790",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/pr-jackson-core-1825-0561784f4790-urls.md is copied unchanged to verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/pr-jackson-core-1825-0561784f4790-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-jackson-core-1825-0561784f4790-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "b9b0f540289e254ed9ca21171cd323c09c665fd9892a39d1940266141822e27f"
+    },
+    {
+      "change_id": "umoypsnmmvttzwzusoorwkynovvklpou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "b9b0f540289e254ed9ca21171cd323c09c665fd9892a39d1940266141822e27f"
+    },
+    {
+      "change_id": "wzoqmszzkmqutoswqmpsqsyxwyuxpxvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release round 7 of in-the-loop-concurrency-proof-library",
+      "body": "Each membership of round 7 of the brief in-the-loop-concurrency-proof-library (plan 37b2eb18333f) has its record under llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/7/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
+      "log_sha256": "b9b0f540289e254ed9ca21171cd323c09c665fd9892a39d1940266141822e27f"
+    },
+    {
+      "change_id": "svovlwtlspsxrpokyqwupvknpxsoqtqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-0561784f4790-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "b9b0f540289e254ed9ca21171cd323c09c665fd9892a39d1940266141822e27f"
+    },
+    {
+      "change_id": "wutrontyyzqpuorzwrxryxrqlvmvvwzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's split of the storage and merge-intake fast-follow into two briefs",
+      "body": "Brings change zmrqxponklts (e593d9dccef3) onto the default line: it adds llm-dlc/loops/in-the-loop-storage-fast-follow-brief.md and llm-dlc/loops/in-the-loop-merge-intake-fast-follow-brief.md, the user's fast-follow brief split in two, so that each can be queued right after its parent capability. The one conflict was the advisor session's trace manifest, taken from the advisor's side; the generated trace files were regenerated.",
+      "log_sha256": "b9b0f540289e254ed9ca21171cd323c09c665fd9892a39d1940266141822e27f"
+    },
+    {
+      "change_id": "zxqzkzkwtkvtympwmozxxkmkopokzqox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's renaming of the two follow-up briefs to hardening briefs",
+      "body": "Brings change vvxvxpnzlkvl (ce8d5860a4ee) onto the default line: llm-dlc/loops/in-the-loop-storage-fast-follow-brief.md and in-the-loop-merge-intake-fast-follow-brief.md become in-the-loop-storage-hardening-brief.md and in-the-loop-merge-intake-hardening-brief.md, with their titles and cross-references, for consistency with the other hardening briefs (the user's word, through the advisor). The advisor's trace manifest conflict was taken from its side and the generated trace files regenerated.",
+      "log_sha256": "b9b0f540289e254ed9ca21171cd323c09c665fd9892a39d1940266141822e27f"
     }
   ],
   "logs": {
@@ -4254,6 +4318,12 @@
       "lines": 5870,
       "gzip_bytes": 2130643,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/b8dc5a24526ee71d35952ec8fea4a5c9d423b291e19b0e2351ce82970d5ab03c.jsonl.gz"
+    },
+    "b9b0f540289e254ed9ca21171cd323c09c665fd9892a39d1940266141822e27f": {
+      "bytes": 20760395,
+      "lines": 8710,
+      "gzip_bytes": 4226398,
+      "url": null
     },
     "bd29520e2c1ed88bc30be66d83a0e307de79c8a214ce0a03d3257332996c3a7c": {
       "bytes": 2713295,

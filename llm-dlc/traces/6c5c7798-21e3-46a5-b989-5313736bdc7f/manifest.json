@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T10:14:41.945Z",
-  "duration_seconds": 1874835,
+  "ended": "2026-12-07T10:18:19.109Z",
+  "duration_seconds": 1875052,
   "stats": {
     "turns": 3207,
-    "api_calls": 13806,
-    "tool_calls": 12085,
+    "api_calls": 13812,
+    "tool_calls": 12090,
     "tool_errors": 128,
     "compactions": 32,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 34384,
-      "output_tokens": 5487920,
-      "cache_read_input_tokens": 4466386345,
-      "cache_creation_input_tokens": 18879868
+      "input_tokens": 34400,
+      "output_tokens": 5490108,
+      "cache_read_input_tokens": 4468216354,
+      "cache_creation_input_tokens": 18890983
     }
   },
   "tools": {
-    "Bash": 11559,
-    "SendMessage": 268,
+    "Bash": 11563,
+    "SendMessage": 269,
     "Edit": 80,
     "ToolSearch": 40,
     "Read": 36,
@@ -552,24 +552,24 @@
     {
       "index": 32,
       "started": "2026-12-06T20:47:06.517Z",
-      "ended": "2026-12-07T10:14:41.945Z",
+      "ended": "2026-12-07T10:18:19.109Z",
       "turns": 26,
-      "api_calls": 188,
+      "api_calls": 194,
       "usage": {
-        "input_tokens": 436,
-        "output_tokens": 72627,
-        "cache_read_input_tokens": 38161378,
-        "cache_creation_input_tokens": 281952
+        "input_tokens": 452,
+        "output_tokens": 74815,
+        "cache_read_input_tokens": 39991387,
+        "cache_creation_input_tokens": 293067
       },
-      "peak_context_tokens": 297644
+      "peak_context_tokens": 308759
     }
   ],
   "log": {
-    "sha256": "54b74586a8245b1850b23db67356f16b0f6e67bf8ded6f8b61fa6f67c966b9f5",
-    "bytes": 213300745,
-    "lines": 123936,
-    "gzip_bytes": 33708158,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/54b74586a8245b1850b23db67356f16b0f6e67bf8ded6f8b61fa6f67c966b9f5.jsonl.gz"
+    "sha256": "db6ac086dbb17fc7899fc55dba0e6d53238f269d34a112bcc03707f5680dba06",
+    "bytes": 213457408,
+    "lines": 124004,
+    "gzip_bytes": 33734831,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/db6ac086dbb17fc7899fc55dba0e6d53238f269d34a112bcc03707f5680dba06.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -35556,6 +35556,22 @@
       "summary": "Merge the advisor's split of the storage and merge-intake fast-follow into two briefs",
       "body": "Brings change zmrqxponklts (e593d9dccef3) onto the default line: it adds llm-dlc/loops/in-the-loop-storage-fast-follow-brief.md and llm-dlc/loops/in-the-loop-merge-intake-fast-follow-brief.md, the user's fast-follow brief split in two, so that each can be queued right after its parent capability. The one conflict was the advisor session's trace manifest, taken from the advisor's side; the generated trace files were regenerated.",
       "log_sha256": "54b74586a8245b1850b23db67356f16b0f6e67bf8ded6f8b61fa6f67c966b9f5"
+    },
+    {
+      "change_id": "vvxvxpnzlkvlwrqywpwyppopsnwoosxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the two storage and merge-intake follow-up briefs as hardening briefs",
+      "body": "At the user's word (2026-12-07), for consistency with the other hardening briefs: in-the-loop-storage-fast-follow-brief.md becomes in-the-loop-storage-hardening-brief.md and in-the-loop-merge-intake-fast-follow-brief.md becomes in-the-loop-merge-intake-hardening-brief.md, both here and in ~/code/scripts/analysis/. Their titles read Hardening, and each names the other by its new file. The content is otherwise unchanged; neither had been queued yet.",
+      "log_sha256": "db6ac086dbb17fc7899fc55dba0e6d53238f269d34a112bcc03707f5680dba06"
+    },
+    {
+      "change_id": "zxqzkzkwtkvtympwmozxxkmkopokzqox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's renaming of the two follow-up briefs to hardening briefs",
+      "body": "Brings change vvxvxpnzlkvl (ce8d5860a4ee) onto the default line: llm-dlc/loops/in-the-loop-storage-fast-follow-brief.md and in-the-loop-merge-intake-fast-follow-brief.md become in-the-loop-storage-hardening-brief.md and in-the-loop-merge-intake-hardening-brief.md, with their titles and cross-references, for consistency with the other hardening briefs (the user's word, through the advisor). The advisor's trace manifest conflict was taken from its side and the generated trace files regenerated.",
+      "log_sha256": "db6ac086dbb17fc7899fc55dba0e6d53238f269d34a112bcc03707f5680dba06"
     }
   ],
   "logs": {
@@ -47187,6 +47203,12 @@
       "lines": 68163,
       "gzip_bytes": 17768191,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/db66f3ccd0bcd4d3da81739f1f9eb6a0af453c6f5fb0639cedb269309a8d226b.jsonl.gz"
+    },
+    "db6ac086dbb17fc7899fc55dba0e6d53238f269d34a112bcc03707f5680dba06": {
+      "bytes": 213457408,
+      "lines": 124004,
+      "gzip_bytes": 33734831,
+      "url": null
     },
     "db6e58b18010a331583f45b7a1970804c64001eae0fb3c2920de34cb92b2af18": {
       "bytes": 158234565,
