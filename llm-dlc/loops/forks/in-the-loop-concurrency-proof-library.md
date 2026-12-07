@@ -17,13 +17,13 @@ Who writes what:
 
 <!-- facts family -->
 - **Family** `in-the-loop-concurrency-proof-library`. This page is `llm-dlc/loops/forks/in-the-loop-concurrency-proof-library.md`; new entries and stories follow `llm-dlc/fork-record-template.md`.
-- **Proving session of `in-the-loop-concurrency-proof-library/codex` now**: none (its next case starts one), in the workspace `proof-line-proving-8cb52e890168`.
+- **Proving session of `in-the-loop-concurrency-proof-library/codex` now**: `87ae8399-7bbd-45b5-9eda-c211ae306c35`, in the workspace `proof-line-proving-8cb52e890168`.
 - **Seeded from history**: rounds 1, 2, 3 of `in-the-loop-concurrency-proof-library`, from their results receipts and the kept entries `verification/vf-061/kafka-24425-callback-ownership-1/dead-letter-entry.json`, `verification/vf-061/reactor-core-3707-frozen-atomic-transfer-1/dead-letter-entry.json` (`fork_record.py seed`). Those cases ran one fresh session each: 4 have an entry below, 2 of them flagged by the provider.
 - **Cases of those rounds with no session**: 3.
   - round 1, slot `jackson-recycler--pool-link-coverage-1`: pull request https://github.com/fasterxml/jackson-core/pull/1825, assessment `pool-link-coverage-1`; outcome **blocked** (step at notes); no session: its proof never began; case `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-1`.
   - round 1, slot `kafka-owner--protocol-1`: pull request https://github.com/apache/kafka/pull/24425, assessment `protocol-1`; outcome **refused**: the review it observes is not on the landed line as named, reported for this question; no session: its proof never began.
   - round 3, slot `reactor-current-connection--frozen-atomic-transfer-2`: pull request https://github.com/reactor/reactor-core/pull/3707, assessment `frozen-atomic-transfer-2`; outcome **refused** (view): its view cannot be given as declared: verification/projects/reactor/reactor-core/3707/18a2b1518557f3307d6020764b3d6c3a047c8855-b4a31a5791fecf39281b9b3f7ec75b0737a4073a/assessments/frozen-atomic-transf...; no session: its proof never began.
-<!-- state {"entries":{"2916a362-aac0-459a-ad12-1f2a146d66b4":{"curated":{"at":"2026-12-07T05:49:47Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/5"]},"stories":{"pr-jackson-core-1825-e2749e428842-brief":["6ecf61aa12a068a7a81c46bf78c904893f39258fdb36d8df379090224be702af"]}},"441a91bf-520b-4554-ae76-893b49f28245":{"curated":{"at":"2026-12-06T15:44:03Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/1"]}},"5aaddcee-537c-4239-86b7-87e9d666f609":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/2"]},"stories":{"pr-jackson-core-1825-0fd665985893-brief":["844d89f341cfe67ae66041baa9b93e8d44cc12c2290b637a7890d06ced589774"]}},"62f4709d-cd0f-469f-8440-1afef7729d8f":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/3"]},"stories":{"pr-jackson-core-1825-c56f36d76d7b-brief":["d1ce677adbb95d36682febee9e9544a16e45018ec3c192c3f5f04f67d2953b78"]}},"e5811846":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/2"]}},"f2d420a9-49cd-4193-81a1-867953f1d29d":{"curated":{"at":"2026-12-06T18:37:39Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/4"]},"stories":{"pr-jackson-core-1825-e23fc43d478d-brief":["f8f0118a2dcf1f73bdb27b6cbc036141275d22af2f80e56c30273782c28e2a26"]}}},"seed":{"held":["verification/vf-061/kafka-24425-callback-ownership-1/dead-letter-entry.json","verification/vf-061/reactor-core-3707-frozen-atomic-transfer-1/dead-letter-entry.json"],"parent":"in-the-loop-concurrency-proof-library","rounds":["1","2","3"]}} -->
+<!-- state {"entries":{"2916a362-aac0-459a-ad12-1f2a146d66b4":{"curated":{"at":"2026-12-07T05:49:47Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/5"]},"stories":{"pr-jackson-core-1825-e2749e428842-brief":["6ecf61aa12a068a7a81c46bf78c904893f39258fdb36d8df379090224be702af"]}},"441a91bf-520b-4554-ae76-893b49f28245":{"curated":{"at":"2026-12-06T15:44:03Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/1"]}},"5aaddcee-537c-4239-86b7-87e9d666f609":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/2"]},"stories":{"pr-jackson-core-1825-0fd665985893-brief":["844d89f341cfe67ae66041baa9b93e8d44cc12c2290b637a7890d06ced589774"]}},"62f4709d-cd0f-469f-8440-1afef7729d8f":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/3"]},"stories":{"pr-jackson-core-1825-c56f36d76d7b-brief":["d1ce677adbb95d36682febee9e9544a16e45018ec3c192c3f5f04f67d2953b78"]}},"87ae8399-7bbd-45b5-9eda-c211ae306c35":{"stories":{"pr-jackson-core-1825-e08e8f2d47ce-brief":["017ba6419dba69fb1a68615301a535a97282e97dcd02979d7a3131f208e197f8"]}},"e5811846":{"curated":{"at":"2026-12-06T15:44:04Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/2"]}},"f2d420a9-49cd-4193-81a1-867953f1d29d":{"curated":{"at":"2026-12-06T18:37:39Z","by":"Codex thread 01a20c2d-af08-7933-a0ff-b6cdac9c99e4","rounds":["in-the-loop-concurrency-proof-library/4"]},"stories":{"pr-jackson-core-1825-e23fc43d478d-brief":["f8f0118a2dcf1f73bdb27b6cbc036141275d22af2f80e56c30273782c28e2a26"]}}},"seed":{"held":["verification/vf-061/kafka-24425-callback-ownership-1/dead-letter-entry.json","verification/vf-061/reactor-core-3707-frozen-atomic-transfer-1/dead-letter-entry.json"],"parent":"in-the-loop-concurrency-proof-library","rounds":["1","2","3"]}} -->
 <!-- /facts family -->
 
 ## The parent's section
@@ -180,5 +180,46 @@ The independent equations checked all 72 prefixes and 64 actor-labelled transiti
 An empty exchange and failed CAS still each perform an actor step. Callback predictions assume a particular continuation after the compiled endpoints. The releaser next loads local 1 at PC 16, the peer branches at PC 21, and the strict public entry first stops at thread construction.
 
 <!-- /entry 2916a362-aac0-459a-ad12-1f2a146d66b4 -->
+
+<!-- entry 87ae8399-7bbd-45b5-9eda-c211ae306c35 -->
+### `87ae8399` (codex; a fork of `c3caedf3`; round 6)
+
+<!-- facts 87ae8399-7bbd-45b5-9eda-c211ae306c35 -->
+- **Session** `87ae8399-7bbd-45b5-9eda-c211ae306c35` on codex (model `gpt-6.2-astra`, effort max), Codex thread `01a24f90-f125-7842-a25c-5b201dca56c9`: a fork of the parent session `c3caedf3-7925-4cdf-aaa2-f3c5885dabb1` (the brief `in-the-loop-concurrency-proof-library`, its run `in-the-loop-concurrency-proof-library`), taken 2026-12-07T08:13:47Z; fork life `round`. Key `in-the-loop-concurrency-proof-library/codex`.
+- **Rounds**: 6 of `in-the-loop-concurrency-proof-library`. **Workspace** `proof-line-proving-8cb52e890168`, generation 0. **Began** 2026-12-07T08:13:47Z; not ended: it is its key's session.
+- **Cost**: $12.85 over 4 turn(s) of 1 case run(s), 1 of them of unknown cost.
+- **Case turns**: 1.
+  1. `pr-jackson-core-1825-e08e8f2d47ce-brief`, begun 2026-12-07T08:13:47Z (round 6, slot `jackson-recycler--pool-link-coverage-6`): case `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6`; pull request https://github.com/fasterxml/jackson-core/pull/1825, assessment `pool-link-coverage-6`; outcome **landed, not reported yet**; landed as `szwsmqvm`; results `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/review.md`, `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/review.json`; its run `pr-jackson-core-1825-e08e8f2d47ce-brief`: `llm-dlc/loop-summaries/single-pr-jackson-core-1825-e08e8f2d47ce-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-jackson-core-1825-e08e8f2d47ce-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/6/members/jackson-recycler--pool-link-coverage-6.json`; story added (sha256 `017ba6419dba`).
+- **Deeper**: summary `llm-dlc/traces/01a24f90-f125-7842-a25c-5b201dca56c9/summary.md`; redacted log snapshots `llm-dlc/traces/01a24f90-f125-7842-a25c-5b201dca56c9/logs/` (`python3 llm-dlc/tools/sync.py adopt-logs` brings them when they are missing).
+- **Curation**: nothing to curate yet: no round of it is back.
+<!-- state {"client":"codex","effort":"max","flagged":false,"model":"gpt-6.2-astra","rounds":["in-the-loop-concurrency-proof-library/6"],"source":"queue","stories":{"pr-jackson-core-1825-e08e8f2d47ce-brief":["017ba6419dba69fb1a68615301a535a97282e97dcd02979d7a3131f208e197f8"]},"thread":"01a24f90-f125-7842-a25c-5b201dca56c9","workspace":"proof-line-proving-8cb52e890168"} -->
+<!-- /facts 87ae8399-7bbd-45b5-9eda-c211ae306c35 -->
+
+#### Story of `pr-jackson-core-1825-e08e8f2d47ce-brief`
+
+*From `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/fork-story.md` (sha256 `017ba6419dba`), in the fork's own words; the parent corrects and trims it.*
+
+##### What I set out to do, the approach I took, and what worked
+
+I followed one installation through two repaired releases. I kept the actual caller, suspended bridge and typed callee frames, and allowed the peer to move after either endpoint. Independent equations check the shared cell, operands, locals, actor and identity at every instruction boundary.
+
+##### Major snags
+
+- The round-five archive lacks the erased argument interface. The queued loader check took that class from the registered fixed JAR and checked its code source and defining loader alongside the three archived classes. This took one small Java compilation in the 73.3-second job. In snapshot `47da8cb7df81`, search for `PoolTypeClosure.java`.
+- The original controlled histories need information the earlier paired receipts do not contain. I registered a public handoff after typed callback entry and a serial deque control separately. Both preserve the first attempts and the earlier-cut questions. This took one plan revision. In snapshot `47da8cb7df81`, search for `typed-pool-plan.json`.
+- The runner collected on another head. Ordinary project publication recovered all 15 outputs by digest in one readback, with no second submission. In snapshot `cfd44277046a`, search for collector `4469f6a6b290`.
+
+##### What to reuse
+
+- `callback-question.json` identifies the actual inputs and frozen executors. `public/adapter/callback_paths.py` retains private and suspended frames. `llm-dlc/tools/project_callback_entry.py` independently enumerates the enabled labels and checks the collector.
+- `public/caller/PublicCaller.java` exercises the API controls on both pins. `public/adapter/PoolTypeClosure.java` checks the defining loader, bridge and two recording objects on the original repair.
+- The collected `callback-prefixes.json.gz` preserves all 50,425 prefixes by their multiplicities and endpoint order. The shared reader checks the two possible endpoint orders independently using the instruction counts.
+
+##### What I would tell the next fork, and open questions
+
+Count a delivery at typed entry. The erased bridge still holds a pending installation. An empty exchange remains an actor-labelled model step even when the abstract state is identical.
+Keep the whole public caller, effects of the typed body and distinct earlier-cut JVM histories open. The pre-existing question about invalid-call exception precedence belongs to its original assessment.
+
+<!-- /entry 87ae8399-7bbd-45b5-9eda-c211ae306c35 -->
 
 <!-- /entries -->
