@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T14:01:01.721Z",
-  "duration_seconds": 771312,
+  "ended": "2026-12-07T14:12:44.511Z",
+  "duration_seconds": 772014,
   "stats": {
     "turns": 66,
-    "api_calls": 1725,
-    "tool_calls": 3513,
-    "tool_errors": 94,
+    "api_calls": 1757,
+    "tool_calls": 3570,
+    "tool_errors": 95,
     "compactions": 4,
     "peak_context_tokens": 550529,
     "usage": {
-      "input_tokens": 6698853,
-      "output_tokens": 758372,
-      "cache_read_input_tokens": 521520384,
+      "input_tokens": 6709607,
+      "output_tokens": 770595,
+      "cache_read_input_tokens": 538761728,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1825,
-    "exec": 1580,
+    "Bash": 1850,
+    "exec": 1612,
     "wait": 73,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -122,24 +122,24 @@
     {
       "index": 4,
       "started": "2026-12-07T11:21:16.782Z",
-      "ended": "2026-12-07T14:01:01.721Z",
+      "ended": "2026-12-07T14:12:44.511Z",
       "turns": 7,
-      "api_calls": 428,
+      "api_calls": 460,
       "usage": {
-        "input_tokens": 407046,
-        "output_tokens": 167501,
-        "cache_read_input_tokens": 133732480,
+        "input_tokens": 417800,
+        "output_tokens": 179724,
+        "cache_read_input_tokens": 150973824,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 529044
+      "peak_context_tokens": 547673
     }
   ],
   "log": {
-    "sha256": "2c58e81138279f605f9566fd61e69463dd9fddc17745a7594f27d7ee7e1e37bd",
-    "bytes": 29764633,
-    "lines": 12897,
-    "gzip_bytes": 5920832,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/2c58e81138279f605f9566fd61e69463dd9fddc17745a7594f27d7ee7e1e37bd.jsonl.gz"
+    "sha256": "bfb73d95122d481b489d66f9bfa1aac34480c48243b1ab057737ff82829f18ed",
+    "bytes": 29984593,
+    "lines": 13134,
+    "gzip_bytes": 5950342,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/bfb73d95122d481b489d66f9bfa1aac34480c48243b1ab057737ff82829f18ed.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4582,6 +4582,14 @@
       "summary": "Keep the public documentation on the importable sync command functions",
       "body": "Keep each existing cmd_* function’s signature, return annotation and help text on the compatibility surface. The implementation stays in its command module. Compared all 21 public functions with the base revision and replayed the command corpus.",
       "log_sha256": "2c58e81138279f605f9566fd61e69463dd9fddc17745a7594f27d7ee7e1e37bd"
+    },
+    {
+      "change_id": "yrtyxuulqsukmwvkxzzulvywyuvxlstk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Split run startup into workspace, client and leg preparation steps",
+      "body": "Keep cmd_start’s validation, workspace acquisition, saved session and limits, recording, and detached launch in the same order. Separate the prompt checks, proof scope, workspace readiness, client binding, queue record and conductor files. Verified with public-record replay, the start/restart/refusal cases and the whole default tier.",
+      "log_sha256": "bfb73d95122d481b489d66f9bfa1aac34480c48243b1ab057737ff82829f18ed"
     }
   ],
   "logs": {
@@ -5207,6 +5215,12 @@
       "bytes": 28258036,
       "lines": 11903,
       "gzip_bytes": 5673957,
+      "url": null
+    },
+    "bfb73d95122d481b489d66f9bfa1aac34480c48243b1ab057737ff82829f18ed": {
+      "bytes": 29984593,
+      "lines": 13134,
+      "gzip_bytes": 5950342,
       "url": null
     },
     "c0f49e67657102949a7c05b5640fe301524c3cdff263a2a881b9803c6edb038b": {
