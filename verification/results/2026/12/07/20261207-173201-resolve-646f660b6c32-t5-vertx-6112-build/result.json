@@ -1,0 +1,398 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build",
+  "title": "Resolve readiness 646f660b6c32: t5-vertx-6112: build the jars, at the fix and at the parent (the task template)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 11.1s, peak 785.4 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/07/20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build.json",
+    "sha256": "7cf882587d1c1e475f598790e0aef5377368a1df193e9479587920f507e97dea",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build",
+      "title": "Resolve readiness 646f660b6c32: t5-vertx-6112: build the jars, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261206-023956-concurrency-transfer-t5-vertx-6112-landed-39650ff7.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261206-023956-concurrency-transfer-t5-vertx-6112-landed-39650ff7"
+        ],
+        "paths": [
+          "verification/readiness/646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "t5-vertx-6112",
+      "submitted": {
+        "at": "2026-12-07T17:32:01+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the in-the-loop-concurrency-transfer-10-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "f15dced70a9edf12765c0da2595616e1d72e8229"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8.json --receipt verification/readiness/receipts/646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "f15dced70a9edf12765c0da2595616e1d72e8229",
+  "runnerRoles": {
+    "source": "f15dced70a9edf12765c0da2595616e1d72e8229",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T17:53:38+00:00",
+  "finishedAt": "2026-12-07T17:54:09+00:00",
+  "wallSeconds": 31.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1854806,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 823603200,
+    "wallSeconds": 11.1,
+    "cpuSeconds": 15.2,
+    "memoryOfEstimate": 0.19,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8.json --receipt verification/readiness/receipts/646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 11.13,
+      "cpuSeconds": 15.223,
+      "cpuThrottledSeconds": 2.095,
+      "peakMemoryBytes": 823603200,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 817,
+        "sha256": "3da8e23beec91097228fa5bb3eb8e38308ba461c9d2a36c6ae5b187d5c88265b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 646f660b6c32: failed after 1 fetch run(s) and 2 round(s), 1 file(s) fetched; round 2 failed and asked for nothing a repository of the operation could still bring; withheld at the fetch stage (absent): io.vertx:vertx-dependencies:5.1.0-SNAPSHOT: file:///home/filip/.cache/in-the-loop/readine"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8.json",
+      "change": "added",
+      "bytes": 16292,
+      "sha256": "59a9d5ecfe00319b5aac1d3df7382526df609b382f3b02dac39f8a2eb184ff3a",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T17:56:56+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "be0da266885d8671379cbf68ea8c7934a160f8a11f4d0a5dd72035c886a39d65",
+    "disk": {
+      "resultBytes": 81920,
+      "retainedBytes": 102400
+    }
+  },
+  "attempt": {
+    "id": "20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build.001.06faac",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build/001-06faac",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 20.6,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build.001.06faac"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1297.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 31.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 11.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 15.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 11.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T17:32:01+00:00",
+      "announcedAt": "2026-12-07T17:32:50+00:00",
+      "seenAt": "2026-12-07T17:36:51+00:00",
+      "admittedAt": "2026-12-07T17:53:38+00:00",
+      "startedAt": "2026-12-07T17:53:38+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 49.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 241.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1007.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1297.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared downloads capacity",
+          "at": "2026-12-07T17:36:52+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8",
+        "verdict": "withheld",
+        "stage": "fetch",
+        "outcome": "absent",
+        "why": "io.vertx:vertx-dependencies:5.1.0-SNAPSHOT: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom: no such file; https://repo.maven.apache.org/maven2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom: HTTP 404; https://plugins.gradle.org/m2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom: HTTP 404; https://central.sonatype.com/repository/maven-snapshots/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom: HTTP 404",
+        "level": "builds",
+        "rounds": 2,
+        "fetch": {
+          "files": 1,
+          "bytes": 21032,
+          "seconds": 0.317,
+          "reused": 0,
+          "reusedBytes": 0,
+          "outside": {
+            "files": 1,
+            "bytes": 21032
+          },
+          "doorAsked": {
+            "questions": 10,
+            "outside": 7
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T175409Z-925089f50807edf4",
+      "outputs": "20261207T175409Z-9527355092259dfb",
+      "diff": "20261207T175409Z-974079bb125c8035",
+      "workdir": "20261207T175445Z-249376c1f54a1de8"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build/001-06faac/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 572207501312,
+    "peakBytes": 2965954560,
+    "endBytes": 2965954560,
+    "retainedBytes": 2965716992,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}

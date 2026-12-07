@@ -12,31 +12,31 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T17:41:37.893Z",
-  "duration_seconds": 784548,
+  "ended": "2026-12-07T17:57:56.609Z",
+  "duration_seconds": 785527,
   "stats": {
     "turns": 70,
-    "api_calls": 2095,
-    "tool_calls": 4316,
-    "tool_errors": 116,
+    "api_calls": 2159,
+    "tool_calls": 4435,
+    "tool_errors": 119,
     "compactions": 5,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7029491,
-      "output_tokens": 936837,
-      "cache_read_input_tokens": 629144064,
+      "input_tokens": 7063890,
+      "output_tokens": 972215,
+      "cache_read_input_tokens": 661210240,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2264,
-    "exec": 1928,
+    "Bash": 2322,
+    "exec": 1987,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 10,
+    "followup_task": 3,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2,
-    "followup_task": 1,
     "spawn_agent": 1
   },
   "files_touched": [
@@ -143,24 +143,24 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T17:41:37.893Z",
+      "ended": "2026-12-07T17:57:56.609Z",
       "turns": 4,
-      "api_calls": 335,
+      "api_calls": 399,
       "usage": {
-        "input_tokens": 318418,
-        "output_tokens": 160663,
-        "cache_read_input_tokens": 88184576,
+        "input_tokens": 352817,
+        "output_tokens": 196041,
+        "cache_read_input_tokens": 120250752,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 467234
+      "peak_context_tokens": 530806
     }
   ],
   "log": {
-    "sha256": "73680267d349e4c21e23d4d1b8b915fa000baa8deba125c143415c8a0ab9569b",
-    "bytes": 35229234,
-    "lines": 15840,
-    "gzip_bytes": 6906403,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/73680267d349e4c21e23d4d1b8b915fa000baa8deba125c143415c8a0ab9569b.jsonl.gz"
+    "sha256": "581ceddca03dd44238fee10d2cc4b699949309be7ead176e1f7f21e32488d6b4",
+    "bytes": 36096619,
+    "lines": 16330,
+    "gzip_bytes": 7030963,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/581ceddca03dd44238fee10d2cc4b699949309be7ead176e1f7f21e32488d6b4.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4963,6 +4963,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261207-173201-resolve-115f3a491c55-t3-rxjava-8405-buil: failed: 1 failed step(s) in 1m51s, peak 1.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "73680267d349e4c21e23d4d1b8b915fa000baa8deba125c143415c8a0ab9569b"
+    },
+    {
+      "change_id": "zqwpkkyxqnvuzxvznzrtosnyvmuvxkox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 5 job(s)",
+      "body": "Outputs applied for 4 of the 5 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e: passed: 3 passed step(s) in 3m58s, peak 2.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261207-173201-resolve-0d50af0c2848-t4-hadoop-8518-buil: passed: 1 passed step(s) in 9m34s, peak 3.3 GiB (estimated 30m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261207-173201-resolve-1a72b5b98efb-t6-junit-6261-build: passed: 1 passed step(s) in 12m58s, peak 8.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452: passed: 1 passed step(s) in 9m06s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build: failed: 1 failed step(s) in 11.1s, peak 785.4 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "581ceddca03dd44238fee10d2cc4b699949309be7ead176e1f7f21e32488d6b4"
     }
   ],
   "logs": {
@@ -5105,9 +5113,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/22e93666bb3d6bdafeb27c28bd9f637ed9e2971ac740bb2d0809fc6f0346c1aa.jsonl.gz"
     },
     "25fc6239e047793a973f9b4323656ba2295d20c849468c67102119d04e8d5051": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 35102970,
+      "lines": 15751,
+      "gzip_bytes": 6887027,
       "url": null
     },
     "26e74a531ded3ee6ed56d9bebbb001ee68c2b394c502ed598b1163bb48b44f41": {
@@ -5235,6 +5243,12 @@
       "lines": 5134,
       "gzip_bytes": 1920174,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/56e8f1a2493df295f637c7e375c7476bc9e713beaf6751bb4280e2164c75d19c.jsonl.gz"
+    },
+    "581ceddca03dd44238fee10d2cc4b699949309be7ead176e1f7f21e32488d6b4": {
+      "bytes": 36096619,
+      "lines": 16330,
+      "gzip_bytes": 7030963,
+      "url": null
     },
     "5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67": {
       "bytes": 7318703,

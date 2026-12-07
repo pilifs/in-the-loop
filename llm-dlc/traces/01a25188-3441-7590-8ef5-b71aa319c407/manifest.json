@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a25188-3441-7590-8ef5-b71aa319c407",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": null,
   "client": {
@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T17:23:30.512Z",
-  "ended": "2026-12-07T17:31:12.350Z",
-  "duration_seconds": 462,
+  "ended": "2026-12-07T17:49:46.663Z",
+  "duration_seconds": 1576,
   "stats": {
     "turns": 0,
-    "api_calls": 31,
-    "tool_calls": 314,
+    "api_calls": 65,
+    "tool_calls": 378,
     "tool_errors": 0,
     "compactions": 1,
-    "peak_context_tokens": 456497,
+    "peak_context_tokens": 494066,
     "usage": {
-      "input_tokens": 52943,
-      "output_tokens": 7494,
-      "cache_read_input_tokens": 9601792,
+      "input_tokens": 83179,
+      "output_tokens": 17209,
+      "cache_read_input_tokens": 25998336,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 261,
-    "Bash": 35,
-    "sleep": 10,
-    "send_message": 6,
+    "exec": 285,
+    "Bash": 67,
+    "send_message": 13,
+    "sleep": 11,
     "request_user_input_async": 1,
     "spawn_agent": 1
   },
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-07T17:23:30.513Z",
-      "ended": "2026-12-07T17:31:12.350Z",
+      "ended": "2026-12-07T17:49:46.663Z",
       "turns": 0,
-      "api_calls": 31,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 52943,
-        "output_tokens": 7494,
-        "cache_read_input_tokens": 9601792,
+        "input_tokens": 83179,
+        "output_tokens": 17209,
+        "cache_read_input_tokens": 25998336,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 456497
+      "peak_context_tokens": 494066
     }
   ],
   "log": {
-    "sha256": "325133e14df164cb9c26e90f2e012fa3965ef032fd83b92edde78f9ababf67ad",
-    "bytes": 2665365,
-    "lines": 1138,
-    "gzip_bytes": 631406,
-    "path": "llm-dlc/traces/01a25188-3441-7590-8ef5-b71aa319c407/logs/325133e14df164cb9c26e90f2e012fa3965ef032fd83b92edde78f9ababf67ad.jsonl.gz"
+    "sha256": "5e09ad5d89d7bf97f1755155c7990b5e465a7337179d0af9d23ed7d43b510a83",
+    "bytes": 3137861,
+    "lines": 1372,
+    "gzip_bytes": 717032,
+    "path": "llm-dlc/traces/01a25188-3441-7590-8ef5-b71aa319c407/logs/5e09ad5d89d7bf97f1755155c7990b5e465a7337179d0af9d23ed7d43b510a83.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -99,6 +99,30 @@
       "summary": "Record the watcher's second decision on transfer-10's setup run",
       "body": "Commits D002 of single-in-the-loop-concurrency-transfer-10-setup to its decision record: the watcher's stop at 17:13Z, when the cycle's only open job (pin job 20261206-023956-concurrency-transfer-pin-0bb26033) had already been collected on the line, so that landing and restarting the run would let it see the result. The answer had been appended to the record in the default working copy but was left uncommitted when the run landed, so the line's rendered decision page listed D002 while its record held only D001, and the setup's commit check reported that as an error. The page already shows D002, so nothing is re-rendered.",
       "log_sha256": "325133e14df164cb9c26e90f2e012fa3965ef032fd83b92edde78f9ababf67ad"
+    },
+    {
+      "change_id": "wqqusnlmvwxrkuyvkprwrkqkyurquuso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's third decision on transfer-10's setup run",
+      "body": "Commits D003 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 17:35Z, when all that was left for the setup was to act on its ten readiness jobs (batch concurrency-transfer-10). Committed at once so that the record and the rendered page stay in step on the line.",
+      "log_sha256": "5e09ad5d89d7bf97f1755155c7990b5e465a7337179d0af9d23ed7d43b510a83"
+    },
+    {
+      "change_id": "sqxvnnyttulsyzqkutnppmmvnzkwoqxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261207-173201-resolve-115f3a491c55-t3-rxjava-8405-buil: failed: 1 failed step(s) in 1m51s, peak 1.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "5e09ad5d89d7bf97f1755155c7990b5e465a7337179d0af9d23ed7d43b510a83"
+    },
+    {
+      "change_id": "zqwpkkyxqnvuzxvznzrtosnyvmuvxkox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 5 job(s)",
+      "body": "Outputs applied for 4 of the 5 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e: passed: 3 passed step(s) in 3m58s, peak 2.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261207-173201-resolve-0d50af0c2848-t4-hadoop-8518-buil: passed: 1 passed step(s) in 9m34s, peak 3.3 GiB (estimated 30m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261207-173201-resolve-1a72b5b98efb-t6-junit-6261-build: passed: 1 passed step(s) in 12m58s, peak 8.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452: passed: 1 passed step(s) in 9m06s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build: failed: 1 failed step(s) in 11.1s, peak 785.4 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "5e09ad5d89d7bf97f1755155c7990b5e465a7337179d0af9d23ed7d43b510a83"
     }
   ],
   "logs": {
@@ -112,6 +136,12 @@
       "bytes": 2665365,
       "lines": 1138,
       "gzip_bytes": 631406,
+      "url": null
+    },
+    "5e09ad5d89d7bf97f1755155c7990b5e465a7337179d0af9d23ed7d43b510a83": {
+      "bytes": 3137861,
+      "lines": 1372,
+      "gzip_bytes": 717032,
       "url": null
     }
   },
