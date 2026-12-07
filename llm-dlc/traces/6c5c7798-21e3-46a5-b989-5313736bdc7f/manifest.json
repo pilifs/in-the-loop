@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T09:57:12.385Z",
-  "duration_seconds": 1873786,
+  "ended": "2026-12-07T10:14:41.945Z",
+  "duration_seconds": 1874835,
   "stats": {
-    "turns": 3206,
-    "api_calls": 13799,
-    "tool_calls": 12078,
+    "turns": 3207,
+    "api_calls": 13806,
+    "tool_calls": 12085,
     "tool_errors": 128,
     "compactions": 32,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 34366,
-      "output_tokens": 5485601,
-      "cache_read_input_tokens": 4464325726,
-      "cache_creation_input_tokens": 18874349
+      "input_tokens": 34384,
+      "output_tokens": 5487920,
+      "cache_read_input_tokens": 4466386345,
+      "cache_creation_input_tokens": 18879868
     }
   },
   "tools": {
-    "Bash": 11552,
+    "Bash": 11559,
     "SendMessage": 268,
     "Edit": 80,
     "ToolSearch": 40,
@@ -552,24 +552,24 @@
     {
       "index": 32,
       "started": "2026-12-06T20:47:06.517Z",
-      "ended": "2026-12-07T09:57:12.385Z",
-      "turns": 25,
-      "api_calls": 181,
+      "ended": "2026-12-07T10:14:41.945Z",
+      "turns": 26,
+      "api_calls": 188,
       "usage": {
-        "input_tokens": 418,
-        "output_tokens": 70308,
-        "cache_read_input_tokens": 36100759,
-        "cache_creation_input_tokens": 276433
+        "input_tokens": 436,
+        "output_tokens": 72627,
+        "cache_read_input_tokens": 38161378,
+        "cache_creation_input_tokens": 281952
       },
-      "peak_context_tokens": 292125
+      "peak_context_tokens": 297644
     }
   ],
   "log": {
-    "sha256": "d85c4cd7562833bda42d8372d69be1c77bb45655df0c8c273f6fa57cba83a6cf",
-    "bytes": 213134234,
-    "lines": 123847,
-    "gzip_bytes": 33675751,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/d85c4cd7562833bda42d8372d69be1c77bb45655df0c8c273f6fa57cba83a6cf.jsonl.gz"
+    "sha256": "54b74586a8245b1850b23db67356f16b0f6e67bf8ded6f8b61fa6f67c966b9f5",
+    "bytes": 213300745,
+    "lines": 123936,
+    "gzip_bytes": 33708158,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/54b74586a8245b1850b23db67356f16b0f6e67bf8ded6f8b61fa6f67c966b9f5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -35540,6 +35540,22 @@
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-0561784f4790-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "d85c4cd7562833bda42d8372d69be1c77bb45655df0c8c273f6fa57cba83a6cf"
+    },
+    {
+      "change_id": "zmrqxponkltsqzwwksltmplxnupqxsxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Split the user's storage and merge-intake fast-follow into two briefs",
+      "body": "At the user's word (2026-12-07), ~/code/scripts/analysis/in-the-loop-storage-and-merge-intake-fast-follow.md is split into in-the-loop-storage-fast-follow-brief.md (three storage replays: Commons Lang #1635 concurrent readers, Commons Numbers #225 recovery by key, Guava #8921 interrupted attempt and cleanup; to run after in-the-loop-proof-storage-current-drive) and in-the-loop-merge-intake-fast-follow-brief.md (six merges discovered from three repository windows: Jackson Core #1772/#1769, Commons Text #770/#768, JSON-java #1078/#1083; to run after in-the-loop-continuous-merged-pr-verification, with Fable case forks of its parent). The user's text is kept; each brief takes its own row, section, references and stopping-point items, and says where its other half is.",
+      "log_sha256": "54b74586a8245b1850b23db67356f16b0f6e67bf8ded6f8b61fa6f67c966b9f5"
+    },
+    {
+      "change_id": "wutrontyyzqpuorzwrxryxrqlvmvvwzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's split of the storage and merge-intake fast-follow into two briefs",
+      "body": "Brings change zmrqxponklts (e593d9dccef3) onto the default line: it adds llm-dlc/loops/in-the-loop-storage-fast-follow-brief.md and llm-dlc/loops/in-the-loop-merge-intake-fast-follow-brief.md, the user's fast-follow brief split in two, so that each can be queued right after its parent capability. The one conflict was the advisor session's trace manifest, taken from the advisor's side; the generated trace files were regenerated.",
+      "log_sha256": "54b74586a8245b1850b23db67356f16b0f6e67bf8ded6f8b61fa6f67c966b9f5"
     }
   ],
   "logs": {
@@ -40148,6 +40164,12 @@
       "lines": 30483,
       "gzip_bytes": 9518259,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5464c4e17496dbc75dd3ec8285f81668cc967f6917ab171d8a7cd9de6743d0a3.jsonl.gz"
+    },
+    "54b74586a8245b1850b23db67356f16b0f6e67bf8ded6f8b61fa6f67c966b9f5": {
+      "bytes": 213300745,
+      "lines": 123936,
+      "gzip_bytes": 33708158,
+      "url": null
     },
     "54b86c8dd3de171fd8fe8d8d6388a8d6388fa41b355839d183246e663aab70df": {
       "bytes": 207693227,
