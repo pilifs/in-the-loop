@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,30 +12,30 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T15:35:32.292Z",
-  "duration_seconds": 776982,
+  "ended": "2026-12-07T17:09:04.215Z",
+  "duration_seconds": 782594,
   "stats": {
-    "turns": 68,
-    "api_calls": 1964,
-    "tool_calls": 4045,
-    "tool_errors": 107,
+    "turns": 69,
+    "api_calls": 1980,
+    "tool_calls": 4086,
+    "tool_errors": 108,
     "compactions": 5,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 6917485,
-      "output_tokens": 861778,
-      "cache_read_input_tokens": 577382784,
+      "input_tokens": 6937949,
+      "output_tokens": 870138,
+      "cache_read_input_tokens": 582313600,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2118,
-    "exec": 1808,
+    "Bash": 2143,
+    "exec": 1822,
     "wait": 73,
     "apply_patch": 34,
-    "sleep": 8,
+    "sleep": 9,
     "send_message_to_user_async": 3,
-    "request_user_input_async": 1
+    "request_user_input_async": 2
   },
   "files_touched": [
     "llm-dlc/tools/redaction_rules.py",
@@ -141,24 +141,24 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T15:35:32.292Z",
-      "turns": 2,
-      "api_calls": 204,
+      "ended": "2026-12-07T17:09:04.215Z",
+      "turns": 3,
+      "api_calls": 220,
       "usage": {
-        "input_tokens": 206412,
-        "output_tokens": 85604,
-        "cache_read_input_tokens": 36423296,
+        "input_tokens": 226876,
+        "output_tokens": 93964,
+        "cache_read_input_tokens": 41354112,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 290732
+      "peak_context_tokens": 317899
     }
   ],
   "log": {
-    "sha256": "22d52999c7b395b079cb6f6e470f7c8fc8a5e722f72701b6e3a41a601be739fd",
-    "bytes": 33083252,
-    "lines": 14811,
-    "gzip_bytes": 6529696,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/22d52999c7b395b079cb6f6e470f7c8fc8a5e722f72701b6e3a41a601be739fd.jsonl.gz"
+    "sha256": "7280494863f709b4bc66c15af66a401105be3ce9edb9e4d4e71c759943944ecf",
+    "bytes": 33385650,
+    "lines": 14951,
+    "gzip_bytes": 6585501,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/7280494863f709b4bc66c15af66a401105be3ce9edb9e4d4e71c759943944ecf.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4849,6 +4849,38 @@
       "summary": "Bind trace commands to explicit workflow services",
       "body": "Bind all 21 command implementations with named inputs. Give the checkpoint, release, earlier promotion, rehearsal and delegated review workflows their own typed contracts, including separate readers for publication facts and a publisher for pending logs. Share the no-snapshot jj scope with nested helpers and worker threads. A commit beside a shared working copy scopes its trace target around the nested sync.\n\nAll 25 historical workflow replays and 73 affected test groups passed. Tests exercise promotion and checkpoint through the public CLI, enforce the service bindings and cache fingerprints, and cover interrupted writes, terminal-only decisions, nested no-snapshot calls and shared working copies. The parameter signatures of all 284 original top-level sync functions were compared.",
       "log_sha256": "6bfd036796b059ec6ff3a863fcf9916431e303bdbd414d9f2af5d6f6e407e22f"
+    },
+    {
+      "change_id": "zrqxoxmoutmzworlkukkuutrnxsltqnq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's decisions on in-the-loop-concurrency-transfer-10-setup",
+      "body": "The watcher's verdicts on the single-agent run in-the-loop-concurrency-transfer-10-setup (llm-dlc/decisions/single-in-the-loop-concurrency-transfer-10-setup.jsonl), committed before the run lands, with the brief queue's log.",
+      "log_sha256": "7280494863f709b4bc66c15af66a401105be3ce9edb9e4d4e71c759943944ecf"
+    },
+    {
+      "change_id": "uulqklruptkwpkvomzzqqyvnztkkmnor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Number the findings the landing brought",
+      "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-concurrency-library-resume is VF-127. The ids were rewritten in 1 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
+      "log_sha256": "7280494863f709b4bc66c15af66a401105be3ce9edb9e4d4e71c759943944ecf"
+    },
+    {
+      "change_id": "vtlpxlknmpvxqpmnvtpztnuptozylmrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "7280494863f709b4bc66c15af66a401105be3ce9edb9e4d4e71c759943944ecf"
+    },
+    {
+      "change_id": "qttqskstqulxwkmsoryyymrrqnntznxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261206-023956-concurrency-transfer-pin-0bb26033: passed: 1 passed step(s) in 3.6s, peak 1.4 GiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "7280494863f709b4bc66c15af66a401105be3ce9edb9e4d4e71c759943944ecf"
     }
   ],
   "logs": {
@@ -5217,6 +5249,12 @@
       "lines": 7429,
       "gzip_bytes": 2979304,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/71599936888eeaeb3535e44eb061477c6424b4d0438271fc9934ba770731560b.jsonl.gz"
+    },
+    "7280494863f709b4bc66c15af66a401105be3ce9edb9e4d4e71c759943944ecf": {
+      "bytes": 33385650,
+      "lines": 14951,
+      "gzip_bytes": 6585501,
+      "url": null
     },
     "72e248678f66eece14dea9614c761a41fe1298c5ed8cddf6e8d10fc3affca2a6": {
       "bytes": 23057441,

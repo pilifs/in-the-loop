@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T17:01:16.159Z",
-  "duration_seconds": 1743813,
+  "ended": "2026-12-07T17:08:29.973Z",
+  "duration_seconds": 1744247,
   "stats": {
-    "turns": 645,
-    "api_calls": 7024,
-    "tool_calls": 6126,
+    "turns": 646,
+    "api_calls": 7026,
+    "tool_calls": 6128,
     "tool_errors": 50,
     "compactions": 23,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116427,
-      "output_tokens": 4582325,
-      "cache_read_input_tokens": 2356886362,
-      "cache_creation_input_tokens": 13759457
+      "input_tokens": 116433,
+      "output_tokens": 4584522,
+      "cache_read_input_tokens": 2357642995,
+      "cache_creation_input_tokens": 13760195
     }
   },
   "tools": {
-    "Bash": 5451,
+    "Bash": 5453,
     "SendMessage": 258,
     "Edit": 114,
     "Read": 84,
@@ -483,24 +483,24 @@
     {
       "index": 23,
       "started": "2026-12-07T10:25:21.207Z",
-      "ended": "2026-12-07T17:01:16.159Z",
-      "turns": 17,
-      "api_calls": 181,
+      "ended": "2026-12-07T17:08:29.973Z",
+      "turns": 18,
+      "api_calls": 183,
       "usage": {
-        "input_tokens": 434,
-        "output_tokens": 145614,
-        "cache_read_input_tokens": 44282953,
-        "cache_creation_input_tokens": 360804
+        "input_tokens": 440,
+        "output_tokens": 147811,
+        "cache_read_input_tokens": 45039586,
+        "cache_creation_input_tokens": 361542
       },
-      "peak_context_tokens": 378237
+      "peak_context_tokens": 378975
     }
   ],
   "log": {
-    "sha256": "22f617781ad141ee2f200793e93baae466a910cf18eddbc8a1df18f5c413122a",
-    "bytes": 123809509,
-    "lines": 60137,
-    "gzip_bytes": 21014099,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/22f617781ad141ee2f200793e93baae466a910cf18eddbc8a1df18f5c413122a.jsonl.gz"
+    "sha256": "6f0e041a33ec1a9b3c9bb1c7d2332c7884222665dac73488a919030be6058472",
+    "bytes": 123857921,
+    "lines": 60156,
+    "gzip_bytes": 21022812,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/6f0e041a33ec1a9b3c9bb1c7d2332c7884222665dac73488a919030be6058472.jsonl.gz"
   },
   "subagents": [
     {
@@ -32472,6 +32472,38 @@
       "summary": "Record the watcher's decisions on in-the-loop-concurrency-transfer-10-setup",
       "body": "The watcher's verdicts on the single-agent run in-the-loop-concurrency-transfer-10-setup (llm-dlc/decisions/single-in-the-loop-concurrency-transfer-10-setup.jsonl), committed before the run lands, with the brief queue's log.",
       "log_sha256": "22f617781ad141ee2f200793e93baae466a910cf18eddbc8a1df18f5c413122a"
+    },
+    {
+      "change_id": "wmvvqzrtryysztqszpsmrtztzxvulvru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Point promotion-log-throughput at the services refactor step 3 extracted",
+      "body": "At the user's word (2026-12-07), section 0 of in-the-loop-promotion-log-throughput gains one item. The parallel publisher builds on served_logs.py (served-log fetching and digest verification), git_objects.py (the batched Git object reader) and trace_store.py (manifests and upload receipts), and extends them rather than writing a second implementation. The uploader is moved out of sync.py first, as a pure move gated by the replays, if the publisher needs it. Dependencies are bound as sync_interfaces.py does: a declared Protocol and a builder tested against it, never the sync module. The source in ~/code/scripts/analysis/ has the same text.",
+      "log_sha256": "6f0e041a33ec1a9b3c9bb1c7d2332c7884222665dac73488a919030be6058472"
+    },
+    {
+      "change_id": "uulqklruptkwpkvomzzqqyvnztkkmnor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Number the findings the landing brought",
+      "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-concurrency-library-resume is VF-127. The ids were rewritten in 1 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
+      "log_sha256": "6f0e041a33ec1a9b3c9bb1c7d2332c7884222665dac73488a919030be6058472"
+    },
+    {
+      "change_id": "vtlpxlknmpvxqpmnvtpztnuptozylmrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "6f0e041a33ec1a9b3c9bb1c7d2332c7884222665dac73488a919030be6058472"
+    },
+    {
+      "change_id": "qttqskstqulxwkmsoryyymrrqnntznxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261206-023956-concurrency-transfer-pin-0bb26033: passed: 1 passed step(s) in 3.6s, peak 1.4 GiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "6f0e041a33ec1a9b3c9bb1c7d2332c7884222665dac73488a919030be6058472"
     }
   ],
   "logs": {
@@ -34936,6 +34968,12 @@
       "lines": 21486,
       "gzip_bytes": 7988579,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/6e4c72a3f4c9295e8b3f97846b81ce7c62b01497870988806e60d31d5765e8a6.jsonl.gz"
+    },
+    "6f0e041a33ec1a9b3c9bb1c7d2332c7884222665dac73488a919030be6058472": {
+      "bytes": 123857921,
+      "lines": 60156,
+      "gzip_bytes": 21022812,
+      "url": null
     },
     "6f3ceb941aeb47de920d6286f316f2245bdae612176998c78629c093f032cc8c": {
       "bytes": 112391068,
