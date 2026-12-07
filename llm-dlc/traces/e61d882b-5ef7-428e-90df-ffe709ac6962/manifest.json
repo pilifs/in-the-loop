@@ -12,28 +12,28 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T13:01:21.263Z",
-  "duration_seconds": 1729418,
+  "ended": "2026-12-07T13:11:55.846Z",
+  "duration_seconds": 1730052,
   "stats": {
-    "turns": 634,
-    "api_calls": 6910,
-    "tool_calls": 6024,
+    "turns": 636,
+    "api_calls": 6917,
+    "tool_calls": 6033,
     "tool_errors": 50,
     "compactions": 23,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116151,
-      "output_tokens": 4476592,
-      "cache_read_input_tokens": 2322817696,
-      "cache_creation_input_tokens": 13576137
+      "input_tokens": 116169,
+      "output_tokens": 4487998,
+      "cache_read_input_tokens": 2324271560,
+      "cache_creation_input_tokens": 13610871
     }
   },
   "tools": {
-    "Bash": 5363,
+    "Bash": 5368,
     "SendMessage": 251,
     "Edit": 114,
+    "Read": 84,
     "Write": 81,
-    "Read": 80,
     "ToolSearch": 40,
     "AskUserQuestion": 24,
     "ListAgents": 16,
@@ -482,24 +482,24 @@
     {
       "index": 23,
       "started": "2026-12-07T10:25:21.207Z",
-      "ended": "2026-12-07T13:01:21.263Z",
-      "turns": 6,
-      "api_calls": 67,
+      "ended": "2026-12-07T13:11:55.846Z",
+      "turns": 8,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 158,
-        "output_tokens": 39881,
-        "cache_read_input_tokens": 10214287,
-        "cache_creation_input_tokens": 177484
+        "input_tokens": 176,
+        "output_tokens": 51287,
+        "cache_read_input_tokens": 11668151,
+        "cache_creation_input_tokens": 212218
       },
-      "peak_context_tokens": 193252
+      "peak_context_tokens": 227986
     }
   ],
   "log": {
-    "sha256": "a9230d0fc5d75956a54bf77c37febbb06d63243428fd9c4f3d4f855caaef65cb",
-    "bytes": 121870418,
-    "lines": 59052,
-    "gzip_bytes": 20722028,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/a9230d0fc5d75956a54bf77c37febbb06d63243428fd9c4f3d4f855caaef65cb.jsonl.gz"
+    "sha256": "dd98598ec2af1dd993a6f0fc5f86a12b926bf88c9cd31359955e46a252bc811f",
+    "bytes": 122171395,
+    "lines": 59140,
+    "gzip_bytes": 20782050,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/dd98598ec2af1dd993a6f0fc5f86a12b926bf88c9cd31359955e46a252bc811f.jsonl.gz"
   },
   "subagents": [
     {
@@ -32119,6 +32119,22 @@
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-f5629b01bee8-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "a9230d0fc5d75956a54bf77c37febbb06d63243428fd9c4f3d4f855caaef65cb"
+    },
+    {
+      "change_id": "xmpnoyqmlvmzzqwmonlwrpuywmkqnqts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Render a parent’s staged round handoff from committed records",
+      "body": "A successful await-round records the approved plan digest. The loop matches the current leg, staged plan and committed declaration before writing the pending decision, PR assessments, watcher reason, commit range and notes to its existing summary. The ordinary closing model call still handles final stops and unavailable evidence. Failed compaction keeps its existing exit and reporting path.\n\nVerified with all 65 selected suites and the cost lint. Replayed the eight concurrency-library handoffs from their historical declarations and revisions. Stand-in runs confirmed the successful handoff skipped the model summary while final stop, missing committed evidence and failed compaction retained it.",
+      "log_sha256": "dd98598ec2af1dd993a6f0fc5f86a12b926bf88c9cd31359955e46a252bc811f"
+    },
+    {
+      "change_id": "opwprnotwwywmqpwxyouszyktolztrqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the rendering of a parent's staged round handoff from committed records",
+      "body": "Brings change xmpnoyqmlvmz (8f1c84b8dab0, the user's 723e1f1e7256 rewritten with the same patch) from the domain-proof-mode workspace onto the default line. When a parent pauses for await-round, the loop now writes its summary from the matching watcher decision and the committed round declaration (the PR assessments, the pending decision, the commit range and links to the parent's notes) instead of a model summary call; final stops, failed compactions and missing or mismatched evidence still use the model summary. Its author replayed the eight historical concurrency-library handoffs at 0.07-0.09 s each against 41 min 35 s of original summary calls. Landed at the user's word (2026-12-07). The one conflict was the line's own session manifest, taken from its side, and the generated trace files were regenerated. test_costs.py run --changed --from the line's tip (svprvkxx): 65 of 65 test files passed.",
+      "log_sha256": "dd98598ec2af1dd993a6f0fc5f86a12b926bf88c9cd31359955e46a252bc811f"
     }
   ],
   "logs": {
@@ -37169,6 +37185,12 @@
       "lines": 9649,
       "gzip_bytes": 4527162,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/dd69fb3c713bd3c1dce385c0c0148dd475b0c4a70eacad12c77caaccff15dd6d.jsonl.gz"
+    },
+    "dd98598ec2af1dd993a6f0fc5f86a12b926bf88c9cd31359955e46a252bc811f": {
+      "bytes": 122171395,
+      "lines": 59140,
+      "gzip_bytes": 20782050,
+      "url": null
     },
     "ddadbfa0870c7b2011cdc490fad80008a87df4b42bb03793dfbeccd0ad6f9b72": {
       "bytes": 78091508,

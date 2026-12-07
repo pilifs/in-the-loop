@@ -769,6 +769,7 @@ def cmd_loop(run: Run) -> int:
     env.pop("ITL_CASE_CONTINUE", None)
     if (data.get("queue") or {}).get("openCases"):
         env["ITL_CASE_CONTINUE"] = str(run.continuation(data))
+    env["FEATURE_LOOP_LEG"] = str(len(data.get("legs") or []))
     env.update(LOOP_CONDUCTOR=str(run.dir), FEATURE_LOOP_RECORD_AS=run.loop, FEATURE_LOOP_FIRST=str(run.first),
                FEATURE_LOOP_CONTINUE=str(run.message), FEATURE_LOOP_SESSION=data["session"],
                FEATURE_LOOP_MODEL=data["model"], FEATURE_LOOP_EFFORT=data["effort"],
@@ -1288,7 +1289,7 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
 HANDOFFS = ("await-round", "stop")
 
 
-def record_handoff(run: Run, verdict: str, reason: str) -> dict:
+def record_handoff(run: Run, verdict: str, reason: str, staged: dict | None = None) -> dict:
     """The watcher's structured word on how the run's leg ends, beside `continue` and `stop`: `await-round`. The
     physical run ends as with `stop`, and the brief stays open: when it has landed, the queue releases the round the
     run declared (`brief_queue.py delegate`), and starts the brief again with the round's results. Recorded with the
@@ -1297,6 +1298,8 @@ def record_handoff(run: Run, verdict: str, reason: str) -> dict:
     if not data:
         raise Problem(f"no run {run.name} here ({run.dir})")
     said = {"verdict": verdict, "leg": len(data.get("legs") or []), "reason": reason, "at": conductor.now()}
+    if staged:
+        said["planSha256"] = staged["planSha256"]
     run.update(handoff=said)
     return said
 
@@ -1325,6 +1328,60 @@ def staged_round(root: Path, name: str) -> dict | None:
     return None
 
 
+def handoff_summary(run: Run, leg: int, start: str) -> str | None:
+    """Render a successful parent handoff using the decision for this leg and the declaration at its committed tip."""
+    import rounds
+    from urllib.parse import quote
+
+    data = run.read()
+    said = data.get("handoff") or {}
+    queued = data.get("queue") or {}
+    if (leg < 1 or len(data.get("legs") or []) != leg or said.get("leg") != leg or said.get("verdict") != "await-round"
+            or queued.get("phase") != "domain" or queued.get("kind") == "proof-domain"):
+        return None
+    staged = staged_round(run.root, run.name)
+    parent = queued.get("entry") or ""
+    if not staged or not rounds.KEY.fullmatch(parent) or not rounds.ROUND.fullmatch(staged.get("round") or ""):
+        return None
+    path = rounds.folder(parent, staged["round"]) / "declaration.json"
+    if staged.get("declaration") != str(path) or staged.get("planSha256") != said.get("planSha256"):
+        return None
+
+    folder = Path(data["folder"])
+    def jj(*args):
+        result = run_common.jj(folder, *args, snapshot=False)
+        if result.returncode:
+            raise Problem("could not read the committed handoff evidence")
+        return result.stdout
+
+    tip = jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", tip) or not re.fullmatch(r"[k-z]{32}", start):
+        return None
+    declaration = rounds.normalized(json.loads(jj("file", "show", "-r", tip, str(path))))
+    if (declaration["parent"], declaration["round"], declaration["planSha256"]) != (parent, staged["round"], said.get("planSha256")):
+        return None
+    commits = jj("log", "--no-graph", "--reversed", "-r", f"{start}..{tip}", "-T",
+                 r'"- `" ++ change_id.short(12) ++ "` " ++ description.first_line() ++ "\n"').strip()
+    def link(target):
+        return f"[{target.as_posix()}](/{quote(target.as_posix())})"
+
+    lines = [f"Round **{declaration['round']}** of **{parent}** is staged. Its proof results are pending.",
+             "", f"**Decision pending.** {declaration['decision']}", "", f"**Watcher’s reason.** {said['reason']}",
+             "", "**PR assessments**", ""]
+    for member in rounds.memberships(declaration):
+        lines.append(f"- {member['url']} · `{member['slot']}` ({member['operation']})")
+    links = [link(path)]
+    if data.get("brief"):
+        brief = Path(data["brief"])
+        if not brief.is_absolute() and ".." not in brief.parts:
+            results = Path("llm-dlc/loops") / f"{brief.stem}-results.md"
+            files = jj("file", "list", "-r", tip, "--", str(brief), str(results)).splitlines()
+            links.extend(link(p) for p in (brief, results) if str(p) in files)
+    lines += ["", f"**Commits in this leg** (`{start[:12]}..{tip[:12]}`)", "",
+              commits or "No new commits in this range.", "", " · ".join(links)]
+    return "\n".join(lines)
+
+
 def cmd_answer(run: Run, verdict: str, reason: str, confidence: str) -> int:
     event = conductor.pending(run.dir)
     if event is None or not event.get("needsVerdict"):
@@ -1333,10 +1390,11 @@ def cmd_answer(run: Run, verdict: str, reason: str, confidence: str) -> int:
         # A third outcome of a cycle: the loop is told `stop`, and the run's record says why, for the queue.
         if event.get("type") != "run":
             raise Problem(f"`await-round` answers a cycle's end, and the open question is a {event.get('type')}")
-        if not staged_round(run.root, run.name):
+        staged = staged_round(run.root, run.name)
+        if not staged:
             raise Problem(f"the run {run.name} has staged no round (`brief_queue.py delegate FILE`, from inside the run): "
                           f"there is nothing to wait for, and the answer is `continue` or `stop`")
-        record_handoff(run, "await-round", reason)
+        record_handoff(run, "await-round", reason, staged)
         return conductor.cmd_decide(run.dir, event["n"], "stop", f"await-round: {reason}", confidence)
     if verdict == "stop" and event.get("type") == "run":
         record_handoff(run, "stop", reason)
@@ -1958,6 +2016,9 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     h.add_argument("--dry-run", action="store_true")
     n = named("notes", "put a setup run's notes into the brief, and into each other copy of it")
     n.add_argument("--to", action="append", default=[], metavar="FILE")
+    h = named("handoff-summary", "render the current leg’s staged round for the ending loop")
+    h.add_argument("leg", type=int)
+    h.add_argument("start")
     sub.add_parser("loop").add_argument("name")  # the detached process of a run: `start` runs it
     sub.add_parser("list", help="the runs this checkout knows")
     args = ap.parse_args(argv)
@@ -1980,6 +2041,15 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             return cmd_generate(run, args)
         if args.command == "notes":
             return cmd_notes(run, args.to)
+        if args.command == "handoff-summary":
+            try:
+                text = handoff_summary(run, args.leg, args.start)
+            except (KeyError, TypeError, ValueError, OSError, Problem):
+                text = None
+            if not text:
+                return 1
+            print(text)
+            return 0
         if args.command == "loop":
             return cmd_loop(run)
         if args.command == "wait":

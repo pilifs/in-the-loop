@@ -143,7 +143,11 @@ class TheLoop(unittest.TestCase):
                 event = conductor.pending(self.run_dir)
                 if event is not None and event.get("needsVerdict"):
                     self.asked = event
-                    conductor.cmd_decide(self.run_dir, event["n"], verdict, reason)
+                    if verdict == "await-round":
+                        import single_run
+                        single_run.cmd_answer(single_run.Run(self.root, "made-up"), "await-round", reason, "high")
+                    else:
+                        conductor.cmd_decide(self.run_dir, event["n"], verdict, reason)
                     if verdict == "continue":
                         self.go.write_text("go\n")
                     return
@@ -151,6 +155,51 @@ class TheLoop(unittest.TestCase):
         thread = threading.Thread(target=answer, daemon=True)
         thread.start()
         return thread
+
+    @cost("tool")
+    def test_only_a_successful_parent_handoff_summarizes_from_the_committed_round(self):
+        import brief_queue
+        import rounds
+        import single_run
+
+        name = "made-up"
+        (self.root / "llm-dlc/tools/single_run.py").symlink_to(TOOLS / "single_run.py")
+        plan = rounds.declared({"parent": name, "round": "2", "decision": "Does the new check preserve order?",
+                                "positions": [{"position": "order", "url": "https://github.com/made/up/pull/8"}]})
+        declaration = rounds.write_declaration(self.root, plan)
+        brief = Path("llm-dlc/loops/order-brief.md")
+        (self.root / brief).write_text("# Check order")
+        (self.root / brief.with_stem("order-brief-results")).write_text("# The working notes")
+        staged = {"round": "2", "declaration": declaration, "planSha256": plan["planSha256"]}
+        (self.root / brief_queue.QUEUE).write_text(json.dumps({"entries": [
+            {"name": name, "runs": {"domain": name}, "staged": staged}]}))
+        run = single_run.Run(self.root, name)
+        run.update(folder=str(self.root), brief=str(brief), legs=[{"started": "now"}],
+                   queue={"entry": name, "phase": "domain", "kind": "product"})
+        start = single_run.change_id(self.root)
+        thread = self.decide_when_asked("await-round", "Ready to test the declared comparison.")
+        result = self.loop("single-agent", "2", FEATURE_LOOP_LEG="1", FEATURE_LOOP_JUDGE_WAIT="15")
+        thread.join(5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = self.record()
+        for expected in ("## Summary", plan["decision"], "Ready to test", "order--original", "/pull/8",
+                         "Do a piece of the made-up work", "order-brief-results.md", "results are pending"):
+            self.assertIn(expected, report)
+        self.assertFalse(any("Summarize the work this run committed" in str(c["args"]) for c in self.calls()))
+        self.assertTrue(single_run.handoff_summary(run, 1, start))
+        changed = rounds.declared({"parent": name, "round": "2", "decision": "A later question",
+                                   "positions": [{"position": "other", "url": "https://github.com/made/up/pull/9"}]})
+        rounds.write_declaration(self.root, changed)
+        self.assertIn(plan["decision"], single_run.handoff_summary(run, 1, start))
+        subprocess.run(["jj", "commit", "-m", "Replace the declaration"], cwd=self.root, env=self.env, check=True, capture_output=True)
+        self.assertIsNone(single_run.handoff_summary(run, 1, start))
+        run.update(legs=[{}, {}])
+        self.assertIsNone(single_run.handoff_summary(run, 1, start))
+        self.assertIsNone(single_run.handoff_summary(run, 2, start))
+        run.update(legs=[{}], handoff={**run.read()["handoff"], "planSha256": "0" * 64})
+        self.assertIsNone(single_run.handoff_summary(run, 1, start))
+        single_run.record_handoff(run, "stop", "Finished.")
+        self.assertIsNone(single_run.handoff_summary(run, 1, start))
 
     @cost("tool")
     def test_a_compaction_with_no_commit_goes_on_when_the_watcher_says_so(self):
