@@ -1,0 +1,167 @@
+{
+  "schema": "compiled-double-release-entry/v1",
+  "job": "20261207-065001-pr-jackson-core-1825-review-ca2f0c2f",
+  "sourceCommit": "a77c24d3a2e19295c85b79e0b95da2f821bc9cce",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "claims": {
+    "occupied": "q13",
+    "empty": "q14"
+  },
+  "subject": "subject-717b9bb83eab",
+  "scope": "two prepared clearing releases under sequential consistency through typed callback entry or original null return",
+  "questionSha256": "9590db917225d9ca120c48da41fc4c55c6e8c9d69b891b6f051d3cd432e0c4d8",
+  "workKey": "79061923fa3da6d28b8dd02b765f69f2d16439a7e6e19800fc6a8a8a5ce3d6f8",
+  "planSha256": "28539db785875f5eb0fe7fd3268d9793f13ba715c0daa7477ce99be20abaaa84",
+  "entry": "Two distinct private releaseToPool()V frames, local 0 identical to the initialized, safely published exact r. At PC 12 the only operands are the original Object[] element VarHandle, r's same 73-element Object array, integer 32 and null. Only the two clearing exchanges write. Assume sequential consistency for them, successful linkage, space for the call frames and no external interference. Track one ghost mark for the successful installation if occupied.",
+  "publicEntry": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-review-794919a7/strict-fix.json",
+    "sha256": "7c7b4cf113905bd7a6762b3eadf3229c7248760087e1b28dea7cf8a785ae8166"
+  },
+  "wholeCaller": "open",
+  "javaScheduleDenominator": null,
+  "implementationSides": [
+    "fix"
+  ],
+  "binding": {
+    "caller": [
+      "tools/jackson/core/util/BufferRecycler",
+      "releaseToPool",
+      "()V"
+    ],
+    "saved_local": 1,
+    "null_path": [
+      16,
+      17,
+      27
+    ],
+    "call_path": [
+      16,
+      17,
+      20,
+      21,
+      22
+    ],
+    "bridge": [
+      "PoolFixture$Pool",
+      "releasePooled",
+      "(Ltools/jackson/core/util/RecyclerPool$WithPool;)V"
+    ],
+    "bridge_path": [
+      0,
+      1,
+      2,
+      5
+    ],
+    "target": [
+      "PoolFixture$Pool",
+      "releasePooled",
+      "(Ltools/jackson/core/util/BufferRecycler;)V"
+    ],
+    "class_digests": {
+      "tools/jackson/core/util/BufferRecycler": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5",
+      "tools/jackson/core/util/RecyclerPool": "ecae070d891b29f22d0a626da7f032e9e2b75d38b2e3b64d0c26577250c6a886",
+      "PoolFixture$Pool": "d0c4a2f7e576b6988d1065564252cba4cbb544a059c68a93e721cdc9eb07e072",
+      "tools/jackson/core/util/RecyclerPool$WithPool": "cb3522a2e71ef43b193a34229e588c4e9627c787ab1232dd7275533138e98de3"
+    }
+  },
+  "coverage": {
+    "cases": {
+      "A": {
+        "statesWithHistory": 135,
+        "edgesBetweenStates": 232,
+        "prefixes": 24751,
+        "labelledPrefixEdges": 24750,
+        "completePaths": 6006,
+        "firstExchangeAndEndpointOrder": {
+          "L/LR": 1001,
+          "L/RL": 2002,
+          "R/LR": 2002,
+          "R/RL": 1001
+        },
+        "projectedStates": 5,
+        "projectedEdges": 8
+      },
+      "B": {
+        "statesWithHistory": 135,
+        "edgesBetweenStates": 232,
+        "prefixes": 24751,
+        "labelledPrefixEdges": 24750,
+        "completePaths": 6006,
+        "firstExchangeAndEndpointOrder": {
+          "L/LR": 1001,
+          "L/RL": 2002,
+          "R/LR": 2002,
+          "R/RL": 1001
+        },
+        "projectedStates": 5,
+        "projectedEdges": 8
+      },
+      "empty": {
+        "statesWithHistory": 63,
+        "edgesBetweenStates": 100,
+        "prefixes": 923,
+        "labelledPrefixEdges": 922,
+        "completePaths": 252,
+        "firstExchangeAndEndpointOrder": {
+          "L/LR": 70,
+          "L/RL": 56,
+          "R/LR": 56,
+          "R/RL": 70
+        },
+        "projectedStates": 1,
+        "projectedEdges": 2
+      }
+    },
+    "completePaths": 12264,
+    "prefixes": 50425,
+    "labelledPrefixEdges": 50422,
+    "projectedStates": 11,
+    "projectedEdges": 18,
+    "modelStates": 160,
+    "modelEdges": 656
+  },
+  "refused": {
+    "missing-peer-first": "missing or extra enabled labelled successor at -/0/0/",
+    "missing-empty-peer-first": "missing or extra enabled labelled successor at -/0/0/",
+    "peer-disabled-at-typed-entry": "missing or extra enabled labelled successor at L/11/0/L",
+    "duplicate-entry": "wrong frame, slot or typed event at L/11/0/L",
+    "missing-entry": "wrong frame, slot or typed event at L/11/0/L",
+    "wrong-receiver": "wrong frame, slot or typed event at L/11/0/L",
+    "wrong-recycler": "wrong frame, slot or typed event at L/11/0/L",
+    "wrong-installation": "wrong frame, slot or typed event at L/11/0/L",
+    "wrong-actor": "wrong frame, slot or typed event at L/11/0/L",
+    "entry-at-bridge": "wrong frame, slot or typed event at L/7/0/",
+    "wrong-bridge-target": "unbound typed target at releasePooled(Ltools/jackson/core/util/RecyclerPool$WithPool;)V PC 5",
+    "inverted-null-branch": "unsupported releaseToPool instruction at PC 17"
+  },
+  "model": {
+    "states": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/states.txt",
+      "sha256": "d03c642319eaeb2dced08a4b55ca75a6f440c9d12d07027ec8055a7ea7c39cba"
+    },
+    "result": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/runs/20261206-071605-pr-jackson-core-1825-pool-link-permission-3e588eb7/protocol/result.json",
+      "sha256": "82c738f05a67b28fb4b3ca56344036a73b1eecfb6c8f9976cd633f885245750f"
+    },
+    "cover": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model-readback.json",
+      "sha256": "d638440437c0dcb98a6fc6c89beb3ec98119c8035ed04c6d63fe9af1155926d0"
+    }
+  },
+  "unchangedControls": [
+    "q3",
+    "q4"
+  ],
+  "sha256": {
+    "callback-prefixes.json.gz": "b3fb413e84b45f8e6c544e76daa6e710b7f485640608a8ce2bb06609950033bf",
+    "callback-loader.txt": "27ea9a38e566ec2926b1f58535f9c2a4c40bc406b7054306b559399579b55923",
+    "callback-classes.zip": "0401e0e1cd0b636c238b7cdc7a93de8043f4415fad511b9b626f49f2e1e656cd"
+  },
+  "firstOutside": {
+    "typed": "PoolFixture$Pool.releasePooled(BufferRecycler) PC 0, before the body",
+    "empty": "original releaseToPool() returned normally at PC 27"
+  }
+}
