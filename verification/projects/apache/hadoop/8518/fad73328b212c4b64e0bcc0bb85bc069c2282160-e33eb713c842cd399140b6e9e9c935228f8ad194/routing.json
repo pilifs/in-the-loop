@@ -1,0 +1,103 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/hadoop/pull/8518",
+  "revisions": {
+    "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+    "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+  },
+  "trees": {
+    "parent": "d9811870d06b1dfe474db58a479df6abab0ac4d5",
+    "fix": "a329cca52ad147048063320f843fbd81a9017a61"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-7328ffbed6b7",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/erasurecode/rawcoder/CoderUtil.java",
+          "blob": "6072f13c15b9d07546004cfe4f37d6662da90598",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "hadoop-common",
+            "type": "jar",
+            "path": "hadoop-common-project/hadoop-common/pom.xml",
+            "blob": "793fca4186431e2d4a0c60a3b812d364952c0c51"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/erasurecode/rawcoder/CoderUtil.java",
+          "blob": "3fb43f0dad8300ec91209cac4e5b976a59e34811",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "hadoop-common",
+            "type": "jar",
+            "path": "hadoop-common-project/hadoop-common/pom.xml",
+            "blob": "793fca4186431e2d4a0c60a3b812d364952c0c51"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-8a24c2e7370a",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "hadoop-common-project/hadoop-common/src/test/java/org/apache/hadoop/io/erasurecode/rawcoder/TestCoderUtil.java",
+          "blob": "04268a524e9ff89e400c674f393ca06395b55947",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "hadoop-common",
+            "type": "jar",
+            "path": "hadoop-common-project/hadoop-common/pom.xml",
+            "blob": "793fca4186431e2d4a0c60a3b812d364952c0c51"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "hadoop-common-project/hadoop-common/src/test/java/org/apache/hadoop/io/erasurecode/rawcoder/TestCoderUtil.java",
+          "blob": "d47bb802aefdc09915c04be3a162baa6c41b6780",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "hadoop-common",
+            "type": "jar",
+            "path": "hadoop-common-project/hadoop-common/pom.xml",
+            "blob": "793fca4186431e2d4a0c60a3b812d364952c0c51"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
