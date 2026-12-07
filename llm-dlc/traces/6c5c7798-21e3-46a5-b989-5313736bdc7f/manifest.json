@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T19:03:01.602Z",
-  "duration_seconds": 1906535,
+  "ended": "2026-12-07T19:07:39.384Z",
+  "duration_seconds": 1906813,
   "stats": {
-    "turns": 3262,
-    "api_calls": 14109,
-    "tool_calls": 12346,
+    "turns": 3263,
+    "api_calls": 14111,
+    "tool_calls": 12348,
     "tool_errors": 128,
     "compactions": 33,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35122,
-      "output_tokens": 5628439,
-      "cache_read_input_tokens": 4555995126,
-      "cache_creation_input_tokens": 19258675
+      "input_tokens": 35128,
+      "output_tokens": 5629473,
+      "cache_read_input_tokens": 4556449767,
+      "cache_creation_input_tokens": 19260005
     }
   },
   "tools": {
-    "Bash": 11809,
+    "Bash": 11811,
     "SendMessage": 277,
     "Edit": 80,
     "ToolSearch": 40,
@@ -566,24 +566,24 @@
     {
       "index": 33,
       "started": "2026-12-07T16:14:22.186Z",
-      "ended": "2026-12-07T19:03:01.602Z",
-      "turns": 26,
-      "api_calls": 125,
+      "ended": "2026-12-07T19:07:39.384Z",
+      "turns": 27,
+      "api_calls": 127,
       "usage": {
-        "input_tokens": 300,
-        "output_tokens": 53481,
-        "cache_read_input_tokens": 21798483,
-        "cache_creation_input_tokens": 210364
+        "input_tokens": 306,
+        "output_tokens": 54515,
+        "cache_read_input_tokens": 22253124,
+        "cache_creation_input_tokens": 211694
       },
-      "peak_context_tokens": 226908
+      "peak_context_tokens": 228238
     }
   ],
   "log": {
-    "sha256": "a280610af629dc1b909679e3810ab6c49e35823731faccd59a24acd6d34c3805",
-    "bytes": 219611911,
-    "lines": 127313,
-    "gzip_bytes": 34858424,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a280610af629dc1b909679e3810ab6c49e35823731faccd59a24acd6d34c3805.jsonl.gz"
+    "sha256": "ecb76bdc0c7378d9f47da0679e63677b89077a877a5082f1a569cb7e857944fd",
+    "bytes": 219631681,
+    "lines": 127325,
+    "gzip_bytes": 34861276,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/ecb76bdc0c7378d9f47da0679e63677b89077a877a5082f1a569cb7e857944fd.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -36778,6 +36778,14 @@
       "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
       "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "a280610af629dc1b909679e3810ab6c49e35823731faccd59a24acd6d34c3805"
+    },
+    {
+      "change_id": "snvruxxxvlsrlxktoxqlmnnnxpnmkmsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Open a finding on Maven cases that cannot follow their wrapper, which keeps Flink and Ratis out of transfer-10",
+      "body": "Adds VF-NEW-maven-wrapper-and-version-sort at the top of Open in verification/findings.md, at the user's word (2026-12-07): Flink #29386 and Ratis #1617 stay withheld from in-the-loop-concurrency-transfer-10 for this brief, and the cause is recorded to address later. Both cases' readiness resolutions failed while Maven 3.10.0 read their build files (a duplicate plugin declaration in flink-python/pom.xml; the Develocity extension in Ratis), and both projects' Maven wrappers name 3.9.16. Gradle cases are given the distribution their wrapper names, but Maven cases are given one tree from the machine (maven_tree in jobs/template.py), chosen by a name sort under which 3.9.16 sorts after 3.10.0, so installing 3.9.16 would switch every Maven case. The finding says what a fix needs (follow the wrapper with its checksum, compare versions as versions, a cheap test of each) and that the two cases can then be set up again.",
+      "log_sha256": "ecb76bdc0c7378d9f47da0679e63677b89077a877a5082f1a569cb7e857944fd"
     }
   ],
   "logs": {
@@ -49762,6 +49770,12 @@
       "lines": 31720,
       "gzip_bytes": 9680021,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/eca942c2da9ac9f6cab00628e0af5ab709dca60988344ae9309cf4ced3132699.jsonl.gz"
+    },
+    "ecb76bdc0c7378d9f47da0679e63677b89077a877a5082f1a569cb7e857944fd": {
+      "bytes": 219631681,
+      "lines": 127325,
+      "gzip_bytes": 34861276,
+      "url": null
     },
     "ecd5e68f8f56b5372982bcdc8fbe13634b147ff2509b5b03483c530679635237": {
       "bytes": 130504466,
