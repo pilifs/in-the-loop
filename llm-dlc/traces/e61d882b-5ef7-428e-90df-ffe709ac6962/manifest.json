@@ -12,30 +12,30 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T13:11:55.846Z",
-  "duration_seconds": 1730052,
+  "ended": "2026-12-07T13:13:06.630Z",
+  "duration_seconds": 1730123,
   "stats": {
     "turns": 636,
-    "api_calls": 6917,
-    "tool_calls": 6033,
+    "api_calls": 6921,
+    "tool_calls": 6038,
     "tool_errors": 50,
     "compactions": 23,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116169,
-      "output_tokens": 4487998,
-      "cache_read_input_tokens": 2324271560,
-      "cache_creation_input_tokens": 13610871
+      "input_tokens": 116177,
+      "output_tokens": 4495397,
+      "cache_read_input_tokens": 2325193069,
+      "cache_creation_input_tokens": 13617536
     }
   },
   "tools": {
-    "Bash": 5368,
-    "SendMessage": 251,
+    "Bash": 5371,
+    "SendMessage": 252,
     "Edit": 114,
     "Read": 84,
     "Write": 81,
     "ToolSearch": 40,
-    "AskUserQuestion": 24,
+    "AskUserQuestion": 25,
     "ListAgents": 16,
     "CronCreate": 13,
     "CronDelete": 11,
@@ -482,24 +482,24 @@
     {
       "index": 23,
       "started": "2026-12-07T10:25:21.207Z",
-      "ended": "2026-12-07T13:11:55.846Z",
+      "ended": "2026-12-07T13:13:06.630Z",
       "turns": 8,
-      "api_calls": 74,
+      "api_calls": 78,
       "usage": {
-        "input_tokens": 176,
-        "output_tokens": 51287,
-        "cache_read_input_tokens": 11668151,
-        "cache_creation_input_tokens": 212218
+        "input_tokens": 184,
+        "output_tokens": 58686,
+        "cache_read_input_tokens": 12589660,
+        "cache_creation_input_tokens": 218883
       },
-      "peak_context_tokens": 227986
+      "peak_context_tokens": 234651
     }
   ],
   "log": {
-    "sha256": "dd98598ec2af1dd993a6f0fc5f86a12b926bf88c9cd31359955e46a252bc811f",
-    "bytes": 122171395,
-    "lines": 59140,
-    "gzip_bytes": 20782050,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/dd98598ec2af1dd993a6f0fc5f86a12b926bf88c9cd31359955e46a252bc811f.jsonl.gz"
+    "sha256": "f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771",
+    "bytes": 122235471,
+    "lines": 59179,
+    "gzip_bytes": 20789769,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771.jsonl.gz"
   },
   "subagents": [
     {
@@ -32135,6 +32135,22 @@
       "summary": "Merge the rendering of a parent's staged round handoff from committed records",
       "body": "Brings change xmpnoyqmlvmz (8f1c84b8dab0, the user's 723e1f1e7256 rewritten with the same patch) from the domain-proof-mode workspace onto the default line. When a parent pauses for await-round, the loop now writes its summary from the matching watcher decision and the committed round declaration (the PR assessments, the pending decision, the commit range and links to the parent's notes) instead of a model summary call; final stops, failed compactions and missing or mismatched evidence still use the model summary. Its author replayed the eight historical concurrency-library handoffs at 0.07-0.09 s each against 41 min 35 s of original summary calls. Landed at the user's word (2026-12-07). The one conflict was the line's own session manifest, taken from its side, and the generated trace files were regenerated. test_costs.py run --changed --from the line's tip (svprvkxx): 65 of 65 test files passed.",
       "log_sha256": "dd98598ec2af1dd993a6f0fc5f86a12b926bf88c9cd31359955e46a252bc811f"
+    },
+    {
+      "change_id": "nwuvkznyvnxwqttlprmtopyxltqotuxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up round 8 of Jackson Core #1825 from the existing project request",
+      "body": "The setup phase of pr-jackson-core-1825-f5629b01bee8-brief (assessment pool-link-coverage-8) reuses the Proof Workflow request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json, its immutable pair and its three offline receipts (caller-runtime builds, landed-tests tests-run with 24 tests, rebuilt-inputs builds). setup.py check accepts the request, expand reads it for pool-link-coverage-8 with no change and no plan task lacking, readiness.py entries checks all three receipts (exit 0), and setup.py record --into accounts for every plan task and the pinned Temurin 21.0.13+9-LTS and exits 0. The pinned JDK holds jdk.jdi and jdk.jdwp.agent for the Q19/Q20 breakpoint observer; the brief's other inputs are files already in the repository. No job submitted, nothing waits for the user.",
+      "log_sha256": "f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771"
+    },
+    {
+      "change_id": "tuvonmxxwzlunnwwuqqywloyzmqyllzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1825-f5629b01bee8-brief-setup into the line",
+      "body": "The single-agent run pr-jackson-core-1825-f5629b01bee8-brief-setup (session f40f275a-6c7b-45da-ba0e-c22f2f29eb48) worked in the workspace proof-line-915825297dcba237a8 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771"
     }
   ],
   "logs": {
@@ -37695,6 +37711,12 @@
       "lines": 2054,
       "gzip_bytes": 1031303,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/f2b5aea72bbcce0cc0c05acd081295bc91f27d67a41cf31aba30734aa84be3a6.jsonl.gz"
+    },
+    "f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771": {
+      "bytes": 122235471,
+      "lines": 59179,
+      "gzip_bytes": 20789769,
+      "url": null
     },
     "f38ab765edf780fde813c68f7620ef36292d2012a5e4b186685e51266b1e33ba": {
       "bytes": 24581440,
