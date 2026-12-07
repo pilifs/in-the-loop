@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T14:22:54.350Z",
-  "duration_seconds": 1734311,
+  "ended": "2026-12-07T14:23:00.766Z",
+  "duration_seconds": 1734317,
   "stats": {
     "turns": 641,
-    "api_calls": 6959,
-    "tool_calls": 6071,
+    "api_calls": 6960,
+    "tool_calls": 6072,
     "tool_errors": 50,
     "compactions": 23,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116271,
-      "output_tokens": 4530313,
-      "cache_read_input_tokens": 2335273407,
-      "cache_creation_input_tokens": 13673555
+      "input_tokens": 116273,
+      "output_tokens": 4531134,
+      "cache_read_input_tokens": 2335564872,
+      "cache_creation_input_tokens": 13674101
     }
   },
   "tools": {
-    "Bash": 5400,
+    "Bash": 5401,
     "SendMessage": 256,
     "Edit": 114,
     "Read": 84,
@@ -482,24 +482,24 @@
     {
       "index": 23,
       "started": "2026-12-07T10:25:21.207Z",
-      "ended": "2026-12-07T14:22:54.350Z",
+      "ended": "2026-12-07T14:23:00.766Z",
       "turns": 13,
-      "api_calls": 116,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 278,
-        "output_tokens": 93602,
-        "cache_read_input_tokens": 22669998,
-        "cache_creation_input_tokens": 274902
+        "input_tokens": 280,
+        "output_tokens": 94423,
+        "cache_read_input_tokens": 22961463,
+        "cache_creation_input_tokens": 275448
       },
-      "peak_context_tokens": 291467
+      "peak_context_tokens": 292013
     }
   ],
   "log": {
-    "sha256": "f23f2bc879453f0849bb14cb6ef8940ba8269d6a49157c0a521695dc7d497e1e",
-    "bytes": 122858633,
-    "lines": 59549,
-    "gzip_bytes": 20882449,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f23f2bc879453f0849bb14cb6ef8940ba8269d6a49157c0a521695dc7d497e1e.jsonl.gz"
+    "sha256": "479c0f0a16ab88a8899103dd7b39995840eef99660dd5bbf8f10ac7e484811d7",
+    "bytes": 122865585,
+    "lines": 59552,
+    "gzip_bytes": 20883409,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/479c0f0a16ab88a8899103dd7b39995840eef99660dd5bbf8f10ac7e484811d7.jsonl.gz"
   },
   "subagents": [
     {
@@ -32319,6 +32319,22 @@
       "summary": "Bring the review candidates up to the landed reviews",
       "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (0 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
       "log_sha256": "f23f2bc879453f0849bb14cb6ef8940ba8269d6a49157c0a521695dc7d497e1e"
+    },
+    {
+      "change_id": "rlqxmznywmstxsvtupyywtztzxtulmuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Drop the shared-session wording from promotion-log-throughput's storage gate",
+      "body": "The user moved in-the-loop-proof-storage-current-drive to Codex Astra 6.2 xhigh (2026-12-07), so it no longer runs in the Opus session this brief will use. Section 0's staging item no longer says the storage brief runs in the same session; the rest, staging under its data root and counting against its budgets, is unchanged.",
+      "log_sha256": "479c0f0a16ab88a8899103dd7b39995840eef99660dd5bbf8f10ac7e484811d7"
+    },
+    {
+      "change_id": "wkkwyxnvrzmzzrkkztquunwyxpvnsvzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-jackson-core-1825-f5629b01bee8-brief finished its pinned domain phase.",
+      "log_sha256": "479c0f0a16ab88a8899103dd7b39995840eef99660dd5bbf8f10ac7e484811d7"
     }
   ],
   "logs": {
@@ -33883,6 +33899,12 @@
       "bytes": 117950306,
       "lines": 57018,
       "gzip_bytes": 20035478,
+      "url": null
+    },
+    "479c0f0a16ab88a8899103dd7b39995840eef99660dd5bbf8f10ac7e484811d7": {
+      "bytes": 122865585,
+      "lines": 59552,
+      "gzip_bytes": 20883409,
       "url": null
     },
     "47d63599f267c8796f776ff4fe8d8b07a9cfa1c3c36a51571cfb5ab80ac31b1c": {
