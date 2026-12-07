@@ -2,6 +2,8 @@
 
 Given a Java change, what should a caller see on the new revision, and what must it still see on both? A domain agent turns those questions into claims. The repository binds each claim to executable bytecode, runs the appropriate checks, and records what the evidence establishes, what it refutes, and where it stops. A watcher carries the work from a brief to a landed change. The next run can use the resulting evidence, caller, adapter or verifier improvement. [Reproduce a first example](README.md#explore-it-or-reproduce-a-result).
 
+Setup tool selection belongs to [the task template](jobs/template.py). The pin job reads wrapper URLs and checksums at the declared revisions, and the case step launches the pinned tool for each side. [Readiness](jobs/readiness.py) classifies the failing step’s build diagnostic and preserves dedicated fetch outcomes.
+
 ## The path the project is built around
 
 ```mermaid

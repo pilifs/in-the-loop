@@ -32,6 +32,8 @@ import json
 import os
 import re
 import subprocess
+from urllib.parse import urlsplit
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -283,6 +285,93 @@ def files_at(mirror: Path, revision: str) -> list[str]:
     return done.stdout.split("\n")
 
 
+WRAPPER_PATHS = {"maven": ".mvn/wrapper/maven-wrapper.properties", "gradle": "gradle/wrapper/gradle-wrapper.properties"}
+
+
+def wrapper_properties(text):
+    properties = dict((key.strip(), value.strip()) for line in (text or "").splitlines()
+                      if "=" in line and not line.lstrip().startswith(("#", "!")) for key, value in [line.split("=", 1)])
+    url = properties.get("distributionUrl", "").replace("\\:", ":")
+    checksum = properties.get("distributionSha256Sum")
+    return {"url": url, **({"sha256": checksum.lower()} if checksum else {})} if url else None
+
+
+def maven_distribution(text: str) -> dict:
+    wrapper = wrapper_properties(text)
+    filename = urlsplit(wrapper["url"]).path.rsplit("/", 1)[-1] if wrapper else ""
+    version = re.fullmatch(r"apache-maven-(\d+(?:\.\d+)+(?:-[A-Za-z0-9.-]+)?)-bin\.(zip|tar\.gz)", filename)
+    if not version:
+        raise Problem("Maven wrapper properties must name a versioned Apache Maven binary distribution")
+    return {**wrapper, "version": version[1], "filename": filename}
+
+
+def root_gradle_jdks(script: str) -> set[int]:
+    """Read literal toolchains of the root project. Nested test tasks and subprojects have their own scopes."""
+    tokens = re.findall(r"""//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[\w$]+|[^\s]""", script)
+    tokens = [t for t in tokens if not t.startswith(("//", "/*"))]
+    blocks, constants, found = [], {}, set()
+    for i, token in enumerate(tokens):
+        if token == "{":
+            blocks.append(tokens[i - 1] if i else "")
+        elif token == "}":
+            if blocks:
+                blocks.pop()
+        elif not blocks and token in ("def", "val", "var") and tokens[i+2:i+3] == ["="] and i+3 < len(tokens):
+            value = tokens[i+3].strip("\"'")
+            if value.isdecimal():
+                constants[tokens[i+1]] = value
+        elif tokens[i+1:i+2] == ["("] and i+3 < len(tokens) and tokens[i+3] == ")":
+            java = token == "of" and tokens[i-2:i] == ["JavaLanguageVersion", "."]
+            kotlin = token == "jvmToolchain"
+            prefix = tokens[max(0, i-12):i]
+            setting = "languageVersion" in prefix and (blocks == ["java", "toolchain"] or
+                       blocks == ["java"] and "toolchain" in prefix or not blocks and "java" in prefix and "toolchain" in prefix)
+            if java and setting or kotlin and (blocks == ["kotlin"] or not blocks and tokens[i-2:i] == ["kotlin", "."]):
+                value = tokens[i+2].strip("\"'")
+                value = constants.get(value, value)
+                if value.isdecimal():
+                    found.add(int(value))
+    return found
+
+
+def maven_java_bounds(pom: str) -> tuple[int, int | None]:
+    """The root compiler release is a minimum; an active Enforcer rule can also limit the build JVM."""
+    try:
+        project = ET.fromstring(pom)
+    except ET.ParseError:
+        return 0, None
+    for node in project.iter():
+        node.tag = node.tag.rsplit("}", 1)[-1]
+    props = {n.tag: (n.text or "").strip() for n in project.findall("properties/*")}
+    def resolve(text):
+        for _ in range(len(props) + 1):
+            expanded = re.sub(r"\$\{([^}]+)\}", lambda m: props.get(m[1], m[0]), text)
+            if expanded == text:
+                break
+            text = expanded
+        return text.strip()
+    def feature(value):
+        m = re.fullmatch(r"(?:1\.)?(\d+)(?:\.(?:\d+|\*))*", value.strip())
+        return int(m[1]) if m else None
+    low, high = feature(resolve(props.get("maven.compiler.release", ""))) or 0, None
+    for plugin in project.findall("build/plugins/plugin"):
+        if plugin.findtext("artifactId") != "maven-enforcer-plugin":
+            continue
+        for element in plugin.findall(".//rules/requireJavaVersion/version"):
+            value = resolve(element.text or "")
+            if value.startswith(("[", "(")) and value.endswith(("]", ")")):
+                left, comma, right = value[1:-1].partition(",")
+                upper = feature(right if comma else left)
+                if upper and comma and value.endswith(")") and re.fullmatch(r"(?:1\.)?\d+", right.strip()):
+                    upper -= 1
+                if upper is not None:
+                    high = min(high, upper) if high is not None else upper
+                low = max(low, feature(left) or 0)
+            else:
+                low = max(low, feature(value) or 0)
+    return low, high
+
+
 def detect(mirror: Path, revision: str, base: str = "") -> dict:
     """What a pinned tree says of its own build: the tool, the Gradle distribution its wrapper names, and the JDK
     versions its toolchain selects (a Maven `jdkToolchain` or toolchains plugin that states a number; Gradle's
@@ -297,6 +386,9 @@ def detect(mirror: Path, revision: str, base: str = "") -> dict:
     daemon = None
     if maven and not gradle:
         tool = "maven"
+        bounds = maven_java_bounds(show(mirror, revision, prefix + "pom.xml") or "")
+        maven_props = show(mirror, revision, prefix + WRAPPER_PATHS["maven"])
+        maven_wrapper = maven_distribution(maven_props) if maven_props is not None else None
         for path in sorted(f for f in files if f.startswith(prefix) and f.endswith("pom.xml") and f.count("/") <= prefix.count("/") + 1):
             text = show(mirror, revision, path) or ""
             for block in re.findall(r"<jdkToolchain>(.*?)</jdkToolchain>", text, re.S) + re.findall(r"<toolchains>\s*<jdk>(.*?)</jdk>", text, re.S):
@@ -315,12 +407,16 @@ def detect(mirror: Path, revision: str, base: str = "") -> dict:
             script = "".join(show(mirror, revision, f"{prefix}{folder.strip('/')}/{name}") or "" for name in ("build.gradle.kts", "build.gradle"))
             for stated in re.findall(r"JavaLanguageVersion\.of\((\d+)\)|jvmToolchain\((\d+)\)", script):
                 found.add(int(stated[0] or stated[1]))
+        for filename in ("build.gradle", "build.gradle.kts"):
+            if prefix + filename in files:
+                found.update(root_gradle_jdks(show(mirror, revision, prefix + filename) or ""))
         # (The `JavaLanguageVersion.of(N)` of the other scripts are not read: a build names many, most of them for a
         # test matrix it does not run here. A project whose modules compile or test on another JDK says so in its
         # profile, under `toolchains`.)
     else:
         tool = None
-    return {"tool": tool, "wrapper": {"version": named.group(1), "kind": named.group(2)} if named else None, "toolchains": sorted(found), "daemonJvm": daemon}
+    return {**({"javaBounds": bounds} if tool == "maven" and bounds != (0, None) else {}),
+            **({"mavenWrapper": maven_wrapper} if tool == "maven" and maven_wrapper else {}), "tool": tool, "wrapper": {"version": named.group(1), "kind": named.group(2)} if named else None, "toolchains": sorted(found), "daemonJvm": daemon}
 
 
 # ------------------------------------------------------------------------------------------------- the machine
@@ -370,7 +466,12 @@ def maven_tree() -> dict | None:
     homes = [h for f in folders if f.is_dir() for h in sorted(f.glob("*")) if not h.is_symlink() and (h / "bin/mvn").is_file()]
     if not homes:
         return None
-    return {"id": tool_id(f"maven-{homes[-1].name}"), "kind": "tree", "path": str(homes[-1]).replace(str(Path.home()), "~", 1)}
+    def version(home):
+        numbers, _, qualifier = home.name.partition("-")
+        return (tuple(int(n) for n in numbers.split(".")) if re.fullmatch(r"\d+(?:\.\d+)*", numbers) else (),
+                not qualifier, tuple((part.isdigit(), int(part) if part.isdigit() else part) for part in re.findall(r"\d+|\D+", qualifier)))
+    chosen = max(homes, key=version)
+    return {"id": tool_id(f"maven-{chosen.name}"), "kind": "tree", "path": str(chosen).replace(str(Path.home()), "~", 1)}
 
 
 def gradle_tool(version: str, kind: str, source: str, revision: str) -> dict:
@@ -444,6 +545,16 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
         raise Problem(f"case {case['case']}: its tree at {revisions['fix']} has neither a pom.xml nor a Gradle build" + (f" under {base}" if base else "")
                       + ": the template builds Maven and Gradle projects (write the task yourself, or name the tool in the repository's profile)")
     run_on = int(options.get("jdk") or profile.get("jdk") or seen["fix"]["daemonJvm"] or (21 if tool == "maven" else 25))
+    if tool == "maven":
+        bounds = [fact.get("javaBounds", (0, None)) for fact in seen.values()]
+        low = max(v[0] for v in bounds)
+        high = min((v[1] for v in bounds if v[1] is not None), default=None)
+        selected = max(run_on, low)
+        if high is not None:
+            selected = min(high, selected)
+        if selected < low or selected != run_on and options.get("jdk"):
+            raise Problem(f"case {case['case']}: build JDK {run_on} conflicts with the root Maven requirements {bounds}")
+        run_on = selected
     aliases = list(options.get("aliases") or [])
     for alias in aliases:
         call = (judgments or [])[alias["judgment"] - 1] if isinstance(alias.get("judgment"), int) and 0 < alias["judgment"] <= len(judgments or []) else None
@@ -474,11 +585,28 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
             **({"prepared": prepared} if prepared else {}), **({"withoutPrepared": without} if without else {}),
             **{k: options[k] for k in ("tests", "skipTests", "jarModules", "parentFailures", "runtime") if options.get(k)}}
     if tool == "maven":
-        maven = maven_tree()
-        if maven is None:
-            raise Problem(f"case {case['case']}: this machine holds no Maven to build with (a tree under ~/.sdkman/candidates/maven)")
-        tools.append(maven)
-        spec["maven"] = maven["path"]
+        by_side = {}
+        for side, revision in revisions.items():
+            wrapper = seen[side].get("mavenWrapper")
+            if wrapper:
+                identity = hashlib.sha256(json.dumps(wrapper, sort_keys=True).encode()).hexdigest()[:16]
+                ident = f"maven-wrapper-{wrapper['version']}-{identity}"
+                dest = f"downloads/{ident}/{wrapper['filename']}"
+                maven = {"id": ident, "kind": "maven-distribution", "version": wrapper["version"], "as": dest,
+                         "wrapperOf": {"source": case["source"], "revision": revision, **({"base": base} if base else {})},
+                         "url": wrapper["url"], **({"sha256": wrapper["sha256"]} if wrapper.get("sha256") else {})}
+                by_side[side] = {"archive": dest, "version": wrapper["version"]}
+            else:
+                maven = maven_tree()
+                if maven is None:
+                    raise Problem(f"case {case['case']}: no Maven wrapper at {revision} and this machine holds no Maven to build with")
+                by_side[side] = {"path": maven["path"]}
+            if maven["id"] not in {t["id"] for t in tools}:
+                tools.append(maven)
+        if all("path" in row for row in by_side.values()):
+            spec["maven"] = by_side["fix"]["path"]
+        else:
+            spec["mavenBySide"] = by_side
     else:
         for side, commit in revisions.items():
             wrapper = seen[side]["wrapper"]

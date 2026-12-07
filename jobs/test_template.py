@@ -292,7 +292,7 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.git("fetch", "-q", str(self.upstream), "ranges:ranges", cwd=self.mirror)
         self.assertEqual(template.detect(self.mirror, ranged)["toolchains"], [8])
         # A Gradle build's daemon JVM criteria are read; the many versions its scripts name for a test matrix are not.
-        self.assertEqual(template.detect(self.mirror, self.gradle_fix), {"tool": "gradle", "wrapper": {"version": "9.9.9", "kind": "bin"}, "toolchains": [26], "daemonJvm": 26})
+        self.assertEqual(template.detect(self.mirror, self.gradle_fix), {"tool": "gradle", "wrapper": {"version": "9.9.9", "kind": "bin"}, "toolchains": [8, 26], "daemonJvm": 26})
         # The JDK its own build logic is compiled on is read, where the settings include that build: Caffeine's
         # gradle/plugins states a 25 beside a daemon on 26, and its profile said nothing of it.
         self.git("checkout", "-q", "-b", "logic", self.gradle_fix)
@@ -302,7 +302,7 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         logic = self.commit("a build whose logic names its own toolchain")
         self.git("checkout", "-q", "main")
         self.git("fetch", "-q", str(self.upstream), "logic:logic", cwd=self.mirror)
-        self.assertEqual(template.detect(self.mirror, logic)["toolchains"], [25, 26])
+        self.assertEqual(template.detect(self.mirror, logic)["toolchains"], [8, 25, 26])
         self.assertIsNone(template.detect(self.mirror, self.fix)["tool"])
         with self.assertRaisesRegex(template.Problem, "is not in the mirror .*: pin first"):
             template.detect(self.mirror, "0" * 40)
@@ -358,11 +358,31 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertEqual(([t["id"] for t in made["tools"]], made["spec"]["aliases"], made["task"]["describes"]["aliases"]), (["jdk-25.0.5-8-LTS", "maven-3.9.9"], [alias], [alias]))
 
     @cost("tool")
+    def test_maven_wrapper_is_selected_per_side_and_an_older_install_does_not_change_the_default(self):
+        self.git("checkout", "-q", "-b", "maven-wrapper", self.maven_fix)
+        wrapper = "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip"
+        self.write(".mvn/wrapper/maven-wrapper.properties", f"distributionUrl={wrapper}\ndistributionSha256Sum={'a'*64}\n")
+        fix = self.commit("use the pinned Maven distribution")
+        self.git("fetch", "-q", str(self.upstream), "maven-wrapper:maven-wrapper", cwd=self.mirror)
+        asked = self.asked(fix, self.maven_parent)
+        folder = Path(os.environ["ITL_MAVEN_HOMES"])
+        for version in ("3.10.0", "3.9.16"):
+            binary = folder / version / "bin/mvn"
+            binary.parent.mkdir(parents=True)
+            binary.touch()
+        made = template.expanded(asked, asked["cases"][0], FOLDER, [], self.profiles)
+        tools = [t for t in made["tools"] if t["kind"] == "maven-distribution"]
+        self.assertEqual([(t["url"], t["sha256"]) for t in tools], [(wrapper, "a" * 64)])
+        self.assertEqual(made["spec"]["mavenBySide"]["fix"]["archive"], tools[0]["as"])
+        self.assertTrue(made["spec"]["mavenBySide"]["parent"]["path"].endswith("/3.10.0"))
+        self.assertEqual(setup.wrapper_of(self.mirror, fix, "maven"), {"url": wrapper, "sha256": "a"*64})
+
+    @cost("tool")
     def test_a_gradle_case_names_each_pins_own_wrapper_distribution_and_keeps_its_home(self):
         asked = self.asked(self.gradle_fix, self.gradle_parent)
         made = template.expanded(asked, asked["cases"][0], FOLDER, [], self.profiles)
-        self.assertEqual([(t["id"], t["kind"]) for t in made["tools"]], [("jdk-temurin-26", "jdk-distribution"), ("gradle-9.9.9", "gradle-distribution")])
-        self.assertEqual(made["tools"][1], {"id": "gradle-9.9.9", "kind": "gradle-distribution", "version": "9.9.9", "wrapperOf": {"source": "made-up", "revision": self.gradle_fix},
+        self.assertEqual([(t["id"], t["kind"]) for t in made["tools"]], [("jdk-temurin-8", "jdk-distribution"), ("jdk-temurin-26", "jdk-distribution"), ("gradle-9.9.9", "gradle-distribution")])
+        self.assertEqual(made["tools"][-1], {"id": "gradle-9.9.9", "kind": "gradle-distribution", "version": "9.9.9", "wrapperOf": {"source": "made-up", "revision": self.gradle_fix},
                                             "as": "downloads/gradle-9.9.9-bin.zip"})
         self.assertEqual((made["spec"]["tool"], made["task"]["describes"]["gradleHome"], made["case"]["operation"]["door"]),
                          ("gradle", "the step's own, kept between a resolution's rounds", {"tools": ["gradle"]}))

@@ -315,6 +315,8 @@ def problems(request) -> list[str]:
         of = tool.get("wrapperOf")
         if of is not None and not (isinstance(of, dict) and of.get("source") in names and isinstance(of.get("revision"), str) and SHA.fullmatch(of["revision"])):
             found.append(f"tool {tool['id']}: `wrapperOf` is {{\"source\": one of the request's sources, \"revision\": a full commit id}}")
+        if isinstance(of, dict) and "base" in of and not inside(of["base"]):
+            found.append(f"tool {tool['id']}: the wrapper base must be a relative folder within the revision")
         for kind, length in (("sha256", 64), ("sha512", 128)):
             if tool.get(kind) is not None and not (isinstance(tool[kind], str) and re.fullmatch(rf"[0-9a-fA-F]{{{length}}}", tool[kind])):
                 found.append(f"tool {tool['id']}: `{kind}` is {length} hexadecimal digits")
@@ -651,14 +653,10 @@ def _obtain(source: dict, commits: list[str], problems_: list[str], allow, local
     return entry
 
 
-def wrapper_of(mirror: Path, commit: str) -> dict | None:
-    """What a revision's Gradle wrapper downloads, and whether the build pins it (`distributionSha256Sum`)."""
-    shown = git(mirror, "show", f"{commit}:gradle/wrapper/gradle-wrapper.properties", check=False)
-    if shown.returncode != 0:
-        return None
-    said = dict(line.split("=", 1) for line in shown.stdout.decode(errors="replace").splitlines() if "=" in line and not line.lstrip().startswith("#"))
-    url = (said.get("distributionUrl") or "").strip().replace("\\:", ":")
-    return {"url": url, **({"sha256": said["distributionSha256Sum"].strip().lower()} if said.get("distributionSha256Sum") else {})} if url else None
+def wrapper_of(mirror: Path, commit: str, tool="gradle", base="") -> dict | None:
+    path = (base + "/" if base else "") + template.WRAPPER_PATHS[tool]
+    shown = git(mirror, "show", f"{commit}:{path}", check=False)
+    return template.wrapper_properties(shown.stdout.decode(errors="replace")) if shown.returncode == 0 else None
 
 
 def unpacked_digest(archive: Path, scratch: Path) -> tuple[str | None, str]:
@@ -785,10 +783,14 @@ def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], all
     url, said = tool.get("url"), []                    # said: every digest known for it, each with who says so
     if tool.get("wrapperOf"):
         of = tool["wrapperOf"]
-        wrapper = wrapper_of(Path(source_of(request, of["source"])["mirror"]).expanduser(), of["revision"])
+        build = "maven" if tool["kind"] == "maven-distribution" else "gradle"
+        wrapper = wrapper_of(Path(source_of(request, of["source"])["mirror"]).expanduser(), of["revision"], build, of.get("base", ""))
         if wrapper is None:
-            problems_.append(f"tool {tool['id']}: revision {of['revision']} of {of['source']} has no gradle/wrapper/gradle-wrapper.properties")
-            entry["unresolved"] = f"revision {of['revision']} of {of['source']} has no Gradle wrapper to name the distribution"
+            problems_.append(f"tool {tool['id']}: revision {of['revision']} of {of['source']} has no {template.WRAPPER_PATHS[build]}")
+            entry["unresolved"] = f"revision {of['revision']} of {of['source']} has no {build} wrapper to name the distribution"
+            return entry
+        if build == "maven" and url and url != wrapper["url"]:
+            problems_.append(f"tool {tool['id']}: its URL differs from the revision's Maven wrapper")
             return entry
         url = url or wrapper["url"]
         entry["wrapperOf"] = {**of, "distributionUrl": wrapper["url"], "buildPins": "sha256" in wrapper}
@@ -836,6 +838,19 @@ def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], all
             entry["checksumAsked"] = {"url": url + beside, "outcome": getattr(e, "outcome", type(e).__name__),
                                       **({"refusedAt": e.asked} if getattr(e, "asked", None) else {}),
                                       **({"why": str(getattr(e, "why", e))[:300]} if isinstance(e, readiness.Withheld) else {})}
+    if not said and tool["kind"] == "maven-distribution" and url:
+        try:
+            checksum = scratch / "publisher.sha512"
+            readiness.download(url + ".sha512", checksum, allow)
+            value = checksum.read_text(errors="replace").split()[0].lower()
+            if hexadecimal(value, "sha512"):
+                kind = "sha512"
+                said.append((value, f"the publisher's checksum at {url}.sha512"))
+                entry.pop("checksumAsked", None)
+                if held is not None and held.is_file():
+                    entry["held"] = {"path": tool["path"], kind: readiness.digest(held, kind), "bytes": held.stat().st_size}
+        except (readiness.Withheld, OSError, IndexError):
+            pass  # the first missing checksum is already recorded
     if not said and tool["kind"] == "file" and kind == "sha256" and url and "held" not in entry:
         # A repository that states a sha1 beside its files and no sha256 (Maven Central, for much of what it holds):
         # the pin job fetches the file once, holds it to that sha1, and pins it by the sha256 of those bytes. A
@@ -981,15 +996,26 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
             found.append(f"revision {commit} of {source['name']}: the mirror {source['mirror']} lacks {lacking} object(s) of its tree (a partial or "
                          "shallow clone), so no offline step can check it out: name a full mirror for the source (a `mirror` that is not there yet "
                          "is cloned whole by the pin job from the source's `url`)")
-        wrapper = wrapper_of(mirror, commit)
-        if wrapper:
-            # What the revision's own wrapper would download, and whether anything of the request pins that file: a
-            # wrapper nobody pinned is said in the record, since a task that lets it run takes what it is given.
-            by = next((t["id"] for t in request.get("tools") or [] if (t.get("wrapperOf") or {}).get("source") == source["name"]
-                       and (t.get("wrapperOf") or {}).get("revision") == commit or t.get("url") == wrapper["url"]), None)
-            by = by or next((t["id"] for t in request.get("tools") or [] if t.get("wrapperOf")
-                             and (wrapper_of(mirror, t["wrapperOf"]["revision"]) or {}).get("url") == wrapper["url"]), None)
-            entry["wrapper"] = {"distributionUrl": wrapper["url"], "buildPins": "sha256" in wrapper, "pinnedAs": f"tool:{by}" if by else None}
+        for build in ("gradle", "maven"):
+            wrapper = wrapper_of(mirror, commit, build)
+            if not wrapper:
+                continue
+            for tool in request.get("tools") or []:
+                if tool["kind"] != build + "-distribution":
+                    continue
+                of = tool.get("wrapperOf") or {}
+                if of.get("source") == source["name"] and not of.get("base"):
+                    named = wrapper_of(mirror, of["revision"], build)
+                else:
+                    named = {k: tool[k] for k in ("url", "sha256") if k in tool}
+                if named and named.get("url") == wrapper["url"] and (not wrapper.get("sha256") or
+                        named.get("sha256") == wrapper["sha256"]):
+                    by = f"tool:{tool['id']}"
+                    break
+            else:
+                by = None
+            entry["wrapper" if build == "gradle" else "mavenWrapper"] = {
+                "distributionUrl": wrapper["url"], "buildPins": "sha256" in wrapper, "pinnedAs": by}
         payload, signature = signed_object(git(mirror, "cat-file", "commit", commit).stdout, "commit")
         entry["signature"] = {"state": "missing"} if signature is None else verify(payload, signature, keys, scratch / "sig" / commit[:12])
         if entry["signature"]["state"] == "failed":
@@ -2475,6 +2501,18 @@ def plan_task(task: dict, name: str, roles: list[str], plan: dict, case: str, pr
                                              f"the landed tests' own result is the task {template.TASK}"}}}
 
 
+def signature_coverage(signature: dict) -> str:
+    state = signature.get("state")
+    if state == "missing":
+        return "unsigned (no signature)"
+    if state == "verified":
+        return f"verified by {signature.get('signer') or signature.get('key') or 'the retained keys'}"
+    why = signature.get("why") or "no verification recorded"
+    if "key" in signature and ("not among" in why or "no allowed_signers" in why):
+        return f"signed, key not held: not checked (key `{signature['key']}`)"
+    return f"signature {state or 'not checked'} ({why})"
+
+
 def record(request: dict, request_path: str, lock: dict | None, view: dict, judgments: list[dict], unpinned: str | None = None) -> dict:
     """The setup record: the five sections, from the request, the lock, the queue's view and the receipts.
     `unpinned`: why there is no lock to read, where the one on file cannot be used."""
@@ -2608,22 +2646,21 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                                       f"({', '.join(left[:3])}{', ...' if len(left) > 3 else ''})." if "changedMainFiles" in chosen else
                                       ", and the request names no side to take the diff from: how many files the revision changed is not known here."))
                 may_not.append(f"{entry['case']}: its released-input setup is not {entry['doesNotSupport']}.")
-                unsigned = [j["path"] for j in entry.get("jars") or [] if (j.get("signature") or {}).get("state") != "verified"]
-                if unsigned:
-                    may_not.append(f"{entry['case']}: the JAR(s) of `{entry['coordinates']}` are pinned by their digests alone: no signature of "
-                                   f"{len(unsigned)} of {len(entry['jars'])} was verified.")
+                for jar in entry.get("jars") or []:
+                    signature = jar.get("signature") or {}
+                    line = f"{entry['case']}: `{jar['path']}` of `{entry['coordinates']}`: {signature_coverage(signature)}."
+                    (may if signature.get("state") == "verified" else may_not).append(line)
             elif entry["kind"] in ("revision", "tag"):
                 state = (entry.get("signature") or {}).get("state")
                 what = f"revision `{entry['commit']}`" if entry["kind"] == "revision" else f"tag `{entry['tag']}`"
                 if state == "verified":
                     may.append(f"{what} of {entry['source']}: in the mirror, and its signature verifies ({entry['signature'].get('signer') or entry['signature'].get('key')}).")
                 elif state in ("missing", "not-checked"):
-                    may_not.append(f"{what} of {entry['source']} is pinned by its id alone: its signature is " +
-                                   ("missing." if state == "missing" else f"not checked ({entry['signature'].get('why')}" +
-                                    (f"; key `{entry['signature']['key']}`" if entry["signature"].get("key") else "") + ")."))
-                wrapper = entry.get("wrapper")
-                if wrapper and not wrapper.get("pinnedAs"):
-                    may_not.append(f"{what} of {entry['source']}: its Gradle wrapper names `{wrapper['distributionUrl']}`, which "
+                    may_not.append(f"{what} of {entry['source']} is pinned by its id alone: {signature_coverage(entry['signature'])}.")
+                for label, wrapper in (("Gradle", entry.get("wrapper")), ("Maven", entry.get("mavenWrapper"))):
+                    if not wrapper or wrapper.get("pinnedAs"):
+                        continue
+                    may_not.append(f"{what} of {entry['source']}: its {label} wrapper names `{wrapper['distributionUrl']}`, which "
                                    + ("the build pins and the lock does not" if wrapper.get("buildPins") else "neither the build nor the lock pins")
                                    + ": a task that lets the wrapper run takes whatever it is given (name the distribution as a tool with `wrapperOf`).")
             elif entry["kind"] in FILES:

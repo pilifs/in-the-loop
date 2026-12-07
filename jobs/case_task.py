@@ -553,6 +553,41 @@ def feature_of(version: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def maven_home(spec: dict, side: str, view: Path | None, scratch: Path, work: Path) -> Path:
+    """Use this revision's pinned distribution, or the tree of a wrapperless or older filed spec."""
+    selected = spec.get("mavenBySide", {}).get(side)
+    if selected is None or "path" in selected:
+        return Path(os.path.expanduser(spec["maven"] if selected is None else selected["path"]))
+    if view is None:
+        raise Stop("the pinned Maven distribution needs its prepared view")
+    archive = view / selected["archive"]
+    version = selected["version"]
+    directory = "apache-maven-" + version
+    destination = scratch / archive.parent.name / directory
+    if not (destination / "bin/mvn").is_file():
+        staging = work / "extract-maven"
+        staging.mkdir()
+        if archive.suffix == ".zip":
+            with zipfile.ZipFile(archive) as packed:
+                for info in packed.infolist():
+                    if Path(info.filename).parts[:1] != (directory,) or ".." in Path(info.filename).parts or info.external_attr >> 28 == 10:
+                        raise Stop("invalid path or link in the Maven distribution")
+                packed.extractall(staging)
+        else:
+            with tarfile.open(archive) as packed:
+                if any(Path(m.name).parts[:1] != (directory,) or not (m.isfile() or m.isdir()) for m in packed.getmembers()):
+                    raise Stop("invalid path or link in the Maven distribution")
+                packed.extractall(staging, filter="data")
+        tree = staging / directory
+        executable = tree / "bin/mvn"
+        if not executable.is_file() or not (tree / "lib" / f"maven-core-{version}.jar").is_file():
+            raise Stop(f"the pinned archive does not contain Maven {version}")
+        executable.chmod(0o755)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        os.rename(tree, destination)
+    return destination
+
+
 def jdk_home(entry: dict, view: Path | None, scratch: Path) -> Path:
     """Where a JDK of the spec is: a folder of the machine, or an archive of the view (a pinned input, held to its
     digest by the resolution that staged it), unpacked once into the scratch folder. Either is checked to be the
@@ -982,7 +1017,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     wanted = bool(chosen) and values.get("agentPreload", "auto") != "off"
     door = os.environ.get("ITL_READINESS_DOOR")
     if tool == "maven":
-        maven = Path(os.path.expanduser(spec["maven"]))
+        maven = maven_home(spec, side, view, scratch, work)
         chains = work / "toolchains.xml"
         chains.write_text(toolchains_xml(homes, releases, spec.get("aliases") or []))
         # A plugin that reads the home's toolchains and not Maven's own manager (Guava's toolchains-maven-plugin,
@@ -1226,7 +1261,7 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
             '<?xml version="1.0" encoding="UTF-8"?>\n<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>'
             f"<groupId>itl.exact-sources</groupId><artifactId>resolve</artifactId><version>1</version><packaging>pom</packaging><dependencies>{rows}</dependencies></project>\n")
         env = {**os.environ, "JAVA_HOME": str(java_home), "PATH": f"{java_home}/bin:{os.environ.get('PATH', '')}"}
-        done = run([Path(os.path.expanduser(spec["maven"])) / "bin/mvn", "-B", "-e", "--no-transfer-progress", *([] if os.environ.get("ITL_READINESS_DOOR") else ["-o"]),
+        done = run([maven_home(spec, "fix" if step == "source-fix" else "parent", view, scratch, work) / "bin/mvn", "-B", "-e", "--no-transfer-progress", *([] if os.environ.get("ITL_READINESS_DOOR") else ["-o"]),
                     "org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies", f"-DoutputDirectory={jars}", "-DincludeScope=runtime"], cwd=work / "resolve", env=env)
         if done.returncode:
             return 1

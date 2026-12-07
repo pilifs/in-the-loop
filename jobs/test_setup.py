@@ -219,7 +219,7 @@ class TheRequestAndTheRecord(unittest.TestCase):
             self.assertIn(f"S48 landed-tests: ready at `tests-run` by receipt `{plan['key'][:12]}`", done["rely"]["may"][0])
             self.assertIn("12 test(s) executed", done["rely"]["may"][0])
             self.assertTrue(any(f"revision `{FIX}` of made-up: in the mirror, and its signature verifies" in line for line in done["rely"]["may"]))
-            self.assertTrue(any(f"revision `{PARENT}` of made-up is pinned by its id alone: its signature is not checked" in line and "FEDCBA9876543210" in line
+            self.assertTrue(any(f"revision `{PARENT}` of made-up is pinned by its id alone: signed, key not held: not checked" in line and "FEDCBA9876543210" in line
                                 for line in done["rely"]["mayNot"]))
             self.assertTrue(any("S48: S48 is set up at both pins" in line for line in done["rely"]["may"]))
             # A file at the receipt's place that says `ready` and shows none of it (another operation's, another level's,
@@ -831,7 +831,7 @@ class WhatThePinJobFinds(Fixture):
         self.assertTrue(any("1 of 1 file(s) the request named are in its sources artifacts byte for byte" in line for line in by_list["rely"]["may"]), by_list["rely"]["may"])
         self.assertTrue(any("were chosen by the request, not taken from the revision's diff: the revision changed 2 main source file(s), and 1 of them were not matched "
                             "(other/src/main/java/a/C.java)" in line for line in by_list["rely"]["mayNot"]), by_list["rely"]["mayNot"])
-        self.assertTrue(any("pinned by their digests alone: no signature of 2 of 2 was verified" in line for line in by_list["rely"]["mayNot"]))
+        self.assertTrue(any("unsigned (no signature)" in line for line in by_list["rely"]["mayNot"]))
         # A file the revision deleted: a release that still has it is not the revision's, and one that no longer has it is.
         (self.upstream / "other/src/main/java/a/C.java").unlink()
         self.write("module/src/main/java/a/B.java", "class B { int answer() { return 46; } }\n")
@@ -1141,7 +1141,7 @@ class ASetupThroughThePipeline(Fixture):
         self.assertIn("Replaces J2.", page["judgments"])
         self.assertNotIn("the wrapper's own tool", page["rely"])
         self.assertIn("the machine's copy of the tool", page["rely"])
-        self.assertIn("is pinned by its id alone: its signature is missing", page["rely"])
+        self.assertIn("is pinned by its id alone: unsigned", page["rely"])
         # Mid-proof: the domain agent's work on the same case reaches a task the setup never ran. It says the case,
         # the task and what it is missing; that is one more operation of the same request, and one more job that waits.
         again = '{"name": "read-twice", "level": "builds", "steps": [{"name": "read", "run": "bash build.sh && cp \\"$ITL_READINESS_OUT/built.txt\\" \\"$ITL_READINESS_OUT/twice.txt\\""}], ' \

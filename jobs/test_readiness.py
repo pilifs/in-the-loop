@@ -391,6 +391,29 @@ class WhatARealGraphAsksFor(NestedBuild):
         self.assertEqual((shown["state"], shown["offline"]["evidence"]["executed"], shown["offline"]["evidence"]["suites"]), ("ready", 2, ["a.Tests"]), shown.get("why"))
 
 
+class BuildDiagnostics(unittest.TestCase):
+    def test_transfer_ten_failed_steps_report_the_tool_error_and_preserve_fetch_withholds(self):
+        rows = json.loads((Path(__file__).parent / "fixtures/transfer-10-setup.json").read_bytes())
+        expected = [("toolchain-missing", "JDK 26"), ("maven-model", "duplicate declaration"),
+                    ("maven-extension", "NullInjectedIntoNonNullable"), ("absent", "")]
+        for row, (outcome, detail) in zip(rows, expected, strict=True):
+            receipt = next((Path(__file__).resolve().parents[1] / "verification/results/2026/12/07" / row["job"]).glob("outputs/verification/readiness/receipts/*.json"))
+            old = json.loads(receipt.read_bytes())
+            self.assertEqual(old["key"], row["operation"])
+            if old["stage"] == "fetch":
+                self.assertEqual(old["outcome"], outcome)
+                continue
+            text = "\n".join([*row["diagnostic"], '{"mode":"build-only","why":"ran-nothing"}'])
+            failure = readiness.consumer_failure({"name": row["step"], "exitCode": 1}, text)
+            self.assertEqual(failure.outcome, outcome)
+            self.assertIn(detail, failure.why)
+            self.assertNotIn("ran-nothing", failure.why)
+        for text, outcome in [("[ERROR] Detected Maven Version: 3.10.0 is not in the allowed range [3.9.16]", "build-tool-version"),
+                              ("javac: error: release version 26 not supported", "unsupported-release"),
+                              ("* What went wrong:\nAn ordinary Gradle failure", "gradle-build")]:
+            self.assertEqual(readiness.consumer_failure({"name": "fix", "exitCode": 1}, text).outcome, outcome)
+
+
 class WhatIsWithheld(NestedBuild):
     def withheld(self, receipt, stage, outcome):
         self.assertEqual((receipt["state"], receipt["stage"], receipt["outcome"]), ("failed", stage, outcome), receipt.get("why"))
