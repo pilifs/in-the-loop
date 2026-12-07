@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T20:47:44.029Z",
-  "duration_seconds": 795714,
+  "ended": "2026-12-07T21:06:41.499Z",
+  "duration_seconds": 796851,
   "stats": {
     "turns": 74,
-    "api_calls": 2626,
-    "tool_calls": 5369,
+    "api_calls": 2695,
+    "tool_calls": 5491,
     "tool_errors": 147,
     "compactions": 7,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7689336,
-      "output_tokens": 1208773,
-      "cache_read_input_tokens": 792175744,
+      "input_tokens": 7724192,
+      "output_tokens": 1231606,
+      "cache_read_input_tokens": 813075968,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2791,
-    "exec": 2435,
-    "wait": 80,
+    "Bash": 2843,
+    "exec": 2495,
+    "wait": 90,
     "apply_patch": 41,
     "sleep": 10,
     "followup_task": 4,
@@ -174,24 +174,24 @@
     {
       "index": 7,
       "started": "2026-12-07T20:11:00.599Z",
-      "ended": "2026-12-07T20:47:44.029Z",
+      "ended": "2026-12-07T21:06:41.499Z",
       "turns": 0,
-      "api_calls": 153,
+      "api_calls": 222,
       "usage": {
-        "input_tokens": 208870,
-        "output_tokens": 61712,
-        "cache_read_input_tokens": 29458688,
+        "input_tokens": 243726,
+        "output_tokens": 84545,
+        "cache_read_input_tokens": 50358912,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 273810
+      "peak_context_tokens": 326869
     }
   ],
   "log": {
-    "sha256": "1a3d4bdf9309772d8821c4cc55239645a1ba846389639e1ff70b641361926501",
-    "bytes": 44773953,
-    "lines": 19895,
-    "gzip_bytes": 8647618,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/1a3d4bdf9309772d8821c4cc55239645a1ba846389639e1ff70b641361926501.jsonl.gz"
+    "sha256": "f3c3ade4a05604355126d7bb5f8c7789e526c1fd8cbfdef79071926e43363c6c",
+    "bytes": 45352401,
+    "lines": 20403,
+    "gzip_bytes": 8724220,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/f3c3ade4a05604355126d7bb5f8c7789e526c1fd8cbfdef79071926e43363c6c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5476,14 +5476,6 @@
       "log_sha256": "a6b8a138943cff7cca14d11405cb62eeaa806336cf251c59ca277b26f67c5ba1"
     },
     {
-      "change_id": "wrqwwrtppkuqsvowykuklkyqvvuoxzuw",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
-      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
-      "log_sha256": "a6b8a138943cff7cca14d11405cb62eeaa806336cf251c59ca277b26f67c5ba1"
-    },
-    {
       "change_id": "krnypouunxuypptwyxkzlllomssxvtqv",
       "commit_id": null,
       "immutable": false,
@@ -5498,6 +5490,78 @@
       "summary": "Refresh Maven wrapper provenance from the verified pins (verification pending)",
       "body": "Job 20261207-204720-pin-the-inputs-of-the-setup-vf128-wrappe repeats the original pin at the corrected record writer. Bundles and build receipts remain tied to the exact Maven file each case selected.",
       "log_sha256": "1a3d4bdf9309772d8821c4cc55239645a1ba846389639e1ff70b641361926501"
+    },
+    {
+      "change_id": "wrqwwrtppkuqsvowykuklkyqvvuoxzuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "a6b8a138943cff7cca14d11405cb62eeaa806336cf251c59ca277b26f67c5ba1"
+    },
+    {
+      "change_id": "rkqzmunlxswwpmkonvsmuwmyyvpzstro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "1ca02228ea7f9364fd1da50900f082315ba6beabdfe1d9b26d9f961cb2306185"
+    },
+    {
+      "change_id": "ttrtmlnmsrzorqkrwqlzlwotzmoulzvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold in-the-loop-proof-storage-current-drive in the dead-letter list",
+      "body": "in-the-loop-proof-storage-current-drive stays in the brief queue's dead-letter list whatever the line does: Started out of the user's order at 20:52:13Z and interrupted by the watcher at 20:53:49Z: the queue passed the turn on when transfer-10's domain-start failed for want of a landing (the setup's last commit), but the user's order (2026-12-07 ~20:25Z, relayed by the advisor) keeps transfer-10's turn through its proving, and holds this entry until the user's setup-enhancements phase 1 (jobs/readiness.py, jobs/template.py) has landed, since it edits the same jobs/ files. Its uncommitted work (jobs/storage_inventory.py and one unsubmitted job) is kept in a side commit in foundation-domain-streams. The user releases it.. `brief_queue.py release in-the-loop-proof-storage-current-drive` ends the hold.",
+      "log_sha256": "6720fb71d07e831994c36933ae291ef45d822e624080f9639fa4e742ff674353"
+    },
+    {
+      "change_id": "nxwnqxyptnyzzumzktqskyxnsmqwyxol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-concurrency-transfer-10 on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-concurrency-transfer-10`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "51ee5603a24b66b99eba97549b66c88f0e76c7ac6441d362c838f397fc15b913"
+    },
+    {
+      "change_id": "noqltumlkkynlryxrzwzmtplqqrkmkro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move in-the-loop-storage-hardening on the brief queue",
+      "body": "in-the-loop-storage-hardening (queued) is moved before proof-follow-ups on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "a3604683b426fbcdbc4a02417a02c9b8393dd2bd5dc5079ae497ee11cde846cd"
+    },
+    {
+      "change_id": "wntutpuklwtwtorotnvsnxnkpxvszlut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the next turn for the family in-the-loop-concurrency-transfer-10",
+      "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
+      "log_sha256": "fc25aac26060a4fe2e20cac37f7219024da8cb13a3aa86a5b6d4344f82b8c6f0"
+    },
+    {
+      "change_id": "zmorlnqoqzkzwlnzmkksxpkyrlpszqsl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "d857888c999579f884cff891d1a1ae87aba88afd8ee286e1c76b8d2e661fd9ff"
+    },
+    {
+      "change_id": "rkzsmlowmmxnwsswmlrpuxvmxyyspmnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-195724-vf128-wrapper-readin-pin-7203e884: passed: 1 passed step(s) in 1.4s, peak 350.0 MiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "74522bbd2b780d6ce37891442b24c8688ead772fa0873166aaabc30a15b6047a"
+    },
+    {
+      "change_id": "umuwmuuvuvvzmxypqxoyoypvorlwmnvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-128 with Flink and Ratis readiness on their Maven wrappers",
+      "body": "Ratis reached builds and Flink reached tests-run with 21 JUnit executions and zero failures, errors or skips. Both subsequently passed all three consumer steps. Flink required the Red Hat GA source named by its POM. The refreshed pin identifies the exact wrapper entry for each revision, and both operations retained their verified keys. The transfer-10 record and its original qualifications remain historical evidence.",
+      "log_sha256": "f3c3ade4a05604355126d7bb5f8c7789e526c1fd8cbfdef79071926e43363c6c"
     }
   ],
   "logs": {
@@ -5614,6 +5678,12 @@
       "lines": 7818,
       "gzip_bytes": 3177141,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a.jsonl.gz"
+    },
+    "1ca02228ea7f9364fd1da50900f082315ba6beabdfe1d9b26d9f961cb2306185": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "1e37e505b7d079305f504cf199d33b2684b5fe7704e2e486466fa31676fd7873": {
       "bytes": 10225273,
@@ -5795,6 +5865,12 @@
       "gzip_bytes": 1932115,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/516b03489c882b2f93a0c2cb07537263c56d5c2f4d7946b43e408ebaf1eb7c62.jsonl.gz"
     },
+    "51ee5603a24b66b99eba97549b66c88f0e76c7ac6441d362c838f397fc15b913": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "52332333e39f38fcb458a812becad67dcce4c95a5137b84ad86d1c8029640bda": {
       "bytes": 28032181,
       "lines": 11814,
@@ -5915,6 +5991,12 @@
       "gzip_bytes": 8518987,
       "url": null
     },
+    "6720fb71d07e831994c36933ae291ef45d822e624080f9639fa4e742ff674353": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "69ad636b04419fecf983a04a69f1dea16299fd8f3e76af39e187e598d599bc10": {
       "bytes": 4079969,
       "lines": 2051,
@@ -5991,6 +6073,12 @@
       "bytes": 30475795,
       "lines": 13306,
       "gzip_bytes": 6070932,
+      "url": null
+    },
+    "74522bbd2b780d6ce37891442b24c8688ead772fa0873166aaabc30a15b6047a": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "74d040b040eedeee73f62cd9aa1089b010a8f9d656670964a28642b87afdcd9a": {
@@ -6267,6 +6355,12 @@
       "bytes": 41118575,
       "lines": 18373,
       "gzip_bytes": 7981986,
+      "url": null
+    },
+    "a3604683b426fbcdbc4a02417a02c9b8393dd2bd5dc5079ae497ee11cde846cd": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "a3935e64cf0b022af50849fc42357dad4ba664a94f05d87eeff612900a725ab8": {
@@ -6617,6 +6711,12 @@
       "gzip_bytes": 1577196,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/d827975d04f560d992e9a0ee8d7900938d32811873aa34ce64901517be2d1ab8.jsonl.gz"
     },
+    "d857888c999579f884cff891d1a1ae87aba88afd8ee286e1c76b8d2e661fd9ff": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1": {
       "bytes": 13760407,
       "lines": 6879,
@@ -6779,6 +6879,12 @@
       "gzip_bytes": 198834,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/f2946384458af41ea647975b8402fd33463e3ac088049f49a2a45f2c046cce55.jsonl.gz"
     },
+    "f3c3ade4a05604355126d7bb5f8c7789e526c1fd8cbfdef79071926e43363c6c": {
+      "bytes": 45352401,
+      "lines": 20403,
+      "gzip_bytes": 8724220,
+      "url": null
+    },
     "f3f0db507ff3b7353a1f94a540ba1812acc5fa54c0810303b0d48793e6a62209": {
       "bytes": 15639411,
       "lines": 7373,
@@ -6808,6 +6914,12 @@
       "lines": 6925,
       "gzip_bytes": 2556419,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/fbb8deb27497d0e49dc76d476bf71a78ac3a8bcd267cb0805d2a40f5e083b364.jsonl.gz"
+    },
+    "fc25aac26060a4fe2e20cac37f7219024da8cb13a3aa86a5b6d4344f82b8c6f0": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "fc73c0a3549881041970181002ffbd570b16e5485819e840d90aa997543f3b06": {
       "bytes": 29317907,

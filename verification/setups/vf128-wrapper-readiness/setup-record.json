@@ -1,0 +1,369 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "vf128-wrapper-readiness",
+  "request": "verification/setups/vf128-wrapper-readiness/request.json",
+  "folder": "verification/setups/vf128-wrapper-readiness",
+  "askedBy": "setup orchestration acceptance",
+  "lock": {
+    "path": "verification/setups/vf128-wrapper-readiness/input-lock.json",
+    "state": "pinned",
+    "entries": 9
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "asked": [
+    {
+      "case": "x1-flink-29386",
+      "source": "flink",
+      "pullRequest": "https://github.com/apache/flink/pull/29386",
+      "revisions": {
+        "parent": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b",
+        "fix": "f63fac7fed3ca011ee0c58958695a0af7697f832"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "x3-ratis-1617",
+      "source": "ratis",
+      "pullRequest": "https://github.com/apache/ratis/pull/1617",
+      "revisions": {
+        "parent": "456f1ea49c39d2e0eda4358d50bec38b996b1e12",
+        "fix": "68d21674cc35df1078467ad19fe0975baa55b8cd"
+      },
+      "task": "landed-tests",
+      "level": "builds"
+    }
+  ],
+  "ready": [
+    {
+      "case": "x1-flink-29386",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061",
+      "operation": "verification/readiness/28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061.json",
+      "job": {
+        "id": "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1979,
+        "bytes": 420140364,
+        "seconds": 49.604,
+        "reused": 1865,
+        "reusedBytes": 318094478,
+        "outside": {
+          "files": 112,
+          "bytes": 99704324
+        },
+        "doorAsked": {
+          "questions": 3553,
+          "outside": 1576
+        },
+        "unlistedMode": "warn",
+        "unlisted": [
+          {
+            "folder": "https://maven.repository.redhat.com/ga/",
+            "first": "https://maven.repository.redhat.com/ga/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom",
+            "requests": 8
+          }
+        ],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/codehaus/jackson/jackson-core-asl/1.9.14.jdk17-redhat-00001/jackson-core-asl-1.9.14.jdk17-redhat-00001.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/codehaus/jackson/jackson-core-asl/1.9.14.jdk17-redhat-00001/jackson-core-asl-1.9.14.jdk17-redhat-00001.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/codehaus/jackson/jackson-core-asl/1.9.14.jdk17-redhat-00001/jackson-core-asl-1.9.14.jdk17-redhat-00001.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/codehaus/jackson/jackson-core-asl/1.9.14.jdk17-redhat-00001/jackson-core-asl-1.9.14.jdk17-redhat-00001.jar",
+            "code": 303
+          }
+        ]
+      },
+      "testsExecuted": 21,
+      "lock": [
+        "revision:flink@140140a88fbf6e09ae76d37dd8da135c61e6cd1b",
+        "revision:flink@f63fac7fed3ca011ee0c58958695a0af7697f832",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-wrapper-3.9.16-46b94c5baad6a523"
+      ],
+      "bundle": "9268c9cbb8dc7aeba1f6128c6d257f0c5ef97fc270c7ea812be1b63ecd65a663",
+      "warnings": [
+        "this resolution fetched from https://maven.repository.redhat.com/ga/ (8 request(s), first https://maven.repository.redhat.com/ga/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+      ],
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.6.jar",
+                "sha256": "8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "flink-connectors/flink-connector-base": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "flink-connector-base-2.4-SNAPSHOT.jar",
+            "entry": "org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 10
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.6.jar",
+                "sha256": "8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "flink-connectors/flink-connector-base": {
+              "entries": 1,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "flink-connector-base-2.4-SNAPSHOT.jar",
+            "entry": "org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
+      "case": "x3-ratis-1617",
+      "task": "landed-tests",
+      "level": "builds",
+      "key": "4c3f979915840ea3229a85a7fe0f2454bc3846fc7208d41eb9e8d5ad58498c62",
+      "operation": "verification/readiness/4c3f979915840ea3229a85a7fe0f2454bc3846fc7208d41eb9e8d5ad58498c62.json",
+      "job": {
+        "id": "20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/4c3f979915840ea3229a85a7fe0f2454bc3846fc7208d41eb9e8d5ad58498c62.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 802,
+        "bytes": 165368404,
+        "seconds": 19.661,
+        "reused": 772,
+        "reusedBytes": 115969087,
+        "outside": {
+          "files": 30,
+          "bytes": 49399317
+        },
+        "doorAsked": {
+          "questions": 1390,
+          "outside": 589
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": []
+      },
+      "lock": [
+        "revision:ratis@456f1ea49c39d2e0eda4358d50bec38b996b1e12",
+        "revision:ratis@68d21674cc35df1078467ad19fe0975baa55b8cd",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-wrapper-3.9.16-75e192fe55dc6b3c"
+      ],
+      "bundle": "97bf9e57d7bc7cb7d41b235824de7c81ee7168ca2c6e7df77a982707e4047aac",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": false,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "ratis-server": {
+              "entries": 7,
+              "siblings": [
+                "ratis-client-3.3.0-SNAPSHOT.jar",
+                "ratis-common-3.3.0-SNAPSHOT.jar",
+                "ratis-metrics-api-3.3.0-SNAPSHOT.jar",
+                "ratis-proto-3.3.0-SNAPSHOT.jar",
+                "ratis-server-api-3.3.0-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 6,
+            "levels": {
+              "archive": 6,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "ratis-server-3.3.0-SNAPSHOT.jar",
+            "entry": "org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "build-only",
+            "said": "the landing changed no test class",
+            "why": "absent"
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": false,
+            "jvms": 0
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "ratis-server": {
+              "entries": 7,
+              "siblings": [
+                "ratis-client-3.3.0-SNAPSHOT.jar",
+                "ratis-common-3.3.0-SNAPSHOT.jar",
+                "ratis-metrics-api-3.3.0-SNAPSHOT.jar",
+                "ratis-proto-3.3.0-SNAPSHOT.jar",
+                "ratis-server-api-3.3.0-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 6,
+            "levels": {
+              "archive": 6,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "ratis-server-3.3.0-SNAPSHOT.jar",
+            "entry": "org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "setup orchestration acceptance",
+      "what": "Resolve Flink's Jackson mapper from Red Hat GA when the existing repositories cannot serve it.",
+      "why": "Both pinned root POMs name this repository specifically for jackson-mapper-asl. The Maven 3.9.16 fetch advanced through the reactor and reported the missing 1.9.14.jdk17-redhat-00001 artifact.",
+      "case": "x1-flink-29386",
+      "at": "2026-12-07T20:32:38+00:00",
+      "n": 1
+    }
+  ],
+  "rely": {
+    "may": [
+      "x1-flink-29386 landed-tests: ready at `tests-run` by receipt `28d4f596937a`: the task ran through with no network on the base and the bundle the receipt names, and 21 test(s) executed.",
+      "x1-flink-29386 landed-tests: at the fix, the runtime closure was kept: flink-connectors/flink-connector-base: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 28d4f596937a --module MODULE`), not by hand.",
+      "x1-flink-29386 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.6.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "x1-flink-29386 landed-tests: the job's build of the fix is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "x1-flink-29386 landed-tests: at the parent, the runtime closure was kept: flink-connectors/flink-connector-base: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 28d4f596937a --module MODULE`), not by hand.",
+      "x1-flink-29386 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.6.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "x1-flink-29386 landed-tests: the job's build of the parent is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "x3-ratis-1617 landed-tests: ready at `builds` by receipt `4c3f97991584`: the task ran through with no network on the base and the bundle the receipt names.",
+      "x3-ratis-1617 landed-tests: at the fix, the runtime closure was kept: ratis-server: 7 entries, with the sibling jar(s) ratis-client-3.3.0-SNAPSHOT.jar, ratis-common-3.3.0-SNAPSHOT.jar, ratis-metrics-api-3.3.0-SNAPSHOT.jar, ratis-proto-3.3.0-SNAPSHOT.jar, ratis-server-api-3.3.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 4c3f97991584 --module MODULE`), not by hand.",
+      "x3-ratis-1617 landed-tests: the job's build of the fix is bound to the build its resolution proved: 6 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "x3-ratis-1617 landed-tests: at the parent, the runtime closure was kept: ratis-server: 7 entries, with the sibling jar(s) ratis-client-3.3.0-SNAPSHOT.jar, ratis-common-3.3.0-SNAPSHOT.jar, ratis-metrics-api-3.3.0-SNAPSHOT.jar, ratis-proto-3.3.0-SNAPSHOT.jar, ratis-server-api-3.3.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 4c3f97991584 --module MODULE`), not by hand.",
+      "x3-ratis-1617 landed-tests: the job's build of the parent is bound to the build its resolution proved: 6 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "revision `456f1ea49c39d2e0eda4358d50bec38b996b1e12` of ratis: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `68d21674cc35df1078467ad19fe0975baa55b8cd` of ratis: in the mirror, and its signature verifies (GitHub <noreply@github.com>)."
+    ],
+    "mayNot": [
+      "x1-flink-29386 landed-tests: this resolution fetched from https://maven.repository.redhat.com/ga/ (8 request(s), first https://maven.repository.redhat.com/ga/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not",
+      "x3-ratis-1617 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the landing changed no test class. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
+      "revision `140140a88fbf6e09ae76d37dd8da135c61e6cd1b` of flink is pinned by its id alone: unsigned (no signature).",
+      "revision `f63fac7fed3ca011ee0c58958695a0af7697f832` of flink is pinned by its id alone: unsigned (no signature)."
+    ]
+  }
+}

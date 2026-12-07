@@ -18,26 +18,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-128: Maven cases use the newest Maven on the machine by a name sort, never the project's wrapper, so Flink and Ratis are withheld from transfer-10
-
-- **Status**: open (deferred by the user, 2026-12-07: withhold the two cases for this brief and address the cause later)
-- **Raised**: 2026-12-07 on `claude-vm`, by the brief queue's watcher at the user's word, from the setup of [`in-the-loop-concurrency-transfer-10-brief.md`](../llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md) (setup session 5b875a0a, judgment J13 in [its setup page](../llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-setup.md)).
-- **Found**:
-  1. **Two cases withheld.** The readiness resolutions of X1 Flink #29386 (`20261207-173201-resolve-cbd4a2699cf0-x1-flink-29386-buil`) and X3 Ratis #1617 (`20261207-173201-resolve-9e0bd7cbd53e-x3-ratis-1617-build`) failed while Maven 3.10.0 read the projects' build files, before anything compiled:
-     - Flink: `'build.plugins.plugin.(groupId:artifactId)' must be unique but found duplicate declaration of plugin org.apache.maven.plugins:maven-dependency-plugin` in `flink-python/pom.xml`. Older Maven accepted it.
-     - Ratis: the Develocity Maven extension fails in `afterProjectsRead` with `Guice/NullInjectedIntoNonNullable` (`pluginDescriptorCache`).
-
-     Both projects name Maven 3.9.16 in their Maven wrapper. Flink's wrapper states its `distributionSha256Sum`.
-  2. **Maven cases cannot follow a wrapper.** Gradle cases are given the distribution their revision's wrapper names (`gradle_tool` in `jobs/template.py`). Maven cases are given one Maven tree from the machine (`maven_tree`, `jobs/template.py:367`), and no profile can change it.
-  3. **The tree is chosen by a name sort.** `maven_tree` takes the last of `sorted(folder.glob("*"))`. As text, `3.9.16` sorts after `3.10.0`, so putting a 3.9.16 tree on the machine would quietly switch every Maven case to it, not only these two.
-- **Needs**:
-  1. Maven cases take the Maven their revision's wrapper names, laid in the view with the publisher's checksum, as Gradle cases do. The machine's tree stays the fallback for a project without a wrapper.
-  2. Versions compared as versions wherever the template picks the newest tool.
-  3. A cheap test for each: a wrapper naming 3.9.16 beside a machine tree of 3.10.0, and the sort of `3.9.16` against `3.10.0`.
-  4. Then Flink #29386 and Ratis #1617 set up again. They can join a later transfer round, or a resumption of the library (VF-127).
-- **Tracked in**: the transfer-10 setup page (J13); the product backlog (#29).
-- **Closes when**: a Maven case builds with the Maven its wrapper names, and the two cases reach readiness, or the user retires them.
-
 ### VF-127: the concurrency proof library closed after round 8 at the user's word; its open gates wait for the efficiency fixes, and this is what resuming needs
 
 - **Status**: open (parked by the user; resume after the round machinery is made efficient)
@@ -2596,6 +2576,28 @@ that did not execute can also cause refusal.
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-128: Maven cases use the newest Maven on the machine by a name sort, never the project's wrapper, so Flink and Ratis are withheld from transfer-10
+
+- **Status**: closed 2026-12-07. In a separate setup on the original revisions, both projects reached the readiness level transfer-10 requested. Its historical withholds and Ratis's parent-side released-input judgment remain on record.
+- **Verification**: Ratis built both sides offline with Maven 3.9.16. Flink ran 21 tests offline with zero failures, errors or skips on Maven 3.9.16. Each passed in one offline round. Flink first reproduced a second dependency failure with the original repository list; both pinned POMs explicitly name Red Hat GA for that Jackson artifact. Adding the repository to Flink's acceptance operation resolved it. [Ratis receipt](readiness/receipts/4c3f979915840ea3229a85a7fe0f2454bc3846fc7208d41eb9e8d5ad58498c62.json) · [Flink receipt](readiness/receipts/28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061.json)
+- **Implementation**: `yyxwuskykszl` selects each revision's wrapper and sorts installed versions numerically for wrapperless projects. Re-expanding the ten original cases kept all ten JDK selections. Hadoop also declares a wrapper and selects its Maven 3.9.15 when newly expanded. The separate acceptance setup records the Maven distributions and their checksum sources. [Input lock](setups/vf128-wrapper-readiness/input-lock.json)
+- **Raised**: 2026-12-07 on `claude-vm`, by the brief queue's watcher at the user's word, from the setup of [`in-the-loop-concurrency-transfer-10-brief.md`](../llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md) (setup session 5b875a0a, judgment J13 in [its setup page](../llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-setup.md)).
+- **Found**:
+  1. **Two cases withheld.** The readiness resolutions of X1 Flink #29386 (`20261207-173201-resolve-cbd4a2699cf0-x1-flink-29386-buil`) and X3 Ratis #1617 (`20261207-173201-resolve-9e0bd7cbd53e-x3-ratis-1617-build`) failed while Maven 3.10.0 read the projects' build files, before anything compiled:
+     - Flink: `'build.plugins.plugin.(groupId:artifactId)' must be unique but found duplicate declaration of plugin org.apache.maven.plugins:maven-dependency-plugin` in `flink-python/pom.xml`. Older Maven accepted it.
+     - Ratis: the Develocity Maven extension fails in `afterProjectsRead` with `Guice/NullInjectedIntoNonNullable` (`pluginDescriptorCache`).
+
+     Both projects name Maven 3.9.16 in their Maven wrapper. Flink's wrapper states its `distributionSha256Sum`.
+  2. **Maven cases cannot follow a wrapper.** Gradle cases are given the distribution their revision's wrapper names (`gradle_tool` in `jobs/template.py`). Maven cases are given one Maven tree from the machine (`maven_tree`, `jobs/template.py:367`), and no profile can change it.
+  3. **The tree is chosen by a name sort.** `maven_tree` takes the last of `sorted(folder.glob("*"))`. As text, `3.9.16` sorts after `3.10.0`, so putting a 3.9.16 tree on the machine would quietly switch every Maven case to it, not only these two.
+- **Needs**:
+  1. Maven cases take the Maven their revision's wrapper names, laid in the view with the publisher's checksum, as Gradle cases do. The machine's tree stays the fallback for a project without a wrapper.
+  2. Versions compared as versions wherever the template picks the newest tool.
+  3. A cheap test for each: a wrapper naming 3.9.16 beside a machine tree of 3.10.0, and the sort of `3.9.16` against `3.10.0`.
+  4. Then Flink #29386 and Ratis #1617 set up again. They can join a later transfer round, or a resumption of the library (VF-127).
+- **Tracked in**: the transfer-10 setup page (J13); the product backlog (#29).
+- **Closes when**: a Maven case builds with the Maven its wrapper names, and the two cases reach readiness, or the user retires them.
 
 ### VF-095: show which build bytes changed, where missing traces live, and what a throwing call produced
 
