@@ -8,6 +8,9 @@ import os
 import re
 import sys
 from collections import Counter
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
@@ -663,6 +666,320 @@ def phase_of(root, entry, stage, run, end, jobs):
     return "ended", None
 
 
+@dataclass
+class _Admission:
+    """The queue and external services used across one call to admit. Each poll supplies its current policy and ledger."""
+    root: Path
+    data: dict
+    api: Any
+    budget: Any
+    report: dict
+    clock: Callable[[], str]
+    epoch: Callable[[], float] | None
+
+    def recover_entries(self, entries, ledger, policy, tools):
+        """Repair interrupted starts and bind each new entry to its generation before admitting work."""
+        for entry in entries:
+            owner_run = (entry.get("runs") or {}).get("domain")
+            if owner_run and proving.open_cases(entry) and "domain-land" not in (entry.get("done") or []):
+                legs = self.budget.legs(owner_run)
+                saved = entry.get("jobCheckpoint")
+                if saved and legs > saved["legs"]:
+                    # A restart after the case took its workspace back.
+                    entry.pop("jobCheckpoint")
+                # A start may have succeeded just before its event was committed or the ledger
+                # saved. The per-leg intent and the run's new leg together prove the admission.
+                operation = f"owner-{legs - 1}"
+                if legs > 1 and digest([owner_run, operation]) not in ledger.get("admissions", {}):
+                    intent = resume_record(self.root, entry, operation, owner_run, "continue")
+                    if intent.is_file():
+                        self.api.commit(self.root, [str(intent.relative_to(self.root))], "Recover the PR owner's continuation", owner_run)
+                        charge_admission(ledger, policy, owner_run, operation, "domain",
+                                         batch=dead_letter.batch_of(self.root, self.data, entry) if policy.get("limitScope") == "batch" else None,
+                                         at=self.clock(),
+                                         epoch=self.epoch and self.epoch(), family=families.key_of(entry),
+                                         turn=(self.data.get("families") or {}).get("epoch"))
+            if "generation" not in entry:
+                pair = json.loads((self.root / entry["project"] / "comparison.json").read_bytes())
+                entry["profile"] = [{"path": p, "sha256": immutable.digest((self.root / p).read_bytes())}
+                                    for p in pair.get("projectHints", [])]
+                stamp(entry, pair, tools or self.api.landing.commit_id(self.root, "@-"))
+            if entry.get("parked") and hasattr(self.budget, "legs"):
+                key, run = entry["parked"]["key"], entry["parked"]["run"]
+                intent = resume_record(self.root, entry, key, run, "resume-request")
+                # A controller start may have completed immediately before the watcher lost the queue lock.
+                if intent.is_file() and self.budget.legs(run) > json.loads(intent.read_bytes())["priorLegs"]:
+                    saved = event(self.root, entry, "resume", "domain", run, operation=key)
+                    self.api.commit(self.root, [saved], "Recover the resumed project phase", run)
+                    charge_admission(ledger, policy, run, key, "domain", at=self.clock(), epoch=self.epoch and self.epoch())
+                    entry.pop("resumeReady", None)
+                    del entry["parked"]
+
+    def apply_handoff(self, entries, acknowledge, parked, resume):
+        """Apply a watcher’s command to its exact generation. Return true for a previously completed resume."""
+        run, token = (acknowledge or parked or resume)[:2]
+        target = next((e for e in entries if run in e.get("runs", {}).values() and e["generation"] == token), None)
+        if target is None:
+            raise ValueError(f"no current handoff for {run} at generation {token}")
+        scoped(target, run, token)
+        stage = next(k for k, v in target["runs"].items() if v == run)
+        if resume and resume_record(self.root, target, resume[2], run, "resume").is_file():
+            self.report["alreadyResumed"] = run
+            return True
+        if stage + "-land" in target["done"]:
+            raise ValueError("this phase already landed")
+        if self.api.run_state(self.root, run) == "running":
+            raise ValueError(f"{run} is still running")
+        if parked:
+            key = parked[2]
+            if not re.fullmatch(r"[0-9a-f]{64}", key) or stage != "domain":
+                raise ValueError("parking requires the domain run and an exact readiness key")
+            if not self.budget.owns(key, target["project"]):
+                raise ValueError("the requested operation belongs to a different comparison")
+            target["parked"] = {"key": key, "run": run}
+            saved = event(self.root, target, "park", stage, run, operation=key)
+            self.api.commit(self.root, [saved], "Park a project on its own prerequisite", f"{run} awaits readiness {key}.")
+            self.budget.release(run)
+        elif resume:
+            key = resume[2]
+            if target.get("parked") != {"key": key, "run": run} or not self.budget.ready(key):
+                raise ValueError("this parked run has no matching published readiness receipt")
+            target["resumeReady"] = key
+        else:
+            target["finished"] = [run, token]
+            # A landing somebody asked for, of the run as it stands: the notes step sends no such setup back
+            # (brief_queue.step), since its answer would be the same word again, without end.
+            target["asIs"] = {"run": run, "legs": self.budget.legs(run) if hasattr(self.budget, "legs") else None, "at": self.clock()}
+        return False
+
+    def stopped_phase_reader(self, policy):
+        # Where a phase stands whose run has stopped, read from its records: only when the queue can read how a run
+        # ended and the runner which jobs are a run's own, and the policy has the dispatcher land by itself.
+        stands = None
+        if policy.get("autoLand") and hasattr(self.api, "run_end") and hasattr(self.budget, "jobs"):
+            owes = getattr(self.api, "setup_owes", None)
+
+            def stands(entry, stage, run):
+                try:
+                    end = self.api.run_end(self.root, run)
+                    jobs = self.budget.jobs(run, end.get("ended"))
+                except (OSError, ValueError, KeyError) as exc:
+                    return "attention", f"{run} has stopped, and where it stands could not be read: {exc}"
+                where, why = phase_of(self.root, entry, stage, run, end, jobs)
+                if where == "ended" and stage == "setup":
+                    # It ended by itself with nothing of its own outstanding. Is its setup written down, and does its
+                    # own record call it complete? If not, it is continued, not landed (OWED_LIMIT, above).
+                    pending = owed_of(entry, run).get("pending")
+                    if pending and pending.get("legs") is not None and (end.get("legs") or 0) > pending["legs"]:
+                        # It has had a leg since: somebody continued it (the watcher, by hand; a `next` that was cut
+                        # off before it recorded its start). That was the continuation, and it is counted as one.
+                        counted(entry, run, pending["legs"], self.clock())
+                        pending = None
+                    if pending:
+                        return "resume", None
+                    try:
+                        said = owes(self.root, entry, run) if owes else None
+                    except (OSError, ValueError, KeyError):
+                        said = None       # what cannot be read is not held against the run: it lands, and its notes step says what is missing
+                    if said and may_owe(entry, run, said["kind"]):
+                        owe(entry, run, said["kind"], said["why"], legs=end.get("legs"))
+                        return "resume", None
+                return where, why
+        return stands
+
+    def mark_waits(self, entries, work, set_aside):
+        """Mark waiting and blocked rows and release their idle reservations. Report whether an entry left the queue."""
+        # Only a cleanly stopped domain run whose own jobs are still outstanding can give up its
+        # workspace. Recompute eligibility every poll; yesterday's waiting flag is not evidence.
+        job_waiters = {r["name"] for r in work if r["stage"] == "domain" and r["waiting"]}
+        for e in entries:
+            parked_run = (e.get("parked") or {}).get("run")
+            if parked_run and not e.get("resumeReady") and proving.open_cases(e) == 2 and hasattr(self.api, "run_end"):
+                if self.api.run_state(self.root, parked_run) == "stopped":
+                    end = self.api.run_end(self.root, parked_run)
+                    if end and end.get("status") == 0 and not end.get("stopAsked") and not end.get("signIn"):
+                        job_waiters.add(e["name"])
+        gone = False
+        for row in work:
+            e = next(e for e in entries if e["name"] == row["name"])
+            if e.get("resumeReady") and row["stage"] == "domain" and row["run"] == e["parked"]["run"]:
+                row.update(why=None, active=False, unblocks=True)
+            if row["due"].endswith("-start") and not row["why"] and (e.get("work") or e.get("member")):
+                # What it declared it writes, and the positions it comes after: it waits, and holds nobody up.
+                row["why"], held = held_for_scope(self.data, e)
+                if held:
+                    e["scopeHeld"] = held
+                else:
+                    e.pop("scopeHeld", None)
+            acquiring = row["due"] == "domain-start" or row.get("resume") or e.get("resumeReady")
+            if row["stage"] == "domain" and acquiring and not row["why"] and proving.key_of(e):
+                # Its proving session has one turn at a time: it waits in the session's inbox, and holds nobody up.
+                row["why"] = proving.busy(self.data, e, job_waiters)
+            if row.get("ownerContinue"):
+                legs = self.budget.legs(row["run"])
+                if e.get("ownerReadyLeg") != legs:
+                    self.budget.release(row["run"])
+                    e["ownerReadyLeg"] = legs
+            if row["waiting"] or row["attention"]:
+                # No agent is at work for it: it gives its session reservation back, once, and keeps its case open.
+                key = "waiting" if row["waiting"] else "attention"
+                legs = self.budget.legs(row["run"]) if hasattr(self.budget, "legs") else None
+                if (e.get(key) or {}).get("run") != row["run"] or e[key].get("legs") != legs:
+                    e[key] = {"run": row["run"], "since": self.clock(), "legs": legs, "why": row["why"]}
+                    self.budget.release(row["run"])
+                self.report.setdefault(key, {})[e["name"]] = row["why"]
+            elif row["why"] and row.get("blocker") and set_aside(e, row["blocker"], row["stage"], row["due"], row["why"]):
+                gone = True
+                continue
+            if row["why"]:
+                self.report["blocked"][e["name"]] = row["why"]
+        return gone
+
+    def refused_landing(self, entry, due, why, ledger, policy, aside):
+        # A refused landing: the phase awaits a decision. It gives its slot back at once, is closed at what
+        # its turns really cost, and its entry leaves the queue until the line or a person lifts the refusal.
+        kind = due.split("-")[0]
+        run = entry["runs"][kind]
+        self.budget.release(run)
+        refused = phases_of(ledger).setdefault(run, {"stage": kind, "reservedCents": 0, "admissions": 0})
+        refused.update(open=False, awaiting="decision", refused={"at": self.api.now(), "why": why})
+        for key in ("waiting", "attention"):
+            entry.pop(key, None)
+        entry["finished"] = [run, entry["generation"]]  # when it is asked again, its landing is what is due
+        self.report.setdefault("refusedLandings", []).append({"name": entry["name"], "run": run, "stage": kind, "why": why})
+        self.report["spend"] = settle_spend(ledger, self.budget, policy)
+        # Whether the landing's refusal can be asked again without landing: only then does a later
+        # landing lift it by itself (dead_letter.still_blocked). Any other refusal awaits a person.
+        dry = getattr(self.api, "land_refusal", None)
+        try:
+            seen = bool(dry and dry(self.root, entry, run))
+        except (self.api.Problem, ValueError, OSError):
+            seen = False
+        if aside:
+            aside(self.root, self.data, entry, {"kind": "land", "stage": kind, "step": due, "why": why, "run": run, "askable": seen}, self.report)
+
+    def finished_landing(self, entry, due, ledger, policy):
+        kind = due.split("-")[0]
+        run = entry["runs"][kind]
+        self.budget.release(run)
+        # The phase has ended: from here its charge is what its turns reported, if every one of them did.
+        closed = phases_of(ledger).setdefault(run, {"stage": kind, "reservedCents": 0, "admissions": 0})
+        closed["open"] = False
+        for key in ("awaiting", "refused"):
+            closed.pop(key, None)
+        self.report["spend"] = settle_spend(ledger, self.budget, policy)
+        recorded = event(self.root, entry, "finish", kind, run)
+        with getattr(self.api, "following_landing", _untimed)(self.root, run) as timed, timed("commits", "phase-event"):
+            self.api.commit(self.root, [recorded], "Record the completed project phase", f"{run} finished its pinned {kind} phase.")
+        for key in ("finished", "waiting", "attention", "jobCheckpoint", "ownerReadyLeg"):
+            entry.pop(key, None)
+        if kind == "domain" and (key := proving.key_of(entry)):
+            # The turn has landed. A fork whose round was sealed or abandoned, or whose brief ended, while
+            # this turn was open could not be ended then: it is ended now (proving.overdue).
+            late = proving.overdue(self.data, key, at=self.clock())
+            if late and hasattr(self.api, "log"):
+                self.api.log(self.root, "proving-session-ended", entry["name"], **late)
+        if kind == "domain" and proving.forks(entry) is not None and hasattr(self.api, "fork_record_refresh"):
+            # A turn of a forked proving session has landed: the family's record of its forks takes the
+            # turn's facts and the story the fork wrote of the case (fork_record.py). Never a landing's failure.
+            self.api.fork_record_refresh(self.root, self.data, families.key_of(entry),
+                                    f"{run} landed its turn of the family's forked proving session.")
+
+    def freeze_child(self, entry, questions):
+        child = next(e for e in self.data["entries"] if e["name"] == entry["queued"])
+        child.update(generation=entry["generation"], toolRevision=entry["toolRevision"], profile=entry.get("profile", []))
+        # The generated brief's entry carries the same case on: it keeps the family, the membership of a
+        # round, the declared write scope and the view of the entry that generated it.
+        from copy import deepcopy
+        for key in ("family", "member", "work", "view"):
+            if entry.get(key) is not None:
+                child[key] = deepcopy(entry[key])
+        if entry.get("supersededBy"):
+            child["supersededBy"] = entry["supersededBy"]
+        child["briefSha256"] = hashlib.sha256((self.root / child["copy"]).read_bytes()).hexdigest()
+        recorded = event(self.root, child, "freeze", "generate", entry["runs"].get("generate", entry["name"]), briefSha256=child["briefSha256"])
+        frozen = Path(recorded).parent / "brief.md"
+        immutable.publish(self.root / frozen, (self.root / child["copy"]).read_bytes())
+        questions_path = frozen.with_name("questions.json")
+        immutable.publish(self.root / questions_path, immutable.encoded(questions))
+        self.api.commit(self.root, [recorded, str(frozen), str(questions_path)], "Freeze the generated project brief",
+                   "The domain handoff uses these exact authored questions.")
+
+    def continue_phase(self, entry, row, kind, run):
+        # Its jobs are back and it has not read them: the same run is continued, in the same session, as
+        # the watcher did by hand (`single_run.py jobs` and then `start`).
+        legs = self.budget.legs(run) if hasattr(self.budget, "legs") else len(entry.get("continued", []))
+        continuation = f"owner-{legs}" if row.get("ownerContinue") else f"jobs-{legs}"
+        # A setup that is continued for what it owes (`owe`): asked once it is continued, for whatever reason.
+        owed = owed_of(entry, run)
+        pending = owed.get("pending")
+        saved = event(self.root, entry, "continue", kind, run, operation=continuation,
+                      **({"owed": {k: pending[k] for k in ("kind", "why")}} if pending else {}))
+        self.api.run_tool(self.root, "start", run)
+        self.api.commit(self.root, [saved], "Record the continued project phase",
+                   f"{run} is continued for what its setup still owes ({pending['kind']}): {pending['why']}" if pending else
+                   f"{run} continues its registered PR work." if row.get("ownerContinue") else
+                   f"{run} reads what its jobs returned.")
+        entry.pop("ownerReadyLeg", None)
+        checkpoint = entry.pop("jobCheckpoint", None)
+        entry.pop("asIs", None)   # a landing asked for the run as it stood: this leg's is another
+        if pending:
+            pending = counted(entry, run, legs, self.api.now())
+            self.report.setdefault("owed", {})[entry["name"]] = pending
+            if hasattr(self.api, "log"):
+                self.api.log(self.root, "setup-continued", entry["name"], run=run, owed=pending["kind"], why=pending["why"], leg=legs + 1)
+        entry.setdefault("continued", []).append({"run": run, "at": self.api.now(),
+                                                  **({"fromJobCheckpoint": checkpoint} if checkpoint else {}),
+                                                  **({"ownerRequested": True} if row.get("ownerContinue") else {}),
+                                                  "after": (entry.pop("waiting", None) or {}).get("why") or (pending or {}).get("why")})
+        return continuation
+
+    def start_phase(self, entry, row, kind, run, events, settings):
+        remembered = {k: self.data.get(k) for k in ("lastSession", "lastSessions", "lastSessionClient", "lastGenerateSession")}
+        # Project sessions are exclusive. A product brief resumes its own last session.
+        from copy import deepcopy
+        remembered = deepcopy(remembered)
+        if kind == "domain" and (key := proving.key_of(entry)):
+            # A turn that will never land left its work in the session's workspace: this one starts a
+            # new session in a fresh workspace, with nothing of it underneath (proving.prepare).
+            closed = proving.prepare(self.data, key, at=self.clock())
+            if closed and hasattr(self.api, "log"):
+                self.api.log(self.root, "proving-session-closed", entry["name"], **closed)
+            # A fork whose life does not reach this case (another round's, another brief's) is ended
+            # here, so that the turn starts the key's next session: a fork of the parent as it is now.
+            ended = proving.renew(self.data, key, entry, at=self.clock())
+            if ended and hasattr(self.api, "log"):
+                self.api.log(self.root, "proving-session-ended", entry["name"], **ended)
+        starts_with = settings(entry, kind)
+        if differs := rounds.settings_differ((entry.get("member") or {}).get("settings"), kind, starts_with):
+            # Never on other settings than its membership resolved: a hand step that was missed, or one
+            # that was made, does not decide who works a member (`brief_queue.py set` on a member says so).
+            raise ValueError(f"{entry['name']} would start its {kind} phase on other settings than its membership "
+                             f"resolved ({'; '.join(differs)}): nothing is started. `brief_queue.py rounds` shows "
+                             f"the resolved settings")
+        try:
+            out = self.api.step(self.root, self.data, entry, starts_with, row["due"], False) or {}
+            if kind == "domain" and (key := proving.key_of(entry)):
+                # A step that names no session found the run there already: its own record says which.
+                session = (out.get("session") or session_of(self.api, self.root, run)
+                           or (None if starts_with["session"] == "new" else starts_with["session"]))
+                # How a new session began (a fork of the parent's, or fresh and why): what the step did,
+                # or what the run's own record says when the step found the run there already.
+                origin = out.get("provingStart") or (self.api.proving_origin(self.root, run) if hasattr(self.api, "proving_origin") else None)
+                proving.began(self.data, key, entry, run, session, client=starts_with.get("client"), family=families.key_of(entry),
+                              at=self.clock(), workspace=starts_with.get("workspace"), origin=origin)
+        finally:
+            for key, value in remembered.items():
+                if value is None:
+                    self.data.pop(key, None)
+                else:
+                    self.data[key] = value
+        entry["done"].append(row["due"])
+        recorded = event(self.root, entry, "start", kind, run, **events)
+        self.api.commit(self.root, [recorded], "Record the admitted project phase",
+                   f"{run} owns the {kind} phase of its pinned comparison.")
+
+
 def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None, tools=None, only=None):
     """Called by one handover at a time (brief_queue.py holds the handover's lock, not the queue's: after each step
     `api.sync` saves the queue and takes in what other commands changed). The controller itself refuses a second
@@ -691,6 +1008,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         aside(root, data, entry, {"kind": kind, "stage": stage, "step": due, "why": why, **({"run": run} if run else {})}, report)
         return True
 
+    dispatch = _Admission(root, data, api, budget, report, clock, epoch)
     skipped = set()
     while True:
         if sync:
@@ -705,41 +1023,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         entries = prefix(data["entries"], member)
         if not entries:
             break
-        for entry in entries:
-            owner_run = (entry.get("runs") or {}).get("domain")
-            if owner_run and proving.open_cases(entry) and "domain-land" not in (entry.get("done") or []):
-                legs = budget.legs(owner_run)
-                saved = entry.get("jobCheckpoint")
-                if saved and legs > saved["legs"]:
-                    # A restart after the case took its workspace back.
-                    entry.pop("jobCheckpoint")
-                # A start may have succeeded just before its event was committed or the ledger
-                # saved. The per-leg intent and the run's new leg together prove the admission.
-                operation = f"owner-{legs - 1}"
-                if legs > 1 and digest([owner_run, operation]) not in ledger.get("admissions", {}):
-                    intent = resume_record(root, entry, operation, owner_run, "continue")
-                    if intent.is_file():
-                        api.commit(root, [str(intent.relative_to(root))], "Recover the PR owner's continuation", owner_run)
-                        charge_admission(ledger, policy, owner_run, operation, "domain",
-                                         batch=dead_letter.batch_of(root, data, entry) if policy.get("limitScope") == "batch" else None,
-                                         at=clock(),
-                                         epoch=epoch and epoch(), family=families.key_of(entry),
-                                         turn=(data.get("families") or {}).get("epoch"))
-            if "generation" not in entry:
-                pair = json.loads((root / entry["project"] / "comparison.json").read_bytes())
-                entry["profile"] = [{"path": p, "sha256": immutable.digest((root / p).read_bytes())}
-                                    for p in pair.get("projectHints", [])]
-                stamp(entry, pair, tools or api.landing.commit_id(root, "@-"))
-            if entry.get("parked") and hasattr(budget, "legs"):
-                key, run = entry["parked"]["key"], entry["parked"]["run"]
-                intent = resume_record(root, entry, key, run, "resume-request")
-                # A controller start may have completed immediately before the watcher lost the queue lock.
-                if intent.is_file() and budget.legs(run) > json.loads(intent.read_bytes())["priorLegs"]:
-                    saved = event(root, entry, "resume", "domain", run, operation=key)
-                    api.commit(root, [saved], "Recover the resumed project phase", run)
-                    charge_admission(ledger, policy, run, key, "domain", at=clock(), epoch=epoch and epoch())
-                    entry.pop("resumeReady", None)
-                    del entry["parked"]
+        dispatch.recover_entries(entries, ledger, policy, tools)
         # Retire only work that has not begun. An older running generation keeps its own finish and receipt.
         obsolete = [e for e in entries if e.get("supersededBy") and not any(
             s + "-start" in e["done"] and s + "-land" not in e["done"] for s in STAGES) and "domain-land" not in e["done"]]
@@ -750,39 +1034,8 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 api.commit(root, [path], "Retain the superseded project generation", e["supersededBy"])
             continue
         if acknowledge or parked or resume:
-            run, token = (acknowledge or parked or resume)[:2]
-            target = next((e for e in entries if run in e.get("runs", {}).values() and e["generation"] == token), None)
-            if target is None:
-                raise ValueError(f"no current handoff for {run} at generation {token}")
-            scoped(target, run, token)
-            stage = next(k for k, v in target["runs"].items() if v == run)
-            if resume and resume_record(root, target, resume[2], run, "resume").is_file():
-                report["alreadyResumed"] = run
+            if dispatch.apply_handoff(entries, acknowledge, parked, resume):
                 return report
-            if stage + "-land" in target["done"]:
-                raise ValueError("this phase already landed")
-            if api.run_state(root, run) == "running":
-                raise ValueError(f"{run} is still running")
-            if parked:
-                key = parked[2]
-                if not re.fullmatch(r"[0-9a-f]{64}", key) or stage != "domain":
-                    raise ValueError("parking requires the domain run and an exact readiness key")
-                if not budget.owns(key, target["project"]):
-                    raise ValueError("the requested operation belongs to a different comparison")
-                target["parked"] = {"key": key, "run": run}
-                saved = event(root, target, "park", stage, run, operation=key)
-                api.commit(root, [saved], "Park a project on its own prerequisite", f"{run} awaits readiness {key}.")
-                budget.release(run)
-            elif resume:
-                key = resume[2]
-                if target.get("parked") != {"key": key, "run": run} or not budget.ready(key):
-                    raise ValueError("this parked run has no matching published readiness receipt")
-                target["resumeReady"] = key
-            else:
-                target["finished"] = [run, token]
-                # A landing somebody asked for, of the run as it stands: the notes step sends no such setup back
-                # (brief_queue.step), since its answer would be the same word again, without end.
-                target["asIs"] = {"run": run, "legs": budget.legs(run) if hasattr(budget, "legs") else None, "at": clock()}
             acknowledge = parked = resume = None
         def settings(e, stage=None):
             s = {**api.effective(data, e), "workspace": "proof-line-" + digest(e["project"])[:18], "cycles": "1",
@@ -792,85 +1045,11 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 # or starting the key's first one (and the first after a provider's flag closed the one before).
                 s.update(workspace=proving.workspace_of(data, key), session=proving.session_for(data, key) or "new")
             return s
-        # Where a phase stands whose run has stopped, read from its records: only when the queue can read how a run
-        # ended and the runner which jobs are a run's own, and the policy has the dispatcher land by itself.
-        stands = None
-        if policy.get("autoLand") and hasattr(api, "run_end") and hasattr(budget, "jobs"):
-            owes = getattr(api, "setup_owes", None)
-
-            def stands(entry, stage, run):
-                try:
-                    end = api.run_end(root, run)
-                    jobs = budget.jobs(run, end.get("ended"))
-                except (OSError, ValueError, KeyError) as exc:
-                    return "attention", f"{run} has stopped, and where it stands could not be read: {exc}"
-                where, why = phase_of(root, entry, stage, run, end, jobs)
-                if where == "ended" and stage == "setup":
-                    # It ended by itself with nothing of its own outstanding. Is its setup written down, and does its
-                    # own record call it complete? If not, it is continued, not landed (OWED_LIMIT, above).
-                    pending = owed_of(entry, run).get("pending")
-                    if pending and pending.get("legs") is not None and (end.get("legs") or 0) > pending["legs"]:
-                        # It has had a leg since: somebody continued it (the watcher, by hand; a `next` that was cut
-                        # off before it recorded its start). That was the continuation, and it is counted as one.
-                        counted(entry, run, pending["legs"], clock())
-                        pending = None
-                    if pending:
-                        return "resume", None
-                    try:
-                        said = owes(root, entry, run) if owes else None
-                    except (OSError, ValueError, KeyError):
-                        said = None       # what cannot be read is not held against the run: it lands, and its notes step says what is missing
-                    if said and may_owe(entry, run, said["kind"]):
-                        owe(entry, run, said["kind"], said["why"], legs=end.get("legs"))
-                        return "resume", None
-                return where, why
+        stands = dispatch.stopped_phase_reader(policy)
         waits = getattr(api, "generator_wait", None)
         work, boundaries = snapshot(root, entries, api.run_state, api.steps_of, settings, getattr(api, "now", lambda: ""),
                                     (lambda e: waits(root, e)) if waits else None, stands)
-        # Only a cleanly stopped domain run whose own jobs are still outstanding can give up its
-        # workspace. Recompute eligibility every poll; yesterday's waiting flag is not evidence.
-        job_waiters = {r["name"] for r in work if r["stage"] == "domain" and r["waiting"]}
-        for e in entries:
-            parked_run = (e.get("parked") or {}).get("run")
-            if parked_run and not e.get("resumeReady") and proving.open_cases(e) == 2 and hasattr(api, "run_end"):
-                if api.run_state(root, parked_run) == "stopped":
-                    end = api.run_end(root, parked_run)
-                    if end and end.get("status") == 0 and not end.get("stopAsked") and not end.get("signIn"):
-                        job_waiters.add(e["name"])
-        gone = False
-        for row in work:
-            e = next(e for e in entries if e["name"] == row["name"])
-            if e.get("resumeReady") and row["stage"] == "domain" and row["run"] == e["parked"]["run"]:
-                row.update(why=None, active=False, unblocks=True)
-            if row["due"].endswith("-start") and not row["why"] and (e.get("work") or e.get("member")):
-                # What it declared it writes, and the positions it comes after: it waits, and holds nobody up.
-                row["why"], held = held_for_scope(data, e)
-                if held:
-                    e["scopeHeld"] = held
-                else:
-                    e.pop("scopeHeld", None)
-            acquiring = row["due"] == "domain-start" or row.get("resume") or e.get("resumeReady")
-            if row["stage"] == "domain" and acquiring and not row["why"] and proving.key_of(e):
-                # Its proving session has one turn at a time: it waits in the session's inbox, and holds nobody up.
-                row["why"] = proving.busy(data, e, job_waiters)
-            if row.get("ownerContinue"):
-                legs = budget.legs(row["run"])
-                if e.get("ownerReadyLeg") != legs:
-                    budget.release(row["run"])
-                    e["ownerReadyLeg"] = legs
-            if row["waiting"] or row["attention"]:
-                # No agent is at work for it: it gives its session reservation back, once, and keeps its case open.
-                key = "waiting" if row["waiting"] else "attention"
-                legs = budget.legs(row["run"]) if hasattr(budget, "legs") else None
-                if (e.get(key) or {}).get("run") != row["run"] or e[key].get("legs") != legs:
-                    e[key] = {"run": row["run"], "since": clock(), "legs": legs, "why": row["why"]}
-                    budget.release(row["run"])
-                report.setdefault(key, {})[e["name"]] = row["why"]
-            elif row["why"] and row.get("blocker") and set_aside(e, row["blocker"], row["stage"], row["due"], row["why"]):
-                gone = True
-                continue
-            if row["why"]:
-                report["blocked"][e["name"]] = row["why"]
+        gone = dispatch.mark_waits(entries, work, set_aside)
         if gone:
             continue  # the queue has moved on past what was set aside: look again
         boundary = next(((e,n) for e,n in boundaries if (e["name"],n) not in skipped), None)
@@ -896,27 +1075,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 report["blocked"][entry["name"]] = entry["problem"] = why
                 skipped.add((entry["name"], due))
                 if failed and landing:
-                    # A refused landing: the phase awaits a decision. It gives its slot back at once, is closed at what
-                    # its turns really cost, and its entry leaves the queue until the line or a person lifts the refusal.
-                    kind = due.split("-")[0]
-                    run = entry["runs"][kind]
-                    budget.release(run)
-                    refused = phases_of(ledger).setdefault(run, {"stage": kind, "reservedCents": 0, "admissions": 0})
-                    refused.update(open=False, awaiting="decision", refused={"at": api.now(), "why": why})
-                    for key in ("waiting", "attention"):
-                        entry.pop(key, None)
-                    entry["finished"] = [run, entry["generation"]]  # when it is asked again, its landing is what is due
-                    report.setdefault("refusedLandings", []).append({"name": entry["name"], "run": run, "stage": kind, "why": why})
-                    report["spend"] = settle_spend(ledger, budget, policy)
-                    # Whether the landing's refusal can be asked again without landing: only then does a later
-                    # landing lift it by itself (dead_letter.still_blocked). Any other refusal awaits a person.
-                    dry = getattr(api, "land_refusal", None)
-                    try:
-                        seen = bool(dry and dry(root, entry, run))
-                    except (api.Problem, ValueError, OSError):
-                        seen = False
-                    if aside:
-                        aside(root, data, entry, {"kind": "land", "stage": kind, "step": due, "why": why, "run": run, "askable": seen}, report)
+                    dispatch.refused_landing(entry, due, why, ledger, policy, aside)
                 elif failed and due in ("brief", "notes", "checkpoint") and not why.startswith(getattr(api, "LINE_LEVEL", ())):
                     # A step of the entry's own that fails names what the entry lacks. A step that failed for the
                     # line's sake (a checkpoint the remote refused) is asked again where it is, at the next poll.
@@ -926,50 +1085,9 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
             for key in ("problem", "retries"):
                 entry.pop(key, None)
             if landing:
-                kind = due.split("-")[0]
-                run = entry["runs"][kind]
-                budget.release(run)
-                # The phase has ended: from here its charge is what its turns reported, if every one of them did.
-                closed = phases_of(ledger).setdefault(run, {"stage": kind, "reservedCents": 0, "admissions": 0})
-                closed["open"] = False
-                for key in ("awaiting", "refused"):
-                    closed.pop(key, None)
-                report["spend"] = settle_spend(ledger, budget, policy)
-                recorded = event(root, entry, "finish", kind, run)
-                with getattr(api, "following_landing", _untimed)(root, run) as timed, timed("commits", "phase-event"):
-                    api.commit(root, [recorded], "Record the completed project phase", f"{run} finished its pinned {kind} phase.")
-                for key in ("finished", "waiting", "attention", "jobCheckpoint", "ownerReadyLeg"):
-                    entry.pop(key, None)
-                if kind == "domain" and (key := proving.key_of(entry)):
-                    # The turn has landed. A fork whose round was sealed or abandoned, or whose brief ended, while
-                    # this turn was open could not be ended then: it is ended now (proving.overdue).
-                    late = proving.overdue(data, key, at=clock())
-                    if late and hasattr(api, "log"):
-                        api.log(root, "proving-session-ended", entry["name"], **late)
-                if kind == "domain" and proving.forks(entry) is not None and hasattr(api, "fork_record_refresh"):
-                    # A turn of a forked proving session has landed: the family's record of its forks takes the
-                    # turn's facts and the story the fork wrote of the case (fork_record.py). Never a landing's failure.
-                    api.fork_record_refresh(root, data, families.key_of(entry),
-                                            f"{run} landed its turn of the family's forked proving session.")
+                dispatch.finished_landing(entry, due, ledger, policy)
             if due == "brief" and entry.get("queued"):
-                child = next(e for e in data["entries"] if e["name"] == entry["queued"])
-                child.update(generation=entry["generation"], toolRevision=entry["toolRevision"], profile=entry.get("profile", []))
-                # The generated brief's entry carries the same case on: it keeps the family, the membership of a
-                # round, the declared write scope and the view of the entry that generated it.
-                from copy import deepcopy
-                for key in ("family", "member", "work", "view"):
-                    if entry.get(key) is not None:
-                        child[key] = deepcopy(entry[key])
-                if entry.get("supersededBy"):
-                    child["supersededBy"] = entry["supersededBy"]
-                child["briefSha256"] = hashlib.sha256((root / child["copy"]).read_bytes()).hexdigest()
-                recorded = event(root, child, "freeze", "generate", entry["runs"].get("generate", entry["name"]), briefSha256=child["briefSha256"])
-                frozen = Path(recorded).parent / "brief.md"
-                immutable.publish(root / frozen, (root / child["copy"]).read_bytes())
-                questions_path = frozen.with_name("questions.json")
-                immutable.publish(root / questions_path, immutable.encoded(questions))
-                api.commit(root, [recorded, str(frozen), str(questions_path)], "Freeze the generated project brief",
-                           "The domain handoff uses these exact authored questions.")
+                dispatch.freeze_child(entry, questions)
             report["steps"].append(entry["name"] + " " + due)
             if landing and getattr(api, "code_landed", lambda: False)():
                 # The landing changed the queue's own code, which this call does not run: it takes no further step,
@@ -1052,32 +1170,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 if entry.get("jobCheckpoint"):
                     api.onto_line(root, proving.workspace_of(data, proving.key_of(entry)))
                 if row.get("resume"):
-                    # Its jobs are back and it has not read them: the same run is continued, in the same session, as
-                    # the watcher did by hand (`single_run.py jobs` and then `start`).
-                    legs = budget.legs(run) if hasattr(budget, "legs") else len(entry.get("continued", []))
-                    continuation = f"owner-{legs}" if row.get("ownerContinue") else f"jobs-{legs}"
-                    # A setup that is continued for what it owes (`owe`): asked once it is continued, for whatever reason.
-                    owed = owed_of(entry, run)
-                    pending = owed.get("pending")
-                    saved = event(root, entry, "continue", kind, run, operation=continuation,
-                                  **({"owed": {k: pending[k] for k in ("kind", "why")}} if pending else {}))
-                    out = api.run_tool(root, "start", run)
-                    api.commit(root, [saved], "Record the continued project phase",
-                               f"{run} is continued for what its setup still owes ({pending['kind']}): {pending['why']}" if pending else
-                               f"{run} continues its registered PR work." if row.get("ownerContinue") else
-                               f"{run} reads what its jobs returned.")
-                    entry.pop("ownerReadyLeg", None)
-                    checkpoint = entry.pop("jobCheckpoint", None)
-                    entry.pop("asIs", None)   # a landing asked for the run as it stood: this leg's is another
-                    if pending:
-                        pending = counted(entry, run, legs, api.now())
-                        report.setdefault("owed", {})[entry["name"]] = pending
-                        if hasattr(api, "log"):
-                            api.log(root, "setup-continued", entry["name"], run=run, owed=pending["kind"], why=pending["why"], leg=legs + 1)
-                    entry.setdefault("continued", []).append({"run": run, "at": api.now(),
-                                                              **({"fromJobCheckpoint": checkpoint} if checkpoint else {}),
-                                                              **({"ownerRequested": True} if row.get("ownerContinue") else {}),
-                                                              "after": (entry.pop("waiting", None) or {}).get("why") or (pending or {}).get("why")})
+                    continuation = dispatch.continue_phase(entry, row, kind, run)
                 elif entry.get("resumeReady"):
                     key = entry["resumeReady"]
                     saved = event(root, entry, "resume-request", kind, run, operation=key, priorLegs=budget.legs(run))
@@ -1088,49 +1181,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     entry.pop("jobCheckpoint", None)
                     del entry["resumeReady"], entry["parked"]
                 else:
-                    remembered = {k: data.get(k) for k in ("lastSession", "lastSessions", "lastSessionClient", "lastGenerateSession")}
-                    # Project sessions are exclusive. A product brief resumes its own last session.
-                    from copy import deepcopy
-                    remembered = deepcopy(remembered)
-                    if kind == "domain" and (key := proving.key_of(entry)):
-                        # A turn that will never land left its work in the session's workspace: this one starts a
-                        # new session in a fresh workspace, with nothing of it underneath (proving.prepare).
-                        closed = proving.prepare(data, key, at=clock())
-                        if closed and hasattr(api, "log"):
-                            api.log(root, "proving-session-closed", entry["name"], **closed)
-                        # A fork whose life does not reach this case (another round's, another brief's) is ended
-                        # here, so that the turn starts the key's next session: a fork of the parent as it is now.
-                        ended = proving.renew(data, key, entry, at=clock())
-                        if ended and hasattr(api, "log"):
-                            api.log(root, "proving-session-ended", entry["name"], **ended)
-                    starts_with = settings(entry, kind)
-                    if differs := rounds.settings_differ((entry.get("member") or {}).get("settings"), kind, starts_with):
-                        # Never on other settings than its membership resolved: a hand step that was missed, or one
-                        # that was made, does not decide who works a member (`brief_queue.py set` on a member says so).
-                        raise ValueError(f"{entry['name']} would start its {kind} phase on other settings than its membership "
-                                         f"resolved ({'; '.join(differs)}): nothing is started. `brief_queue.py rounds` shows "
-                                         f"the resolved settings")
-                    try:
-                        out = api.step(root, data, entry, starts_with, row["due"], False) or {}
-                        if kind == "domain" and (key := proving.key_of(entry)):
-                            # A step that names no session found the run there already: its own record says which.
-                            session = (out.get("session") or session_of(api, root, run)
-                                       or (None if starts_with["session"] == "new" else starts_with["session"]))
-                            # How a new session began (a fork of the parent's, or fresh and why): what the step did,
-                            # or what the run's own record says when the step found the run there already.
-                            origin = out.get("provingStart") or (api.proving_origin(root, run) if hasattr(api, "proving_origin") else None)
-                            proving.began(data, key, entry, run, session, client=starts_with.get("client"), family=families.key_of(entry),
-                                          at=clock(), workspace=starts_with.get("workspace"), origin=origin)
-                    finally:
-                        for key, value in remembered.items():
-                            if value is None:
-                                data.pop(key, None)
-                            else:
-                                data[key] = value
-                    entry["done"].append(row["due"])
-                    recorded = event(root, entry, "start", kind, run, **events)
-                    api.commit(root, [recorded], "Record the admitted project phase",
-                               f"{run} owns the {kind} phase of its pinned comparison.")
+                    dispatch.start_phase(entry, row, kind, run, events, settings)
         except (api.Problem, ValueError, OSError) as exc:
             if api.run_state(root, run) == "none":
                 budget.release(run)

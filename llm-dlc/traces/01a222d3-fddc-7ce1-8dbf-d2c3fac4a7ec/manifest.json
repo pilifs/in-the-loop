@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T13:55:02.603Z",
-  "duration_seconds": 770953,
+  "ended": "2026-12-07T13:59:58.323Z",
+  "duration_seconds": 771248,
   "stats": {
     "turns": 66,
-    "api_calls": 1709,
-    "tool_calls": 3482,
+    "api_calls": 1722,
+    "tool_calls": 3509,
     "tool_errors": 94,
     "compactions": 4,
     "peak_context_tokens": 550529,
     "usage": {
-      "input_tokens": 6693748,
-      "output_tokens": 750057,
-      "cache_read_input_tokens": 513156096,
+      "input_tokens": 6698042,
+      "output_tokens": 757257,
+      "cache_read_input_tokens": 520464256,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1810,
-    "exec": 1564,
+    "Bash": 1823,
+    "exec": 1578,
     "wait": 73,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -122,24 +122,24 @@
     {
       "index": 4,
       "started": "2026-12-07T11:21:16.782Z",
-      "ended": "2026-12-07T13:55:02.603Z",
+      "ended": "2026-12-07T13:59:58.323Z",
       "turns": 7,
-      "api_calls": 412,
+      "api_calls": 425,
       "usage": {
-        "input_tokens": 401941,
-        "output_tokens": 159186,
-        "cache_read_input_tokens": 125368192,
+        "input_tokens": 406235,
+        "output_tokens": 166386,
+        "cache_read_input_tokens": 132676352,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 517748
+      "peak_context_tokens": 527208
     }
   ],
   "log": {
-    "sha256": "1a0a88998181d84ab760a516b525d41f01f7684dacb7c0732a2becdef894896c",
-    "bytes": 29647476,
-    "lines": 12772,
-    "gzip_bytes": 5903583,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/1a0a88998181d84ab760a516b525d41f01f7684dacb7c0732a2becdef894896c.jsonl.gz"
+    "sha256": "f58899e2cf32c75e1d346cdaa471e3f388985136459beb84fe4015150a705c63",
+    "bytes": 29744517,
+    "lines": 12873,
+    "gzip_bytes": 5917808,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/f58899e2cf32c75e1d346cdaa471e3f388985136459beb84fe4015150a705c63.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4566,6 +4566,14 @@
       "summary": "Replay a refused landing, its recovery and a rejected run restart",
       "body": "Exercise the dispatcher at the recorded Kafka generation-landing failure and after a simulated repair. Compare the dead-letter entry, reservations, subsequent state and writer requests. Retain the saved run and launch history across an incompatible client request. Both paths match the original revision. Group replay differences by case and refresh the script inventory.",
       "log_sha256": "1a0a88998181d84ab760a516b525d41f01f7684dacb7c0732a2becdef894896c"
+    },
+    {
+      "change_id": "xmnpszwknvwzoxqozmyyqsulsxwolmyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate the steps of proof admission",
+      "body": "Keep poll order, state transitions and persistence boundaries in admit. Group recovery, watcher commands, stopped-phase decisions, reservations for waiting rows, landing outcomes, freezing a child and starting or continuing its run into named operations. Each poll still reads the current ledger and policy after synchronizing the queue. Verified with recorded replay, including refused landing and recovery, and affected suites.",
+      "log_sha256": "f58899e2cf32c75e1d346cdaa471e3f388985136459beb84fe4015150a705c63"
     }
   ],
   "logs": {
@@ -5086,9 +5094,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/9db4da69edab795f644ddfe548b658a237c07c71bb87617d856777470ada6f57.jsonl.gz"
     },
     "9f9a148cbedb62c09696ead409bfa846facd691e0972df9a93c9ed55e92a1ef4": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 29639249,
+      "lines": 12761,
+      "gzip_bytes": 5902656,
       "url": null
     },
     "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff": {
@@ -5437,6 +5445,12 @@
       "bytes": 29066167,
       "lines": 12252,
       "gzip_bytes": 5819689,
+      "url": null
+    },
+    "f58899e2cf32c75e1d346cdaa471e3f388985136459beb84fe4015150a705c63": {
+      "bytes": 29744517,
+      "lines": 12873,
+      "gzip_bytes": 5917808,
       "url": null
     },
     "fa16ac25fcb0f4bc76035ef6adab79d127e1373b61395c48f0b67839abf21763": {
