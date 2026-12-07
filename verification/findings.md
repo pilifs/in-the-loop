@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-product-domain-handoffs: measure when a second domain model earns its handoff
+### VF-126: measure when a second domain model earns its handoff
 
 - **Status**: open, deferred by the user while the proof product is evolving.
 - **Raised**: 2026-12-07, reviewing Jackson Core #1825 in the concurrency proof library. Its sixth and seventh rounds each returned one assessment of the same PR. The first began at prepared exchange sites and the next began at public method entry. Both used the same domain model. [Round 6](../llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/6/declaration.json) · [Round 7](../llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/7/declaration.json)
@@ -26,7 +26,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Needs**: when prioritized, compare each option separately against one continuing domain session with the same pins, obligations and budget. For a second perspective, record what evidence the reviewer saw and which new issues survive replay. For parallel routine proofs, measure end-to-end time, compute and model cost, stalled jobs, conflicting edits and integration rework. Keep brief generation and setup comparable across trials.
 - **Closes when**: the trials support a decision about when to use each option, or the user decides to retire it. VF-122 through VF-124 track the earlier session mechanics.
 
-### VF-NEW-root-housekeeping: three job-output folders sit at the repository root, and the examples table lists the oldest examples first; housekeeping for later
+### VF-125: three job-output folders sit at the repository root, and the examples table lists the oldest examples first; housekeeping for later
 
 - **Status**: open (housekeeping the user raised for later; nothing is broken)
 - **Raised**: 2026-12-07 on `claude-vm`, by the user, written by the advisor session. No verification job was submitted.
