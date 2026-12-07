@@ -711,6 +711,127 @@ def read_round_seven():
             "overlapWitness": packet["overlapWitness"], "refusals": packet["refused"]}
 
 
+def replay_public_frames(case, line, primary, question, histories, jdk):
+    """Replay the supplied instruction edges from original bytes without exploring new schedules."""
+    from io import BytesIO
+    from zipfile import ZipFile
+    import case_helpers
+    from project_assessment import original_bytes
+
+    directory = ROOT / case
+    plan = read(directory / "plan.json")
+    asset, = (r for r in plan["registration"]["repairedView"]["assets"] if r["role"] == "original-classes")
+    app = original_bytes(ROOT, primary.receipt["sourceCommit"], Path(asset["path"]))
+    if hashlib.sha256(app).hexdigest() != asset["sha256"]:
+        raise ValueError("different registered Jackson class archive")
+    leaf = original_bytes(ROOT, line, case / "leaf-definition.zip")
+    base = jdk.expanduser() / "jmods/java.base.jmod"
+    if not base.is_file():
+        raise ValueError("--jdk must name a JDK with the registered java.base classes in jmods/java.base.jmod")
+    classes = {}
+    with ZipFile(BytesIO(app)) as product, ZipFile(BytesIO(leaf)) as callback, ZipFile(base) as platform:
+        for name, expected in question["loadedClasses"].items():
+            owner = name.replace(".", "/")
+            member = owner + ".class"
+            if name.startswith("java."):
+                raw = platform.read("classes/" + member)
+            elif name in question["productMembers"]["fix"]:
+                raw = product.read(member)
+            else:
+                raw = callback.read(member)
+            if hashlib.sha256(raw).hexdigest() != expected:
+                raise ValueError("class differs from its recorded defining loader: " + name)
+            classes[owner] = raw
+
+    steps = case_helpers.load(directory / "public/adapter/leaf_steps.py")
+    code = steps.bind(classes)
+    checked = {}
+    for name, row in histories["claims"].items():
+        table = json.loads(gzip.decompress(primary.output(str(case / row["localFrames"]))))
+        stacks = {tuple(key): stack for key, stack in table["frames"]}
+        stacks["idle", 0] = []
+        for (key, cell, select), (target, new_cell, event, payload) in table["moves"]:
+            frames = tuple(steps.Frame(method, pc, tuple(locals_), tuple(stack))
+                           for method, pc, locals_, stack in stacks[tuple(key)])
+            actual = steps.advance(code, frames, cell, select)
+            expected = (stacks[tuple(target)], new_cell, event, payload)
+            # JSON also distinguishes a boolean CAS result from the integer reference word 1.
+            if steps.view(actual[0]) != tuple(target) or json.dumps(actual) != json.dumps(expected):
+                raise ValueError(f"{name} original instruction disagrees with the collected edge at {key}")
+        checked[name] = len(table["moves"])
+    return {"classDigests": question["loadedClasses"], "methods": len(steps.METHODS), "checkedLocalEdges": checked}
+
+
+def read_round_eight(jdk=None):
+    """Reopen the two original collectors and reproduce the repaired public-history verdicts."""
+    report = sealed_round("8", "e54d13f17a8b65fe74cb2abc6f079dc03c270311cdd9cbdd953f07d47181d339")
+    case, first_review, primary = sealed_project_attempt(report)
+    from project_assessment import original_bytes
+    from project_evidence import JobOutput
+
+    directory = ROOT / case
+    question = read(directory / "permission-history.json")
+    readback_dir = directory / "readback"
+    record = read(readback_dir / "collector.json")
+    registration = read(readback_dir / "question.json")
+    second = JobOutput(ROOT, record["job"], {"where": "other-head", "commit": record["collectorCommit"]})
+    for name in ("review.md", "subject-evidence.json", "readback/collector.json"):
+        if (directory / name).read_bytes() != original_bytes(ROOT, report["line"], case / name):
+            raise ValueError(f"round 8 differs from its sealed publication at {name}")
+    original_archive = ROOT / registration["originalReceipt"]["path"]
+    if (digest(original_archive) != registration["originalReceipt"]["sha256"]
+            or gzip.decompress(original_archive.read_bytes()) != primary.raw
+            or gzip.decompress((readback_dir / record["archive"]).read_bytes()) != second.raw):
+        raise ValueError("a retained collector differs from the original round 8 job")
+    for ref in registration["support"]:
+        source = original_bytes(ROOT, second.receipt["sourceCommit"], Path(ref["path"]))
+        if hashlib.sha256(source).hexdigest() != ref["sha256"]:
+            raise ValueError("different support at the independent job source: " + ref["path"])
+    reread, = second.outputs
+    independent = json.loads(second.output(reread))
+
+    published, markdown, summary = republish_collected(case, primary, [Path(question["model"]["path"])])
+    histories = published["permissionHistories"]
+    if (histories != first_review["permissionHistories"] or published["qualifiedQuestions"] != first_review["qualifiedQuestions"]
+            or published["planRevision"] != first_review["planRevision"] or any(summary["strictProductProofs"].values())):
+        raise ValueError("the original public-history verdicts, controls or plan have changed")
+    subject, = (s for s in summary["positions"][0]["subjectEvidence"]["subjects"] if s["id"] == question["subject"])
+    rows = {r["id"]: r for r in subject["evidence"]}
+    claims = {}
+    for name, history in histories["claims"].items():
+        row = rows[name]
+        packet = json.loads(primary.output(str(case / history["receipt"])))
+        expected = {"coverage": packet["coverage"], "reachableSha256": packet["reachableSha256"]}
+        links = [history[k] for k in ("receipt", "localFrames", "independentCover", "observer")]
+        links.append(histories["wholeCaller"]["receipt"])
+        if (independent["claims"][name] != expected or str(case / history["independentCover"]) != reread
+                or row["verdict"] != "established" or row["strict"] or row["implementationSides"] != ["fix"]
+                or row["coverage"] != expected["coverage"] or row["graphSha256"] != expected["reachableSha256"]
+                or row["control"] != question["claims"][name]["control"] or row["domain"] != question["claims"][name]["domain"]
+                or row["assumptions"] != question["trustedOperations"] or row["wholeCaller"] != histories["wholeCaller"]
+                or any(link not in row["receipts"] or f"]({link})" not in markdown for link in links)):
+            raise ValueError("the independent cover or published scope differs for " + name)
+        claims[name] = {**expected, "control": row["control"], "localFrames": packet["localFrames"],
+                        "localSteps": packet["localSteps"], "events": packet["events"], "seconds": packet["seconds"],
+                        "peakProcessKiB": packet["peakProcessKiB"], "rejected": sorted(packet["rejected"]),
+                        "witnesses": sorted(packet["witnesses"])}
+    questions = published["qualifiedQuestions"]
+    paired = [q["id"] for q in questions if q["verdict"] == "established" and q["pairedReceipt"]]
+    open_claims = [q["id"] for q in questions if q["verdict"] == "open"]
+    if (set(claims) != set(question["claims"]) or set(paired) != {"q3", "q4", "q19", "q20"}
+            or set(open_claims) != {"q10", "q11", "q12"} or published["primaryOutcome"] != "open"):
+        raise ValueError("a round 8 claim, paired JVM control or original open history changed disposition")
+    jobs = [{"job": col.receipt["id"], "source": col.receipt["sourceCommit"], "receiptSha256": hashlib.sha256(col.raw).hexdigest(),
+             "outputs": len(col.outputs), "stepSeconds": [s["wallSeconds"] for s in col.receipt["steps"]],
+             "usage": col.receipt["usage"]} for col in (primary, second)]
+    result = {"seal": report["sealSha256"], "revisions": published["revisions"], "subject": subject["id"],
+              "claims": claims, "jobs": jobs, "roundCost": report["costs"]["totals"], "pairedJvmControls": paired,
+              "openHistories": open_claims, "wholeCaller": histories["wholeCaller"], "assumptions": histories["assumptions"]}
+    if jdk is not None:
+        result["originalInstructions"] = replay_public_frames(case, report["line"], primary, question, histories, jdk)
+    return result
+
+
 def read_round_three():
     """Check both dispositions and replay the collected, fixed-side prefix projections without running Java or TLC."""
     report = sealed_round("3", "c69fc957c6844e1717cac5b8bce243ec674ae5d681e0714b5d0c8742a208c1d8")
@@ -1014,6 +1135,11 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:2] == ["--read-round-8"]:
+        args = argparse.ArgumentParser(description=read_round_eight.__doc__)
+        args.add_argument("--jdk", type=Path, help="also replay each retained instruction edge with these original JDK classes")
+        print(json.dumps(read_round_eight(args.parse_args(sys.argv[2:]).jdk), indent=2))
+        return
     if sys.argv[1:] == ["--read-mailbox-history"]:
         print(json.dumps(read_mailbox_history(), indent=2))
         return
