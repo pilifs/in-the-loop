@@ -1,0 +1,455 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378",
+  "title": "Check Java field reads from public entry to a clearing exchange",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 1.2s, peak 94.9 MiB (estimated 15.0s, 512.0 MiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/07/20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378.json",
+    "sha256": "31455bbfa462fcf7a703dbf34c2f484f2acc8bd61578e30940b9fff86fc4d6b8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378",
+      "title": "Check Java field reads from public entry to a clearing exchange",
+      "description": "Compile the registered two-actor mailbox, observe its exact array and neighboring index on the pinned JVM, and bind every original method entry instruction to its operand stack. Check independent prefix counts for empty and occupied starts and reopen the retained observations in a separate process.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "B9"
+        ]
+      },
+      "links": {
+        "examples": [
+          "650"
+        ]
+      },
+      "expected": "In each start all 3,432 orders supply the registered operands, including a release before its peer has finished loading the fields. Preserve the earlier executor stop and reject a different array field, index field, mutable index and a barrier that loses valid orders.",
+      "case": "in-the-loop-concurrency-proof-library",
+      "submitted": {
+        "at": "2026-12-07T09:15:24+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-in-the-loop-concurrency-proof-library"
+      },
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "512M",
+        "duration": "15s",
+        "memoryLimit": "1G",
+        "timeout": "2m"
+      },
+      "steps": [
+        {
+          "name": "Commission the public coordinate loads and independent JVM controls",
+          "run": "python3 examples/650-reference-array-atomics/controls/check_exchange_entry.py \"examples/650-reference-array-atomics/records/exchange-entry/$VERIFY_JOB_ID\"",
+          "cwd": ".",
+          "phase": "proof"
+        },
+        {
+          "name": "Reopen the original class, field bindings and successor counts",
+          "run": "python3 examples/650-reference-array-atomics/controls/check_exchange_entry.py --replay \"examples/650-reference-array-atomics/records/exchange-entry/$VERIFY_JOB_ID\"",
+          "cwd": ".",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "examples/650-reference-array-atomics/records/exchange-entry"
+      ]
+    }
+  },
+  "sourceCommit": "989a1cc3b1242b61792d5e10ba04eac7f8d9d0e9",
+  "runnerRoles": {
+    "source": "989a1cc3b1242b61792d5e10ba04eac7f8d9d0e9",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "6387f8a1703ccbc488d790ce79d597a698ad80a8",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "6387f8a1703ccbc488d790ce79d597a698ad80a8",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T09:23:05+00:00",
+  "finishedAt": "2026-12-07T09:23:19+00:00",
+  "wallSeconds": 14.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1427410,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "6387f8a1703ccbc488d790ce79d597a698ad80a8",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 1073741824,
+    "timeoutSeconds": 120.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 536870912,
+    "durationSeconds": 15.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 99561472,
+    "wallSeconds": 1.2,
+    "cpuSeconds": 1.4,
+    "memoryOfEstimate": 0.19,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Commission the public coordinate loads and independent JVM controls",
+      "run": "python3 examples/650-reference-array-atomics/controls/check_exchange_entry.py \"examples/650-reference-array-atomics/records/exchange-entry/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 120.0,
+      "cancelled": false,
+      "wallSeconds": 1.003,
+      "cpuSeconds": 1.316,
+      "cpuThrottledSeconds": 0.064,
+      "peakMemoryBytes": 99561472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-commission-the-public-coordina.log",
+        "lines": 131,
+        "bytes": 2988,
+        "sha256": "229fb700b5f570dcd52cecee5312ea9ecd57963a97a4629bc8abd3762b502420",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "  \"ordersIfBothStacksWereRequiredFirst\": 1848,",
+        "  \"ordersLostAtThatBarrier\": 1584,",
+        "  \"firstExchangeWithPeerAtEntry\": {",
+        "    \"actor\": \"L\",",
+        "    \"originalPCs\": [",
+        "      0,",
+        "      3,",
+        "      4,",
+        "      7,",
+        "      8,",
+        "      11,",
+        "      12",
+        "    ],",
+        "    \"peerPC\": 0,",
+        "    \"peerStack\": []",
+        "  },",
+        "  \"registrationSha256\": \"973957dc407b281e7314b99b161e4a1bcd6bc3f758dde1cd4cdfc6b55bea4912\",",
+        "  \"classSha256\": \"081ef3a0ce9023f6d85f7880b0349fc4d0e0823bd29a60bf17bb2e11fe0fe945\",",
+        "  \"jvmSha256\": \"ac344fff91c9be2bf0e8430af278f4c1e969165de649ef211b5d76527a45be86\",",
+        "  \"jdkRoles\": {",
+        "    \"compileJdk\": {",
+        "      \"runtimeVersion\": \"25.0.5+8-LTS\",",
+        "      \"files\": {",
+        "        \"release\": \"8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a\",",
+        "        \"bin/java\": \"1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25\",",
+        "        \"bin/javac\": \"269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9\",",
+        "        \"lib/modules\": \"f5463cffa81c51b3c13f57e2c23eacceab2b12e842069acf2facd5485f63bc85\"",
+        "      }",
+        "    },",
+        "    \"jdk\": {",
+        "      \"runtimeVersion\": \"21.0.13+9-LTS\",",
+        "      \"files\": {",
+        "        \"release\": \"f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898\",",
+        "        \"bin/java\": \"9cad3f2620d3ef2ed10b26f922af7e773d54fdaa05f615d6d6df014f3fec4155\",",
+        "        \"bin/javac\": \"2cc288a26beebc50ca7cd924847dffbfb38ef3314e105bba6d4ebce03a0bcb6b\",",
+        "        \"lib/modules\": \"a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c\"",
+        "      }",
+        "    }",
+        "  }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    },
+    {
+      "index": 2,
+      "name": "Reopen the original class, field bindings and successor counts",
+      "run": "python3 examples/650-reference-array-atomics/controls/check_exchange_entry.py --replay \"examples/650-reference-array-atomics/records/exchange-entry/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 120.0,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.073,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 14360576,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-reopen-the-original-class-fiel.log",
+        "lines": 131,
+        "bytes": 2988,
+        "sha256": "229fb700b5f570dcd52cecee5312ea9ecd57963a97a4629bc8abd3762b502420",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "  \"ordersIfBothStacksWereRequiredFirst\": 1848,",
+        "  \"ordersLostAtThatBarrier\": 1584,",
+        "  \"firstExchangeWithPeerAtEntry\": {",
+        "    \"actor\": \"L\",",
+        "    \"originalPCs\": [",
+        "      0,",
+        "      3,",
+        "      4,",
+        "      7,",
+        "      8,",
+        "      11,",
+        "      12",
+        "    ],",
+        "    \"peerPC\": 0,",
+        "    \"peerStack\": []",
+        "  },",
+        "  \"registrationSha256\": \"973957dc407b281e7314b99b161e4a1bcd6bc3f758dde1cd4cdfc6b55bea4912\",",
+        "  \"classSha256\": \"081ef3a0ce9023f6d85f7880b0349fc4d0e0823bd29a60bf17bb2e11fe0fe945\",",
+        "  \"jvmSha256\": \"ac344fff91c9be2bf0e8430af278f4c1e969165de649ef211b5d76527a45be86\",",
+        "  \"jdkRoles\": {",
+        "    \"compileJdk\": {",
+        "      \"runtimeVersion\": \"25.0.5+8-LTS\",",
+        "      \"files\": {",
+        "        \"release\": \"8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a\",",
+        "        \"bin/java\": \"1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25\",",
+        "        \"bin/javac\": \"269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9\",",
+        "        \"lib/modules\": \"f5463cffa81c51b3c13f57e2c23eacceab2b12e842069acf2facd5485f63bc85\"",
+        "      }",
+        "    },",
+        "    \"jdk\": {",
+        "      \"runtimeVersion\": \"21.0.13+9-LTS\",",
+        "      \"files\": {",
+        "        \"release\": \"f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898\",",
+        "        \"bin/java\": \"9cad3f2620d3ef2ed10b26f922af7e773d54fdaa05f615d6d6df014f3fec4155\",",
+        "        \"bin/javac\": \"2cc288a26beebc50ca7cd924847dffbfb38ef3314e105bba6d4ebce03a0bcb6b\",",
+        "        \"lib/modules\": \"a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c\"",
+        "      }",
+        "    }",
+        "  }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "examples/650-reference-array-atomics/records/exchange-entry/20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378/ExchangeEntry.class.gz",
+      "change": "added",
+      "bytes": 1807,
+      "sha256": "0b1be39618e03d1f50224b0f741f77dc38d1b23e0d6922546ee095baa84e3ff8",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/records/exchange-entry/20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378/jvm.txt",
+      "change": "added",
+      "bytes": 237,
+      "sha256": "ac344fff91c9be2bf0e8430af278f4c1e969165de649ef211b5d76527a45be86",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/records/exchange-entry/20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378/result.json",
+      "change": "added",
+      "bytes": 2115,
+      "sha256": "30605106948fb924de7b926041cd8eaff657f75abb296a65bff7a7cc234d4399",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T09:23:43+00:00",
+    "applied": [
+      "examples/650-reference-array-atomics/records/exchange-entry/20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378/ExchangeEntry.class.gz",
+      "examples/650-reference-array-atomics/records/exchange-entry/20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378/jvm.txt",
+      "examples/650-reference-array-atomics/records/exchange-entry/20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "29ce41da4da47a855486da4daa3f4097172b83364e2d3f4b1ed61486ab9b164c",
+    "disk": {
+      "resultBytes": 36864,
+      "retainedBytes": 98304
+    }
+  },
+  "attempt": {
+    "id": "20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378.001.f5e78e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378/001-f5e78e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 12.4,
+  "declared": [
+    {
+      "path": "examples/650-reference-array-atomics/records/exchange-entry",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378.001.f5e78e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 461.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.2,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 1.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 1.2
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-07T09:23:16+00:00",
+      "seenAt": "2026-12-07T09:23:05+00:00",
+      "admittedAt": "2026-12-07T09:23:05+00:00",
+      "startedAt": "2026-12-07T09:23:05+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T092319Z-542130315d785ea2",
+      "outputs": "20261207T092319Z-59139195046130b5",
+      "diff": "20261207T092319Z-6232432fb7087470"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 613491683328,
+    "peakBytes": 2960261120,
+    "endBytes": 2960261120,
+    "retainedBytes": 81920,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

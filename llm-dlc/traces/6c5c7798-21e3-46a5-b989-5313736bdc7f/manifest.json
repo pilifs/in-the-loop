@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T08:57:24.968Z",
-  "duration_seconds": 1870198,
+  "ended": "2026-12-07T09:23:05.811Z",
+  "duration_seconds": 1871739,
   "stats": {
-    "turns": 3201,
-    "api_calls": 13781,
-    "tool_calls": 12065,
+    "turns": 3202,
+    "api_calls": 13786,
+    "tool_calls": 12069,
     "tool_errors": 128,
     "compactions": 32,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 34320,
-      "output_tokens": 5479098,
-      "cache_read_input_tokens": 4459206989,
-      "cache_creation_input_tokens": 18860225
+      "input_tokens": 34332,
+      "output_tokens": 5480951,
+      "cache_read_input_tokens": 4460607048,
+      "cache_creation_input_tokens": 18864236
     }
   },
   "tools": {
-    "Bash": 11539,
+    "Bash": 11543,
     "SendMessage": 268,
     "Edit": 80,
     "ToolSearch": 40,
@@ -552,24 +552,24 @@
     {
       "index": 32,
       "started": "2026-12-06T20:47:06.517Z",
-      "ended": "2026-12-07T08:57:24.968Z",
-      "turns": 20,
-      "api_calls": 163,
+      "ended": "2026-12-07T09:23:05.811Z",
+      "turns": 21,
+      "api_calls": 168,
       "usage": {
-        "input_tokens": 372,
-        "output_tokens": 63805,
-        "cache_read_input_tokens": 30982022,
-        "cache_creation_input_tokens": 262309
+        "input_tokens": 384,
+        "output_tokens": 65658,
+        "cache_read_input_tokens": 32382081,
+        "cache_creation_input_tokens": 266320
       },
-      "peak_context_tokens": 278001
+      "peak_context_tokens": 282012
     }
   ],
   "log": {
-    "sha256": "f7f4f32ced425ffa7f352e1753eb9384aadaa172c5aaf7afe197c77f8e0528e4",
-    "bytes": 212904364,
-    "lines": 123669,
-    "gzip_bytes": 33644473,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f7f4f32ced425ffa7f352e1753eb9384aadaa172c5aaf7afe197c77f8e0528e4.jsonl.gz"
+    "sha256": "760f86f8789c768a14a923133551cd985b38a8736296ea8933f658a8fa05bb1b",
+    "bytes": 212984886,
+    "lines": 123722,
+    "gzip_bytes": 33658187,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/760f86f8789c768a14a923133551cd985b38a8736296ea8933f658a8fa05bb1b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -35399,35 +35399,43 @@
     },
     {
       "change_id": "xrlszywyqyrwwoqkryspuywnuwwvxlwn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ad4a6714e2a9edfd7fb745f228f63565417f5e7f",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "b78af0bca01a91d68242d18d5b207e6b1d9572b0a047a4172bffe7b1841549dd"
     },
     {
       "change_id": "pysrwurxynzzyxxqwvkrsopzplqlznlo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "07f9ace2b0466816c024d3d620e2d1bfdd07d6e9",
+      "immutable": true,
       "summary": "Seal round 6 of in-the-loop-concurrency-proof-library",
       "body": "Every membership of round 6 of the brief in-the-loop-concurrency-proof-library has a landed report or a recorded disposition (1 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/6/results/4ac514872a59855a493c4fa258ec7fb8e8e30dea0101c6018b30280baa651a59.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/6/results/4ac514872a59855a493c4fa258ec7fb8e8e30dea0101c6018b30280baa651a59.md is what the brief's next phase is given.",
       "log_sha256": "f7f4f32ced425ffa7f352e1753eb9384aadaa172c5aaf7afe197c77f8e0528e4"
     },
     {
       "change_id": "syztszoylpouwkpqvmknultmvzlkompz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "be11e7f7afe85e355e406d6187306d7861e1b17e",
+      "immutable": true,
       "summary": "Bring the record of in-the-loop-concurrency-proof-library's forks up to",
       "body": "Round 6 of in-the-loop-concurrency-proof-library was sealed: the record of the family's forks takes the round's facts, and its entries wait for the brief's curation. `llm-dlc/loops/forks/in-the-loop-concurrency-proof-library.md` is the family's record of its past fork sessions: the facts of each are written from the queue's and the runs' records, and a case's story is taken from the file its fork wrote in the case's folder.",
       "log_sha256": "f7f4f32ced425ffa7f352e1753eb9384aadaa172c5aaf7afe197c77f8e0528e4"
     },
     {
       "change_id": "pzwxtznoqonsrmnntrknulsqoknyonuu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6387f8a1703ccbc488d790ce79d597a698ad80a8",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "f7f4f32ced425ffa7f352e1753eb9384aadaa172c5aaf7afe197c77f8e0528e4"
+    },
+    {
+      "change_id": "vzslqsxqnoykypolpxxmyxqxpyluystm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378: passed: 2 passed step(s) in 1.2s, peak 94.9 MiB (estimated 15.0s, 512.0 MiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
+      "log_sha256": "760f86f8789c768a14a923133551cd985b38a8736296ea8933f658a8fa05bb1b"
     }
   ],
   "logs": {
@@ -41715,6 +41723,12 @@
       "lines": 104520,
       "gzip_bytes": 27326558,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/75ee743ad2db3a8b9b2ab6fbf62271b6c2ee69bf1b133ac614e1af8dbf3dc6ff.jsonl.gz"
+    },
+    "760f86f8789c768a14a923133551cd985b38a8736296ea8933f658a8fa05bb1b": {
+      "bytes": 212984886,
+      "lines": 123722,
+      "gzip_bytes": 33658187,
+      "url": null
     },
     "7613f01603b526a1ebba8d230c6e664f12e3d8d5f6788f9465f62b313f936c8e": {
       "bytes": 104732003,
