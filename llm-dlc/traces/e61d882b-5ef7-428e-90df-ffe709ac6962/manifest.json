@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T13:19:20.156Z",
-  "duration_seconds": 1730497,
+  "ended": "2026-12-07T13:19:54.703Z",
+  "duration_seconds": 1730531,
   "stats": {
     "turns": 636,
-    "api_calls": 6922,
-    "tool_calls": 6039,
+    "api_calls": 6924,
+    "tool_calls": 6041,
     "tool_errors": 50,
     "compactions": 23,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116179,
-      "output_tokens": 4496482,
-      "cache_read_input_tokens": 2325427718,
-      "cache_creation_input_tokens": 13620658
+      "input_tokens": 116183,
+      "output_tokens": 4500522,
+      "cache_read_input_tokens": 2325905262,
+      "cache_creation_input_tokens": 13626493
     }
   },
   "tools": {
-    "Bash": 5372,
+    "Bash": 5374,
     "SendMessage": 252,
     "Edit": 114,
     "Read": 84,
@@ -482,24 +482,24 @@
     {
       "index": 23,
       "started": "2026-12-07T10:25:21.207Z",
-      "ended": "2026-12-07T13:19:20.156Z",
+      "ended": "2026-12-07T13:19:54.703Z",
       "turns": 8,
-      "api_calls": 79,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 186,
-        "output_tokens": 59771,
-        "cache_read_input_tokens": 12824309,
-        "cache_creation_input_tokens": 222005
+        "input_tokens": 190,
+        "output_tokens": 63811,
+        "cache_read_input_tokens": 13301853,
+        "cache_creation_input_tokens": 227840
       },
-      "peak_context_tokens": 237773
+      "peak_context_tokens": 243608
     }
   ],
   "log": {
-    "sha256": "649b7d1f9c7eaccf80df17d1c2fa06af82206965f13344594ac0ddca1c548056",
-    "bytes": 122258075,
-    "lines": 59194,
-    "gzip_bytes": 20792537,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/649b7d1f9c7eaccf80df17d1c2fa06af82206965f13344594ac0ddca1c548056.jsonl.gz"
+    "sha256": "364fca86fdffc729810c8038b011fc9707fc0c8e24fcb1ec879a05904caf9ad2",
+    "bytes": 122285656,
+    "lines": 59210,
+    "gzip_bytes": 20795848,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/364fca86fdffc729810c8038b011fc9707fc0c8e24fcb1ec879a05904caf9ad2.jsonl.gz"
   },
   "subagents": [
     {
@@ -32199,6 +32199,22 @@
       "summary": "Change the settings of pr-first-attempt-evidence on the brief queue",
       "body": "`brief_queue.py set pr-first-attempt-evidence`: {\"effort\": \"xhigh\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "649b7d1f9c7eaccf80df17d1c2fa06af82206965f13344594ac0ddca1c548056"
+    },
+    {
+      "change_id": "nyttzqxmlnttrqnnvyuvkrmkuxuqxwzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Order the promotion-log-throughput brief: equivalence first, re-reading before parallelism",
+      "body": "At the user's word (2026-12-07), after the review of llm-dlc's complexity and the move of this brief to Opus 5.5 xhigh, a new section 0 binds the rest. The serial-equivalence comparison is built first and gates every later commit, with the 24 VF-088 withholds as a named control on the real record (none queued or uploaded, each withdrawal's source reported) and e61d882b/50a460f7fcb9 staying public. Re-reading sealed logs after a rules stamp comes before any process pool; only what is still bound is parallelised. The parallel publisher is a module of its own with a narrow interface, so that sync.py grows only at its call site. Staging uses the storage brief's data root. The 6 Gbps link is live (the user), so the fast-link target is validated on it. The source in ~/code/scripts/analysis/ has the same text.",
+      "log_sha256": "364fca86fdffc729810c8038b011fc9707fc0c8e24fcb1ec879a05904caf9ad2"
+    },
+    {
+      "change_id": "wvzusptokzpqrqromywottunpvvtlnvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-promotion-log-throughput on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-promotion-log-throughput`: {\"client\": \"claude\", \"model\": \"claude-opus-5-5\", \"effort\": \"xhigh\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "364fca86fdffc729810c8038b011fc9707fc0c8e24fcb1ec879a05904caf9ad2"
     }
   ],
   "logs": {
@@ -33255,6 +33271,12 @@
       "lines": 8608,
       "gzip_bytes": 4084133,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/35fef74c09b1f66646a723a77b31bfd004bf741e139013244b49278d23565651.jsonl.gz"
+    },
+    "364fca86fdffc729810c8038b011fc9707fc0c8e24fcb1ec879a05904caf9ad2": {
+      "bytes": 122285656,
+      "lines": 59210,
+      "gzip_bytes": 20795848,
+      "url": null
     },
     "36f47ad57b660854176908ccf7bdf587878d9447bcd7f671095903539369ff1f": {
       "bytes": 85438523,
