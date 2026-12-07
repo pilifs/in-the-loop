@@ -119,7 +119,7 @@ class Promotion(Sandbox):
     def run_promote(self, *args):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            status = promote.cmd_promote(sync, list(args))
+            status = sync.run("promote", list(args))
         return status, out.getvalue(), err.getvalue()
 
     def state(self, base, head):

@@ -80,17 +80,17 @@ class Case(unittest.TestCase):
     def grant(self, *extra, run="made-up-run"):
         """The watcher asks, and a person grants it."""
         self.me = WATCHER
-        self.assertEqual(delegation.cmd_delegate(sync, ["request", "--run", run]), 0)
+        self.assertEqual(sync.run("delegate", ["request", "--run", run]), 0)
         code = re.findall(r"request ([0-9a-f]{6}):", self.out.getvalue())[-1]
         terminal, answer = self.as_person()
         with terminal, answer:
-            self.assertEqual(delegation.cmd_delegate(sync, ["on", code, *extra]), 0)
+            self.assertEqual(sync.run("delegate", ["on", code, *extra]), 0)
 
     def propose(self, value, reason="a made-up origin"):
         self.assertEqual(sync.cmd_allow(["propose", self.ids[value][:8], "--reason", reason]), 0)
 
     def approve(self, value, evidence, reason="a fixture of the tests"):
-        return delegation.cmd_delegate(sync, ["approve", self.ids[value][:8], "--evidence", evidence, "--reason", reason])
+        return sync.run("delegate", ["approve", self.ids[value][:8], "--evidence", evidence, "--reason", reason])
 
     def ledger(self) -> list[dict]:
         return [json.loads(row) for row in delegation.ledger_path(sync).read_text().splitlines()]
@@ -103,23 +103,23 @@ class Who(Case):
         self.assertEqual(self.approve(IP, "tracked-file:lib/fixture.txt"), 1)
         self.assertIn("delegation is off", self.err.getvalue())
         self.assertEqual(sync.load_allowlist()[self.ids[IP]]["status"], "proposed")
-        self.assertEqual(delegation.cmd_delegate(sync, ["status"]), 0)
+        self.assertEqual(sync.run("delegate", ["status"]), 0)
         self.assertIn("delegation is off: redaction decisions are a person's", self.out.getvalue())
 
     def test_a_person_grants_one_request_and_only_that_client_process_is_the_watcher(self):
         self.me = WATCHER
-        delegation.cmd_delegate(sync, ["request", "--run", "made-up-run"])
+        sync.run("delegate", ["request", "--run", "made-up-run"])
         code = re.findall(r"request ([0-9a-f]{6}):", self.out.getvalue())[-1]
-        self.assertEqual(delegation.cmd_delegate(sync, ["on", code]), 1)  # an agent's shell: no terminal, no person
+        self.assertEqual(sync.run("delegate", ["on", code]), 1)  # an agent's shell: no terminal, no person
         self.assertIsNone(delegation.actor(sync))
         terminal, declined = self.as_person("yes")
         with terminal, declined:
-            self.assertEqual(delegation.cmd_delegate(sync, ["on", code]), 1)
+            self.assertEqual(sync.run("delegate", ["on", code]), 1)
         self.assertFalse(delegation.enabled(sync))
         terminal, answer = self.as_person()
         with terminal, answer:
-            self.assertEqual(delegation.cmd_delegate(sync, ["on", "000000"]), 1)  # no such request
-            self.assertEqual(delegation.cmd_delegate(sync, ["on", code]), 0)
+            self.assertEqual(sync.run("delegate", ["on", "000000"]), 1)  # no such request
+            self.assertEqual(sync.run("delegate", ["on", code]), 0)
         self.assertEqual(delegation.actor(sync)["run"], "made-up-run")
         # Another session is not the watcher, whatever its environment says, and neither is a later process that
         # got the same pid.
@@ -133,18 +133,18 @@ class Who(Case):
         self.assertIsNone(delegation.actor(sync))
         self.me = None  # no client session at all: a person's own shell, a cron job
         self.assertIsNone(delegation.actor(sync))
-        self.assertEqual(delegation.cmd_delegate(sync, ["request", "--run", "x"]), 1)
+        self.assertEqual(sync.run("delegate", ["request", "--run", "x"]), 1)
         self.me = WATCHER
-        self.assertEqual(delegation.cmd_delegate(sync, ["off"]), 0)
+        self.assertEqual(sync.run("delegate", ["off"]), 0)
         self.assertIsNone(delegation.actor(sync))
 
     def test_a_request_whose_client_process_ended_cannot_be_granted(self):
         self.me = {**WATCHER, "pid": 4777}  # the stand-in says pid 4777 started at 222, not 111: another process now
-        delegation.cmd_delegate(sync, ["request", "--run", "made-up-run"])
+        sync.run("delegate", ["request", "--run", "made-up-run"])
         code = re.findall(r"request ([0-9a-f]{6}):", self.out.getvalue())[-1]
         terminal, answer = self.as_person()
         with terminal, answer:
-            self.assertEqual(delegation.cmd_delegate(sync, ["on", code]), 1)
+            self.assertEqual(sync.run("delegate", ["on", code]), 1)
         self.assertIn("has ended", self.err.getvalue())
 
 
@@ -154,7 +154,7 @@ class Decide(Case):
         self.propose(IP)
         self.propose(LONG)
         self.files[("@-", "lib/fixture.txt")] = f"address {IP}\nkey {LONG}\n"
-        self.assertEqual(delegation.cmd_delegate(sync, ["approve", self.ids[IP][:8], self.ids[LONG][:8], "--evidence",
+        self.assertEqual(sync.run("delegate", ["approve", self.ids[IP][:8], self.ids[LONG][:8], "--evidence",
                                                         "tracked-file:lib/fixture.txt", "--reason", "fixtures", "of", "the", "tests"]), 0, self.err.getvalue())
         entries = sync.load_allowlist()
         entry = entries[self.ids[IP]]
@@ -201,7 +201,7 @@ class Decide(Case):
         sync.save_allowlist(entries)
         (self.dir / "cache.json").write_text(json.dumps({**self.cache, fid: {"level": "ERROR", "kind": "email", "value": address, "count": 1, "where": []}}))
         self.files[("@-", "lib/fixture.txt")] = address
-        self.assertEqual(delegation.cmd_delegate(sync, ["approve", fid[:8], "--evidence", "tracked-file:lib/fixture.txt", "--reason", "r"]), 1)
+        self.assertEqual(sync.run("delegate", ["approve", fid[:8], "--evidence", "tracked-file:lib/fixture.txt", "--reason", "r"]), 1)
         self.assertIn("is not a kind the allow list takes", self.err.getvalue())
 
     def test_a_forged_entry_an_edited_record_changed_bytes_a_stale_policy_and_delegation_off_all_fail(self):
@@ -241,7 +241,7 @@ class Decide(Case):
             self.assertEqual(len(sync.decision_problems()), 1)
         self.assertEqual(sync.decision_problems(), [])
         # Delegation off: what is not yet on main stops counting at once; what main holds stands.
-        self.assertEqual(delegation.cmd_delegate(sync, ["off"]), 0)
+        self.assertEqual(sync.run("delegate", ["off"]), 0)
         self.assertEqual(len(sync.decision_problems()), 1)
         self.published["allowlist.json"] = {"schema": sync.ALLOWLIST_SCHEMA, "entries": good}
         self.assertEqual(sync.decision_problems(), [])
@@ -296,14 +296,14 @@ class Contain(Case):
         env = {"ITL_ORIGINALS_HOME": str(self.dir / "originals"), "ITL_ORIGINALS_RESERVE": "0", "ITL_ORIGINALS_UPLOAD": "manual"}
         with mock.patch.dict(os.environ, env):
             self.me = WORKER
-            self.assertEqual(delegation.cmd_delegate(sync, ["withhold", SESSION, private, "--reason", "r"]), 1)
+            self.assertEqual(sync.run("delegate", ["withhold", SESSION, private, "--reason", "r"]), 1)
             self.assertEqual(sync.cmd_review(["withhold", SESSION, private, "--reason", "r"]), 1)  # the person's form, from an agent
             self.assertTrue(sync.log_path(SESSION, private).exists())
             self.me = WATCHER
-            self.assertEqual(delegation.cmd_delegate(sync, ["withhold", SESSION, private, "--reason", "r"]), 1)
+            self.assertEqual(sync.run("delegate", ["withhold", SESSION, private, "--reason", "r"]), 1)
             self.assertNotIn("withdrawn", sync.load_manifest(SESSION)["logs"][private])
             occurrence = self.verify_snapshot(private)
-            self.assertEqual(delegation.cmd_delegate(sync, ["withhold", SESSION, private, "--reason", "it may name a customer"]), 0, self.err.getvalue())
+            self.assertEqual(sync.run("delegate", ["withhold", SESSION, private, "--reason", "it may name a customer"]), 0, self.err.getvalue())
             archive = artifacts.Archive()
             (sealed,) = archive.rows(kind="withheld-log")
             archive.close()
@@ -321,10 +321,10 @@ class Contain(Case):
         # A mark from before 2026-12-02 has no fact: withholding the log again records one.
         (promotion.facts_dir(sync) / "publications.jsonl").unlink()
         with mock.patch.dict(os.environ, env):
-            self.assertEqual(delegation.cmd_delegate(sync, ["withhold", SESSION, private, "--reason", "again"]), 0, self.err.getvalue())
+            self.assertEqual(sync.run("delegate", ["withhold", SESSION, private, "--reason", "again"]), 0, self.err.getvalue())
         self.assertEqual(promotion.publications(sync)[SESSION, promotion.qualified(private)]["reason"], withdrawn)
         # A published log is not the watcher's to take down.
-        self.assertEqual(delegation.cmd_delegate(sync, ["withhold", SESSION, public, "--reason", "r"]), 1)
+        self.assertEqual(sync.run("delegate", ["withhold", SESSION, public, "--reason", "r"]), 1)
         self.assertIn("taking it down is a person's", self.err.getvalue())
         self.assertTrue(sync.log_path(SESSION, public).exists())
 
@@ -332,13 +332,13 @@ class Contain(Case):
         self.grant()
         waiting, out, clean = self.log(f"key {LONG}"), self.log(f"earlier {LONG}", url="https://cdn.example/y"), self.log("nothing")
         args = ["mask", self.ids[LONG][:8], "--reason", "origin unknown"]
-        self.assertEqual(delegation.cmd_delegate(sync, args), 1)
+        self.assertEqual(sync.run("delegate", args), 1)
         self.assertIn("pending withdrawal", self.err.getvalue())
         self.assertTrue(sync.log_path(SESSION, waiting).exists())
         self.assertNotIn("withdrawn", sync.load_manifest(SESSION)["logs"][waiting])
         self.assertIn("mask", [entry["action"] for entry in self.ledger()])
         self.verify_snapshot(waiting)
-        self.assertEqual(delegation.cmd_delegate(sync, args), 0, self.err.getvalue())
+        self.assertEqual(sync.run("delegate", args), 0, self.err.getvalue())
         self.assertEqual(sync.EXTRA_REDACTIONS.read_text().count("=> [REDACTED:masked]"), 1)
         self.assertEqual(oct(sync.EXTRA_REDACTIONS.stat().st_mode & 0o777), "0o600")
         redact = sync.Redactor()

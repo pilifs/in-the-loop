@@ -83,7 +83,7 @@ class Sandbox(unittest.TestCase):
     def run_checkpoint(self, *args):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            status = checkpoint.cmd_checkpoint(sync, list(args))
+            status = sync.run("checkpoint", list(args))
         return status, out.getvalue(), err.getvalue()
 
     def run_review(self, *args, person=False):
@@ -692,7 +692,7 @@ class Reviewed(Sandbox):
 
         def dying(cmd, **kw):
             proc = real(cmd, **kw)
-            return Cut(proc) if "--batch" in cmd and "stderr" not in kw else proc
+            return Cut(proc) if "--batch" in cmd and kw.get("stderr") is None else proc
         with mock.patch.object(subprocess, "Popen", dying):
             status, out, err = self.run_checkpoint("--rev", "@-")
         self.assertEqual((status, self.remote_ref()), (1, develop))

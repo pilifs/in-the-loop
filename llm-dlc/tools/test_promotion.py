@@ -61,7 +61,7 @@ class Inventory(Promotion):
     def run_inventory(self, *args):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            status = promotion.cmd_inventory(sync, list(args))
+            status = sync.run("promote", ["--inventory", *args])
         return status, out.getvalue(), err.getvalue()
 
     @cost("tool")
@@ -174,12 +174,12 @@ class Inventory(Promotion):
         self.assertEqual((promotion.bindings(sync), set(promotion.publications(sync))), ({}, {(SESSION, Q(LOG))}))
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            self.assertEqual(promotion.cmd_facts(sync, []), 0)
+            self.assertEqual(sync.run("release", ["facts"]), 0)
         self.assertIn("lacking here: 1 binding(s), 4 publication record(s), 2 of them withdrawals", out.getvalue())
         self.assertIn("left where they are: 1 record(s)", out.getvalue())
         self.assertEqual(promotion.bindings(sync), {})  # asked without --restore, it only reads
         with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(promotion.cmd_facts(sync, ["--restore"]), 0)
+            self.assertEqual(sync.run("release", ["facts", "--restore"]), 0)
         self.assertEqual(promotion.bindings(sync)[head], before[0])
         now = promotion.publications(sync)
         # The withdrawal is back. The older records were written after the newer one, and do not stand over it.
@@ -206,7 +206,7 @@ class Inventory(Promotion):
         self.assertEqual((seen["whole"], seen["written"], promotion._read(sync, "publications.jsonl")), (False, False, []))
         said = io.StringIO()
         with contextlib.redirect_stdout(said):
-            self.assertEqual(promotion.cmd_facts(sync, ["--restore"]), 1)
+            self.assertEqual(sync.run("release", ["facts", "--restore"]), 1)
         self.assertIn("a restore adds all of it or nothing", said.getvalue())
         self.assertIn("Nothing was added", said.getvalue())
 
@@ -337,7 +337,7 @@ class Writer(Promotion):
     def run_release(self, *args):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            status = promotion.cmd_release(sync, list(args))
+            status = sync.run("release", list(args))
         return status, out.getvalue(), err.getvalue()
 
     def git(self, *args, repo=None):
@@ -413,7 +413,7 @@ class Writer(Promotion):
         self.assertIn("1 of them sealed again before the upload", self.remote_tag(head)[1])
         shown = io.StringIO()
         with contextlib.redirect_stdout(shown):
-            self.assertEqual(promotion.cmd_show(sync, [head]), 0)
+            self.assertEqual(sync.run("release", ["show", head]), 0)
         self.assertIn(f"sealed again before its upload: {SESSION[:8]}/{named[:12]} is published as {again[:12]}", shown.getvalue())
         facts = promotion.publications(sync)
         self.assertEqual((facts[SESSION, Q(named)]["disposition"], facts[SESSION, Q(named)]["as"], facts[SESSION, Q(again)]["disposition"]),
@@ -1305,7 +1305,7 @@ class Writer(Promotion):
                 mock.patch.object(sync, "cmd_sync", lambda args: synced.append(args)):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
-                self.assertEqual(promotion.cmd_render(sync, []), 0)
+                self.assertEqual(sync.run("release", ["render"]), 0)
         self.assertEqual((saved, synced), ([SESSION], [[]]))
         self.assertEqual(json.loads(sync.manifest_path(SESSION).read_text())["logs"][LOG]["url"], sync.log_url(SESSION, LOG))
         ident = self.state_of(base, head)["id"]

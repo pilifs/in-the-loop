@@ -163,7 +163,7 @@ class Rehearsal(Promotion):
                 stack.enter_context(mock.patch.object(sync, name, value))
             stack.enter_context(contextlib.redirect_stdout(out))
             stack.enter_context(contextlib.redirect_stderr(out))
-            status = promotion.cmd_release(sync, ["--rev", head, "--skip-tests", rehearsal.SKIPPED])
+            status = sync.run("release", ["--rev", head, "--skip-tests", rehearsal.SKIPPED])
         log.write_text(out.getvalue())
         self.outputs.append(out.getvalue())
         return status
@@ -171,7 +171,7 @@ class Rehearsal(Promotion):
     def rehearse(self, *args):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            status = promotion.cmd_release(sync, ["rehearse", *args])
+            status = sync.run("release", ["rehearse", *args])
         return status, out.getvalue(), err.getvalue()
 
     def record(self):
@@ -341,7 +341,7 @@ class Rehearsal(Promotion):
         def release():
             err = io.StringIO()
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
-                return promotion.cmd_release(sync, ["--rev", head, "--skip-tests", rehearsal.SKIPPED]), err.getvalue()
+                return sync.run("release", ["--rev", head, "--skip-tests", rehearsal.SKIPPED]), err.getvalue()
         with mock.patch.dict(os.environ, stand_ins), mock.patch.object(promotion, "push", side_effect=AssertionError("pushed")):
             self.assertIsNone(rehearsal.out_of_bounds(sync))  # this fixture's remote is a folder and its store a folder
             self.git("remote", "set-url", "origin", "https://example.invalid/made-up.git")

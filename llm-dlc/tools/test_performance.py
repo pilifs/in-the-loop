@@ -1160,7 +1160,7 @@ class Fingerprints(unittest.TestCase):
 
     TOOLS = Path(__file__).resolve().parent
     SOURCES = ("sync.py", "redactor.py", "redaction_rules.py", "measure.py", "metrics.py", "loop_stats.py",
-               "decisions.py", "codex_rollout.py", "transfers.py", "detections.py")
+               "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "transfers.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
         tree = ast.parse((self.TOOLS / name).read_text())
@@ -1177,12 +1177,71 @@ class Fingerprints(unittest.TestCase):
     def test_redactor_runs_nothing_from_sync_or_metrics(self):
         allowed = set(sys.stdlib_module_names) | {"__future__"}
         self.assertEqual(self.imports("redactor.py") - allowed, {"redaction_rules", "measure"})
+        self.assertEqual(self.imports("repo_context.py") - allowed, {"redactor", "measure"})
+        self.assertEqual(self.imports("git_objects.py") - allowed, {"measure"})
+        self.assertEqual(self.imports("served_logs.py") - allowed, {"measure", "transfers"})
+        self.assertEqual(self.imports("trace_store.py") - allowed, set())
+        self.assertEqual(self.imports("decisions_store.py") - allowed, {"measure", "repo_context", "redactor", "redaction_rules"})
+        self.assertEqual(self.imports("sync_interfaces.py") - allowed, {"measure"})
         self.assertEqual(self.imports("measure.py") - allowed, set())
         self.assertEqual(self.imports("redaction_rules.py") - allowed, set())
         self.assertEqual({p.name for p in redactor.FINGERPRINTED}, {"redaction_rules.py", "redactor.py"})
         self.assertEqual(sync.ScanCache(MadeUpRedactor(), path=None).fingerprint, MadeUpRedactor().fingerprint())
         self.assertEqual(sync.CheckCache(MadeUpRedactor(), path=None).fingerprint, MadeUpRedactor().fingerprint())
         self.assertEqual(sync.transcript_cache(MadeUpRedactor()).fingerprint, MadeUpRedactor().fingerprint())
+
+    def test_the_trace_commands_bind_only_their_declared_services(self):
+        import importlib
+        import inspect
+        from typing import get_type_hints
+
+        for name, factory in vars(sync).items():
+            if name.endswith("_services") and inspect.isfunction(factory):
+                contract = get_type_hints(factory)["return"]
+                self.assertEqual(vars(factory()).keys(), get_type_hints(contract).keys(), name)
+        workflows = (("checkpoint", [], "checkpoint", "cmd_checkpoint"), ("promote", [], "promote", "cmd_promote"),
+                     ("promote", ["--inventory"], "promotion", "cmd_inventory"), ("release", [], "promotion", "cmd_release"),
+                     ("release", ["rehearse"], "rehearsal", "cmd_rehearse"), ("delegate", [], "delegation", "cmd_delegate"))
+        for command, args, owner, entry in workflows:
+            module = importlib.import_module(owner)
+            contract = get_type_hints(getattr(module, entry))["s"]
+            with self.subTest(workflow=entry), mock.patch.object(module, entry, autospec=True) as handler:
+                sync.run(command, args)
+                services, _ = handler.call_args.args
+                self.assertEqual(vars(services).keys(), get_type_hints(contract).keys())
+        for path in sorted((self.TOOLS / "sync_commands").glob("*.py")):
+            if path.stem == "__init__":
+                continue
+            with self.subTest(command=path.stem):
+                self.assertNotIn("sync", self.imports("sync_commands/" + path.name))
+                module = importlib.import_module("sync_commands." + path.stem)
+                signature = inspect.signature(module.run)
+                wrapper = getattr(sync, "cmd_" + path.stem)
+                with mock.patch.object(module, "run", autospec=True) as handler:
+                    wrapper(*[[] for param in inspect.signature(wrapper).parameters.values() if param.default is param.empty])
+                args, kwargs = handler.call_args
+                self.assertFalse(any(value is sync for value in (*args, *kwargs.values())))
+                self.assertEqual(set(kwargs), {key for key, param in signature.parameters.items() if param.kind is param.KEYWORD_ONLY})
+                run = next(f for f in ast.parse(path.read_bytes()).body if isinstance(f, ast.FunctionDef) and f.name == "run")
+                reads = {n.id for n in ast.walk(run) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+                self.assertFalse(set(kwargs) - reads, "inject a scoped writer for shared state, never a value assigned only locally")
+
+    def test_a_read_only_command_covers_prebound_jj_and_worker_calls_and_restores_the_original(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        with mock.patch.object(sync, "jj") as original:
+            checkpoint = sync.checkpoint_services()
+            with self.assertRaisesRegex(RuntimeError, "sample failure"):
+                with checkpoint.read_only_jj():
+                    with checkpoint.read_only_jj():
+                        checkpoint.jj("--ignore-working-copy", "log")
+                    with ThreadPoolExecutor(max_workers=1) as pool:
+                        pool.submit(sync.jj, "file", "show").result()
+                    raise RuntimeError("sample failure")
+            checkpoint.jj("status")
+            self.assertIs(sync.jj, original)
+            self.assertEqual(original.call_args_list, [mock.call("--ignore-working-copy", "log"),
+                                                       mock.call("--ignore-working-copy", "file", "show"), mock.call("status")])
 
     def fingerprints(self, edited: str | None) -> tuple[str, str]:
         with tempfile.TemporaryDirectory() as d:
@@ -1200,6 +1259,8 @@ class Fingerprints(unittest.TestCase):
         before = self.fingerprints(None)
         self.assertEqual(self.fingerprints(None), before)  # by content, not by path
         for edited, redactor_changes, tools_change in (("sync.py", False, True), ("sync_commands/scan.py", False, True), ("metrics.py", False, True),
+                                                     *((name + ".py", False, True) for name in ("repo_context", "git_objects", "served_logs",
+                                                                                              "trace_store", "decisions_store", "sync_interfaces")),
                                                        ("measure.py", False, False), ("redactor.py", True, False),
                                                        ("redaction_rules.py", True, False)):
             after = self.fingerprints(edited)
