@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T11:08:49.632Z",
-  "duration_seconds": 760980,
+  "ended": "2026-12-07T11:09:16.854Z",
+  "duration_seconds": 761007,
   "stats": {
     "turns": 59,
-    "api_calls": 1259,
-    "tool_calls": 2555,
+    "api_calls": 1261,
+    "tool_calls": 2557,
     "tool_errors": 61,
     "compactions": 3,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 6265255,
-      "output_tokens": 568027,
-      "cache_read_input_tokens": 367597312,
+      "input_tokens": 6265576,
+      "output_tokens": 568524,
+      "cache_read_input_tokens": 368107904,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1325,
-    "exec": 1123,
+    "Bash": 1326,
+    "exec": 1124,
     "wait": 72,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -108,24 +108,24 @@
     {
       "index": 3,
       "started": "2026-12-05T14:12:29.086Z",
-      "ended": "2026-12-07T11:08:49.632Z",
+      "ended": "2026-12-07T11:09:16.854Z",
       "turns": 10,
-      "api_calls": 145,
+      "api_calls": 147,
       "usage": {
-        "input_tokens": 1141507,
-        "output_tokens": 128344,
-        "cache_read_input_tokens": 45679744,
+        "input_tokens": 1141828,
+        "output_tokens": 128841,
+        "cache_read_input_tokens": 46190336,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 509468
+      "peak_context_tokens": 510913
     }
   ],
   "log": {
-    "sha256": "ee9cab5c449fcbf6b63733e30834903620d6c07aba8fbd953b86627fc82dc5a6",
-    "bytes": 23004497,
-    "lines": 9313,
-    "gzip_bytes": 4685395,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/ee9cab5c449fcbf6b63733e30834903620d6c07aba8fbd953b86627fc82dc5a6.jsonl.gz"
+    "sha256": "9b87b50e16f32099c8e4984ba7f080561f7c226d5de92c68f3c2fd606e2d01d8",
+    "bytes": 23023137,
+    "lines": 9322,
+    "gzip_bytes": 4689811,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/9b87b50e16f32099c8e4984ba7f080561f7c226d5de92c68f3c2fd606e2d01d8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4120,6 +4120,14 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-proving-8cb52e890168 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/public/adapter/public_releases.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "ee9cab5c449fcbf6b63733e30834903620d6c07aba8fbd953b86627fc82dc5a6"
+    },
+    {
+      "change_id": "nwruxynlwlvrzwpqskrrkmpuymwltkwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the review candidates up to the landed reviews",
+      "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (0 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
+      "log_sha256": "9b87b50e16f32099c8e4984ba7f080561f7c226d5de92c68f3c2fd606e2d01d8"
     }
   ],
   "logs": {
@@ -4500,6 +4508,12 @@
       "lines": 7606,
       "gzip_bytes": 3085895,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/9b42202f0d66541f1e9625110c92a2c2ae4314654262557c865ea76634a22883.jsonl.gz"
+    },
+    "9b87b50e16f32099c8e4984ba7f080561f7c226d5de92c68f3c2fd606e2d01d8": {
+      "bytes": 23023137,
+      "lines": 9322,
+      "gzip_bytes": 4689811,
+      "url": null
     },
     "9bf5e9dd2d0780ebcd22016a25f733bf601bd61970d54a098d00137b77559ebc": {
       "bytes": 4940484,
