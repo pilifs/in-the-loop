@@ -13,8 +13,7 @@ that differs and the sessions the next commit would therefore sync:
 
 - this checkout's `llm-dlc/traces/` (every file), `llm-dlc/index.json` and `llm-dlc/README.md`;
 - the transcripts sync reads as this checkout's sessions: its Claude Code project folder and Codex's sessions, as
-  the caller's environment names them (the session that runs this command and its subagents are left out: they
-  write while it runs);
+  private per-run roots; the test process tree sees private mounts at the host client paths as well;
 - this checkout's own sync cache in the state folder.
 
 It needs no network and nothing in `/tmp` or the home folder, so it runs as a step of a job, where the checkout is
@@ -35,16 +34,12 @@ import re
 import subprocess
 import sys
 import tempfile
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 INVENTORY = ROOT / "lib" / "tests" / "costs.json"
 SESSION = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
-
-
-def running() -> set[str]:
-    """The session that runs this command, by the ids its client gives its tools: its files change while it runs."""
-    return {v for v in (os.environ.get("CLAUDE_CODE_SESSION_ID"), os.environ.get("CODEX_THREAD_ID")) if v}
 
 
 def watched(root: Path = ROOT, environ=os.environ) -> dict[str, list[Path]]:
@@ -97,6 +92,31 @@ def selected(prefixes: list[str] | None, inventory: Path = INVENTORY) -> dict:
     return {**{k: v for k, v in doc.items() if k not in ("python", "rust")}, "python": rows, "rust": []}
 
 
+def isolated(command, root, env):
+    """Give hard-coded host client/state paths private backing files for this process and its children."""
+    home = Path.home()
+    mounts = {}
+    for variable, default in (("CODEX_HOME",home/".codex"),("CLAUDE_CONFIG_DIR",home/".claude"),
+                              ("XDG_STATE_HOME",home/".local/state")):
+        private = Path(env[variable])
+        private.mkdir(parents=True,exist_ok=True)
+        for shared in (default,Path(os.environ.get(variable) or default)):
+            if shared.is_dir():
+                mounts[shared.resolve()] = private
+    args = ["bwrap","--die-with-parent","--bind","/","/","--dev-bind","/dev","/dev"]
+    for shared,private in sorted(mounts.items()):
+        args += ["--bind",str(private),str(shared)]
+    marker = Path(env["CODEX_HOME"]) / ("guard-entered-" + uuid.uuid4().hex)
+    enter = "import os,sys; open(sys.argv[1], 'x').close(); os.execvp(sys.argv[2], sys.argv[2:])"
+    try:
+        code = subprocess.run([*args, "--", sys.executable, "-c", enter, str(marker), *command], env=env, cwd=root).returncode
+        if not marker.exists():
+            raise RuntimeError("the test guard could not enter its private client and state mounts")
+        return code
+    finally:
+        marker.unlink(missing_ok=True)
+
+
 def main(argv=None, root: Path = ROOT, run=None) -> int:
     p = argparse.ArgumentParser(description="Run tests and say what they left for the next commit to sync.")
     p.add_argument("--files", nargs="+", metavar="PREFIX", default=["llm-dlc/tools/"])
@@ -108,16 +128,26 @@ def main(argv=None, root: Path = ROOT, run=None) -> int:
     if not files:
         print(f"no Python test file of the inventory starts with {', '.join(a.files)}", file=sys.stderr)
         return 2
-    places, skip = watched(root), running()
-    before = snapshot(places, skip)
+    from test_costs import tests_own
     with tempfile.TemporaryDirectory(prefix="tests-leave-nothing-") as tmp:
-        chosen = Path(tmp) / "costs.json"
+        private = Path(tmp)/"own"
+        private.mkdir()
+        env = {**os.environ, **tests_own(private), "ITL_TEST_GUARD_ROOT":str(private)}
+        places = watched(root, env)
+        before = snapshot(places)
+        chosen = Path(tmp)/"costs.json"
         chosen.write_text(json.dumps(doc))
-        command = [sys.executable, str(root / "lib" / "tools" / "test_costs.py"), "run", "--only", "python", "--path", str(chosen)]
-        print(f"{len(files)} Python test file(s), {len(before)} file(s) watched" + (f" (not the running session's: {', '.join(sorted(skip))})" if skip else ""),
-              flush=True)
-        code = (run or (lambda argv: subprocess.run(argv, cwd=root).returncode))(command)
-    rows = left(before, snapshot(places, skip))
+        command = [sys.executable,str(root/"lib/tools/test_costs.py"),"run","--only","python","--path",str(chosen)]
+        print(f"{len(files)} Python test file(s), {len(before)} file(s) watched",flush=True)
+        if run:
+            code = run(command,env)
+        else:
+            try:
+                code = isolated(command,root,env)
+            except (OSError,RuntimeError) as e:
+                print(f"tests did not start under the guard: {e}",file=sys.stderr)
+                return 1
+        rows = left(before,snapshot(places))
     print(f"the tests {'passed' if code == 0 else f'failed (exit {code})'}")
     for row in rows:
         print(f"{row['what']}: {row['path']}")

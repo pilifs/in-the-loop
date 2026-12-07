@@ -50,6 +50,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cost_observations
+import run_evidence
+import rust_test_run
+import unittest_evidence
 
 ROOT = Path(__file__).resolve().parents[2]
 LIB = ROOT / "lib"
@@ -113,6 +116,7 @@ class Tree:
         self.root, self.include_root = root, include_root
         self.members = {root}
         self.seen = set()
+        self.names = {}
         self.spawned = {}
         self.peak_mb = 0.0
 
@@ -132,15 +136,28 @@ class Tree:
                     self.members.add(pid)
                     new.remove(pid)
                     added = True
-                    name = _describe(pid)
-                    self.spawned[name] = self.spawned.get(name, 0) + 1
+                    self.names[pid] = None
+        # fork can be sampled before exec: attribute each new child to the last executable actually seen.
+        for pid in list(self.names):
+            if pid not in self.members:
+                del self.names[pid]
+                continue
+            name = _describe(pid)
+            old = self.names[pid]
+            if name != "?" and old != name:
+                if old is not None:
+                    self.spawned[old] -= 1
+                    if not self.spawned[old]:
+                        del self.spawned[old]
+                self.spawned[name] = self.spawned.get(name, 0) + 1
+                self.names[pid] = name
         rss = sum(_rss_mb(p) for p in self.members if p != self.root or self.include_root)
         self.peak_mb = max(self.peak_mb, rss)
 
     def take(self):
         """What was spawned and the peak since the last take, then start again."""
         out = (dict(sorted(self.spawned.items())), round(self.peak_mb, 1))
-        self.spawned, self.peak_mb = {}, 0.0
+        self.spawned, self.peak_mb, self.names = {}, 0.0, {}
         return out
 
 
@@ -207,49 +224,28 @@ class _Sampler(threading.Thread):
             return self.tree.take()
 
 
-class _Recorder(unittest.TextTestResult):
+class _Recorder(unittest_evidence.CaseResult):
     def __init__(self, *args, sampler, records, **kwargs):
         super().__init__(*args, **kwargs)
-        self.sampler, self.records, self.outcome = sampler, records, {}
+        self.sampler, self.records = sampler, records
 
     def startTest(self, test):
         self.sampler.take()
-        self.outcome[test.id()] = "passed"
         self._t = (time.perf_counter(), time.process_time(), os.times())
         super().startTest(test)
 
-    def _mark(self, test, outcome):
-        self.outcome[test.id()] = outcome
-
-    def addFailure(self, test, err):
-        self._mark(test, "failed")
-        super().addFailure(test, err)
-
-    def addError(self, test, err):
-        self._mark(test, "failed")
-        super().addError(test, err)
-
-    def addSkip(self, test, reason):
-        self._mark(test, "skipped")
-        super().addSkip(test, reason)
-
-    def addExpectedFailure(self, test, err):
-        self._mark(test, "passed")
-        super().addExpectedFailure(test, err)
-
-    def addUnexpectedSuccess(self, test):
-        self._mark(test, "failed")
-        super().addUnexpectedSuccess(test)
-
     def stopTest(self, test):
+        outcome = self.current["status"]
         super().stopTest(test)
+        if isinstance(test, unittest.loader._FailedTest):
+            return
         wall0, cpu0, times0 = self._t
         times1 = os.times()
         children = (times1.children_user - times0.children_user) + (times1.children_system - times0.children_system)
         spawned, peak = self.sampler.take()
         self.records.append({"name": test.id(), "wall_s": round(time.perf_counter() - wall0, 3),
                              "cpu_s": round(time.process_time() - cpu0 + children, 3), "tree_peak_mb": peak,
-                             "spawned": spawned, "status": self.outcome.get(test.id(), "passed")})
+                             "spawned": spawned, "status": "failed" if outcome == "error" else outcome})
 
 
 def run_python_file(path, out):
@@ -263,6 +259,8 @@ def run_python_file(path, out):
     try:
         suite = unittest.defaultTestLoader.loadTestsFromModule(importlib.import_module(module))
     except Exception as e:  # noqa: BLE001: a file that fails to import is recorded, not fatal
+        import traceback
+        traceback.print_exc()
         suite, load_error = unittest.TestSuite(), f"{type(e).__name__}: {e}"
     runner = unittest.TextTestRunner(verbosity=1, resultclass=lambda *a, **k: _Recorder(*a, sampler=sampler,
                                                                                          records=records, **k))
@@ -272,6 +270,8 @@ def run_python_file(path, out):
     with open(out, "a") as f:
         if load_error:
             f.write(json.dumps({"file": file, "name": None, "status": "failed", "error": load_error}) + "\n")
+        for err in result.fixture_errors:
+            f.write(json.dumps({"file": file, "name": None, "status": "failed", "error": err["name"]}) + "\n")
         for r in records:
             f.write(json.dumps({"file": file, **r}) + "\n")
     return 0 if result.wasSuccessful() and not load_error else 1
@@ -631,6 +631,7 @@ def measure(out, threads, source):
                                       text=True).stdout.split("\n")[0], "steps": {}}
 
     code, t = _run(["cargo", "test", "--no-run"], out / "cargo-test-build.log", env)
+    meta["steps"]["cargo-build"] = {"exit":code,"wall_s":t}
     code, t = _run(["cargo", "test"], out / "cargo-test.log", env)
     meta["default_cargo_test"] = {"exit": code, "wall_s": t, "binaries": read_cargo_test(out / "cargo-test.log")}
 
@@ -666,7 +667,7 @@ def measure(out, threads, source):
     s = doc["summary"]
     print(json.dumps(s["rust"], indent=1))
     print(f"python: {s['python']['tests']} tests, {s['python']['failed']} failed")
-    return 0
+    return int(any(v.get("exit") for v in [meta["default_cargo_test"], *meta["steps"].values(), *meta["python_files"].values()]))
 
 
 # --- running a tier -----------------------------------------------------------------------------------------------
@@ -695,6 +696,8 @@ def tests_own(folder, environ=os.environ):
     - `PATH`: GUARDS first, so a test that reaches `claude` or `codex` without a stand-in fails with the reason."""
     folder = Path(folder)
     return {"ITL_UNDER_TEST": "1", "XDG_STATE_HOME": str(folder / "state"), "CODEX_HOME": str(folder / "codex"),
+            "CLAUDE_CONFIG_DIR": str(folder/"claude"), "ITL_TEST_RUNS": str(folder/"run-evidence"),
+            "ITL_TRANSFERS_HOME": str(folder/"transfers"),
             "PATH": os.pathsep.join([str(GUARDS)] + ([environ["PATH"]] if environ.get("PATH") else []))}
 
 
@@ -776,7 +779,7 @@ def changed_paths(root, since=None):
         r = subprocess.run(["jj", "--quiet", "diff", "--name-only", *rev], cwd=root, capture_output=True, text=True)
         if r.returncode:
             raise SystemExit(f"jj diff: {r.stderr.strip()}")
-        return set(r.stdout.split())
+        return set(r.stdout.splitlines())
 
     if since:
         return sorted(diff("--from", since, "--to", "@"))
@@ -1034,6 +1037,11 @@ def closure(path, modules, cache, root=None):
     return seen
 
 
+def unregistered_suite(root, rel):
+    # test_costs.py is the CLI itself. A new test (including one that fails to import) still runs before estimate.
+    return rel != "lib/tools/test_costs.py" and Path(rel).match("test_*.py") and (root/rel).is_file()
+
+
 def changed_selection(root, doc, changed):
     """What the change in CHANGED (repository paths) asks to run: (`cargo test` arguments or None, the Python test
     files with why each). A Python file is chosen when it changed, when a module it imports (transitively) changed,
@@ -1064,13 +1072,17 @@ def changed_selection(root, doc, changed):
     if rust_changed:
         # The two Python tools are Rust's input for one binary alone: tests/tiers.rs reads them for its lint.
         only_tests = all(re.fullmatch(r"lib/tests/[^/]+\.rs", c) or TIERS_READS.fullmatch(c) for c in rust_changed)
-        rust = sorted({"tiers" if TIERS_READS.fullmatch(c) else Path(c).stem for c in rust_changed}) if only_tests else []
+        rust = sorted({"tiers" if TIERS_READS.fullmatch(c) else Path(c).stem for c in rust_changed
+                       if TIERS_READS.fullmatch(c) or (root / c).is_file()}) if only_tests else []
     modules, cache, chosen, real = _python_modules(root), {}, {}, root.resolve()
     changed_abs = {(root / c).resolve(): c for c in changed}
     named = [(c, Path(c).name, CASE_LOCAL.match(c)) for c in changed if not NOT_BY_NAME.search(c)]
     cases = {m[1]: c for c, _, m in reversed(named) if m}  # each case with a changed file: the first one, to say why
     reach = {}  # a named script's own imports, found once
-    for rel in sorted({r["file"] for r in doc["python"]}):
+    new_tests = {c for c in changed if unregistered_suite(root, c)}
+    deleted = next((c for c in changed if c.endswith(".py") and not (root/c).exists() and not case_of(c)
+                    and not Path(c).name.startswith("test_")), None)
+    for rel in sorted({r["file"] for r in doc["python"]} | new_tests):
         test = (root / rel).resolve()
         if not test.exists():
             continue
@@ -1078,6 +1090,8 @@ def changed_selection(root, doc, changed):
         why = None
         if test in changed_abs:
             why = "it changed"
+        elif deleted:
+            why = f"shared module {deleted} was deleted"
         elif hit := next((c for f, c in changed_abs.items() if f in files), None):  # the first, as CHANGED lists them
             why = f"it imports {hit}"
         elif case_of(rel) in cases:
@@ -1134,7 +1148,6 @@ def case_lines(changed, chosen):
     return lines
 
 
-RUST_FAILED = re.compile(r"^test (\S+) \.\.\. FAILED$", re.M)
 # Rust test binaries at a time: each runs its own tests on every CPU it sees, so a few are enough to keep a run's
 # CPUs busy, and each more adds memory (a tool-tier test may have a JVM or javac running). Measured 2026-11-16 on six
 # CPUs: three at a time took 403 s where one after another took 707 s, at a peak of 3.4 GB; so half the CPUs, at most
@@ -1157,14 +1170,6 @@ PYTHON_SECONDS = (Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache
 BINARY_SECONDS = "test-binary-seconds.json"  # in cargo's target directory: what each test binary took the last time
 
 
-def _python_file(label, argv, env, cwd):
-    """Run one Python test file: (exit code, the line for it, its output)."""
-    p = subprocess.run(argv, env={**os.environ, **env}, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    ran, outcome = PY_RAN_LINE.findall(p.stdout), PY_OUTCOME_LINE.findall(p.stdout)
-    line = f"{label}: {ran[-1] if ran else 'no tests ran'}{', ' + outcome[-1] if outcome else ''}"
-    return p.returncode, line, p.stdout
-
-
 def rust_seconds(doc):
     """Each Rust source file's tests' recorded seconds, summed: what orders the test binaries, longest first."""
     out = {}
@@ -1173,158 +1178,42 @@ def rust_seconds(doc):
     return out
 
 
-def cargo_binaries(argv, env, cwd, jobs, seconds=None, root=ROOT):
-    """`cargo test`, its test binaries JOBS at a time: (exit code, output). Cargo runs one test binary after another,
-    so a run waits for the sum of them while most of the machine is idle; here cargo only builds them
-    (`--no-run`), and each then runs as cargo would run it (in its package's folder, with the arguments after `--`),
-    the longest first by SECONDS (repository path of a source file to seconds), with the doctests as one more. The
-    output keeps cargo's shape, which the retry and the default-run job read: a `Running` line for each binary, then
-    its `test result:` line, or its whole output when it fails."""
-    from concurrent.futures import ThreadPoolExecutor
-    cut = argv.index("--") if "--" in argv else len(argv)
-    front, after = argv[:cut], argv[cut + 1:]
-    full = {**os.environ, **env}
-    build = subprocess.run(front + ["--no-run", "--message-format=json"], env=full, cwd=cwd, stdout=subprocess.PIPE,
-                           stderr=subprocess.PIPE, text=True)
-    binaries, rendered = [], []
-    for line in build.stdout.splitlines():
-        try:
-            message = json.loads(line)
-        except ValueError:
-            rendered.append(line)
-            continue
-        if not isinstance(message, dict):
-            rendered.append(line)
-        elif message.get("reason") == "compiler-message":
-            rendered.append((message.get("message") or {}).get("rendered") or "")
-        elif message.get("reason") == "compiler-artifact" and message.get("executable") and (message.get("profile") or {}).get("test"):
-            binaries.append((message["target"]["src_path"], message["executable"], message.get("manifest_path")))
-    if build.returncode:
-        return build.returncode, "\n".join(rendered) + build.stderr
-    def rel(src):
-        try:
-            return str(Path(src).resolve().relative_to(Path(root).resolve()))
-        except ValueError:
-            return src
-    # The longest first, or the last binaries to start set the end alone: by what each took the last time here
-    # (kept in the target directory, beside the binaries it describes), and by the inventory for one not yet timed.
-    seconds = dict(seconds or {})
-    kept = Path(binaries[0][1]).resolve().parents[2] / BINARY_SECONDS if binaries else None
-    try:
-        last = json.loads(kept.read_text()) if kept else {}
-        seconds.update({k: v for k, v in last.items() if isinstance(v, (int, float))} if isinstance(last, dict) else {})
-    except (OSError, ValueError):
-        pass
-    binaries.sort(key=lambda b: -seconds.get(rel(b[0]), 0))
-    units = [(f"{rel(src)} ({exe})", [exe, *after], str(Path(manifest).parent) if manifest else cwd,
-              {"CARGO_MANIFEST_DIR": str(Path(manifest).parent)} if manifest else {}, rel(src))
-             for src, exe, manifest in binaries]
-    if "--test" not in front and "--ignored" not in after:  # as cargo: the doctests, unless test binaries were named
-        units.append(("the doctests", front + ["--doc"] + (["--"] + after if after else []), cwd, {}, "--doc"))
-    lock, parts, codes, took_s = _OUT, [], [], {}
+def selected_runs(tier, doc, root, only, tests, test_threads, changed):
+    """Resolve the candidate tests against the working tree, including unregistered tests."""
+    if changed is not None:
+        known = {r["file"] for r in doc["python"]}
+        for rel in changed:
+            if rel not in known and unregistered_suite(root, rel):
+                if tier == "proof":
+                    import cost_inventory
 
-    def one(unit):
-        label, command, where, more, name = unit
-        began = time.monotonic()
-        p = subprocess.run(command, env={**full, **more}, cwd=where, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        took = time.monotonic() - began
-        results = [line for line in p.stdout.splitlines() if line.startswith("test result:")]
-        text = f"     Running {label}\n"
-        if p.returncode:
-            text += p.stdout + f"\nerror: test failed, to rerun pass `{'--doc' if name == '--doc' else '--test ' + Path(name).stem}`\n"
-        else:
-            text += "".join(f"{line} [{took:.0f}s with the others]\n" for line in results)
-        with lock:
-            parts.append(text)
-            codes.append(p.returncode)
-            if name != "--doc":
-                took_s[name] = round(took, 1)
-            sys.stdout.write(text)
-            sys.stdout.flush()
-
-    began = time.monotonic()
-    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        list(pool.map(one, units))
-    if kept and "--test" not in front:  # a whole run's times; a named binary's alone would forget the others
-        try:
-            kept.write_text(json.dumps(took_s, indent=1, sort_keys=True) + "\n")
-        except OSError:
-            pass
-    summary = (f"cargo test: {len(units)} test binaries, {jobs} at a time, in {time.monotonic() - began:.0f}s"
-               f"{'' if not any(codes) else '; ' + str(sum(1 for c in codes if c)) + ' failed'}\n")
-    sys.stdout.write(summary)
-    return (101 if any(codes) else 0), build.stderr + "".join(parts) + summary
-
-
-def _second_run(label, argv, env, cwd, line, output, failed, flaky):
-    """A Python file that failed, run once more: flaky if it passes now, failed (with its first output) if not."""
-    again, _, _ = _python_file(label, argv, env, cwd)
-    if again == 0:
-        print(f"FLAKY {line} (failed, then passed on a second run)", flush=True)
-        flaky.append(label)
-    else:
-        print(f"FAIL {line}", flush=True)
-        print(output)
-        failed.append(label)
-
-
-def run_tier(tier, path=INVENTORY, root=ROOT, only=None, tests=(), test_threads=None, dry_run=False,
-             serial=False, retry=True, changed=None, rust_jobs=1, python_jobs=1, tally=None):
-    """Run TIER's commands: cargo's, and one line per Python file (its output in full when it fails). `cargo test`
-    runs beside the Python files unless SERIAL (its output, kept in a file meanwhile, is printed when it ends), which
-    takes the wall time from Rust's plus Python's to the longer of the two. With RETRY, what fails is run once more,
-    a Python file whole and Rust's failed tests by name, and what passes then is reported as flaky (`FLAKY ...`) and
-    counted as passed: a run then stops failing on noise, and the flaky tests are named to be fixed. With RUST_JOBS
-    over 1 (and not the proof tier, whose tests are heavy one at a time), Rust's test binaries run that many at a
-    time (`cargo_binaries`). With PYTHON_JOBS over 1 the Python files run that many at a time, the longest first by
-    their last run here, each line printed as its file ends; a file that fails then has its second run alone, after
-    the others, so two files that disturbed each other show as flaky and not as failed. Returns 0 if every command
-    passed."""
-    doc = json.loads(Path(path).read_text())
+                    doc["python"].extend(
+                        {**r, "tier": r["cost"]}
+                        for r in cost_inventory.python_tests(root, [root / rel])
+                        if r.get("cost") == "proof"
+                    )
+                else:
+                    doc["python"].append({"file": rel, "name": "", "tier": "unit"})
     runs = tier_runs(tier, doc, root, only, tests, test_threads)
     if changed is not None:  # only the tests of what changed (CHANGED: repository paths)
         rust, chosen = changed_selection(root, doc, changed)
-        print(f"{len(changed)} changed file(s): " + (f"cargo test{' --test ' + ' --test '.join(rust) if rust else ''}"
-              if rust is not None else "no cargo test") + f", {len(chosen)} Python test file(s)")
+        print(
+            f"{len(changed)} changed file(s): "
+            + (f"cargo test{' --test ' + ' --test '.join(rust) if rust else ''}" if rust is not None else "no cargo test")
+            + f", {len(chosen)} Python test file(s)"
+        )
         for rel, why in chosen.items():
             print(f"  {rel}: {why}")
         for line in case_lines(changed, chosen):
             print(line)
-        if rust:
+        if rust and only != "python":
             runs = [r for r in runs if r[0] != "cargo test"] + tier_runs(tier, doc, root, "rust", rust, test_threads)
         runs = [r for r in runs if (r[0] == "cargo test" and rust is not None) or r[0] in chosen]
-        if not runs:
-            print(f"{tier} tier: nothing to run for what changed")
-            return 0
-    if tier == "proof" and not any(label != "cargo test" for label, *_ in runs) and only != "rust":
-        print("python: no proof-tier tests")
-    if dry_run:
-        for label, argv, env, cwd in runs:
-            print(_shown(argv, env))
-        return 0
-    # A folder of this run's own for what the tools keep (tests_own), gone with the run: a state folder left by an
-    # earlier run could hold a journal of an operation its test never finished, for the next one to recover.
-    own = tempfile.mkdtemp(prefix="itl-tests-own-")
-    atexit.register(shutil.rmtree, own, True)
-    runs = [(label, argv, {**env, **tests_own(own)}, cwd) for label, argv, env, cwd in runs]
-    failed, flaky = [], []
-    cargo = next((r for r in runs if r[0] == "cargo test"), None)
-    background = together = None
-    if cargo and rust_jobs > 1 and tier != "proof" and not serial:
-        # Its binaries several at a time, beside the Python files: each binary's lines are printed as it ends.
-        print(f"$ {_shown(cargo[1], cargo[2])} ({rust_jobs} test binaries at a time"
-              f"{', beside the Python files' if len(runs) > 1 else ''})", flush=True)
-        together = {}
-        thread = threading.Thread(target=lambda: together.update(zip(("code", "output"), cargo_binaries(
-            cargo[1], cargo[2], cargo[3], rust_jobs, rust_seconds(doc), root))))
-        thread.start()
-    elif cargo and not serial and len(runs) > 1:
-        log = tempfile.NamedTemporaryFile("w+", prefix="cargo-test-", suffix=".log", delete=False)
-        print(f"$ {_shown(cargo[1], cargo[2])} (beside the Python files; its output when it ends)", flush=True)
-        background = (subprocess.Popen(cargo[1], env={**os.environ, **cargo[2]}, cwd=cargo[3], stdout=log,
-                                       stderr=subprocess.STDOUT), log)
-    elif cargo:
-        print(f"$ {_shown(cargo[1], cargo[2])}", flush=True)
+    return runs
+
+
+def python_results(runs, journal, retry, python_jobs, root, keep_times):
+    failed, flaky, suites = [], [], []
     python = [r for r in runs if r[0] != "cargo test"]
     kept = PYTHON_SECONDS if Path(root).resolve() == ROOT.resolve() else None  # this repository's files' times only
     if python_jobs > 1 and len(python) > 1:
@@ -1340,74 +1229,183 @@ def run_tier(tier, path=INVENTORY, root=ROOT, only=None, tests=(), test_threads=
     def one(run):
         label, argv, env, cwd = run
         began = time.monotonic()
-        code, line, output = _python_file(label, argv, env, cwd)
+        first, output = journal.attempt(label, argv, env, cwd, python=True)
+
+        def summary(text):
+            ran, outcome = PY_RAN_LINE.findall(text), PY_OUTCOME_LINE.findall(text)
+            return f"{label}: {ran[-1] if ran else 'no tests ran'}, {outcome[-1] if outcome else 'incomplete'}"
+
         with out_lock:
             took_s[label] = round(time.monotonic() - began, 1)
-            if code and retry:
-                again_later.append((run, line, output))  # its second run is alone, after the others
+            if first["exit"] == 0 and first["complete"]:
+                detail = f" [{first['executed']} executed; {first['skipped']} skipped]" if first["skipped"] else ""
+                print(f"ok   {summary(output)}{detail}", flush=True)
+                suites.append(run_evidence.suite(label, first, "clean-pass"))
+            elif retry and first["complete"] and first["exit"] == 1 and run_evidence.failure_names(first):
+                again_later.append((run, first))
             else:
-                print(f"{'ok  ' if code == 0 else 'FAIL'} {line}", flush=True)
-                if code:
-                    print(output)
-                    failed.append(label)
+                print(f"FAIL {summary(output)}\n{output}", flush=True)
+                failed.append(label)
+                suites.append(run_evidence.suite(label, first, "failed/incomplete", first))
+
+    def rerun(run, first):
+        label, argv, env, cwd = run
+        again, output = journal.attempt(label, argv, env, cwd, 2, python=True)
+        if run_evidence.recovered(first, again):
+            names = ", ".join(sorted(run_evidence.failure_names(first)))
+            summary = (
+                f"{label}: Ran {len(again['cases'])} tests in {again['seconds']:.3f}s, OK "
+                f"(skipped={again['skipped']}) [{again['executed']} executed; {again['skipped']} skipped]"
+            )
+            print(f"FLAKY {summary} (verified retry: {names}; first: {journal.folder / first['log']})", flush=True)
+            flaky.append(label)
+            suites.append(run_evidence.suite(label, again, "verified-retry", first))
+        else:
+            print(
+                f"FAIL {label}: retry did not clear {sorted(run_evidence.failure_names(first))}; "
+                f"first: {journal.folder / first['log']}; retry: {journal.folder / again['log']}\n{output}",
+                flush=True,
+            )
+            failed.append(label)
+            suites.append(run_evidence.suite(label, again, "failed/incomplete", first))
 
     if python_jobs > 1 and len(python) > 1:
         from concurrent.futures import ThreadPoolExecutor
+
         with ThreadPoolExecutor(max_workers=python_jobs) as pool:
             list(pool.map(one, python))
     else:
         for run in python:
             one(run)
             # One after another, a file's second run follows it at once, as before.
-            for (label, argv, env, cwd), line, output in again_later:
-                _second_run(label, argv, env, cwd, line, output, failed, flaky)
+            for item in again_later:
+                rerun(*item)
             again_later.clear()
-    for (label, argv, env, cwd), line, output in again_later:
-        _second_run(label, argv, env, cwd, line, output, failed, flaky)
-    order = [r[0] for r in runs]
-    failed.sort(key=order.index)
-    flaky.sort(key=order.index)
-    if kept and only != "rust" and changed is None and tier == "default" and len(python) > 1:
+    for item in again_later:
+        rerun(*item)
+    if kept and keep_times and len(python) > 1:
         try:
             kept.parent.mkdir(parents=True, exist_ok=True)
             kept.write_text(json.dumps(took_s, indent=1, sort_keys=True) + "\n")
         except OSError:
             pass
+    order = [r[0] for r in runs]
+    return sorted(failed, key=order.index), sorted(flaky, key=order.index), suites
+
+
+def run_tier(
+    tier,
+    path=INVENTORY,
+    root=ROOT,
+    only=None,
+    tests=(),
+    test_threads=None,
+    dry_run=False,
+    serial=False,
+    retry=True,
+    changed=None,
+    rust_jobs=1,
+    python_jobs=1,
+    tally=None,
+    evidence=None,
+    lock_wait=0,
+    workload="ordinary",
+):
+    """Run one tier and report a verified retry separately from a clean pass.
+
+    Discover Rust executables before scheduling them so one failure never hides unstarted targets.
+    Each executable can retry an identified case once. Python retries a file after other Python
+    files finish and checks that the same cases executed. The attempt journal keeps both results.
+    """
+    selection_start = time.monotonic()
+    doc = json.loads(Path(path).read_text())
+    runs = selected_runs(tier, doc, root, only, tests, test_threads, changed)
+    if changed is not None:
+        if not runs:
+            if not dry_run:
+                import default_run
+
+                identity = default_run.tree_of("@", root)
+                empty = run_evidence.Run(
+                    root, "changed", [], identity[0] if identity else None, {}, lock_wait, workload=workload
+                )
+                empty.doc["selectionSeconds"] = empty.begin - selection_start
+                empty.finish([], [], [])
+            print(f"{tier} tier: nothing to run for what changed")
+            return 0
+    if tier == "proof" and not any(label != "cargo test" for label, *_ in runs) and only != "rust":
+        print("python: no proof-tier tests")
+    if dry_run:
+        for label, argv, env, cwd in runs:
+            print(_shown(argv, env))
+        return 0
+    # A folder of this run's own for what the tools keep (tests_own), gone with the run: a state folder left by an
+    # earlier run could hold a journal of an operation its test never finished, for the next one to recover.
+    own = os.environ.pop("ITL_TEST_GUARD_ROOT", None)
+    if not own:
+        own = tempfile.mkdtemp(prefix="itl-tests-own-")
+        atexit.register(shutil.rmtree, own, True)
+    runs = [(label, argv, {**env, **tests_own(own)}, cwd) for label, argv, env, cwd in runs]
+    cargo = next((r for r in runs if r[0] == "cargo test"), None)
+    from concurrent.futures import ThreadPoolExecutor
+    import default_run
+
+    identity = default_run.tree_of("@", root)
+    scope = tier + "-selection"
+    if changed is not None:
+        scope = "changed"
+    elif tier == "default" and not only and not tests and Path(path) == INVENTORY:
+        scope = "full-default"
+    journal = run_evidence.Run(
+        root,
+        scope,
+        [r[0] for r in runs],
+        identity[0] if identity else os.getenv("VERIFY_SOURCE_TREE"),
+        {"rust": rust_jobs, "python": python_jobs, "testThreads": test_threads},
+        lock_wait,
+        workload="fixture" if Path(root) != ROOT and workload == "ordinary" else workload,
+    )
+    journal.doc["selectionSeconds"] = journal.begin - selection_start
+    journal.doc["context"] = os.environ.get("ITL_TEST_CONTEXT", "command")
+    journal.doc["treeBasis"] = "working-copy snapshot" if identity else ("frozen job input" if journal.doc["tree"] else "unknown")
+    journal.doc["sourceCommit"] = os.environ.get("VERIFY_SOURCE_COMMIT")
+
+    def rust():
+        return rust_test_run.run(
+            cargo[1],
+            cargo[2],
+            cargo[3],
+            1 if serial or tier == "proof" else rust_jobs,
+            rust_seconds(doc),
+            root,
+            journal,
+            retry,
+            BINARY_SECONDS,
+        )
+
+    background = ThreadPoolExecutor(max_workers=1) if cargo and not serial else None
+    future = background.submit(rust) if background else None
+    keep_times = only != "rust" and changed is None and tier == "default"
+    failed, flaky, suites = python_results(runs, journal, retry, python_jobs, root, keep_times)
     if cargo:
-        if together is not None:
-            thread.join()
-            code, output = together.get("code", 1), together.get("output", "")
-            if code and "Running " not in output:
-                sys.stdout.write(output)  # the build failed: what cargo said
-        elif background:
-            proc, log = background
-            code = proc.wait()
-            log.seek(0)
-            output = log.read()
-            log.close()
-            os.unlink(log.name)
-            sys.stdout.write(output if code else "\n".join(output.splitlines()[-3:]) + "\n")
-        else:
-            p = subprocess.run(cargo[1], env={**os.environ, **cargo[2]}, cwd=cargo[3], stdout=subprocess.PIPE,
-                               stderr=subprocess.STDOUT, text=True)
-            code, output = p.returncode, p.stdout
-            sys.stdout.write(output)
-        names = sorted(set(RUST_FAILED.findall(output)))
-        if code and retry and names:
-            argv = cargo[1][:cargo[1].index("--")] if "--" in cargo[1] else list(cargo[1])
-            after = cargo[1][cargo[1].index("--") + 1:] if "--" in cargo[1] else []
-            again = subprocess.run(argv + ["--", *after, "--exact", *names], env={**os.environ, **cargo[2]},
-                                   cwd=cargo[3], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-            if again.returncode == 0:
-                print(f"FLAKY cargo test: {', '.join(names)} (failed, then passed on a second run)", flush=True)
+        try:
+            ok, retried, records = future.result() if future else rust()
+            suites.extend(records)
+            if not ok:
+                failed.insert(0, "cargo test")
+            elif retried:
                 flaky.append("cargo test")
-                code = 0
-            else:
-                print(f"cargo test: {', '.join(names)} failed again on a second run", flush=True)
-        if code:
-            failed.insert(0, "cargo test")
-    line = (f"{tier} tier: {len(runs) - len(failed)} of {len(runs)} passed"
-            + (f"; failed: {', '.join(failed)}" if failed else "") + (f"; flaky: {', '.join(flaky)}" if flaky else ""))
+        finally:
+            if background:
+                background.shutdown()
+    journal.finish(sorted(suites, key=lambda r: r["target"]), failed, flaky)
+    if evidence is not None:
+        evidence.update(journal.doc)
+    line = (
+        f"{tier} tier: {len(runs) - len(failed)} of {len(runs)} passed"
+        + (f"; failed: {', '.join(failed)}" if failed else "")
+        + (f"; flaky: {', '.join(flaky)}" if flaky else "")
+    )
     print(line)
     if tally is not None:  # the caller's list, given the summary line
         tally.append(line)
@@ -1559,6 +1557,11 @@ def main(argv=None):
         return watch(rest[1:] if rest[:1] == ["--"] else rest)
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="command", required=True)
+    inv = sub.add_parser("investigate", help="record an investigation using a passing replay of the original cases and tree")
+    inv.add_argument("original")
+    inv.add_argument("--replay",required=True)
+    inv.add_argument("--reason",required=True)
+    sub.add_parser("feedback", help="summarize recorded attempts and agent wait times")
     m = sub.add_parser("measure", help="run everything and write the raw files and the inventory")
     m.add_argument("--out", required=True)
     m.add_argument("--test-threads", type=int,
@@ -1646,6 +1649,16 @@ def main(argv=None):
                 if "unlisted" in r:
                     print(f"  unlisted: {r['file']}::{r['name']}: {r['unlisted']}")
         return 0
+    if a.command == "investigate":
+        try:
+            run_evidence.investigate(a.original,a.replay,a.reason)
+        except (OSError,ValueError) as e:
+            print(e,file=sys.stderr)
+            return 1
+        return 0
+    if a.command == "feedback":
+        run_evidence.report()
+        return 0
     if a.command == "run":
         join_kill_order()
         changed = changed_paths(ROOT, a.since) if a.changed or a.since else None
@@ -1654,14 +1667,17 @@ def main(argv=None):
                             changed, a.rust_jobs, a.python_jobs)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import default_run  # the lock, one run at a time, and the record a push's gate reads
+        before_lock=time.monotonic()
         held = default_run.lock(ROOT)
+        wait=time.monotonic()-before_lock
         # The whole default run, as it is run before a push, is recorded when it passes; a part of it is not.
         whole = a.tier == "default" and changed is None and not a.only and not a.test and Path(a.path) == INVENTORY
         started = default_run.Started(ROOT) if whole else None
         code = run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, False, a.serial, not a.no_retry, changed,
-                        a.rust_jobs, a.python_jobs, tally=(tally := []))
+                        a.rust_jobs, a.python_jobs, tally=(tally := []), evidence=(record := {}), lock_wait=wait,
+                        workload=os.getenv("ITL_TEST_WORKLOAD","ordinary"))
         if started and code == 0:
-            started.passed(tally[-1] if tally else "passed")
+            started.passed(tally[-1] if tally else "passed", evidence=record)
         if whole:
             default_run.attempted(ROOT, code == 0)  # what `default_run.py after-merge` asks: when, and how it ended
         held.close()

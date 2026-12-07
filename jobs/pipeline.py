@@ -48,6 +48,7 @@ import subprocess
 import sys
 import threading
 import time
+import uuid
 import tomllib
 from pathlib import Path
 
@@ -2154,6 +2155,7 @@ class Runner:
 
     def run_steps(self, job, work, run_dir, result, entry):
         env = self.step_env(job, result, work)
+        env["VERIFY_SOURCE_TREE"] = git("rev-parse", result["sourceCommit"] + "^{tree}").stdout.strip()
         failed = False
         for i, spec in enumerate(job["steps"], 1):
             entry["stage"] = f"execute step {i}"
@@ -2210,8 +2212,17 @@ class Runner:
             entry["steps"].append(step)
             if entry.get("memoryStop"):  # stopped between the check above and now
                 step.urgent = step.cancelled = True
+            # The process writes diagnostics in its own writable work tree, including behind a closed door.
+            # After its children stop, keep that directory with this attempt's private logs.
+            diagnostics = work / (".test-evidence-" + uuid.uuid4().hex)
+            step_env["ITL_TEST_RUNS"] = str(diagnostics)
             outcome = step.run(spec["run"], work / spec.get("cwd", "."), step_env, log, log.with_suffix(".stats"),
                                self.wrapper, timeout)
+            if diagnostics.exists():
+                if diagnostics.is_symlink() or not diagnostics.is_dir() or any(
+                        p.is_symlink() or not (p.is_dir() or p.is_file()) for p in diagnostics.rglob("*")):
+                    raise ValueError("test diagnostics must be regular files in the step's private directory")
+                shutil.move(str(diagnostics), log.parent / f"{i}-test-evidence")
             if network == "none" and entry.get("alone"):
                 shutil.rmtree(entry["alone"] / "box" / str(i), ignore_errors=True)   # the step's home and /tmp: nothing of them is a result
             entry["stage"] = f"interpret step {i}"

@@ -12,6 +12,8 @@ import json
 import os
 import re
 import sys
+import subprocess
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,6 +22,8 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import tests_leave_nothing as tln  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 A, B, MINE = ("11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222",
               "33333333-3333-4333-8333-333333333333")
@@ -51,7 +55,8 @@ class TestsLeaveNothing(unittest.TestCase):
         """main with the test run stood in for by DURING: (exit status, what it printed, the runner's arguments)."""
         asked = []
 
-        def ran(argv):
+        def ran(argv, env):
+            self.guard_env = env
             asked.append(argv)
             doc = json.loads(Path(argv[argv.index("--path") + 1]).read_text())
             asked.append(sorted({r["file"] for r in doc["python"]}) + [f"{len(doc['rust'])} rust"])
@@ -84,23 +89,50 @@ class TestsLeaveNothing(unittest.TestCase):
 
     def test_a_transcript_touched_a_new_one_and_a_cache_written_are_each_a_difference(self):
         def touched():
-            os.utime(self.projects / f"{A}.jsonl", ns=(1, 1))
+            # A concurrent agent writes the real transcript. It is outside the private mounts.
+            os.utime(self.projects/f"{A}.jsonl",ns=(1,1))
+        self.assertEqual(self.check(touched)[0],0)
 
         def started():
-            (self.home / ".codex/sessions/2026/12/03").mkdir(parents=True)
-            (self.home / ".codex/sessions/2026/12/03" / f"rollout-2026-12-03T00-00-00-{B}.jsonl").write_text("{}\n")
-
+            sessions=Path(self.guard_env["CODEX_HOME"])/"sessions"
+            sessions.mkdir(parents=True)
+            (sessions/f"{B}.jsonl").write_text("{}")
         def cached():
-            state = self.home / ".local/state/llm-traces"
-            state.mkdir(parents=True)
-            name = next(p.name for p in tln.watched(self.root)["state"])
-            (state / name).write_text("{}")
+            cache=tln.watched(self.root,self.guard_env)["state"][0]
+            cache.parent.mkdir(parents=True,exist_ok=True)
+            cache.write_text("{}")
+        for write in (started,cached):
+            self.assertEqual(self.check(write)[0],1)
 
-        for during, what in ((touched, f"changed: {self.projects / f'{A}.jsonl'}"), (started, "appeared: "), (cached, "appeared: ")):
-            with self.subTest(during=during.__name__):
-                status, said, _ = self.check(during)
-                self.assertEqual(status, 1, said)
-                self.assertIn(what, said)
+    @cost("tool")
+    def test_another_process_writes_the_host_while_the_test_sees_its_own_client_tree(self):
+        if not shutil.which("bwrap"):
+            self.skipTest("requires the Linux mount namespace guard")
+        from test_costs import tests_own
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {**os.environ,**tests_own(Path(tmp))}
+            shared = self.home/".codex"
+            shared.mkdir(exist_ok=True)
+            release = Path(tmp)/"go"
+            script = ("import sys,time; from pathlib import Path; "
+                      "p=Path(sys.argv[1]); p.parent.mkdir(parents=True,exist_ok=True); "
+                      "p.write_text('external'); Path(sys.argv[2]).touch()")
+            host = shared/"sessions"/"other.jsonl"
+            host.parent.mkdir(parents=True)
+            with subprocess.Popen([sys.executable,"-c",script,str(host),str(release)]) as writer:
+                before = tln.snapshot(tln.watched(self.root,env))
+                check = ("from pathlib import Path; import sys,time; "
+                         "p=Path(sys.argv[1]); "
+                         "exec('while not p.exists(): time.sleep(0.01)'); "
+                         "assert not Path(sys.argv[2]).exists()")
+                self.assertEqual(tln.isolated([sys.executable,"-c",check,str(release),str(host)],self.root,env),0)
+                self.assertEqual(writer.wait(timeout=10),0)
+            self.assertEqual(tln.left(before,tln.snapshot(tln.watched(self.root,env))),[])
+            bad=shared/"sessions"/"bad.jsonl"
+            self.assertEqual(tln.isolated([sys.executable,"-c",script,str(bad),str(release)],self.root,env),0)
+            changes=tln.left(before,tln.snapshot(tln.watched(self.root,env)))
+            self.assertEqual([Path(row["path"]).name for row in changes],["bad.jsonl"])
+            self.assertFalse(bad.exists())
 
     def test_the_session_that_runs_the_check_is_not_a_difference_and_failing_tests_decide_only_when_asked(self):
         def mine():

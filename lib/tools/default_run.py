@@ -37,6 +37,7 @@ import json
 import os
 import subprocess
 import sys
+import run_evidence
 import time
 from pathlib import Path
 
@@ -115,6 +116,10 @@ def covers(run_tree: str, target_tree: str, root: Path = ROOT) -> bool:
                                      for p in names.splitlines())
 
 
+def investigations(tree, root):
+    return run_evidence.pending(lambda original: covers(original, tree, root))
+
+
 def records(path: Path = RECORD) -> list[dict]:
     """The passed runs recorded, newest last."""
     try:
@@ -130,22 +135,26 @@ def records(path: Path = RECORD) -> list[dict]:
     return out
 
 
-def record(tree: str, commit: str, tally: str, root: Path = ROOT, path: Path = RECORD) -> None:
+def record(tree: str, commit: str, tally: str, root: Path = ROOT, path: Path = RECORD, evidence=None) -> None:
     entry = {"tree": tree, "commit": commit, "root": str(root), "when": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
              "tally": tally}
+    if evidence:
+        entry.update(run=evidence["id"], outcome=evidence["result"], retrySeconds=evidence["retrySeconds"])
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        kept = records(path)[-(KEPT - 1):] + [entry]
-        tmp = path.with_suffix(f".{os.getpid()}.tmp")
-        tmp.write_text("".join(json.dumps(e) + "\n" for e in kept))
-        tmp.replace(path)
+        with path.with_suffix(".lock").open("a") as lockfile:
+            fcntl.flock(lockfile, fcntl.LOCK_EX)
+            kept = records(path)[-(KEPT - 1):] + [entry]
+            tmp = path.with_suffix(f".{os.getpid()}.tmp")
+            tmp.write_text("".join(json.dumps(e) + "\n" for e in kept))
+            tmp.replace(path)
     except OSError as e:
         print(f"{MARK} the record could not be written ({e})", flush=True)
 
 
 def last(rev: str = "@-", root: Path = ROOT, path: Path = RECORD) -> dict | None:
     target = tree_of(rev, root)
-    if target is None:
+    if target is None or investigations(target[0],root):
         return None
     for r in reversed(records(path)):
         if covers(r["tree"], target[0], root):
@@ -214,8 +223,11 @@ class Started:
         self.root = root
         self.at = tree_of("@", root)
 
-    def passed(self, tally: str, path: Path = RECORD) -> None:
+    def passed(self, tally: str, path: Path = RECORD, evidence=None) -> None:
         if self.at is None:
+            return
+        if evidence and evidence.get("workload") != "ordinary":
+            print(f"{MARK} this {evidence['workload']} measurement is recorded separately from promotion coverage")
             return
         now = tree_of("@", self.root)
         # A change during the run in files no test reads (a finding, a job result, a trace) leaves what was tested as it
@@ -224,7 +236,10 @@ class Started:
         if now is None or not covers(self.at[0], now[0], self.root):
             print(f"{MARK} not recorded: the working copy changed during the run", flush=True)
             return
-        record(self.at[0], self.at[1], tally, self.root, path)
+        record(self.at[0], self.at[1], tally, self.root, path, evidence)
+        if waiting := investigations(self.at[0], self.root):
+            print(f"{MARK} promotion needs an investigation of the original input: {', '.join(waiting)}")
+            return
         print(f"{MARK} recorded as passed for tree {self.at[0][:12]}"
               + ("" if now[0] == self.at[0] else " (the working copy changed meanwhile in files no test reads)"), flush=True)
 
@@ -247,6 +262,10 @@ def lock(root: Path = ROOT):
 
 def gate(rev: str = "@-", run: bool = False, root: Path = ROOT) -> tuple[bool, str]:
     """(whether a passed default run covers REV, what to say). With RUN, one is started when none does."""
+    if (run_evidence.home() / "investigations").is_dir():
+        target = tree_of(rev, root)
+        if target and (issues := investigations(target[0], root)):
+            return False, "investigate the original test inputs before promotion: " + ", ".join(issues)
     r = last(rev, root)
     if r is None and run:
         print(f"no passed default run covers {rev}: running it now (python3 lib/tools/test_costs.py run)",
@@ -277,6 +296,8 @@ def main(argv: list[str] | None = None) -> int:
         return after_merge(ROOT, a.final, a.within, a.memory, a.rust_jobs)
     if a.command == "last":
         r = last(a.rev)
+        if r and "run" not in r:
+            r = {**r, "firstAttempt": "unknown"}
         print(json.dumps(r, indent=1) if r else f"no passed default run covers {a.rev}")
         return 0 if r else 1
     ok, said = gate(a.rev, a.run)

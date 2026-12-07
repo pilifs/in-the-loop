@@ -320,6 +320,12 @@ def originals(s: sync_interfaces.TreeReader, commits: list[dict], rev: str, sett
 _COVERING: dict[tuple, dict | None] = {}
 
 
+def test_investigations(s, tree: str):
+    sys.path.append(str(s.REPO / "lib" / "tools"))
+    import default_run
+    return default_run.investigations(tree, s.REPO)
+
+
 def covering(s: sync_interfaces.Repository, tree: str) -> dict | None:
     """The latest passed default run whose tree covers `tree` (the same, or differing only in files no test reads).
     Asked once a command for a tree and a list of runs: where none covers, every run on record is compared with the
@@ -327,6 +333,8 @@ def covering(s: sync_interfaces.Repository, tree: str) -> dict | None:
     that ends meanwhile is a longer list, and is asked again."""
     sys.path.append(str(s.REPO / "lib" / "tools"))
     import default_run
+    if test_investigations(s, tree):
+        return None
     records = default_run.records()
     key = (str(s.REPO), tree, len(records), json.dumps(records[-1], sort_keys=True) if records else None)
     if key not in _COVERING:

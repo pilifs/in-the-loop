@@ -313,7 +313,7 @@ class TheLoop(unittest.TestCase):
         folder = self.tmp / "parent"
         folder.mkdir()
         self.codex_log = self.tmp / "codex.jsonl"
-        codex = {"AGENT_CLIENT_CODEX": str(TOOLS / "codex_standin.py"), "CODEX_STANDIN_STATE": str(self.tmp / "codex"),
+        codex = {"AGENT_CLIENT_CODEX": str(TOOLS / "codex_standin.py"), "CODEX_HOME": str(self.tmp / "codex-home"), "CODEX_STANDIN_STATE": str(self.tmp / "codex"),
                  "CODEX_STANDIN_LOG": str(self.codex_log), "XDG_CACHE_HOME": str(self.tmp / "cache"), "FEATURE_LOOP_CLIENT": "codex",
                  **more}
         subprocess.run([sys.executable, str(TOOLS / "agent_client.py"), "run", "--client", "codex", "--session", PARENT, "--model",

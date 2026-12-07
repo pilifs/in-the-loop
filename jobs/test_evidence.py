@@ -92,7 +92,8 @@ class WhichTestsExecuted(unittest.TestCase):
                             "default tier: 3 of 4 passed\n")
         record = evidence.tests({"min": 170}, self.work, self.log)
         self.assertEqual((record["source"], record["runs"], record["executed"], record["failed"], record["errors"], record["skipped"]),
-                         ("log: this repository's test runner", 4, 171, 2, 1, 2))
+                         ("log: this repository's test runner", 4, 158, 2, 1, 2))
+        self.assertEqual(record["unknownAttempts"][0]["qualifyingCounts"],"unknown")
         self.assertTrue(record["unmet"])                          # the failures: a step that promised tests is held to them passing
         self.log.write_text("ok   jobs/test_view.py: Ran 61 tests in 40.1s, OK\nok   jobs/test_door.py: Ran 28 tests in 41.6s, OK\nthe tests passed\n")
         record = evidence.tests({"min": 89}, self.work, self.log)
