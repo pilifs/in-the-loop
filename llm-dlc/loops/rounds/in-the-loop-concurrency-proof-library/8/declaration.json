@@ -1,0 +1,155 @@
+{
+ "schema": "round-declaration/v1",
+ "parent": "in-the-loop-concurrency-proof-library",
+ "round": "8",
+ "phase": 7,
+ "requires": [
+  {
+   "round": "7",
+   "state": "sealed"
+  }
+ ],
+ "decision": "On one repaired Jackson recycler, does a checked cyclic graph preserve at most one typed callback entry per successful installation across arbitrary non-null public links and releases by two existing actors? Which operation count can the original bytecode remove for repeated quiescent waves, and which exact link, callback or exit first limits the more general conclusion?",
+ "accepts": "parent",
+ "policy": {
+  "budget": "park"
+ },
+ "views": {
+  "line": {
+   "name": "line",
+   "mode": "ordinary",
+   "sha256": "486be0d120666e8d9bcfb841abb94c3cc89aa99f9ae6f578420080ec7e25b8eb"
+  },
+  "repeated-public-calls": {
+   "name": "repeated-public-calls",
+   "mode": "ordinary",
+   "assets": [
+    {
+     "path": "examples/650-reference-array-atomics/controls/mailbox-history.json",
+     "sha256": "d0213382545f8de8446a41412739f02edc9e914acceec47ccdd59e50342d7f54",
+     "role": "mailbox-domain"
+    },
+    {
+     "path": "examples/tools/targets/callback_entry.py",
+     "sha256": "581d051a65b4553b6d81124f7eb8d0dffbff0a0b979a3f2e463cfa80b01feaee",
+     "role": "bridge-binding"
+    },
+    {
+     "path": "examples/tools/targets/exchange_entry.py",
+     "sha256": "5766071bf5901024970e2384702cd96b79bf39ce1e1f678b7d4503c9937347f2",
+     "role": "public-release-binding"
+    },
+    {
+     "path": "examples/tools/targets/frame_transfer.py",
+     "sha256": "ed6d1dc22186ef5716507b3add30d1325a2fff9aa26dda020701386430946645",
+     "role": "compiled-frame-executor"
+    },
+    {
+     "path": "lib/python/slot_permission.py",
+     "sha256": "6d3f60a6decf5103c340391f6e2c225268f47fe54d071c22e8f5089e628184b8",
+     "role": "permission-semantics"
+    },
+    {
+     "path": "lib/python/slot_refinement.py",
+     "sha256": "b044e9bc45e47a9af6ceab3ec4467692e7b0f9871dd29f20538a826238778e7f",
+     "role": "closure-check"
+    },
+    {
+     "path": "llm-dlc/tools/project_exchange_entry.py",
+     "sha256": "b4c8b6d00bc53cd98de9131e59789127b2ba952ba04479166bbf1039427a8e7d",
+     "role": "release-checker"
+    },
+    {
+     "path": "verification/experiments/concurrency-proof-library/round-3/permission-job.json",
+     "sha256": "cc767b90c65cf8f7593df804e66b1439adb6b821fa370d4ea0b4eeb9d8308099",
+     "role": "permission-model-receipt"
+    },
+    {
+     "path": "verification/experiments/concurrency-proof-library/round-8/jackson.md",
+     "sha256": "aae34b92106dbb9cae7bb431bac25a6328e2bfe768db8c8806ad13ad8d64ffd7",
+     "role": "hint"
+    },
+    {
+     "path": "verification/experiments/concurrency-proof-library/round-8/mailbox-job.json",
+     "sha256": "a53ca677bde89b3dd8fe5870accca43dfa68466bee0977035d943caaba6e07d7",
+     "role": "mailbox-collector"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-5/runs/20261206-193601-pr-jackson-core-1825-review-c8705cfa/original-bindings.json",
+     "sha256": "252c2fe8ce8a56152324ecfabbcf6491095f8e4d8598264bb7ff926de7e89130",
+     "role": "original-coordinates"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/runs/20261207-065001-pr-jackson-core-1825-review-ca2f0c2f/callback-classes.zip",
+     "sha256": "0401e0e1cd0b636c238b7cdc7a93de8043f4415fad511b9b626f49f2e1e656cd",
+     "role": "original-classes"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/release-entry-question.json",
+     "sha256": "7a508904a8facb3c858bbaa3f32b9d7e5fa66e66d9bff0b70796487b7560d8fb",
+     "role": "sealed-release-domain"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/review.json",
+     "sha256": "8e04259126e9cba8f3371fbcf7d4ec5a2d73447d93a07f153c5694973afb683e",
+     "role": "sealed-release-review"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/runs/20261207-095055-pr-jackson-core-1825-review-8ec55ccb/public-release-prefixes.json.gz",
+     "sha256": "09afc507f42c6da61485a1b26a3e263a25e3333c3c5f15e5d8e86c9001b1dcdf",
+     "role": "sealed-release-graph"
+    },
+    {
+     "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/runs/20261207-095055-pr-jackson-core-1825-review-8ec55ccb/release-from-entry.json",
+     "sha256": "7df294ab503baa7198e4ba9b413f1771bb70e0bc2cb6a069fdc514f1345eae70",
+     "role": "sealed-release-qualification"
+    }
+   ],
+   "sha256": "70feea8c29317140212de47dd13b91f117004450fd75f8a3f7d7e6e728c59210"
+  }
+ },
+ "positions": [
+  {
+   "position": "jackson-recycler",
+   "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+   "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+   },
+   "workType": "shared-change",
+   "writes": [
+    "llm-dlc/tools/project_assessment.py",
+    "llm-dlc/tools/project_permission_history.py",
+    "llm-dlc/tools/project_review.py",
+    "llm-dlc/tools/test_project_permission_history.py",
+    "llm-dlc/tools/test_project_routing.py"
+   ],
+   "after": [],
+   "members": [
+    {
+     "slot": "jackson-recycler--pool-link-coverage-8",
+     "assessment": "pool-link-coverage-8",
+     "arm": "repeated-public-links-and-releases",
+     "operation": "delegate",
+     "attempt": "reassessment",
+     "mode": "ordinary",
+     "session": "fresh",
+     "view": "repeated-public-calls",
+     "of": {
+      "round": "7",
+      "slot": "jackson-recycler--pool-link-coverage-7"
+     },
+     "reason": "Round seven assumed either a preinstalled pool or an empty cell, admitted two releases, and stopped at typed entry. The new assessment binds public installation and returns so either actor can begin another invocation.",
+     "changedInputs": [
+      "The sealed two-release public entry result, original receiver and independently checked endpoints",
+      "A cyclic concrete-to-model verifier commissioned on repeated compiled offers and returns, with either occurrence of the same pool selected",
+      "Separate unrestricted-overlap and quiescent-wave registrations with exact leaf callbacks, visible exits and repeatable public invocation boundaries"
+     ],
+     "repairInformed": true
+    }
+   ],
+   "note": "Use the frozen closure check and the original repaired public methods. Register arbitrary two-actor histories and repeated quiescent waves separately with their own controls, real callback implementation and first unproved edge. Preserve earlier caller observations and read the neutral result as a reference-return proof."
+  }
+ ],
+ "planSha256": "ec3d59d5f16f6cabb78d3c706392dcfa765e140816f2fef2278c2f52ceedceb4"
+}
