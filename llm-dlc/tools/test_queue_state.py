@@ -168,6 +168,19 @@ class DurableQueue(unittest.TestCase):
             self.assertEqual([p.read_bytes().count(b"\n") for p in q.journal_files(root)], [1, 1, 1], "a file holds one line")
             self.assertFalse(list((root / q.QUEUE).parent.glob(".journal.*")), "no partial file is left")
 
+    def test_an_await_round_records_the_rounds_plan_so_its_audit_replays(self):
+        plan = "b" * 64
+        entry = {**q.new_entry("brief"), "state": "domain", "done": ["setup-start", "domain-start", "domain-land"],
+                 "runs": {"domain": "brief"}, "rounds": {"1": {"planSha256": plan}}}
+        with q.collecting() as events:
+            q.transition(entry, "await-round", "queue", "landed declaration",
+                         record={"round": "1", "planSha256": plan, "since": "2026-12-07T22:26:02Z", "phase": 0, "run": "brief"})
+        [op] = events
+        self.assertEqual(op["input"]["rounds"], {"1": {"planSha256": plan}})
+        replayed = json.loads(json.dumps(op["input"]))
+        q.transition(replayed, op["event"], op["actor"], op["reason"], **op["args"])
+        self.assertEqual(q.event_subject(replayed, op["event"]), op["result"], "the record replays to its own result")
+
     def test_old_removed_names_cannot_collapse_during_merge(self):
         gone = {**q.new_entry("sample"), "state": "removed"}
         with self.assertRaisesRegex(q.Problem, "duplicate"):

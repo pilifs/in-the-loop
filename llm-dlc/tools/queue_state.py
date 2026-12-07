@@ -855,6 +855,12 @@ def event_subject(entry, event):
     row = {k: copy.deepcopy(entry[k]) for k in ("name", "state", "done", "runs", "generation") if k in entry}
     if entry.get("disposition") == "superseded":
         row["disposition"] = "superseded"
+    if event == "await-round" and isinstance(entry.get("rounds"), dict):
+        # What the awaited round's plan was before the handoff, which the result names: without it the record of
+        # the transition could not be replayed (until 2026-12-07 it was left out, and queue_history flagged the first
+        # live await-round as differing from its rule).
+        row["rounds"] = {k: {f: r[f] for f in ("planSha256", "membersOnLine") if f in r}
+                         for k, r in entry["rounds"].items() if isinstance(r, dict)}
     if wait := entry.get("awaiting"):
         r = (entry.get("rounds") or {}).get(wait["round"]) or {}
         row["rounds"] = {wait["round"]: {k: r[k] for k in ("planSha256", "membersOnLine") if k in r}}

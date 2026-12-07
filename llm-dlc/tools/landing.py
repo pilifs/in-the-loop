@@ -572,9 +572,17 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
             files = conflicted(root)
             if r.returncode != 0 and not files:  # it failed, and not on a conflict it left: the merge's files are not regenerated
                 failed = (r.stderr or r.stdout).strip()[-600:] or f"exit {r.returncode}"
+    settled = {}
+    if files and not failed and (mine := [f for f in files if f not in dirty]):
+        # What else needs no judgment (the frozen queue log, the findings page, the test inventory) is settled by its
+        # rule, and named in the merge's words. Not a file another session has an uncommitted change in: its work.
+        with timing.stage("projections", "merge-rules"):
+            settled = merge_resolution.settle(root, mine)
+            if settled:
+                files = conflicted(root)
     if files or failed:
         with timing.stage("merge", "take-back"), sync_lock(root):
-            taken_back(root, merge, line_under(root, merge, workspace) or ours, taken)
+            taken_back(root, merge, line_under(root, merge, workspace) or ours, {**taken, **settled})
         if failed:
             raise Problem(f"the merge's generated trace files could not be regenerated (sync.py regenerate: {failed}): taken "
                           f"back, and the line is where it was")
@@ -591,6 +599,9 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
         said = ["-m", f"{len(taken)} review file(s) met that this line held only as a submission's own record, and the "
                       f"workspace {workspace}'s line publishes each: its side is taken (landing.py, submission_sides). "
                       + "; ".join(f"{path}: the line held {why}" for path, why in sorted(taken.items()))]
+    if settled:
+        said += ["-m", f"{len(settled)} file(s) that tools write met as well, and each was settled by its rule "
+                       f"(merge_resolution.py): " + "; ".join(f"{path}: {how}" for path, how in sorted(settled.items()))]
     with timing.stage("commits", "merge"):
         r = subprocess.run([sys.executable, str(sync), "commit", "-m", message[0], "-m", message[1], *said],
                            cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
@@ -609,7 +620,8 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
         # 2026-12-04 it was: an advisor's `commit --only` of a brief ended 17 seconds before this step, which then
         # took the brief out of the advisor's commit as "another session's file" and left it uncommitted. The commit
         # kept its trace manifests alone, and the next landing waited for the file.
-        foreign = [f for f in jj(root, "diff", "-r", merge, "--name-only").stdout.splitlines() if not generated(f) and f not in taken]
+        foreign = [f for f in jj(root, "diff", "-r", merge, "--name-only").stdout.splitlines()
+                   if not generated(f) and f not in taken and f not in settled]
         # A file that a commit made on top of the merge since has changed again is what that commit stands on: it
         # stays in the merge, and is said.
         stacked = set(jj(root, "diff", "--from", merge, "--to", "@-", "--name-only", snapshot=False).stdout.splitlines())
@@ -621,7 +633,7 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
     if reported:
         raise Problem(f"the merge is made but its commit reported: {reported}")
     return {"landed": "merged: the line had moved since the workspace was made", "commit": head_change(root),
-            **({"submissionReviews": sorted(taken)} if taken else {}),
+            **({"submissionReviews": sorted(taken)} if taken else {}), **({"settledByRule": settled} if settled else {}),
             **({"leftUncommitted": foreign} if foreign else {}), **({"leftInMerge": kept} if kept else {}),
             **({"dropped": dropped} if dropped else {})}
 

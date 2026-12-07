@@ -64,6 +64,11 @@ def replay(rows, snapshot=None, *, root=None):
                     raise ValueError("durable state does not follow the previous transaction")
                 for operation in row["operations"]:
                     item = copy.deepcopy(operation["input"])
+                    if operation["event"] == "await-round" and "rounds" not in item and "rounds" in operation["result"]:
+                        # Recorded before the input carried the awaited round's plan (2026-12-07): the plan the
+                        # result names is the one the entry held, since the handoff changes no round.
+                        item["rounds"] = copy.deepcopy(operation["result"]["rounds"])
+                        exceptions.append({"line": line, "name": name, "why": "an await-round recorded without its round's plan in its input (before 2026-12-07)"})
                     state.transition(item, operation["event"], operation["actor"], operation["reason"], **operation["args"])
                     if state.event_subject(item, operation["event"]) != operation["result"]:
                         raise ValueError("transition result differs from the declared rule")

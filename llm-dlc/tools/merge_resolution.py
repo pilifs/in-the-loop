@@ -24,10 +24,10 @@ changed it.
 
   python3 llm-dlc/tools/merge_resolution.py resolve [--dry-run] [--workspace PATH] [--json]
 
-`--dry-run` says what each conflicted file is and what would be done, and changes nothing. A landing takes the same
-steps it always took from here (submission_sides, the candidates page, the regeneration); the classes above that it
-does not take yet are this command's, for a merge made by hand, until the line's writer (VF-121) uses them for every
-merge.
+`--dry-run` says what each conflicted file is and what would be done, and changes nothing. A landing takes its steps
+from here too: submission_sides, the candidates page, the regeneration, and since 2026-12-07 the frozen queue log,
+the findings page and the test inventory (settle, LANDING_KINDS), which until then took a landing's merge back for a
+person to resolve by hand. The script inventory and the review candidates a landing renders after its commit.
 """
 from __future__ import annotations
 
@@ -175,6 +175,26 @@ def keep_line_candidates(root: Path, ours: str, files: list[str], *, jj=run_comm
     decisions once the landing is committed (review_candidates.at_landing, in `land`)."""
     if CANDIDATES_PAGE in files:
         jj(root, "restore", "--from", ours, "--", f"root-file:{json.dumps(CANDIDATES_PAGE)}")
+
+
+# What a landing settles by rule after the regeneration, rather than taking the merge back (since 2026-12-07).
+LANDING_KINDS = ("journal", "findings", "costs")
+
+
+def settle(root: Path, files: list[str], kinds=LANDING_KINDS) -> dict[str, str]:
+    """Of FILES still in conflict after the regeneration, settle those of KINDS by their rule. Returns each one now
+    settled with how; a file whose rule does not apply stays in conflict, untouched, for the caller."""
+    tried = {}
+    for path in files:
+        how = kind(path)
+        if how in kinds and how in MERGES:
+            if _by_tool(root, path, how)[0]:
+                tried[path] = RESOLUTIONS[how]
+        elif how in kinds and how == "costs":
+            if _rendered_costs(root)[0]:
+                tried[path] = RESOLUTIONS[how]
+    left = set(conflicted(root)) if tried else set()
+    return {path: how for path, how in tried.items() if path not in left}
 
 
 def regenerate(root: Path) -> subprocess.CompletedProcess | None:

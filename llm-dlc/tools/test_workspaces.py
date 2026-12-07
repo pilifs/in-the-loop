@@ -61,6 +61,12 @@ class ManifestUnion(unittest.TestCase):
         self.assertEqual((m["commits"][0]["commit_id"], m["logs"][a].get("withdrawn"), m["logs"][a]["url"]), ("f" * 40, "a made-up reason", None))
         # One side knows a log's address and the other does not yet: the address is kept.
         self.assertEqual(trace_publication.union(addressed, earlier)["logs"][a]["url"], "https://cdn.example.invalid/a")
+        # A snapshot one side published and no commit names is kept, with its address: it is still served there.
+        served = json.loads(json.dumps(loose))
+        served["logs"][b]["url"] = "https://cdn.example.invalid/b"
+        m = trace_publication.union(served, later)
+        self.assertEqual(sorted(m["logs"]), [a, b, c, d, "e" * 64])
+        self.assertEqual(m["logs"][b]["url"], "https://cdn.example.invalid/b")
 
     def test_a_real_disagreement_is_refused(self):
         import trace_publication

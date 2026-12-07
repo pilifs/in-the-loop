@@ -691,7 +691,9 @@ conflict, `next` still recorded its handover commit into the conflicted merge. S
 run `next` again.
 
 `single_run.py land NAME` (and the brief queue's handover, which calls the same code in `landing.py`) takes back a
-merge that conflicts in real work and says in which files. Two ways on:
+merge that conflicts in real work and says in which files. What needs no judgment it settles first, and names in the
+merge's words (since 2026-12-07): the generated trace files, and also the frozen queue log, the entries of
+`verification/findings.md` and `lib/tests/costs.json` (`merge_resolution.py`, `settledByRule` in its result). Two ways on:
 
 - **Have the session that wrote the work rebuild on the line as it is now.** This is the default: it knows what
   both sides meant. Its run is continued (`single_run.py start NAME`), it brings its own line onto the default
