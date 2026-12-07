@@ -52,6 +52,8 @@ import uuid
 from pathlib import Path
 
 import agent_client
+import policy_client
+import redactor
 
 REPO = Path(__file__).resolve().parents[2]
 NAME = re.compile(r"[a-z][a-z0-9-]{0,39}")
@@ -92,12 +94,11 @@ def read(path: Path, default=None):
         return default
 
 
-def findings(text: str) -> list[str]:
-    """What the project's redaction rules find in TEXT, masked: what they would remove, and what they would put
-    to a person. Either refuses a text that is about to leave the machine."""
-    import sync  # the redactor with this machine's literals; heavy, so only when something is sent
-    redact = sync.Redactor()
-    return [*redact.leaks(text), *redact.review(text)]
+def findings(text: str, policy: redactor.Redactor | None = None) -> list[str]:
+    """Masked reasons to refuse an outgoing question or answer, under this machine's actual policy."""
+    if policy is None:
+        return policy_client.findings(text)
+    return [*policy.leaks(text), *policy.review(text)]
 
 
 def run_turn(argv: list[str], cwd: Path, timeout: float, last: Path) -> dict:

@@ -1,6 +1,9 @@
 """Bounded dispatch for the contiguous Proof Workflow entries at the head of the watcher's queue."""
 from __future__ import annotations
 
+import queue_state
+import run_record
+
 import contextlib
 import hashlib
 import json
@@ -20,6 +23,9 @@ import dead_letter
 import families
 import proving
 import rounds
+import project_routing
+import run_common
+import worker_view
 
 STAGES = ("generate", "setup", "domain")
 # The spend cap (`maxSpendCents`) is held against what the phases' turns reported (session_costs.py, through the
@@ -325,8 +331,8 @@ def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
 
 def stamp(entry, pair, tools):
     if "generation" not in entry:
-        entry["toolRevision"] = tools
-        entry["generation"] = digest([entry["project"], pair.get("before"), pair.get("after"), tools, entry.get("profile", [])])
+        queue_state.update_entry(entry, toolRevision=tools)
+        queue_state.assign_generation(entry, digest([entry["project"], pair.get("before"), pair.get("after"), tools, entry.get("profile", [])]))
 
 
 def registered_questions(root, entry, brief):
@@ -336,7 +342,6 @@ def registered_questions(root, entry, brief):
     if pair.get("blocker"):
         return {"firstBlocker": pair["blocker"], "questions": []}
     if pair.get("routingSha256"):
-        import project_routing
         decision = project_routing.checked(directory, pair)
         if decision["decision"] == "open":
             return {"questions": [], "routingSha256": pair["routingSha256"], "firstBlocker": decision["firstBlocker"]}
@@ -390,7 +395,6 @@ def handoff(root, entry):
         if bound["revisions"] != {"parent": pair["before"], "fix": pair["after"]} or bound["url"] != pair["url"]:
             return None, "the setup handoff belongs to a different comparison"
         if pair.get("routingSha256"):
-            import project_routing
             decision = project_routing.checked(directory, pair)
             if decision["decision"] == "scope":
                 return None, SCOPE_NOTE
@@ -461,7 +465,6 @@ def snapshot(root, rows, run_state, steps, settings, now, awaited=None, phase=No
             # Not a slot it holds and not a start: the entries behind it stay eligible (choose skips a row with a reason).
             why = awaited(entry)
         if stage == "setup" and edge == "start" and not why:
-            import project_routing
             directory = root / entry["project"]
             pair = json.loads((directory / "comparison.json").read_bytes())
             decision = project_routing.checked(directory, pair)
@@ -470,7 +473,7 @@ def snapshot(root, rows, run_state, steps, settings, now, awaited=None, phase=No
         if stage == "domain" and edge == "start" and not why:
             _, why = handoff(root, entry)
             if not why:
-                entry.setdefault("readySince", now())
+                queue_state.mark_ready(entry, now())
             elif why != SCOPE_NOTE:
                 blocker = "handoff"
         work.append(dict(case=entry["project"], name=entry["name"], stage=stage, age=entry.get("readySince") or entry.get("added") or str(i),
@@ -496,7 +499,6 @@ def marker(entry, root, kind):
             # What its checkout hides (worker_view.py), for a view that asks to narrow: since 2026-12-06 no other
             # does. It goes to the run's start beside the scope and never into it: the scope is written into the
             # worker's own checkout, and must not list what the worker is not shown.
-            import worker_view
             try:
                 scope["viewTree"] = worker_view.hidden(root, entry)
             except (worker_view.Problem, OSError) as exc:
@@ -509,7 +511,6 @@ def marker(entry, root, kind):
 def event(root, entry, action, stage, run, **fields):
     import immutable
     # A single generation may park on several distinct readiness operations.
-    import run_common
     # An event is committed with its case: a blocker's words name files relative to the checkout, or with `~`.
     fields = run_common.portable_value(fields, root)
     payload = {"schema": "proof-line-event/v1", "case": entry["project"], "generation": entry["generation"],
@@ -601,7 +602,7 @@ def owe(entry, run, kind, why, *, legs=None, at=None):
     time (the notes step's return of a landed setup), and not again when the run is continued."""
     owed = owed_of(entry, run)
     asked = [*(owed.get("asked") or []), *([{"kind": kind, "why": why, "at": at, "by": "notes"}] if at is not None else [])]
-    entry["owed"] = {**owed, "asked": asked, "pending": {"kind": kind, "why": why, **({"legs": legs} if legs is not None else {})}}
+    queue_state.update_entry(entry, owed={**owed, "asked": asked, "pending": {"kind": kind, "why": why, **({"legs": legs} if legs is not None else {})}})
 
 
 def counted(entry, run, legs, at):
@@ -617,7 +618,7 @@ def counted(entry, run, legs, at):
         row["legs"] = legs
     else:
         rows.append({"kind": pending["kind"], "why": pending["why"], "legs": legs, "at": at})
-    entry["owed"] = {"run": run, "asked": rows}
+    queue_state.update_entry(entry, owed={"run": run, "asked": rows})
     return {"kind": pending["kind"], "why": pending["why"]}
 
 
@@ -686,7 +687,7 @@ class _Admission:
                 saved = entry.get("jobCheckpoint")
                 if saved and legs > saved["legs"]:
                     # A restart after the case took its workspace back.
-                    entry.pop("jobCheckpoint")
+                    queue_state.discard_field(entry, "jobCheckpoint")
                 # A start may have succeeded just before its event was committed or the ledger
                 # saved. The per-leg intent and the run's new leg together prove the admission.
                 operation = f"owner-{legs - 1}"
@@ -701,8 +702,8 @@ class _Admission:
                                          turn=(self.data.get("families") or {}).get("epoch"))
             if "generation" not in entry:
                 pair = json.loads((self.root / entry["project"] / "comparison.json").read_bytes())
-                entry["profile"] = [{"path": p, "sha256": immutable.digest((self.root / p).read_bytes())}
-                                    for p in pair.get("projectHints", [])]
+                queue_state.update_entry(entry, profile=[{"path": p, "sha256": immutable.digest((self.root / p).read_bytes())}
+                                    for p in pair.get("projectHints", [])])
                 stamp(entry, pair, tools or self.api.landing.commit_id(self.root, "@-"))
             if entry.get("parked") and hasattr(self.budget, "legs"):
                 key, run = entry["parked"]["key"], entry["parked"]["run"]
@@ -712,8 +713,8 @@ class _Admission:
                     saved = event(self.root, entry, "resume", "domain", run, operation=key)
                     self.api.commit(self.root, [saved], "Recover the resumed project phase", run)
                     charge_admission(ledger, policy, run, key, "domain", at=self.clock(), epoch=self.epoch and self.epoch())
-                    entry.pop("resumeReady", None)
-                    del entry["parked"]
+                    queue_state.discard_field(entry, "resumeReady", None)
+                    queue_state.discard_field(entry, "parked")
 
     def apply_handoff(self, entries, acknowledge, parked, resume):
         """Apply a watcher’s command to its exact generation. Return true for a previously completed resume."""
@@ -736,7 +737,7 @@ class _Admission:
                 raise ValueError("parking requires the domain run and an exact readiness key")
             if not self.budget.owns(key, target["project"]):
                 raise ValueError("the requested operation belongs to a different comparison")
-            target["parked"] = {"key": key, "run": run}
+            queue_state.update_entry(target, parked={"key": key, "run": run})
             saved = event(self.root, target, "park", stage, run, operation=key)
             self.api.commit(self.root, [saved], "Park a project on its own prerequisite", f"{run} awaits readiness {key}.")
             self.budget.release(run)
@@ -744,12 +745,12 @@ class _Admission:
             key = resume[2]
             if target.get("parked") != {"key": key, "run": run} or not self.budget.ready(key):
                 raise ValueError("this parked run has no matching published readiness receipt")
-            target["resumeReady"] = key
+            queue_state.update_entry(target, resumeReady=key)
         else:
-            target["finished"] = [run, token]
+            queue_state.update_entry(target, finished=[run, token])
             # A landing somebody asked for, of the run as it stands: the notes step sends no such setup back
             # (brief_queue.step), since its answer would be the same word again, without end.
-            target["asIs"] = {"run": run, "legs": self.budget.legs(run) if hasattr(self.budget, "legs") else None, "at": self.clock()}
+            queue_state.update_entry(target, asIs={"run": run, "legs": self.budget.legs(run) if hasattr(self.budget, "legs") else None, "at": self.clock()})
         return False
 
     def stopped_phase_reader(self, policy):
@@ -808,9 +809,9 @@ class _Admission:
                 # What it declared it writes, and the positions it comes after: it waits, and holds nobody up.
                 row["why"], held = held_for_scope(self.data, e)
                 if held:
-                    e["scopeHeld"] = held
+                    queue_state.update_entry(e, scopeHeld=held)
                 else:
-                    e.pop("scopeHeld", None)
+                    queue_state.discard_field(e, "scopeHeld", None)
             acquiring = row["due"] == "domain-start" or row.get("resume") or e.get("resumeReady")
             if row["stage"] == "domain" and acquiring and not row["why"] and proving.key_of(e):
                 # Its proving session has one turn at a time: it waits in the session's inbox, and holds nobody up.
@@ -819,13 +820,13 @@ class _Admission:
                 legs = self.budget.legs(row["run"])
                 if e.get("ownerReadyLeg") != legs:
                     self.budget.release(row["run"])
-                    e["ownerReadyLeg"] = legs
+                    queue_state.update_entry(e, ownerReadyLeg=legs)
             if row["waiting"] or row["attention"]:
                 # No agent is at work for it: it gives its session reservation back, once, and keeps its case open.
                 key = "waiting" if row["waiting"] else "attention"
                 legs = self.budget.legs(row["run"]) if hasattr(self.budget, "legs") else None
                 if (e.get(key) or {}).get("run") != row["run"] or e[key].get("legs") != legs:
-                    e[key] = {"run": row["run"], "since": self.clock(), "legs": legs, "why": row["why"]}
+                    queue_state.update_entry(e, **{key: {"run": row["run"], "since": self.clock(), "legs": legs, "why": row["why"]}})
                     self.budget.release(row["run"])
                 self.report.setdefault(key, {})[e["name"]] = row["why"]
             elif row["why"] and row.get("blocker") and set_aside(e, row["blocker"], row["stage"], row["due"], row["why"]):
@@ -844,8 +845,8 @@ class _Admission:
         refused = phases_of(ledger).setdefault(run, {"stage": kind, "reservedCents": 0, "admissions": 0})
         refused.update(open=False, awaiting="decision", refused={"at": self.api.now(), "why": why})
         for key in ("waiting", "attention"):
-            entry.pop(key, None)
-        entry["finished"] = [run, entry["generation"]]  # when it is asked again, its landing is what is due
+            queue_state.discard_field(entry, key, None)
+        queue_state.update_entry(entry, finished=[run, entry["generation"]])  # when it is asked again, its landing is what is due
         self.report.setdefault("refusedLandings", []).append({"name": entry["name"], "run": run, "stage": kind, "why": why})
         self.report["spend"] = settle_spend(ledger, self.budget, policy)
         # Whether the landing's refusal can be asked again without landing: only then does a later
@@ -872,7 +873,7 @@ class _Admission:
         with getattr(self.api, "following_landing", _untimed)(self.root, run) as timed, timed("commits", "phase-event"):
             self.api.commit(self.root, [recorded], "Record the completed project phase", f"{run} finished its pinned {kind} phase.")
         for key in ("finished", "waiting", "attention", "jobCheckpoint", "ownerReadyLeg"):
-            entry.pop(key, None)
+            queue_state.discard_field(entry, key, None)
         if kind == "domain" and (key := proving.key_of(entry)):
             # The turn has landed. A fork whose round was sealed or abandoned, or whose brief ended, while
             # this turn was open could not be ended then: it is ended now (proving.overdue).
@@ -887,16 +888,17 @@ class _Admission:
 
     def freeze_child(self, entry, questions):
         child = next(e for e in self.data["entries"] if e["name"] == entry["queued"])
-        child.update(generation=entry["generation"], toolRevision=entry["toolRevision"], profile=entry.get("profile", []))
+        queue_state.assign_generation(child, entry["generation"])
+        queue_state.update_entry(child, toolRevision=entry["toolRevision"], profile=entry.get("profile", []))
         # The generated brief's entry carries the same case on: it keeps the family, the membership of a
         # round, the declared write scope and the view of the entry that generated it.
         from copy import deepcopy
         for key in ("family", "member", "work", "view"):
             if entry.get(key) is not None:
-                child[key] = deepcopy(entry[key])
+                queue_state.update_entry(child, **{key: deepcopy(entry[key])})
         if entry.get("supersededBy"):
-            child["supersededBy"] = entry["supersededBy"]
-        child["briefSha256"] = hashlib.sha256((self.root / child["copy"]).read_bytes()).hexdigest()
+            queue_state.update_entry(child, supersededBy=entry["supersededBy"])
+        queue_state.update_entry(child, briefSha256=hashlib.sha256((self.root / child["copy"]).read_bytes()).hexdigest())
         recorded = event(self.root, child, "freeze", "generate", entry["runs"].get("generate", entry["name"]), briefSha256=child["briefSha256"])
         frozen = Path(recorded).parent / "brief.md"
         immutable.publish(self.root / frozen, (self.root / child["copy"]).read_bytes())
@@ -920,25 +922,21 @@ class _Admission:
                    f"{run} is continued for what its setup still owes ({pending['kind']}): {pending['why']}" if pending else
                    f"{run} continues its registered PR work." if row.get("ownerContinue") else
                    f"{run} reads what its jobs returned.")
-        entry.pop("ownerReadyLeg", None)
-        checkpoint = entry.pop("jobCheckpoint", None)
-        entry.pop("asIs", None)   # a landing asked for the run as it stood: this leg's is another
+        queue_state.discard_field(entry, "ownerReadyLeg", None)
+        checkpoint = queue_state.discard_field(entry, "jobCheckpoint", None)
+        queue_state.discard_field(entry, "asIs", None)   # a landing asked for the run as it stood: this leg's is another
         if pending:
             pending = counted(entry, run, legs, self.api.now())
             self.report.setdefault("owed", {})[entry["name"]] = pending
             if hasattr(self.api, "log"):
                 self.api.log(self.root, "setup-continued", entry["name"], run=run, owed=pending["kind"], why=pending["why"], leg=legs + 1)
-        entry.setdefault("continued", []).append({"run": run, "at": self.api.now(),
+        queue_state.phase_log(entry, "continued").append({"run": run, "at": self.api.now(),
                                                   **({"fromJobCheckpoint": checkpoint} if checkpoint else {}),
                                                   **({"ownerRequested": True} if row.get("ownerContinue") else {}),
-                                                  "after": (entry.pop("waiting", None) or {}).get("why") or (pending or {}).get("why")})
+                                                  "after": (queue_state.discard_field(entry, "waiting", None) or {}).get("why") or (pending or {}).get("why")})
         return continuation
 
     def start_phase(self, entry, row, kind, run, events, settings):
-        remembered = {k: self.data.get(k) for k in ("lastSession", "lastSessions", "lastSessionClient", "lastGenerateSession")}
-        # Project sessions are exclusive. A product brief resumes its own last session.
-        from copy import deepcopy
-        remembered = deepcopy(remembered)
         if kind == "domain" and (key := proving.key_of(entry)):
             # A turn that will never land left its work in the session's workspace: this one starts a
             # new session in a fresh workspace, with nothing of it underneath (proving.prepare).
@@ -957,7 +955,7 @@ class _Admission:
             raise ValueError(f"{entry['name']} would start its {kind} phase on other settings than its membership "
                              f"resolved ({'; '.join(differs)}): nothing is started. `brief_queue.py rounds` shows "
                              f"the resolved settings")
-        try:
+        with queue_state.preserve_session_history(self.data):
             out = self.api.step(self.root, self.data, entry, starts_with, row["due"], False) or {}
             if kind == "domain" and (key := proving.key_of(entry)):
                 # A step that names no session found the run there already: its own record says which.
@@ -968,13 +966,7 @@ class _Admission:
                 origin = out.get("provingStart") or (self.api.proving_origin(self.root, run) if hasattr(self.api, "proving_origin") else None)
                 proving.began(self.data, key, entry, run, session, client=starts_with.get("client"), family=families.key_of(entry),
                               at=self.clock(), workspace=starts_with.get("workspace"), origin=origin)
-        finally:
-            for key, value in remembered.items():
-                if value is None:
-                    self.data.pop(key, None)
-                else:
-                    self.data[key] = value
-        entry["done"].append(row["due"])
+        queue_state.transition(entry, "step-finished", "queue", "project phase started", step=row["due"])
         recorded = event(self.root, entry, "start", kind, run, **events)
         self.api.commit(self.root, [recorded], "Record the admitted project phase",
                    f"{run} owns the {kind} phase of its pinned comparison.")
@@ -987,7 +979,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
     on, which is the active family's; without it, the entries at the head of the queue, as before families."""
     report = {"workflow": "Proof Workflow", "startedRuns": [], "steps": [], "done": [], "blocked": {}}
     policy = {**DEFAULTS, **data["assembly"]}  # a policy stored before a control existed takes that control's default
-    report["spend"] = settle_spend(data.setdefault("assemblyLedger", {}), budget, policy)
+    report["spend"] = settle_spend(queue_state.assembly_ledger(data), budget, policy)
     if acknowledge:
         run, generation = acknowledge
         for e in data["entries"]:
@@ -1014,7 +1006,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         if sync:
             sync(data)  # saved, with what another command changed meanwhile: nothing of the queue is held across this
         policy = {**DEFAULTS, **data["assembly"]}
-        ledger = data.setdefault("assemblyLedger", {})
+        ledger = queue_state.assembly_ledger(data)
         member = only(data) if only else None
         close_wave(data, ledger, policy, clock, member)
         if recheck:
@@ -1029,7 +1021,8 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
             s + "-start" in e["done"] and s + "-land" not in e["done"] for s in STAGES) and "domain-land" not in e["done"]]
         if obsolete:
             for e in obsolete:
-                e.update(state="removed", disposition="superseded", ended=api.now())
+                queue_state.transition(e, "remove", "queue", "superseded")
+                queue_state.update_entry(e, disposition="superseded", ended=api.now())
                 path = event(root, e, "superseded", "queue", e["name"], successor=e["supersededBy"])
                 api.commit(root, [path], "Retain the superseded project generation", e["supersededBy"])
             continue
@@ -1056,10 +1049,11 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         if boundary:
             entry, due = boundary
             if due == "complete":
-                entry["state"], entry["ended"] = "done", api.now()
+                queue_state.transition(entry, "complete", "queue", "project complete")
+                queue_state.update_entry(entry, ended=api.now())
                 report["done"].append(entry["name"])
                 if settings(entry).get("holdAfter") == "yes" and not data.get("hold"):
-                    data["hold"] = {"since": api.now(), "by": entry["name"], "reason": "holdAfter"}
+                    queue_state.transition(data, "hold", "queue", "holdAfter", record={"since": api.now(), "by": entry["name"], "reason": "holdAfter", "source": "holdAfter"})
                 continue
             landing = due.endswith("-land")
             try:
@@ -1072,7 +1066,8 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                 stop, failed = {"problem": str(exc)}, True
             if stop:
                 why = stop["problem"] if failed else str(stop)
-                report["blocked"][entry["name"]] = entry["problem"] = why
+                queue_state.update_entry(entry, problem=why)
+                report["blocked"][entry["name"]] = why
                 skipped.add((entry["name"], due))
                 if failed and landing:
                     dispatch.refused_landing(entry, due, why, ledger, policy, aside)
@@ -1081,9 +1076,9 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     # line's sake (a checkpoint the remote refused) is asked again where it is, at the next poll.
                     set_aside(entry, "step", due, due, why)
                 continue
-            entry["done"].append(due)
+            queue_state.transition(entry, "step-finished", "queue", "project step finished", step=due)
             for key in ("problem", "retries"):
-                entry.pop(key, None)
+                queue_state.discard_field(entry, key, None)
             if landing:
                 dispatch.finished_landing(entry, due, ledger, policy)
             if due == "brief" and entry.get("queued"):
@@ -1178,27 +1173,29 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     out = api.run_tool(root, "start", run)
                     saved = event(root, entry, "resume", kind, run, operation=key)
                     api.commit(root, [saved], "Record the resumed project phase", run)
-                    entry.pop("jobCheckpoint", None)
-                    del entry["resumeReady"], entry["parked"]
+                    queue_state.discard_field(entry, "jobCheckpoint", None)
+                    queue_state.discard_field(entry, "resumeReady")
+                    queue_state.discard_field(entry, "parked")
                 else:
                     dispatch.start_phase(entry, row, kind, run, events, settings)
         except (api.Problem, ValueError, OSError) as exc:
             if api.run_state(root, run) == "none":
                 budget.release(run)
             why = str(exc)
-            report["blocked"][entry["name"]] = entry["problem"] = why
+            queue_state.update_entry(entry, problem=why)
+            report["blocked"][entry["name"]] = why
             skipped.add((row["name"], row["due"]))
             # A start that fails the same way poll after poll is a blocker with a name, not a wait: after RETRIES
             # more tries its entry is set aside, and the queue reaches what is behind it.
             failures = entry.get("startFailures") or {}
             failures = {"due": row["due"], "why": why, "n": failures.get("n", 0) + 1 if (failures.get("due"), failures.get("why")) == (row["due"], why) else 1}
-            entry["startFailures"] = failures
+            queue_state.update_entry(entry, startFailures=failures)
             if failures["n"] > dead_letter.RETRIES and api.run_state(root, run) == "none":
-                entry.pop("startFailures")
+                queue_state.discard_field(entry, "startFailures")
                 set_aside(entry, "start", kind, row["due"], why, run)
             continue
-        entry.pop("startFailures", None)
-        entry.pop("attention", None)
+        queue_state.discard_field(entry, "startFailures", None)
+        queue_state.discard_field(entry, "attention", None)
         batch = None
         if per_batch:
             batch = row.get("batch")
@@ -1206,7 +1203,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                          family=families.key_of(entry), turn=(data.get("families") or {}).get("epoch"))
         report["startedRuns"].append({"case": entry["project"], "stage": kind, "run": run, "generation": entry["generation"],
                                       **({"continued": continuation} if row.get("resume") else {})})
-    ledger = data.setdefault("assemblyLedger", {})
+    ledger = queue_state.assembly_ledger(data)
     close_wave(data, ledger, policy, clock, only(data) if only else None)
     report["spend"] = settle_spend(ledger, budget, policy)
     if sync:
@@ -1270,8 +1267,7 @@ def run_spent(root, run):
     "turns", "unknownTurns"}, or None while no turn of it is on record. A run from before that record has its
     cycles' costs alone, where the watcher was asked about a cycle."""
     import session_costs
-    import single_run
-    state = single_run.Run(Path(root), run)
+    state = run_record.Run(Path(root), run)
     said = session_costs.spent(state.dir)
     if said:
         return {"cents": said["cents"], "turns": said["turns"], "unknownTurns": said["unknownTurns"], "basis": "the run's turns",
@@ -1313,8 +1309,7 @@ class HostBudget:
         return run_spent(self.root, run)
 
     def legs(self, run):
-        import single_run
-        return len(single_run.Run(self.root, run).read().get("legs", []))
+        return len(run_record.Run(self.root, run).read().get("legs", []))
 
     # The states of a job (jobs/lifecycle.py) that still move by themselves: the phase that submitted it waits.
     # A job that is blocked, held, unschedulable or invalid will not start as things are, and one that is collected
@@ -1354,9 +1349,8 @@ class HostBudget:
     def workspace_head(self, run):
         """The commit the run's workspace stands on, where its jobs are committed; None when the run names no
         workspace or the workspace is gone (a landed run's). Raises when jj cannot say."""
-        import single_run
         import subprocess
-        workspace = single_run.Run(self.root, run).read().get("workspace")
+        workspace = run_record.Run(self.root, run).read().get("workspace")
         if not workspace or not (self.root / ".jj").exists():
             return None
         known = subprocess.run(["jj", "--ignore-working-copy", "workspace", "list", "-T", 'name ++ "\n"'], cwd=self.root,

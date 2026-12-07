@@ -61,7 +61,7 @@ class ProtocolEvidence(unittest.TestCase):
                      "job": {"spec": {"case": "case", "batch": {"id": "batch", "row": "row"}}}, "outputs": outputs})
                 review = {"revisions": revisions, "metrics": {"proofAdmissions": 0}}
                 view = {"jobs": [{"id": job, "state": "collected", "result": {"where": "here"}}]}
-                with patch("project_assessment.original_bytes", side_effect=lambda r, rev, path: (r / path).read_bytes()):
+                with patch("project_protocol.original_bytes", side_effect=lambda r, rev, path: (r / path).read_bytes()):
                     if len(places) == 2:
                         with self.assertRaisesRegex(project_pr.Problem, "two execution records"):
                             attach(root, pair, review, view)

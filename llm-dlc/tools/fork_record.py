@@ -70,6 +70,10 @@ Paths in a record are relative to the repository. Standard library and this fold
 """
 from __future__ import annotations
 
+import queue_state
+
+import run_record
+
 import argparse
 import contextlib
 import fcntl
@@ -90,6 +94,10 @@ from pathlib import Path
 import dead_letter
 import families
 import run_common
+import agent_client
+import proof_line
+import proving
+import session_costs
 
 REPO = Path(__file__).resolve().parents[2]
 FOLDER = "llm-dlc/loops/forks"
@@ -425,7 +433,6 @@ def sessions_of(data: dict, family: str) -> list[dict]:
 def flag_of(data: dict, row: dict) -> dict | None:
     """Why a session is flagged by its provider, or None: proving.flag_of when it is there, else the session's own
     `flagged` row, else a `flags` row of its key (the records from before the `sessions` list)."""
-    import proving
     reader = getattr(proving, "flag_of", None)
     if reader is not None:
         try:
@@ -456,9 +463,8 @@ class _Records:
         if not name:
             return {}
         if name not in self._runs:
-            import single_run
             try:
-                self._runs[name] = single_run.Run(self.home, name).read()
+                self._runs[name] = run_record.Run(self.home, name).read()
             except Exception:  # noqa: BLE001: a run with no record here has none
                 self._runs[name] = {}
         return self._runs[name]
@@ -488,7 +494,6 @@ class _Records:
         it (`Codex thread T carries session S.`, feature-loop.sh), else its own binding where it ran. A run of the
         case that another session carried (an earlier leg, before a flag) says nothing of this one: until 2026-12-06
         the first thread any of the runs named was taken, and `ask` would have forked it."""
-        import agent_client
         import loop_stats
         for record in runs:
             if record.get("session") != session:
@@ -512,7 +517,6 @@ class _Records:
         return None
 
     def cost(self, runs: list[str]) -> dict | None:
-        import session_costs
         total = {"usd": 0.0, "turns": 0, "unknown": 0, "runs": 0}
         for name in dict.fromkeys(runs):
             said = session_costs.spent(self.run_dir(name))
@@ -734,7 +738,6 @@ def _domain_trace(root: Path, project: str, client: str | None) -> dict | None:
     Codex traces under its thread's: the one trace made in the case's own workspace (proof_line.py names it for the
     case's folder), by the run's client, whose first text is the domain phase's (`Complete the Proof Workflow
     for`, llm-dlc/loops/domain-prompt-project.md). None unless exactly one fits."""
-    import proof_line
     workspace = "proof-line-" + proof_line.digest(project)[:18]
     try:
         words = (root / "llm-dlc/loops/domain-prompt-project.md").read_text().split("## First text", 1)[1].strip().split("{brief}", 1)[0]
@@ -1080,7 +1083,6 @@ def count_questions(root, data: dict, family: str, *, home=None) -> list[dict]:
     no run is in no run's cost, and `check` says so. Its cost counts when it is a finite number, nought or more
     (usd_of); anything else is a turn of unknown cost. The rows are read from the case's folder on ROOT and from
     the folder the run works in, where a turn that has not landed has them, as regular files only (_case_file)."""
-    import session_costs
     records = _Records(root, home, data, family)
     turns = [(t["project"], t["run"]) for row in sessions_of(records.data, family) for t in row.get("turns") or []
              if isinstance(t, dict) and t.get("project") and t.get("run")]
@@ -1439,8 +1441,6 @@ def _clear(root: Path, made: dict, protected: set[str]) -> None:
     transcript), a log the client kept of the question's thread, the ask's own folder, and the note. PROTECTED are
     the sessions and threads the family's record names: nothing of theirs is removed, whatever a note says. A client
     of a killed ask that is still at work is ended first."""
-    import agent_client
-    import session_costs
     state = _ask_state(root)
     new, past, work = made.get("new"), made.get("past"), made.get("work")
     work = state / work if isinstance(work, str) and re.fullmatch(r"ask-[0-9a-f-]{36}", work) else None
@@ -1529,8 +1529,6 @@ def _ask_claude(root: Path, past: str, prompt: str, model: str | None, effort: s
     is forked as it is, and only when there is none is the newest one of another folder copied in for the turn.
     Every transcript of PAST that was on the machine before is the same bytes afterwards, which is what `unchanged`
     says."""
-    import agent_client
-    import session_costs
     here = session_costs.transcript(root, past).parent
     own, new = here / f"{past}.jsonl", made["new"]
     started = time.monotonic()
@@ -1599,7 +1597,6 @@ def _token_price(usage: dict | None, before: dict | None, model: str | None) -> 
     if not usage or not before or not model:
         return None
     try:
-        import agent_client
         import metrics
         was = agent_client.usage_of(before)
         keys = ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens")
@@ -1616,7 +1613,6 @@ def _token_price(usage: dict | None, before: dict | None, model: str | None) -> 
 
 def _binding_file(root: Path, past: str, workspace: str | None) -> Path | None:
     """The file that binds the session PAST to its Codex thread: in this checkout, or in the workspace it ran in."""
-    import agent_client
     places = [root]
     if workspace and (root / ".jj").exists() and not os.environ.get("AGENT_CLIENT_STATE"):
         try:
@@ -1654,7 +1650,6 @@ def _codex_thread(root: Path, past: str, state: dict) -> tuple[str, Path | None,
 def _ask_codex(root: Path, past: str, thread: str, binding: Path | None, bound: dict | None, prompt: str, model: str | None,
                effort: str | None, timeout: float, made: dict, protected: set[str]) -> dict:
     """One turn of an ephemeral, read-only fork of the Codex thread the session PAST is bound to."""
-    import agent_client
     started, began = time.monotonic(), time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())
     log = agent_client.rollout_of(thread)
     before = {"thread": _sha(log) if log else None, "binding": _sha(binding) if binding else None}
@@ -1734,17 +1729,16 @@ def _queue_data(root: Path) -> dict:
     """The queue's file for an ask that was given none. In a jj workspace of the repository it is the watcher's
     checkout's, and it must be read: it is what says whether a session is flagged, and an ask that could not read it
     went on as if none were (until 2026-12-06). A folder that is no workspace (a test's) has its own file, or none."""
-    import brief_queue
     if not (root / ".jj").exists():
         try:
-            return brief_queue.read(root) if (root / brief_queue.QUEUE).is_file() else {}
+            return queue_state.read(root) if (root / queue_state.QUEUE).is_file() else {}
         except Exception:  # noqa: BLE001
             return {}
     try:
-        home = Path(brief_queue.watcher_root(root))
-        if not (home / brief_queue.QUEUE).is_file():
-            raise OSError(f"{brief_queue.QUEUE} is not in the watcher's checkout")
-        return brief_queue.read(home)
+        home = Path(queue_state.watcher_root(root))
+        if not (home / queue_state.QUEUE).is_file():
+            raise OSError(f"{queue_state.QUEUE} is not in the watcher's checkout")
+        return queue_state.read(home)
     except Exception as exc:  # noqa: BLE001: whatever kept it from being read, the answer is the same
         raise Problem(f"cannot tell whether the session is flagged: the queue's file of this repository could not be read "
                       f"({_said(exc, root)}). No question is put to a session the queue cannot vouch for") from None
@@ -1754,7 +1748,6 @@ def asking_run(data: dict, case: str | None) -> str | None:
     """The run that asks, for a question from the case folder CASE: the domain run of the one entry of the queue
     whose project is that folder and whose domain phase is open (started, not landed) and, for a case of a proving
     session, has the session's turn. None when no one entry can be told: the question is then in no run's cost."""
-    import proving
     if not case:
         return None
     fits = []
@@ -1826,7 +1819,6 @@ def ask(root, family: str, session: str, question: str, *, case: str | None = No
     # What no ask may remove, whatever a note says: the sessions and threads the family's record names.
     protected = {name for name in _named(text)} | {str(t) for name in _named(text) if (b := _block(text, name))
                                                     and (t := _state_of(text[b[0]:b[1]]).get("thread"))}
-    import agent_client
     with _one_at_a_time(root):
         _sweep(root, protected)
         new = str(uuid.uuid4())
@@ -1918,17 +1910,15 @@ def seed(root, family: str, parent: str, rounds, held=(), *, text: str | None = 
 
 def _home(repo: Path) -> Path:
     """The watcher's checkout of this repository, which has the queue's file and the runs' directories."""
-    import brief_queue
     try:
-        return Path(brief_queue.watcher_root(repo))
+        return Path(queue_state.watcher_root(repo))
     except Exception:  # noqa: BLE001: a checkout that cannot say is its own
         return repo
 
 
 def _data(home: Path) -> dict:
-    import brief_queue
     try:
-        return brief_queue.read(home)
+        return queue_state.read(home)
     except Exception:  # noqa: BLE001: no queue here: the record is read by itself
         return {}
 

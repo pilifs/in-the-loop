@@ -22,13 +22,15 @@ session, client, model, what it was forked from, and each leg's start, end and e
 the run was for) and the record above (parentage). A run from before the record is there in full all the same:
 its rows say `reconstructed`. What no record holds is `None`, never a guess.
 
-Standard library only. It reads; `note` and `primary` change the dictionary they are given and nothing else.
+It reads the queue store; `note` and `primary` change the dictionary they are given and nothing else.
 """
 from __future__ import annotations
 
 import json
 import re
 from pathlib import Path
+
+import queue_state
 
 KEY = "sessions"
 PHASES = ("generate", "setup", "domain")
@@ -43,7 +45,7 @@ def note(data: dict, session: str | None, *, client: str, kind: str | None, entr
     """A start the queue made: SESSION works ENTRY's PHASE as RUN from AT. With PARENT, the session is a fork of it."""
     if not session:
         return None
-    row = data.setdefault(KEY, {}).setdefault(session, {"client": client, "kind": kind, "primary": False, "parent": None,
+    row = queue_state.worked_sessions(data).setdefault(session, {"client": client, "kind": kind, "primary": False, "parent": None,
                                                         "forkedAt": None, "first": at, "worked": []})
     if parent and not row.get("parent"):
         row.update(parent=parent, forkedAt=forked_at)

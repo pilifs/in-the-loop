@@ -142,7 +142,7 @@ class Fixture(unittest.TestCase):
         self.a_run(RUN_B, [2.0])
         self.data = {
             "entries": [
-                {"name": PARENT, "state": "running", "rounds": {"4": {"state": "released"}}},
+                {"name": PARENT, "state": "domain", "rounds": {"4": {"state": "released"}}},
                 self.entry(RUN_A, CASE_A, "widget--order-1"), self.entry(RUN_B, CASE_B, "gadget--order-1")],
             "proving": {KEY: {"client": "claude", "family": FAMILY, "workspace": WORKSPACE, "generation": 0, "since": "2026-12-07T10:00:00Z",
                               "session": FORK, "turns": [], "sessions": [self.session(FORK)]}},
@@ -1147,20 +1147,20 @@ class QuestionsAfterTheReview(Asking):
         import proving
         (self.root / ".jj").mkdir()   # a jj workspace of the repository: the queue's file is the watcher's checkout's
         refused = dict(findings=lambda text: ["a made-up finding"])   # an ask that gets as far as its text is refused there: nothing starts
-        with mock.patch.object(brief_queue, "watcher_root", side_effect=brief_queue.Problem("cannot locate the default workspace")), \
+        with mock.patch.object(fork_record.queue_state, "watcher_root", side_effect=brief_queue.Problem("cannot locate the default workspace")), \
                 self.assertRaisesRegex(fork_record.Problem, "cannot tell whether the session is flagged: the queue's file of this repository could not be read"):
             fork_record.ask(self.root, FAMILY, FORK, "a question", case=self.asking, **refused)
-        with mock.patch.object(brief_queue, "watcher_root", return_value=self.root.parent / "no-queue-here"), \
+        with mock.patch.object(fork_record.queue_state, "watcher_root", return_value=self.root.parent / "no-queue-here"), \
                 self.assertRaisesRegex(fork_record.Problem, "cannot tell whether the session is flagged"):
             fork_record.ask(self.root, FAMILY, FORK, "a question", case=self.asking, **refused)
-        with mock.patch.object(brief_queue, "watcher_root", side_effect=AssertionError("the caller gave the queue's data")):
+        with mock.patch.object(fork_record.queue_state, "watcher_root", side_effect=AssertionError("the caller gave the queue's data")):
             self.assertEqual(fork_record.ask(self.root, FAMILY, FORK, "a question", case=self.asking, data=self.data, **refused)["status"], "refused")
         # With the watcher's file readable, it is what says: here it knows of a flag the checkout's record does not.
         home = self.root.parent / "watcher"
         proving.flag_session(self.data, FORK, entry=RUN_A, why="a made-up reason", at="2026-12-08T10:00:00Z")
         write(home / brief_queue.QUEUE, json.dumps(self.data))
         self.assertNotIn('"flagged":true', facts(self.text(), FORK))
-        with mock.patch.object(brief_queue, "watcher_root", return_value=home), \
+        with mock.patch.object(fork_record.queue_state, "watcher_root", return_value=home), \
                 self.assertRaisesRegex(fork_record.Problem, "was flagged by its provider: a flagged session is never forked"):
             fork_record.ask(self.root, FAMILY, FORK, "a question", case=self.asking, **refused)
 

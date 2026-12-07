@@ -569,8 +569,8 @@ class HowALogIsRead(unittest.TestCase):
                          "a pattern or a variable in a session's place, and the folder itself: not one session's folder, nor the index page")
 
     def test_a_codex_runs_own_thread_is_its_own_session(self):
-        with mock.patch.object(single_run, "Run", lambda root, run: SimpleNamespace(read=lambda: {"session": f"session-of-{run}"})), \
-                mock.patch.object(single_run, "thread_named", lambda record: "thread-" + record["session"]):
+        with mock.patch.object(worker_view.run_record, "Run", lambda root, run: SimpleNamespace(read=lambda: {"session": f"session-of-{run}"})), \
+                mock.patch.object(worker_view.run_record, "thread_named", lambda record: "thread-" + record["session"]):
             self.assertEqual(worker_view.own_sessions(Path("."), {"a"}), {"session-of-a", "thread-session-of-a"},
                              "its trace folder is named for the thread, which is then not watched as another session's")
 

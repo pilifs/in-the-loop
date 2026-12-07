@@ -112,6 +112,8 @@ Standard library only.
 """
 from __future__ import annotations
 
+import queue_state
+
 import argparse
 import fcntl
 import json
@@ -132,13 +134,20 @@ import landing
 import loop_stats
 import queue_keeping
 import run_common
+from run_record import (record_gaps, GENERATE_CLIENT, GENERATE_COMPACT, GENERATE_EFFORT, GENERATE_HANDOFF, GENERATE_KINDS,
+                        GENERATE_MODEL, GENERATE_TEMPLATE, NAME, PLANNING_HANDOFF, PLANNING_TEMPLATE, Problem,
+                        Run, SETUP_CLIENT, SETUP_EFFORT, SETUP_MODEL, SETUP_NOTES, SETUP_RECORD,
+                        SETUP_SECTIONS, SETUP_TEMPLATE, SIGN_IN_STATUS, needs_now, notes_of,
+                        person_at_terminal, record_state, template_texts, thread_named)
 import session_costs
+import proving
+import rounds
+import worker_view
 
 REPO = Path(__file__).resolve().parents[2]
 INTERVAL = 1800
 MODEL, EFFORT = "claude-fable-5-2", "high"
 VERDICT_WAIT = 900  # seconds the loop waits for the watcher after a cycle: time to read a report, or to ask the user
-NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,47}")
 # What a later cycle is told when the user gave no message of their own. It asks for the two things a watcher
 # needs to see at the end of a turn: that the work is committed, and a plain word when there is nothing left.
 DEFAULT_CONTINUE = ("Continue the work toward the outcome you were given. Take the next piece that is not done, "
@@ -146,64 +155,6 @@ DEFAULT_CONTINUE = ("Continue the work toward the outcome you were given. Take t
                     "is left needs a decision from the user, don't start something new: say so plainly at the end "
                     "of your reply, with what is left.")
 REPORT_LIMIT = 8000  # characters of a cycle's report a question carries: the watcher's context is the run's memory
-# A setup phase (`setup`): the texts' template, the agent it runs by default, and the record's last section, which
-# `notes` puts into the brief for the domain agent. Opus 5.5 did the first one (2026-11-22, the Spring brief).
-SETUP_TEMPLATE = "llm-dlc/loops/setup-agent-template.md"
-SETUP_CLIENT, SETUP_MODEL, SETUP_EFFORT = "claude", "claude-opus-5-5", "high"
-SETUP_RECORD = "## Setup record"        # what a setup run's record holds for the domain agent, written by `jobs/setup.py record`
-# Its five sections, always (jobs/setup.py SECTIONS): the proof work starts from the same place whatever the setup was.
-SETUP_SECTIONS = ("What was asked", "What is ready, at which level, by which receipt", "What was withheld, and why",
-                  "The judgment calls, and by whom", "What a domain agent may and may not rely on")
-SETUP_NOTES = "## Setup Agent Notes"    # the free-form section a setup run wrote until 2026-11-28: found in a brief, to be replaced; no longer handed over
-# A generation phase (`generate`): the brief author's texts, its instructions and output format (the user's handoff,
-# 2026-11-25, kept unchanged), and the agent it runs by default. The thread compacts at 600k tokens, the user's
-# choice: a list of twenty pull requests is researched over several cycles.
-GENERATE_TEMPLATE = "llm-dlc/loops/brief-generation-template.md"
-GENERATE_HANDOFF = "llm-dlc/loops/brief-generation-handoff.md"
-GENERATE_CLIENT, GENERATE_MODEL, GENERATE_EFFORT, GENERATE_COMPACT = "codex", "gpt-6.2-astra", "ultra", "600k"
-# What a generation phase is given to work from (`generate --kind`): each kind is a pair of texts and the instructions
-# they name. `pull-requests`, the first, writes a verification brief from a list of pull requests. `product-planning`
-# (the user, 2026-12-04) turns any other handoff (research notes, a product question, a review of opportunities) into a
-# brief a run can carry out, with texts forked from the first and kept high-level, on the same model. brief_queue.py
-# keeps each kind's sessions apart, so a planner never continues the pull-request author's thread.
-PLANNING_TEMPLATE = "llm-dlc/loops/product-planning-template.md"
-PLANNING_HANDOFF = "llm-dlc/loops/product-planning-handoff.md"
-GENERATE_KINDS = {"pull-requests": (GENERATE_TEMPLATE, GENERATE_HANDOFF),
-                  "product-planning": (PLANNING_TEMPLATE, PLANNING_HANDOFF)}
-
-
-class Problem(Exception):
-    pass
-
-
-class Run(run_common.Run):
-    """A single agent's run: its directory in this checkout, and the watcher's state in it."""
-
-    def continuation(self, data):
-        """One request per leg: an earlier checkpoint can never restart a later leg."""
-        return self.dir / f"continue-case-{len(data.get('legs') or [])}"
-
-    def __init__(self, root: Path, name: str):
-        if not NAME.fullmatch(name):
-            raise Problem(f"a run's name is lower-case letters, digits and dashes, 48 at most: {name!r}")
-        self.root = root
-        self.name = name
-        self.loop = f"single-{name}"
-        self.dir = root / "llm-dlc" / "loop-summaries" / self.loop
-        self.path = self.dir / "watch.json"
-        self.first = self.dir / "first.md"
-        self.message = self.dir / "continue.md"
-        self.history = self.dir / "messages.jsonl"
-
-    @property
-    def folder(self) -> Path:
-        return Path(self.read().get("folder") or self.root)
-
-    def running(self) -> bool:
-        loop = self.read().get("loop") or {}
-        return bool(loop.get("pid")) and not loop.get("ended") and run_common.alive(loop["pid"])
-
-
 def text_of(text: str | None, file: str | None, what: str) -> str | None:
     """A text given on the command line or in a file; None when neither is."""
     if text is not None and file is not None:
@@ -224,12 +175,6 @@ def write(path: Path, text: str) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(text)
     os.replace(tmp, path)
-
-
-def person_at_terminal() -> bool:
-    """Whether a person is typing this command (as sync.py's person_at_terminal): a session's shell is not one,
-    Claude Code's or Codex's, whose commands may have a terminal but carry its mark."""
-    return sys.stdin.isatty() and sys.stdout.isatty() and not (os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID"))
 
 
 def set_message(run: Run, text: str, why: str) -> bool:
@@ -323,7 +268,6 @@ def claim_workspace(folder: Path, workspace: str, marker: Path, scope: str, clai
     case of a proving session could not start. It is replaced only while no loop is at work in the folder, since the
     marker is what a turn's landing is held to (landing.phase_scope)."""
     if marker.is_file() and marker.stat().st_size and json.loads(marker.read_bytes())["case"] != claim["case"]:
-        import proving
         if not proving.is_workspace(workspace):
             raise Problem("this workspace belongs to a different project comparison")
         at_work = run_common.loops_in(folder)
@@ -412,7 +356,6 @@ def claim_start_scope(run, folder, workspace, data, new, extra, prompt, given):
                 # Before anything is generated: the checkout is made to hold only the view the round declared for
                 # this case (worker_view.py). When that cannot be done the run starts all the same, in a whole
                 # checkout, and its record says so: the round's receipt then reports the member as exposed.
-                import worker_view
                 tree = json.loads(given_view)
                 narrowed = ({"enforced": False, "why": tree["unresolved"], "view": tree.get("view")} if tree.get("unresolved")
                             else worker_view.materialize(run.root, folder, tree))
@@ -732,18 +675,6 @@ def session_context(folder: Path, client: str, session: str) -> dict:
     return {**unknown, "basis": "its log holds no model call's usage"}
 
 
-def thread_named(data: dict) -> str | None:
-    """The Codex thread a run's last record names (feature-loop.sh writes the line once the thread exists)."""
-    for leg in reversed(data.get("legs") or []):
-        try:
-            found = loop_stats.RECORD_THREAD.search(Path(leg.get("record") or "").read_text())
-        except OSError:
-            continue
-        if found:
-            return found["thread"]
-    return None
-
-
 def settle_fork(run: Run) -> None:
     """Clear, from what the leg that just ended did, what a run's forked copy is still owed (`forkOwes`): read from
     the leg's events before the next start removes them. The run's first text is owed until a first cycle has ended
@@ -865,7 +796,6 @@ def cmd_loop(run: Run) -> int:
 # watcher then, whose own session may be signed out with it, and the run says so before anything else, wherever it
 # is read: `wait` (the end's `needs`, and the summary's first line), `list` (first, with the reason), and
 # `brief_queue.py status` through people_needed.
-SIGN_IN_STATUS = 4
 SIGN_IN = "a person must sign in"
 
 
@@ -909,17 +839,6 @@ def tell_person(text: str) -> list[str]:
         except (OSError, subprocess.TimeoutExpired):
             pass
     return reached
-
-
-def needs_now(data: dict) -> dict | None:
-    """What a run's state still asks a person for: what its last leg stopped for (`loop.needs`), until the run is
-    started again (`start` begins a new loop record), landed as it is, or gone with its folder. A run that was
-    landed or abandoned after a sign-in stop went on saying "a person must sign in" in every status until then."""
-    needs = (data.get("loop") or {}).get("needs")
-    if not isinstance(needs, dict) or data.get("landed"):
-        return None
-    folder = data.get("folder")
-    return None if folder and not Path(folder).is_dir() else needs
 
 
 def people_needed(root: Path) -> list[dict]:
@@ -1014,8 +933,7 @@ def stopping_point(folder: Path, brief: str | None) -> dict | None:
 def waiting_behind(root: Path, name: str) -> list[str] | None:
     """The briefs that wait on the queue behind this run, in order; None when the run is no queue entry's."""
     try:
-        import brief_queue  # llm-dlc/tools/brief_queue.py, which imports this file: asked for when it is needed
-        entries = [e for e in brief_queue.read(root)["entries"] if e.get("state") != "removed"]
+        entries = [e for e in queue_state.read(root)["entries"] if e.get("state") != "removed"]
     except Exception:
         return None
     for i, e in enumerate(entries):
@@ -1355,8 +1273,7 @@ def cmd_handoff(run: Run, verdict: str, reason: str) -> int:
 def staged_round(root: Path, name: str) -> dict | None:
     """The round a run's brief has staged for the line, when it has: what `await-round` would release."""
     try:
-        import brief_queue  # asked for when it is needed: it imports this file
-        for e in brief_queue.read(brief_queue.watcher_root(root))["entries"]:
+        for e in queue_state.read(queue_state.watcher_root(root))["entries"]:
             if name in (e.get("runs") or {}).values() and e.get("staged"):
                 return {k: e["staged"].get(k) for k in ("round", "planSha256", "positions", "members", "decision", "declaration")}
     except Exception:
@@ -1366,7 +1283,6 @@ def staged_round(root: Path, name: str) -> dict | None:
 
 def handoff_summary(run: Run, leg: int, start: str) -> str | None:
     """Render a successful parent handoff using the decision for this leg and the declaration at its committed tip."""
-    import rounds
     from urllib.parse import quote
 
     data = run.read()
@@ -1730,22 +1646,6 @@ def cmd_jobs(run: Run, timeout: float) -> int:
         time.sleep(min(queue_keeping.QUEUE_LOOK, max(1, until - time.monotonic())))
 
 
-def template_texts(template: str, fills: dict[str, str], name: str = SETUP_TEMPLATE) -> tuple[str, str]:
-    """A template's first text and continue message: its two sections, with each `{KEY}` of FILLS filled in. What
-    comes before the first section is the template's own explanation, not a text."""
-    parts = re.split(r"^## (First text|Continue message)[ \t]*$", template, flags=re.M)
-    sections = dict(zip(parts[1::2], parts[2::2]))
-    if set(sections) != {"First text", "Continue message"}:
-        raise Problem(f"{name} needs two sections, `## First text` and `## Continue message`")
-
-    def fill(text: str) -> str:
-        text = text.strip()
-        for key, value in fills.items():
-            text = text.replace("{" + key + "}", value)
-        return text + "\n"
-    return fill(sections["First text"]), fill(sections["Continue message"])
-
-
 def setup_texts(template: str, brief: str, record: str) -> tuple[str, str]:
     """The setup agent's first text and continue message, with the brief and the record filled in."""
     return template_texts(template, {"brief": f"`{brief}`", "record": record})
@@ -1764,41 +1664,6 @@ def phase_files(stage: str, brief: str) -> dict[str, str]:
 def setup_record(brief: str) -> str:
     """Where a brief's setup is written down by default: beside the briefs, named for this one."""
     return phase_files("setup", f"llm-dlc/loops/{Path(brief).stem}.md")["record"]
-
-
-def notes_of(text: str) -> str | None:
-    """What a page holds for the domain agent: its SETUP_RECORD section, from its heading to the next heading of
-    the same or a higher level; in a page written before there was one, its SETUP_NOTES section (which a brief may
-    still have, and which the record then replaces: `notes` hands over no such section from a setup's record)."""
-    for heading in (SETUP_RECORD, SETUP_NOTES):
-        m = re.search(rf"^{re.escape(heading)}[ \t]*$.*?(?=^#{{1,2}} |\Z)", text, flags=re.M | re.S)
-        if m:
-            return m.group(0).rstrip()
-    return None
-
-
-def record_gaps(notes: str) -> list[str]:
-    """The sections a setup record lacks, or has with nothing under them. None for the older free-form notes, which
-    had no fixed sections."""
-    if not notes.startswith(SETUP_RECORD):
-        return []
-    return [title for title in SETUP_SECTIONS
-            if not (re.search(rf"^### {re.escape(title)}[ \t]*$(.*?)(?=^#{{1,3}} |\Z)", notes, flags=re.M | re.S) or [None, ""])[1].strip()]
-
-
-def record_state(text: str) -> tuple[str, list[str]]:
-    """Where a setup's record page stands, as `notes` reads it: (`written`, []) when it has its SETUP_RECORD section
-    with every one of its parts; (`missing`, []) with no such section or an empty one; (`free-form`, []) with only
-    the SETUP_NOTES of setups before 2026-11-28; (`gaps`, the parts it lacks) otherwise. The brief queue asks the
-    same before it lands a setup phase (brief_queue.setup_owes): a setup that ended without its record is continued,
-    not landed."""
-    notes = notes_of(text)
-    if notes and notes.startswith(SETUP_NOTES):
-        return "free-form", []
-    if not notes or notes.strip() == SETUP_RECORD:
-        return "missing", []
-    gaps = record_gaps(notes)
-    return ("gaps", gaps) if gaps else ("written", [])
 
 
 def with_notes(text: str, notes: str) -> str:

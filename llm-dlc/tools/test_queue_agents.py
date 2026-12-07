@@ -105,7 +105,7 @@ class TwoBriefsOfAKindAtOnce(Agents):
         self.assertEqual((kept[fork]["primary"], kept[fork]["parent"], kept[fork]["forkedAt"]["parentTranscript"], [w["entry"] for w in kept[fork]["worked"]]),
                          (False, PRIMARY, {"bytes": 4096, "lines": 12}, [second]))
         self.assertEqual(kept[fork]["worked"][0]["workspace"], b["--workspace"])
-        self.assertEqual(data["lastSessionsByKind"]["product"]["claude"], PRIMARY, "`previous` keeps meaning the kind's own session")
+        self.assertEqual(brief_queue.queue_state.legacy_sessions(data)["lastSessionsByKind"]["product"]["claude"], PRIMARY, "`previous` keeps meaning the kind's own session")
         # What a brief ran in, and what it was forked from, is in its run's own record and in the queue's log.
         said = single_run.Run(self.root, second).read()["queue"]["agent"]
         self.assertEqual((said["forkOf"], said["beside"], said["workspace"], said["forkedAt"]["line"]), (PRIMARY, first, b["--workspace"], "the-line-then"))
@@ -188,7 +188,7 @@ class TwoBriefsOfAKindAtOnce(Agents):
         run, flags = self.starts()[-1]
         self.assertEqual((run, flags["--session"], flags["--fork"]), (second, None, None))
         self.assertRegex(flags["--workspace"], "^agent-product-other-")
-        self.assertEqual(self.data()["lastSessionsByKind"]["product"]["claude"], PRIMARY, "its new session is not the kind's own")
+        self.assertEqual(brief_queue.queue_state.legacy_sessions(self.data())["lastSessionsByKind"]["product"]["claude"], PRIMARY, "its new session is not the kind's own")
 
 
 class TheCount(Agents):

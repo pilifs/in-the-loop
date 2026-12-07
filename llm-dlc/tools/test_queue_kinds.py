@@ -180,7 +180,7 @@ class ABriefRunsWithItsKindsSettings(World):
                          ("pull-requests", {"setup": "claude-made-up-setup", "setupEffort": "medium"},
                           {"setup": "kind pull-requests", "setupEffort": "kind pull-requests"}))
         with brief_queue.locked(self.root) as data:  # the setup has landed and its notes are in: the domain run is due
-            data["entries"][0]["done"] += ["setup-start", "setup-land", "notes"]
+            data["entries"][0]["done"] = ["setup-start", "setup-land", "notes"]
         command, run, args, record = self.next()
         self.assertEqual((command, self.given(args, "--client", "--model", "--effort")), ("start", ("codex", "gpt-made-up-prs", "max")))
         self.assertTrue(Path(args[args.index("--prompt-file") + 1]).read_text().startswith("First of aspirational: "))
@@ -250,7 +250,7 @@ class PreviousIsTheLastSessionOfTheSameKindAndClient(World):
         with brief_queue.locked(self.root) as data:
             brief_queue.record_session(data, "claude", A, "product")
             brief_queue.record_session(data, "claude", B, "pull-requests")
-        self.assertEqual(brief_queue.read(self.root)["lastSessions"], {"claude": B}, "the client's last, as it was kept before")
+        self.assertEqual(brief_queue.queue_state.legacy_sessions(brief_queue.read(self.root))["lastSessions"], {"claude": B}, "the client's last, as it was kept before")
         data = brief_queue.read(self.root)
         self.assertEqual([brief_queue.previous_session(data, "claude", k) for k in ("product", "pull-requests")], [A, B])
         self.assertIsNone(brief_queue.previous_session(data, "codex", "product"), "a Claude session is never a Codex run's")
@@ -259,7 +259,7 @@ class PreviousIsTheLastSessionOfTheSameKindAndClient(World):
         with brief_queue.locked(self.root) as data:
             data["entries"][0]["state"] = "done"
         data = brief_queue.read(self.root)
-        self.assertEqual(data["lastSessionsByKind"], {"product": {"claude": A}, "pull-requests": {"claude": B}})
+        self.assertEqual(brief_queue.queue_state.legacy_sessions(data)["lastSessionsByKind"], {"product": {"claude": A}, "pull-requests": {"claude": B}})
         self.assertEqual(self.run_of("campaign-brief.md", "client=claude", "model=claude-made-up-x", "effort=high", "setup=none"), B)
 
     def test_a_queue_from_before_sessions_were_kept_by_kind_gives_its_session_to_the_kind_that_last_ran_with_the_client(self):
@@ -294,7 +294,7 @@ class PreviousIsTheLastSessionOfTheSameKindAndClient(World):
         self.assertEqual((brief_queue.previous_session(data, "claude", "product"), brief_queue.previous_session(data, "claude", "pull-requests")),
                          (A, None))
         self.assertEqual(self.queue("defaults", "--last-session", B, "--kind", "product")[0], 0)  # the kind's own client
-        self.assertEqual(brief_queue.read(self.root)["lastSessionsByKind"], {"product": {"claude": B}})
+        self.assertEqual(brief_queue.queue_state.legacy_sessions(brief_queue.read(self.root))["lastSessionsByKind"], {"product": {"claude": B}})
         self.assertEqual(self.queue("defaults", "--last-session", X, "--last-session-client", "claude")[0], 0)
         data = brief_queue.read(self.root)
         self.assertEqual([brief_queue.previous_session(data, "claude", k) for k in ("product", "pull-requests")], [X, X])

@@ -52,13 +52,8 @@ def portable(text: str, root: Path | str | None = None) -> str:
     last slash, is a place under the home (`cd '~/code/the-checkout/' failed`, where until 2026-12-06 the path was
     cut to nothing before a quote, a bracket or a full stop).
 
-    The home is replaced wherever one of its two forms stands, as the redactor replaces it, also inside another
-    name (`/home/annette` for the home `/home/ann`, an option that ends like the dashed form). That is not a
-    judgment that such a name is the home. `sync.py commit` refuses a message the redactor would read the home in,
-    since the check after a commit reads the manifest's copy of the message with the redactor's literals, which have
-    no boundary: a text that kept such a name would have the queue's own commit refused. What this function returns
-    therefore never holds either literal (sync.home_named of it is 0), and a narrower reading waits for one in the
-    redactor's rules."""
+    The path and dashed folder forms use the same literal substitutions as the session log redactor,
+    including when the literal is part of a longer name."""
     if not isinstance(text, str) or "/" not in text and "-" not in text:
         return text
     if root is not None:
@@ -179,6 +174,15 @@ def jj(where: Path, *args: str, snapshot: bool = True) -> subprocess.CompletedPr
     (--ignore-working-copy), which is how a watcher looks at a folder another session is at work in."""
     return subprocess.run(["jj", *([] if snapshot else ["--ignore-working-copy"]), *args], cwd=where,
                           capture_output=True, text=True)
+
+
+def working_parents(where: Path) -> list[str]:
+    """The committed parents of @ in jj's recorded order, without snapshotting its files."""
+    result = jj(where, "log", "--no-graph", "-r", "@", "-T", 'parents.map(|p| p.commit_id()).join("\n")', snapshot=False)
+    parents = result.stdout.split()
+    if result.returncode or not parents:
+        raise Problem(f"the line's last commit could not be read: {result.stderr.strip()[-300:] or 'jj named none'}")
+    return parents
 
 
 def workspaces(root: Path) -> dict[str, Path | None]:

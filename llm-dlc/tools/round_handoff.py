@@ -25,6 +25,8 @@ Standard library only.
 """
 from __future__ import annotations
 
+import queue_state
+
 import contextlib
 import hashlib
 import json
@@ -38,6 +40,7 @@ import rounds
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import immutable  # noqa: E402
+import worker_view
 
 PARENT_STEPS = ("domain-start", "domain-land")
 STATE = "awaiting"   # a brief's state while its round is out
@@ -161,7 +164,7 @@ def delegate(q, root: Path, source: Path) -> dict:
         try:
             out = rounds.stage(data, entry, declaration, by=q.who(), at=q.now(), run=(submitter or {}).get("run"), path=path)
             if out.get("staged"):
-                entry["staged"]["proofMode"] = mode
+                queue_state.staged_mode(entry, mode)
         except rounds.Problem as exc:
             # A plan that is sealed and a declaration that differs from it: say exactly where, from the landed one.
             where = ""
@@ -209,7 +212,7 @@ def withdraw(q, root: Path, name: str, round_: str, reason: str) -> dict:
         if not staged or staged["round"] != round_:
             raise q.Problem(f"{name} has no staged round {round_}" + (f" (round {round_} is {rounds.rounds_of(entry)[round_]['state']}: "
                             f"a released round is abandoned with `rounds abandon`)" if entry and round_ in rounds.rounds_of(entry) else ""))
-        entry.pop("staged")
+        queue_state.discard_field(entry, "staged")
     q.log(root, "delegate-withdrawn", name, round=round_, planSha256=staged["planSha256"], reason=reason)
     q.commit(root, [q.LOG], f"Withdraw the staged round {round_} of {name}", reason)
     return {"withdrawn": round_, "parent": name, "planSha256": staged["planSha256"]}
@@ -271,7 +274,7 @@ def await_round(q, root: Path, data: dict, entry: dict, run: str, said: dict) ->
              "unknownTurns": spent.get("unknownTurns", 0) - sum(p.get("unknownTurns") or 0 for p in earlier)} if spent else {})
     members = rounds.memberships(declaration)
     family = families.key_of(entry)
-    entry.setdefault("phases", []).append({
+    queue_state.phase_log(entry, "phases").append({
         "phase": phase, "run": run, "leg": len(record.get("legs") or []), "session": record.get("session"),
         "client": record.get("client"), "landed": (entry.get("landed") or {}).get(run), "line": landed.commit,
         "ended": (record.get("loop") or {}).get("ended"), "declared": round_, "handoff": said, **cost})
@@ -284,18 +287,16 @@ def await_round(q, root: Path, data: dict, entry: dict, run: str, said: dict) ->
         "decision": declaration["decision"], "policy": declaration["policy"],
         **({"amends": declaration["amends"]} if declaration.get("amends") else {}),
         **({"exclusive": declaration["exclusive"]} if declaration.get("exclusive") else {})}
-    entry["awaiting"] = {"round": round_, "planSha256": declaration["planSha256"], "since": q.now(), "phase": phase, "run": run}
-    entry.pop("staged")
-    entry["done"] = [d for d in entry["done"] if d not in PARENT_STEPS]
-    entry["state"] = STATE
+    queue_state.transition(entry, "await-round", "queue", "landed declaration", record={"round": round_, "planSha256": declaration["planSha256"], "since": q.now(), "phase": phase, "run": run})
+    queue_state.discard_field(entry, "staged")
     try:   # the landed checkpoint goes to develop as at any landing; a refusal is the line's, and holds no round back
-        entry["phases"][-1]["checkpoint"] = q.checkpoint(root)["checkpoint"]
+        queue_state.phase_log(entry, "phases")[-1]["checkpoint"] = q.checkpoint(root)["checkpoint"]
     except q.Problem as exc:
-        entry["phases"][-1]["checkpointRefused"] = str(exc)
+        queue_state.phase_log(entry, "phases")[-1]["checkpointRefused"] = str(exc)
     q.log(root, "await-round", name, round=round_, planSha256=declaration["planSha256"], phase=phase, run=run,
           line=landed.commit, members=len(members), family=family)
     return {"awaiting": round_, "phase": phase, "members": len(members), "family": family,
-            **({"checkpointRefused": entry["phases"][-1]["checkpointRefused"]} if entry["phases"][-1].get("checkpointRefused") else {}),
+            **({"checkpointRefused": queue_state.phase_log(entry, "phases")[-1]["checkpointRefused"]} if entry["phases"][-1].get("checkpointRefused") else {}),
             "next": (f"{name} waits for its round {round_}: it holds no session and no slot, and is started again, once, when "
                      f"every one of the round's {len(members)} membership(s) has a landed report or a recorded disposition")}
 
@@ -382,7 +383,8 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
                             if made.get("new") and not (child.get("member") or child.get("runs") or child.get("done")):
                                 # The entry this release made for it is nobody's now: it leaves the queue with the
                                 # refusal, as one whose pins differ does (brief_queue.submit_member).
-                                child.update(state="removed", disposition=f"refused: {exc}", ended=q.now())
+                                queue_state.transition(child, "remove", "queue", "round member removed")
+                                queue_state.update_entry(child, disposition=f"refused: {exc}", ended=q.now())
                             refused, child = {"why": str(exc)}, None
         record = q.recordable(root, rounds.membership_record(declaration, member, child, family=family, outcome=refused, admitted={
             "at": q.now(), "by": q.who(), "line": q.line(root), "epoch": (q.read(root).get("families") or {}).get("epoch"),
@@ -409,7 +411,8 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
              f"under {rounds.folder(name, round_)}/members/, with the queue entry that works it, the view it was "
              f"declared with and what was in force when it was admitted.")
     with q.locked(root) as fresh:
-        rounds.rounds_of(named(q, fresh, name))[round_]["membersOnLine"] = True
+        owner = named(q, fresh, name)
+        queue_state.transition(owner, "round-release", "queue", "membership committed", round_id=round_, plan=declaration["planSha256"])
     _note(q, root, name, held=None)
 
 
@@ -434,14 +437,18 @@ def view_refusal(q, root: Path, view: dict) -> dict | None:
     """Why a member under VIEW gets no entry, as {"refused": ...}, or None: a fork with no fallback (in a record: a
     new declaration names no `fork` view, rounds.declared), or an asset that the landed line does not hold with the
     digest the view names, whatever the view's mode and whether it narrows or not."""
-    import worker_view
     if view["mode"] == "fork" and view.get("fallback") != "fresh":
         return {"refused": {"blocker": "fork", "why": (
             f"its view {view['name']} forks the session {view['forkOf']}, and starting a case's session as a fork of a named "
             f"session is not built (ARCHITECTURE.md, What is not built yet). The view names no fallback (`fallback: fresh`), so "
             f"nothing is generated for it")}}
-    missing = worker_view.unavailable_assets(view, lambda path: q.landed_bytes(root, path),
-                                             (lambda path: q.landed_is_file(root, path)) if hasattr(q, "landed_is_file") else None)
+    if not view.get("assets"):
+        return None
+    head = q.Landed(root).commit
+    if not head:
+        return {"refused": {"blocker": "view", "why": "the landed revision for the view's assets is unavailable"}}
+    missing = worker_view.unavailable_assets(view, lambda path: q.landed_bytes(root, path, head),
+                                             lambda path: q.landed_is_file(root, path, head))
     if missing:
         return {"refused": {"blocker": "view", "why": f"its view cannot be given as declared: {'; '.join(missing)}"}}
     return None
@@ -451,10 +458,7 @@ def _note(q, root: Path, name: str, *, held: str | None) -> None:
     with q.locked(root) as data:
         entry = named(q, data, name)
         if entry and entry.get("awaiting"):
-            if held:
-                entry["awaiting"]["held"] = held
-            else:
-                entry["awaiting"].pop("held", None)
+            queue_state.round_hold(entry, held)
 
 
 def _settings(q, data: dict, child: dict) -> dict:
@@ -650,49 +654,50 @@ def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: st
                                f"`observe` member")
     table, origin, key = resolve_member(q, data, child, family, member, declaration["views"][member["view"]], parent)
     forks = table["domain"]["session"] == rounds.PARENT_FORK
-    child["member"] = {"parent": parent, "family": family, "round": round_, "slot": member["slot"], "position": member["position"],
+    queue_state.update_entry(child, member={"parent": parent, "family": family, "round": round_, "slot": member["slot"], "position": member["position"],
                        "assessment": member["assessment"], "arm": member["arm"], "attempt": member["attempt"],
                        "planSha256": declaration["planSha256"], "record": str(member_path(parent, round_, member["slot"])),
                        "settings": table, "settingsFrom": origin,
                        **({"proving": key, "label": "assisted"} if key else {}),
                        # A case of a forked family session (proving.py): which life its fork has. What it was forked
                        # from, or why it began fresh, is added when its turn starts (proving.began).
-                       **({"fork": {"life": table["domain"]["forkLife"]}} if forks else {})}
+                       **({"fork": {"life": table["domain"]["forkLife"]}} if forks else {})})
     # Every resolved field is the entry's own setting from here on (and the generated brief's, which takes its list's).
-    own = child.setdefault("settings", {})
+    own = queue_state.settings_of(child)
     for (phase, field), name in rounds.SETTING_KEYS.items():
         if table[phase][field] is not None:
             own[name] = table[phase][field]
     if child.get("auto"):
-        child["auto"] = [k for k in child["auto"] if k not in rounds.SETTING_KEYS.values()]
+        queue_state.update_entry(child, auto=[k for k in child["auto"] if k not in rounds.SETTING_KEYS.values()])
     families.assign(child, family, method="inherited", by=q.who(), at=q.now(), parent=parent)
-    child["work"] = {"type": member["workType"], "writes": list(member["writes"]),
+    queue_state.update_entry(child, work={"type": member["workType"], "writes": list(member["writes"]),
                      "after": [rounds.slot_of(a, m["assessment"]) for p in declaration["positions"] if p["position"] in member["after"]
-                               for a, m in ((p["position"], mm) for mm in p["members"])]}
+                               for a, m in ((p["position"], mm) for mm in p["members"])]})
     view = declaration["views"][member["view"]]
-    child["view"] = {**view, "session": member["session"], "requested": member["mode"]}
+    resolved_view = {**view, "session": member["session"], "requested": member["mode"]}
     if key and fork_over_view(table, view):
         # The fork wins (the user, 2026-12-06): the case works in its proving session's whole checkout. The entry's
         # copy keeps the view as it was declared, with its digest, and says that it was not applied: rounds.narrows
         # reads that, so nothing narrows the checkout, nothing is withheld and no exposure is looked for. What the
         # view names for the case (its hints, its previous report) still reaches its comparison (worker_view.inputs).
-        child["view"]["notApplied"] = {"narrow": True, "session": key, "why": (
+        resolved_view["notApplied"] = {"narrow": True, "session": key, "why": (
             f"its declared view {view['name']} asks to narrow its checkout and was not applied: the case is a turn of the "
             f"forked proving session {key}, which works in one whole checkout and knows what its brief's session knew. "
             f"The fork wins over the view (the user, 2026-12-06); the files the view names were given to the case as "
             f"paths in that checkout")}
-        view = child["view"]
+        view = resolved_view
     # What the other views of its round list and its own does not: hidden from it wherever it is (worker_view.hidden),
     # when its view narrows its checkout. A view that does not hides nothing, and withholds nothing.
     mine = {a["path"] for a in view.get("assets") or []}
     withheld = sorted({a["path"] for other in declaration["views"].values() for a in other.get("assets") or []} - mine)
     if withheld and rounds.narrows(view):
-        child["view"]["withheld"] = withheld
+        resolved_view["withheld"] = withheld
     if view["mode"] == "fork":   # reached only with `fallback: fresh` (view_refusal): the fork itself is not built
-        child["view"].update(session="fresh", effective="fresh", fallbackTaken=(
+        resolved_view.update(session="fresh", effective="fresh", fallbackTaken=(
             f"fresh: starting a case's session as a fork is not built, so the worker began without the context of the session "
             f"{view['forkOf']}; it was given the view's assets and nothing else of the project"))
-    child.pop("generatorRun", None)   # the line produces a delegated review: no run is waited for
+    queue_state.update_entry(child, view=resolved_view)
+    queue_state.discard_field(child, "generatorRun", None)   # the line produces a delegated review: no run is waited for
 
 
 # -- settle
@@ -704,7 +709,8 @@ class Facts:
         self.q, self.root, self.landed = q, root, q.Landed(root)
 
     def _review(self, path: str, commit: str | None = None):
-        raw = self.q.landed_bytes(self.root, path, commit or self.landed.commit)
+        revision = commit or self.landed.commit
+        raw = self.q.landed_bytes(self.root, path, revision) if revision else None
         if raw is None:
             return None, None
         try:
@@ -751,7 +757,7 @@ class Facts:
             return {"review": path, "reviewSha256": sha, "commit": commit,
                     "revisions": {"parent": named_.get("parent"), "fix": named_.get("landed")}, **({"foundBy": how} if how else {})}
 
-        on_line = bool(origin.get("commit")) and self.q.landed_holds(self.root, origin["commit"])
+        on_line = bool(origin.get("commit")) and self.landed.commit and self.q.landed_holds(self.root, origin["commit"], self.landed.commit)
         out = None
         if on_line and origin.get("review"):
             _, sha, named_, fits = read(origin["review"], origin["commit"])
@@ -759,7 +765,7 @@ class Facts:
                 out = (evidence(origin["review"], sha, origin["commit"], named_), None)
         if out is None:
             listed = getattr(self.q, "landed_reviews", None)
-            paths = list(dict.fromkeys([*([origin["review"]] if origin.get("review") else []), *(listed(self.root, url) if listed else [])]))
+            paths = list(dict.fromkeys([*([origin["review"]] if origin.get("review") else []), *(listed(self.root, url, self.landed.commit) if listed and self.landed.commit else [])]))
             matches, there = [], []
             for path in paths:
                 review, sha, named_, fits = read(path)
@@ -919,16 +925,10 @@ def _problem(q, root: Path, name: str, step: str, exc) -> str | None:
         return None   # the usual poll: nothing was wrong and nothing is: the queue is not written for it
     new, round_ = False, None
     with q.locked(root) as data:
-        waits = (named(q, data, name) or {}).get("awaiting")
-        if waits is not None:
-            known = waits.setdefault("problems", {})
-            new, round_ = text is not None and known.get(step) != text, waits.get("round")
-            if text is None:
-                known.pop(step, None)
-            else:
-                known[step] = text
-            if not known:
-                waits.pop("problems")
+        entry = named(q, data, name)
+        if entry and entry.get("awaiting") is not None:
+            round_ = entry["awaiting"].get("round")
+            new = queue_state.round_problem(entry, step, text)
     if new:
         q.log(root, "round-problem", name, round=round_, step=step, why=str(exc))
     return text
@@ -962,8 +962,8 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
             with q.locked(root) as fresh:
                 mine = named(q, fresh, name)
                 if mine and mine.get("awaiting"):
-                    mine["awaiting"].setdefault("progress", {}).update(membersState=seen, at=q.now())
-                    mine["awaiting"]["lastProgress"] = q.now()
+                    progress = {**mine["awaiting"].get("progress", {}), "membersState": seen, "at": q.now()}
+                    queue_state.round_progress(mine, progress, changed_at=q.now())
         try:
             declaration = landed_declaration(q, root, entry, round_)
         except (q.Problem, rounds.Problem):
@@ -989,11 +989,11 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
             mine = named(q, fresh, name)
             if mine and mine.get("awaiting"):
                 before = mine["awaiting"].get("progress") or {}
+                changed_at = progress["at"]
                 if before.get("byOutcome") == progress["byOutcome"] and before.get("at"):
                     progress["at"] = before["at"]   # nothing moved since the look above: its time stands
-                else:
-                    mine["awaiting"]["lastProgress"] = progress["at"]
-                mine["awaiting"]["progress"] = {**progress, "pendingSlots": pending[:40]}
+                    changed_at = None
+                queue_state.round_progress(mine, {**progress, "pendingSlots": pending[:40]}, changed_at=changed_at)
         if pending:
             return None
         exposures = q.member_exposures(root, declaration, records, outcomes, children) if hasattr(q, "member_exposures") else {}
@@ -1024,8 +1024,8 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
         mine = named(q, fresh, name)
         if not mine or (mine.get("awaiting") or {}).get("round") != round_:
             return None   # given up while its seal was written (`rounds abandon`): nothing waits for it any more
-        mine["awaiting"]["settled"] = {"sealSha256": receipt["sealSha256"], "results": str(target), "summary": str(summary),
-                                       "at": q.now(), "byOutcome": receipt["denominator"]["byOutcome"]}
+        queue_state.transition(mine, "round-seal", "queue", "receipt committed", round_id=round_, plan=state["planSha256"], record={"sealSha256": receipt["sealSha256"], "results": str(target), "summary": str(summary),
+                                       "at": q.now(), "byOutcome": receipt["denominator"]["byOutcome"]})
         # `setAside`: the entries the seal recorded as set aside (blocked, or held by policy). They stay with this
         # round's record (dead_letter.closed_with_round); a member the seal recorded otherwise does not.
         rounds.rounds_of(mine)[round_].update(state="sealed", sealSha256=receipt["sealSha256"], results=str(target),
@@ -1128,9 +1128,10 @@ def budget_stop(q, root: Path, data: dict, why: str) -> list[str]:
             due = next((n for n in q.steps_of(q.effective(data, child)) if n not in child.get("done", [])), None)
             if not due or not due.endswith("-start") or not refused(child, due.split("-")[0]):
                 continue
-            child["budgetStop"] = {"why": why, "at": q.now(), "before": due}
+            queue_state.update_entry(child, budgetStop={"why": why, "at": q.now(), "before": due})
             if not any(e.get("runs") or e.get("done") for _, e in chain):
-                child.update(state="removed", disposition=f"budget-stopped with round {round_} of {parent['name']}", ended=q.now())
+                queue_state.transition(child, "remove", "queue", "round member removed")
+                queue_state.update_entry(child, disposition=f"budget-stopped with round {round_} of {parent['name']}", ended=q.now())
             stopped.append(child["name"])
     return stopped
 
@@ -1249,13 +1250,12 @@ def resume(q, root: Path, data: dict, entry: dict, s: dict) -> dict:
         began = {"run": target, "fresh": fresh, "session": out.get("session"), "handover": handed}
     target = began["run"]
     after = q.single_run.Run(root, target).read()
-    entry["runs"]["domain"] = target
-    entry["state"] = "domain"   # the queue's handover records the step (`domain-start`) for a start that was made
+    queue_state.bind_run(entry, "domain", target)
+    queue_state.transition(entry, "resume-round", "queue", "returned receipt", round_id=round_, plan=waits["planSha256"], seal=settled["sealSha256"])
     state["resumed"] = {"at": q.now(), "run": target, "leg": len(after.get("legs") or []), "session": after.get("session"),
                         "sealSha256": settled["sealSha256"], **({"sessionChange": began["fresh"]} if began.get("fresh") else {}),
                         **({"recovered": True} if began.get("recovered") else {})}
-    entry["lastRound"] = {"round": round_, **settled}
-    entry.pop("awaiting")
+    queue_state.update_entry(entry, lastRound={"round": round_, **settled})
     client = after.get("client") or s["client"]
     q.session_record.note(data, after.get("session"), client=client, kind=s["kind"], entry=name, phase="domain", run=target,
                           at=q.now(), workspace=s.get("workspace"))
@@ -1288,11 +1288,12 @@ def abandon(q, root: Path, name: str, reason: str) -> dict:
             if child.get("runs") or child.get("done"):
                 at_work.append(child["name"])
             else:
-                child.update(state="removed", disposition=f"abandoned with round {round_} of {name}: {reason}", ended=q.now())
+                queue_state.transition(child, "remove", "queue", "round member removed")
+                queue_state.update_entry(child, disposition=f"abandoned with round {round_} of {name}: {reason}", ended=q.now())
                 left.append(child["name"])
         rounds.rounds_of(entry)[round_].update(state="abandoned", abandonedAt=q.now(), reason=reason, withdrawn=left, leftAtWork=at_work)
-        entry.pop("awaiting")
-        entry.update(state="done", ended=q.now(), disposition=f"abandoned while round {round_} was out: {reason}")
+        queue_state.transition(entry, "abandon-round", q.actor_role(), "operator abandoned round", round_id=round_, plan=entry["awaiting"]["planSha256"])
+        queue_state.update_entry(entry,  ended=q.now(), disposition=f"abandoned while round {round_} was out: {reason}")
         ended = proving.parent_ended(data, name, at=q.now())   # its forks are closed with it; one at work is closed when its turn lands (proving.overdue)
         for row in ended:
             q.log(root, "proving-session-ended", name, **row)
@@ -1300,8 +1301,8 @@ def abandon(q, root: Path, name: str, reason: str) -> dict:
             q.fork_record_refresh(root, data, families.key_of(entry), f"The brief {name} was abandoned, and its forks ended with it.")
         if q.effective(data, entry).get("holdAfter") == "yes" and not data.get("hold"):
             # As at its last step (brief_queue.next_steps): it is done, and a person looks before the next brief starts.
-            data["hold"] = {"since": q.now(), "by": f"the queue, after {name} (holdAfter=yes)",
-                            "reason": f"{name} is done (its round {round_} was abandoned): a person looks at it before the next brief starts"}
+            queue_state.transition(data, "hold", "queue", "holdAfter", record={"since": q.now(), "by": f"the queue, after {name} (holdAfter=yes)",
+                            "reason": f"{name} is done (its round {round_} was abandoned): a person looks at it before the next brief starts"})
     q.log(root, "round-abandoned", name, round=round_, reason=reason, withdrawn=left, leftAtWork=at_work)
     q.log(root, "done", name, disposition="abandoned")
     q.commit(root, [q.LOG], f"Abandon round {round_} of {name}", reason)

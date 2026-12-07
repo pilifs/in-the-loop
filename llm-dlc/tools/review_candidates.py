@@ -413,7 +413,7 @@ def commit(root: Path, paths: list[str], summary: str, body: str, left=uncommitt
         return None
     said = (made.stderr or made.stdout).strip()[-500:]
     # sync.py's words where the named paths held no change: nothing was owed. The whole sentence: `commit` says "no
-    # commit was made" for other refusals too (a message that names this machine's home, an unclear path), and
+    # commit was made" for other refusals too (such as an unclear path), and
     # those are refusals of a commit that was owed.
     if NOTHING_TO_COMMIT in said:
         return None

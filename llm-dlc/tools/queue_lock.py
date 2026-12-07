@@ -103,3 +103,17 @@ def held(path: Path, *, name: str, by: str, what: str, wait: float, say=None, cl
             with contextlib.suppress(OSError):
                 if (holder_of(path) or {}).get("pid") == os.getpid():
                     note_of(path).unlink()
+
+
+@contextlib.contextmanager
+def writer(root: Path):
+    """The watcher's own writes to the default working copy (a merge, a collection of results) one at a time,
+    whichever of its commands makes them."""
+    path = root / "llm-dlc" / "loop-summaries" / "default-workspace.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)

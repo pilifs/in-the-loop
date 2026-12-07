@@ -1,9 +1,10 @@
 """Requalify the same bounded property on both original deployments after a cold-start retry."""
+from project_registration import attach_registration
 import json
 import os
 
 from accept import same_target
-import project_assessment
+import assessment_evidence
 import project_pr
 import project_routing
 from project_caller_qualification import checked, qualify as qualify_target
@@ -27,7 +28,6 @@ def lookup_basis(stated, previous, expected):
 
 
 def lookup_evidence(root, original, req, view):
-    from project_observations import attach_registration
     ref = req["observedCall"]
     earlier = original / "assessments" / project_pr.assessment_key(ref["assessment"])
     pair = load(earlier / "comparison.json")
@@ -53,7 +53,7 @@ def lookup_evidence(root, original, req, view):
 
 
 def qualify(root, directory, req, data, source, review, view):
-    original, _, plan, prior_review, identity = project_assessment.baseline(root, load(directory / "comparison.json"), review["reuse"]["commit"])
+    original, _, plan, prior_review, identity = assessment_evidence.baseline(root, load(directory / "comparison.json"), review["reuse"]["commit"])
     original = root / original
     checked(identity == review["reuse"] and req["formalRelation"] == "same-property" and req["sides"] == ["parent", "fix"],
             "the cold retry requires the same registered property on both original sides")
@@ -69,7 +69,7 @@ def qualify(root, directory, req, data, source, review, view):
             and all(req[k] == question[k] for k in ("statement", "domain", "basis", "falsifier"))
             and anchor["control"] == req["control"]["id"] == question["control"], "the original obligation or control changed")
     for name, sha in req["inputs"].items():
-        checked(digest(project_assessment.original_bytes(root, source.receipt["sourceCommit"], within(root, name).relative_to(root))) == sha,
+        checked(digest(assessment_evidence.original_bytes(root, source.receipt["sourceCommit"], within(root, name).relative_to(root))) == sha,
                 "the worker or an original input differs at the job revision")
     checked(req["observedCall"]["job"] in {n.get("job") for n in source.receipt["job"]["spec"]["needs"]},
             "the independent lookup observation was not a prerequisite")
@@ -135,7 +135,7 @@ def qualify(root, directory, req, data, source, review, view):
             if side == "parent" and not observation:
                 result.update(status="unresolved", firstOperation="Requalify the original bootstrap lookup and its independent image control.")
         formal[side] = {**result, "receipt": os.path.relpath(receipt, directory)}
-    paired = project_assessment.paired_formal({**question, "formalRelation": req["formalRelation"]}, formal)
+    paired = assessment_evidence.paired_formal({**question, "formalRelation": req["formalRelation"]}, formal)
     return {"status": "established" if paired else "open", "pairedFormal": paired, "targetResults": formal,
             "priorReceipts": old_receipts, "controlsReceipt": str((out / "controls.json").relative_to(directory)),
             "lookupReceipt": os.path.relpath(observation, directory) if observation else None, "imageIndexSha256": boot["indexSha256"],

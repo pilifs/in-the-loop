@@ -64,9 +64,17 @@ def tool(root):
     with _lock:
         if _module is None or _module.__file__ != str(path):
             spec = importlib.util.spec_from_file_location("itl_artifacts", path)
-            _module = importlib.util.module_from_spec(spec)
-            sys.modules["itl_artifacts"] = _module
-            spec.loader.exec_module(_module)
+            module = importlib.util.module_from_spec(spec)
+            sys.modules["itl_artifacts"] = module
+            # A pipeline can load the archive from another checkout. Its sibling budget
+            # must be importable during initialization just as it is when the CLI runs.
+            directory = str(path.resolve().parent)
+            sys.path.insert(0, directory)
+            try:
+                spec.loader.exec_module(module)
+            finally:
+                sys.path.remove(directory)
+            _module = module
     return _module
 
 

@@ -188,12 +188,8 @@ def commit_allowlist(chosen, who, how, verb, allowlist: Path, repo: Path, *, com
     return commit_allowlist_file(summary, body)
 
 
-def commit_allowlist_file(summary, body, path: str, *, without_home, uncommitted_work, jj_commits, cmd_commit, jj) -> int:
-    """Commit the allow list as it is in @ under this message: see commit_allowlist. The message is written without
-    this machine's home whichever way the commit is made: a reason recorded before reasons were asked about it
-    (reason_names_home) would have `sync.py commit` refuse a decision that is already in the file, and the
-    `jj commit` below takes any message."""
-    summary, body = without_home(summary), without_home(body)
+def commit_allowlist_file(summary, body, path: str, *, uncommitted_work, jj_commits, cmd_commit, jj) -> int:
+    """Commit the recorded decision under its original wording, keeping other working-copy edits separate."""
     others = [p for p in uncommitted_work() if p != path]
     if jj_commits("@")[0]["description"].strip():
         print("@ has a description of its own, so the decision is left there: commit it with `sync.py commit`")

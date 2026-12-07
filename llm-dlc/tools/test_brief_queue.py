@@ -61,12 +61,13 @@ class TheQueuesRules(unittest.TestCase):
         def jj(argv, **kw):
             calls.append((argv, kw))
             return subprocess.CompletedProcess(argv, 0, stdout=archive, stderr=b"")
-        with mock.patch.object(brief_queue.subprocess, "run", jj):
+        with mock.patch.object(brief_queue, "Landed", return_value=SimpleNamespace(commit="landed-first")), \
+                mock.patch.object(brief_queue.subprocess, "run", jj):
             self.assertEqual(brief_queue.landed_bytes(Path("/made/up"), "runs/made-up/return-classes.zip"), archive)
         argv, kw = calls[0]
         self.assertNotIn("text", kw, "the output is bytes, never decoded")
         self.assertEqual(argv[:3], ["jj", "--ignore-working-copy", "file"], "it leaves the working copy unread")
-        self.assertIn("@-", argv)
+        self.assertIn("landed-first", argv)
         with mock.patch.object(brief_queue.subprocess, "run", lambda argv, **kw: subprocess.CompletedProcess(argv, 1, b"", b"no such path")):
             self.assertIsNone(brief_queue.landed_bytes(Path("/made/up"), "gone.zip", "abc123"))
 
@@ -267,7 +268,7 @@ class TheQueuesRules(unittest.TestCase):
         brief_queue.record_session(data, "codex", None)  # a start that reported no session changes nothing
         self.assertEqual((brief_queue.previous_session(data, "claude"), brief_queue.previous_session(data, "codex")),
                          (claude, codex))
-        self.assertEqual((data["lastSession"], data["lastSessionClient"]), (codex, "codex"))
+        self.assertEqual((brief_queue.queue_state.legacy_sessions(data)["lastSession"], brief_queue.queue_state.legacy_sessions(data)["lastSessionClient"]), (codex, "codex"))
         # a last session from before the queue kept one per client: its client is unknown, so it is refused
         with self.assertRaisesRegex(brief_queue.Problem, "recorded without its client"):
             brief_queue.previous_session({"lastSession": other}, "codex")
@@ -292,6 +293,7 @@ class HeldQueue(unittest.TestCase):
             self.steps.append(f"{entry['name']}: {name}")
             if name in brief_queue.START_STEPS:
                 entry["state"] = name.split("-")[0]
+                entry["runs"][name.split("-")[0]] = entry["name"]
                 return {"started": entry["name"]}
             return None
 
@@ -368,6 +370,7 @@ def step(root, data, entry, s, name, finished):
             jj("commit", "-m", "Land the run, which changed the queue's own code")
     if name in brief_queue.START_STEPS:
         entry["state"] = name.split("-")[0]
+        entry["runs"][name.split("-")[0]] = entry["name"]
         return {"started": entry["name"]}
     return None
 
@@ -396,7 +399,7 @@ class ANextThatLandsTheQueuesOwnCode(unittest.TestCase):
         self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.root, self.made = self.tmp / "checkout", self.tmp / "made"
         self.made.mkdir()
-        for folder, pattern in (("llm-dlc/tools", "*.py"), ("llm-dlc/tools/sync_commands", "*.py"),
+        for folder, pattern in (("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "queue.schema.json"), ("llm-dlc/tools/sync_commands", "*.py"),
                                 ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py")):
             (self.root / folder).mkdir(parents=True, exist_ok=True)
             for path in (TOOLS.parents[1] / folder).glob(pattern):
@@ -747,7 +750,7 @@ class TheHold(HeldQueue):
         self.assertFalse(self.queue("resume")["resumed"])
         self.assertEqual(self.queue("next")["started"], "waiting")
         self.assertEqual(self.steps[-1], "waiting: setup-start")
-        actions = [json.loads(l)["action"] for l in (self.root / brief_queue.LOG).read_text().splitlines()]
+        actions = [json.loads(l)["action"] for l in (self.root / brief_queue.LOG).read_text().splitlines() if json.loads(l)["action"] != "transition"]
         self.assertEqual([a for a in actions if a in ("hold", "held", "resume")], ["hold", "held", "held", "resume"])
 
 
@@ -872,6 +875,7 @@ class Reconciling(unittest.TestCase):
         def step(root, data, entry, s, name, finished):
             self.steps.append(f"{entry['name']}: {name}")
             entry["state"] = name.split("-")[0]
+            entry["runs"][name.split("-")[0]] = f"{entry['name']}-{entry['state']}"
             return {"started": f"{entry['name']}-{entry['state']}"}
 
         for p in (mock.patch.object(brief_queue, "step", step), mock.patch.object(brief_queue, "take_inbox", lambda root: []),
@@ -912,10 +916,10 @@ class Reconciling(unittest.TestCase):
         self.assertEqual((other["state"], other["submission"]), ("generate", self.named["submission"]))
         self.assertEqual([r["name"] for r in out["reconciled"]], [self.original["name"]])
         self.assertIn("may still hold open proof obligations", out["forTheUser"][0])
-        self.assertEqual([(e["action"], e.get("name")) for e in self.logged()], [("reported", settled["name"]), ("start", other["name"])])
-        self.assertEqual({k: v for k, v in self.logged()[0].items() if k not in ("time", "action", "name", "by")}, where)
+        self.assertEqual([(e["action"], e.get("name")) for e in self.logged() if e["action"] != "transition"], [("reported", settled["name"]), ("start", other["name"])])
+        self.assertEqual({k: v for k, v in next(row for row in self.logged() if row["action"] == "reported").items() if k not in ("time", "action", "name", "by")}, where)
         data = self.data()
-        self.assertEqual((data["lastSession"], data["lastSessions"], "assemblyLedger" in data),
+        self.assertEqual((brief_queue.queue_state.legacy_sessions(data)["lastSession"], brief_queue.queue_state.legacy_sessions(data)["lastSessions"], "assemblyLedger" in data),
                          ("a-product-session", {"codex": "a-product-session"}, False), "no session and no budget is touched")
         # A second look, by `next` and by `reconcile`, changes nothing and logs nothing.
         before, lines = self.data(), len(self.logged())
@@ -926,7 +930,7 @@ class Reconciling(unittest.TestCase):
         self.assertEqual((self.data(), len(self.logged())), (before, lines))
 
     def test_a_held_queue_settles_what_is_landed_starts_nothing_and_keeps_its_hold(self):
-        hold = {"since": "2026-12-03T00:00:00Z", "by": "a person, at their terminal", "reason": "work by hand"}
+        hold = {"since": "2026-12-03T00:00:00Z", "by": "a person, at their terminal", "reason": "work by hand", "source": "person"}
         self.write({**self.data(), "hold": hold})
         self.land(self.named, a_review(SECOND))
         out = self.queue("next")
@@ -994,7 +998,7 @@ class TheGeneratorRun(unittest.TestCase):
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.workspace = self.home / "a-run-workspace"
         self.workspace.mkdir()
-        self.enterContext(mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda: None))
+        self.enterContext(mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda *args: None))
         self.enterContext(mock.patch.dict(os.environ, {"BRIEF_QUEUE_INBOX": str(self.home / "no-inbox")}))
 
     def record(self, name="author", **fields):
@@ -1010,9 +1014,9 @@ class TheGeneratorRun(unittest.TestCase):
         self.assertIsNone(brief_queue.enclosing_run(self.home, self.home), "the watcher's own checkout, outside any loop")
         self.record(loop={"pid": os.getpid(), "ended": "2026-12-03T00:00:00Z"})
         self.assertIsNone(brief_queue.enclosing_run(self.workspace, self.home), "a run that has ended there is not the caller")
-        with mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda: "feature-loop-single-author"):
+        with mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda *args: "feature-loop-single-author"):
             self.assertEqual(brief_queue.enclosing_run(self.home, self.home), {"run": "author", "workspace": "ws"}, "the loop it runs in")
-        with mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda: "feature-loop-single-unknown-here"):
+        with mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda *args: "feature-loop-single-unknown-here"):
             self.assertIsNone(brief_queue.enclosing_run(self.home, self.home), "a loop this checkout has no run of (a test's own)")
 
     def test_an_entry_waits_while_the_run_that_submitted_it_is_under_way_or_not_landed_and_no_longer(self):
@@ -1048,6 +1052,7 @@ class TheGeneratorRun(unittest.TestCase):
         def step(root, data, e, s, name, finished):
             steps.append(f"{e['name']}: {name}")
             e["state"] = name.split("-")[0]
+            e["runs"][name.split("-")[0]] = e["name"]
             return {"started": e["name"]}
 
         def queue(*args):
@@ -1150,7 +1155,7 @@ class TheHandoverOfASession(unittest.TestCase):
         self.assertEqual(("--session" in args, "--compact-first" in args), (False, False))
         self.assertEqual((report["handover"]["did"], report["handover"]["session"], report["session"]), ("new-session", SESSION, "a-new-session"))
         self.assertIn("this one is left as it is", logged["handover"]["why"])
-        self.assertEqual(data["lastSessions"], {"claude": "a-new-session"}, "the next brief continues the new session")
+        self.assertEqual(brief_queue.queue_state.legacy_sessions(data)["lastSessions"], {"claude": "a-new-session"}, "the next brief continues the new session")
         report, args, _, logged, asked = self.start({"contextTokens": 585_691}, handover="off")
         self.assertEqual((asked, args[args.index("--session") + 1], "--compact-first" in args), ([], SESSION, False))
         self.assertEqual((logged["handover"]["did"], logged["handover"]["contextTokens"]), ("nothing", None))
@@ -1190,7 +1195,7 @@ class Checkout(unittest.TestCase):
         budget = SimpleNamespace(reserve=lambda *a: None, release=lambda *a: None, worker=lambda scope: contextlib.nullcontext())
         for p in (mock.patch.object(brief_queue, "run_tool", run_tool), mock.patch.object(brief_queue, "onto_line", lambda root, w: "a stand-in"),
                   mock.patch.object(brief_queue, "commit", self.commit), mock.patch.object(proof_line, "HostBudget", lambda root: budget),
-                  mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda: None)):
+                  mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda *args: None)):
             self.enterContext(p)
 
     def jj(self, *args, cwd=None):
@@ -1385,7 +1390,7 @@ class TheReplayOneAfterTheOther(Checkout):
         named = self.entry(self.named)
         self.assertEqual((self.starts, self.data()["hold"], named["state"], named["runs"], named["done"]), ([], hold, "queued", {}, []))
         data = self.data()
-        self.assertEqual((data["lastSession"], data["lastSessions"], data.get("assemblyLedger", {}).get("starts", 0)),
+        self.assertEqual((brief_queue.queue_state.legacy_sessions(data)["lastSession"], brief_queue.queue_state.legacy_sessions(data)["lastSessions"], data.get("assemblyLedger", {}).get("starts", 0)),
                          ("a-product-session", {"codex": "a-product-session"}, 0))
         before, reported = self.data(), [e for e in self.logged() if e["action"] == "reported"]
         self.queue("next")
@@ -1543,7 +1548,7 @@ class ALandingThatLeavesAConflict(Checkout):
             out = self.queue("next", "--finished")
         self.assertEqual((out["failedAt"], out["problem"]), ("domain-land", "the merge conflicts in shared.txt"))
         self.assertIn("the line has an unresolved conflict in shared.txt: the queue's log is left uncommitted", out["logNotCommitted"])
-        self.assertEqual((self.commits, [e["action"] for e in self.logged()], brief_queue.changed(self.root, [brief_queue.LOG])),
+        self.assertEqual((self.commits, [e["action"] for e in self.logged() if e["action"] != "transition"], brief_queue.changed(self.root, [brief_queue.LOG])),
                          ([], ["failed"], [brief_queue.LOG]), "what failed is in the log, and no commit went into the conflicted merge")
 
 
@@ -1678,7 +1683,7 @@ class TheHandover(unittest.TestCase):
         report = self.data("report", "--json")
         self.assertEqual([(r["name"], r["state"], [x["run"] for x in r["runs"]]) for r in report],
                          [("other", "done", ["other"]), ("made-up-thing", "done", ["made-up-thing-setup", "made-up-thing"])])
-        actions = [json.loads(line)["action"] for line in (self.root / brief_queue.LOG).read_text().splitlines()]
+        actions = [json.loads(line)["action"] for line in (self.root / brief_queue.LOG).read_text().splitlines() if json.loads(line)["action"] != "transition"]
         self.assertEqual(actions, ["defaults", "add", "add", "move", "start", "done", "start", "notes", "start", "done"])
         self.assertEqual(brief_queue.changed(self.root, [brief_queue.LOG]), [], "the log is committed with the queue's commits")
 
@@ -1711,7 +1716,7 @@ class TheHandover(unittest.TestCase):
         args = self.calls()[0]["args"]
         self.assertEqual(args[args.index("--autocompact") + 1], "600k")
         queue = json.loads((self.root / brief_queue.QUEUE).read_text())
-        self.assertEqual(queue["lastGenerateSession"], run["session"])
+        self.assertEqual(brief_queue.queue_state.legacy_sessions(queue)["lastGenerateSession"], run["session"])
         self.assertIsNone(queue.get("lastSession"), "the domain runs' session is another")
 
         # 2. A brief that leaves out a pull request is refused, and its landing is undone in the queue's record.
@@ -1775,7 +1780,7 @@ class TheHandover(unittest.TestCase):
         self.assertEqual([r["family"] for r in rows], ["tooling", "tooling", "waiting"], "the brief a list's generation wrote is for whom its list was")
         setup = json.loads((self.run_dir("prs-brief-setup") / "watch.json").read_text())
         self.assertEqual(setup["setup"]["brief"], "llm-dlc/loops/prs-brief.md")
-        actions = [json.loads(line)["action"] for line in (self.root / brief_queue.LOG).read_text().splitlines()]
+        actions = [json.loads(line)["action"] for line in (self.root / brief_queue.LOG).read_text().splitlines() if json.loads(line)["action"] != "transition"]
         self.assertEqual(actions[:4], ["defaults", "add", "add", "start"])
         self.assertIn("brief", actions)
         logged = [json.loads(line) for line in (self.root / brief_queue.LOG).read_text().splitlines()]
@@ -1842,7 +1847,7 @@ class TheQueuesRecordsNameNoHome(unittest.TestCase):
 
     def test_a_line_of_the_log_and_a_set_aside_entrys_blocker_and_event_name_no_home(self):
         brief_queue.log(self.tmp, "notes", "pr-x", changed=[f"{self.tmp}/llm-dlc/loops/pr-x-brief.md", f"{self.HOME}/code/briefs/pr-x.md"])
-        entry = {"name": "pr-x-brief", "state": "setup", "project": "verification/projects/made/up/7/aaaa-bbbb", "generation": "7" * 64,
+        entry = {"done": [], "runs": {}, "name": "pr-x-brief", "state": "setup", "project": "verification/projects/made/up/7/aaaa-bbbb", "generation": "7" * 64,
                  "toolRevision": "tool"}
         data, messages = {"entries": [entry]}, []
         with mock.patch.object(brief_queue, "line", lambda root: "line-1"), mock.patch.object(brief_queue, "who", lambda: "a test"):

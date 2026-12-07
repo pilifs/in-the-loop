@@ -28,7 +28,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import redaction_rules  # noqa: E402
-import sync  # noqa: E402
+import policy_client
+import redactor
+import repo_context
 
 
 def _load(line: str):
@@ -50,7 +52,7 @@ def _timed(fn) -> tuple[float, int]:
     return time.perf_counter() - start, n
 
 
-def rules(red: sync.Redactor) -> list[tuple[str, list[re.Pattern], str | None]]:
+def rules(red: redactor.Redactor) -> list[tuple[str, list[re.Pattern], str | None]]:
     """(name, patterns, hint kind) in the order hits_of_line applies them. The personal literals
     are one row: their kinds and values are this machine's."""
     rows = [(f"personal literals ({len(red.literals)})", [rx for _k, rx, _r in red.literals], None)]
@@ -61,7 +63,7 @@ def rules(red: sync.Redactor) -> list[tuple[str, list[re.Pattern], str | None]]:
     return rows
 
 
-def profile(path: Path, red: sync.Redactor) -> None:
+def profile(path: Path, red: redactor.Redactor) -> None:
     text = gzip.decompress(path.read_bytes()).decode()
     lines = [line for line in text.split("\n") if line]
     load_s, objs = time.perf_counter(), [_load(line) for line in lines]
@@ -111,9 +113,9 @@ def profile(path: Path, red: sync.Redactor) -> None:
 _red = None
 
 
-def _init() -> None:
+def _init(inputs, reviewed, marking) -> None:
     global _red
-    _red = sync.Redactor()
+    _red = redactor.Redactor(inputs, reviewed, marking)
 
 
 def _scan(chunk: list[str]) -> float:
@@ -123,7 +125,7 @@ def _scan(chunk: list[str]) -> float:
     return time.process_time() - start
 
 
-def pooled(paths: list[Path], processes: int) -> None:
+def pooled(paths: list[Path], processes: int, policy: redactor.Redactor) -> None:
     seen: set[str] = set()
     lines = [line for p in paths for line in gzip.decompress(p.read_bytes()).decode().split("\n")
              if line and not (line in seen or seen.add(line))]
@@ -137,26 +139,28 @@ def pooled(paths: list[Path], processes: int) -> None:
     chunks.append(chunk)
     for workers in sorted({1, processes}):
         start = time.perf_counter()
-        with Pool(workers, initializer=_init) as pool:
+        with Pool(workers, initializer=_init, initargs=(policy.inputs, policy.reviewed, policy.marking)) as pool:
             cpu = sum(pool.map(_scan, chunks, chunksize=1))
         wall = time.perf_counter() - start
         print(f"{len(lines)} distinct lines in {workers} process(es): {wall:.1f} s wall, {cpu:.1f} s CPU")
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str], *, policy: redactor.Redactor | None = None) -> int:
+    if policy is None:
+        return policy_client.command("profile", argv)
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("logs", nargs="*", type=Path)
     parser.add_argument("--processes", type=int, default=0)
     args = parser.parse_args(argv)
-    paths = args.logs or sorted(sync.TRACES.glob("*/logs/*.jsonl.gz"), key=lambda p: p.stat().st_size)[-1:]
+    paths = args.logs or sorted(repo_context.TRACES.glob("*/logs/*.jsonl.gz"), key=lambda p: p.stat().st_size)[-1:]
     if not paths:
         print("no stored logs")
         return 1
-    red = sync.Redactor()
+    red = policy
     for path in paths:
         profile(path, red)
     if args.processes:
-        pooled(paths, args.processes)
+        pooled(paths, args.processes, policy)
     return 0
 
 

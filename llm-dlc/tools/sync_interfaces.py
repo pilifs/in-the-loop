@@ -141,6 +141,7 @@ class DelegatedReview(WritablePolicyState, LogPath, Protocol):
     person_at_terminal: Callable[[], bool]
     save_manifest: Callable[[str, dict], None]
     withdrawal_occurrence: Callable
+    without_home: Callable[[str], str]
 
 
 class Delegation(DelegatedReview, Repository, Protocol):

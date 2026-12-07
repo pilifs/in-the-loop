@@ -889,7 +889,9 @@ with an offline run that passed and the bundle it ran on. A file that only says 
 `not-a-receipt`. Free text (a judgment, who asked, for want of what) is kept as one line, so that none of it
 reads as a heading of the page. What stays the agent's is in its fourth section, each call with its reason (`setup.py judge`):
 which build configuration to try, whether to fall back to released inputs and on what evidence, whether a
-receipt's level is enough for the claims, and when to stop and report. Since 2026-12-06 the record names what is under the user's home with `~`: a local mirror in "Resolved from" is `file://~/...`, and so is one that a withheld task's reason quotes, or a kept tree. The record is committed and copied into the brief, where the absolute path was published; the request and the receipts keep the real address, which a resolution and a later task read.
+receipt's level is enough for the claims, and when to stop and report. Handwritten briefs and setup notes may use the machine's home path as written.
+The generated setup record uses `~` for paths under the home, including local mirror addresses such as `file://~/...`.
+The request and the receipts keep the full address that the resolver and later tasks read.
 
 **The tasks a plan names.** A case of the Proof Workflow has a plan (`plan.json` beside the `comparison` its
 case names), and the plan looks its tasks up by name: `route.setupTask`, the task the proof job runs on, and

@@ -157,23 +157,8 @@ def names_other_archive() -> bool:
     return bool(named) and Path(named).resolve() != machines_own().resolve()
 
 
-_UNDER_TEST: bool | None = None
-
-
-def under_test() -> bool:
-    """Whether this process runs under a test harness: started as a `test_*.py` file, by `python -m unittest` or
-    by pytest, or by a process that was (ITL_UNDER_TEST, which is set here for whatever a test starts)."""
-    global _UNDER_TEST
-    if os.environ.get("ITL_UNDER_TEST"):
-        return True
-    if _UNDER_TEST is None:
-        started = Path(getattr(sys.modules.get("__main__"), "__file__", None) or (sys.argv[0] if sys.argv else "") or "")
-        _UNDER_TEST = bool((started.name.startswith("test_") and started.suffix == ".py") or started.parent.name in ("unittest", "pytest")
-                           or (sys.argv and sys.argv[0] == "python -m unittest") or "pytest" in sys.modules
-                           or os.environ.get("PYTEST_CURRENT_TEST"))
-    if _UNDER_TEST:
-        os.environ["ITL_UNDER_TEST"] = "1"
-    return _UNDER_TEST
+from transfer_budget import under_test
+import transfer_budget
 
 
 def off() -> bool:
@@ -186,7 +171,7 @@ def off() -> bool:
 
 # --------------------------------------------------------------------------- whose code the host's uploader runs
 
-CODE_FILES = ("artifacts.py", "transfers.py")
+CODE_FILES = ("artifacts.py", "transfer_budget.py")
 
 
 def code_digest(tools: Path | None = None) -> str | None:
@@ -403,8 +388,7 @@ class LeaseLost(Exception):
 
 
 def _transfers():
-    import transfers  # llm-dlc/tools/transfers.py: the host's one transfer budget, and its measurements
-    return transfers
+    return transfer_budget
 
 
 class Budgeted:

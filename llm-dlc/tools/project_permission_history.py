@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 from project_evidence import JobOutput, digest, job_setup, load, within
-from project_frame_transfer import require, unchanged_controls
+from frame_evidence import require, unchanged_controls
 from project_pr import folder
 
 
@@ -397,3 +397,8 @@ def render(histories):
             "and clearing exchange use sequential consistency. Callbacks use the exact returning leaf. "
             f"The first unsupported operation in the full driver is the platform thread constructor. "
             f"[Original strict-checker receipt]({stop['receipt']})", ""]
+
+
+from qualifier_registry import Qualifier
+
+QUALIFIER = Qualifier("permissionHistory", attach, render)

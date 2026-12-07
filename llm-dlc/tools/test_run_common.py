@@ -182,8 +182,7 @@ class WhatARecordSaysOfThisMachine(unittest.TestCase):
             self.assertEqual(run_common.portable(said, self.root), clean)
 
     def test_what_it_returns_holds_neither_form_of_the_home_whatever_name_it_stood_in(self):
-        # The redactor reads the home wherever one of its two literals stands, and `sync.py commit` refuses a message
-        # by that reading: a text that kept `/home/made-up-readers` would have the queue's own commit refused.
+        # Generated records use the same literal substitutions as the log redactor.
         for said in (f"{self.HOME}s/x is another user's", f"/mnt/backup{self.HOME}/x", f"https://example.invalid{self.HOME}/x",
                      "an option --go-home-made-up-reader", f"{self.root}-other/a", f"file://{self.root}/m/", f"{self.HOME}", f"PATH={self.root}/bin:{self.HOME}/bin"):
             clean = run_common.portable(said, self.root)

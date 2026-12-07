@@ -18,6 +18,7 @@ import tempfile
 import threading
 import time
 import unittest
+import queue_blockers
 from collections import Counter
 from contextlib import nullcontext
 from functools import partial
@@ -685,7 +686,7 @@ class WhatASetupOwesAndWhatTheQueueWritesItself(unittest.TestCase):
         (run / "watch.json").write_text(json.dumps({"session": "s", "folder": str(self.work), "workspace": "proof-line-x",
                                                     "setup": {"brief": self.CASE + "/brief.md", "record": self.PAGE,
                                                               "routingIndex": {"path": "llm-dlc/loops/pr-x-brief.routing.json", "sha256": "0" * 64}}}))
-        self.entry = {"name": "pr-x-brief", "project": self.CASE, "copy": self.CASE + "/brief.md", "source": self.CASE + "/brief.md",
+        self.entry = {"name": "pr-x-brief", "state": "setup", "project": self.CASE, "copy": self.CASE + "/brief.md", "source": self.CASE + "/brief.md",
                       "done": ["setup-start", "setup-land"], "runs": {"setup": self.RUN}}
 
     def pair(self, created):
@@ -1054,8 +1055,8 @@ class BlocksAndRefusals(unittest.TestCase):
             wave.tick()
         entry = wave.by_name("c0")
         self.assertEqual((wave.calls.count(("c0", "generate-land")), [h["action"] for h in entry["history"]]), (1, ["dead-lettered"]))
-        self.assertIn("only a person decides", dead_letter.still_blocked(wave.root, entry, wave.api, wave.line, landings=99))
-        self.assertIsNone(dead_letter.still_blocked(wave.root, entry, wave.api, wave.line, asked=True), "a person's release tries it")
+        self.assertIn("only a person decides", queue_blockers.still_blocked(wave.root, entry, wave.api, wave.line, landings=99))
+        self.assertIsNone(queue_blockers.still_blocked(wave.root, entry, wave.api, wave.line, asked=True), "a person's release tries it")
 
     def test_a_step_that_fails_for_the_entrys_own_sake_sets_it_aside_and_one_for_the_lines_sake_does_not(self):
         wave = Wave(self)
@@ -1077,7 +1078,7 @@ class BlocksAndRefusals(unittest.TestCase):
             wave.poll()
         entry = wave.by_name("c0")
         self.assertEqual((entry["retries"], wave.calls.count(("c0", "brief"))), (2, tried + 2 - again))
-        self.assertIn("tried again 2 times", dead_letter.still_blocked(wave.root, entry, wave.api, "landed-9", landings=99))
+        self.assertIn("tried again 2 times", queue_blockers.still_blocked(wave.root, entry, wave.api, "landed-9", landings=99))
 
     def test_a_start_that_keeps_failing_the_same_way_is_set_aside_after_two_more_tries(self):
         wave = Wave(self, generate=2)
@@ -1173,7 +1174,7 @@ class TheListsCommands(unittest.TestCase):
         back = self.data()
         self.assertEqual([e["name"] for e in back["entries"]], ["pr-7-brief", "product", "later"], "at its place")
         self.assertEqual([h["action"] for h in back["entries"][0]["history"]], ["dead-lettered", "unblocked"])
-        self.assertEqual([l["action"] for l in self.logged()], ["dead-letter", "release"])
+        self.assertEqual([l["action"] for l in self.logged() if l["action"] != "transition"], ["dead-letter", "release"])
         self.assertEqual(len(self.commits), 2)
 
     def test_a_withdrawn_generation_is_reopened_with_what_it_landed_and_only_by_a_person(self):
@@ -1550,6 +1551,7 @@ class NoCommandWaitsBehindALanding(unittest.TestCase):
                 self.go.wait(20)  # the landing: merge, checks, projections, publication
             if name in queue.START_STEPS:
                 entry["state"] = name.split("-")[0]
+                entry.setdefault("runs", {})[entry["state"]] = entry["name"]
                 return {"started": entry["name"]}
             return None
 

@@ -11,8 +11,10 @@ from zipfile import ZipFile
 
 from project_evidence import JobOutput, digest, job_setup, load, within
 from project_pr import Problem, folder
-from project_frame_transfer import CALLBACK_PROFILE as PROFILE, permission_graph, require, unchanged_controls
-from slot_permission import ACTIONS, State
+from frame_evidence import CALLBACK_PROFILE as PROFILE, permission_graph, require, unchanged_controls
+from project_protocol import slot_permission
+
+ACTIONS, State = slot_permission.ACTIONS, slot_permission.State
 
 ACTORS = "LR"
 ROOT_NODE = ("-", 0, 0, "")
@@ -418,3 +420,8 @@ def render(result):
             "failure could leave a cleared slot without a typed entry. The empty path reaches the original return "
             "at PC 27. Deriving the entry frames from public calls first stops at thread construction in "
             f"`PoolPrefix$Other.<init>`. [Original strict stop]({result['publicEntry']['receipt']})", ""]
+
+
+from qualifier_registry import Qualifier
+
+QUALIFIER = Qualifier(PROFILE, attach, render, coverage_for_question)

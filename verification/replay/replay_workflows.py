@@ -6,6 +6,7 @@ import difflib
 import gzip
 import hashlib
 import io
+import itertools
 import json
 from pathlib import Path
 import shutil
@@ -34,6 +35,11 @@ def worker():
     import brief_queue as queue
     import sync
 
+    if hasattr(queue, "queue_state") and hasattr(queue.queue_state, "QUEUE_FORMAT"):
+        serial = itertools.count(1)
+        queue.queue_state.audit_id = lambda: f"{next(serial):032x}"
+        queue.queue_state.audit_time = lambda: "2026-12-01T00:00:00Z"
+
     corpus = json.loads((HERE / "workflow-corpus.json").read_text())
     result = {}
     for case in corpus["queue"]:
@@ -57,7 +63,8 @@ def worker():
                 args = step["argv"]
                 observed = invoke("brief_queue.py", args, lambda: queue.main(args, root=store))
             events = [json.loads(line) for line in journal.read_text().splitlines()] if journal.exists() else []
-            if occurred and (not events or any(events[-1].get(k) != v for k, v in occurred.items())):
+            historical = [event for event in events if event["action"] != "transition"]
+            if occurred and (not historical or any(historical[-1].get(k) != v for k, v in occurred.items())):
                 raise ValueError(f"{case['name']}: emitted event disagrees with journal line {step['line']}: {events[-1:]}")
             declarations = {str(p.relative_to(store)): json.loads(p.read_bytes()) for p in sorted(store.glob("llm-dlc/loops/rounds/*/*/declaration.json"))}
             steps.append({**observed, **({"declarations": declarations} if declarations else {}), "state": json.loads(state.read_bytes()), "journal": events, "effects": effects})
@@ -241,6 +248,14 @@ def main():
         print(json.dumps(actual, indent=2, sort_keys=True))
         return 0
     expected = json.loads((HERE / "workflow-baseline.json").read_text())
+    store = args.checkout / "llm-dlc/tools/queue_state.py"
+    if store.exists() and "QUEUE_FORMAT = 1" in store.read_text():
+        # Apply only the reviewed, intentional format and audit differences to the original golden observations.
+        for change in json.loads((HERE / "workflow-v1.json").read_bytes()):
+            parent = expected
+            for key in change["path"][:-1]:
+                parent = parent[key]
+            parent[change["path"][-1]] = change["value"]
     if actual != expected:
         for name in sorted(actual.keys() | expected.keys()):
             if name not in actual or name not in expected:

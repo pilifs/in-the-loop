@@ -6,8 +6,8 @@ from measure import perf
 import sys
 
 
-def run(args: list[str], *, Ambiguous, sync_beside, HOME_INSTEAD, adopt_outside_view, beside, cmd_check, cmd_sync,
-        commit_message, home_in_other_names, home_named, jj, jj_commits, journaled, listed, note_commit_made,
+def run(args: list[str], *, Ambiguous, sync_beside, adopt_outside_view, beside, cmd_check, cmd_sync,
+        commit_message, jj, jj_commits, journaled, listed, note_commit_made,
         nudge_queue, only_paths, only_report, running_session, traces_into) -> int:
     try:
         only, args = only_paths(args)
@@ -17,18 +17,6 @@ def run(args: list[str], *, Ambiguous, sync_beside, HOME_INSTEAD, adopt_outside_
     message = commit_message(args)
     if message is None or only == []:
         print("usage: sync.py commit [--only PATH ...] -m SUMMARY [-m PARAGRAPH ...]", file=sys.stderr)
-        return 2
-    if times := home_named(message):
-        # Before anything is described: the session's manifest copies a commit's message and is published, so the
-        # check after the commit raised this as an error that only a rewrite of the commit settled, three times on
-        # 2026-12-05/06 during a live run (the brief in-the-loop-round-workflow-fixes, item 8).
-        others = home_in_other_names(message)
-        print(f"no commit was made: the message names this machine's home directory ({times} time(s)), and a commit's "
-              f"message is published with the session. {HOME_INSTEAD}, and give the command again"
-              + (f". {others} of them {'is another name that holds' if others == 1 else 'are other names that hold'} the home's words (a "
-                 f"folder whose name begins like it, an option that ends like its dashed form): the check after a commit reads the "
-                 f"message with the redactor's two literals, which do not tell such a name from the home, so say it another way" if others else ""),
-              file=sys.stderr)
         return 2
     made = beside(only, message) if only else None
     if made:

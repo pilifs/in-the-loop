@@ -1,4 +1,5 @@
 """Qualify observations made by a registered consumer of a published Java artifact."""
+from assessment_evidence import primary_outcome
 import base64
 from collections import Counter
 from datetime import datetime
@@ -364,7 +365,6 @@ def attach(root, pair, review, view):
             question["evidenceClass"] = "original consumer observation"
             question["firstOperation"] = None
             question["verdict"] = "refuted" if "unexpected difference" in outcome["sides"].values() else "established"
-    from project_assessment import primary_outcome
     review["primaryOutcome"] = primary_outcome(review["qualifiedQuestions"], covered="covered")
     review["changeOutcome"] = "consumer observations measured"
     review["evidenceClasses"] = dict(Counter(q["evidenceClass"] for q in review["qualifiedQuestions"]))
@@ -417,3 +417,8 @@ def render(records):
             lines.append("")
         lines += [" · ".join(f"[{name.capitalize()}]({path})" for name, path in item["links"].items()), ""]
     return lines
+
+
+from qualifier_registry import Qualifier
+
+QUALIFIER = Qualifier("consumer", attach, render)

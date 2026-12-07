@@ -2,7 +2,7 @@
 import re
 
 import project_pr
-from project_assessment import original_bytes
+from assessment_evidence import original_bytes
 from project_evidence import digest, load, original_jars, within
 import immutable
 

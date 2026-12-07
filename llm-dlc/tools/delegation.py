@@ -510,7 +510,7 @@ def _withhold(s: sync_interfaces.DelegatedReview, who: dict | None, by: str, sid
         info["withheldOccurrence"] = s.withdrawal_occurrence(sid, sha)
     except (OSError, RuntimeError, ValueError, EOFError) as e:
         raise Refused(str(e)) from e
-    info.setdefault("withdrawn", f"withheld before publication by {by}: {reason}")
+    info.setdefault("withdrawn", s.without_home(f"withheld before publication by {by}: {reason}"))
     s.save_manifest(sid, m)
     # A fact of this machine as well as a line of this workspace's manifest: a promotion reads the commit it promotes
     # and the recorded facts, never a working copy, and until the manifest's change is in that commit the fact is

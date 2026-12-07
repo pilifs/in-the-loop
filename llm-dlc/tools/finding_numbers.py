@@ -41,6 +41,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+from queue_lock import writer
+import run_common
+
 REPO = Path(__file__).resolve().parents[2]
 PAGE = "verification/findings.md"
 MAP = "verification/finding-ids.json"
@@ -248,7 +251,6 @@ def at_landing(root: Path) -> dict | None:
     others = uncommitted(root)
     if others is not None and not on_the_line(root):
         return None
-    import run_common  # the landing's own kind of problem, which its callers report
     originals: dict = {}
     try:
         out = number(root, others=others, originals=originals)
@@ -316,9 +318,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             if a.dry_run:
                 print(json.dumps(number(root, dry_run=True), indent=1))
                 return 0
-            import landing
-            import run_common
-            with landing.writer(root):
+            with writer(root):
                 try:
                     print(json.dumps(at_landing(root), indent=1))  # as a landing does it: numbered, and committed
                 except run_common.Problem as e:

@@ -178,194 +178,54 @@ from pathlib import Path
 
 import conductor
 import dead_letter
+import queue_blockers
 import families
 import landing
 import project_pr
 import project_routing
+import project_submission
 import proof_line
 import proving
 import round_handoff
 import rounds
 import run_common
+from queue_settings import (AGENTS, BY_KIND, DEFAULTS, FORKING_CLIENTS, HANDOVER, KINDS, KINDS_SCHEMA, KIND_KEYS,
+                            KIND_PROMPT, LOOPS, PHASE_KEYS, PROMPT_TEMPLATE, PROOF_KINDS, Problem, SETTINGS_BY,
+                            TEXT_KEYS, TEXT_MAX, agents_of, brief_kinds, checked, checked_agents, checked_kind,
+                            effective, kind_of, kind_settings, load_kinds, resolved, settings)
+from phase_rules import run_end, setup_owes, without_homes
+import queue_dispatch
+import queue_lock as locks
+import queue_state
 import session_record
 import single_run
 
 REPO = Path(__file__).resolve().parents[2]
-QUEUE = "llm-dlc/loop-summaries/queue.json"
+from queue_state import QUEUE, Landed, last_kind_of, read, watcher_root
 LOG = project_pr.SUBMISSION_LOG  # llm-dlc/loops/queue.jsonl: a landing reads it too (landing.py, submission_sides)
-LOOPS = "llm-dlc/loops"
-PROMPT_TEMPLATE = "llm-dlc/loops/domain-prompt-{}.md"  # a template's two texts, as the setup agent's template has
-# What the user asked for with each brief from 2026-11-19 to 2026-11-23: an Opus 5.5 setup phase first (from
-# 2026-11-22), then Codex Astra 6.2 at max effort, continuing the session of the domain run before it, in the
-# workspace the domain runs share, with no limit on cycles and the two "aspirational" texts. From 2026-11-25 a list
-# of pull requests has a generation phase before those: Codex Astra 6.2 at ultra effort writes the brief, in a
-# session of its own that every generation continues (never the domain runs' session), compacting at 600k tokens.
-DEFAULTS = {
-    "generate": "none",                # the brief author's model for a list of pull requests (set by `add`), or none
-    "generateClient": single_run.GENERATE_CLIENT,
-    "generateEffort": single_run.GENERATE_EFFORT,
-    "generateSession": "previous",     # previous (the last generation run's session), new, or a session id
-    "generateCompactAt": single_run.GENERATE_COMPACT,
-    # What the generation phase works from (single_run.GENERATE_KINDS): `pull-requests`, a list of them, or
-    # `product-planning` (the user, 2026-12-04), any other handoff a planner turns into a brief. `previous` continues
-    # the last generation session of the same kind only.
-    "generateKind": "pull-requests",
-    # Where a generated brief is queued: `next`, right after its list, so that one list is generated, set up and
-    # proved before the next list is generated (the user, 2026-11-25: a run that executes the earlier entries first
-    # can learn from them); or `end`, the end of the queue, as every generated brief was queued until then.
-    "generatedBrief": "next",
-    "setup": single_run.SETUP_MODEL,   # the setup agent's model, or `none` for no setup phase
-    "setupEffort": single_run.SETUP_EFFORT,
-    "client": "codex",
-    "model": "gpt-6.2-astra",
-    "effort": "max",
-    "session": "previous",             # previous (the last domain run's session of the same client), new, or an id
-    # What a domain start does when the session it is to continue (session=previous, or an id) is near its
-    # compaction point: `compact`, the run's first cycle begins with a compaction, before its first text; `new`, the
-    # run starts a new session instead, and says that the one before was near its compaction point; `off`, nothing
-    # is measured and nothing done. Until 2026-12-03 such a session was continued as it was: one carried across
-    # three briefs compacted itself in the middle of a cycle at 585,691 tokens, with nothing committed since the
-    # cycle began.
-    "handover": "compact",
-    # "Near" is this many tokens of context or more. The loop compacts a session by itself at 600k
-    # (feature-loop.sh, FEATURE_LOOP_AUTOCOMPACT), so 450k leaves a first cycle 150k before that happens in the
-    # middle of its work: less than a cycle's work usually takes, which is why it is compacted at the handover.
-    "handoverCompactAt": "450k",
-    "workspace": "foundation-domain-streams",
-    # yes: when this brief is done (landed, checkpointed, cleared), the queue holds itself (`hold`) before the next
-    # one starts, for a person to look at what it did (the user, 2026-11-27, after an architecture refactor).
-    "holdAfter": "no",
-    "proofMode": "as-briefed",  # product defaults to single-parent; ordinary campaigns keep their declared policy
-    # The dead-lettered entries this brief aims to unblock, by name, with commas between them (a brief says it in its
-    # front matter: `queue.aimsToUnblock: NAME, NAME`). `brief_queue.py unblocked BRIEF` then says, for each, whether
-    # the line unblocked it and by which commit, which is what the brief's results page reports.
-    "aimsToUnblock": "",
-    "memory": "20G",
-    "cycles": "0",
-    # PROMPT_TEMPLATE's name, or `by-kind`: the template of the brief's kind (KIND_PROMPT). Until 2026-12-03 the
-    # default was `aspirational` for every brief.
-    "prompt": "by-kind",
-    # What the brief is for: `pull-requests` (it proves pull requests: a list of their links, the brief generated
-    # from one, a campaign over such lists), `product` (work on this repository's own tooling or product), or
-    # `auto`: what `add` made of the brief's text when it was queued.
-    "kind": "auto",
-    # Texts of the entry's own, given inline (`set NAME first="..." continue="..."`), each in place of the
-    # template's: the domain run's two, and the setup run's two. Empty: the template's.
-    "first": "", "continue": "", "setupFirst": "", "setupContinue": "",
-}
-# The domain texts a brief gets when nothing names any (the user, 2026-12-02): a brief that proves pull requests
-# keeps the texts with "The last few runs have gone quite well"; for product work that sentence suggests that
-# fewer changes may be needed, so a product brief gets the texts without it.
-KIND_PROMPT = {"pull-requests": "aspirational", "product": "aspirational-product"}
-HANDOVER = ("compact", "new", "off")
-BY_KIND = "by-kind"
-# A kind's settings, kept beside its texts (the user's brief of 2026-12-04, section 5: until then every product brief
-# was queued with `client=claude model=claude-fable-5-2 effort=high session=...` typed by hand, and anything not
-# typed fell back to DEFAULTS). The file is committed, so its history is the record of what each kind ran with, and
-# one command changes it (`defaults --kind KIND KEY=VALUE`). An entry resolves its settings in this order: its own,
-# then its kind's, then the queue's defaults (`defaults KEY=VALUE`, over DEFAULTS). Only an entry queued while the
-# file was there has the middle step (SETTINGS_BY on the entry): one queued before resolves as it always did.
-KINDS = "llm-dlc/loops/brief-kinds.json"
-KINDS_SCHEMA = "brief-kinds/v1"
-SETTINGS_BY = "settingsBy"
-# What a kind of brief may settle: who runs it and in which session, its setup phase, its template, and its brief
-# author. `generate` here is the author's model for an entry that has a generation phase, never the switch for one.
-KIND_KEYS = ("proofMode", "client", "model", "effort", "session", "handover", "handoverCompactAt", "setup", "setupEffort", "prompt",
-             "generate", "generateClient", "generateEffort", "generateSession", "generateCompactAt")
-# The Proof Workflow's phases are kinds too, each with the settings its phase reads. Their sessions are not among
-# them: the dispatcher starts every phase of a project in a session of its own (proof_line.py, `settings`).
-PROOF_KINDS = {"proof-generate": ("generate", "generateClient", "generateEffort", "generateCompactAt"),
-               "proof-setup": ("setup", "setupEffort"),
-               "proof-domain": ("client", "model", "effort", "prompt")}
-# Several agents of one kind (the user's brief of 2026-12-04, section 6: built, and switched off). A kind may have a
-# count beside its settings (`kinds[KIND]["agents"]`, set with `defaults --kind KIND agents=N`; absent is 1, which is
-# the queue as it always was: one brief at a time). A count of N lets the queue have N briefs of the kind at work at
-# once: the first works in the queue's workspace and in the kind's own session (the one `previous` continues), and
-# each further one in a workspace of its own and in a session forked from that one, so that it starts with what the
-# session knows. Only a client that can fork a session may have a count above 1: a cold session beside a warm one is
-# not what the count asks for. Today that is Claude Code (single_run.py start --fork; feature-loop.sh, fork_session).
-# Since 2026-12-06 a Codex session can be forked too (agent_client.py fork), and the queue does it for one thing, a
-# family's proving session that starts as a copy of its brief's session (proving.py, `proving_start` below). A kind's
-# further agents were not widened with it: this list is theirs alone, and "cannot fork" in its messages means here.
-FORKING_CLIENTS = ("claude",)
-AGENTS = "agents"
-# What a run's record names of the settings it ran with, by phase.
-PHASE_KEYS = {"generate": ("generateClient", "generate", "generateEffort", "generateSession", "generateCompactAt", "generateKind"),
-              "setup": ("setup", "setupEffort"),
-              "domain": ("client", "model", "effort", "session", "handover", "handoverCompactAt", "prompt", "proofMode")}
-# The inline texts, and what each may have filled in.
-TEXT_KEYS = {"first": ("brief",), "continue": ("brief",), "setupFirst": ("brief", "record"), "setupContinue": ("brief", "record")}
-TEXT_MAX = 6000
-# A brief that tells the agent working it to queue it (briefs 46 and 47 began so, and were mended by hand).
 SELF_COMMISSION = re.compile(r"brief_queue\.py\s+add\b|/orchestrate-run\b|single_run\.py\s+start\b")
 STEPS_GENERATE = ("generate-start", "generate-land", "brief")  # then the brief is queued (generatedBrief)
 STEPS_SETUP = ("setup-start", "setup-land", "notes")
 # A pull request as a list of them names it: a GitHub URL, which `add` reads to tell a list from a brief and the
 # `brief` step to check that the brief accounts for each one.
-PULL = re.compile(r"https?://github\.com/([\w.-]+)/([\w.-]+)/pull/(\d+)")
+from project_pr import PULL
+import earlier_work
+import fork_record
+import worker_view
 STEPS_DOMAIN = ("domain-start", "domain-land", "checkpoint", "cleanup")
 ORDER = ("first", "after", "before")
 
 
-def last_kind_of(data: dict, client: str) -> str | None:
-    """The kind of the brief whose domain run last ran with CLIENT, for a queue that kept its last sessions by client
-    alone: what the queue recorded with the session (`lastSessionKinds`), else what its entries show (the last one in
-    the queue's order that started a domain run with that client; a Proof Workflow phase has a session of its own and
-    is not counted). None when neither says: the session was told by hand, for whatever continues it."""
-    said = (data.get("lastSessionKinds") or {}).get(client)
-    if said or client in (data.get("lastSessionKinds") or {}):
-        return said
-    for entry in reversed(data.get("entries") or []):
-        if entry.get("project") or "domain-start" not in (entry.get("done") or []):
-            continue
-        s = effective(data, entry)
-        if s["client"] == client:
-            return s["kind"]
-    return None
-
-
 def previous_session(data: dict, client: str, kind: str | None = None) -> str | None:
-    """The session `session=previous` continues for a domain run of CLIENT: the last one the queue started, or was
-    told of, for that client (`lastSessions`). None when there is none, so the run starts a new session: a Codex brief
-    after a Claude (Fable) run must not be given the Claude session to continue, and the reverse (backlog #10,
-    2026-11-27, when entry 28 had to be pinned to its session by hand). A last session recorded before the queue kept
-    one per client says nothing of its client, so it is refused rather than guessed.
-
-    With KIND (an entry queued under the kinds' settings, SETTINGS_BY) it is the last session of that kind and that
-    client (`lastSessionsByKind`), so a product brief never continues a pull-request campaign's session. A queue from
-    before sessions were kept by kind has one a client: it is continued only when the brief that last ran with the
-    client was of this kind, or when nothing says of which kind it was (`last_kind_of`)."""
-    if kind is not None:
-        by_kind = (data.get("lastSessionsByKind") or {}).get(kind) or {}
-        if client in by_kind:
-            return by_kind[client]
-        if last_kind_of(data, client) not in (None, kind):
-            return None
-    by_client = data.get("lastSessions") or {}
-    if client in by_client:
-        return by_client[client]
-    if data.get("lastSession") and not by_client and not data.get("lastSessionClient"):
-        raise Problem(f"the queue's last session {data['lastSession']} was recorded without its client, so `previous` "
-                      f"cannot tell whether a {client} run may continue it: give the brief `session=new` or a session "
-                      f"id, or record it with `defaults --last-session ID --last-session-client CLIENT`")
-    return None
+    return queue_state.previous_domain(data, client, kind)
 
 
 def record_session(data: dict, client: str, session: str | None, kind: str | None = None) -> None:
-    """Remember SESSION as the last domain session of CLIENT, and as the queue's last session overall; with KIND, as
-    the last session of that kind and client too, and the kind beside the client's (`lastSessionKinds`), which says
-    whose session `lastSessions` holds."""
-    if not session:
-        return
-    data.setdefault("lastSessions", {})[client] = session
-    data["lastSession"], data["lastSessionClient"] = session, client
-    if kind:
-        data.setdefault("lastSessionsByKind", {}).setdefault(kind, {})[client] = session
-        data.setdefault("lastSessionKinds", {})[client] = kind
+    queue_state.remember_domain(data, client, session, kind)
 
 
-class Problem(Exception):
-    pass
+def who() -> str:
+    return queue_state.who(single_run.person_at_terminal)
 
 
 def inbox() -> Path:
@@ -399,66 +259,17 @@ def _said(text: str) -> None:
     print(f"brief_queue.py: {text}", file=sys.stderr, flush=True)
 
 
-@contextlib.contextmanager
 def queue_lock(root: Path, what: str | None = None, wait: float | None = None):
-    """The queue's own lock, and nothing else: who has it is beside it, and a wait for it ends."""
-    path = root / QUEUE
-    try:
-        with queue_lock_module().held(path.with_suffix(".lock"), name="the brief queue's lock", by=who(),
-                                      what=what or COMMAND or "a change to the queue",
-                                      wait=LOCK_WAIT if wait is None else wait, say=_said) as mine:
-            yield mine
-    except queue_lock_module().Busy as busy:
-        raise Problem(f"{busy}. Nothing was changed: run the command again") from None
+    return queue_state.queue_lock(root, what or COMMAND, LOCK_WAIT if wait is None else wait, actor=who(), say=_said)
 
 
-def queue_lock_module():
-    import queue_lock
-    return queue_lock
-
-
-@contextlib.contextmanager
 def locked(root: Path, what: str | None = None):
-    """The queue, read and written under its lock: two sessions changing it at once would lose a change. For the
-    queue's own read, change and write alone: nothing that lands, publishes or starts a run belongs in here. One
-    command still commits inside it, `prove` (submit_project), so that an entry is in the queue only once its inputs
-    are committed: a command behind it waits LOCK_WAIT at most and says who holds the lock."""
-    with queue_lock(root, what):
-        data = read(root)
-        yield data
-        import attempts
-        attempts.write_durably(root / QUEUE, data)
+    return queue_state.locked(root, what, lock=queue_lock, reader=read)
 
 
-class Working:
-    """The queue as a `next` works on it: read under the lock, changed outside it, and saved by bringing its changes
-    together with what other commands changed meanwhile (queue_merge.merged). `data` is the one dictionary the
-    handover's steps change; `save` leaves it holding the queue as saved, others' changes included."""
-
+class Working(queue_state.Working):
     def __init__(self, root: Path):
-        self.root = root
-        with queue_lock(root, "reading the queue"):
-            self.base = read(root)
-        import copy
-        self.data = copy.deepcopy(self.base)
-
-    def save(self, data: dict | None = None) -> dict:
-        import attempts
-        import copy
-        import queue_merge
-        data = self.data if data is None else data
-        # The one caller with work that is in no file yet (a landing made, a run started): it waits for the lock
-        # until it has it, saying whom it waits for, where every other command gives up after LOCK_WAIT.
-        with queue_lock(self.root, "saving the queue", wait=float("inf")):
-            theirs = read(self.root)
-            merged = queue_merge.merged(self.base, data, theirs)
-            if merged != theirs:
-                attempts.write_durably(self.root / QUEUE, merged)
-        self.base = merged
-        fresh = copy.deepcopy(merged)
-        data.clear()
-        data.update(fresh)
-        return data
+        super().__init__(root, lock=queue_lock, reader=read)
 
 
 @contextlib.contextmanager
@@ -466,133 +277,10 @@ def handover_lock(root: Path, wait: float | None = None):
     """One `next` at a time: its landings, publications and starts are not to interleave with another's. A second
     one says who is at work and for what, and gives up (queue_lock.Busy) after WAIT seconds."""
     path = (root / QUEUE).with_suffix(".next.lock")
-    with queue_lock_module().held(path, name="the queue's handover (`brief_queue.py next`)", by=who(),
+    with locks.held(path, name="the queue's handover (`brief_queue.py next`)", by=who(),
                                   what="next: reading the queue", wait=HANDOVER_WAIT if wait is None else wait,
                                   say=_said) as mine:
         yield mine
-
-
-def read(root: Path) -> dict:
-    try:
-        data = json.loads((root / QUEUE).read_text())
-    except FileNotFoundError:
-        data = {}
-    except (OSError, ValueError) as exc:
-        raise Problem(f"cannot read the existing queue at {root / QUEUE}: {exc}") from None
-    if not isinstance(data, dict) or not isinstance(data.get("entries", []), list):
-        raise Problem(f"invalid existing queue at {root / QUEUE}")
-    data.setdefault("defaults", {})
-    data.setdefault("entries", [])
-    # The kinds' settings as their file has them now (KINDS): read with the queue each time, so `effective` needs
-    # no path. The copy this leaves in the queue's own file is only what was last read, and is never read back.
-    data.pop("kinds", None)
-    if (kinds := load_kinds(root)) is not None:
-        data["kinds"] = kinds
-    return data
-
-
-def load_kinds(root: Path) -> dict | None:
-    """The kinds' settings (KINDS) as {kind: {"for": ..., "settings": {...}}}, or None in a checkout without the
-    file (a line from before it, a test's folder): then no entry has a kind's settings, as before. A file that is
-    there and cannot be taken stops the queue, with the reason: a run must not start on another model for a typo."""
-    path = root / KINDS
-    try:
-        document = json.loads(path.read_text())
-    except FileNotFoundError:
-        return None
-    except (OSError, ValueError) as exc:
-        raise Problem(f"cannot read the kinds' settings at {path}: {exc}") from None
-    kinds = document.get("kinds") if isinstance(document, dict) else None
-    if not isinstance(kinds, dict) or document.get("schema") != KINDS_SCHEMA:
-        raise Problem(f"{path} is not the kinds' settings ({KINDS_SCHEMA}: a `kinds` map of KIND to its `settings`)")
-    for name, kind in kinds.items():
-        if not isinstance(kind, dict) or not isinstance(kind.get("settings"), dict):
-            raise Problem(f"{path}: the kind {name} has no `settings` map")
-        try:
-            checked_kind(name, kind["settings"])
-            modes = kind.get("proofModes", {})
-            if not isinstance(modes, dict):
-                raise Problem(f"{name}.proofModes must map brief names to proof modes")
-            for entry_name, mode in modes.items():
-                if not single_run.NAME.fullmatch(entry_name):
-                    raise Problem(f"{name}.proofModes: invalid brief name {entry_name!r}")
-                checked({"proofMode": mode})
-            checked_agents(name, kind.get(AGENTS))
-        except Problem as e:
-            raise Problem(f"{path}: {e}") from None
-    return kinds
-
-
-def checked_agents(name: str, count, client: str | None = None) -> int:
-    """A kind's count of agents as it may be kept: a whole number, 1 or more; none for a phase of the Proof Workflow,
-    whose stages have their own counts (the assembly policy); and, with CLIENT (a change, not a read), above 1 only
-    for a client that can fork a session."""
-    if count is None:
-        return 1
-    if isinstance(count, bool) or not isinstance(count, int) or count < 1:
-        raise Problem(f"the kind {name}: agents is a whole number, 1 or more (how many briefs of the kind may be at work at once)")
-    if name in PROOF_KINDS and count != 1:
-        raise Problem(f"the kind {name}: a phase of the Proof Workflow has no count of agents here: how many run at once is "
-                      f"the assembly policy's (`brief_queue.py assembly generate=N setup=N domain=N`)")
-    if client is not None and count > 1 and client not in FORKING_CLIENTS:
-        raise Problem(f"the kind {name}: {client} cannot fork a session, so each further agent would start cold, knowing "
-                      f"nothing of what the kind's session knows: a count above 1 is for a client that can "
-                      f"({', '.join(FORKING_CLIENTS)}). The count stays 1")
-    return count
-
-
-def agents_of(data: dict, kind: str | None) -> int:
-    """How many briefs of KIND the queue may have at work at once: the kind's count, 1 where it has none."""
-    count = ((data.get("kinds") or {}).get(kind) or {}).get(AGENTS)
-    return count if isinstance(count, int) and not isinstance(count, bool) and count > 1 else 1
-
-
-def checked_kind(name: str, over: dict, root: Path | None = None) -> dict:
-    """A kind's settings as they may be kept: the keys a kind settles (KIND_KEYS, or its phase's for one of the Proof
-    Workflow's), each value as `add` and `set` would take it, and with ROOT (a change, not a read) a client, model
-    and effort that the client's own rules accept together."""
-    if not re.fullmatch(r"[a-z][a-z0-9-]{0,39}", name) or name == "auto":
-        raise Problem(f"a kind's name is lower-case letters, digits and dashes: {name!r}")
-    keys = PROOF_KINDS.get(name, KIND_KEYS)
-    strange = sorted(set(over) - set(keys))
-    if strange:
-        fixed = (" (a phase of the Proof Workflow starts in a session of its own: the dispatcher's rule, not a setting)"
-                 if name in PROOF_KINDS and any("ession" in k for k in strange) else "")
-        raise Problem(f"the kind {name} does not settle {', '.join(strange)}: its keys are {', '.join(keys)}{fixed}")
-    if any(not isinstance(v, str) or not v for v in over.values()):
-        raise Problem(f"the kind {name}: a setting is a word (KEY=VALUE)")
-    checked(dict(over), root=root)
-    if "generate" in over and over["generate"] == "none":
-        raise Problem(f"the kind {name}: generate is the brief author's model for an entry that has a generation phase; "
-                      "whether an entry has one is the entry's own (`add --generate`, a list of pull requests)")
-    if name == "proof-setup" and over.get("setup") == "none":
-        raise Problem("the kind proof-setup: every Proof Workflow case has a setup phase, so its model is not `none`")
-    if root is not None:
-        base = {**DEFAULTS, "generate": single_run.GENERATE_MODEL, **over}
-        for what, keys, client in (("agent", ("client", "model", "effort"), base["client"]),
-                                   ("brief author", ("generateClient", "generate", "generateEffort"), base["generateClient"]),
-                                   ("setup agent", ("setup", "setupEffort"), single_run.SETUP_CLIENT)):
-            model, effort = base[keys[-2]], base[keys[-1]]
-            if not set(keys) & set(over) or model == "none":
-                continue
-            try:
-                single_run.agent_client.plan(client, model, effort)
-            except single_run.agent_client.Problem as e:
-                raise Problem(f"the kind {name}: its {what} would be {client} {model} {effort}, and {e}. Give the "
-                              f"client, the model and the effort that go together in one command") from None
-    return over
-
-
-def who() -> str:
-    """Who changed the queue, for its log: a person at a terminal, or the session whose shell ran the command, named
-    by the id its client gives it (sessions are published under those ids with their logs)."""
-    if single_run.person_at_terminal():
-        return "a person, at their terminal"
-    if os.environ.get("CLAUDE_CODE_SESSION_ID"):
-        return f"Claude Code session {os.environ['CLAUDE_CODE_SESSION_ID']}"
-    if os.environ.get("CODEX_THREAD_ID"):
-        return f"Codex thread {os.environ['CODEX_THREAD_ID']}"
-    return "a session"
 
 
 def inbox_briefs(folder: Path) -> list[Path]:
@@ -611,10 +299,9 @@ def recordable(root: Path, value):
 
 
 def log(root: Path, action: str, name: str | None, **fields) -> None:
-    path = root / LOG
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a") as f:
-        f.write(json.dumps({"time": now(), "action": action, **({"name": name} if name else {}), "by": who(), **recordable(root, fields)}) + "\n")
+    queue_state.append_command(root, {"time": now(), "action": action, **({"name": name} if name else {}),
+                                      "by": who(), **recordable(root, fields)})
+
 
 
 def changed(root: Path, paths: list[str]) -> list[str]:
@@ -635,8 +322,7 @@ def commit(root: Path, paths: list[str], title: str, body: str) -> None:
     paths = changed(root, paths)
     if not paths:
         return
-    # `sync.py commit` refuses a message that names this machine's home, before any commit exists: the queue's own
-    # words never do, whatever a failing command printed into them.
+    # Keep paths in the queue's generated messages portable across checkouts.
     title, body = recordable(root, title), recordable(root, body)
     r = subprocess.Popen([sys.executable, str(root / "llm-dlc/tools/sync.py"), "commit", "--only", *paths, "-m", title,
                           "-m", body], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -716,149 +402,6 @@ def front_matter(text: str) -> dict:
         if k:
             out[k.group(1)] = k.group(2)
     return out
-
-
-def settings(pairs: list[str]) -> dict:
-    out = {}
-    for pair in pairs:
-        key, sep, value = pair.partition("=")
-        if not sep:
-            raise Problem(f"a setting is KEY=VALUE: {pair!r}")
-        out[key.strip()] = value.strip()
-    return out
-
-
-def checked(over: dict, allow_run: bool = False, root: Path | None = None, source: str | None = None) -> dict:
-    """Settings as they may be kept. With `root`, a named prompt template must be there and hold its two texts
-    (until 2026-12-03 `set NAME prompt=X` took any name, and the mistake showed when the run was to start). An
-    inline text is checked as it is set: not empty, no placeholder but the ones that are filled in, and it names
-    the brief (`{brief}`, or with `source` the brief's own file name), since a text that does not tells the agent
-    nothing to work on after its first compaction."""
-    keys = set(DEFAULTS) | ({"run"} if allow_run else set())
-    unknown = sorted(set(over) - keys)
-    if unknown:
-        raise Problem(f"unknown setting(s) {', '.join(unknown)}: the keys are {', '.join(sorted(keys))}")
-    if "proofMode" in over and over["proofMode"] not in ("single-parent", "two-pr-fork", "as-briefed"):
-        raise Problem("proofMode is single-parent, two-pr-fork or as-briefed")
-    if "cycles" in over and not str(over["cycles"]).isdigit():
-        raise Problem("cycles is a count, 0 for no limit")
-    if "holdAfter" in over and over["holdAfter"] not in ("yes", "no"):
-        raise Problem("holdAfter is yes (hold the queue once this brief is done) or no")
-    if "generateKind" in over and over["generateKind"] not in single_run.GENERATE_KINDS:
-        raise Problem(f"generateKind is {' or '.join(single_run.GENERATE_KINDS)}: what the generation phase works from")
-    if "generatedBrief" in over and over["generatedBrief"] not in ("next", "end"):
-        raise Problem("generatedBrief is next (right after its list) or end (the end of the queue)")
-    if "handover" in over and over["handover"] not in HANDOVER:
-        raise Problem(f"handover is {', '.join(HANDOVER)}: what a domain start does with a session to continue that is near its compaction point")
-    if "handoverCompactAt" in over:
-        try:
-            if single_run.agent_client.tokens(over["handoverCompactAt"]) is None:
-                raise Problem("handoverCompactAt is a count of tokens (450k)")
-        except single_run.agent_client.Problem as e:
-            raise Problem(f"handoverCompactAt: {e}") from None
-    if "kind" in over:
-        kinds = brief_kinds(load_kinds(root) if root is not None else None)
-        if over["kind"] not in ("auto", *kinds):
-            raise Problem(f"kind is {', '.join(kinds)} or auto (what `add` made of the brief's text)")
-    if root is not None and over.get("prompt") not in (None, BY_KIND):
-        template = root / PROMPT_TEMPLATE.format(over["prompt"])
-        try:
-            single_run.template_texts(template.read_text(), {}, PROMPT_TEMPLATE.format(over["prompt"]))
-        except OSError:
-            there = sorted(p.name[len("domain-prompt-"):-3] for p in (root / LOOPS).glob("domain-prompt-*.md"))
-            raise Problem(f"no prompt template {PROMPT_TEMPLATE.format(over['prompt'])}: the templates here are {', '.join(there) or 'none'}, "
-                          f"`{BY_KIND}` takes the one of the brief's kind, and first=... continue=... give texts inline") from None
-        except single_run.Problem as e:
-            raise Problem(str(e)) from None
-    for key, fills in TEXT_KEYS.items():
-        text = over.get(key)
-        if not text:
-            continue  # KEY= takes an inline text away again: the template's text is back
-        if len(text) > TEXT_MAX:
-            raise Problem(f"{key}: {len(text):,} characters, over the {TEXT_MAX:,} a text given inline may have: name a template (prompt=NAME)")
-        strange = sorted(set(re.findall(r"\{([A-Za-z_]\w*)\}", text)) - set(fills))
-        if strange:
-            raise Problem(f"{key}: {', '.join('{' + n + '}' for n in strange)} is not filled in: a text names "
-                          + " and ".join("{" + n + "}" for n in fills))
-        if "{brief}" not in text and not (source and Path(source).name in text):
-            raise Problem(f"{key}: the text does not name the brief ({{brief}} stands for its path): after a compaction the agent "
-                          "would not be told what to work on")
-        if key == "setupFirst" and "{record}" not in text:
-            raise Problem("setupFirst: the text does not say where the setup is written down ({record})")
-    return over
-
-
-def kind_of(s: dict, entry: dict, kinds: dict | None = None) -> str:
-    """What a brief is for, `pull-requests` or `product`: what its settings say, else what `add` made of its text,
-    else, for an entry from before kinds were recorded (2026-12-03), what its fields show. An entry that shows
-    nothing is from when every brief had the pull-request texts, and keeps them."""
-    known = brief_kinds(kinds)
-    if s.get("kind") in known:
-        return s["kind"]
-    if entry.get("kind") in known:
-        return entry["kind"]
-    return "pull-requests"
-
-
-def brief_kinds(kinds: dict | None) -> tuple[str, ...]:
-    """The kinds a brief may be of: the two that have texts of their own (KIND_PROMPT), and any other the kinds' file
-    defines (the Proof Workflow's phases are kinds of a phase, not of a brief)."""
-    return (*KIND_PROMPT, *(k for k in kinds or {} if k not in KIND_PROMPT and k not in PROOF_KINDS))
-
-
-def kind_settings(data: dict, entry: dict, kind: str) -> dict:
-    """The kind's settings that stand between an entry's own and the queue's defaults, each with the kind it is of:
-    {key: (value, kind)}. None for an entry queued before the kinds' file was there, or in a checkout without it. A
-    Proof Workflow entry has its three phases' (PROOF_KINDS), whatever kind of brief it would otherwise be."""
-    kinds = data.get("kinds") or {}
-    if entry.get(SETTINGS_BY) != "kind" or not kinds:
-        return {}
-    names = tuple(PROOF_KINDS) if entry.get("project") else (kind,)
-    return {key: (value, name) for name in names for key, value in ((kinds.get(name) or {}).get("settings") or {}).items()}
-
-
-def resolved(data: dict, entry: dict) -> tuple[dict, dict]:
-    """An entry's settings, and for each where it came from: `entry` (given with it: `add`, `set`, its front
-    matter), `kind KIND` (KINDS), `queue` (the queue's defaults, `defaults KEY=VALUE`), `built-in` (DEFAULTS), or
-    `workflow` (what the Proof Workflow or a generated brief fixes). The order is the entry's own, then its kind's,
-    then the queue's defaults."""
-    own = entry.get("settings", {})
-    filled = {k: own[k] for k in entry.get("auto") or [] if k in own}  # put there by `add`, not given: a kind's stands over it
-    given = {k: v for k, v in own.items() if k not in filled}
-    s, origin = dict(DEFAULTS), dict.fromkeys(DEFAULTS, "built-in")
-    for values, name in ((data["defaults"], "queue"), (filled, "entry")):
-        s.update(values)
-        origin.update(dict.fromkeys(values, name))
-    kind = kind_of({**s, **given}, entry, data.get("kinds"))
-    of_kind = kind_settings(data, entry, kind)
-    if own.get("generate", "none") == "none":
-        of_kind.pop("generate", None)  # the author's model, for an entry that has a generation phase: never the switch for one
-    for key, (value, name) in of_kind.items():
-        s[key], origin[key] = value, f"kind {name}"
-    if not entry.get("project") and entry.get(SETTINGS_BY) == "kind":
-        preset = ((data.get("kinds") or {}).get(kind) or {}).get("proofModes", {}).get(entry.get("name"))
-        if preset:
-            s["proofMode"], origin["proofMode"] = preset, f"configured for {entry['name']}"
-    s.update(given)
-    origin.update(dict.fromkeys(given, "entry"))
-    if entry.get("generatedBy"):
-        # A generated brief has the project's texts. Under the kinds' settings a Proof Workflow case has the template
-        # its domain phase's kind names (`project`, unless a person changed it), or the one given with the entry.
-        if not (entry.get("project") and of_kind and ("prompt" in of_kind or "prompt" in given)):
-            s["prompt"], origin["prompt"] = "project", "workflow"
-        s["generate"], origin["generate"] = "none", "workflow"
-        if entry.get("project") and s["setup"] == "none":
-            s["setup"], origin["setup"] = of_kind.get("setup", (single_run.SETUP_MODEL,))[0], "workflow"
-    elif entry.get("project") and s["generate"] == "none":
-        s["generate"], origin["generate"] = single_run.GENERATE_MODEL, "workflow"
-    s["kind"], origin["kind"] = kind, "entry"
-    if s["prompt"] == BY_KIND:  # nothing names a template: the one of the brief's kind
-        s["prompt"], origin["prompt"] = KIND_PROMPT.get(kind, KIND_PROMPT["pull-requests"]), f"kind {kind}"
-    return s, origin
-
-
-def effective(data: dict, entry: dict) -> dict:
-    return resolved(data, entry)[0]
 
 
 def ran_with(entry: dict, s: dict, base: dict, origin: dict, phase: str) -> dict:
@@ -965,7 +508,8 @@ def as_agent(data: dict, entry: dict, s: dict, working: list[dict]) -> dict:
                        and effective(data, e)["workspace"] == s["workspace"]), None)
         if holder is None:
             return s
-        mark = entry["agent"] = {"workspace": agent_workspace(s["kind"], entry["name"]), "beside": holder["name"], "since": now()}
+        mark = {"workspace": agent_workspace(s["kind"], entry["name"]), "beside": holder["name"], "since": now()}
+        queue_state.update_entry(entry, agent=mark)
         if families.active(data) and families.key_of(entry) != families.key_of(holder):
             families.assign(entry, families.key_of(holder), method=f"it began as a further agent beside {holder['name']}",
                             by="the queue", at=mark["since"])
@@ -1237,7 +781,7 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
     kind = "pull-requests" if (generating and not planning) or (not planning and pull_requests(text)) else "product"
     warnings = [f"the brief tells whoever reads it to queue or start it ({where_}): an agent never queues its own brief, so say "
                 f"that to the person, outside the brief" for where_ in self_commissioning(text)]
-    entry = {"name": name, "source": shown(source), "copy": copy, "settings": over, "state": "queued", "done": [],
+    entry = {**queue_state.new_entry(name), "source": shown(source), "copy": copy, "settings": over,
              "runs": {}, "added": now(), "kind": kind, **({"warnings": warnings} if warnings else {}), **extra,
              # Queued while the kinds' file is there: its kind's settings stand between its own and the queue's
              # defaults, as they are when a phase of it starts. An entry without this resolves as it always did.
@@ -1291,19 +835,19 @@ def add(root: Path, source: Path, name: str | None = None, where: str | None = N
     with locked(root) as data:
         entry = make_entry(root, data, source, name, where, other, over, auto=auto)
         if entry.get("brief") and not planned(entry):
-            entry["routingFile"] = str(Path(entry["brief"]).with_suffix(".routing.json"))
+            queue_state.update_entry(entry, routingFile=str(Path(entry["brief"]).with_suffix(".routing.json")))
         took, origin = resolved(data, entry)
     queued(root, entry, where, other)
     for warning in entry.get("warnings") or []:
         print(f"warn: {entry['name']}: {warning}", file=sys.stderr)
     # What the entry will be told, said when it is queued: the kind `add` took it for decides the default texts.
-    entry["texts"] = {"kind": took["kind"], "prompt": took["prompt"],
-                      **{k: "given inline" for k in TEXT_KEYS if took.get(k)}}
+    queue_state.update_entry(entry, texts={"kind": took["kind"], "prompt": took["prompt"],
+                      **{k: "given inline" for k in TEXT_KEYS if took.get(k)}})
     if entry.get(SETTINGS_BY):
         # And what it will run with, each setting with where it comes from (its own, its kind's, the queue's): a
         # kind's setting is read again when a phase starts, so a later `defaults --kind` still reaches it.
         phases = [p for p in ("generate", "setup", "domain") if f"{p}-start" in steps_of(took)]
-        entry["runsWith"] = {p: {k: f"{took[k]} ({origin.get(k, 'built-in')})" for k in PHASE_KEYS[p]} for p in phases}
+        queue_state.update_entry(entry, runsWith={p: {k: f"{took[k]} ({origin.get(k, 'built-in')})" for k in PHASE_KEYS[p]} for p in phases})
     return entry
 
 
@@ -1343,15 +887,6 @@ def show_project(row):
     print(f"  Review  {row['report']}")
 
 
-def watcher_root(root):
-    if not (root / ".jj").exists():
-        return root
-    default = run_common.jj(root, "workspace", "root", "--name", "default", snapshot=False)
-    if default.returncode or not default.stdout.strip():
-        raise Problem("cannot locate the default workspace that owns the watcher's project queue")
-    return Path(default.stdout.strip()).resolve()
-
-
 # -- the watcher's landed line, and the reviews that are on it
 
 # A run that called `prove` and then did the work itself left generation entries behind it (run 44: three; run 47
@@ -1362,54 +897,6 @@ def watcher_root(root):
 # nor the reverse). "Reported" says that the review is published, and no more than that.
 REPORTED_NOTE = "reported; a reported review may still hold open proof obligations"
 IDENTITIES = {"url": "pull request", "parent": "parent SHA", "landed": "landed SHA", "assessment": "assessment key"}
-
-
-class Landed:
-    """What is committed on the watcher's line: the one parent of the working-copy commit of the checkout the queue
-    is kept in, read without a snapshot (--ignore-working-copy). So looking changes nothing, and a file that is only
-    in a working copy (the watcher's own, or a run's workspace before it lands) is not there. `commit` is None,
-    with `why`, when the line has no such commit."""
-
-    def __init__(self, root: Path):
-        self.root, self.commit, self.why = root, None, None
-        if not (root / ".jj").exists():
-            self.why = "this checkout is no jj repository: nothing is landed in it"
-            return
-        r = run_common.jj(root, "log", "--no-graph", "-r", "@-", "-T", 'commit_id ++ "\n"', snapshot=False)
-        heads = r.stdout.split()
-        if r.returncode != 0 or not heads:
-            self.why = f"the line's last commit could not be read: {r.stderr.strip()[-300:] or 'jj named none'}"
-        elif len(heads) > 1:
-            self.why = "the working copy is a merge nobody has committed: the landed line is not one commit"
-        else:
-            self.commit = heads[0]
-
-    @staticmethod
-    def named(path: str) -> str:
-        return "root-file:" + json.dumps(path, ensure_ascii=False)  # the path itself, never a pattern
-
-    def files(self, paths: list[str]) -> set[str]:
-        """Which of these files the landed commit holds, in one call."""
-        paths = list(dict.fromkeys(paths))
-        if not self.commit or not paths:
-            return set()
-        r = run_common.jj(self.root, "file", "list", "-r", self.commit, "--", *map(self.named, paths), snapshot=False)
-        if r.returncode != 0:
-            raise Problem(f"could not list the landed line's files: {r.stderr.strip()[-350:]}")
-        return set(r.stdout.splitlines()) & set(paths)
-
-    def json(self, path: str) -> dict | None:
-        """A JSON file as the landed commit holds it: None when it is not there, or is no JSON object."""
-        if not self.commit:
-            return None
-        r = run_common.jj(self.root, "file", "show", "-r", self.commit, "--", self.named(path), snapshot=False)
-        if r.returncode != 0:
-            return None
-        try:
-            value = json.loads(r.stdout)
-        except ValueError:
-            return None
-        return value if isinstance(value, dict) else None
 
 
 def identities(url, parent, landed, assessment) -> dict | None:
@@ -1493,9 +980,10 @@ def settle_reported(root: Path) -> list[dict]:
         if any(unstarted(e) for e in data["entries"]):
             landed = Landed(root)
             for entry, same, path in reported_entries(data, landed):
-                entry.update(state="done", ended=now(), disposition="reported",
+                queue_state.transition(entry, "complete", "queue", "already reported")
+                queue_state.update_entry(entry, ended=now(), disposition="reported",
                              reported={"review": path, "commit": landed.commit, **same, "note": REPORTED_NOTE})
-                entry.pop("problem", None)  # of a start that failed: the log has it, and nothing is left to start
+                queue_state.discard_field(entry, "problem", None)  # of a start that failed: the log has it, and nothing is left to start
                 settled.append({"name": entry["name"], **entry["reported"]})
     for row in settled:
         log(root, "reported", row["name"], **{k: v for k, v in row.items() if k != "name"})
@@ -1665,329 +1153,18 @@ def pinned_pair(root: Path, url: str, get) -> dict:
 
 def submit_project(root: Path, argument: str, get=None, *, assessment=None, revision=None, audit=False, reuse_from=None, routing_index=None,
                    correction=None, inputs=None, pin_missing=False) -> list[dict]:
-    """INPUTS (worker_view.inputs): the declared view of a delegated case, which decides what the comparison record
-    names of earlier work, where an ordinary submission discovers it (`previousReport`: this report by its path,
-    False for none, or None for discovery; `projectHints`: exactly these hint files, or None for discovery; `view`:
-    the view's own record). An ordinary view that names assets gives only what it names, and None for the rest
-    (since 2026-12-06): its hints are then recorded for an assessment too, which discovers none.
-    PIN_MISSING: an assessment of a pair nobody has submitted yet records the pair first (pinned_pair)."""
-    if assessment is not None:
-        project_pr.assessment_key(assessment)
-    if correction and (not assessment or reuse_from):
-        raise Problem("a corrected subject or method needs its own assessment and fresh qualification")
-    amendment = json.loads(Path(correction).read_bytes()) if correction else None
-    if reuse_from and (not assessment or audit or not re.fullmatch("[0-9a-f]{40}", reuse_from)):
-        raise Problem("select a reassessment key and full baseline commit for evidence reuse")
-    if (revision or audit) and not assessment:
-        raise Problem("select a reassessment key for a pinned replay or an optional audit")
-    if argument.lower().startswith(("http:", "https:")):
-        urls = [project_pr.canonical(argument)]
-    else:
-        path = Path(argument).expanduser()
-        if not path.is_file() or not is_pull_request_list(source := path.read_text()):
-            raise Problem("prove expects a public GitHub PR URL or a file listing PR URLs")
-        urls = [project_pr.canonical(f"https://github.com/{owner}/{repo}/pull/{number}")
-                for owner, repo, number in PULL.findall(source)]
-    frozen = {}
-    if routing_index is not None:
-        index = json.loads(Path(routing_index).read_bytes())
-        members = [r for r in index["positions"] if r["url"] in urls]
-        if index.get("schema") != "project-generation-routing/v1" or [r["url"] for r in members] != urls:
-            raise Problem("the routing generation has different PRs or input positions")
-        frozen = {r["url"]: r for r in members}
-        for r in members:
-            if project_routing.digest(r["routing"]) != r["routingSha256"] or r["routing"]["revisions"] != r["revisions"]:
-                raise Problem("a frozen source decision has different evidence or revisions")
-    # All project submissions use the watcher's queue. Read the supplied list in the caller's checkout first.
-    caller, root = root, watcher_root(root)
-    # A `prove` from inside a run: the run produces the review itself, and the queue is told so (generator_wait).
-    submitter = enclosing_run(caller, root)
-    line = None  # the watcher's landed line, read when a new entry would be queued
-    if (revision or correction) and len(set(urls)) != 1:
-        raise Problem("a pinned revision selects one PR")
-    result = []
-    collector = None
-    completed_files = []
-    batch_id = proof_line.digest([urls, assessment] if assessment else urls)
-    seen = set()
-    for position, url in enumerate(urls, 1):
-        if url in seen:
-            continue
-        seen.add(url)
-        try:
-            if assessment:
-                try:
-                    original = project_pr.lookup(root, url, revision or (frozen[url]["revisions"]["fix"] if url in frozen else None))
-                except project_pr.Problem:
-                    if not pin_missing:
-                        raise
-                    original = pinned_pair(root, url, get or project_pr.github)
-                    if revision and not any(str(original.get(k, "")).startswith(revision) for k in ("after", "submittedHead")):
-                        raise project_pr.Problem(f"the pull request resolves to {original.get('before')}..{original.get('after')}, "
-                                                 f"not to the pinned revision {revision}") from None
-                if original.get("blocker"):
-                    raise project_pr.Problem(original["blocker"])
-                record = {k: original[k] for k in ("schema", "url", "before", "after", "kind", "title", "submittedHead",
-                                                   "targetTip", "method", "compare", "variant") if k in original}
-                record["assessment"] = assessment
-                if reuse_from:
-                    record["reuseFrom"] = reuse_from
-                missing = {"url": url, "assessment": assessment}
-                for wanted in ({"parent": original["before"], "fix": original["after"]}, None):
-                    stop = project_pr.folder({**missing, "requestedRevisions": wanted}) / "first-publication-stop.json"
-                    if (root / stop).is_file():
-                        record["discoveryStop"] = str(stop)
-                        break
-                record["previousReport"] = str(project_pr.folder(original) / "review.md")
-                former = [json.loads(p.read_bytes()) for p in (root / project_pr.folder(original) / "assessments").glob("*/comparison.json")
-                          if p.parent.name != assessment and (p.parent / "review.json").is_file()]
-                if former:
-                    prior = max(former, key=lambda r:r["submittedAt"])
-                    record["previousReport"] = str(project_pr.folder(prior) / "review.md")
-                if inputs is not None and inputs.get("previousReport") is not None:
-                    # Under a view the earlier report is the one the view lists, by its own path, or none: never the
-                    # latest other assessment's, which may be a sibling's and hidden from this worker. An ordinary
-                    # view that lists none says nothing of it (None), and the report is the one found above.
-                    record.pop("previousReport", None)
-                    if isinstance(inputs.get("previousReport"), str):
-                        record["previousReport"] = inputs["previousReport"]
-            else:
-                record = project_pr.comparison(url, get or project_pr.github)
-        except project_pr.Problem as exc:
-            if pin_missing and isinstance(exc, project_pr.Unreachable):
-                raise   # a round's member (submit_member): an outage is nothing known about it, and no blocker of its own
-            if assessment and revision:
-                raise Problem(str(exc)) from None
-            record = {"schema": "project-pr-comparison/v1", "url": url, "blocker": str(exc)}
-        except (KeyError, TypeError, AttributeError) as exc:
-            record = {"schema": "project-pr-comparison/v1", "url": url,
-                      "blocker": f"incomplete GitHub comparison metadata; recover the missing revision field ({exc})"}
-        if assessment and record.get("blocker"):
-            record["assessment"] = assessment
-            if reuse_from:
-                record["reuseFrom"] = reuse_from
-            if url in frozen and all(frozen[url]["revisions"].values()):
-                record["requestedRevisions"] = frozen[url]["revisions"]
-        elif url in frozen and {"parent": record.get("before"), "fix": record.get("after")} != frozen[url]["revisions"]:
-            raise Problem("the resolved comparison differs from the selected generation")
-        directory = project_pr.folder(record)
-        name = project_pr.run_name(record)
-        made = None
-        prepared_routing = None
-        stood = standing(root, directory)  # what was there before this submission wrote anything
-        if not record.get("blocker") and not (root / directory / "comparison.json").is_file():
-            prepared_routing = project_routing.assess(record, audit, get or project_pr.github)
-        with locked(root) as data:
-            path = root / directory / "comparison.json"
-            if path.is_file() and record.get("kind") and json.loads(path.read_text()).get("kind") != record["kind"]:
-                record["variant"] = record["kind"]
-                directory, name = project_pr.folder(record), project_pr.run_name(record)
-                path = root / directory / "comparison.json"
-            if not path.is_file():
-                previous = project_pr.history(root, url)
-                record.update(submittedAt=datetime.now(timezone.utc).isoformat(timespec="microseconds"), entry=name)
-                if previous and not assessment and (inputs or {}).get("previousReport") is None:
-                    record["previousReport"] = str(project_pr.folder(previous[0]) / "review.md")
-                elif not assessment and isinstance((inputs or {}).get("previousReport"), str):
-                    record["previousReport"] = inputs["previousReport"]
-                # The project's hints: discovered for an ordinary submission (every hint file of the repository on the
-                # line), and exactly the declared ones for a case under a view, whatever the line holds beside them.
-                declared = None if inputs is None else inputs.get("projectHints")
-                hints = project_pr.project_hints(root, url) if declared is None else list(declared)
-                if hints and (not assessment or declared is not None):
-                    record["projectHints"] = hints
-                if inputs is not None and inputs.get("view"):
-                    record["view"] = inputs["view"]
-                path.parent.mkdir(parents=True, exist_ok=True)
-                files = [str(directory / "comparison.json")]
-                if not record.get("blocker"):
-                    routing = prepared_routing or project_routing.assess(record, audit, get or project_pr.github)
-                    if url in frozen and routing != frozen[url]["routing"]:
-                        raise Problem("the pinned source no longer reproduces the supplied generation")
-                    import project_evidence
-                    if amendment:
-                        project_evidence.write(path.parent / "routing-before.json", routing)
-                        routing = project_routing.amend(routing, amendment)
-                        project_evidence.write(path.parent / "routing-correction.json", amendment)
-                        files.extend(str(directory / n) for n in ("routing-before.json","routing-correction.json"))
-                    record["routingSha256"] = project_routing.digest(routing)
-                    project_evidence.write(path.parent / "routing.json", routing)
-                    files.append(str(directory / "routing.json"))
-                    if routing["decision"] != "scope":
-                        record["setup"] = project_pr.setup_request(root, record)
-                        if record["setup"].get("created"):
-                            files.append(record["setup"]["request"])
-                seed = path.parent / f"{name}-urls.md"
-                note = (f"\nThe frozen routing decision is `{directory}/routing.json` "
-                        f"with digest `{record['routingSha256']}`.\n" if record.get("routingSha256") else "")
-                project_pr.atomic_text(seed, f"# Proof Workflow\n\n{url}\n\n## Pinned comparison in `{files[0]}`\n{note}")
-                project_pr.atomic_text(path, json.dumps(record, indent=2) + "\n")
-            else:
-                record = json.loads(path.read_text())
-                if inputs is not None and (record.get("view") or {}).get("sha256") != (inputs.get("view") or {}).get("sha256"):
-                    raise Problem(f"{directory} was submitted under {'the view ' + record['view']['name'] if record.get('view') else 'no declared view'}"
-                                  f", and this submission declares {'the view ' + inputs['view']['name'] if inputs.get('view') else 'none'}: "
-                                  f"a comparison keeps the view it was submitted with, and another view is another assessment")
-                seed = path.parent / f"{name}-urls.md"
-                files = [str(directory / "comparison.json")]
-                if record.get("routingSha256"):
-                    routing = project_routing.checked(path.parent, record)
-                    if url in frozen and (routing.get("supersedes") or record["routingSha256"]) != frozen[url]["routingSha256"]:
-                        raise Problem("this assessment key is frozen to another source decision")
-                    if routing.get("correctionSha256") != (project_routing.digest(amendment) if amendment else None):
-                        raise Problem("this assessment key already has a different source correction")
-                    if record.get("reuseFrom") != reuse_from:
-                        raise Problem("this reassessment key is frozen to another evidence registration")
-                    if assessment and routing["auditRequested"] != audit:
-                        raise Problem("this reassessment key already has a different audit choice")
-                    files.append(str(directory / "routing.json"))
-                if record.get("setup", {}).get("created"):
-                    files.append(record["setup"]["request"])
-                if (not reuse_from and record.get("routingSha256") and routing["decision"] == "scope"
-                        and any(e.get("project") == str(directory) and "publish" in e.get("done", [])
-                                for e in dead_letter.everywhere(data))):
-                    import project_review
-                    if project_review.published_scope(path.parent, record):
-                        result.append(project_status(root, url, selected=record))
-                        continue
-            reviews_before = project_pr.wrote(root / directory)  # what stands at the review's paths before this submission writes
-            if assessment and record.get("blocker"):
-                import project_review
-                if record.get("reuseFrom") != reuse_from:
-                    raise Problem("this reassessment key is frozen to another evidence registration")
-                project_review.record_publication_stop(root, record, record["blocker"])
-                own_reviews(root, name, directory, reviews_before)
-                completed_files.append(str(directory))
-            elif record.get("routingSha256") and (routing["decision"] == "scope" or reuse_from):
-                import project_evidence
-                import project_review
-                import immutable
-                try:
-                    if reuse_from:
-                        import project_assessment
-                        plan = project_assessment.register(root, record, routing, reuse_from)
-                        completed_files.extend(project_assessment.recover_inputs(root, record, reuse_from))
-                    else:
-                        plan = project_routing.source_plan(record, routing)
-                    immutable.publish(path.parent / "plan.json", immutable.encoded(plan))
-                    if routing["decision"] == "scope":
-                        handover = project_evidence.handoff(root, record, {})
-                    else:
-                        handover = {"schema": "project-reuse-handoff/v1", "url": url, "assessment": assessment,
-                                    "revisions": routing["revisions"], "routingSha256": record["routingSha256"],
-                                    "reuse": plan["reuse"], "tasks": []}
-                    immutable.publish(path.parent / "handoff.json", immutable.encoded(handover))
-                    if reuse_from and collector is None:
-                        collector = project_evidence.job_setup.queue_view()
-                    project_review.publish(root, record, collector or {"jobs": []})
-                except (project_evidence.job_setup.Problem, OSError, KeyError, ValueError) as exc:
-                    project_review.record_publication_stop(root, record, str(exc))
-                    own_reviews(root, name, directory, reviews_before)
-                    completed_files.append(str(directory))
-                    result.append(project_status(root, url, selected=record))
-                    continue
-                own_reviews(root, name, directory, reviews_before)
-                handoff_stage = "reuse-handoff" if reuse_from else "source-handoff"
-                generation = proof_line.digest([str(directory),record["routingSha256"],project_routing.digest(plan)])
-                immutable.publish(path.parent / "admission.json", immutable.encoded({
-                    "schema":"project-routing-admission/v1","case":str(directory),"generation":generation,
-                    "assessment":assessment,"planSha256":project_routing.digest(plan),
-                    "routingSha256":record["routingSha256"],"handoffSha256":project_routing.digest(handover),
-                    "handoff":"reuse-handoff" if reuse_from else "source-handoff","newSetupTasks":0,"newProofJobs":0}))
-                if not any(e["name"] == name for e in dead_letter.everywhere(data)):
-                    data["entries"].append({"name": name, "state": "done", "ended": now(), "added": record["submittedAt"],
-                                            "project": str(directory), "source": str(seed), "copy": str(seed.relative_to(root)),
-                                            "runs": {}, "done": ["classify", handoff_stage, "publish"], "settings": {},
-                                            "disposition": plan["route"]["kind"], "submission": {"batch": batch_id, "position": position}})
-                    log(root, handoff_stage, name, project=str(directory), decision=record["routingSha256"])
-                direct_entry = next(e for e in dead_letter.everywhere(data) if e["name"] == name)
-                direct_entry["generation"] = generation
-                direct_entry["done"] = ["classify", handoff_stage, "publish"]
-                if reuse_from:
-                    completed_files.append(str(directory))
-                else:
-                    commit(root, [str(directory), LOG], "Publish the project review from its registered evidence", record["url"])
-            elif record.get("blocker"):
-                review = directory / "review.md"
-                if not (root / review).exists():
-                    (root / review).write_text(project_pr.open_placeholder(record))
-                    own_reviews(root, name, directory, reviews_before)
-                files.extend([str(seed.relative_to(root)), str(review)])
-                if not any(e["name"] == name for e in dead_letter.everywhere(data)) and not (root / LOOPS / f"{name}-brief.md").exists():
-                    made = make_entry(root, data, seed, name=name, over={"generate": single_run.GENERATE_MODEL}, auto=("generate",))
-                    made.update(project=str(directory), projectFiles=files)
-            elif not any(e["name"] == name and e["state"] != "removed" for e in dead_letter.everywhere(data)):
-                # Reported already, by the rule `next` settles an entry with: the review is on the landed line, in
-                # state reported, for this pull request, these revisions and this assessment. Until 2026-12-03 any
-                # reported review.json in the working copy counted, whatever it was a review of.
-                line = line or Landed(root)
-                if reported_for(record, line.json(str(directory / "review.json")))[0]:
-                    result.append(project_status(root, url, selected=record))
-                    continue
-                written = root / LOOPS / f"{name}-brief.md"
-                recover = written.is_file()
-                if recover:
-                    saved = subprocess.run(["git", "-C", str(root), "show", "HEAD:" + str(written.relative_to(root))],
-                                           capture_output=True)
-                    if saved.returncode or saved.stdout != written.read_bytes():
-                        raise Problem("the previous generated brief must be committed before it can be resumed")
-                    prose = written.read_text()
-                    if any(value not in prose for value in (url, record["before"], record["after"], record["setup"]["request"])):
-                        raise Problem("the existing generated brief is for different project inputs")
-                if any(e["name"] == name and e["state"] == "removed" for e in data["entries"]):
-                    raise Problem(f"{name} was removed from this queue; its comparison record is still available")
-                made = make_entry(root, data, seed, name=name, over={"generate": single_run.GENERATE_MODEL}, recover=recover, auto=("generate",))
-                if recover:
-                    made["recoveredGeneration"] = str(written.relative_to(root))
-                # No review.md is written here. Until 2026-12-04 a five-line placeholder was ("Queued for brief
-                # generation"), at the path the review is later published at: a run that submits from inside itself
-                # publishes there in its own workspace, and three of three such landings on 2026-12-03 conflicted on
-                # it. The submission's record is the comparison, the routing and the list, which no publication
-                # writes; `report` says how the entry stands and where the review will be until there is one.
-                made.update(project=str(directory), projectFiles=files)
-            # The watcher may run next immediately. Publish queue state only after its inputs are committed.
-            if made:
-                made["submission"] = {"batch": batch_id, "position": position, "queue": shown(root / QUEUE)}
-                if submitter:
-                    made["generatorRun"] = {**submitter, "by": who(), "at": now()}
-                older = {str(project_pr.folder(p)) for p in project_pr.history(root, url)
-                         if not assessment and project_pr.folder(p) != directory}
-                superseded = [prior for prior in dead_letter.everywhere(data) if prior is not made and prior.get("project") in older
-                              and prior.get("supersededBy") != str(directory)]
-                for prior in superseded:
-                    prior["supersededBy"] = str(directory)
-                try:
-                    queued(root, made)
-                except Problem as exc:
-                    # Spring #37234's first submission (2026-12-03, 22:21Z) left its comparison, routing, setup
-                    # request and a line of the log on the line, and no entry: the step after its commit failed, and
-                    # the queue was never saved. Either the entry can be named, or nothing of the submission is left.
-                    mine = [made["copy"], *made.get("projectFiles", [])]
-                    if on_the_line(root, mine):
-                        made["submissionNote"] = f"its inputs are committed; what followed the commit failed: {exc}"
-                        _said(f"warn: {name} is queued, its inputs are committed, and what followed the commit failed: {exc}")
-                    else:
-                        data["entries"].remove(made)
-                        for prior in superseded:
-                            prior.pop("supersededBy", None)
-                        left = withdrawn_submission(root, directory, name, stood, record)
-                        raise Problem(f"{name} was not submitted, and nothing of it is left on the line or in the queue"
-                                      + (f" (kept, as they were there before: {', '.join(left)})" if left else "")
-                                      + f": {exc}") from None
-            elif record.get("blocker") and not assessment:
-                commit(root, [*files, LOG], f"Record the open project comparison for {url}", record["blocker"])
-        result.append(project_status(root, url, selected=record))
-    # The same URL list can later resolve to new heads. Retain each resolved batch and its original ordering.
-    by_url = {r["url"]: r for r in result}
-    members = [{"position": i, "url": url, "case": str(project_pr.folder(by_url[url]))} for i, url in enumerate(urls, 1)]
-    batch_path = Path("verification/project-submissions") / batch_id / (proof_line.digest(members) + ".json")
-    import immutable
-    immutable.publish(root / batch_path, immutable.encoded({"schema": "project-submission/v1", "members": members}))
-    commit(root, [str(batch_path), *completed_files, *([LOG] if completed_files else [])], "Record the revision pairs and input order of a project submission",
-           "Each input position names its immutable project comparison, including duplicates and unresolved entries.")
-    for row in result:
-        row["submissionBatch"] = batch_id
-    return result
+    return project_submission.submit_project(root, argument, get, assessment=assessment, revision=revision,
+                                             audit=audit, reuse_from=reuse_from, routing_index=routing_index,
+                                             correction=correction, inputs=inputs, pin_missing=pin_missing,
+                                             _said=_said, commit=commit, enclosing_run=enclosing_run,
+                                             is_pull_request_list=is_pull_request_list, log=log,
+                                             make_entry=make_entry, now=now, on_the_line=on_the_line,
+                                             own_reviews=own_reviews, pinned_pair=pinned_pair,
+                                             project_status=project_status, queued=queued,
+                                             reported_for=reported_for, shown=shown, standing=standing,
+                                             watcher_root=watcher_root, who=who,
+                                             withdrawn_submission=withdrawn_submission, locked=locked,
+                                             Landed=Landed)
 
 
 def submit_member(root: Path, declaration: dict, member: dict, get=None) -> dict:
@@ -1995,7 +1172,6 @@ def submit_member(root: Path, declaration: dict, member: dict, get=None) -> dict
     `prove`, bound to the member's view and pins. {"entry": NAME, ...}, or {"refused": {"why": ...}} when no entry
     may work it: its question is reported already (a fresh attempt is never settled from an earlier report), its
     pins differ from what the pull request resolves to, or its comparison could not be recorded."""
-    import worker_view
     view = declaration["views"][member["view"]]
     pins = member.get("revisions")
     before = {e["name"] for e in dead_letter.everywhere(read(root))}
@@ -2016,7 +1192,8 @@ def submit_member(root: Path, declaration: dict, member: dict, get=None) -> dict
         if name not in before:
             with locked(root) as data:
                 made = next(e for e in data["entries"] if e["name"] == name)
-                made.update(state="removed", disposition=f"refused: {why}", ended=now())
+                queue_state.transition(made, "remove", "queue", "submission refused")
+                queue_state.update_entry(made, disposition=f"refused: {why}", ended=now())
         return {"refused": {"why": why}}
     return {"entry": name, "project": entry.get("project"), "revisions": {"parent": row.get("before"), "fix": row.get("after")},
             "new": name not in before}
@@ -2024,13 +1201,11 @@ def submit_member(root: Path, declaration: dict, member: dict, get=None) -> dict
 
 def member_exposures(root: Path, declaration: dict, records: dict, outcomes: dict, children: list[dict]) -> dict:
     """What each member's sessions were shown beyond its declared view (worker_view.exposures)."""
-    import worker_view
     return worker_view.exposures(sys.modules[__name__], root, declaration, records, outcomes, children)
 
 
 def publish_sealed(root: Path, parent: str, round_: str) -> list[str]:
     """The evaluator-only material that was kept off every commit until this round sealed (worker_view.py)."""
-    import worker_view
     return worker_view.publish_sealed(root, parent, round_)
 
 
@@ -2038,38 +1213,46 @@ def landed_bytes(root: Path, path: str, commit: str | None = None) -> bytes | No
     """A file as a commit of the line holds it (the landed line's last commit when none is named), or None. Its bytes
     as committed, never decoded: a view's asset may be binary (an archive of classes), and its digest is of those bytes.
     Until 2026-12-07 the output was read as text, and a round whose view named a zip could not be released."""
-    r = subprocess.run(["jj", "--ignore-working-copy", "file", "show", "-r", commit or "@-", "--", Landed.named(path)],
+    commit = commit or Landed(root).commit
+    if not commit:
+        return None
+    r = subprocess.run(["jj", "--ignore-working-copy", "file", "show", "-r", commit, "--", Landed.named(path)],
                        cwd=root, capture_output=True)
     return r.stdout if r.returncode == 0 else None
 
 
-def landed_reviews(root: Path, url: str) -> list[str]:
+def landed_reviews(root: Path, url: str, commit: str | None = None) -> list[str]:
     """Every review.json of the pull request URL on the landed line: the case's own and each assessment's."""
     try:
         owner, repo, number = project_pr.identity(url)
     except (project_pr.Problem, ValueError, TypeError):
         return []
+    commit = commit or Landed(root).commit
+    if not commit:
+        return []
     base = f"{project_pr.PROJECTS.as_posix()}/{owner}/{repo}/{number}"
-    r = run_common.jj(root, "file", "list", "-r", "@-", "--", "root-glob:" + json.dumps(base + "/**/review.json"), snapshot=False)
+    r = run_common.jj(root, "file", "list", "-r", commit, "--", "root-glob:" + json.dumps(base + "/**/review.json"), snapshot=False)
     return sorted(r.stdout.split("\n")[:-1]) if r.returncode == 0 else []
 
 
-def landed_is_file(root: Path, path: str) -> bool:
+def landed_is_file(root: Path, path: str, commit: str | None = None) -> bool:
     """Whether the landed line holds one file at PATH (a folder is not an asset: `jj file show` would give its files
     one after the other, and a digest of that binds nothing)."""
-    r = run_common.jj(root, "file", "list", "-r", "@-", "--", Landed.named(path), snapshot=False)
+    commit = commit or Landed(root).commit
+    if not commit:
+        return False
+    r = run_common.jj(root, "file", "list", "-r", commit, "--", Landed.named(path), snapshot=False)
     return r.returncode == 0 and r.stdout.split("\n")[:-1] == [path]
 
 
 def unpublished_sealed(root: Path, parent: str, round_: str) -> list[str]:
-    import worker_view
     return worker_view.unpublished(root, parent, round_)
 
 
-def landed_holds(root: Path, commit: str) -> bool:
+def landed_holds(root: Path, commit: str, head: str | None = None) -> bool:
     """Whether COMMIT is on the landed line."""
     try:
-        return landing.is_ancestor(root, commit, landing.commit_id(root, "@-"))
+        return landing.is_ancestor(root, commit, head or landing.commit_id(root, "@-"))
     except (run_common.Problem, subprocess.CalledProcessError, OSError):
         return False
 
@@ -2187,7 +1370,7 @@ def take_inbox(root: Path) -> list[str]:
 def run_tool(root: Path, *args: str) -> dict:
     """A single_run.py command, in this process: what it printed, as data, or the problem it named."""
     out, err = io.StringIO(), io.StringIO()
-    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+    with queue_dispatch.poll_with(nonblocking_next), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         status = single_run.main([str(a) for a in args], root=root)
     if status != 0:
         raise Problem(recordable(root, f"single_run.py {' '.join(map(str, args[:2]))}: {(err.getvalue() or out.getvalue()).strip()}"))
@@ -2316,7 +1499,6 @@ def fork_texts(root: Path, data: dict, entry: dict, s: dict, plan: dict | None, 
     to be edited, and where the record of the family's past forks is, with the three things to know of it. Every
     turn is told where its story of the case goes; a later turn of the same session is reminded of the record. A
     session that began fresh where a fork was asked for is told that, and why, and nothing of a conversation above."""
-    import fork_record
     family = families.key_of(entry)
     checkout = workspace_place(root, s["workspace"])
     if plan is not None:
@@ -2482,7 +1664,6 @@ def fork_record_refresh(root: Path, data: dict, family: str, why: str) -> str | 
     whenever it differs from the line, not only when this call changed it: a commit that failed is made good by the
     next call, where it was once left uncommitted until the facts next changed."""
     try:
-        import fork_record
         path = fork_record.path_of(family)
         if not family_forks(data, family) and not (root / path).is_file():
             return None
@@ -2507,7 +1688,6 @@ def fork_questions_counted(root: Path, data: dict, family: str) -> None:
     session (`fork_record.py ask`) is a turn of the asking case's run, also when that case's turn never landed and
     no later landing refreshed the record. Counted once however often this is called; never a seal's failure."""
     try:
-        import fork_record
         if family_forks(data, family) or (root / fork_record.path_of(family)).is_file():
             fork_record.count_questions(root, data, family)
     except Exception as exc:
@@ -2518,7 +1698,6 @@ def fork_curation(root: Path, entry: dict, round_: str) -> str | None:
     """What a brief is told of its family's record of forks when a round is back, or None: it has no record, or no
     entry of the record waits for it (a family whose cases are not forks is not told to curate at every round)."""
     try:
-        import fork_record
         family = families.key_of(entry)
         if not (root / fork_record.path_of(family)).is_file():
             return None
@@ -2553,7 +1732,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         run = entry["runs"].get(kind) or (entry["name"] if kind == "domain" else f"{entry['name']}-{kind}")
         state = run_state(root, run)
         if state != "none":  # started by an earlier `next` that was cut off before it recorded the step
-            entry["runs"][kind] = run
+            queue_state.bind_run(entry, kind, run)
             return None
         released = generator_released(root, entry)
         moved = onto_line(root, s["workspace"])
@@ -2652,7 +1831,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             if not entry.get("agent"):  # a further agent's session never becomes the one `previous` continues
                 record_session(data, s["client"], began, by_kind)
             if handed:
-                entry["handover"] = handed
+                queue_state.update_entry(entry, handover=handed)
         # Which session works which brief, kept with the queue for both directions (session_record.py; `report`).
         client = s["generateClient"] if kind == "generate" else single_run.SETUP_CLIENT if kind == "setup" else s["client"]
         session_record.note(data, began or out.get("session"), client=client, kind=ran["kind"], entry=entry["name"], phase=kind,
@@ -2660,11 +1839,11 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                             parent=forked["parent"] if forked else None, forked_at=forked["at"] if forked else None)
         if kind == "domain" and by_kind and not entry.get("agent"):
             session_record.primary(data, began, client, ran["kind"])
-        entry["runs"][kind] = run
-        entry["state"] = kind
-        entry.setdefault("ranWith", {})[kind] = ran
+        queue_state.bind_run(entry, kind, run)
+        queue_state.transition(entry, "phase-start", "queue", "controller returned a run", phase=kind)
+        queue_state.run_settings(entry, kind, ran)
         if released:
-            entry["generatorRun"]["released"] = {"at": now(), "why": released}
+            queue_state.release_generator(entry, {"at": now(), "why": released})
         return {"started": run, "workspace": moved, "session": out.get("session"), "model": out.get("model"), "ranWith": ran,
                 **({"handover": handed} if handed else {}), **({"generatorRun": released} if released else {}),
                 **({"forkOf": forked["parent"], "forkedAt": forked["at"]} if forked else {}),
@@ -2700,8 +1879,8 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                     out = run_tool(root, "land", run)
             finally:
                 if timing is not None and getattr(timing, "record", None):
-                    entry.setdefault("landings", []).append(landing_timing.brief(timing.record))
-            entry.setdefault("landed", {})[run] = out.get("commit") or out.get("landed")
+                    queue_state.phase_log(entry, "landings").append(landing_timing.brief(timing.record))
+            queue_state.remember_landing(entry, run, out.get("commit") or out.get("landed"))
             if name == "domain-land" and not entry.get("project"):
                 # The brief's own edit of its family's fork record is on the line now: what the queue put off while
                 # the brief worked (fork_record_refresh) is written on top of it, before its next round's first fork.
@@ -2709,7 +1888,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         # What "after each landing" is measured by: the dead-letter list is asked again when this count has moved,
         # and never because the queue committed a line of its own log (dead_letter.still_blocked). A run somebody
         # landed by hand (`single_run.py land`) counts here too, when this step meets it.
-        data["landings"] = {"n": dead_letter.landings(data) + 1, "commit": line(root), "at": now(), "run": run}
+        queue_state.set_queue_fields(data, landings={"n": dead_letter.landings(data) + 1, "commit": line(root), "at": now(), "run": run})
         return None
     if name == "brief":
         return written_brief(root, data, entry)
@@ -2782,7 +1961,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         if back:
             # Counted here, where the return is made: whoever continues the run, it is not sent back a second time.
             proof_line.owe(entry, run, "handoff", refused, legs=legs, at=now())
-            entry["done"].remove("setup-land")
+            queue_state.transition(entry, "retry-land", "queue", "phase owes another landing", step="setup-land")
             return {"project": entry["project"], "setupReturned": run,
                     "next": f"the handoff written when {run} landed is refused ({refused}): the setup run is continued for it, and lands again"}
         return None
@@ -2809,10 +1988,10 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                     commit(root, [entry["project"]], f"Publish the Proof Workflow review for {pair['url']}",
                            "The project review is rendered from the registered claims, setup handoff and collected evidence.")
             with timed("publication", "develop-checkpoint"):
-                entry["checkpoint"] = checkpoint(root)["checkpoint"]
+                queue_state.update_entry(entry, checkpoint=checkpoint(root)["checkpoint"])
         return None
     if name == "cleanup":
-        entry["cleanup"] = cleanup(root)
+        queue_state.update_entry(entry, cleanup=cleanup(root))
         return None
     raise Problem(f"no step {name}")
 
@@ -2846,7 +2025,7 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
     def again(why: str) -> Problem:
         # The run is continued and lands again: its next commits are not on the line yet.
         if "generate-land" in entry["done"]:
-            entry["done"].remove("generate-land")
+            queue_state.transition(entry, "retry-land", "queue", "phase owes another landing", step="generate-land")
         if run:
             single_run.Run(root, run).update(landed=None)
         return Problem(f"{why}: continue the generation run (`single_run.py generate {run}`), and when it has finished, "
@@ -2876,13 +2055,13 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
                     r["routing"].get("revisions") != r.get("revisions") or r["routing"].get("url") != r.get("url")
                     for r in rows)):
             raise again("the routing record does not cover every pinned comparison in input order")
-        entry["routingSha256"] = project_evidence.digest(index.read_bytes())
+        queue_state.update_entry(entry, routingSha256=project_evidence.digest(index.read_bytes()))
         if all(r["routing"]["decision"] == "scope" for r in rows):
             for r in rows:
                 pair = {"url":r["url"], "before":r["revisions"]["parent"], "after":r["revisions"]["fix"]}
                 if project_routing.assess(pair, get=project_pr.github) != r["routing"]:
                     raise again("the source-only disposition differs from the original tree difference")
-            entry["disposition"] = "pinned-source"
+            queue_state.update_entry(entry, disposition="pinned-source")
             log(root,"source-handoff",entry["name"],routingSha256=entry["routingSha256"],positions=len(rows))
             commit(root,[entry["brief"],entry["routingFile"],LOG],"Complete the source-scoped aggregate review",
                    "The original tree differences qualified every input position without upstream setup or proof jobs.")
@@ -2894,7 +2073,7 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
             # stop alongside the immediate review. A repeat that resolves the pair gets a new comparison.
             if pair["blocker"] not in text:
                 raise again(f"record the first missing revision fact from {directory}/comparison.json")
-            entry["generationStop"] = pair["blocker"]
+            queue_state.update_entry(entry, generationStop=pair["blocker"])
             log(root, "brief", entry["name"], brief=entry["brief"], workflow="Proof Workflow", stoppedAt="revision discovery")
             dest = root / directory / "review.md"
             project_pr.atomic_text(dest, f"# Proof Workflow review\n\n{pair['url']}\n\nOpen at revision discovery. "
@@ -2912,37 +2091,36 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
         raise Problem(f"{entry['beside']} exists and differs from the generated brief: move it away, then run `next` again")
     beside.write_text(text)
     # What the brief shows of the four case rules is counted and said, and refuses nothing: a person compares it.
-    entry["caseRules"] = case_rules(text)
+    queue_state.update_entry(entry, caseRules=case_rules(text))
     # So is what the brief names of the lookup of earlier work its author was told to run (earlier_work.py, VF-097
     # item 6), when the lookup is there beside it: a count for the watcher's judgment, and never a refusal.
     lookup = brief.with_name(brief.name.removesuffix(".md") + ".earlier-work.json")
-    entry.pop("earlierWork", None)
+    queue_state.discard_field(entry, "earlierWork", None)
     if lookup.is_file():
-        import earlier_work
         try:
-            entry["earlierWork"] = earlier_work.named(json.loads(lookup.read_text()), text)
+            queue_state.update_entry(entry, earlierWork=earlier_work.named(json.loads(lookup.read_text()), text))
         except (ValueError, KeyError, TypeError, AttributeError) as e:
-            entry["earlierWork"] = {"unread": f"{lookup.relative_to(root)}: {type(e).__name__}: {e}"[:300]}
+            queue_state.update_entry(entry, earlierWork={"unread": f"{lookup.relative_to(root)}: {type(e).__name__}: {e}"[:300]})
     log(root, "brief", entry["name"], brief=entry["brief"], copy=entry["beside"],
         pullRequests=len(entry.get("pullRequests") or []), caseRules=entry["caseRules"],
         **({"earlierWork": entry["earlierWork"]} if "earlierWork" in entry else {}))
     own = generated_settings(entry)
     where, other = brief_place(effective(data, entry), entry)
     made = make_entry(root, data, beside, f"{entry['name']}-brief", where, other, own)
-    made["generatedBy"] = entry["name"]
+    queue_state.update_entry(made, generatedBy=entry["name"])
     # It carries the same work on: the family its list was given, and a delegated case's membership, write scope and
     # view (the dispatcher copies the same for a case; a brief written from a list has only this).
     for key in ("family", "member", "work", "view"):
         if isinstance(entry.get(key), dict):
-            made[key] = json.loads(json.dumps(entry[key]))
+            queue_state.update_entry(made, **{key: json.loads(json.dumps(entry[key]))})
     if not entry.get(SETTINGS_BY):
-        made.pop(SETTINGS_BY, None)  # the brief of a list queued before the kinds' settings resolves as its list does
+        queue_state.discard_field(made, SETTINGS_BY, None)  # the brief of a list queued before the kinds' settings resolves as its list does
     if entry.get("routingFile"):
-        made.update(routingFile=entry["routingFile"],routingSha256=entry["routingSha256"])
+        queue_state.update_entry(made, routingFile=entry["routingFile"], routingSha256=entry["routingSha256"])
     if entry.get("project"):
-        made["project"] = entry["project"]
-    entry["queued"] = made["name"]
-    entry["queuedAt"] = "next" if where else "end"
+        queue_state.update_entry(made, project=entry["project"])
+    queue_state.update_entry(entry, queued=made["name"])
+    queue_state.update_entry(entry, queuedAt="next" if where else "end")
     queued(root, made, where, other,
            why=f"It was written by the generation run {run} from "
                + (f"the handoff {entry['source']}" if planned(entry) else f"the pull requests of {entry['source']}"))
@@ -2955,24 +2133,11 @@ def planned(entry: dict) -> bool:
 
 
 def generate_session(data: dict, s: dict) -> str | None:
-    """The session a generation starts in: `previous` continues the last generation of the same kind (a planner never
-    continues the pull-request author's thread, nor the reverse), `new` starts one, and anything else is a session id.
-    The pull-request author's is `lastGenerateSession`, as it was before kinds; other kinds keep theirs by kind."""
-    if s["generateSession"] == "new":
-        return None
-    if s["generateSession"] != "previous":
-        return s["generateSession"]
-    kind = s.get("generateKind", DEFAULTS["generateKind"])
-    return data.get("lastGenerateSession") if kind == "pull-requests" else (data.get("lastGenerateSessions") or {}).get(kind)
+    return queue_state.generation_session(data, s)
 
 
 def record_generate_session(data: dict, s: dict, session: str | None) -> None:
-    """The session a generation ran in, kept for the next generation of its kind."""
-    kind = s.get("generateKind", DEFAULTS["generateKind"])
-    if kind == "pull-requests":
-        data["lastGenerateSession"] = session
-    elif session:
-        data.setdefault("lastGenerateSessions", {})[kind] = session
+    queue_state.remember_generation(data, s, session)
 
 
 def generated_settings(entry: dict) -> dict:
@@ -3012,7 +2177,7 @@ START_STEPS = ("generate-start", "setup-start", "domain-start")
 # only after a landing it made, never twice to the same code, and at most HANDOVER_LIMIT times.
 CODE_ROOT = REPO  # the checkout this code is in: a landing into it changes the code a later step should run
 # What `next` runs, its imports included: the run tools, and the pipeline's modules they load by path.
-OWN_CODE = (("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"), ("llm-dlc/tools/sync_commands", "*.py"),
+OWN_CODE = (("llm-dlc/tools", "queue.schema.json"), ("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"), ("llm-dlc/tools/sync_commands", "*.py"),
             ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"))
 HANDOVER_ENV = "ITL_QUEUE_NEXT_CARRY"  # where the call that handed over left what it had done, for the one it became
 HANDOVER_LIMIT = 8
@@ -3157,8 +2322,9 @@ def worked(root: Path):
     global WORK
     WORK = Working(root)
     try:
-        yield WORK.data
-        WORK.save()
+        with queue_state.collecting():
+            yield WORK.data
+            WORK.save()
     finally:
         WORK = None
 
@@ -3176,79 +2342,12 @@ def doing(what: str) -> None:
 
 
 def line(root: Path) -> str | None:
-    """The landed line's last commit, as the dead-letter list records it."""
-    try:
-        return landing.commit_id(root, "@-")
-    except (run_common.Problem, subprocess.CalledProcessError, OSError):
-        return None
+    """The same committed parent used by the queue's record readers."""
+    return Landed(root).commit
 
 
 def epoch() -> float:
     return time.time()
-
-
-def run_end(root: Path, name: str) -> dict:
-    """How a run's last leg ended, from its own record: the loop's exit status (0: it ended by itself, by a stop or
-    because its cycles ran out), whether a stop was asked of it, whether it stopped for a person to sign in, and how
-    many legs it has had."""
-    run = single_run.Run(root, name)
-    data = run.read()
-    loop = data.get("loop") or {}
-    # A stop is recorded by the command that asks it (single_run.py stop: `stopAsked`, cleared by the next start):
-    # the loop deletes its command file once it has taken the stop, and then ends with status 0, as a run that ended
-    # by itself does. A stop that is still in the file has not been taken yet.
-    asked = bool(data.get("stopAsked"))
-    for taken in ("commands", "commands.taken"):
-        with contextlib.suppress(OSError):
-            asked = asked or any(command.split()[:1] == ["stop"] for command in (run.dir / taken).read_text().splitlines())
-    needs = single_run.needs_now(data) or {}  # what the loop left for a person (cmd_loop, sign_in_needed)
-    return {"status": loop.get("status"), "ended": loop.get("ended"), "stopAsked": asked, "legs": len(data.get("legs") or []),
-            **({"continueCase": True} if (data.get("queue") or {}).get("openCases") and run.continuation(data).is_file() else {}),
-            "signIn": ((needs.get("reason") or "the client's login no longer works") if needs.get("kind") == "sign-in" or loop.get("status") == single_run.SIGN_IN_STATUS else None),
-            **({"signInNext": needs["next"]} if needs.get("next") else {})}
-
-
-def without_homes(root: Path, text, *folders) -> str:
-    """A text that goes into a record or a commit's message, with this checkout's folder (and FOLDERS, a run's
-    workspace) taken off the paths it names, and the user's home written `~`."""
-    said = str(text)
-    forms = {form for folder in (root, *folders) for form in (str(Path(folder).resolve()), str(folder))}
-    for form in sorted(forms, key=len, reverse=True):      # a workspace inside the checkout's folder before the folder itself
-        said = said.replace(form + "/", "")
-    return recordable(root, said)     # and whatever else of this machine it names, as every record of the queue's
-
-
-def setup_owes(root: Path, entry: dict, run_name: str) -> dict | None:
-    """What a setup phase that ended by itself has not left behind, read from the run's own checkout: {"kind", "why"},
-    or None when nothing is owed. `record`: its page has no `## Setup record` with every part (what `notes` would
-    refuse after the landing, single_run.record_state). `plan`: the record its own setup wrote says its plan is not
-    complete (a task the plan names is neither ready nor mapped, a runtime the plan pins is not the one prepared:
-    jobs/setup.py, `record`). The dispatcher then continues the run instead of landing it (proof_line.OWED_LIMIT).
-    A later assessment that reuses another's request is asked for its page alone: the request's record is not its own."""
-    data = single_run.Run(root, run_name).read()
-    setup = data.get("setup") or {}
-    if not setup.get("record"):
-        return None
-    folder = Path(data.get("folder") or root)
-    page = next((p for p in (folder / setup["record"], root / setup["record"]) if p.is_file()), None)
-    state, gaps = single_run.record_state(page.read_text()) if page else ("missing", [])
-    if state != "written":
-        said = {"missing": "has no `## Setup record` section, or an empty one", "gaps": "lacks, or has empty: " + "; ".join(gaps),
-                "free-form": "has the free-form notes of setups before 2026-11-28 and no `## Setup record`"}[state]
-        return {"kind": "record", "why": f"{setup['record']} {said}: `python3 jobs/setup.py record REQUEST --into {setup['record']}` writes it"}
-    if not entry.get("project"):
-        return None
-    named = json.loads((folder / entry["project"] / "comparison.json").read_bytes()).get("setup") or {}
-    if not named.get("created") or not named.get("request"):
-        return None
-    record = folder / Path(named["request"]).parent / "setup-record.json"
-    plan = (json.loads(record.read_bytes()).get("plan") or {}) if record.is_file() else {}
-    if plan.get("complete") is False:
-        import project_evidence
-        left = [*project_evidence.job_setup.incomplete(plan.get("tasks") or []), *(plan.get("runtime") or [])]
-        why = "; ".join(str(row.get("why")) for row in left if row.get("why")) or "its record says its plan is not complete"
-        return {"kind": "plan", "why": without_homes(root, why, folder)[:900]}
-    return None
 
 
 def write_setup_record(root: Path, entry: dict, run_name: str) -> list[str]:
@@ -3381,8 +2480,8 @@ def recheck(root: Path, data: dict, report: dict | None = None, *, commit=None, 
     if kept and report is not None:
         report.setdefault("handoffsKept", []).extend(row for row in kept if row not in report.get("handoffsKept", []))
     rewritten = (refresh or refresh_handoffs)(root, [e for e in waiting if e["name"] not in {row["entry"] for row in kept}])
-    back = dead_letter.recheck(root, data, api or sys.modules[__name__], at_line, now(), count)
-    data["deadLetterChecked"] = count
+    back = queue_blockers.recheck(root, data, api or sys.modules[__name__], at_line, now(), count)
+    queue_state.set_queue_fields(data, deadLetterChecked=count)
     if rewritten:
         commit(root, rewritten, "Write the setup handoff of a blocked entry again",
                "An entry of the brief queue's dead-letter list waits on its setup's handoff. After a landing the handoff is "
@@ -3495,31 +2594,24 @@ def land_refusal(root: Path, entry: dict, run_name: str | None) -> str | None:
     return None
 
 
-def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resume_run=None, wait: float | None = None) -> dict:
-    """`next`, and the report of all of it: when this process took over from a call that had landed the queue's own
-    code (hand_over), what that call did comes first, and `handover` says which code became which. One `next` works
-    at a time (handover_lock): a second one waits WAIT seconds at most (a look that only polls gives 0), then says
-    who is at work, since when and for what, and has done nothing (`busy`)."""
+@contextlib.contextmanager
+def next_context(root, wait):
     global OWN, TURN
     try:
         with handover_lock(root, wait) as TURN:
             carried = carried_handover(root)
             OWN = OwnCode(carried)
             try:
-                report = next_steps(root, finished, carried, acknowledge=acknowledge, parked=parked, resume_run=resume_run)
+                yield carried
             finally:
                 OWN = None
-    except queue_lock_module().Busy as busy:
-        return {"busy": busy.holder or {}, "waited": round(busy.waited, 1),
-                "next": f"another `next` is at work ({queue_lock_module().described(busy.holder)}): nothing was done here. "
-                        f"What it lands and starts is in its own report; run `next` again when it has ended"}
     finally:
         TURN = None
-    if carried:
-        report = merged_report(carried["report"], report)
-        report["handover"] = {"from": carried.get("from"), "to": carried["to"][-1], "times": len(carried["to"]),
-                              "note": "a landing changed the queue's own code: the steps after it were taken by the landed code"}
-    return report
+
+
+def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resume_run=None, wait: float | None = None) -> dict:
+    return queue_dispatch.advance(root, finished, begin=next_context, steps=next_steps, merge_report=merged_report,
+                                  acknowledge=acknowledge, parked=parked, resume_run=resume_run, wait=wait)
 
 
 # -- a wait on the queue itself
@@ -3531,12 +2623,11 @@ WATCH_LOOK = 30.0
 
 
 def polls(data: dict) -> bool:
-    """Whether a look of the queue has something to ask `next` for: an entry in the dispatcher's reach (a phase to
-    land, to continue or to start), a brief whose round is out or whose return is due (the seal of a round and the
-    brief's return are the queue's own steps, and after a round's last member has landed nothing of it is in the
-    dispatcher's reach), or a park whose condition is met."""
-    return (bool(proof_line.prefix(data["entries"], families.in_scope(data))) or bool(round_handoff.parents(sys.modules[__name__], data))
-            or any(families.park_met(data, row) for row in families.parks(data).values()))
+    return queue_dispatch.polls(data)
+
+
+def nonblocking_next(root: Path):
+    return cmd_next(root, False, wait=0)
 
 
 def watch_look(root: Path) -> dict | None:
@@ -3567,7 +2658,7 @@ def watch_look(root: Path) -> dict | None:
     fresh = said != data.get("watchSaid")
     if fresh:
         with locked(root) as mine:
-            mine["watchSaid"] = said
+            queue_state.set_queue_fields(mine, watchSaid=said)
     flags = {key: value for key, value in standing.items() if value and value != before.get(key)} if fresh else {}
     if flags.get("unlanded"):   # with how long each has waited, as `rounds` says it
         flags["unlanded"] = round_handoff.unlanded(sys.modules[__name__], root, data)
@@ -3755,33 +2846,37 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                             handed_ := round_handoff.handoff_due(sys.modules[__name__], root, data, entry)) is not None:
                         # Its run landed with a round declared: the brief waits for it, or says what it needs to be told.
                         stop = handed_
-                        entry.pop("problem", None)   # of a handoff that failed before (the declaration was not on the line yet)
+                        queue_state.discard_field(entry, "problem", None)   # of a handoff that failed before (the declaration was not on the line yet)
                     else:
                         stop = step(root, data, entry, s, name, finished and its)
                 except (Problem, rounds.Problem) as e:
-                    entry["problem"] = f"{name}: {e}"
+                    queue_state.update_entry(entry, problem=f"{name}: {e}")
                     report.update(brief=entry["name"], failedAt=name, problem=str(e),
                                   next="fix what it names, then run `brief_queue.py next` again: it carries on from this step")
                     stop = "failed"
                     break
                 if stop is not None and name in ("generate-start", "setup-start", "domain-start") and "started" in stop:
-                    entry["done"].append(name)  # the start is the step; the run is what comes after it
-                    entry.pop("problem", None)
+                    phase = name.split("-")[0]
+                    if entry["runs"].get(phase) not in (None, stop["started"]):
+                        raise Problem(f"the controller started {stop['started']} but the entry names another {phase} run")
+                    queue_state.bind_run(entry, phase, stop["started"])
+                    queue_state.transition(entry, "step-finished", "queue", "completed queue step", step=name)  # the start is the step; the run is what comes after it
+                    queue_state.discard_field(entry, "problem", None)
                 if stop is not None:
                     break
-                entry["done"].append(name)
-                entry.pop("problem", None)
+                queue_state.transition(entry, "step-finished", "queue", "completed queue step", step=name)
+                queue_state.discard_field(entry, "problem", None)
                 report["steps"].append(f"{entry['name']}: {name}")
                 finished = finished and name not in ("generate-land", "setup-land")  # --finished speaks for the run that had stopped
                 if name.endswith("-land") and OWN and (pending := OWN.landed()):
                     stop = "handover"  # the landing brought the queue's own code: the steps after it are that code's
                     break
             if entry.get("agent") and not entry.get("runs") and not entry.get("done"):
-                entry.pop("agent")  # it did not begin after all (a hold, a wait, a start that failed): decided when it does
+                queue_state.discard_field(entry, "agent")  # it did not begin after all (a hold, a wait, a start that failed): decided when it does
             name = entry["name"]
             if stop is None:
-                entry["state"] = "done"
-                entry["ended"] = now()
+                queue_state.transition(entry, "complete", "queue", "workflow complete")
+                queue_state.update_entry(entry, ended=now())
                 report["done"].append(name)
                 # The forks that served its rounds end with the brief (proving.py: the life `brief`).
                 ended_ = proving.parent_ended(data, name, at=now())
@@ -3790,8 +2885,8 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                 if ended_:
                     fork_record_refresh(root, data, families.key_of(entry), f"The brief {name} ended, and its forks with it.")
                 if s.get("holdAfter") == "yes" and not data.get("hold"):
-                    data["hold"] = {"since": now(), "by": f"the queue, after {name} (holdAfter=yes)",
-                                    "reason": f"{name} is done: a person looks at it before the next brief starts"}
+                    queue_state.transition(data, "hold", "queue", "holdAfter", record={"since": now(), "by": f"the queue, after {name} (holdAfter=yes)",
+                                    "reason": f"{name} is done: a person looks at it before the next brief starts"})
                     report["heldAfter"] = name
                 made = entry.get("queued")
                 made_at = "right after it" if entry.get("queuedAt") == "next" else "at the end"
@@ -3823,7 +2918,6 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                     report.setdefault("caseRules", {})[made] = rules
                     report["forTheUser"].append(f"{made}, by the four case rules its author was given: {rules_note(rules)}")
                 if reuse:
-                    import earlier_work
                     report.setdefault("earlierWork", {})[made] = reuse
                     report["forTheUser"].append(
                         f"{made}, by the lookup of earlier work beside it: " + (earlier_work.named_note(reuse) if "unread" not in reuse
@@ -3973,9 +3067,9 @@ def describe(root: Path) -> dict:
         # What each phase's run cost by its own turns, each turn once (session_costs.py): never a session's total.
         costs = {k: {"usd": c["usd"], "turns": c["turns"], **({"unknownTurns": c["unknownTurns"]} if c["unknownTurns"] else {})}
                  for k, v in e.get("runs", {}).items() if (c := single_run.session_costs.spent(single_run.Run(root, v).dir))}
-        due = next((n for n in steps_of(s) if n not in e["done"]), None)
+        due = queue_state.next_step(e, steps_of(s))
         rows.append({"name": e["name"], "workflow": workflow_name(e), "state": e["state"], "source": e["source"], "runs": runs, "nextStep": due,
-                     "family": families.key_of(e),
+                     "family": families.key_of(e), **({"holdAfter": True} if s.get("holdAfter") == "yes" else {}),
                      **({"member": {k: e["member"][k] for k in ("parent", "round", "slot", "arm", "settings", "proving", "label") if k in e["member"]}}
                         if e.get("member") else {}),
                      **({"awaitingRound": e["awaiting"]["round"]} if e.get("awaiting") else {}),
@@ -3997,6 +3091,7 @@ def describe(root: Path) -> dict:
     known = {Path(e["source"]).expanduser().resolve() for e in dead_letter.everywhere(data) if e["state"] != "removed"}
     waiting = [shown(p) for p in inbox_briefs(folder)] if folder.is_dir() else []
     waiting = [w for w in waiting if Path(w).expanduser().resolve() not in known]
+    sessions = queue_state.legacy_sessions(data)
     return {"queue": rows, "queueFile": str(root / QUEUE), "assembly": data.get("assembly"), "inboxNotYetAdded": waiting,
             "deadLetter": dead_letter.rows(root, data), "heldBatches": dead_letter.holds(root),
             "costly": costly(root, data),
@@ -4007,8 +3102,8 @@ def describe(root: Path) -> dict:
                 (n for n in steps_of(effective(data, e)) if n not in e.get("done", [])), None))) else {}),
             "needsAPerson": single_run.people_needed(root),
             **({"hold": data["hold"]} if data.get("hold") else {}),
-            "lastSession": data.get("lastSession"), "lastSessions": data.get("lastSessions") or {},
-            "lastGenerateSession": data.get("lastGenerateSession"), "defaults": {**DEFAULTS, **data["defaults"]}}
+            "lastSession": sessions.get("lastSession"), "lastSessions": sessions.get("lastSessions") or {},
+            "lastGenerateSession": sessions.get("lastGenerateSession"), "defaults": {**DEFAULTS, **data["defaults"]}}
 
 
 def cmd_report(root: Path) -> list[dict]:
@@ -4055,11 +3150,12 @@ def cmd_sessions(root: Path, *, session: str | None = None, brief: str | None = 
             raise Problem(f"no brief {brief} on the queue or in its log (`brief_queue.py report` lists the briefs)")
         return {"brief": brief, **({"since": since} if since else {}),
                 "sessions": list(dict.fromkeys(r["session"] for r in mine if r["session"])), "worked": mine}
-    last = {f"the last session of {client}": s for client, s in (data.get("lastSessions") or {}).items()}
-    last.update({f"the last session of {kind} and {client}": s for kind, by in (data.get("lastSessionsByKind") or {}).items()
+    sessions = queue_state.legacy_sessions(data)
+    last = {f"the last session of {client}": s for client, s in (sessions.get("lastSessions") or {}).items()}
+    last.update({f"the last session of {kind} and {client}": s for kind, by in (sessions.get("lastSessionsByKind") or {}).items()
                  for client, s in by.items()})
-    if data.get("lastGenerateSession"):
-        last["the brief author's last session"] = data["lastGenerateSession"]
+    if sessions.get("lastGenerateSession"):
+        last["the brief author's last session"] = sessions["lastGenerateSession"]
     found = session_record.sessions(session_record.of_session(rows, session) if session else rows, data, last)
     if session and not found:
         raise Problem(f"no run on record worked in a session {session}" + (f" since {since}" if since else ""))
@@ -4161,6 +3257,12 @@ def give_back(root: Path, e: dict) -> None:
                 proof_line.HostBudget(root).release(run)
 
 
+def actor_role():
+    if single_run.person_at_terminal():
+        return "person"
+    return "run" if run_common.nested_run_refusal("queue controls") else "watcher"
+
+
 def person_only(what: str) -> None:
     if not single_run.person_at_terminal():
         raise Problem(f"{what} is a person's call: run it at your own terminal (--dry-run, where the command has one, shows "
@@ -4212,15 +3314,15 @@ def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str,
             if str((e[dead_letter.LIST].get("hold") or {}).get("by") or "").startswith("a person"):
                 person_only(f"changing the hold a person set on {name}")  # a session's hold never takes its place
             before_ = e[dead_letter.LIST]["blocker"]
-            e[dead_letter.LIST]["blocker"] = {"kind": "policy", "policy": policy, "stage": before_.get("stage"), "step": before_.get("step"),
-                                              "why": recordable(root, reason), **({"run": before_["run"]} if before_.get("run") else {}), **given}
-            e[dead_letter.LIST]["hold"] = hold
+            queue_state.update_blocker(e, blocker={"kind": "policy", "policy": policy, "stage": before_.get("stage"), "step": before_.get("step"),
+                                              "why": recordable(root, reason), **({"run": before_["run"]} if before_.get("run") else {}), **given})
+            queue_state.update_blocker(e, hold=hold)
             dead_letter.history(e, "held", hold["since"], by=hold["by"], reason=reason, policy=policy)
         elif where == dead_letter.LIST:
             there = e[dead_letter.LIST].get("hold") or {}
             if str(there.get("by") or "").startswith("a person"):
                 person_only(f"changing the hold a person set on {name}")  # a session's hold never takes its place
-            e[dead_letter.LIST]["hold"] = hold
+            queue_state.update_blocker(e, hold=hold)
             dead_letter.history(e, "held", hold["since"], by=hold["by"], reason=reason)
         else:
             if e["state"] == "done":
@@ -4275,10 +3377,10 @@ def cmd_release(root: Path, name: str | None, batch: str | None) -> dict:
         was = said["batches"].pop(batch)
         (root / dead_letter.HOLDS).write_text(json.dumps(said, indent=1, sort_keys=True) + "\n")
         with locked(root) as data:
-            data.pop("deadLetterChecked", None)  # its entries are asked again at the next `next`
+            queue_state.forget_blocker_check(data)  # its entries are asked again at the next `next`
             for e in data.get(dead_letter.LIST) or []:
                 if e[dead_letter.LIST].get("batch") == batch:
-                    e[dead_letter.LIST]["checked"] = None  # though no landing was made since each was last asked
+                    queue_state.update_blocker(e, checked=None)  # though no landing was made since each was last asked
         log(root, "release-batch", None, batch=batch, held=was)
         commit(root, [dead_letter.HOLDS, LOG], f"End the hold of the batch {batch[:12]}",
                f"The entries of the submitted batch {batch} in the dead-letter list are asked again after each landing, "
@@ -4317,19 +3419,19 @@ def cmd_release(root: Path, name: str | None, batch: str | None) -> dict:
         was_held = mark.get("hold")
         if was_held and str(was_held.get("by") or "").startswith("a person"):
             person_only(f"ending the hold a person set on {name}")  # a session ends its own holds, never a person's
-        mark["hold"] = None
+        queue_state.update_blocker(e, hold=None)
         still = dead_letter.held(root, e)
-        why = None if still else dead_letter.still_blocked(root, e, api, at_line, asked=True)
+        why = None if still else queue_blockers.still_blocked(root, e, api, at_line, asked=True)
         report = {"name": name, **({"holdEnded": was_held} if was_held else {})}
         if still:
             report.update(stays="the dead-letter list", held=still,
                           next=f"its batch is held: `brief_queue.py release --batch {still['batch']}` (a person's call)")
         elif why:
-            mark["checked"] = dead_letter.landings(data)
+            queue_state.update_blocker(e, checked=dead_letter.landings(data))
             report.update(stays="the dead-letter list", blocker=why, next="its blocker stands; it is asked again after each landing")
         else:
             was = dead_letter.back(data, e, at=now(), commit=at_line, why="released by " + who())
-            e.pop("retries", None)
+            queue_state.discard_field(e, "retries", None)
             report.update(returned="the queue", blocker=was["blocker"], unblockedBy=at_line,
                           next="`brief_queue.py next` takes it up where it stopped; nothing of it that landed is run again")
     log(root, "release", name, **{k: v for k, v in report.items() if k not in ("name", "next")})
@@ -4395,10 +3497,10 @@ def cmd_reopen(root: Path, name: str, generation: str | None, dry_run: bool) -> 
             dead_letter.history(e, "withdrawn" if e.get("disposition") == "withdrawn" else "removed", e.get("ended") or at,
                                 note="recorded at the reopening: the queue's log has the removal's own line")
         dead_letter.history(e, "reopened", at, by=who(), line=at_line)
-        e["state"] = report["state"]
-        was = e.pop("disposition", None)
+        queue_state.transition(e, "reopen", actor_role(), "operator reopened generation", phase=report["state"], generation=generation)
+        was = queue_state.discard_field(e, "disposition", None)
         for key in ("problem", "retries", "startFailures", "blockedBefore"):
-            e.pop(key, None)
+            queue_state.discard_field(e, key, None)
         paths = [LOG]
         if e.get("project") and e.get("generation"):
             paths.append(proof_line.event(root, e, "reopened", report["state"], e["name"], operation=at, line=at_line, was=was))
@@ -4432,7 +3534,7 @@ def link_reassessment(root: Path, rows: list[dict], key: str) -> list[dict]:
                         continue
                     if any(r.get("key") == key for r in old.get("reassessedBy") or []):
                         continue
-                    old.setdefault("reassessedBy", []).append({"key": key, "entry": row.get("queueEntry"), "report": row.get("report"), "at": now()})
+                    queue_state.phase_log(old, "reassessedBy").append({"key": key, "entry": row.get("queueEntry"), "report": row.get("report"), "at": now()})
                     dead_letter.history(old, "reassessed", now(), key=key, by=row.get("queueEntry"), report=row.get("report"))
                     if new is not None:
                         new["reassessmentOf"] = old["name"]
@@ -4540,6 +3642,10 @@ def families_text(seen: dict) -> str:
     policy_ = seen["policy"]
     lines.append(f"policy: {policy_['note']}; bauQuantum {policy_['bauQuantum']}, familyPassLimit {policy_['familyPassLimit']}, "
                  f"familyYield {policy_['familyYield']} (`brief_queue.py assembly KEY=VALUE`)")
+    if hold := seen.get("hold"):
+        lines.append(f"queue held by {hold['by']} since {hold['since']}: {hold.get('reason') or ''}")
+    if seen.get("holdAfter"):
+        lines.append("holdAfter=yes: " + ", ".join(seen["holdAfter"]))
     return "\n".join(lines)
 
 
@@ -4732,7 +3838,8 @@ def cli_status(root: Path, args: argparse.Namespace):
                 whose += f", {r['member']['slot']} of round {r['member']['round']} of {r['member']['parent']}"
             if r.get("awaitingRound"):
                 whose += f", waits for its round {r['awaitingRound']}"
-            print(f"{i}. {r['name']} [{r['workflow']}, {r['state']}{whose}] {given}: {runs}; next step {r['nextStep'] or '-'}"
+            armed = " (holdAfter=yes)" if r.get("holdAfter") else ""
+            print(f"{i}. {r['name']}{armed} [{r['workflow']}, {r['state']}{whose}] {given}: {runs}; next step {r['nextStep'] or '-'}"
                   + (f"; cost by its own turns: {spent}" if spent else "")
                   + (f"; {r['waitingFor']}" if r.get("waitingFor") else "")
                   + (f"; {r['waitingOnJobs']['why']} since {r['waitingOnJobs']['since']}" if r.get("waitingOnJobs") else "")
@@ -4769,7 +3876,7 @@ def cli_move(root: Path, args: argparse.Namespace):
         e = movable(root, data, args.name)
         give_back(root, e)
         was = {"index": data["entries"].index(e), "state": e["state"]}
-        data["entries"].remove(e)
+        queue_state.remove_entry(data, e)
         placed(data["entries"], e, w, other)
     log(root, "move", args.name, position=w, other=other, **was)
     at = "to the head" if w == "first" else f"{w} {other}"
@@ -4800,17 +3907,17 @@ def cli_remove(root: Path, args: argparse.Namespace):
                 raise Problem(f"withdraw this stopped phase with --run {e['runs'][active]}")
             if active:
                 proof_line.HostBudget(root).release(args.run)
-            e["disposition"] = "withdrawn"
+            queue_state.update_entry(e, disposition="withdrawn")
             saved = proof_line.event(root, e, "withdrawn", active or "queue", args.run or e["name"])
         if e.get(dead_letter.LIST):
             # Set aside and now removed: it goes back to its place among the entries, as a removed one, so that
             # `reopen` finds it where it was.
             was = dead_letter.back(data, e, at=now(), commit=line(root), why="removed from the queue")
-            e["history"][-1].update(action="removed-from-the-dead-letter-list")
-            e["blockedBefore"] = was["blocker"]
-            e.pop("retries", None)
+            queue_state.history_of(e)[-1].update(action="removed-from-the-dead-letter-list")
+            queue_state.update_entry(e, blockedBefore=was["blocker"])
+            queue_state.discard_field(e, "retries", None)
         dead_letter.history(e, "withdrawn" if e.get("disposition") == "withdrawn" else "removed", now(), by=who())
-        e["state"] = "removed"
+        queue_state.transition(e, "remove", actor_role(), "entry withdrawn")
     log(root, "remove", args.name, **({"generation": e["generation"]} if e.get("generation") else {}))
     commit(root, [*([saved] if saved else []), LOG],
            "Withdraw one project generation" if saved else f"Take {args.name} off the brief queue",
@@ -4845,28 +3952,28 @@ def cli_set(root: Path, args: argparse.Namespace):
         if freed is not None and freed != "none":
             raise Problem("generatorRun is set by `prove` from inside a run; `generatorRun=none` takes it off the entry")
         checked(over, allow_run=True, root=root, source=e.get("source"))
-        freed = e.pop("generatorRun", None) if freed else None
+        freed = queue_state.discard_field(e, "generatorRun", None) if freed else None
         if "run" in over:
             kind = next((k for k in ("domain", "setup", "generate") if f"{k}-start" in e["done"] or e["state"] == k),
                         "generate" if e.get("brief") else "setup")
             single_run.Run(root, over["run"])
-            e["runs"][kind] = over.pop("run")
+            queue_state.transition(e, "follow-run", actor_role(), "operator selected a run",
+                                   phase=kind, record=over.pop("run"))
         if "client" in over and (turn_of_ := proving.key_of(e)) and turn_of_.rsplit("/", 1)[1] != over["client"]:
             # As at its release (round_handoff.resolve_member): a session is continued by the client that keeps it.
             raise Problem(f"{args.name} takes its turn in the proving session {turn_of_}, which is {turn_of_.rsplit('/', 1)[1]}'s, and "
                           f"`client={over['client']}` would have {over['client']} continue it: a session is continued by "
                           f"the client that keeps it. Its model and effort can be changed; another client works it in a "
                           f"new round, on a position that names that client")
-        e.setdefault("settings", {}).update(over)
+        queue_state.settings_of(e).update(over)
         for (phase_, field_), key_ in rounds.SETTING_KEYS.items():
             # A member's resolved settings are what it starts with (proof_line.admit): a change made here is
             # one of them from now on, and its record says who made it.
             if key_ in over and (e.get("member") or {}).get("settings"):
-                e["member"]["settings"].setdefault(phase_, {})[field_] = over[key_]
-                e["member"].setdefault("settingsFrom", {}).setdefault(phase_, {})[field_] = f"`set` by {who()}, {now()}"
+                queue_state.member_setting(e, phase_, field_, over[key_], f"`set` by {who()}, {now()}")
         for key in TEXT_KEYS:  # KEY= takes an inline text away: the template's is back
             if key in over and not over[key]:
-                e["settings"].pop(key)
+                queue_state.settings_of(e).pop(key)
     log(root, "set", args.name, settings=over, **({"generatorRunRemoved": freed} if freed else {}),
         **({"family": over_family} if over_family else {}))
     commit(root, [LOG], f"Change the settings of {args.name} on the brief queue",
@@ -4899,7 +4006,7 @@ def cli_defaults(root: Path, args: argparse.Namespace):
                f"the queue's defaults under them.")
     if over or args.last_session or args.last_generate_session:
         with locked(root) as data:
-            data["defaults"].update(over)
+            queue_state.queue_defaults(data).update(over)
             if args.last_session:
                 client = args.last_session_client or resolved(data, {"name": "-", "settings": {}, "kind": args.kind or "",
                                                                      **({SETTINGS_BY: "kind"} if args.kind else {})})[0]["client"]
@@ -4907,15 +4014,12 @@ def cli_defaults(root: Path, args: argparse.Namespace):
                     if args.kind not in brief_kinds(data.get("kinds")):
                         raise Problem(f"--last-session --kind names a kind of brief ({', '.join(brief_kinds(data.get('kinds')))}): "
                                       "a phase of the Proof Workflow starts in a session of its own")
-                    data.setdefault("lastSessionsByKind", {}).setdefault(args.kind, {})[client] = args.last_session
+                    queue_state.remember_domain(data, client, args.last_session, args.kind, specific=True)
                 else:
-                    # Told for the client, whatever the kind: it stands over what each kind had for it.
-                    record_session(data, client, args.last_session)
-                    data.setdefault("lastSessionKinds", {})[client] = None
-                    for sessions in (data.get("lastSessionsByKind") or {}).values():
-                        sessions.pop(client, None)
+                    queue_state.remember_domain(data, client, args.last_session, forget_kinds=True)
             if args.last_generate_session:
-                data["lastGenerateSession"] = args.last_generate_session
+                queue_state.remember_generation(data, {"generateKind": "pull-requests", "generateClient": DEFAULTS["generateClient"]},
+                                                args.last_generate_session)
         log(root, "defaults", None, settings=over, **({"lastSession": args.last_session} if args.last_session else {}),
             **({"lastSessionKind": args.kind} if args.last_session and args.kind else {}),
             **({"lastGenerateSession": args.last_generate_session} if args.last_generate_session else {}))
@@ -4927,10 +4031,11 @@ def cli_defaults(root: Path, args: argparse.Namespace):
         if settled:
             print(f"note: {key} is settled by the kind(s) {', '.join(settled)} for every entry queued since {KINDS} "
                   f"was there: `defaults --kind KIND {key}=...` changes it for them", file=sys.stderr)
-    print(json.dumps({**DEFAULTS, **state["defaults"], "lastSession": state.get("lastSession"),
-                      "lastSessions": state.get("lastSessions") or {},
-                      "lastGenerateSession": state.get("lastGenerateSession"),
-                      **({"lastSessionsByKind": state["lastSessionsByKind"]} if state.get("lastSessionsByKind") else {}),
+    sessions = queue_state.legacy_sessions(state)
+    print(json.dumps({**DEFAULTS, **state["defaults"], "lastSession": sessions.get("lastSession"),
+                      "lastSessions": sessions.get("lastSessions") or {},
+                      "lastGenerateSession": sessions.get("lastGenerateSession"),
+                      **({"lastSessionsByKind": sessions["lastSessionsByKind"]} if sessions.get("lastSessionsByKind") else {}),
                       **({"kinds": kinds_view(state), "kindsFile": KINDS} if state.get("kinds") else {}),
                       **({"changed": changed_kind} if changed_kind else {})}, indent=1))
 
@@ -4981,9 +4086,7 @@ def cli_hold(root: Path, args: argparse.Namespace):
         return cli_hold_entry(root, args)
     with locked(root) as data:
         was = data.get("hold")
-        data["hold"] = was or {"since": now(), "by": who(), "reason": args.reason}
-        if was and args.reason:
-            data["hold"]["reason"] = args.reason
+        queue_state.transition(data, "hold", actor_role(), "explicit hold", record={"since": now(), "by": who(), "reason": recordable(root, args.reason)})
     if not was:
         log(root, "hold", None, reason=args.reason)
     print(json.dumps({"hold": read(root)["hold"], **({"already": True} if was else {})}, indent=1))
@@ -5095,6 +4198,9 @@ def cli_families(root: Path, args: argparse.Namespace):
         print(json.dumps(seen, indent=1) if args.json else fork_view_text(seen))
     else:
         seen = families.view(home, data, sys.modules[__name__])
+        seen["hold"] = data.get("hold")
+        seen["holdAfter"] = [e["name"] for e in data["entries"] if e["state"] not in ("done", "removed")
+                             and effective(data, e).get("holdAfter") == "yes"]
         for row in seen["families"]:
             if family_forks(data, row["family"]) and (forks_ := fork_view(home, data, row["family"])):
                 row["forks"] = forks_
@@ -5125,7 +4231,8 @@ def cli_resume(root: Path, args: argparse.Namespace):
     if str((read(root).get("hold") or {}).get("by") or "").startswith("a person"):
         person_or_watcher("ending a hold a person set")
     with locked(root) as data:
-        was = data.pop("hold", None)
+        was = data.get("hold")
+        queue_state.transition(data, "resume", actor_role(), "operator resumed queue")
     if was:
         log(root, "resume", None, heldSince=was["since"])
     print(json.dumps({"resumed": bool(was), **({"heldSince": was["since"]} if was else {}),
@@ -5188,7 +4295,7 @@ def cli_assembly(root: Path, args: argparse.Namespace):
             measured = {"setup": 2, "cpus": 12} if args.measured else {}
             policy = proof_line.configured({**data.get("assembly", {}), **measured, **settings(args.controls)})
             proof_line.HostBudget(root).configure(policy)
-            data["assembly"] = policy
+            queue_state.set_queue_fields(data, assembly=policy)
     state = read(root)
     # `spend` is the cap as it stands now: each phase at what its run's turns have reported (the turn's own
     # cost, session_costs.py), or at its reservation while it runs or reported nothing. Read here, written
@@ -5218,7 +4325,9 @@ def cli_watch(root: Path, args: argparse.Namespace):
 def cli_next(root: Path, args: argparse.Namespace):
     global NEXT_ARGV
     NEXT_ARGV = [*(["--root", str(args.root)] if args.root else []), "next"]
-    report = cmd_next(root, args.finished, acknowledge=args.finish, parked=args.park, resume_run=args.resume_run)
+    if args.poll:
+        NEXT_ARGV.append("--poll")
+    report = cmd_next(root, args.finished, acknowledge=args.finish, parked=args.park, resume_run=args.resume_run, wait=0 if args.poll else None)
     print(json.dumps(report, indent=1))
     if report.get("refused") or report.get("busy") is not None:
         return 1  # nothing was recorded and no step was taken: not a handover that went through
@@ -5381,6 +4490,7 @@ def queue_parser() -> argparse.ArgumentParser:
     watch.add_argument("--timeout", type=float, default=3300.0, help="seconds to watch at most (exit 3 when nothing happened)")
     watch.add_argument("--interval", type=float, default=WATCH_LOOK, help="seconds between two looks")
     next_ = sub.add_parser("next", help="the handover: every step that is due")
+    next_.add_argument("--poll", action="store_true", help="return immediately when another handover is active")
     ack = next_.add_mutually_exclusive_group()
     ack.add_argument("--finished", nargs="?", const=True, default=False, metavar="RUN",
                      help="the run that had stopped has finished; RUN says which, when several briefs of a kind are at work")

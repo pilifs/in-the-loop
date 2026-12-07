@@ -508,7 +508,7 @@ class Routes(unittest.TestCase):
             project_evidence.write(root / case / "handoff.json", {
                 "schema": "project-reuse-handoff/v1", "url": URL, "assessment": "mixed", "revisions": decision["revisions"],
                 "routingSha256": pair["routingSha256"], "reuse": ref, "tasks": []})
-            review = project_assessment.collect(root, pair, plan, decision, {})
+            review = project_assessment.collect(root, pair, plan, decision, {}, collect_original=project_review.collect)
             q, = review["claims"]
             self.assertEqual((q["verdict"], q["formal"], q["pairedFormal"]), ("open", {}, False))
             self.assertTrue(q["priorRoutingEvidence"]["pairedFormal"])

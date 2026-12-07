@@ -90,6 +90,10 @@ Standard library only.
 """
 from __future__ import annotations
 
+import queue_state
+
+import run_record
+
 import argparse
 import hashlib
 import json
@@ -321,13 +325,12 @@ def hidden(root: Path, entry: dict) -> dict | None:
 def own_sessions(root: Path, runs: set[str]) -> set[str]:
     """The sessions of these runs, as their records name them (a run that has not started has none yet), and for a
     Codex run the thread its session is bound to, which is what its trace folder is named for."""
-    import single_run
     out = set()
     for run in runs:
         try:
-            record = single_run.Run(root, run).read()
-            out.update(s for s in (record.get("session"), single_run.thread_named(record)) if s)
-        except (single_run.Problem, OSError, ValueError, TypeError, AttributeError):
+            record = run_record.Run(root, run).read()
+            out.update(s for s in (record.get("session"), run_record.thread_named(record)) if s)
+        except (run_record.Problem, OSError, ValueError, TypeError, AttributeError):
             continue
     return out
 
@@ -977,7 +980,7 @@ def exposures(q, root: Path, declaration: dict, records: dict, outcomes: dict, c
     found = {}
     data = q.read(root)
     name = declaration["parent"]
-    parent = next((e for e in q.dead_letter.everywhere(data) if e["name"] == name), None) or {}
+    parent = next((e for e in q.queue_state.everywhere(data) if e["name"] == name), None) or {}
     theirs = {p["session"]: f"the evaluator's phase {p.get('phase')}" for p in parent.get("phases") or [] if p.get("session")}
     by_slot = {}
     for child in children:
@@ -1094,9 +1097,8 @@ def exposures(q, root: Path, declaration: dict, records: dict, outcomes: dict, c
 def round_state(root: Path, parent: str, round_: str) -> str | None:
     """How the queue has the round (`sealed`, `released`, ...), or None when it knows no such round or no queue is read."""
     try:
-        import brief_queue
-        data = brief_queue.read(brief_queue.watcher_root(root))
-        entry = next((e for e in brief_queue.dead_letter.everywhere(data) if e["name"] == parent), None) or {}
+        data = queue_state.read(queue_state.watcher_root(root))
+        entry = next((e for e in queue_state.everywhere(data) if e["name"] == parent), None) or {}
         return ((entry.get("rounds") or {}).get(str(round_)) or {}).get("state")
     except Exception:   # no queue to ask: the note is sealed all the same
         return None
