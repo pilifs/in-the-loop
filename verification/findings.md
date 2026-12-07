@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-concurrency-library-resume: the concurrency proof library closed after round 8 at the user's word; its open gates wait for the efficiency fixes, and this is what resuming needs
+### VF-127: the concurrency proof library closed after round 8 at the user's word; its open gates wait for the efficiency fixes, and this is what resuming needs
 
 - **Status**: open (parked by the user; resume after the round machinery is made efficient)
 - **Raised**: 2026-12-07 on `claude-vm`, by the advisor session at the user's word. [`in-the-loop-concurrency-proof-library-brief.md`](../llm-dlc/loops/in-the-loop-concurrency-proof-library-brief.md) ran from 2026-12-05 13:28Z to 2026-12-07 15:15Z: eight rounds, on Codex Astra max (parent session `c3caedf3`). From round 4, each case was a compacted fork of the parent. The parent's own work cost $364 over 27 turns. Each Jackson case of rounds 4–8 cost $18–34 (generate, setup and domain). A round took about 2.5–3 hours of wall-clock time, of which the proof jobs took minutes. Its results page: [`in-the-loop-concurrency-proof-library-brief-results.md`](../llm-dlc/loops/in-the-loop-concurrency-proof-library-brief-results.md).
