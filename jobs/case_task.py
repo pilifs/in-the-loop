@@ -575,7 +575,8 @@ def maven_home(spec: dict, side: str, view: Path | None, scratch: Path, work: Pa
                 packed.extractall(staging)
         else:
             with tarfile.open(archive) as packed:
-                if any(Path(m.name).parts[:1] != (directory,) or not (m.isfile() or m.isdir()) for m in packed.getmembers()):
+                if any(Path(m.name).parts[:1] != (directory,) or ".." in Path(m.name).parts or not (m.isfile() or m.isdir())
+                       for m in packed.getmembers()):
                     raise Stop("invalid path or link in the Maven distribution")
                 packed.extractall(staging, filter="data")
         tree = staging / directory

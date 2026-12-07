@@ -1916,7 +1916,8 @@ def consumer_failure(step: dict, text: str) -> Withheld:
     mismatch = next((line for line in lines if re.search(
         r"requires (?:Apache )?Maven (?:version )?[\[(]?\d|Detected Maven Version:.*(?:not in|not allowed)|Maven version mismatch:", line, re.I)), None)
     if mismatch:
-        return reason("build-tool-version", mismatch)
+        banner = re.search(r"^(?:\[INFO\]\s+)?Apache Maven ([0-9][^\s]*)", log, re.M)
+        return reason("build-tool-version", mismatch + (f" (running Maven {banner[1]})" if banner and banner[1] not in mismatch else ""))
     if errors:
         if cause := next((line for line in errors if "must be unique" in line and "duplicate declaration" in line), None):
             return reason("maven-model", cause)

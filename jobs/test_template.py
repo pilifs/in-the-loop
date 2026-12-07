@@ -293,6 +293,20 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertEqual(template.detect(self.mirror, ranged)["toolchains"], [8])
         # A Gradle build's daemon JVM criteria are read; the many versions its scripts name for a test matrix are not.
         self.assertEqual(template.detect(self.mirror, self.gradle_fix), {"tool": "gradle", "wrapper": {"version": "9.9.9", "kind": "bin"}, "toolchains": [8, 26], "daemonJvm": 26})
+        self.assertEqual(template.root_gradle_jdks("""def toolchainJdk = "26"
+            if (experimental) { toolchainJdk = experimental }
+            java { toolchain { languageVersion = JavaLanguageVersion.of(toolchainJdk) } }
+            tasks.register("matrix") { java { toolchain { languageVersion = JavaLanguageVersion.of(28) } } }
+            kotlin { jvmToolchain(21) }
+            java.toolchain.languageVersion.set(JavaLanguageVersion.of(17))
+            // kotlin.jvmToolchain(31)
+        """), {17, 21, 26})
+        self.assertEqual(template.maven_java_bounds("""<project><properties><java>17</java>
+            <maven.compiler.release>${java}</maven.compiler.release></properties><build><plugins>
+            <plugin><artifactId>maven-enforcer-plugin</artifactId><configuration><rules><requireJavaVersion>
+            <version>[17,22)</version></requireJavaVersion></rules></configuration></plugin>
+            </plugins></build><profiles><profile><properties><maven.compiler.release>30</maven.compiler.release>
+            </properties></profile></profiles></project>"""), (17, 21))
         # The JDK its own build logic is compiled on is read, where the settings include that build: Caffeine's
         # gradle/plugins states a 25 beside a daemon on 26, and its profile said nothing of it.
         self.git("checkout", "-q", "-b", "logic", self.gradle_fix)

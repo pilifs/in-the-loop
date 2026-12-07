@@ -323,10 +323,16 @@ def root_gradle_jdks(script: str) -> set[int]:
         elif tokens[i+1:i+2] == ["("] and i+3 < len(tokens) and tokens[i+3] == ")":
             java = token == "of" and tokens[i-2:i] == ["JavaLanguageVersion", "."]
             kotlin = token == "jvmToolchain"
-            prefix = tokens[max(0, i-12):i]
-            setting = "languageVersion" in prefix and (blocks == ["java", "toolchain"] or
-                       blocks == ["java"] and "toolchain" in prefix or not blocks and "java" in prefix and "toolchain" in prefix)
-            if java and setting or kotlin and (blocks == ["kotlin"] or not blocks and tokens[i-2:i] == ["kotlin", "."]):
+            # Match the assignment itself, including its owner when written outside a block.
+            owners = {(): ["java", ".", "toolchain", "."], ("java",): ["toolchain", "."], ("java", "toolchain"): []}
+            owner = owners.get(tuple(blocks))
+            if java and owner is not None:
+                setting = owner + ["languageVersion"]
+                forms = [setting + op + ["JavaLanguageVersion", "."] for op in (["="], [".", "set", "("])]
+                java = any(tokens[max(0, i-len(form)):i] == form for form in forms)
+            else:
+                java = False
+            if java or kotlin and (blocks == ["kotlin"] or not blocks and tokens[i-2:i] == ["kotlin", "."]):
                 value = tokens[i+2].strip("\"'")
                 value = constants.get(value, value)
                 if value.isdecimal():

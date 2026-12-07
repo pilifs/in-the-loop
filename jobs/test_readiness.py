@@ -408,6 +408,10 @@ class BuildDiagnostics(unittest.TestCase):
             self.assertEqual(failure.outcome, outcome)
             self.assertIn(detail, failure.why)
             self.assertNotIn("ran-nothing", failure.why)
+        mismatch = readiness.consumer_failure({"name": "fix", "exitCode": 1},
+                                              "Apache Maven 3.8.5\n[ERROR] This plugin requires Maven version 3.9.16")
+        self.assertEqual(mismatch.outcome, "build-tool-version")
+        self.assertIn("requires Maven version 3.9.16 (running Maven 3.8.5)", mismatch.why)
         for text, outcome in [("[ERROR] Detected Maven Version: 3.10.0 is not in the allowed range [3.9.16]", "build-tool-version"),
                               ("javac: error: release version 26 not supported", "unsupported-release"),
                               ("* What went wrong:\nAn ordinary Gradle failure", "gradle-build")]:
