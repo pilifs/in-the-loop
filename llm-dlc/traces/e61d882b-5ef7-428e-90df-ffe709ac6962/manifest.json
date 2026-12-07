@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T21:27:07.756Z",
-  "duration_seconds": 1759764,
+  "ended": "2026-12-07T22:01:52.200Z",
+  "duration_seconds": 1761849,
   "stats": {
     "turns": 658,
-    "api_calls": 7200,
-    "tool_calls": 6302,
+    "api_calls": 7204,
+    "tool_calls": 6306,
     "tool_errors": 52,
     "compactions": 24,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116829,
-      "output_tokens": 4781149,
-      "cache_read_input_tokens": 2408788091,
-      "cache_creation_input_tokens": 14226877
+      "input_tokens": 116839,
+      "output_tokens": 4784077,
+      "cache_read_input_tokens": 2410386176,
+      "cache_creation_input_tokens": 14232914
     }
   },
   "tools": {
-    "Bash": 5614,
+    "Bash": 5618,
     "SendMessage": 262,
     "Edit": 115,
     "Write": 86,
@@ -500,24 +500,24 @@
     {
       "index": 24,
       "started": "2026-12-07T17:40:51.040Z",
-      "ended": "2026-12-07T21:27:07.756Z",
+      "ended": "2026-12-07T22:01:52.200Z",
       "turns": 11,
-      "api_calls": 130,
+      "api_calls": 134,
       "usage": {
-        "input_tokens": 302,
-        "output_tokens": 157829,
-        "cache_read_input_tokens": 32832803,
-        "cache_creation_input_tokens": 381309
+        "input_tokens": 312,
+        "output_tokens": 160757,
+        "cache_read_input_tokens": 34430888,
+        "cache_creation_input_tokens": 387346
       },
-      "peak_context_tokens": 396939
+      "peak_context_tokens": 402974
     }
   ],
   "log": {
-    "sha256": "a2573ac91d4fb1e63c37bc2d5ea9e6d2ce286f34afadeedc7241609349fffe3f",
-    "bytes": 128131079,
-    "lines": 61957,
-    "gzip_bytes": 21784728,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/a2573ac91d4fb1e63c37bc2d5ea9e6d2ce286f34afadeedc7241609349fffe3f.jsonl.gz"
+    "sha256": "6cc9dfb3ae3f3a7d552613e768fb3916841199a9c00bccc6c5231fd2aab13ff1",
+    "bytes": 128189869,
+    "lines": 61997,
+    "gzip_bytes": 21793255,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/6cc9dfb3ae3f3a7d552613e768fb3916841199a9c00bccc6c5231fd2aab13ff1.jsonl.gz"
   },
   "subagents": [
     {
@@ -32924,107 +32924,115 @@
     },
     {
       "change_id": "tywlnpslnwxvlowppymykzkopprrtlqz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6d574d9fe6100d62c08632dd17dd61990ae9e777",
+      "immutable": true,
       "summary": "Record the watcher's last decision on transfer-10's setup run",
       "body": "Commits D010 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 20:17Z, when the setup was complete (11 tasks ready, Flink and Ratis's fix withheld by the user's decision), so that the queue lands it and starts the domain phase.",
       "log_sha256": "ed2f97b66a2e937fcefa77ef1e06dee44a0d4b23233ac8a548d8f9bf016cfeb5"
     },
     {
       "change_id": "qpqxqtnruwuwwlyuovxwulsknkzwtnmq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0c52ca3d85235d820ddbc45deb53c8c53c75215a",
+      "immutable": true,
       "summary": "Put the setup record of in-the-loop-concurrency-transfer-10 into its brief",
       "body": "The setup run in-the-loop-concurrency-transfer-10-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md and ~/code/scripts/analysis/in-the-loop-concurrency-transfer-10-brief.md, for the domain agent.",
       "log_sha256": "ed2f97b66a2e937fcefa77ef1e06dee44a0d4b23233ac8a548d8f9bf016cfeb5"
     },
     {
       "change_id": "wyptrrwnxoknnsnrzlpuvywnvvqkzkyx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4b6127815f35aaee1d18d6096672cc835aefac1b",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "ed2f97b66a2e937fcefa77ef1e06dee44a0d4b23233ac8a548d8f9bf016cfeb5"
     },
     {
       "change_id": "tnpyvnwkupkqtovquqrryonrwqmtuvkl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c86bd99e93e46c2871a08d2f777f3e370aaa6e96",
+      "immutable": true,
       "summary": "Complete concurrency-transfer-10's setup: Ratis's parent as the released 3.3.1",
       "body": "The sixth pin job (20261206-023956-concurrency-transfer-pin-027311b9) and the released-input job (20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276) both passed. The input lock was composed again from them (48 entries, no problems); setup.py tasks wrote no new operation, since every task's key is unchanged, so the nine receipts stand. The released-input job matched Ratis 3.3.1 and 3.3.0: their sources jars on Maven Central hold the parent's SegmentedRaftLog.java by git blob id, each file held to the repository's .sha1.\n\nJudgment J19 takes 3.3.1 as X3's parent side only: AwaitToRun.java is the same blob at the parent, the fix and both release tags (read from the local mirror), and 3.3.1 differs from the parent in 13 main files of ratis-server and ratis-common, none on the close, eviction or write-lock path (3.3.0 in 21). The jars' signatures were not checked (key 3936B4CE0788DB07 is not held). The setup record now counts 12 asked, 11 ready (nine tasks and the two matched releases), 2 withheld (Flink, and Ratis's build, which need Maven 3.9.16), 19 judgments. Setup is complete.",
       "log_sha256": "a407ddd6df2b55c9be7a7fed6df075cfccf9ed024291ee02b2896e4566a23451"
     },
     {
       "change_id": "wrqwwrtppkuqsvowykuklkyqvvuoxzuw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1d6d98d3e36ed42cd054db6deed4957e2f3301cd",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
       "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6"
     },
     {
       "change_id": "rkqzmunlxswwpmkonvsmuwmyyvpzstro",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a6a8a223b9b1f678aa7ded69363d54e098abafc5",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6"
     },
     {
       "change_id": "ttrtmlnmsrzorqkrwqlzlwotzmoulzvq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dabaaea8569856efb5588c10b326d4bafa4d51e0",
+      "immutable": true,
       "summary": "Hold in-the-loop-proof-storage-current-drive in the dead-letter list",
       "body": "in-the-loop-proof-storage-current-drive stays in the brief queue's dead-letter list whatever the line does: Started out of the user's order at 20:52:13Z and interrupted by the watcher at 20:53:49Z: the queue passed the turn on when transfer-10's domain-start failed for want of a landing (the setup's last commit), but the user's order (2026-12-07 ~20:25Z, relayed by the advisor) keeps transfer-10's turn through its proving, and holds this entry until the user's setup-enhancements phase 1 (jobs/readiness.py, jobs/template.py) has landed, since it edits the same jobs/ files. Its uncommitted work (jobs/storage_inventory.py and one unsubmitted job) is kept in a side commit in foundation-domain-streams. The user releases it.. `brief_queue.py release in-the-loop-proof-storage-current-drive` ends the hold.",
       "log_sha256": "24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6"
     },
     {
       "change_id": "nxwnqxyptnyzzumzktqskyxnsmqwyxol",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a6b2e48b6f3b1e4ca9aea5da872ec89d1694008c",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-concurrency-transfer-10 on the brief queue",
       "body": "`brief_queue.py set in-the-loop-concurrency-transfer-10`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "033e45293299c422daae18a057d7b84a7f83ba39354fb7d37d63b813f798c079"
     },
     {
       "change_id": "noqltumlkkynlryxrzwzmtplqqrkmkro",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9aafed8ff5857b07fa9d60f58f56e042618fe87b",
+      "immutable": true,
       "summary": "Move in-the-loop-storage-hardening on the brief queue",
       "body": "in-the-loop-storage-hardening (queued) is moved before proof-follow-ups on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "033e45293299c422daae18a057d7b84a7f83ba39354fb7d37d63b813f798c079"
     },
     {
       "change_id": "wntutpuklwtwtorotnvsnxnkpxvszlut",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+      "immutable": true,
       "summary": "Ask for the next turn for the family in-the-loop-concurrency-transfer-10",
       "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
       "log_sha256": "033e45293299c422daae18a057d7b84a7f83ba39354fb7d37d63b813f798c079"
     },
     {
       "change_id": "zmorlnqoqzkzwlnzmkksxpkyrlpszqsl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "eb0d566ab473a113b600bdac5ee013b1ad9a1c84",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "033e45293299c422daae18a057d7b84a7f83ba39354fb7d37d63b813f798c079"
     },
     {
       "change_id": "rkzsmlowmmxnwsswmlrpuxvmxyyspmnu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e146997724a46f971c5ce904af527ee6680bbc57",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-195724-vf128-wrapper-readin-pin-7203e884: passed: 1 passed step(s) in 1.4s, peak 350.0 MiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10 run, which keeps the queue while the run is under way.",
       "log_sha256": "033e45293299c422daae18a057d7b84a7f83ba39354fb7d37d63b813f798c079"
     },
     {
       "change_id": "kpmosnpwoxlwlnlyvyowoyxszwxmlyoy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2b09d29fbdfc818a1c6266f666e09dc913a3012b",
+      "immutable": true,
       "summary": "Record the watcher's stop of transfer-10's first proving cycle",
       "body": "Commits D001 of single-in-the-loop-concurrency-transfer-10: the watcher's stop at 21:25Z. The cycle wrote the registration, frozen baseline, ten case cards, fork record, results draft and a validating round 1 declaration (uncommitted), but was also building a Maven-wrapper setup change for Flink and Ratis itself, which the user had withheld from this brief at ~19:05Z and which the user's own unlanded setup-enhancements line already implements (umuwmuuv, closing VF-128). The decision waits for the user: land that line first, separate the agent's duplicate jobs/ edits, and say whether Flink and Ratis return to transfer-10.",
       "log_sha256": "a2573ac91d4fb1e63c37bc2d5ea9e6d2ce286f34afadeedc7241609349fffe3f"
+    },
+    {
+      "change_id": "otvosopllzlsnywnszutrslpyrvrvpzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release in-the-loop-proof-storage-current-drive from its hold in the dead-letter list",
+      "body": "`brief_queue.py release in-the-loop-proof-storage-current-drive`: it returns to the brief queue at its place, at the line's 818fc5359788.",
+      "log_sha256": "6cc9dfb3ae3f3a7d552613e768fb3916841199a9c00bccc6c5231fd2aab13ff1"
     }
   ],
   "logs": {
@@ -35477,6 +35485,12 @@
       "lines": 50640,
       "gzip_bytes": 17395568,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/6c37e20e5f890d34a93de4850cd206f2bbeee9a09d986a623179c79c7555287a.jsonl.gz"
+    },
+    "6cc9dfb3ae3f3a7d552613e768fb3916841199a9c00bccc6c5231fd2aab13ff1": {
+      "bytes": 128189869,
+      "lines": 61997,
+      "gzip_bytes": 21793255,
+      "url": null
     },
     "6cee3ba210c8c46c95aaad0d486d12414f7320cac4876f238aa4e15540769fcc": {
       "bytes": 75394968,
