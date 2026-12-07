@@ -1160,7 +1160,7 @@ class Fingerprints(unittest.TestCase):
 
     TOOLS = Path(__file__).resolve().parent
     SOURCES = ("sync.py", "redactor.py", "redaction_rules.py", "measure.py", "metrics.py", "loop_stats.py",
-               "decisions.py", "codex_rollout.py", "transfers.py", "detections.py")
+               "repo_context.py", "decisions.py", "codex_rollout.py", "transfers.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
         tree = ast.parse((self.TOOLS / name).read_text())
@@ -1177,6 +1177,7 @@ class Fingerprints(unittest.TestCase):
     def test_redactor_runs_nothing_from_sync_or_metrics(self):
         allowed = set(sys.stdlib_module_names) | {"__future__"}
         self.assertEqual(self.imports("redactor.py") - allowed, {"redaction_rules", "measure"})
+        self.assertEqual(self.imports("repo_context.py") - allowed, {"redactor", "measure"})
         self.assertEqual(self.imports("measure.py") - allowed, set())
         self.assertEqual(self.imports("redaction_rules.py") - allowed, set())
         self.assertEqual({p.name for p in redactor.FINGERPRINTED}, {"redaction_rules.py", "redactor.py"})

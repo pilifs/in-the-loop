@@ -214,40 +214,20 @@ import decisions  # llm-dlc/tools/decisions.py
 import detections  # llm-dlc/tools/detections.py: what a scan found, by the content's digest, for the whole machine
 import codex_rollout  # llm-dlc/tools/codex_rollout.py: Codex sessions, read as Claude Code transcripts
 import loop_stats  # llm-dlc/tools/loop_stats.py
+import repo_context
+from repo_context import (CHANGES, CHANGES_README, DECISIONS, INDEX, JJ, LEGACY_TRACES, LOOP_SUMMARIES, METRICS_ROLLUP,
+                         OWN_REPO, OWN_TRACES, PRICING, REPO, SESSION_NOTES, STANDING, STATE, SUMMARY_TEMPLATE, TRACES,
+                         TRACES_README, TRACES_README_TEMPLATE, UNDER_TEST, TestWroteTraces, atomic_write, kept_from_tests)
 import metrics  # llm-dlc/tools/metrics.py
 import redaction_rules  # llm-dlc/tools/redaction_rules.py
 import redactor  # llm-dlc/tools/redactor.py: what decides a cached result
 import transfers  # llm-dlc/tools/transfers.py: the host's one transfer budget, which admits every request below
 from measure import perf  # llm-dlc/tools/measure.py
-from redactor import LocalCache, _mask, atomic_write, decoded, decompress, gz_digest, prefix_digests, sha256
+from redactor import LocalCache, _mask, decoded, decompress, gz_digest, prefix_digests, sha256
 from redaction_rules import MARKER_ID, NEVER_REVIEWED, REDACTION_POLICY, REVIEW_PATTERNS, older_than_stamp, unkeyed_id
 
-REPO = Path(__file__).resolve().parents[2]
-CHANGES = REPO / "llm-dlc"
-TRACES = CHANGES / "traces"
-# The checkout this file is in and its traces, whatever a test points REPO and TRACES at: what no test may write
-# (kept_from_tests) and whose working copy no test snapshots (jj).
-OWN_REPO, OWN_TRACES = REPO, TRACES
-# Set by the test runner for every test it starts (lib/tools/test_costs.py, tier_runs).
-UNDER_TEST = "ITL_UNDER_TEST"
-# Where older commits keep their manifests: before the changes/ layout, then before llm-dlc/.
-LEGACY_TRACES = ("traces", "changes/traces")
-INDEX = CHANGES / "index.json"
-# The standing sessions: ones meant to stay open for days in a role (the advisor, a queue's watcher), which the
-# README lists apart from the ordinary rows, under their roles (VF-074). Written by `sync.py standing`.
-STANDING = CHANGES / "standing-sessions.json"
-CHANGES_README = CHANGES / "README.md"
-SUMMARY_TEMPLATE = CHANGES / "summary-template.md"
-SESSION_NOTES = CHANGES / "session-notes"
-LOOP_SUMMARIES = CHANGES / "loop-summaries"  # feature-loop.sh's run records: gitignored, published redacted (runs/)
-TRACES_README = TRACES / "README.md"
-TRACES_README_TEMPLATE = CHANGES / "traces-readme-template.md"
-METRICS_ROLLUP = TRACES / "metrics.json"
-PRICING = CHANGES / "pricing.json"
-DECISIONS = CHANGES / "decisions"  # parallel runs' decision records and their views (decisions.py)
 INDEX_SCHEMA = "llm-trace-index/v1"
 LANGFUSE_ENV = CHANGES / "infra" / "langfuse" / ".env"
-STATE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state")) / "llm-traces"
 EXTRA_REDACTIONS = Path.home() / ".config" / "llm-traces" / "redact.txt"
 # Cloudflare API token with Zone:Read and Cache Purge on the CDN zone; only `unpublish` uses it.
 PURGE_TOKEN = Path.home() / ".config" / "llm-traces" / "cloudflare-token"
@@ -287,8 +267,6 @@ TRAILER = "LLM-Trace"
 TRAILER_RE =re.compile(rf"^{TRAILER}: (\S+)(?: sha256:([0-9a-f]{{64}}))?\s*$", re.M)
 LINK_TRAILERS = ("LLM-Trace-Summary", "LLM-Trace-Log")  # convenience links next to LLM-Trace
 DEFAULT_BRANCH = "main"        # summary links point at the published copy on this branch
-# Hooks inherit the PATH Claude Code started with, which may predate ~/.local/bin.
-JJ = shutil.which("jj") or str(Path.home() / ".local" / "bin" / "jj")
 MAX_ATTR = 64 * 1024           # truncate large tool outputs sent to Langfuse
 LIVE_SECONDS = 600             # a transcript written this recently may have an unfinished turn
 EDIT_TOOLS = {"Edit", "Write", "NotebookEdit", "MultiEdit", "apply_patch"}  # apply_patch: Codex
@@ -849,31 +827,6 @@ def load_log(sid: str, sha: str) -> bytes | None:
     return data
 
 
-class TestWroteTraces(AssertionError):
-    """A test wrote, or was about to write, into the traces of the checkout its tools run from."""
-
-
-def kept_from_tests(path: Path) -> None:
-    """Refuses, under the test runner, a write into this checkout's own traces: a session's manifest, summary, metrics
-    or log, the folder's README. A test gives the functions it calls a folder of its own (TRACES, and REPO with it),
-    and one that does not would rewrite real sessions' files: until 2026-12-04 a test of cmd_sync marked every
-    session `ended` whose manifest said `open` and whose transcript was not among its three made-up ones, in the
-    working copy, and the next `sync.py commit` then synced those sessions again, a 190 MB log among them. The
-    guard makes that test fail where it writes, whoever writes the next one."""
-    if os.environ.get(UNDER_TEST) and Path(os.path.abspath(path)).is_relative_to(OWN_TRACES):
-        raise TestWroteTraces(f"a test was about to write {path}, a trace file of the checkout it runs from: point sync.TRACES (and "
-                              f"sync.REPO) at a folder of the test's own ({UNDER_TEST} is set, so this is a test run)")
-
-
-_write_atomically = atomic_write
-
-
-def atomic_write(path: Path, data: str | bytes, private: bool = False) -> None:  # noqa: F811
-    """redactor.atomic_write, which no test may point at this checkout's traces (kept_from_tests)."""
-    kept_from_tests(path)
-    _write_atomically(path, data, private)
-
-
 def write_if_changed(path: Path, text: str) -> bool:
     """Write a generated file only when its content differs, atomically. Whether it was written."""
     try:
@@ -930,7 +883,7 @@ def tools_digest() -> str:
     if _tools_digest is None:
         h = hashlib.sha256()
         commands = sorted(Path(__file__).with_name("sync_commands").glob("*.py"))
-        for source in (Path(__file__), Path(metrics.__file__), Path(codex_rollout.__file__), *commands):
+        for source in (Path(__file__), Path(metrics.__file__), Path(codex_rollout.__file__), Path(repo_context.__file__), *commands):
             h.update(source.name.encode() + b"\0" + source.read_bytes() + b"\0")
         _tools_digest = h.hexdigest()
     return _tools_digest
@@ -1386,19 +1339,9 @@ _describes = 0  # how many `jj describe` calls this process made: cmd_sync re-re
 def jj(*args: str) -> subprocess.CompletedProcess:
     # Snapshotting must not skip files; the default limit for new files is 1 MiB.
     global _describes
-    started = time.perf_counter()
     if args and args[0] == "describe":
         _describes += 1
-    # A test that asks about the checkout it runs from (its commits, to compare with what sync works out) reads the
-    # repository as it is and snapshots nothing: until 2026-12-04 each such `jj log` took a snapshot of a working copy
-    # other sessions were writing, an operation of the real repository a call, a thousand calls a test run.
-    asis = ["--ignore-working-copy"] if os.environ.get(UNDER_TEST) and REPO == OWN_REPO else []
-    try:
-        return subprocess.run([JJ, "--quiet", *asis, "--config", "snapshot.max-new-file-size=100MiB", *args],
-                              capture_output=True, text=True, timeout=60, cwd=REPO)
-    finally:
-        perf.count(f"subprocess jj {args[0]}")
-        perf.count(f"subprocess jj {args[0]} seconds", time.perf_counter() - started)
+    return repo_context.jj(REPO, JJ, *args)
 
 
 def has_jj() -> bool:

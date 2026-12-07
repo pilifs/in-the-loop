@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T14:56:22.111Z",
-  "duration_seconds": 774632,
+  "ended": "2026-12-07T15:13:49.135Z",
+  "duration_seconds": 775679,
   "stats": {
-    "turns": 67,
-    "api_calls": 1836,
-    "tool_calls": 3756,
-    "tool_errors": 101,
+    "turns": 68,
+    "api_calls": 1886,
+    "tool_calls": 3883,
+    "tool_errors": 106,
     "compactions": 5,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 6815629,
-      "output_tokens": 796132,
-      "cache_read_input_tokens": 548060160,
+      "input_tokens": 6880855,
+      "output_tokens": 822764,
+      "cache_read_input_tokens": 557207936,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1956,
-    "exec": 1684,
+    "Bash": 2033,
+    "exec": 1734,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 5,
@@ -141,24 +141,24 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T14:56:22.111Z",
-      "turns": 1,
-      "api_calls": 76,
+      "ended": "2026-12-07T15:13:49.135Z",
+      "turns": 2,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 104556,
-        "output_tokens": 19958,
-        "cache_read_input_tokens": 7100672,
+        "input_tokens": 169782,
+        "output_tokens": 46590,
+        "cache_read_input_tokens": 16248448,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 133058
+      "peak_context_tokens": 221236
     }
   ],
   "log": {
-    "sha256": "8251e2abc3e9db59500186ebc0cd24cae1001e29d8aac4bb63daf301efe4fdbc",
-    "bytes": 31346142,
-    "lines": 13722,
-    "gzip_bytes": 6244440,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/8251e2abc3e9db59500186ebc0cd24cae1001e29d8aac4bb63daf301efe4fdbc.jsonl.gz"
+    "sha256": "8797abd6186cdb4f61617591099a5aec2a34f7b9bd57208a210df31558f6d206",
+    "bytes": 32305370,
+    "lines": 14139,
+    "gzip_bytes": 6423005,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/8797abd6186cdb4f61617591099a5aec2a34f7b9bd57208a210df31558f6d206.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4531,38 +4531,6 @@
       "log_sha256": "bda9ed20f5b70a8fd6d9783892d786a214204eed8c6c19e5971ba27d86d0f4a9"
     },
     {
-      "change_id": "uqzoyyvwopstszlzwulmywwxtowtyvto",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Replay recorded workflow commands in an isolated checkout",
-      "body": "Compare status, output streams, persisted queue state, events and writer requests against 85ea1051ae3a. Include a real staged declaration, admission, trace bindings, controlled runner lifecycle and sync refusals. The corpus uses projected records and stand-ins where a journal omits an input. A deliberately broken resume fails the state comparison.",
-      "log_sha256": "f53d4a7f71bcf9a3f040dfca0524a95ed3513419f17940110b9197d27ff1f601"
-    },
-    {
-      "change_id": "lomrtxvoosuylmoqwmsllpwxurnzrsxm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Split brief queue CLI dispatch into command handlers",
-      "body": "Keep argument parsing and error handling at the entry point. Each command owns its previous branch, with the existing URL, session-report and per-entry hold routes retaining precedence. The queue state and stage operations are unchanged. Verified against the pinned workflow replay and affected test suites.",
-      "log_sha256": "fc73c0a3549881041970181002ffbd570b16e5485819e840d90aa997543f3b06"
-    },
-    {
-      "change_id": "uusmmvoszolukvxlvvxotszzxvqpzlst",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Replay a complete trace sync and unchanged retry before splitting its commands",
-      "body": "Use a synthetic session inside the disposable namespace to check the persisted manifest and decompressed log digest across a real sync and a retry. Reference observations were captured at 85ea1051ae3a and matched on the candidate. A deliberately swallowed post-commit check failure changed the observed exit status and was rejected. Each queue case now supplies its complete before-state.",
-      "log_sha256": "6d014fc38acf3b60f1311f436b5bf9d577bbb237e96ecdec51d07712661f9197"
-    },
-    {
-      "change_id": "sqsoorsvkvklnoknszzqwnknvqontpyy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Separate the trace CLI command implementations into a package",
-      "body": "Keep sync.py as the executable and stable import surface. Move the 21 command bodies into sync_commands, passing the active module to retain its repositories, caches, client decisions and writer locks. Include the package in trace tool fingerprints and queue code-change detection. Verify with the frozen workflow replay, including a complete sync and retry, and the selected suites.",
-      "log_sha256": "b1346e20a95d0df645465c7e6a700ffba6b824a95e7fcbb8e2e46e8e6d92919c"
-    },
-    {
       "change_id": "mzuzyumswqnunmutsyozkrkpzmsxvxpp",
       "commit_id": "52ed66891d27d02c8e6fc7ffead4aedf9939f194",
       "immutable": true,
@@ -4577,38 +4545,6 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-123046-reopen-both-jackson-cyclic-covers-from-t-59a9afb65366: passed: 1 passed step(s) in 1.0s, peak 49.9 MiB (estimated 20.0s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1825-f5629b01bee8-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "9f9a148cbedb62c09696ead409bfa846facd691e0972df9a93c9ed55e92a1ef4"
-    },
-    {
-      "change_id": "ynopryutvopqktrkqtkrwmtkktlnzppm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Replay a refused landing, its recovery and a rejected run restart",
-      "body": "Exercise the dispatcher at the recorded Kafka generation-landing failure and after a simulated repair. Compare the dead-letter entry, reservations, subsequent state and writer requests. Retain the saved run and launch history across an incompatible client request. Both paths match the original revision. Group replay differences by case and refresh the script inventory.",
-      "log_sha256": "1a0a88998181d84ab760a516b525d41f01f7684dacb7c0732a2becdef894896c"
-    },
-    {
-      "change_id": "xmnpszwknvwzoxqozmyyqsulsxwolmyy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Separate the steps of proof admission",
-      "body": "Keep poll order, state transitions and persistence boundaries in admit. Group recovery, watcher commands, stopped-phase decisions, reservations for waiting rows, landing outcomes, freezing a child and starting or continuing its run into named operations. Each poll still reads the current ledger and policy after synchronizing the queue. Verified with recorded replay, including refused landing and recovery, and affected suites.",
-      "log_sha256": "f58899e2cf32c75e1d346cdaa471e3f388985136459beb84fe4015150a705c63"
-    },
-    {
-      "change_id": "krrzyvlmwqyosykyukrnuoowznuotozw",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Keep the public documentation on the importable sync command functions",
-      "body": "Keep each existing cmd_* function’s signature, return annotation and help text on the compatibility surface. The implementation stays in its command module. Compared all 21 public functions with the base revision and replayed the command corpus.",
-      "log_sha256": "2c58e81138279f605f9566fd61e69463dd9fddc17745a7594f27d7ee7e1e37bd"
-    },
-    {
-      "change_id": "yrtyxuulqsukmwvkxzzulvywyuvxlstk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Split run startup into workspace, client and leg preparation steps",
-      "body": "Keep cmd_start’s validation, workspace acquisition, saved session and limits, recording, and detached launch in the same order. Separate the prompt checks, proof scope, workspace readiness, client binding, queue record and conductor files. Verified with public-record replay, the start/restart/refusal cases and the whole default tier.",
-      "log_sha256": "bfb73d95122d481b489d66f9bfa1aac34480c48243b1ab057737ff82829f18ed"
     },
     {
       "change_id": "kvqnmzyzxntolwpynlmkowwvooypmlzo",
@@ -4723,12 +4659,84 @@
       "log_sha256": "6349b910a76e2510c9e0243bf1c56c2b8733d435bd25cab0265b9044f8899295"
     },
     {
+      "change_id": "uqzoyyvwopstszlzwulmywwxtowtyvto",
+      "commit_id": "7232c61d874ed2443d15e7da714db3f1728883be",
+      "immutable": true,
+      "summary": "Replay recorded workflow commands in an isolated checkout",
+      "body": "Compare status, output streams, persisted queue state, events and writer requests against 85ea1051ae3a. Include a real staged declaration, admission, trace bindings, controlled runner lifecycle and sync refusals. The corpus uses projected records and stand-ins where a journal omits an input. A deliberately broken resume fails the state comparison.",
+      "log_sha256": "f53d4a7f71bcf9a3f040dfca0524a95ed3513419f17940110b9197d27ff1f601"
+    },
+    {
+      "change_id": "lomrtxvoosuylmoqwmsllpwxurnzrsxm",
+      "commit_id": "92e2921c84a1a9c876213d057f962f93c2a937a1",
+      "immutable": true,
+      "summary": "Split brief queue CLI dispatch into command handlers",
+      "body": "Keep argument parsing and error handling at the entry point. Each command owns its previous branch, with the existing URL, session-report and per-entry hold routes retaining precedence. The queue state and stage operations are unchanged. Verified against the pinned workflow replay and affected test suites.",
+      "log_sha256": "fc73c0a3549881041970181002ffbd570b16e5485819e840d90aa997543f3b06"
+    },
+    {
+      "change_id": "uusmmvoszolukvxlvvxotszzxvqpzlst",
+      "commit_id": "ce020a225d9862521fb52503085fc906c8607d1d",
+      "immutable": true,
+      "summary": "Replay a complete trace sync and unchanged retry before splitting its commands",
+      "body": "Use a synthetic session inside the disposable namespace to check the persisted manifest and decompressed log digest across a real sync and a retry. Reference observations were captured at 85ea1051ae3a and matched on the candidate. A deliberately swallowed post-commit check failure changed the observed exit status and was rejected. Each queue case now supplies its complete before-state.",
+      "log_sha256": "6d014fc38acf3b60f1311f436b5bf9d577bbb237e96ecdec51d07712661f9197"
+    },
+    {
+      "change_id": "sqsoorsvkvklnoknszzqwnknvqontpyy",
+      "commit_id": "e0fb81b971b023559686b835b2f11b20a346cef0",
+      "immutable": true,
+      "summary": "Separate the trace CLI command implementations into a package",
+      "body": "Keep sync.py as the executable and stable import surface. Move the 21 command bodies into sync_commands, passing the active module to retain its repositories, caches, client decisions and writer locks. Include the package in trace tool fingerprints and queue code-change detection. Verify with the frozen workflow replay, including a complete sync and retry, and the selected suites.",
+      "log_sha256": "b1346e20a95d0df645465c7e6a700ffba6b824a95e7fcbb8e2e46e8e6d92919c"
+    },
+    {
+      "change_id": "ynopryutvopqktrkqtkrwmtkktlnzppm",
+      "commit_id": "e0df954d0651a1c52a1e196dbf854db14eb35f85",
+      "immutable": true,
+      "summary": "Replay a refused landing, its recovery and a rejected run restart",
+      "body": "Exercise the dispatcher at the recorded Kafka generation-landing failure and after a simulated repair. Compare the dead-letter entry, reservations, subsequent state and writer requests. Retain the saved run and launch history across an incompatible client request. Both paths match the original revision. Group replay differences by case and refresh the script inventory.",
+      "log_sha256": "1a0a88998181d84ab760a516b525d41f01f7684dacb7c0732a2becdef894896c"
+    },
+    {
+      "change_id": "xmnpszwknvwzoxqozmyyqsulsxwolmyy",
+      "commit_id": "406bbeaa551c152a7d76f2ce3b8b459189730ec2",
+      "immutable": true,
+      "summary": "Separate the steps of proof admission",
+      "body": "Keep poll order, state transitions and persistence boundaries in admit. Group recovery, watcher commands, stopped-phase decisions, reservations for waiting rows, landing outcomes, freezing a child and starting or continuing its run into named operations. Each poll still reads the current ledger and policy after synchronizing the queue. Verified with recorded replay, including refused landing and recovery, and affected suites.",
+      "log_sha256": "f58899e2cf32c75e1d346cdaa471e3f388985136459beb84fe4015150a705c63"
+    },
+    {
+      "change_id": "krrzyvlmwqyosykyukrnuoowznuotozw",
+      "commit_id": "327f2af94dea86adef796d35814caedc1dacd5fb",
+      "immutable": true,
+      "summary": "Keep the public documentation on the importable sync command functions",
+      "body": "Keep each existing cmd_* function’s signature, return annotation and help text on the compatibility surface. The implementation stays in its command module. Compared all 21 public functions with the base revision and replayed the command corpus.",
+      "log_sha256": "2c58e81138279f605f9566fd61e69463dd9fddc17745a7594f27d7ee7e1e37bd"
+    },
+    {
+      "change_id": "yrtyxuulqsukmwvkxzzulvywyuvxlstk",
+      "commit_id": "d0b0e6afe9490206b8655dd2bd215daa6c94b3d0",
+      "immutable": true,
+      "summary": "Split run startup into workspace, client and leg preparation steps",
+      "body": "Keep cmd_start’s validation, workspace acquisition, saved session and limits, recording, and detached launch in the same order. Separate the prompt checks, proof scope, workspace readiness, client binding, queue record and conductor files. Verified with public-record replay, the start/restart/refusal cases and the whole default tier.",
+      "log_sha256": "bfb73d95122d481b489d66f9bfa1aac34480c48243b1ab057737ff82829f18ed"
+    },
+    {
       "change_id": "yowqznorqrwyotouzlzxxnmuvwukvlst",
       "commit_id": null,
       "immutable": false,
       "summary": "Replay a watcher dying after launch and before the queue write",
       "body": "Use the ordinary setup captured in the queue journal as the control. In two disposable runs a watcher exits just before its first durable queue write naming the launched run. Poll twice with the loop still running or already stopped, then exercise the move command once it has stopped. Both retries recover one run and one leg. The queue retains the queued state and omits the settings, session index and start event, allowing a move the control refuses.\n\nAll 25 replay cases matched the reference, the refactored line and the sampled default revision. A deliberately broken stopped-run retry produced a second launch and leg and failed the new comparison. The corpus sources and generated script inventory were checked.",
       "log_sha256": "8251e2abc3e9db59500186ebc0cd24cae1001e29d8aac4bb63daf301efe4fdbc"
+    },
+    {
+      "change_id": "tzpzxxquuovvnuonlprzkqomnpsunvqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Extract the trace checkout paths, writes and jj runner",
+      "body": "Keep the public sync entry points and the guard against tests writing real traces. Include the moved implementation in the tool cache fingerprint. The 25 workflow replays and 64 affected suites passed, one after retry.",
+      "log_sha256": "8797abd6186cdb4f61617591099a5aec2a34f7b9bd57208a210df31558f6d206"
     }
   ],
   "logs": {
@@ -5015,9 +5023,9 @@
       "url": null
     },
     "6349b910a76e2510c9e0243bf1c56c2b8733d435bd25cab0265b9044f8899295": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 30540489,
+      "lines": 13354,
+      "gzip_bytes": 6080671,
       "url": null
     },
     "64d3cec6126d4be01ae2db2471e585141a09234ad8f0ccaa7f692cf41722da92": {
@@ -5075,9 +5083,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/73655ca1436833afb81e4a906ee1b643fe97a5c31f6c68bdf3ca1a3502fb42ac.jsonl.gz"
     },
     "73729178fb81b090b504ec0444bbc9604903883283468c0a6e58772ee22d2a8c": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 30475795,
+      "lines": 13306,
+      "gzip_bytes": 6070932,
       "url": null
     },
     "74d040b040eedeee73f62cd9aa1089b010a8f9d656670964a28642b87afdcd9a": {
@@ -5199,6 +5207,12 @@
       "lines": 7072,
       "gzip_bytes": 2679580,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935.jsonl.gz"
+    },
+    "8797abd6186cdb4f61617591099a5aec2a34f7b9bd57208a210df31558f6d206": {
+      "bytes": 32305370,
+      "lines": 14139,
+      "gzip_bytes": 6423005,
+      "url": null
     },
     "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57": {
       "bytes": 27544157,
@@ -5339,9 +5353,9 @@
       "url": null
     },
     "b7262f37cbf1da7cce627485f783503a5ed074bdb2ceb3d9acb5c0ebab58440b": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 30438320,
+      "lines": 13256,
+      "gzip_bytes": 6066702,
       "url": null
     },
     "b8dc5a24526ee71d35952ec8fea4a5c9d423b291e19b0e2351ce82970d5ab03c": {
@@ -5441,9 +5455,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/cbd76adc285a7190d546926688c9e2a0cfbfd091bedd62c273860774470a37d4.jsonl.gz"
     },
     "cc8355b08fbe13603ccb444fb53bc439a13150be580a6cbd99a03499bb01ebfb": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 30520091,
+      "lines": 13340,
+      "gzip_bytes": 6077778,
       "url": null
     },
     "ccb42f02c6a4588c42586b99619a933afeea178506089c3a979cf1e376a44d04": {
@@ -5459,9 +5473,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/cdb8040bca19c6ca25ad4abe57dc7835429aef42c784444286e36976ac9ad07e.jsonl.gz"
     },
     "ceed53fc598e8bf5e8d4c9a481be75e68170016d60ce4b22107747f970ccdd0a": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 30447486,
+      "lines": 13268,
+      "gzip_bytes": 6067908,
       "url": null
     },
     "cf07a1b8e765f2696d17e974779f119553fa49deafc3f73b0b3af9073fbcd0fa": {
@@ -5561,9 +5575,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/de533805b10faa4e1f686b67bc905192b4c7d71f931b166e1c6b6ee6fa664fe5.jsonl.gz"
     },
     "de56b1ce84cdfc661c88d522b147e8244c3fd18e0ce21f4e2c199c024029e9d3": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 30328984,
+      "lines": 13177,
+      "gzip_bytes": 6049745,
       "url": null
     },
     "e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38": {
