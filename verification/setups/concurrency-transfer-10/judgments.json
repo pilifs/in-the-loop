@@ -67,5 +67,26 @@
     "case": "x3-ratis-1617",
     "rely": "may",
     "at": "2026-12-07T17:06:26+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Add JDK 26 to RxJava's build profile (jobs/profiles/reactivex/rxjava.json, toolchains: [26]), so that the template gives the build the JDK its own toolchain selects; the Gradle daemon still runs on JDK 25.",
+    "why": "Resolution 20261207-173201-resolve-115f3a491c55 (readiness 115f3a491c55) was withheld at the consumer stage: both sides stopped at ':compileJava' with 'Cannot find a Java installation ... matching {languageVersion=26}'. RxJava's build.gradle sets 'def toolchainJdk = \"26\"' and JavaLanguageVersion.of(toolchainJdk), with source and target VERSION_26, at both pins (18a771be5b16 and f5ba79bb54c6); the template reads a literal JavaLanguageVersion.of(N) only in buildSrc and included builds, so it did not see it. This machine holds no JDK 26, so the template asks for Temurin 26 by its publisher's checksum.",
+    "case": "t3-rxjava-8405",
+    "rely": "may",
+    "at": "2026-12-07T18:37:12+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Rebuild Vert.x's unreleased 5.1.0-SNAPSHOT inputs from their own repositories on the branch master, in this order: io.vertx:vertx-dependencies (eclipse-vertx/vertx-dependencies), then vertx-codegen (vertx-codegen, -api, -json, the processor) and then vertx-docgen (-api, -processor), each at the revision the pin job's rule chooses. The case's build then reads these reconstructions, which are not the snapshots Vert.x's CI published.",
+    "why": "Resolution 20261207-173201-resolve-646f660b6c32 (readiness 646f660b6c32) was withheld at the fetch stage (absent): io.vertx:vertx-dependencies:5.1.0-SNAPSHOT, which the fix's root POM imports as its BOM at ${project.version}, is in no repository the request names. vertx-core at 064ee057242b also takes vertx-codegen-api, vertx-codegen-json, vertx-docgen-api and the vertx-codegen and vertx-docgen-processor annotation processors at the versions that BOM manages, so the next resolution would ask for those as well. The skill rebuilds such inputs before any other fallback (step 4). The user allowed https://github.com/eclipse-vertx/ on 2026-12-07 for this. A later rebuild receipt may name a further input, as Jackson's did.",
+    "case": "t5-vertx-6112",
+    "at": "2026-12-07T18:37:26+00:00"
+  },
+  {
+    "by": "setup agent (Claude Opus 5.5)",
+    "what": "Leave Flink (x1-flink-29386) and Ratis (x3-ratis-1617) withheld, with no setting, no change to their build files and no fallback, and report that each needs the Maven its own wrapper names (3.9.16), which this machine does not hold.",
+    "why": "Both resolutions stopped while Maven 3.10.0, this machine's only Maven tree and so the one the template gives every Maven case, read the projects, before anything was compiled. Flink (resolution cbd4a2699cf0): 'build.plugins.plugin.(groupId:artifactId) must be unique but found duplicate declaration of plugin maven-dependency-plugin' in flink-python/pom.xml at both pins, which the -pl/-am build still reads. Ratis (resolution 9e0bd7cbd53e): its .mvn/extensions.xml loads the Develocity Maven extension 2.5.0, which fails in afterProjectsRead (a Guice NullInjectedIntoNonNullable on pluginDescriptorCache, beside UnknownHostException develocity.apache.org). Both trees name apache-maven-3.9.16 in .mvn/wrapper/maven-wrapper.properties (Flink's with distributionSha256Sum 5af3b743dd8b...). Editing flink-python/pom.xml or removing Ratis's extensions would change files of the pin to get the build through, which the skill rules out; neither is a SNAPSHOT-gone case, so the ladder (setup.py fallback) does not apply; no released input is on this machine. Neither the template nor a profile can choose another Maven version; a Maven 3.9.16 tree on this machine, or a template that honours a Maven wrapper as it does Gradle's, is the way through, and both are outside setup.",
+    "at": "2026-12-07T18:37:57+00:00"
   }
 ]

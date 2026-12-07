@@ -1,0 +1,265 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "concurrency-transfer-10",
+  "request": "verification/setups/concurrency-transfer-10/request.json",
+  "folder": "verification/setups/concurrency-transfer-10",
+  "askedBy": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+  "lock": {
+    "path": "verification/setups/concurrency-transfer-10/input-lock.json",
+    "state": null,
+    "entries": 0
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "asked": [
+    {
+      "case": "t1-commons-pool-452",
+      "source": "commons-pool",
+      "pullRequest": "https://github.com/apache/commons-pool/pull/452",
+      "revisions": {
+        "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+        "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "t2-pulsar-25988",
+      "source": "pulsar",
+      "pullRequest": "https://github.com/apache/pulsar/pull/25988",
+      "revisions": {
+        "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+        "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+      },
+      "task": "landed-tests",
+      "level": "builds"
+    },
+    {
+      "case": "t3-rxjava-8405",
+      "source": "RxJava",
+      "pullRequest": "https://github.com/ReactiveX/RxJava/pull/8405",
+      "revisions": {
+        "parent": "f5ba79bb54c689918fed2345d5ba865a46b07ed4",
+        "fix": "18a771be5b165cd99535cba511d4296016171299"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "t4-hadoop-8518",
+      "source": "hadoop",
+      "pullRequest": "https://github.com/apache/hadoop/pull/8518",
+      "revisions": {
+        "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+        "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "t5-vertx-6112",
+      "source": "vert.x",
+      "pullRequest": "https://github.com/eclipse-vertx/vert.x/pull/6112",
+      "revisions": {
+        "parent": "bbcaea29509111af4e830d6f0635a40f24582312",
+        "fix": "064ee057242bae94eb9268b26045055a7ad179de"
+      },
+      "task": "landed-tests",
+      "level": "builds"
+    },
+    {
+      "case": "t5-vertx-6112",
+      "source": "vert.x",
+      "pullRequest": "https://github.com/eclipse-vertx/vert.x/pull/6112",
+      "revisions": {
+        "parent": "bbcaea29509111af4e830d6f0635a40f24582312",
+        "fix": "064ee057242bae94eb9268b26045055a7ad179de"
+      },
+      "task": "rebuilt-inputs",
+      "level": "builds"
+    },
+    {
+      "case": "t6-junit-6261",
+      "source": "junit-framework",
+      "pullRequest": "https://github.com/junit-team/junit-framework/pull/6261",
+      "revisions": {
+        "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+        "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "x1-flink-29386",
+      "source": "flink",
+      "pullRequest": "https://github.com/apache/flink/pull/29386",
+      "revisions": {
+        "parent": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b",
+        "fix": "f63fac7fed3ca011ee0c58958695a0af7697f832"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "x2-lucene-15590",
+      "source": "lucene",
+      "pullRequest": "https://github.com/apache/lucene/pull/15590",
+      "revisions": {
+        "parent": "f523b6f890f7143895eaa9b106c4863c5d4a2cc6",
+        "fix": "3b8a0cdbcc6edacfd3ce1305f74c6540183d1ea8"
+      },
+      "task": "landed-tests",
+      "level": "builds"
+    },
+    {
+      "case": "x3-ratis-1617",
+      "source": "ratis",
+      "pullRequest": "https://github.com/apache/ratis/pull/1617",
+      "revisions": {
+        "parent": "456f1ea49c39d2e0eda4358d50bec38b996b1e12",
+        "fix": "68d21674cc35df1078467ad19fe0975baa55b8cd"
+      },
+      "task": "landed-tests",
+      "level": "builds"
+    },
+    {
+      "case": "x4-resilience4j-2506",
+      "source": "resilience4j",
+      "pullRequest": "https://github.com/resilience4j/resilience4j/pull/2506",
+      "revisions": {
+        "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+        "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [],
+  "withheld": [
+    {
+      "what": "the pin",
+      "why": "the pin job 20261206-023956-concurrency-transfer-pin-08a98dcf has written no verification/setups/concurrency-transfer-10/pins.json yet (it is queued): wait for it (`pipeline.py wait --batch concurrency-transfer-10-pin`)"
+    }
+  ],
+  "judgments": [
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "One request for the whole batch: ten template cases (landed-tests), one per PR of the brief's cohort, each with both pins (parent and fix) as the brief's comparison links give them, and runtime: true on every case.",
+      "why": "The brief asks for original callers that reach the changed code, replays on original Java and a production module's own bytecode for every case; the runtime closure (sibling jars at the same pin and the resolved runtime scope, by digest) is what lets the domain agent take a caller's class path from a receipt rather than listing it by hand. No case has a comparison or plan yet: the brief leaves creating them to the domain run, so no plan task names are prepared beyond the template's.",
+      "at": "2026-12-06T02:40:20+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Resolve from this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal, and Central's snapshot repository, behind each case's build-tool door.",
+      "why": "Five builds are Gradle (plugins from the portal, libraries from Central) and the rest Maven; Central's snapshot repository is on the runner's list and is where a SNAPSHOT parent or BOM a pin may name (Vert.x master builds against its own snapshot BOM line) would be served. No other repository is known to be needed yet; a withheld receipt naming another source is judged then.",
+      "at": "2026-12-06T02:40:20+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Five sources (pulsar, hadoop, vert.x, flink, ratis) have no mirror on this machine and the five that do are shallow and lack most pins: pinNetwork fetch lets the pin job clone or fetch each from its GitHub URL. github.com/eclipse-vertx is not on the machine's list; it is named anyway as Vert.x's own repository, so its fetch is warned and the source proposed for the user.",
+      "why": "Nine of the ten URLs are under GitHub organisations the user allowed (apache, ReactiveX, junit-team, resilience4j); Vert.x's canonical repository is eclipse-vertx/vert.x and no mirror or other source holds PR #6112's pins. Adding the source to the list is the user's (python3 jobs/pipeline.py sources allow https://github.com/eclipse-vertx/).",
+      "at": "2026-12-06T02:40:20+00:00",
+      "n": 3
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Run the landed-tests build on JDK 21 (template option jdk: 21) rather than the template's Gradle default of 25.",
+      "why": "The two earlier setups of this repository (pr-resilience4j-2507, pr-resilience4j-2510) found the build names no toolchain, sets sourceCompatibility/targetCompatibility 21 and its CI sets up JDK 21; building on 21 links the bulkhead jar against the class library a Java 21 observer uses. The pin job's tree is checked again at expand; if 7e3ab525 names a toolchain this call is superseded.",
+      "case": "x4-resilience4j-2506",
+      "at": "2026-12-06T02:40:20+00:00",
+      "n": 4
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Signatures are checked against the keys the S-batch setup retained (~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys, which holds GitHub's web-flow key); no key is looked up.",
+      "why": "Merge commits made on GitHub's web interface are signed by web-flow; other committers' keys are not retained, so their commits are pinned by id alone and recorded as not checked, which does not block.",
+      "at": "2026-12-06T02:40:20+00:00",
+      "n": 5
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "The pin job is estimated at 2 CPUs, 3G and 60 minutes (pinResources) instead of the default 1 CPU, 1G, 5 minutes.",
+      "why": "It clones five full mirrors this machine lacks, three of them large histories (apache/hadoop, apache/flink, apache/pulsar), and fetches the pins into five shallow mirrors; git's index-pack on those packs takes more than 1G and far more than five minutes.",
+      "at": "2026-12-06T02:40:34+00:00",
+      "n": 6
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Accept the template's builds level for Pulsar (landed-tests with no test class to run), and name no upstream test class in its place.",
+      "why": "The PR changed one production file and added no test, as the brief says. The brief's T2 properties (recording executor, future identity, the induction over eviction epochs) are the domain agent's own observers on RangeEntryCacheManagerImpl, so what setup owes them is both sides built with the managed-ledger module's runtime closure kept; choosing an existing Pulsar test to stand as a regression check would be a design decision the brief leaves to the domain work.",
+      "case": "t2-pulsar-25988",
+      "rely": "may",
+      "at": "2026-12-07T17:06:25+00:00",
+      "n": 7
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Accept the template's builds level for Vert.x (the landing changed no test class), and name no upstream test class in its place.",
+      "why": "The brief's T5 property is a stack conservation history the domain agent builds on HybridJacksonPool.StripedLockFreePool itself; the PR brought no regression test to run. Both sides built with vertx-core's runtime closure kept is what a proof needs from setup. The Java 21 v3 variant is compiled in the same module, so the build covers it; whether to bind it is the brief's separate charge.",
+      "case": "t5-vertx-6112",
+      "rely": "may",
+      "at": "2026-12-07T17:06:25+00:00",
+      "n": 8
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Accept the template's builds level for Lucene (no test added by the PR), and name no upstream test class in its place.",
+      "why": "The brief says the PR added no regression test and asks for a serial accounting oracle and a deliberately split update as controls, which the domain agent writes. Setup's part is lucene/core built on both sides with its runtime closure kept on the pinned JDK, where the brief's byte increments are measured.",
+      "case": "x2-lucene-15590",
+      "rely": "may",
+      "at": "2026-12-07T17:06:25+00:00",
+      "n": 9
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Accept the template's builds level for Ratis (one production file changed, no test class), and name no upstream test class in its place.",
+      "why": "The brief's X3 property is a lock/join cycle the product derives from SegmentedRaftLog and AwaitToRun bound as they are; the PR documents stacks, not a test. Both sides built with ratis-server's runtime closure (which holds ratis-common) is what setup owes; the controls are the domain agent's.",
+      "case": "x3-ratis-1617",
+      "rely": "may",
+      "at": "2026-12-07T17:06:26+00:00",
+      "n": 10
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Add JDK 26 to RxJava's build profile (jobs/profiles/reactivex/rxjava.json, toolchains: [26]), so that the template gives the build the JDK its own toolchain selects; the Gradle daemon still runs on JDK 25.",
+      "why": "Resolution 20261207-173201-resolve-115f3a491c55 (readiness 115f3a491c55) was withheld at the consumer stage: both sides stopped at ':compileJava' with 'Cannot find a Java installation ... matching {languageVersion=26}'. RxJava's build.gradle sets 'def toolchainJdk = \"26\"' and JavaLanguageVersion.of(toolchainJdk), with source and target VERSION_26, at both pins (18a771be5b16 and f5ba79bb54c6); the template reads a literal JavaLanguageVersion.of(N) only in buildSrc and included builds, so it did not see it. This machine holds no JDK 26, so the template asks for Temurin 26 by its publisher's checksum.",
+      "case": "t3-rxjava-8405",
+      "rely": "may",
+      "at": "2026-12-07T18:37:12+00:00",
+      "n": 11
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Rebuild Vert.x's unreleased 5.1.0-SNAPSHOT inputs from their own repositories on the branch master, in this order: io.vertx:vertx-dependencies (eclipse-vertx/vertx-dependencies), then vertx-codegen (vertx-codegen, -api, -json, the processor) and then vertx-docgen (-api, -processor), each at the revision the pin job's rule chooses. The case's build then reads these reconstructions, which are not the snapshots Vert.x's CI published.",
+      "why": "Resolution 20261207-173201-resolve-646f660b6c32 (readiness 646f660b6c32) was withheld at the fetch stage (absent): io.vertx:vertx-dependencies:5.1.0-SNAPSHOT, which the fix's root POM imports as its BOM at ${project.version}, is in no repository the request names. vertx-core at 064ee057242b also takes vertx-codegen-api, vertx-codegen-json, vertx-docgen-api and the vertx-codegen and vertx-docgen-processor annotation processors at the versions that BOM manages, so the next resolution would ask for those as well. The skill rebuilds such inputs before any other fallback (step 4). The user allowed https://github.com/eclipse-vertx/ on 2026-12-07 for this. A later rebuild receipt may name a further input, as Jackson's did.",
+      "case": "t5-vertx-6112",
+      "at": "2026-12-07T18:37:26+00:00",
+      "n": 12
+    },
+    {
+      "by": "setup agent (Claude Opus 5.5)",
+      "what": "Leave Flink (x1-flink-29386) and Ratis (x3-ratis-1617) withheld, with no setting, no change to their build files and no fallback, and report that each needs the Maven its own wrapper names (3.9.16), which this machine does not hold.",
+      "why": "Both resolutions stopped while Maven 3.10.0, this machine's only Maven tree and so the one the template gives every Maven case, read the projects, before anything was compiled. Flink (resolution cbd4a2699cf0): 'build.plugins.plugin.(groupId:artifactId) must be unique but found duplicate declaration of plugin maven-dependency-plugin' in flink-python/pom.xml at both pins, which the -pl/-am build still reads. Ratis (resolution 9e0bd7cbd53e): its .mvn/extensions.xml loads the Develocity Maven extension 2.5.0, which fails in afterProjectsRead (a Guice NullInjectedIntoNonNullable on pluginDescriptorCache, beside UnknownHostException develocity.apache.org). Both trees name apache-maven-3.9.16 in .mvn/wrapper/maven-wrapper.properties (Flink's with distributionSha256Sum 5af3b743dd8b...). Editing flink-python/pom.xml or removing Ratis's extensions would change files of the pin to get the build through, which the skill rules out; neither is a SNAPSHOT-gone case, so the ladder (setup.py fallback) does not apply; no released input is on this machine. Neither the template nor a profile can choose another Maven version; a Maven 3.9.16 tree on this machine, or a template that honours a Maven wrapper as it does Gradle's, is the way through, and both are outside setup.",
+      "at": "2026-12-07T18:37:57+00:00",
+      "n": 13
+    }
+  ],
+  "rely": {
+    "may": [
+      "t2-pulsar-25988: Accept the template's builds level for Pulsar (landed-tests with no test class to run), and name no upstream test class in its place. (setup agent (Claude Opus 5.5): The PR changed one production file and added no test, as the brief says. The brief's T2 properties (recording executor, future identity, the induction over eviction epochs) are the domain agent's own observers on RangeEntryCacheManagerImpl, so what setup owes them is both sides built with the managed-ledger module's runtime closure kept; choosing an existing Pulsar test to stand as a regression check would be a design decision the brief leaves to the domain work.)",
+      "t5-vertx-6112: Accept the template's builds level for Vert.x (the landing changed no test class), and name no upstream test class in its place. (setup agent (Claude Opus 5.5): The brief's T5 property is a stack conservation history the domain agent builds on HybridJacksonPool.StripedLockFreePool itself; the PR brought no regression test to run. Both sides built with vertx-core's runtime closure kept is what a proof needs from setup. The Java 21 v3 variant is compiled in the same module, so the build covers it; whether to bind it is the brief's separate charge.)",
+      "x2-lucene-15590: Accept the template's builds level for Lucene (no test added by the PR), and name no upstream test class in its place. (setup agent (Claude Opus 5.5): The brief says the PR added no regression test and asks for a serial accounting oracle and a deliberately split update as controls, which the domain agent writes. Setup's part is lucene/core built on both sides with its runtime closure kept on the pinned JDK, where the brief's byte increments are measured.)",
+      "x3-ratis-1617: Accept the template's builds level for Ratis (one production file changed, no test class), and name no upstream test class in its place. (setup agent (Claude Opus 5.5): The brief's X3 property is a lock/join cycle the product derives from SegmentedRaftLog and AwaitToRun bound as they are; the PR documents stacks, not a test. Both sides built with ratis-server's runtime closure (which holds ratis-common) is what setup owes; the controls are the domain agent's.)",
+      "t3-rxjava-8405: Add JDK 26 to RxJava's build profile (jobs/profiles/reactivex/rxjava.json, toolchains: [26]), so that the template gives the build the JDK its own toolchain selects; the Gradle daemon still runs on JDK 25. (setup agent (Claude Opus 5.5): Resolution 20261207-173201-resolve-115f3a491c55 (readiness 115f3a491c55) was withheld at the consumer stage: both sides stopped at ':compileJava' with 'Cannot find a Java installation ... matching {languageVersion=26}'. RxJava's build.gradle sets 'def toolchainJdk = \"26\"' and JavaLanguageVersion.of(toolchainJdk), with source and target VERSION_26, at both pins (18a771be5b16 and f5ba79bb54c6); the template reads a literal JavaLanguageVersion.of(N) only in buildSrc and included builds, so it did not see it. This machine holds no JDK 26, so the template asks for Temurin 26 by its publisher's checksum.)"
+    ],
+    "mayNot": [
+      "Nothing of this setup: its inputs are not pinned."
+    ]
+  }
+}

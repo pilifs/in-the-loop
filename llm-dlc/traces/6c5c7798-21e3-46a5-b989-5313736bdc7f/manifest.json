@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T18:51:20.915Z",
-  "duration_seconds": 1905834,
+  "ended": "2026-12-07T18:53:48.385Z",
+  "duration_seconds": 1905982,
   "stats": {
     "turns": 3256,
-    "api_calls": 14083,
-    "tool_calls": 12324,
+    "api_calls": 14085,
+    "tool_calls": 12325,
     "tool_errors": 128,
     "compactions": 33,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35058,
-      "output_tokens": 5616222,
-      "cache_read_input_tokens": 4550414521,
-      "cache_creation_input_tokens": 19238261
+      "input_tokens": 35062,
+      "output_tokens": 5617029,
+      "cache_read_input_tokens": 4550827741,
+      "cache_creation_input_tokens": 19239635
     }
   },
   "tools": {
-    "Bash": 11787,
+    "Bash": 11788,
     "SendMessage": 277,
     "Edit": 80,
     "ToolSearch": 40,
@@ -566,24 +566,24 @@
     {
       "index": 33,
       "started": "2026-12-07T16:14:22.186Z",
-      "ended": "2026-12-07T18:51:20.915Z",
+      "ended": "2026-12-07T18:53:48.385Z",
       "turns": 20,
-      "api_calls": 99,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 236,
-        "output_tokens": 41264,
-        "cache_read_input_tokens": 16217878,
-        "cache_creation_input_tokens": 189950
+        "input_tokens": 240,
+        "output_tokens": 42071,
+        "cache_read_input_tokens": 16631098,
+        "cache_creation_input_tokens": 191324
       },
-      "peak_context_tokens": 206322
+      "peak_context_tokens": 207696
     }
   ],
   "log": {
-    "sha256": "820325c396c5b944df699e905ec7c2bcee48ee76b33d514bf3e35875f3f7be0f",
-    "bytes": 219291113,
-    "lines": 127058,
-    "gzip_bytes": 34816214,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/820325c396c5b944df699e905ec7c2bcee48ee76b33d514bf3e35875f3f7be0f.jsonl.gz"
+    "sha256": "2a2889ab378dd1ab1001d527fc8ae80da430f872acff56037ae2d2cad6e96b27",
+    "bytes": 219323110,
+    "lines": 127080,
+    "gzip_bytes": 34821380,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2a2889ab378dd1ab1001d527fc8ae80da430f872acff56037ae2d2cad6e96b27.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -36722,6 +36722,30 @@
       "summary": "Record the watcher's fourth decision on transfer-10's setup run",
       "body": "Commits D004 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 18:47Z, when the cycle's only open job (the third pin job, 20261206-023956-concurrency-transfer-pin-08a98dcf) had already failed and been collected on the line, so that landing and continuing the run lets the agent see it. Six cases are ready; Flink and Ratis wait on the user's decision about Maven 3.9.16.",
       "log_sha256": "820325c396c5b944df699e905ec7c2bcee48ee76b33d514bf3e35875f3f7be0f"
+    },
+    {
+      "change_id": "ywsnnyyysoyuytywnumpmkyuuvlxklzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin JDK 26 for RxJava and Vert.x's rebuilt inputs for concurrency-transfer-10 (verification pending)",
+      "body": "Six of the ten readiness tasks came back ready, each with its case job passed: Commons Pool, Hadoop, JUnit and Resilience4j at tests-run, and Pulsar and Lucene at builds. Four were withheld. RxJava's root build.gradle compiles on a JDK 26 toolchain the template did not read, so a new build profile, jobs/profiles/reactivex/rxjava.json, names 26 (J11). Vert.x's fix imports io.vertx:vertx-dependencies:5.1.0-SNAPSHOT, which no repository serves, so that BOM, vertx-codegen and vertx-docgen are rebuilt from their eclipse-vertx repositories as the task rebuilt-inputs (J12). Flink and Ratis stop when Maven 3.10.0, the only Maven on this machine, reads their projects (Flink: a duplicate plugin in flink-python/pom.xml; Ratis: its Develocity extension). Both wrappers name Maven 3.9.16, so they stay withheld until this machine holds that Maven or the template honours a Maven wrapper (J13).\n\nexpand added Temurin 26 and Vert.x's rebuild spec. The new pin job, 20261206-023956-concurrency-transfer-pin-08a98dcf (batch concurrency-transfer-10-pin), pins JDK 26 and the three Vert.x repositories. The lock, the tasks and the setup record are written again from its result. The tests chosen by the changed files pass (49 of 49).",
+      "log_sha256": "2a2889ab378dd1ab1001d527fc8ae80da430f872acff56037ae2d2cad6e96b27"
+    },
+    {
+      "change_id": "smytukkyovrtrkyvlyxyyvoytyqzmoxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write concurrency-transfer-10's setup record again with its pin job queued",
+      "body": "The record and its section on the setup page now say that the third pin job (20261206-023956-concurrency-transfer-pin-08a98dcf) is queued rather than uncommitted. Until it runs and the lock is composed again, the record names nothing as ready.",
+      "log_sha256": "2a2889ab378dd1ab1001d527fc8ae80da430f872acff56037ae2d2cad6e96b27"
+    },
+    {
+      "change_id": "tryvspoqnznkntyvmmtzrmoqworlzmuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "2a2889ab378dd1ab1001d527fc8ae80da430f872acff56037ae2d2cad6e96b27"
     }
   ],
   "logs": {
@@ -39106,6 +39130,12 @@
       "bytes": 202163527,
       "lines": 118450,
       "gzip_bytes": 31637296,
+      "url": null
+    },
+    "2a2889ab378dd1ab1001d527fc8ae80da430f872acff56037ae2d2cad6e96b27": {
+      "bytes": 219323110,
+      "lines": 127080,
+      "gzip_bytes": 34821380,
       "url": null
     },
     "2a2b251da92607d03ad0a1ab31038f8158f1f81c04a4d502b50823e3805ef147": {
