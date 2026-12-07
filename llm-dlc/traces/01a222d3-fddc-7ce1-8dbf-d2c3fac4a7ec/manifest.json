@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T17:37:12.723Z",
-  "duration_seconds": 784283,
+  "ended": "2026-12-07T17:41:37.893Z",
+  "duration_seconds": 784548,
   "stats": {
     "turns": 70,
-    "api_calls": 2077,
-    "tool_calls": 4277,
-    "tool_errors": 113,
+    "api_calls": 2095,
+    "tool_calls": 4316,
+    "tool_errors": 116,
     "compactions": 5,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7021118,
-      "output_tokens": 927429,
-      "cache_read_input_tokens": 620407424,
+      "input_tokens": 7029491,
+      "output_tokens": 936837,
+      "cache_read_input_tokens": 629144064,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2244,
-    "exec": 1909,
+    "Bash": 2264,
+    "exec": 1928,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 10,
@@ -143,24 +143,24 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T17:37:12.723Z",
+      "ended": "2026-12-07T17:41:37.893Z",
       "turns": 4,
-      "api_calls": 317,
+      "api_calls": 335,
       "usage": {
-        "input_tokens": 310045,
-        "output_tokens": 151255,
-        "cache_read_input_tokens": 79447936,
+        "input_tokens": 318418,
+        "output_tokens": 160663,
+        "cache_read_input_tokens": 88184576,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 450706
+      "peak_context_tokens": 467234
     }
   ],
   "log": {
-    "sha256": "20ba0cb13019361eaea6a10699f9907066e32e7d5492350c3d7406ac71bc4cd6",
-    "bytes": 34996887,
-    "lines": 15692,
-    "gzip_bytes": 6870276,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/20ba0cb13019361eaea6a10699f9907066e32e7d5492350c3d7406ac71bc4cd6.jsonl.gz"
+    "sha256": "73680267d349e4c21e23d4d1b8b915fa000baa8deba125c143415c8a0ab9569b",
+    "bytes": 35229234,
+    "lines": 15840,
+    "gzip_bytes": 6906403,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/73680267d349e4c21e23d4d1b8b915fa000baa8deba125c143415c8a0ab9569b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4947,6 +4947,22 @@
       "summary": "Record the watcher's third decision on transfer-10's setup run",
       "body": "Commits D003 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 17:35Z, when all that was left for the setup was to act on its ten readiness jobs (batch concurrency-transfer-10). Committed at once so that the record and the rendered page stay in step on the line.",
       "log_sha256": "20ba0cb13019361eaea6a10699f9907066e32e7d5492350c3d7406ac71bc4cd6"
+    },
+    {
+      "change_id": "rmrlpttwupszvtkvulvntsxunqruttmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Shadow the queue lifecycle against journal and assembly records",
+      "body": "Record transition guards, versioned types and the session migration before the queue uses them. Compare 669 historical command events, including 427 lifecycle observations, and verify 37 separately recorded project finishes at a pinned revision. Account explicitly for three off-workspace intakes and one later replacement run. The old writer still operates in this slice.",
+      "log_sha256": "25fc6239e047793a973f9b4323656ba2295d20c849468c67102119d04e8d5051"
+    },
+    {
+      "change_id": "sqxvnnyttulsyzqkutnppmmvnzkwoqxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261207-173201-resolve-115f3a491c55-t3-rxjava-8405-buil: failed: 1 failed step(s) in 1m51s, peak 1.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "73680267d349e4c21e23d4d1b8b915fa000baa8deba125c143415c8a0ab9569b"
     }
   ],
   "logs": {
@@ -5087,6 +5103,12 @@
       "lines": 2204,
       "gzip_bytes": 820157,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/22e93666bb3d6bdafeb27c28bd9f637ed9e2971ac740bb2d0809fc6f0346c1aa.jsonl.gz"
+    },
+    "25fc6239e047793a973f9b4323656ba2295d20c849468c67102119d04e8d5051": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "26e74a531ded3ee6ed56d9bebbb001ee68c2b394c502ed598b1163bb48b44f41": {
       "bytes": 22873637,
@@ -5351,6 +5373,12 @@
       "lines": 7680,
       "gzip_bytes": 3154162,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/73655ca1436833afb81e4a906ee1b643fe97a5c31f6c68bdf3ca1a3502fb42ac.jsonl.gz"
+    },
+    "73680267d349e4c21e23d4d1b8b915fa000baa8deba125c143415c8a0ab9569b": {
+      "bytes": 35229234,
+      "lines": 15840,
+      "gzip_bytes": 6906403,
+      "url": null
     },
     "73729178fb81b090b504ec0444bbc9604903883283468c0a6e58772ee22d2a8c": {
       "bytes": 30475795,
