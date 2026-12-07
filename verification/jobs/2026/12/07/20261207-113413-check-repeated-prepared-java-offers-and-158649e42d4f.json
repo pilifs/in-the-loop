@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f",
+  "title": "Check repeated prepared Java offers and reference returns",
+  "description": "Reopen the compiled mailbox, its eight JVM control rows, and the independently checked permission model. Explore a cyclic two-actor caller with arbitrary repeated prepared offers and takes, choose any successful installation, and check every reachable instruction edge through the original method returns. Reopen the compressed concrete graph and reject the six registered alterations.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "B9"
+    ]
+  },
+  "links": {
+    "examples": [
+      "650"
+    ]
+  },
+  "expected": "A repeatable successful offer and take give a closed walk. Every prefix conserves the selected installation and there is at most one non-null return for it, including a new installation of the same pool while another return is pending. Both actors remain enabled at the registered cuts and all six falsifiers are refused.",
+  "case": "in-the-loop-concurrency-proof-library",
+  "submitted": {
+    "at": "2026-12-07T11:34:13+00:00",
+    "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+    "run": "single-in-the-loop-concurrency-proof-library"
+  },
+  "resources": {
+    "cpus": 1.0,
+    "memory": "256M",
+    "duration": "15s",
+    "memoryLimit": "768M",
+    "timeout": "2m"
+  },
+  "steps": [
+    {
+      "name": "Check compiled instruction closure and independent model projection",
+      "run": "python3 examples/650-reference-array-atomics/controls/check_mailbox_history.py \"examples/650-reference-array-atomics/records/mailbox-history/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "phase": "proof"
+    },
+    {
+      "name": "Reopen the stored states, edge labels, controls and closed walk",
+      "run": "python3 examples/650-reference-array-atomics/controls/check_mailbox_history.py --replay \"examples/650-reference-array-atomics/records/mailbox-history/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "examples/650-reference-array-atomics/records/mailbox-history"
+  ]
+}

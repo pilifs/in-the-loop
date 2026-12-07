@@ -1,0 +1,84 @@
+{
+  "schema": "compiled-mailbox-induction-question/v1",
+  "property": "For every finite prefix, each successful offer of A or B permits at most one non-null take return of that installation. Before it returns, the selected installation is either in the cell or held by one actor. A failed offer confers no permission. The two actors may invoke again after returning.",
+  "domain": {
+    "actors": [
+      "L",
+      "R"
+    ],
+    "initial": "One empty, initialized three-element Object[] with guards on both sides of cell 1. Both actors are initially idle. An idle actor may begin a prepared take, offer A or offer B at any turn.",
+    "invocation": "The supplied array handle, exact cell, non-null offer argument and null expected value are already on the private operand stack at each atomic site. Per-actor calls do not overlap. Interleaving is sequentially consistent, all casts succeed and no other operation writes the cell.",
+    "values": "Two distinct String references may each be installed repeatedly. Select any one successful installation, including a later installation of the same Java object. Unselected marks can be renamed because no admitted instruction reads a mark or compares two non-null references.",
+    "observable": "At a non-null areturn the caller receives the exact reference. The model enter and normal-exit labels together describe that single handoff. The fixture invokes no Java callback. An indefinitely delayed actor need not finish.",
+    "bounds": "Two actors, one slot and two non-null Java identities. Operation count and scheduling delay are unbounded. Entry field loads, startup, other writers, callback code, other memory orders and wrong-type returns are outside these compiled intervals."
+  },
+  "control": "Reopen all eight original pinned JVM rows, including both serial orders, failed CAS, same pool, distinct pool and guards. Reopen the incompatible-result observation separately. Independently derive every enabled actor choice, private successor, marked choice, observable return and corresponding transition in the full TLC dump.",
+  "falsifiers": [
+    "omit the optional marking choice on an empty successful CAS",
+    "omit a runnable peer after a relink",
+    "erase the actor-labelled empty exchange",
+    "change a failed CAS to success",
+    "give the pending taker an unselected later installation of the same pool",
+    "repeat a non-null handoff"
+  ],
+  "closure": "Require a reachable closed walk containing a successful offer and non-null take. Let the peer reinstall A or B while the first actor holds the older A. Run the same cut selecting first the original and then the later installation. Validate both return observations and the cell. Require the abstract invariant at every concrete transition and intermediate model action.",
+  "classSha256": "ff30fecf52e654f19d00959a8a8f85d2fd078d157c478c724812b75dfa6dac34",
+  "intervals": {
+    "offer": {
+      "descriptor": "([Ljava/lang/Object;Ljava/lang/Object;)Z",
+      "entry": 7,
+      "sites": [
+        [
+          "cas",
+          7,
+          182
+        ],
+        [
+          "boolean-return",
+          10,
+          172
+        ]
+      ]
+    },
+    "take": {
+      "descriptor": "([Ljava/lang/Object;)Ljava/lang/String;",
+      "entry": 6,
+      "sites": [
+        [
+          "exchange",
+          6,
+          182
+        ],
+        [
+          "store",
+          9,
+          76
+        ],
+        [
+          "load",
+          10,
+          43
+        ],
+        [
+          "reference-return",
+          11,
+          176
+        ]
+      ]
+    }
+  },
+  "inputs": {
+    "examples/650-reference-array-atomics/controls/check_mailbox_history.py": "392c15f0c8f4f5ada115ceef7017f097a716c5031148c2c5c567d95ef5519b35",
+    "examples/650-reference-array-atomics/controls/mailbox_history_oracle.py": "9740dbab4a427028da731201a72619f92484c1a91bff09f1ee5c971eb2baab8a",
+    "examples/650-reference-array-atomics/controls/ExchangeMailbox.java": "45b70ec4cf3870752d2cbf414c0de1c1f972592af8c1df22229d0fef141d2a22",
+    "examples/650-reference-array-atomics/controls/exchange-frames.json": "f61fce93abe8a974cdc827729d40382f73c1c0270fa732a4ee583e1ee856cbf8",
+    "examples/tools/targets/frame_transfer.py": "ed6d1dc22186ef5716507b3add30d1325a2fff9aa26dda020701386430946645",
+    "examples/tools/targets/runtime_jar.py": "3583c96043401fdb1efcac3f0141fb4794ff7e7aa6ff00197daaa47a6443bdcd",
+    "examples/tools/targets/change_inventory.py": "ed5d0e64e74ad7399ec854dc9cfa88f0a53baed50544a4e82c92461d24f7d903",
+    "lib/python/slot_permission.py": "6d3f60a6decf5103c340391f6e2c225268f47fe54d071c22e8f5089e628184b8",
+    "lib/python/slot_refinement.py": "b044e9bc45e47a9af6ceab3ec4467692e7b0f9871dd29f20538a826238778e7f",
+    "verification/experiments/concurrency-proof-library/round-3/permission-job.json": "cc767b90c65cf8f7593df804e66b1439adb6b821fa370d4ea0b4eeb9d8308099",
+    "verification/experiments/concurrency-proof-library/round-5/exchange-job.json": "c6e48e83a75c820d6fcc7e34e3adcf5b4c3ed6ce52cd38999ced4909e6e3659f",
+    "lib/python/proof_coverage.py": "7fd2cab205d611697847d4512f43ed2f4ddbb1c7ad0dbf169400e962522139df"
+  }
+}

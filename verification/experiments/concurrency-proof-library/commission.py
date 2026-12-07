@@ -391,8 +391,8 @@ def read_exchange():
             "usage": receipt["usage"], **exchange_fixture(folder, replay=True)}
 
 
-def read_compiled_fixture(index, record_dir, class_file, checker):
-    """Authenticate both collector steps and the original class, JVM and checked result before replay."""
+def read_compiled_fixture(index, record_dir, evidence_files, checker):
+    """Authenticate both collector steps and the full retained evidence set before invoking its replay."""
     receipt, files = verified_collection(read(HERE / index))
     example = ROOT / "examples/650-reference-array-atomics"
     folder = example / "records" / record_dir / receipt["id"]
@@ -400,11 +400,11 @@ def read_compiled_fixture(index, record_dir, class_file, checker):
     output = str(folder.parent.relative_to(ROOT) / "$VERIFY_JOB_ID")
     command = ["python3", str(script.relative_to(ROOT))]
     steps = [shlex.split(s["run"]) for s in receipt["job"]["spec"]["steps"] if s.get("phase") == "proof"]
-    if (set(files.values()) != {folder / n for n in (class_file, "jvm.txt", "result.json")}
+    if (set(files.values()) != {folder / n for n in (*evidence_files, "result.json")}
             or receipt["status"] != "passed" or receipt["fulfillment"]["state"] != "fulfilled"
             or [s["status"] for s in receipt["steps"]] != ["passed", "passed"]
             or steps != [[*command, output], [*command, "--replay", output]]):
-        raise ValueError("the compiled fixture needs its registered JVM and retained-class replay steps")
+        raise ValueError("the compiled fixture needs its registered proof and retained-evidence replay steps")
     sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
     import case_helpers
 
@@ -413,11 +413,83 @@ def read_compiled_fixture(index, record_dir, class_file, checker):
 
 
 def read_guarded_delivery():
-    return read_compiled_fixture("round-6/callback-job.json", "guarded-delivery", "classes.zip", "check_guarded_delivery.py")
+    return read_compiled_fixture("round-6/callback-job.json", "guarded-delivery", ("classes.zip", "jvm.txt"), "check_guarded_delivery.py")
 
 
 def read_exchange_entry():
-    return read_compiled_fixture("round-7/entry-job.json", "exchange-entry", "ExchangeEntry.class.gz", "check_exchange_entry.py")
+    return read_compiled_fixture("round-7/entry-job.json", "exchange-entry", ("ExchangeEntry.class.gz", "jvm.txt"), "check_exchange_entry.py")
+
+
+def read_mailbox_history():
+    """Authenticate and reproduce the cyclic mailbox graph from the two original commissioning receipts."""
+    result = read_compiled_fixture("round-8/mailbox-job.json", "mailbox-history", ("reachable.json.gz",), "check_mailbox_history.py")
+    graph = ROOT / "examples/650-reference-array-atomics/records/mailbox-history" / result["job"] / "reachable.json.gz"
+    rows = json.loads(gzip.decompress(graph.read_bytes()))
+    idle = ["idle", 0]
+    initial, = (i for i, (s, _) in enumerate(rows) if s == [0, idle, idle, False, 0])
+
+    def walk(node, actor, *choices):
+        path = [node]
+        for choice in choices:
+            node, = (target for who, move, target, _ in rows[node][1] if who == actor and move == choice)
+            path.append(node)
+        return path
+
+    cycle = walk(initial, 0, "offer A", "step", "step", "take", "step", "step", "step", "step")
+    if cycle[-1] != initial:
+        raise ValueError("the retained successful offer and take do not return to the same invocation boundary")
+
+    _, fixture = verified_collection(read(HERE / "round-5/exchange-job.json"))
+    jvm, = (p for p in fixture.values() if p.name == "jvm.txt")
+    measured = jvm.read_text().splitlines()[1:-1]
+
+    def serial(releaser):
+        observations = []
+        names = {0: "-", 1: "A", 2: "B"}
+        offering = 1 - releaser
+        for occupied in (False, True):
+            start = walk(initial, 0, "offer A", "step", "step")[-1] if occupied else initial
+            for pool in ("A", "B"):
+                for offer_first in (False, True):
+                    node = start
+                    for actor in ((offering, releaser) if offer_first else (releaser, offering)):
+                        if actor == releaser:
+                            path = walk(node, actor, "take", "step", "step", "step", "step")
+                            site, returned = rows[path[-2]][0][actor+1]
+                            if site != "reference-return":
+                                raise ValueError("missing original areturn on the serial path")
+                        else:
+                            path = walk(node, actor, "offer " + pool, "step", "step")
+                            site, accepted = rows[path[-2]][0][actor+1]
+                            if site != "boolean-return":
+                                raise ValueError("missing original ireturn on the serial path")
+                        node = path[-1]
+                    observations.append([str(occupied).lower(), pool, str(offer_first).lower(), names[returned],
+                                         str(bool(accepted)).lower(), names[rows[node][0][0]]])
+        return observations
+
+    # The last JVM column records unchanged guard elements, which the frame executor checks at each atomic step.
+    expected = [line.split() for line in measured]
+    if (len(expected) != 8 or any(len(row) != 7 or row[-1] != "true" for row in expected)
+            or any(serial(actor) != [row[:-1] for row in expected] for actor in (0, 1))):
+        raise ValueError("the cyclic graph's serial returns, offer results or final cell differ from the original JVM")
+    witnesses = []
+    for select_earlier in (True, False):
+        first = walk(initial, 0, "offer A", "select" if select_earlier else "step", "step", "take", "step")[-1]
+        for pool, value in (("A", 1), ("B", 2)):
+            installed = walk(first, 1, "offer " + pool, "step" if select_earlier else "select", "step")[-1]
+            at_return = walk(installed, 0, "step", "step")[-1]
+            after_left = walk(at_return, 0, "step")[-1]
+            after_right = walk(after_left, 1, "take", "step", "step", "step", "step")[-1]
+            cell = value if select_earlier else -value
+            if (rows[at_return][0] != [cell, ["reference-return", -1 if select_earlier else 1], idle, True, 0]
+                    or rows[after_left][0] != [cell, idle, idle, True, int(select_earlier)]
+                    or rows[after_right][0] != [0, idle, idle, True, 1]):
+                raise ValueError("the retained old and new return identities disagree at the relink")
+            witnesses.append({"reinstalledPool": pool, "selected": "earlier" if select_earlier else "later",
+                              "beforeEarlierReturn": at_return, "afterEarlierReturn": after_left,
+                              "afterLaterReturn": after_right, "selectedReturnsAfterEach": [rows[i][0][4] for i in (after_left, after_right)]})
+    return {**result, "repeatableCycle": cycle, "relinkWitnesses": witnesses, "serialJvmRows": measured}
 
 
 def sealed_project_attempt(report):
@@ -552,18 +624,8 @@ def read_frame_round(number, seal):
     return result
 
 
-def read_round_six():
-    """Requalify both conditional claims and the five paired controls from the sealed collector."""
-    report = sealed_round("6", "4ac514872a59855a493c4fa258ec7fb8e8e30dea0101c6018b30280baa651a59")
-    case, prior, collector = sealed_project_attempt(report)
-    import case_helpers
-    from io import BytesIO
-    from zipfile import ZipFile
-    from project_assessment import original_bytes
-
-    directory = ROOT / case
-    question = read(directory / "callback-question.json")
-    sources = [Path(v["path"]) for v in question["frozen"].values()]
+def release_claims(report, case, prior, collector, question, sources):
+    """Republish the original claims and check each subject row against its own domain and control."""
     published, markdown, summary = republish_collected(case, collector, sources)
     transfer = published["conditionalFrameTransfer"]
     if (transfer != prior["conditionalFrameTransfer"] or published["qualifiedQuestions"] != prior["qualifiedQuestions"]
@@ -573,9 +635,12 @@ def read_round_six():
     subjects = summary["positions"][0]["subjectEvidence"]["subjects"]
     subject, = (s for s in subjects if s["id"] == question["subject"])
     indexed = {r["id"]: r for r in subject["evidence"]}
+    if set(transfer["byClaim"]) != set(question["claims"].values()):
+        raise ValueError("the publication changed the set of registered release claims")
     for claim, counts in transfer["byClaim"].items():
         row = indexed[claim]
-        required = [transfer[key] for key in ("receipt", "bindings", "returnTypeEvidence", "prefixGraph")]
+        required = [transfer[key] for key in ("receipt", "bindings", "returnTypeEvidence", "returnClasses", "prefixGraph")
+                    if key in transfer]
         required.append(transfer["publicEntry"]["receipt"])
         if (row["coverage"] != counts or row["verdict"] != "established" or row["strict"]
                 or any(link not in row["receipts"] or link not in markdown for link in required)
@@ -588,6 +653,27 @@ def read_round_six():
     if set(open_claims) != set(question["openHistories"]):
         raise ValueError("an original history changed disposition on readback")
 
+    return {"seal": report["sealSha256"], "job": collector.receipt["id"], "collectorSha256": transfer["collectorSha256"],
+            "outputs": len(collector.outputs), "usage": collector.receipt["usage"], "coverage": transfer["coverage"],
+            "byClaim": transfer["byClaim"], "openHistories": open_claims, "pairedCallerQuestions": paired,
+            "pairedStrictProofs": published["pairedProductProofs"], "mutationsRejected": transfer["mutationsRejected"],
+            "publicEntry": transfer["publicEntry"], "firstOutside": transfer["firstOutside"],
+            "remainingPremises": transfer["remainingPremises"], "wholeCaller": transfer["wholeCaller"],
+            "javaScheduleDenominator": transfer["javaScheduleDenominator"]}
+
+
+def read_round_six():
+    """Requalify both conditional claims and the five paired controls from the sealed collector."""
+    report = sealed_round("6", "4ac514872a59855a493c4fa258ec7fb8e8e30dea0101c6018b30280baa651a59")
+    case, prior, collector = sealed_project_attempt(report)
+    import case_helpers
+    from io import BytesIO
+    from zipfile import ZipFile
+    from project_assessment import original_bytes
+
+    question = read(ROOT / case / "callback-question.json")
+    result = release_claims(report, case, prior, collector, question, [Path(v["path"]) for v in question["frozen"].values()])
+    transfer = prior["conditionalFrameTransfer"]
     # Replay the two static binding refusals from the original producer on the four collected classes.
     adapter = case / "public/adapter/callback_paths.py"
     if original_bytes(ROOT, collector.receipt["sourceCommit"], adapter) != (ROOT / adapter).read_bytes():
@@ -599,13 +685,30 @@ def read_round_six():
     for fault in ("wrong-bridge-target", "inverted-null-branch"):
         if producer.altered_binding(classes, question, fault) != packet["refused"][fault]:
             raise ValueError("the original bytecode control stopped elsewhere: " + fault)
-    return {"seal": report["sealSha256"], "job": collector.receipt["id"], "collectorSha256": transfer["collectorSha256"],
-            "outputs": len(collector.outputs), "usage": collector.receipt["usage"], "coverage": transfer["coverage"],
-            "byClaim": transfer["byClaim"], "unchangedControls": packet["unchangedControls"], "openHistories": open_claims,
-            "pairedCallerQuestions": paired, "pairedStrictProofs": published["pairedProductProofs"],
-            "mutationsRejected": transfer["mutationsRejected"], "publicEntry": transfer["publicEntry"],
-            "firstOutside": transfer["firstOutside"], "remainingPremises": transfer["remainingPremises"],
-            "wholeCaller": transfer["wholeCaller"], "javaScheduleDenominator": transfer["javaScheduleDenominator"]}
+    return {**result, "unchangedControls": packet["unchangedControls"]}
+
+
+def read_round_seven():
+    """Recover both public-entry claims and the sealed suffix they use, without changing either review."""
+    report = sealed_round("7", "9f76dda5c91368b8c99a1628bd61bf8d52e0eb63a65a5b5f2f4346d84fa0d232")
+    case, prior, collector = sealed_project_attempt(report)
+    question = read(ROOT / case / "release-entry-question.json")
+    registration = read(ROOT / case / "plan.json")["registration"]
+    predecessor_seal = Path(question["suffixSeal"]["path"])
+    previous = sealed_round("6", predecessor_seal.stem)
+    _, earlier, earlier_collector = sealed_project_attempt(previous)
+    sources = [Path(asset["path"]) for asset in registration["repairedView"]["assets"]]
+    result = release_claims(report, case, prior, collector, question, [*sources, predecessor_seal, earlier_collector.directory])
+    packet = json.loads(collector.output(str(case / prior["conditionalFrameTransfer"]["receipt"])))
+    earlier_pairs = [q["id"] for q in earlier["qualifiedQuestions"]
+                     if q["evidenceClass"] == "finite original JVM" and q["verdict"] == "established" and q["pairedReceipt"]]
+    if (set(result["pairedCallerQuestions"]) != set(question["independentControls"])
+            or earlier_pairs != registration["finiteCallerEvidence"]["matched"]
+            or packet["suffixCoverage"] != earlier["conditionalFrameTransfer"]["coverage"]):
+        raise ValueError("the public-entry assessment has different controls or a different predecessor")
+    return {**result, "unchangedControls": packet["controls"], "earlierPairedCallerQuestions": earlier_pairs,
+            "earlierSeal": previous["sealSha256"], "earlierJob": earlier_collector.receipt["id"],
+            "overlapWitness": packet["overlapWitness"], "refusals": packet["refused"]}
 
 
 def read_round_three():
@@ -911,6 +1014,12 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--read-mailbox-history"]:
+        print(json.dumps(read_mailbox_history(), indent=2))
+        return
+    if sys.argv[1:] == ["--read-round-7"]:
+        print(json.dumps(read_round_seven(), indent=2))
+        return
     if sys.argv[1:] == ["--read-public-exchange-entry"]:
         print(json.dumps(read_exchange_entry(), indent=2))
         return
