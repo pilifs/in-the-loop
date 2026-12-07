@@ -2,7 +2,6 @@
 from assessment_evidence import original_bytes, primary_outcome
 import json
 import re
-from pathlib import Path
 import project_pr
 from project_evidence import JobOutput, digest, load, within
 from project_environment import qualify

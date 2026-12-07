@@ -51,8 +51,10 @@ import sys
 import uuid
 from pathlib import Path
 
+from queue_lock import writer
 import landing_timing as timing
-from run_common import Problem, Run, head_change, jj, store, workspaces
+from run_common import Problem, Run, head_change, jj, store, working_parents, workspaces
+import finding_numbers
 
 
 # A line of `jj resolve --list`: the path, then what the conflict is. jj pads the path to a column only up to 35
@@ -121,10 +123,15 @@ def submission_sides(root: Path, ours: str, theirs: str, files: list[str]) -> di
 
 
 def commit_id(where: Path, rev: str) -> str:
-    r = jj(where, "log", "--no-graph", "-r", rev, "-T", "commit_id", snapshot=False)
-    if r.returncode != 0 or not r.stdout.strip():
-        raise Problem(f"no revision {rev}: {r.stderr.strip()}")
-    return r.stdout.strip()
+    if rev == "@-":
+        return working_parents(where)[0]
+    result = jj(where, "log", "--no-graph", "-r", rev, "-T", 'commit_id ++ "\n"', snapshot=False)
+    ids = result.stdout.split()
+    if result.returncode or not ids:
+        raise Problem(f"no revision {rev}: {result.stderr.strip()}")
+    if len(ids) != 1:
+        raise Problem(f"{rev} names {len(ids)} commits; one committed revision is required")
+    return ids[0]
 
 
 def is_ancestor(where: Path, a: str, b: str) -> bool:
@@ -194,20 +201,6 @@ def sync_lock(root: Path):
     try:
         with timing.stage(timing.WAITS, "sync-lock"):  # another session's sync.py command holds it meanwhile
             fcntl.flock(fd, fcntl.LOCK_EX)
-        yield
-    finally:
-        os.close(fd)
-
-
-@contextlib.contextmanager
-def writer(root: Path):
-    """The watcher's own writes to the default working copy (a merge, a collection of results) one at a time,
-    whichever of its commands makes them."""
-    path = root / "llm-dlc" / "loop-summaries" / "default-workspace.lock"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o644)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
         yield
     finally:
         os.close(fd)
@@ -402,7 +395,6 @@ def integrate(run, workspace, message, at_work):
         out["reviewCandidates"] = listed
     # The findings the landing brought get their numbers here, on the line and inside its writer lock
     # (finding_numbers.py): a commit of its own after the landing, as the inventory's is.
-    import finding_numbers
     with timing.stage("projections", "finding-numbers"):
         numbered = finding_numbers.at_landing(run.root)
     if numbered is not None and any(numbered.get(k) for k in ("numbered", "files", "clashes", "deferred", "skipped")):

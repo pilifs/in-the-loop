@@ -18,6 +18,7 @@ import tempfile
 import threading
 import time
 import unittest
+import queue_blockers
 from collections import Counter
 from contextlib import nullcontext
 from functools import partial
@@ -1054,8 +1055,8 @@ class BlocksAndRefusals(unittest.TestCase):
             wave.tick()
         entry = wave.by_name("c0")
         self.assertEqual((wave.calls.count(("c0", "generate-land")), [h["action"] for h in entry["history"]]), (1, ["dead-lettered"]))
-        self.assertIn("only a person decides", dead_letter.still_blocked(wave.root, entry, wave.api, wave.line, landings=99))
-        self.assertIsNone(dead_letter.still_blocked(wave.root, entry, wave.api, wave.line, asked=True), "a person's release tries it")
+        self.assertIn("only a person decides", queue_blockers.still_blocked(wave.root, entry, wave.api, wave.line, landings=99))
+        self.assertIsNone(queue_blockers.still_blocked(wave.root, entry, wave.api, wave.line, asked=True), "a person's release tries it")
 
     def test_a_step_that_fails_for_the_entrys_own_sake_sets_it_aside_and_one_for_the_lines_sake_does_not(self):
         wave = Wave(self)
@@ -1077,7 +1078,7 @@ class BlocksAndRefusals(unittest.TestCase):
             wave.poll()
         entry = wave.by_name("c0")
         self.assertEqual((entry["retries"], wave.calls.count(("c0", "brief"))), (2, tried + 2 - again))
-        self.assertIn("tried again 2 times", dead_letter.still_blocked(wave.root, entry, wave.api, "landed-9", landings=99))
+        self.assertIn("tried again 2 times", queue_blockers.still_blocked(wave.root, entry, wave.api, "landed-9", landings=99))
 
     def test_a_start_that_keeps_failing_the_same_way_is_set_aside_after_two_more_tries(self):
         wave = Wave(self, generate=2)

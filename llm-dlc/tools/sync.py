@@ -5706,7 +5706,7 @@ def main(argv: list[str]) -> int:
                 return run(cmd, argv[1:])
     finally:
         # The hooks run after every tool call and turn; only the runs that did something are kept.
-        if cmd != "perf" and not (cmd.startswith("hook") and perf.phases.get(cmd, [0, 0])[1] < 0.5):
+        if cmd not in ("perf", "_policy") and not (cmd.startswith("hook") and perf.phases.get(cmd, [0, 0])[1] < 0.5):
             save_perf(cmd)
 
 

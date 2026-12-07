@@ -367,7 +367,19 @@
           "type": "string"
         },
         "runs": {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "generate": {
+              "type": "string"
+            },
+            "setup": {
+              "type": "string"
+            },
+            "domain": {
+              "type": "string"
+            }
+          }
         },
         "runsWith": {
           "type": "object"

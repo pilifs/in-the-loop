@@ -64,6 +64,8 @@ one turn or chooses their order (ARCHITECTURE.md, What is not built yet). Standa
 """
 from __future__ import annotations
 
+import queue_state
+
 import hashlib
 
 import dead_letter
@@ -91,7 +93,7 @@ def forks(entry: dict) -> dict | None:
 
 
 def record(data: dict) -> dict:
-    return data.setdefault("proving", {})
+    return queue_state.proving_sessions(data)
 
 
 FLAGGED = "flaggedSessions"
@@ -100,7 +102,7 @@ FLAGGED = "flaggedSessions"
 def flag_session(data: dict, session: str | None, *, entry: str, why: str, at: str) -> None:
     """A provider flagged SESSION while it worked ENTRY (a policy hold says so): it is neither continued nor forked."""
     if session:
-        data.setdefault(FLAGGED, {}).setdefault(session, {"entry": entry, "at": at, "why": why})
+        queue_state.flagged_sessions(data).setdefault(session, {"entry": entry, "at": at, "why": why})
 
 
 def flag_of(data: dict, session: str | None) -> dict | None:

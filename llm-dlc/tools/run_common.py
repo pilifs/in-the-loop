@@ -181,6 +181,15 @@ def jj(where: Path, *args: str, snapshot: bool = True) -> subprocess.CompletedPr
                           capture_output=True, text=True)
 
 
+def working_parents(where: Path) -> list[str]:
+    """The committed parents of @ in jj's recorded order, without snapshotting its files."""
+    result = jj(where, "log", "--no-graph", "-r", "@", "-T", 'parents.map(|p| p.commit_id()).join("\n")', snapshot=False)
+    parents = result.stdout.split()
+    if result.returncode or not parents:
+        raise Problem(f"the line's last commit could not be read: {result.stderr.strip()[-300:] or 'jj named none'}")
+    return parents
+
+
 def workspaces(root: Path) -> dict[str, Path | None]:
     """Each jj workspace of the repository, with its folder when jj knows it."""
     out = {}

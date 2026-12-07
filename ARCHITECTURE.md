@@ -135,6 +135,10 @@ The [transfer budget](llm-dlc/tools/transfer_budget.py) owns host request slots 
 
 The [queue state store](llm-dlc/tools/queue_state.py) owns the [versioned queue format](llm-dlc/tools/queue.schema.json), migration, lifecycle and hold transitions, the queue lock and concurrent saves. A prepared transition audit is reconciled with the state actually saved before the next write. The [settings reader](llm-dlc/tools/queue_settings.py) resolves per-entry settings across kinds and defaults.
 
+The [dispatch workflow](llm-dlc/tools/queue_dispatch.py) advances the queue under its handover lock. An independent run watcher uses a nonblocking `next --poll` in a separate process so a code handover can restart the dispatcher safely. The [phase rules](llm-dlc/tools/phase_rules.py) read run endings and setup obligations. The [project submission workflow](llm-dlc/tools/project_submission.py) pins and queues comparisons. The [blocker workflow](llm-dlc/tools/queue_blockers.py) checks the landed evidence before returning a set-aside entry.
+
+The [layer map](llm-dlc/tools/import-layers.json) assigns each tool to primitives, stores and models, workflows, or orchestrators. Its [architecture test](llm-dlc/tools/test_architecture.py) checks import direction, the remaining cyclic edges, deferred imports, and queue write ownership. The remaining groups connect the promotion writers to rehearsal and checkpoint, and project evidence to environment and planning.
+
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py).
 
 The [workflow replay](verification/replay/README.md) checks command behavior across changes to the queue, run controller and trace tools using recorded inputs and a disposable store.

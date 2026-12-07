@@ -6,7 +6,6 @@ from datetime import datetime
 from project_qualifiers import QUALIFIERS
 from review_conditions import relative, setup_conditions
 import json
-import os
 from pathlib import Path
 import sys
 
@@ -19,6 +18,7 @@ import build
 import result_format
 import project_routing
 import review_findings
+import project_assessment
 
 
 def verify_target(directory, row, plan, handoff, job):
@@ -305,7 +305,6 @@ def collect(root, pair, view):
     handoff = load(directory / "handoff.json") if (directory / "handoff.json").is_file() else None
     routing = project_routing.checked(directory, pair)
     if plan.get("reuse"):
-        import project_assessment
         if not routing or not pair.get("assessment"):
             raise Problem("prior evidence requires a separately registered reassessment")
         reviewed = project_assessment.collect(root, pair, plan, routing, view, collect_original=collect)
@@ -598,7 +597,6 @@ def render(review, directory=Path(".")):
     2026-12-04). What a claim covers and what stays open are as they were. A page published before then takes the
     same first lines from review_findings.with_first_lines, which changes nothing else of it."""
     if review.get("reuse"):
-        import project_assessment
         return project_assessment.render(review, directory) + "".join(f"\n{line}" for line in plan_revisions(review))
     if review.get("sourceEvidence"):
         rendered = project_routing.render_source(review)
@@ -936,7 +934,6 @@ def publish_current(root, pair, view):
     if notes.is_file():
         review["evidenceNotes"] = {"path": notes.name, "sha256": digest(notes.read_bytes())}
     if pair.get("routingSha256") and not review.get("reuse") and not review.get("sourceEvidence"):
-        import project_assessment
         routing = project_routing.checked(directory, pair)
         review.update(project_assessment.live_summary(review, routing))
         if (directory/"handoff.json").is_file() and plan.get("environments"):

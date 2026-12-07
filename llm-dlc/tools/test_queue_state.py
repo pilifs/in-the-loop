@@ -24,6 +24,18 @@ class Lifecycle(unittest.TestCase):
             self.assertEqual(subject, before)
         refused(entry, "step-finished", "queue", step="domain-land")
         refused(entry, "phase-start", "run", phase="domain")
+        refused(entry, "bind-run", "run", phase="setup", record="rerun")
+        refused(entry, "follow-run", "queue", phase="setup", record="rerun")
+        aside = self.entry() | {"deadLetter": {"blocker": {"kind": "setup"}}}
+        with q.collecting() as events:
+            q.transition(aside, "follow-run", "watcher", "operator selected a run", phase="setup", record="rerun")
+        self.assertEqual(aside["runs"], {"setup": "rerun"})
+        self.assertEqual((events[0]["event"], events[0]["actor"]), ("follow-run", "watcher"))
+        refused(self.entry() | {"state": "removed"}, "follow-run", "person", phase="setup", record="rerun")
+        for actor in ("person", "watcher", "run"):
+            refused(aside | {"state": "removed"}, "follow-run", actor, phase="setup", record="replacement")
+
+
         malformed = {"name": "sample", "state": "domain"}
         refused(malformed, "await-round", "queue", record={"round": "1"})
         entry.update(state="removed", generation="gen", disposition="withdrawn")
@@ -70,11 +82,22 @@ class Lifecycle(unittest.TestCase):
 
     def test_bad_version_fields_and_inconsistent_lifecycle_are_rejected(self):
         for entry in [self.entry() | {"unknown": 7}, self.entry() | {"done": ["setup-land"]}, self.entry() | {"state": "awaiting"},
-                      self.entry() | {"done": False}, self.entry() | {"deadLetter": {"blocker": "x"}}]:
+                      self.entry() | {"done": False}, self.entry() | {"runs": {"domain": 17}},
+                      self.entry() | {"runs": {"other": "run"}}, self.entry() | {"deadLetter": {"blocker": "x"}}]:
             with self.assertRaises(q.Problem):
                 q.validate({"version": 1, "defaults": {}, "entries": [entry]})
         with self.assertRaises(q.Problem):
             q.migrate({"version": 2})
+        for malformed in ({"deadLetter": False}, {"lastSessions": []}, {"lastSessionsByKind": {"product": 4}}):
+            with self.assertRaises(q.Problem):
+                q.migrate(malformed)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            queue = root / q.QUEUE
+            queue.parent.mkdir(parents=True)
+            queue.write_text('{"version": 1, "defaults": {}}')
+            with self.assertRaisesRegex(q.Problem, "entries"):
+                q.read(root)
 
 
 class DurableQueue(unittest.TestCase):

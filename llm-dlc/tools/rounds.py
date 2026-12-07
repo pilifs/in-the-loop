@@ -35,6 +35,8 @@ Standard library only.
 """
 from __future__ import annotations
 
+import queue_state
+
 import argparse
 import hashlib
 import json
@@ -614,7 +616,7 @@ def write_declaration(root: Path, declaration: dict) -> str:
 # -- the parent's side of the queue's record
 
 def rounds_of(entry: dict) -> dict:
-    return entry.setdefault("rounds", {})
+    return queue_state.rounds_of(entry)
 
 
 def unreleased(data: dict, entry: dict) -> tuple[str, str] | None:
@@ -663,9 +665,9 @@ def stage(data: dict, entry: dict, declaration: dict, *, by: str, at: str, run: 
         raise Problem(f"the declaration says it is made in phase {declaration['phase']} of {name}, and the queue has it in phase "
                       f"{phase_number(entry)}")
     before = entry.get("staged")
-    entry["staged"] = {"round": round_, "planSha256": declaration["planSha256"], "declaration": path, "by": by, "at": at,
+    queue_state.update_entry(entry, staged={"round": round_, "planSha256": declaration["planSha256"], "declaration": path, "by": by, "at": at,
                        "run": run, "phase": phase_number(entry), "positions": len(declaration["positions"]),
-                       "members": len(memberships(declaration)), "decision": declaration["decision"]}
+                       "members": len(memberships(declaration)), "decision": declaration["decision"]})
     return {"staged": True, "round": round_, "planSha256": declaration["planSha256"],
             **({"replaces": before["planSha256"]} if before and before["planSha256"] != declaration["planSha256"] else {})}
 

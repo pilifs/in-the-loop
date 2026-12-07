@@ -48,10 +48,14 @@ and changes nothing unless a turn has ended. Standard library only.
 """
 from __future__ import annotations
 
+import queue_state
+
 import hashlib
 import json
 import time
 import re
+import dead_letter
+import proving
 
 BAU = "bau"
 NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,47}")
@@ -114,7 +118,7 @@ def assign(entry: dict, key: str, *, method: str, by: str, at: str, parent: str 
         # round would keep the turn open while its cases, released in the middle of it, stood outside the turn.
         raise Problem(f"{BAU} is the family of pull requests submitted by themselves: the brief {entry['name']} is its own family, "
                       f"or one that is named for it")
-    entry["family"] = {"key": key, "method": method, "by": by, "at": at, **({"parent": parent} if parent else {})}
+    queue_state.update_entry(entry, family={"key": key, "method": method, "by": by, "at": at, **({"parent": parent} if parent else {})})
     return entry["family"]
 
 
@@ -160,11 +164,7 @@ def span_text(span: dict) -> str:
 
 
 def record(data: dict) -> dict:
-    rec = data.get("families")
-    if not isinstance(rec, dict):
-        rec = data["families"] = {}
-    rec.setdefault("epoch", 0)
-    return rec
+    return queue_state.family_state(data)
 
 
 def active(data: dict) -> str | None:
@@ -230,7 +230,6 @@ def park(data: dict, key: str, until: dict, *, by: str, at: str, reason: str = "
         if landed(data, name):
             raise Problem(f"{name} is done already: there is nothing to park {key} for")
         # An entry that will never be done lifts nothing: one a policy holds, and the member of a sealed round.
-        import dead_letter
         mark = named.get("deadLetter") or {}
         if (mark.get("blocker") or {}).get("kind") == "policy":
             raise Problem(f"{name} is held by policy, and is never done: park {key} `--until word`, or until another entry")
@@ -387,7 +386,6 @@ def stand(root, data: dict, entry: dict, api) -> str:
             # gives its turn up instead of holding the queue (the two would wait for each other for ever).
             return "prerequisite"
         if due == "domain-start" and entry.get("project"):
-            import proving
             if proving.busy(data, entry):
                 # It waits in the inbox of its proving session, whose turn another case has (proving.py): the same
                 # kind of wait. The case that has the turn is what moves, and stands for itself; when that one waits

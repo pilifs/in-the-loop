@@ -20,13 +20,16 @@ Nothing in this file is a command. Standard library only.
 """
 from __future__ import annotations
 
+import queue_dispatch
+import queue_state
+
 import json
 import subprocess
 import sys
 from pathlib import Path
 
 import conductor
-from landing import writer
+from queue_lock import writer
 from run_common import CAN_START, OUTSTANDING, Problem, Run, alive, detached, head_change, in_state, nudge, pipeline_path
 import run_common
 
@@ -273,17 +276,16 @@ def tend(run: Run) -> dict | None:
     except Problem:
         early = None
     if (run.read().get("workspace") or "").startswith("proof-line-"):
-        import brief_queue
-        data = brief_queue.read(run.root)
+        data = queue_state.read(run.root)
         # The entries the dispatcher works on are the active family's (families.in_scope): until 2026-12-06 this asked
         # for the entries at the head of the queue, which a brief that waits for its round stands before, so no look
         # polled the dispatcher while a round was out and a phase that had ended waited until someone ran `next`.
-        reaches = brief_queue.polls(data)
+        reaches = queue_dispatch.polls(data)
         if data.get("assembly") and (reaches or run.read().get("dispatchPending")):
             # A look, not a handover of its own: when another `next` is at work (a landing), this one does nothing
             # and waits for nobody; the next look asks again. With no Proof Workflow entry left for the dispatcher
             # (the last one was set aside, say) nothing is polled, and what an earlier look kept is still said.
-            dispatch = polled = brief_queue.cmd_next(run.root, False, wait=0) if reaches else {"busy": "nothing to dispatch"}
+            dispatch = polled = queue_dispatch.poll(run.root) if reaches else {"busy": "nothing to dispatch"}
             if dispatch.get("busy") is not None:
                 dispatch = {}
             # What the dispatcher did by itself, and what it leaves to the watcher: a phase that stopped in a way that

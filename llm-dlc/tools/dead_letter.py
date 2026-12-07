@@ -30,6 +30,8 @@ Standard library only.
 """
 from __future__ import annotations
 
+import queue_state
+
 from queue_state import everywhere, transition
 
 import json
@@ -133,7 +135,7 @@ def closed_with_round(data: dict, entry: dict) -> dict | None:
 
 
 def history(entry: dict, action: str, at: str, **fields) -> None:
-    entry.setdefault("history", []).append({"at": at, "action": action, **fields})
+    queue_state.history_of(entry).append({"at": at, "action": action, **fields})
 
 
 def landings(data: dict) -> int:
@@ -150,8 +152,7 @@ def put(root: Path, data: dict, entry: dict, blocker: dict, *, commit: str | Non
                          "before": entries[i + 1]["name"] if i + 1 < len(entries) else None},
             "batch": batch_of(root, data, entry), "hold": hold, "landings": landings(data), "checked": landings(data)}
     transition(entry, "dead-letter", "queue", "entry set aside", record=mark)
-    del entries[i]
-    data.setdefault(LIST, []).append(entry)
+    queue_state.set_aside(data, entry, i)
     history(entry, "dead-lettered", at, blocker=blocker, commit=commit, **({"hold": hold} if hold else {}))
     return mark
 
@@ -161,7 +162,7 @@ def back(data: dict, entry: dict, *, at: str, commit: str | None, why: str) -> d
     its index. Returns the mark it had."""
     mark = entry[LIST]
     transition(entry, "return", "queue", "entry returned")
-    data[LIST] = [e for e in data.get(LIST) or [] if e is not entry]
+    queue_state.take_back(data, entry)
     entries, place = data["entries"], mark.get("position") or {}
     names = [e["name"] for e in entries]
     if place.get("after") in names:
@@ -172,73 +173,9 @@ def back(data: dict, entry: dict, *, at: str, commit: str | None, why: str) -> d
         at_index = min(place.get("index") or 0, len(entries))
     entries.insert(at_index, entry)
     if mark["blocker"]["kind"] in RETRIED:
-        entry["retries"] = entry.get("retries", 0) + 1
+        queue_state.update_entry(entry, retries=entry.get("retries", 0) + 1)
     history(entry, "unblocked", at, commit=commit, why=why, blocker=mark["blocker"], blockedAt=mark.get("commit"))
     return mark
-
-
-def still_blocked(root: Path, entry: dict, api, line: str | None, *, asked: bool = False, landings: int | None = None) -> str | None:
-    """Why ENTRY's blocker still stands against the landed line, or None when the line has unblocked it. ASKED: a
-    person released it, so a blocker that can only be found by trying is tried. LANDINGS: how many landings the
-    queue has made, against the count the entry was set aside at (`mark["landings"]`): a blocker that can only be
-    found by trying is tried again after a landing, and never because the queue committed a line of its own log.
-
-    A refused landing stands until a person releases it, unless the refusal was one the queue can ask again without
-    landing (`askable`: land_refusal reproduced it when the entry was set aside) and that check no longer refuses."""
-    import proof_line
-    import project_routing
-    mark = entry[LIST]
-    blocker = mark["blocker"]
-    kind = blocker["kind"]
-    try:
-        if kind == "routing":
-            directory = Path(root) / entry["project"]
-            decision = project_routing.checked(directory, json.loads((directory / "comparison.json").read_bytes()))
-            return decision["firstBlocker"] if decision and decision["decision"] == "open" else None
-        if kind == "handoff":
-            why = proof_line.handoff(root, entry)[1]
-            return None if why == proof_line.SCOPE_NOTE else why
-        if kind == "land":
-            dry = getattr(api, "land_refusal", None)
-            if asked:
-                return dry(root, entry, blocker.get("run")) if dry else None
-            if not dry or not blocker.get("askable"):
-                return blocker["why"]
-            return dry(root, entry, blocker.get("run"))
-    except (OSError, ValueError, KeyError) as exc:
-        return f"its blocker could not be asked again: {exc}"
-    if kind == "policy":
-        return blocker["why"]   # nothing the line lands lifts a policy's hold, and neither does a release
-    if kind == "person":
-        if blocker.get("batchHold") and not held(root, entry):
-            return None  # it was there for its batch's hold alone (a reopened generation), and the hold has ended
-        return None if asked else blocker["why"]
-    if asked:
-        return None
-    if entry.get("retries", 0) >= RETRIES:
-        return f"{blocker['why']} (tried again {RETRIES} times; `brief_queue.py release {entry['name']}` tries once more)"
-    return None if landings is not None and landings != mark.get("landings") else blocker["why"]
-
-
-def recheck(root: Path, data: dict, api, line: str | None, at: str, landings: int | None = None) -> list[dict]:
-    """After a landing: ask every entry of the list again, and return to the queue each one the line has unblocked.
-    Returns a row for each entry that returned, naming the commit that unblocked it. A held entry is not asked, and
-    neither is one that was asked since the last landing (LANDINGS, the queue's count of them)."""
-    returned = []
-    for entry in list(data.get(LIST) or []):
-        mark = entry[LIST]
-        if held(root, entry) or closed_with_round(data, entry) or (landings is not None and mark.get("checked") == landings):
-            continue
-        why = still_blocked(root, entry, api, line, landings=landings)
-        mark["checked"] = landings
-        if why:
-            if mark["blocker"]["kind"] in ("routing", "handoff", "land"):
-                mark["blocker"]["why"] = why
-            continue
-        was = back(data, entry, at=at, commit=line, why="the landed line no longer holds its blocker")
-        returned.append({"name": entry["name"], "unblockedBy": line, "blocker": was["blocker"], "blockedAt": was.get("commit"),
-                         "since": was.get("since")})
-    return returned
 
 
 def rows(root: Path, data: dict) -> list[dict]:

@@ -11,6 +11,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 import project_pr
+from project_pr import antora_descriptor, maven_test_input
 
 # A file over the inspection budget still has a place, both blob IDs and an explicit stop.
 MAX_BLOB = 1024 * 1024
@@ -66,23 +67,6 @@ def mirror_for(pair):
             remote = git(mirror, "config", "--get", "remote.origin.url", required=False) or b""
             if remote.decode().strip().lower().removesuffix(".git").rstrip("/") == f"https://github.com/{owner}/{repo}":
                 return mirror
-    return None
-
-
-def maven_test_input(path):
-    parts = PurePosixPath(path).parts
-    return any(parts[i:i+3] in (("src", "test", "java"), ("src", "test", "resources"))
-               for i in range(len(parts) - 2))
-
-
-def antora_descriptor(path):
-    """An Antora pages or partials family is relative to its own component descriptor."""
-    file = PurePosixPath(path)
-    if file.suffix != ".adoc":
-        return None
-    for family in file.parents:
-        if family.name in ("pages", "partials") and family.parent.parent.name == "modules":
-            return str(family.parent.parent.parent / "antora.yml")
     return None
 
 

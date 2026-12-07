@@ -140,6 +140,9 @@ from run_record import (record_gaps, GENERATE_CLIENT, GENERATE_COMPACT, GENERATE
                         SETUP_SECTIONS, SETUP_TEMPLATE, SIGN_IN_STATUS, needs_now, notes_of,
                         person_at_terminal, record_state, template_texts, thread_named)
 import session_costs
+import proving
+import rounds
+import worker_view
 
 REPO = Path(__file__).resolve().parents[2]
 INTERVAL = 1800
@@ -265,7 +268,6 @@ def claim_workspace(folder: Path, workspace: str, marker: Path, scope: str, clai
     case of a proving session could not start. It is replaced only while no loop is at work in the folder, since the
     marker is what a turn's landing is held to (landing.phase_scope)."""
     if marker.is_file() and marker.stat().st_size and json.loads(marker.read_bytes())["case"] != claim["case"]:
-        import proving
         if not proving.is_workspace(workspace):
             raise Problem("this workspace belongs to a different project comparison")
         at_work = run_common.loops_in(folder)
@@ -354,7 +356,6 @@ def claim_start_scope(run, folder, workspace, data, new, extra, prompt, given):
                 # Before anything is generated: the checkout is made to hold only the view the round declared for
                 # this case (worker_view.py). When that cannot be done the run starts all the same, in a whole
                 # checkout, and its record says so: the round's receipt then reports the member as exposed.
-                import worker_view
                 tree = json.loads(given_view)
                 narrowed = ({"enforced": False, "why": tree["unresolved"], "view": tree.get("view")} if tree.get("unresolved")
                             else worker_view.materialize(run.root, folder, tree))
@@ -1282,7 +1283,6 @@ def staged_round(root: Path, name: str) -> dict | None:
 
 def handoff_summary(run: Run, leg: int, start: str) -> str | None:
     """Render a successful parent handoff using the decision for this leg and the declaration at its committed tip."""
-    import rounds
     from urllib.parse import quote
 
     data = run.read()

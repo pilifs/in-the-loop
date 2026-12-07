@@ -6,13 +6,13 @@ import hashlib
 from pathlib import PurePosixPath
 
 import project_pr
+from project_pr import antora_descriptor, maven_test_input
 
 MAX_FILES = 40
 MAX_BYTES = 4 * 1024 * 1024
 
 
 def inventory(pair, get):
-    from project_routing import antora_descriptor, maven_test_input
     repository = "/".join(project_pr.identity(pair["url"])[:2])
     revs = {"parent":pair["before"], "fix":pair["after"]}
     result = {"url":pair["url"],"revisions":revs,"trees":{},"files":[],"packaging":{}}

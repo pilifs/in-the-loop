@@ -14,6 +14,7 @@ import json
 import os
 import sys
 import unittest
+import queue_blockers
 from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
@@ -123,7 +124,7 @@ class Campaign(Agents):
         for p in (mock.patch.object(brief_queue, "run_tool", run_tool),
                   mock.patch.object(brief_queue, "Landed", Landed),
                   mock.patch.object(brief_queue, "landed_bytes", lambda root, path, commit=None: self.line_files.get(path)),
-                  mock.patch.object(brief_queue, "landed_holds", lambda root, commit: commit.startswith("line-") or commit == "c" * 40),
+                  mock.patch.object(brief_queue, "landed_holds", lambda root, commit, head=None: commit.startswith("line-") or commit == "c" * 40),
                   mock.patch.object(brief_queue, "line", lambda root: f"line-{self.line_n}"),
                   mock.patch.object(brief_queue.landing, "commit_id", lambda root, rev: f"tools-{self.line_n}"),
                   mock.patch.object(brief_queue, "commit", self.commit),
@@ -132,8 +133,8 @@ class Campaign(Agents):
                                     self.case_step(root, data, e, s, name, finished) if e.get("project") else real_step(root, data, e, s, name, finished)),
                   mock.patch.object(worker_view, "blobs", lambda root, commit, prefix: listing(
                       self.line_files if commit == "HEAD" else self.snapshots.get(commit, {}), prefix)),
-                  mock.patch.object(brief_queue, "landed_is_file", lambda root, path: path in self.line_files),
-                  mock.patch.object(brief_queue, "landed_reviews", lambda root, pull: sorted(
+                  mock.patch.object(brief_queue, "landed_is_file", lambda root, path, commit=None: path in self.line_files),
+                  mock.patch.object(brief_queue, "landed_reviews", lambda root, pull, commit=None: sorted(
                       f for f in self.line_files if f.startswith(f"verification/projects/made/up/{pull.rsplit('/', 1)[1]}/") and f.endswith("/review.json"))),
                   mock.patch.object(proof_line, "HostBudget", lambda root: self.budget),
                   mock.patch.object(proof_line, "run_spent", lambda root, run: self.spent(run)),
@@ -1459,6 +1460,7 @@ class OneFamilyAtATime(Campaign):
     def test_a_phase_that_ends_while_its_round_is_out_is_landed_by_the_watchers_wait_and_by_a_watch_on_the_queue(self):
         """While a round is out its brief stands first in the queue and holds no run. The watcher's wait polled the
         dispatcher only when a Proof Workflow entry stood first, so no look landed a phase of the round."""
+        self.enterContext(brief_queue.queue_dispatch.poll_with(brief_queue.nonblocking_next))
         import queue_keeping
         one = self.product("campaign-brief.md")
         self.poll()
@@ -2153,8 +2155,8 @@ class ARoundThatDoesNotComeBackWhole(Campaign):
         with brief_queue.locked(self.root) as data:
             entry = data["deadLetter"][0]
             handoff.write_text(handoff.read_text().replace('"failed"', '"passed"'))
-            self.assertIsNone(brief_queue.dead_letter.still_blocked(self.root, entry, brief_queue, "line-99"))
-            self.assertEqual(brief_queue.dead_letter.recheck(self.root, data, brief_queue, "line-99", brief_queue.now(), landings=99), [])
+            self.assertIsNone(queue_blockers.still_blocked(self.root, entry, brief_queue, "line-99"))
+            self.assertEqual(queue_blockers.recheck(self.root, data, brief_queue, "line-99", brief_queue.now(), landings=99), [])
             self.assertEqual([e["name"] for e in data["deadLetter"]], ["pr-up-12-brief"])
 
     def test_a_handoff_a_view_that_is_out_names_with_its_digest_is_not_written_again(self):

@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -358,3 +358,20 @@ def lookup(root, url, revision=None, assessment=None):
             raise Problem("the assessment record belongs to a different comparison")
         return selected
     return pair
+
+
+def maven_test_input(path):
+    parts = PurePosixPath(path).parts
+    return any(parts[i:i+3] in (("src", "test", "java"), ("src", "test", "resources"))
+               for i in range(len(parts) - 2))
+
+
+def antora_descriptor(path):
+    """An Antora pages or partials family is relative to its own component descriptor."""
+    file = PurePosixPath(path)
+    if file.suffix != ".adoc":
+        return None
+    for family in file.parents:
+        if family.name in ("pages", "partials") and family.parent.parent.name == "modules":
+            return str(family.parent.parent.parent / "antora.yml")
+    return None

@@ -125,6 +125,31 @@ class Fixture(unittest.TestCase):
 @cost("tool")
 class Landing(Fixture):
     @cost("tool")
+    def test_a_queue_read_during_a_merge_uses_one_committed_parent_for_every_kind_of_evidence(self):
+        import brief_queue
+        root, base = self.root, self.head()
+        review = "verification/projects/made/up/7/edition/review.json"
+        pull = "https://github.com/made/up/pull/7"
+        self.write(review, '{"side":"first"}')
+        (root / "asset.zip").write_bytes(bytes([255, 0, 1]))
+        self.jj(root, "commit", "-m", "first parent evidence")
+        first = self.head()
+        self.jj(root, "new", base)
+        self.write(review, '{"side":"second"}')
+        self.write("other", "second", message="second parent evidence")
+        second = self.head()
+        self.jj(root, "new", first, second)
+        self.assertEqual(landing.commit_id(root, "@-"), first)
+        with self.assertRaisesRegex(landing.Problem, "names 2 commits"):
+            landing.commit_id(root, f"{first} | {second}")
+        self.assertEqual(brief_queue.Landed(root).json(review), {"side": "first"})
+        self.assertEqual(brief_queue.landed_reviews(root, pull), [review])
+        self.assertEqual(brief_queue.landed_bytes(root, "asset.zip"), bytes([255, 0, 1]))
+        self.assertTrue(brief_queue.landed_is_file(root, "asset.zip"))
+        self.assertFalse(brief_queue.landed_is_file(root, "other"))
+        self.assertFalse(brief_queue.landed_holds(root, second))
+
+    @cost("tool")
     def test_a_conflicted_producer_cannot_move_the_line_or_deny_an_independent_landing(self):
         bad = self.workspace("bad")
         common = self.jj(bad,"log","--no-graph","-r","@-","-T","commit_id").strip()

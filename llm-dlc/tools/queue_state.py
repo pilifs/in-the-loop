@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import contextlib
+from contextvars import ContextVar
+from dataclasses import dataclass
+from typing import Literal, TypedDict, Unpack
 import copy
 import hashlib
 import fcntl
@@ -52,8 +55,9 @@ def read(root: Path) -> dict:
         raise Problem(f"cannot read the existing queue at {root / QUEUE}: {exc}") from None
     if not isinstance(data, dict) or not isinstance(data.get("entries", []), list):
         raise Problem(f"invalid existing queue at {root / QUEUE}")
-    data.setdefault("defaults", {})
-    data.setdefault("entries", [])
+    if data.get("version", 0) == 0:
+        data.setdefault("defaults", {})
+        data.setdefault("entries", [])
     # The kinds' settings as their file has them now (KINDS): read with the queue each time, so `effective` needs
     # no path. The copy this leaves in the queue's own file is only what was last read, and is never read back.
     data.pop("kinds", None)
@@ -77,12 +81,10 @@ class Landed:
         if not (root / ".jj").exists():
             self.why = "this checkout is no jj repository: nothing is landed in it"
             return
-        r = run_common.jj(root, "log", "--no-graph", "-r", "@", "-T", 'parents.map(|p| p.commit_id()).join("\n")', snapshot=False)
-        heads = r.stdout.split()
-        if r.returncode != 0 or not heads:
-            self.why = f"the line's last commit could not be read: {r.stderr.strip()[-300:] or 'jj named none'}"
-        else:
-            self.commit = heads[0]
+        try:
+            self.commit = run_common.working_parents(root)[0]
+        except run_common.Problem as exc:
+            self.why = str(exc)
 
     @staticmethod
     def named(path: str) -> str:
@@ -200,7 +202,6 @@ class Working:
         return data
 
 
-
 def everywhere(data: dict) -> list[dict]:
     """Every entry the queue knows, in the queue or set aside: a name or a source is taken when either list has it."""
     return [*(data.get("entries") or []), *(data.get("deadLetter") or [])]
@@ -208,9 +209,6 @@ def everywhere(data: dict) -> list[dict]:
 
 # Only the store materializes lifecycle fields. Dead-letter is a placement with a retained
 # phase so returning a blocked entry can resume the original run. nextStep is derived.
-from dataclasses import dataclass
-from contextvars import ContextVar
-from typing import Literal, TypedDict
 
 Actor = Literal["person", "watcher", "run", "queue"]
 PHASES = ("generate", "setup", "domain")
@@ -230,6 +228,7 @@ class Rule:
 
 RULES = {
     "bind-run": Rule(ACTIVE | {"awaiting"}, ENGINE),
+    "follow-run": Rule((ALL_STATES - {"removed"}) | {"dead-letter"}, OPERATORS),
     "phase-start": Rule(ACTIVE, ENGINE),
     "step-finished": Rule(ACTIVE | {"done"}, ENGINE),
     "retry-land": Rule(ACTIVE, ENGINE),
@@ -260,6 +259,8 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
     state = "queue" if event in ("hold", "resume") else "dead-letter" if entry.get("deadLetter") else entry.get("state")
     if state not in rule.sources:
         raise Problem(f"{entry.get('name', 'queue')}: cannot {event} from {state}")
+    if event == "follow-run" and entry["state"] == "removed":
+        raise Problem("a withdrawn entry cannot follow another run")
     if event not in ("hold", "resume", "remove") and (not isinstance(entry.get("done"), list) or not isinstance(entry.get("runs"), dict)):
         raise Problem("a queue entry requires its completed steps and runs")
     wait = entry.get("awaiting") or {}
@@ -272,7 +273,7 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
         raise Problem("a reopening requires the current, withdrawn generation")
     if event == "resume" and actor == "run" and hold_source(entry.get("hold") or {}) == "person":
         raise Problem("a run cannot end a hold set by a person")
-    if event == "bind-run":
+    if event in ("bind-run", "follow-run"):
         if phase not in PHASES or not isinstance(record, str) or not record:
             raise Problem("a run binding requires its phase and run name")
         if entry["runs"].get(phase) == record:
@@ -379,8 +380,6 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
                        "input": original, "result": event_subject(entry, event), "args": args})
 
 
-
-
 class QueueRecord(TypedDict, total=False):
     assembly: dict
     assemblyLedger: dict
@@ -400,13 +399,12 @@ class QueueRecord(TypedDict, total=False):
     watchSaid: str
 
 
-class EntryRecord(TypedDict, total=False):
+class EntryFields(TypedDict, total=False):
     added: str
     agent: dict
     asIs: dict
     attention: dict
     auto: list
-    awaiting: dict
     beside: str
     blockedBefore: dict
     brief: str | None
@@ -417,15 +415,12 @@ class EntryRecord(TypedDict, total=False):
     cleanup: dict
     continued: list
     copy: str
-    deadLetter: dict
     disposition: str
-    done: list
     earlierWork: dict
     ended: str
     family: dict
     finished: list
     generatedBy: str
-    generation: str
     generationStop: dict | str
     generatorRun: dict
     handover: dict
@@ -436,7 +431,6 @@ class EntryRecord(TypedDict, total=False):
     landings: list
     lastRound: dict
     member: dict
-    name: str
     owed: dict
     ownerReadyLeg: int
     parked: dict
@@ -459,7 +453,6 @@ class EntryRecord(TypedDict, total=False):
     rounds: dict
     routingFile: str
     routingSha256: str
-    runs: dict
     runsWith: dict
     scopeHeld: dict
     settings: dict
@@ -467,7 +460,6 @@ class EntryRecord(TypedDict, total=False):
     source: str
     staged: dict
     startFailures: dict
-    state: str
     submission: dict
     submissionNote: str
     supersededBy: str
@@ -478,6 +470,16 @@ class EntryRecord(TypedDict, total=False):
     waiting: dict
     warnings: list
     work: dict
+
+
+class EntryRecord(EntryFields, total=False):
+    awaiting: dict
+    deadLetter: dict
+    done: list
+    generation: str
+    name: str
+    runs: dict
+    state: str
 
 
 SESSION_KEYS = ("lastSession", "lastSessionClient", "lastSessionKinds", "lastSessions", "lastSessionsByKind",
@@ -541,6 +543,14 @@ def migrate(data: dict) -> dict:
     if version == 0:
         if "sessionHistory" in data and any(k in data for k in SESSION_KEYS):
             raise Problem("ambiguous legacy and versioned session history")
+        for key in ("entries", "deadLetter"):
+            if key in data and not isinstance(data[key], list):
+                raise Problem(f"queue.{key} must be a list")
+        for key in ("lastSessions", "lastSessionKinds", "lastSessionsByKind", "lastGenerateSessions"):
+            if data.get(key) is not None and not isinstance(data[key], dict):
+                raise Problem(f"queue.{key} must map session keys to records")
+        if any(not isinstance(clients, dict) for clients in (data.get("lastSessionsByKind") or {}).values()):
+            raise Problem("queue.lastSessionsByKind must map each kind to its clients")
         history = session_history(data)
         for k in SESSION_KEYS:
             data.pop(k, None)
@@ -604,6 +614,19 @@ def remember_generation(data, settings, session):
     row.setdefault("clients", {})[settings.get("generateClient", "codex")] = session
 
 
+def last_kind_of(data: dict, client: str) -> str | None:
+    row = session_history(data).get("domain", {}).get(client, {})
+    if "kind" in row:
+        return row["kind"]
+    # Old queues tracked the client alone. Only ordinary briefs can supply its kind.
+    for entry in reversed(data.get("entries", [])):
+        if not entry.get("project") and "domain-start" in entry.get("done", []):
+            settings = effective(data, entry)
+            if settings["client"] == client:
+                return settings["kind"]
+    return None
+
+
 def previous_domain(data: dict, client: str, kind: str | None = None):
     history = session_history(data)
     domain = history.get("domain") or {}
@@ -611,16 +634,7 @@ def previous_domain(data: dict, client: str, kind: str | None = None):
     if kind:
         if kind in row.get("byKind", {}):
             return row["byKind"][kind]
-        previous_kind = row.get("kind")
-        if "kind" not in row:
-            for entry in reversed(data.get("entries") or []):
-                if entry.get("project") or "domain-start" not in (entry.get("done") or []):
-                    continue
-                settings = effective(data, entry)
-                if settings["client"] == client:
-                    previous_kind = settings["kind"]
-                    break
-        if previous_kind not in (None, kind):
+        if last_kind_of(data, client) not in (None, kind):
             return None
     if "last" in row:
         return row["last"]
@@ -649,7 +663,7 @@ def check_record(value, spec, where):
     choices = [choices] if isinstance(choices, str) else choices
     if choices and kind not in choices and not (kind == "integer" and "number" in choices):
         raise Problem(f"{where}: expected {' or '.join(choices)}, got {kind}")
-    if "const" in spec and value != spec["const"] or "enum" in spec and value not in spec["enum"]:
+    if ("const" in spec and value != spec["const"]) or ("enum" in spec and value not in spec["enum"]):
         raise Problem(f"{where}: unsupported value")
     if isinstance(value, dict) and "properties" in spec:
         missing = set(spec.get("required", ())) - value.keys()
@@ -969,3 +983,166 @@ def new_entry(name: str) -> EntryRecord:
 
 def bind_run(entry: EntryRecord, phase: str, run: str):
     transition(entry, "bind-run", "queue", "bind controller record", phase=phase, record=run)
+
+def update_entry(entry: EntryRecord, **changes: Unpack[EntryFields]):
+    """Update typed entry metadata. Lifecycle fields require an event."""
+    unknown = changes.keys() - EntryFields.__annotations__.keys()
+    if unknown:
+        raise Problem(f"unsupported entry metadata: {sorted(unknown)}")
+    entry.update(changes)
+
+
+def assign_generation(entry: EntryRecord, generation: str):
+    entry["generation"] = generation
+
+
+def run_settings(entry: EntryRecord, phase: str, settings: dict):
+    entry.setdefault("ranWith", {})[phase] = settings
+
+
+def settings_of(entry: EntryRecord) -> dict:
+    return entry.setdefault("settings", {})
+
+
+def rounds_of(entry: EntryRecord) -> dict:
+    return entry.setdefault("rounds", {})
+
+
+def history_of(entry: EntryRecord) -> list:
+    return entry.setdefault("history", [])
+
+
+def assembly_ledger(data: QueueRecord) -> dict:
+    return data.setdefault("assemblyLedger", {})
+
+
+def proving_sessions(data: QueueRecord) -> dict:
+    return data.setdefault("proving", {})
+
+
+def set_queue_fields(data: QueueRecord, *, assembly: dict | None = None, landings: dict | int | None = None,
+                     deadLetterChecked: int | None = None, watchSaid: str | None = None):
+    for key, value in (("assembly", assembly), ("landings", landings), ("deadLetterChecked", deadLetterChecked), ("watchSaid", watchSaid)):
+        if value is not None:
+            data[key] = value
+
+def round_hold(entry: EntryRecord, reason: str | None):
+    if reason:
+        entry["awaiting"]["held"] = reason
+    else:
+        entry["awaiting"].pop("held", None)
+
+
+def round_progress(entry: EntryRecord, progress: dict, *, changed_at: str | None):
+    entry["awaiting"]["progress"] = progress
+    if changed_at is not None:
+        entry["awaiting"]["lastProgress"] = changed_at
+
+
+def round_problem(entry: EntryRecord, step: str, text: str | None) -> bool:
+    waits = entry["awaiting"]
+    known = waits.setdefault("problems", {})
+    changed = text is not None and known.get(step) != text
+    if text is None:
+        known.pop(step, None)
+    else:
+        known[step] = text
+    if not known:
+        waits.pop("problems")
+    return changed
+
+def discard_field(entry: EntryRecord, field: str, *default):
+    if field not in EntryFields.__annotations__:
+        raise Problem(f"cannot discard protected or unknown entry field {field!r}")
+    return entry.pop(field, *default)
+
+
+def phase_log(entry: EntryRecord, field: Literal["continued", "landings", "phases", "reassessedBy"]) -> list:
+    if field not in ("continued", "landings", "phases", "reassessedBy"):
+        raise Problem(f"unknown phase log {field!r}")
+    return entry.setdefault(field, [])
+
+
+def remember_landing(entry: EntryRecord, run: str, commit: str | None):
+    entry.setdefault("landed", {})[run] = commit
+
+
+def member_setting(entry: EntryRecord, phase: str, field: str, value, source: str):
+    member = entry["member"]
+    member["settings"].setdefault(phase, {})[field] = value
+    member.setdefault("settingsFrom", {}).setdefault(phase, {})[field] = source
+
+
+@contextlib.contextmanager
+def preserve_session_history(data: QueueRecord):
+    """A project phase may start its own session without becoming a brief's previous session."""
+    keys = (*SESSION_KEYS, "sessionHistory")
+    previous = {key: copy.deepcopy(data[key]) for key in keys if key in data}
+    try:
+        yield
+    finally:
+        for key in keys:
+            if key in previous:
+                data[key] = previous[key]
+            else:
+                data.pop(key, None)
+
+
+def family_state(data: QueueRecord) -> dict:
+    families = data.setdefault("families", {})
+    families.setdefault("epoch", 0)
+    return families
+
+
+def flagged_sessions(data: QueueRecord) -> dict:
+    return data.setdefault("flaggedSessions", {})
+
+
+def set_aside(data: QueueRecord, entry: EntryRecord, index: int):
+    del data["entries"][index]
+    data.setdefault("deadLetter", []).append(entry)
+
+
+def take_back(data: QueueRecord, entry: EntryRecord):
+    data["deadLetter"] = [other for other in data.get("deadLetter", []) if other is not entry]
+
+
+def forget_blocker_check(data: QueueRecord):
+    data.pop("deadLetterChecked", None)
+
+class BlockerUpdate(TypedDict, total=False):
+    hold: dict | None
+    blocker: dict
+    checked: int | None
+
+
+def update_blocker(entry: EntryRecord, **changes: Unpack[BlockerUpdate]):
+    entry["deadLetter"].update(changes)
+
+
+def staged_mode(entry: EntryRecord, mode: str):
+    entry["staged"]["proofMode"] = mode
+
+
+def release_generator(entry: EntryRecord, release):
+    entry["generatorRun"]["released"] = release
+
+
+def remove_entry(data: QueueRecord, entry: EntryRecord):
+    data["entries"].remove(entry)
+
+
+def enqueue(data: QueueRecord, entry: EntryRecord):
+    data["entries"].append(entry)
+
+
+def queue_defaults(data: QueueRecord) -> dict:
+    return data["defaults"]
+
+
+def worked_sessions(data: QueueRecord) -> dict:
+    return data.setdefault("sessions", {})
+
+
+def mark_ready(entry: EntryRecord, at: str | float):
+    entry.setdefault("readySince", at)

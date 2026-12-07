@@ -61,12 +61,13 @@ class TheQueuesRules(unittest.TestCase):
         def jj(argv, **kw):
             calls.append((argv, kw))
             return subprocess.CompletedProcess(argv, 0, stdout=archive, stderr=b"")
-        with mock.patch.object(brief_queue.subprocess, "run", jj):
+        with mock.patch.object(brief_queue, "Landed", return_value=SimpleNamespace(commit="landed-first")), \
+                mock.patch.object(brief_queue.subprocess, "run", jj):
             self.assertEqual(brief_queue.landed_bytes(Path("/made/up"), "runs/made-up/return-classes.zip"), archive)
         argv, kw = calls[0]
         self.assertNotIn("text", kw, "the output is bytes, never decoded")
         self.assertEqual(argv[:3], ["jj", "--ignore-working-copy", "file"], "it leaves the working copy unread")
-        self.assertIn("@-", argv)
+        self.assertIn("landed-first", argv)
         with mock.patch.object(brief_queue.subprocess, "run", lambda argv, **kw: subprocess.CompletedProcess(argv, 1, b"", b"no such path")):
             self.assertIsNone(brief_queue.landed_bytes(Path("/made/up"), "gone.zip", "abc123"))
 
