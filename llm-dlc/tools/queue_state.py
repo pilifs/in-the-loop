@@ -5,12 +5,13 @@ import contextlib
 import copy
 import json
 import os
+import re
 from pathlib import Path
 import sys
 
 import queue_lock as locks
 import queue_merge
-from queue_settings import Problem, load_kinds
+from queue_settings import Problem, effective, load_kinds
 import run_common
 import run_record
 
@@ -172,3 +173,468 @@ class Working:
 def everywhere(data: dict) -> list[dict]:
     """Every entry the queue knows, in the queue or set aside: a name or a source is taken when either list has it."""
     return [*(data.get("entries") or []), *(data.get("deadLetter") or [])]
+
+
+# Only the store materializes lifecycle fields. Dead-letter is a placement with a retained
+# phase so returning a blocked entry can resume the original run. nextStep is derived.
+from dataclasses import dataclass
+from contextvars import ContextVar
+from typing import Literal, TypedDict
+
+Actor = Literal["person", "watcher", "run", "queue"]
+PHASES = ("generate", "setup", "domain")
+STEPS = frozenset([*(f"{p}-{edge}" for p in PHASES for edge in ("start", "land")),
+                   "brief", "notes", "checkpoint", "cleanup", "classify", "source-handoff", "reuse-handoff", "publish"])
+ACTIVE = frozenset(("queued", *PHASES))
+ALL_STATES = ACTIVE | {"awaiting", "removed", "done"}
+OPERATORS = frozenset(("person", "watcher", "run"))
+ENGINE = frozenset(("queue",))
+
+
+@dataclass(frozen=True)
+class Rule:
+    sources: frozenset[str]
+    actors: frozenset[str]
+
+
+RULES = {
+    "phase-start": Rule(ACTIVE, ENGINE),
+    "step-finished": Rule(ACTIVE | {"done"}, ENGINE),
+    "retry-land": Rule(ACTIVE, ENGINE),
+    "publish-handoff": Rule(ACTIVE | {"done"}, ENGINE),
+    "await-round": Rule(ACTIVE, ENGINE),
+    "round-release": Rule(frozenset({"awaiting"}), ENGINE),
+    "round-seal": Rule(frozenset({"awaiting"}), ENGINE),
+    "resume-round": Rule(frozenset({"awaiting"}), ENGINE),
+    "abandon-round": Rule(frozenset({"awaiting"}), frozenset({"person", "watcher"})),
+    "complete": Rule(ACTIVE, ENGINE),
+    "remove": Rule(ALL_STATES | {"dead-letter"}, OPERATORS | ENGINE),
+    "reopen": Rule(frozenset({"removed"}), frozenset({"person"})),
+    "dead-letter": Rule(ACTIVE, OPERATORS | ENGINE),
+    "return": Rule(frozenset({"dead-letter"}), OPERATORS | ENGINE),
+    "hold": Rule(frozenset({"queue"}), OPERATORS | ENGINE),
+    "resume": Rule(frozenset({"queue"}), OPERATORS),
+}
+
+_PENDING = ContextVar("queue_transition_events", default=None)
+
+
+def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None, step=None, record=None, generation=None, round_id=None, plan=None, seal=None):
+    """Apply a named operation to the entry or queue, and stage its audit event for the same durable write."""
+    rule = RULES.get(event)
+    if rule is None or actor not in rule.actors or not reason:
+        raise Problem(f"invalid queue transition {event!r} by {actor!r} ({reason!r})")
+    state = "queue" if event in ("hold", "resume") else "dead-letter" if entry.get("deadLetter") else entry.get("state")
+    if state not in rule.sources:
+        raise Problem(f"{entry.get('name', 'queue')}: cannot {event} from {state}")
+    if state != "queue" and (not isinstance(entry.get("done"), list) or not isinstance(entry.get("runs"), dict)):
+        raise Problem("a queue entry requires its completed steps and runs")
+    wait = entry.get("awaiting") or {}
+    if event in ("round-release", "round-seal", "resume-round", "abandon-round"):
+        if not round_id or round_id != wait.get("round") or not re.fullmatch("[0-9a-f]{64}", plan or "") or plan != wait.get("planSha256"):
+            raise Problem("the named round or plan differs from the one the brief awaits")
+        if event == "resume-round" and (not seal or seal != (wait.get("settled") or {}).get("sealSha256")):
+            raise Problem("the run's return requires the exact settled receipt")
+    if event == "reopen" and (entry.get("disposition") == "superseded" or generation != entry.get("generation")):
+        raise Problem("a reopening requires the current, withdrawn generation")
+    if event == "resume" and actor == "run" and hold_source(entry.get("hold") or {}) == "person":
+        raise Problem("a run cannot end a hold set by a person")
+    if event == "phase-start":
+        if phase not in PHASES:
+            raise Problem(f"unknown queue phase {phase!r}")
+        if state in PHASES and PHASES.index(phase) < PHASES.index(state):
+            raise Problem(f"cannot start {phase} after {state}")
+        if state in PHASES and state != phase and state + "-land" not in entry["done"]:
+            raise Problem(f"cannot start {phase} before {state} lands")
+        entry["state"] = phase
+    elif event == "step-finished":
+        if step not in STEPS:
+            raise Problem(f"unknown completed step {step!r}")
+        if step in entry["done"]:
+            return
+        phase_name, _, edge = step.partition("-")
+        if phase_name in PHASES and not (phase_name == "generate" and entry.get("recoveredGeneration")):
+            if edge == "land" and phase_name + "-start" not in entry["done"]:
+                raise Problem(f"{step} requires its start")
+            if edge == "start" and not entry["runs"].get(phase_name):
+                raise Problem(f"{step} requires its recorded run")
+        entry["done"].append(step)
+    elif event == "retry-land":
+        if step not in ("generate-land", "setup-land") or step not in entry["done"]:
+            raise Problem(f"cannot retry incomplete landing {step!r}")
+        entry["done"].remove(step)
+    elif event == "publish-handoff":
+        if step not in ("source-handoff", "reuse-handoff"):
+            raise Problem(f"unknown handoff {step!r}")
+        if entry["done"] == ["classify", step, "publish"]:
+            return
+        if entry["done"] or entry["runs"]:
+            raise Problem("a direct handoff cannot overwrite an existing run or completed step")
+        entry["done"] = ["classify", step, "publish"]
+    elif event == "await-round":
+        if (not isinstance(record, dict) or not record.get("round") or not re.fullmatch("[0-9a-f]{64}", record.get("planSha256") or "")
+                or not record.get("run") or record["run"] != entry["runs"].get("domain")
+                or not {"domain-start", "domain-land"} <= set(entry["done"])):
+            raise Problem("a round handoff requires its round")
+        entry["awaiting"] = record
+        entry["done"] = [s for s in entry["done"] if s not in ("domain-start", "domain-land")]
+        entry["state"] = "awaiting"
+    elif event == "round-seal":
+        if (not isinstance(record, dict) or not re.fullmatch("[0-9a-f]{64}", record.get("sealSha256") or "")
+                or seal and seal != record["sealSha256"]):
+            raise Problem("a round seal requires a receipt")
+        prior = wait.get("settled")
+        if prior:
+            if prior.get("sealSha256") != record["sealSha256"]:
+                raise Problem("the same round already has a different seal")
+            return
+        entry["awaiting"]["settled"] = record
+    elif event == "round-release":
+        if not entry.get("awaiting"):
+            raise Problem("a release requires a waiting parent")
+    elif event in ("resume-round", "abandon-round"):
+        if event == "resume-round" and not (entry.get("awaiting") or {}).get("settled"):
+            raise Problem("a domain run may resume only after its round is settled")
+        entry.pop("awaiting")
+        entry["state"] = "domain" if event == "resume-round" else "done"
+    elif event in ("complete", "remove"):
+        entry["state"] = "done" if event == "complete" else "removed"
+    elif event == "reopen":
+        if phase != next((p for p in reversed(PHASES) if p + "-start" in entry["done"]), "queued"):
+            raise Problem(f"completed steps do not permit reopening into {phase!r}")
+        entry["state"] = phase
+    elif event == "dead-letter":
+        if not isinstance(record, dict) or not record.get("blocker"):
+            raise Problem("a dead letter requires a blocker")
+        entry["deadLetter"] = record
+    elif event == "return":
+        del entry["deadLetter"]
+    elif event == "hold":
+        if not isinstance(record, dict) or not record.get("since") or not record.get("by"):
+            raise Problem("a hold requires its time and issuer")
+        prior = entry.get("hold")
+        if prior:
+            if not record.get("reason") or record["reason"] == prior.get("reason"):
+                return
+            entry["hold"] = {**prior, "reason": record["reason"]}
+        else:
+            entry["hold"] = {**record, "source": record.get("source") or hold_source(record)}
+    elif event == "resume":
+        if not entry.pop("hold", None):
+            return
+    if (events := _PENDING.get()) is not None:
+        events.append({"action": "transition", "event": event, "actor": actor, "reason": reason,
+                       **({"name": entry["name"]} if "name" in entry else {}),
+                       "from": state, "to": ("queue" if state == "queue" else "dead-letter" if entry.get("deadLetter") else entry["state"]),
+                       **({"step": step} if step else {}), **({"round": round_id, "planSha256": plan} if round_id else {}),
+                       **({"sealSha256": seal or record["sealSha256"]} if seal or event == "round-seal" else {}),
+                       **({"generation": entry["generation"]} if entry.get("generation") else {}),
+                       **({"hold": copy.deepcopy(entry.get("hold"))} if state == "queue" else {})})
+
+
+class QueueRecord(TypedDict, total=False):
+    assembly: dict
+    assemblyLedger: dict
+    deadLetter: list
+    deadLetterChecked: int
+    defaults: dict
+    entries: list
+    families: dict
+    hold: dict
+    kinds: dict
+    landings: dict | int
+    proving: dict
+    sessionHistory: dict
+    sessions: dict
+    version: int
+    watchSaid: str
+
+
+class EntryRecord(TypedDict, total=False):
+    added: str
+    agent: dict
+    asIs: dict
+    attention: dict
+    auto: list
+    awaiting: dict
+    beside: str
+    blockedBefore: dict
+    brief: str
+    briefSha256: str
+    budgetStop: dict
+    caseRules: dict
+    checkpoint: None | str
+    cleanup: dict
+    continued: list
+    copy: str
+    deadLetter: dict
+    disposition: str
+    done: list
+    earlierWork: dict
+    ended: str
+    family: dict
+    finished: list
+    generatedBy: str
+    generation: str
+    generationStop: dict | str
+    generatorRun: dict
+    handover: dict
+    history: list
+    jobCheckpoint: dict
+    kind: str
+    landed: dict
+    landings: list
+    lastRound: dict
+    member: dict
+    name: str
+    owed: dict
+    ownerReadyLeg: int
+    parked: dict
+    phases: list
+    problem: str
+    profile: list
+    project: str
+    projectFiles: list
+    pullRequests: list
+    queued: str
+    queuedAt: str
+    ranWith: dict
+    readySince: float | int | str
+    reassessedBy: list
+    reassessmentOf: str
+    recoveredGeneration: str
+    reported: dict
+    resumeReady: str
+    retries: int
+    rounds: dict
+    routingFile: str
+    routingSha256: str
+    runs: dict
+    runsWith: dict
+    scopeHeld: dict
+    settings: dict
+    settingsBy: str
+    source: str
+    staged: dict
+    startFailures: dict
+    state: str
+    submission: dict
+    submissionNote: str
+    supersededBy: str
+    texts: dict
+    toolRevision: str
+    unblocks: list
+    view: dict
+    waiting: dict
+    warnings: list
+    work: dict
+
+
+SESSION_KEYS = ("lastSession", "lastSessionClient", "lastSessionKinds", "lastSessions", "lastSessionsByKind",
+                "lastGenerateSession", "lastGenerateSessions")
+
+
+def session_history(data: dict) -> dict:
+    """Domain sessions are scoped by client, then kind. Unknown owners of old sessions remain unknown."""
+    if "sessionHistory" in data:
+        return data["sessionHistory"]
+    domain = {}
+    for client, sid in (data.get("lastSessions") or {}).items():
+        domain.setdefault(client, {})["last"] = sid
+    for client, kind in (data.get("lastSessionKinds") or {}).items():
+        domain.setdefault(client, {})["kind"] = kind
+    for kind, clients in (data.get("lastSessionsByKind") or {}).items():
+        for client, sid in clients.items():
+            domain.setdefault(client, {}).setdefault("byKind", {})[kind] = sid
+    history = {}
+    if domain:
+        history["domain"] = domain
+    if data.get("lastSession"):
+        history["last"] = {"session": data["lastSession"], "client": data.get("lastSessionClient")}
+    generate = dict(data.get("lastGenerateSessions") or {})
+    if data.get("lastGenerateSession"):
+        generate["pull-requests"] = data["lastGenerateSession"]
+    if generate:
+        history["generate"] = {kind: {"legacy": sid} for kind, sid in generate.items()}
+    return history
+
+
+def legacy_sessions(data: dict) -> dict:
+    """The stable CLI view of the session history for older callers."""
+    history = session_history(data)
+    last, domain = history.get("last", {}), history.get("domain", {})
+    out = {}
+    if last.get("session"):
+        out["lastSession"] = last["session"]
+        if last.get("client"):
+            out["lastSessionClient"] = last["client"]
+    for client, row in domain.items():
+        if "last" in row:
+            out.setdefault("lastSessions", {})[client] = row["last"]
+        if "kind" in row:
+            out.setdefault("lastSessionKinds", {})[client] = row["kind"]
+        for kind, sid in row.get("byKind", {}).items():
+            out.setdefault("lastSessionsByKind", {}).setdefault(kind, {})[client] = sid
+    for kind, row in history.get("generate", {}).items():
+        sid = row.get("last", row.get("legacy"))
+        if kind == "pull-requests":
+            out["lastGenerateSession"] = sid
+        else:
+            out.setdefault("lastGenerateSessions", {})[kind] = sid
+    return out
+
+
+def migrate(data: dict) -> dict:
+    version = data.get("version", 0)
+    if type(version) is not int or version not in (0, 1):
+        raise Problem(f"unsupported queue version {version!r}")
+    if version == 0:
+        if "sessionHistory" in data and any(k in data for k in SESSION_KEYS):
+            raise Problem("ambiguous legacy and versioned session history")
+        history = session_history(data)
+        for k in SESSION_KEYS:
+            data.pop(k, None)
+        if history:
+            data["sessionHistory"] = history
+        if hold := data.get("hold"):
+            if not isinstance(hold, dict):
+                raise Problem("queue.hold must be an object")
+            hold.setdefault("source", hold_source(hold))
+            hold.setdefault("reason", None)
+        for entry in [*data.get("entries", []), *data.get("deadLetter", [])]:
+            if isinstance(entry, dict):
+                entry.setdefault("done", [])
+                entry.setdefault("runs", {})
+        data["version"] = 1
+    return data
+
+
+def hold_source(hold: dict) -> str:
+    if str(hold.get("by", "")).startswith("a person"):
+        return "person"
+    if hold.get("source"):
+        return hold["source"]
+    if hold.get("reason") == "holdAfter" or "(holdAfter=yes)" in str(hold.get("by")):
+        return "holdAfter"
+    return "operator"
+
+
+def remember_domain(data: dict, client: str, sid: str, kind: str | None = None, *, forget_kinds=False, specific=False):
+    if not sid:
+        return
+    history = data.setdefault("sessionHistory", session_history(data))
+    row = history.setdefault("domain", {}).setdefault(client, {})
+    if not specific:
+        history["last"] = {"session": sid, "client": client}
+        row["last"] = sid
+    if kind:
+        row.setdefault("byKind", {})[kind] = sid
+        if not specific:
+            row["kind"] = kind
+    if forget_kinds:
+        row["kind"] = None
+        row.pop("byKind", None)
+
+
+def generation_session(data, settings):
+    requested = settings["generateSession"]
+    if requested != "previous":
+        return None if requested == "new" else requested
+    row = session_history(data).get("generate", {}).get(settings.get("generateKind", "pull-requests"), {})
+    return row.get("clients", {}).get(settings.get("generateClient", "codex"), row.get("legacy"))
+
+
+def remember_generation(data, settings, session):
+    kind = settings.get("generateKind", "pull-requests")
+    if not session and kind != "pull-requests":
+        return
+    row = data.setdefault("sessionHistory", session_history(data)).setdefault("generate", {}).setdefault(kind, {})
+    row.pop("legacy", None)
+    row["last"] = session
+    row.setdefault("clients", {})[settings.get("generateClient", "codex")] = session
+
+
+def previous_domain(data: dict, client: str, kind: str | None = None):
+    history = session_history(data)
+    domain = history.get("domain") or {}
+    row = domain.get(client) or {}
+    if kind:
+        if kind in row.get("byKind", {}):
+            return row["byKind"][kind]
+        previous_kind = row.get("kind")
+        if "kind" not in row:
+            for entry in reversed(data.get("entries") or []):
+                if entry.get("project") or "domain-start" not in (entry.get("done") or []):
+                    continue
+                settings = effective(data, entry)
+                if settings["client"] == client:
+                    previous_kind = settings["kind"]
+                    break
+        if previous_kind not in (None, kind):
+            return None
+    if "last" in row:
+        return row["last"]
+    last = history.get("last") or {}
+    if last.get("session") and not any("last" in r for r in domain.values()) and not last.get("client"):
+        raise Problem(f"the queue's last session {last['session']} was recorded without its client, so `previous` "
+                      f"cannot tell whether a {client} run may continue it: give the brief `session=new` or a session "
+                      f"id, or record it with `defaults --last-session ID --last-session-client CLIENT`")
+    return None
+
+
+_SCHEMA = None
+
+
+def schema():
+    global _SCHEMA
+    if _SCHEMA is None:
+        _SCHEMA = json.loads(Path(__file__).with_name("queue.schema.json").read_bytes())
+    return _SCHEMA
+
+
+def check_record(value, spec, where):
+    types = {dict: "object", list: "array", str: "string", int: "integer", float: "number", bool: "boolean", type(None): "null"}
+    kind = types.get(type(value))
+    choices = spec.get("type", [])
+    choices = [choices] if isinstance(choices, str) else choices
+    if choices and kind not in choices and not (kind == "integer" and "number" in choices):
+        raise Problem(f"{where}: expected {' or '.join(choices)}, got {kind}")
+    if "const" in spec and value != spec["const"] or "enum" in spec and value not in spec["enum"]:
+        raise Problem(f"{where}: unsupported value")
+    if isinstance(value, dict) and "properties" in spec:
+        missing = set(spec.get("required", ())) - value.keys()
+        unknown = value.keys() - spec["properties"].keys() if spec.get("additionalProperties") is False else set()
+        if missing or unknown:
+            raise Problem(f"{where}: missing keys {sorted(missing)}, unknown keys {sorted(unknown)}")
+        for key, item in value.items():
+            if key in spec["properties"]:
+                check_record(item, spec["properties"][key], where + "." + key)
+    if isinstance(value, list) and "items" in spec:
+        items = spec["items"]
+        if items.get("$ref") == "#/$defs/entry":
+            items = schema()["$defs"]["entry"]
+        for index, item in enumerate(value):
+            check_record(item, items, f"{where}[{index}]")
+        if spec.get("uniqueItems") and len(set(value)) != len(value):
+            raise Problem(f"{where}: duplicate completed step")
+
+
+def validate(data: QueueRecord) -> None:
+    check_record(data, schema(), "queue")
+    active = set()
+    for placement in ("entries", "deadLetter"):
+        for entry in data.get(placement, []):
+            name = entry["name"]
+            if not name or entry["state"] != "removed" and name in active:
+                raise Problem(f"queue.{placement}: missing or duplicate live name {name!r}")
+            if entry["state"] != "removed":
+                active.add(name)
+            if (placement == "deadLetter") != bool(entry.get("deadLetter")):
+                raise Problem(f"{name}: dead-letter placement and blocker disagree")
+            if entry["state"] == "awaiting" and not (entry.get("awaiting") or {}).get("round"):
+                raise Problem(f"{name}: awaiting requires its round")
+            if set(entry["done"]) - STEPS:
+                raise Problem(f"{name}: unrecognized completed step")
+            for phase in PHASES:
+                if phase + "-land" in entry["done"] and phase + "-start" not in entry["done"]:
+                    raise Problem(f"{name}: {phase}-land lacks its start")

@@ -1,0 +1,360 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Brief queue version 1",
+  "type": "object",
+  "required": [
+    "version",
+    "entries",
+    "defaults"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "assembly": {
+      "type": "object"
+    },
+    "assemblyLedger": {
+      "type": "object"
+    },
+    "deadLetter": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "deadLetterChecked": {
+      "type": "integer"
+    },
+    "defaults": {
+      "type": "object"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "families": {
+      "type": "object"
+    },
+    "hold": {
+      "type": "object",
+      "required": [
+        "by",
+        "since",
+        "source",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "type": "string"
+        },
+        "since": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "kinds": {
+      "type": "object"
+    },
+    "landings": {
+      "type": [
+        "integer",
+        "object"
+      ]
+    },
+    "proving": {
+      "type": "object"
+    },
+    "sessionHistory": {
+      "type": "object"
+    },
+    "sessions": {
+      "type": "object"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "watchSaid": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": [
+        "name",
+        "state",
+        "runs",
+        "done"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "added": {
+          "type": "string"
+        },
+        "agent": {
+          "type": "object"
+        },
+        "asIs": {
+          "type": "object"
+        },
+        "attention": {
+          "type": "object"
+        },
+        "auto": {
+          "type": "array"
+        },
+        "awaiting": {
+          "type": "object"
+        },
+        "beside": {
+          "type": "string"
+        },
+        "blockedBefore": {
+          "type": "object"
+        },
+        "brief": {
+          "type": "string"
+        },
+        "briefSha256": {
+          "type": "string"
+        },
+        "budgetStop": {
+          "type": "object"
+        },
+        "caseRules": {
+          "type": "object"
+        },
+        "checkpoint": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "cleanup": {
+          "type": "object"
+        },
+        "continued": {
+          "type": "array"
+        },
+        "copy": {
+          "type": "string"
+        },
+        "deadLetter": {
+          "type": "object"
+        },
+        "disposition": {
+          "type": "string"
+        },
+        "done": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "earlierWork": {
+          "type": "object"
+        },
+        "ended": {
+          "type": "string"
+        },
+        "family": {
+          "type": "object"
+        },
+        "finished": {
+          "type": "array"
+        },
+        "generatedBy": {
+          "type": "string"
+        },
+        "generation": {
+          "type": "string"
+        },
+        "generationStop": {
+          "type": [
+            "object",
+            "string"
+          ]
+        },
+        "generatorRun": {
+          "type": "object"
+        },
+        "handover": {
+          "type": "object"
+        },
+        "history": {
+          "type": "array"
+        },
+        "jobCheckpoint": {
+          "type": "object"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "landed": {
+          "type": "object"
+        },
+        "landings": {
+          "type": "array"
+        },
+        "lastRound": {
+          "type": "object"
+        },
+        "member": {
+          "type": "object"
+        },
+        "name": {
+          "type": "string"
+        },
+        "owed": {
+          "type": "object"
+        },
+        "ownerReadyLeg": {
+          "type": "integer"
+        },
+        "parked": {
+          "type": "object"
+        },
+        "phases": {
+          "type": "array"
+        },
+        "problem": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "array"
+        },
+        "project": {
+          "type": "string"
+        },
+        "projectFiles": {
+          "type": "array"
+        },
+        "pullRequests": {
+          "type": "array"
+        },
+        "queued": {
+          "type": "string"
+        },
+        "queuedAt": {
+          "type": "string"
+        },
+        "ranWith": {
+          "type": "object"
+        },
+        "readySince": {
+          "type": [
+            "integer",
+            "number",
+            "string"
+          ]
+        },
+        "reassessedBy": {
+          "type": "array"
+        },
+        "reassessmentOf": {
+          "type": "string"
+        },
+        "recoveredGeneration": {
+          "type": "string"
+        },
+        "reported": {
+          "type": "object"
+        },
+        "resumeReady": {
+          "type": "string"
+        },
+        "retries": {
+          "type": "integer"
+        },
+        "rounds": {
+          "type": "object"
+        },
+        "routingFile": {
+          "type": "string"
+        },
+        "routingSha256": {
+          "type": "string"
+        },
+        "runs": {
+          "type": "object"
+        },
+        "runsWith": {
+          "type": "object"
+        },
+        "scopeHeld": {
+          "type": "object"
+        },
+        "settings": {
+          "type": "object"
+        },
+        "settingsBy": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "staged": {
+          "type": "object"
+        },
+        "startFailures": {
+          "type": "object"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "generate",
+            "setup",
+            "domain",
+            "awaiting",
+            "done",
+            "removed"
+          ]
+        },
+        "submission": {
+          "type": "object"
+        },
+        "submissionNote": {
+          "type": "string"
+        },
+        "supersededBy": {
+          "type": "string"
+        },
+        "texts": {
+          "type": "object"
+        },
+        "toolRevision": {
+          "type": "string"
+        },
+        "unblocks": {
+          "type": "array"
+        },
+        "view": {
+          "type": "object"
+        },
+        "waiting": {
+          "type": "object"
+        },
+        "warnings": {
+          "type": "array"
+        },
+        "work": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

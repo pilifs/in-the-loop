@@ -1,0 +1,202 @@
+"""Read-only shadow replay of the queue lifecycle events. Supply a journal and an optional matching state snapshot."""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import hashlib
+import subprocess
+import json
+from pathlib import Path
+
+import queue_state as state
+
+
+# Three exact add events in the run workspace, documented in verification/findings.md (entry 35).
+CALIBRATION_ADDS = ('752f96d8994c5468fea8fb8999f72408517e3a84d8d361be97890dbd3e99aeb4', 'a1acd1f3a96a987608963994846cbfbc6e45680ee0e0c227cfb8f1171969ec3a', '0c100790668c4924249f94405fc6930eb0d7cc294ef689592f4d5b80befebded')
+
+
+INFORMATION = frozenset(("add-source", "defaults", "notes", "set", "failed", "brief", "held", "move", "handover", "wrote",
+                         "delegate", "member", "hold-entry", "hold-batch", "family", "family-asked", "family-settings",
+                         "family-parked", "family-unparked", "reassess", "proving-session-ended", "round-problem"))
+
+
+def replay(rows, snapshot=None, *, root=None):
+    entries, expected, placements = {}, {}, set()
+    additions, witnessed, exceptions = {}, {}, []
+    revision = None
+    if root:
+        got = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", "HEAD^{commit}"], capture_output=True, text=True)
+        revision = got.stdout.strip() if got.returncode == 0 else None
+    queue = {}
+    compared, differences, informational, implied = Counter(), [], Counter(), Counter()
+    for line, row in enumerate(rows, 1):
+        action, name = row["action"], row.get("name")
+        if action == "failed" and name:
+            witnessed[name] = str(row.get("problem", ""))
+        if action in INFORMATION:
+            informational[action] += 1
+            continue
+        if action in ("hold", "resume"):
+            if action == "resume":
+                if not queue.get("hold"):
+                    implied["hold evidenced only by heldSince"] += 1
+                    if not row.get("heldSince"):
+                        differences.append({"line": line, "why": "resume lacks its prior hold time"})
+                elif row.get("heldSince") != queue["hold"]["since"]:
+                    differences.append({"line": line, "why": "resumed a different hold"})
+            state.transition(queue, action, "watcher", "historical " + action,
+                             record={"since": row["time"], "by": row["by"], "reason": row.get("reason")})
+            compared[action] += 1
+            continue
+        if action == "transition":
+            # Versioned events have their own explicit source and destination, alongside the existing command journal.
+            if row.get("from") not in state.ALL_STATES | {"dead-letter", "queue"} or row.get("to") not in state.ALL_STATES | {"dead-letter", "queue"}:
+                differences.append({"line": line, "event": action, "why": "invalid versioned lifecycle state"})
+            informational[action] += 1
+            continue
+        if not name:
+            differences.append({"line": line, "event": action, "why": "missing entry name"})
+            continue
+        e = entries.setdefault(name, {"name": name, "state": "queued", "done": [], "runs": {}})
+        old = expected.setdefault(name, "queued")
+        try:
+            if action == "add":
+                additions[name] = hashlib.sha256(json.dumps(row,sort_keys=True).encode()).hexdigest()
+                if old == "removed":
+                    entries[name] = {"name": name, "state": "queued", "done": [], "runs": {}}
+                expected[name] = "queued"
+            elif action == "start":
+                run = row["run"]
+                phase = (row.get("ranWith") or {}).get("phase") or next((p for p in ("setup", "generate") if run.endswith("-" + p)), "domain")
+                if old == "awaiting":
+                    wait = e["awaiting"]
+                    state.transition(e, "resume-round", "queue", "historical return", round_id=row["round"]["returns"],
+                                     plan=wait["planSha256"], seal=row["round"]["sealSha256"])
+                else:
+                    if old in state.PHASES and old != phase and old + "-land" not in e["done"]:
+                        # This journal starts the next phase after the previous one landed; it did not log each landing.
+                        state.transition(e, "step-finished", "queue", "implied by the next start", step=old + "-land")
+                        implied["prior landing"] += 1
+                    state.transition(e, "phase-start", "queue", "historical start", phase=phase)
+                e["runs"][phase] = run
+                state.transition(e, "step-finished", "queue", "historical start", step=phase + "-start")
+                expected[name] = phase
+            elif action == "await-round":
+                if "domain-land" not in e["done"]:
+                    state.transition(e, "step-finished", "queue", "landed declaration", step="domain-land")
+                    implied["parent landing"] += 1
+                wait = {k: row[k] for k in ("round", "planSha256", "run", "phase")}
+                state.transition(e, "await-round", "queue", "landed declaration", record=wait)
+                expected[name] = "awaiting"
+            elif action == "settled":
+                state.transition(e, "round-seal", "queue", "sealed receipt", round_id=row["round"],
+                                 plan=e["awaiting"]["planSha256"], record={"sealSha256": row["sealSha256"]})
+            elif action in ("reuse-handoff", "source-handoff", "reported", "done"):
+                if action.endswith("-handoff"):
+                    state.transition(e, "publish-handoff", "queue", "direct publication", step=action)
+                if old != "done":
+                    state.transition(e, "complete", "queue", "historical " + action)
+                expected[name] = "done"
+            elif action == "dead-letter":
+                state.transition(e, "dead-letter", "queue", "recorded blocker", record={"blocker": row["blocker"]})
+                placements.add(name)
+            elif action in ("release", "unblocked"):
+                if row.get("returned") == "the queue" or action == "unblocked":
+                    state.transition(e, "return", "watcher", "released blocker")
+                    placements.discard(name)
+            elif action == "reopen":
+                state.transition(e, "reopen", "person", "recorded reopening", phase=row["state"], generation=row.get("generation"))
+                expected[name] = row["state"]
+            elif action == "round-abandoned":
+                wait = e["awaiting"]
+                state.transition(e, "abandon-round", "watcher", "abandoned", round_id=row["round"], plan=wait["planSha256"])
+                expected[name] = "done"
+            elif action == "remove":
+                if name in placements:
+                    state.transition(e, "return", "watcher", "withdrawn from dead letters")
+                    placements.discard(name)
+                state.transition(e, "remove", "watcher", "historical withdrawal")
+                expected[name] = "removed"
+            else:
+                raise ValueError("unclassified journal action")
+            actual = entries[name]
+            if actual["state"] != expected[name] or bool(actual.get("deadLetter")) != (name in placements):
+                raise ValueError(f"expected {expected[name]}, observed {actual['state']}")
+            compared[action] += 1
+        except (KeyError, ValueError, state.Problem) as exc:
+            differences.append({"line": line, "name": name, "event": action, "why": str(exc)})
+    gaps = []
+    if snapshot is not None:
+        snapshot = state.migrate(snapshot)
+        state.validate(snapshot)
+        by_name = {e["name"]: e for e in state.everywhere(snapshot)}
+        for missing in sorted(expected.keys() - by_name.keys()):
+            if additions.get(missing) in CALIBRATION_ADDS and expected[missing] == "queued" and not entries[missing]["runs"]:
+                exceptions.append({"name": missing, "why": "VF-094: the submission was made in the run workspace"})
+            else:
+                differences.append({"name": missing, "why": "journal entry missing from snapshot"})
+        if (queue.get("hold") or {}).get("since") != (snapshot.get("hold") or {}).get("since"):
+            differences.append({"why": "active hold differs from the journal"})
+        for e in by_name.values():
+            model = entries.get(e["name"], {})
+            if e["name"] in entries:
+                if (e["name"] in placements) != bool(e.get("deadLetter")):
+                    differences.append({"name": e["name"], "why": "wrong placement"})
+                for phase, run in model.get("runs", {}).items():
+                    actual = e["runs"].get(phase)
+                    if actual != run:
+                        if actual and f"single_run.py land {actual}:" in witnessed.get(e["name"], ""):
+                            exceptions.append({"name": e["name"], "why": "later landing names a replacement run", "run": actual})
+                        else:
+                            differences.append({"name": e["name"], "why": f"{phase} run differs"})
+                if set(model.get("done", [])) - set(e["done"]):
+                    differences.append({"name": e["name"], "why": "witnessed completed steps missing"})
+                waiting = model.get("awaiting") or {}
+                if waiting.get("round") != (e.get("awaiting") or {}).get("round"):
+                    differences.append({"name": e["name"], "why": "waiting round differs"})
+            observed = expected.get(e["name"])
+            if observed == e["state"]:
+                continue
+            row = {"name": e["name"], "journal": observed, "snapshot": e["state"]}
+            # A completed proof-line phase has a separately committed finish event. Require the exact
+            # generation, stage and producer; a generic project path is no evidence of completion.
+            phase = "generate" if e.get("brief") else "domain"
+            producer = e["runs"].get(phase)
+            witness = None
+            if (root and observed == "queued" and e["state"] == "done" and e.get("project")
+                    and e.get("generation") and phase + "-land" in e["done"] and "checkpoint" in e["done"]):
+                directory = Path(e["project"]) / "assembly" / e["generation"]
+                if revision and not directory.is_absolute() and ".." not in directory.parts:
+                    paths = subprocess.check_output(["git", "-C", str(root), "ls-tree", "-r", "--name-only", revision,
+                                                     "--", str(directory)], text=True).splitlines()
+                    for path in paths:
+                        if not path.endswith(".json"):
+                            continue
+                        fact = json.loads(subprocess.check_output(["git", "-C", str(root), "show", f"{revision}:{path}"]))
+                        if (fact.get("action"), fact.get("stage"), fact.get("generation"), fact.get("producer")) == (
+                                "finish", phase, e["generation"], producer):
+                            witness = f"{revision}:{path}"
+                            break
+            if witness:
+                gaps.append({**row, "evidence": witness})
+            else:
+                differences.append({**row, "why": "queue snapshot disagrees with its command journal"})
+    return {"compared": dict(compared), "informational": dict(informational), "implied": dict(implied),
+            "historicalExceptions": exceptions, "separateProjectRecords": gaps, "differences": differences}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("journal", type=Path)
+    parser.add_argument("--snapshot", type=Path)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2], help="checkout holding the matching assembly records")
+    args = parser.parse_args()
+    with args.journal.open() as records:
+        report = replay((json.loads(line) for line in records if line.strip()),
+                        json.loads(args.snapshot.read_bytes()) if args.snapshot else None, root=args.root)
+    print(json.dumps(report, indent=2))
+    return bool(report["differences"])
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
