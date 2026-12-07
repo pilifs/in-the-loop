@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T19:57:53.140Z",
-  "duration_seconds": 1909826,
+  "ended": "2026-12-07T20:06:00.459Z",
+  "duration_seconds": 1910314,
   "stats": {
-    "turns": 3283,
-    "api_calls": 14176,
-    "tool_calls": 12398,
+    "turns": 3284,
+    "api_calls": 14192,
+    "tool_calls": 12414,
     "tool_errors": 128,
     "compactions": 33,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35298,
-      "output_tokens": 5655687,
-      "cache_read_input_tokens": 4572847240,
-      "cache_creation_input_tokens": 19310885
+      "input_tokens": 35332,
+      "output_tokens": 5667219,
+      "cache_read_input_tokens": 4577452961,
+      "cache_creation_input_tokens": 19327960
     }
   },
   "tools": {
-    "Bash": 11861,
+    "Bash": 11877,
     "SendMessage": 277,
     "Edit": 80,
     "ToolSearch": 40,
@@ -566,24 +566,24 @@
     {
       "index": 33,
       "started": "2026-12-07T16:14:22.186Z",
-      "ended": "2026-12-07T19:57:53.140Z",
-      "turns": 47,
-      "api_calls": 192,
+      "ended": "2026-12-07T20:06:00.459Z",
+      "turns": 48,
+      "api_calls": 208,
       "usage": {
-        "input_tokens": 476,
-        "output_tokens": 80729,
-        "cache_read_input_tokens": 38650597,
-        "cache_creation_input_tokens": 262574
+        "input_tokens": 510,
+        "output_tokens": 92261,
+        "cache_read_input_tokens": 43256318,
+        "cache_creation_input_tokens": 279649
       },
-      "peak_context_tokens": 279975
+      "peak_context_tokens": 297050
     }
   ],
   "log": {
-    "sha256": "6b214ee34f91794d2c3ce8f2bdf77f89191aec5676f0619fcd3523bde3583d96",
-    "bytes": 220460746,
-    "lines": 127982,
-    "gzip_bytes": 34966095,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/6b214ee34f91794d2c3ce8f2bdf77f89191aec5676f0619fcd3523bde3583d96.jsonl.gz"
+    "sha256": "2b203a8330e7e0e4a254501ae6e953f509b8e615c8d5674e7f730930a4af1445",
+    "bytes": 220757735,
+    "lines": 128148,
+    "gzip_bytes": 35011232,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2b203a8330e7e0e4a254501ae6e953f509b8e615c8d5674e7f730930a4af1445.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -36946,6 +36946,110 @@
       "summary": "Record the watcher's ninth decision on transfer-10's setup run",
       "body": "Commits D009 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 19:55Z, when all that was left for the setup was the released-input match for Ratis's parent, still out.",
       "log_sha256": "6b214ee34f91794d2c3ce8f2bdf77f89191aec5676f0619fcd3523bde3583d96"
+    },
+    {
+      "change_id": "qmskqrqskzolzzppuqmzqwqlzzoulywz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the trace and queue tool import layers and cycle limits",
+      "body": "Check all local Python imports, including imports inside functions and package imports. Record the cross-layer edges, edges participating in cycles and deferred import counts on the pre-refactor line. The workflow corpus and architecture checks pass on this baseline.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "pporrxlzutuxwyotsomoyqxouropzysr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read run identity and phase records below the controller",
+      "body": "Use the run record implementation from worker views, admission and the controller. The workflow replay passes. The worker-view test was updated to patch the record owner and passed on rerun.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "vopuusxoslrmvmyuyquysqvzxtootwkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move queue persistence and settings out of the orchestrator",
+      "body": "Share the queue store and validated settings between existing CLI entry points, run records and read-only consumers. The handover keeps its indefinite save lock and observer. The replay and selected tests pass after updating the fork fixture to inject its watcher root at the reader.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "rmrlpttwupszvtkvulvntsxunqruttmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Shadow the queue lifecycle against journal and assembly records",
+      "body": "Record transition guards, versioned types and the session migration before the queue uses them. Compare 669 historical command events, including 427 lifecycle observations, and verify 37 separately recorded project finishes at a pinned revision. Account explicitly for three off-workspace intakes and one later replacement run. The old writer still operates in this slice.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "wvnwqyzxlrktxkkmxztqpyztxppvuwvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the versioned queue through authorized lifecycle transitions",
+      "body": "Migrate client and kind session history on read, validate durable writes, and recover each transition audit across interrupted writes. A queue hold records its origin. Readers resolve a single committed parent while a merge is in progress. The legacy journal and 37 separately committed project finishes were checked in shadow before switching. Independent review identified and verified corrections to authorization, seals, concurrent withdrawal and torn journal recovery. The workflow replay and selected suites were exercised, including reruns of the changed fixtures.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "pylmxpwtwspkwyzyuloktqrwnynpwksx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate transfer slots from archive reporting",
+      "body": "Share the host-wide budget and measurements with the archive and runner capture. The archive fingerprints its budget implementation, including when selected from another checkout. All 25 command replays and the selected test suites passed after correcting the external archive loader.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "mtkwpsmwlkkvlqynpxloswqnrvwnqlyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep standalone redaction diagnostics behind the policy owner",
+      "body": "Give detection-store commands and the profiler their configured rules explicitly. Outgoing-question checks request only masked results from the same policy owner via standard input. This retains machine-specific literals, approvals and fail-closed handling without importing the publishing orchestrator into store code.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "rlqnrzpwtqowkvxzopsuwtzuorlvtzxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register review qualifiers on their shared evidence interfaces",
+      "body": "Select the registered collector and renderer for each supported shape. Move the pinned evidence, registration logic and frame controls below their consumers. All 25 command replays and selected tests passed after moving the synthetic protocol evidence hook to its consumer.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "oonptvpryworkknnnlowlorvxrxsmxzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Route queue workflows through their stores and pinned landed evidence",
+      "body": "The queue composes project submission, phase rules, blocker reevaluation and nonblocking dispatch. Entry metadata goes through typed store operations, including manual run selection with its actual operator. All queue evidence readers pin an ordered committed parent while a merge is in progress. The architecture tests reject upward imports and out-of-store writes to the queue file and lifecycle.\n\nThe recorded command corpus matched all 25 cases. The 669-row journal and 169-entry snapshot had zero unexplained differences. A scratch migration followed by two new transactions also replayed. The selected tests and a real two-parent jj evidence check passed.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "zyrxuwlmqmsvpzmywzqkmkwzlyttwmzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep verified snapshots warm across workspace cache saves",
+      "body": "Serialize check-cache saves across workspaces. Merge matching verification records and prefix lengths under the lock, and prune obsolete file identities and unreachable results. A full check still recomputes its results. The performance record counts entries preserved from other runs and entries pruned.\n\nAll 59 selected suites passed, including the cache regression tests. A synthetic 7,000-snapshot workspace still recorded 7,000 cache hits and zero decompressions after a 200-snapshot workspace saved to the same file.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "ooyxnunkzttvqoytpoqxmylmuslyylxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow the local home path in commit messages and repository records",
+      "body": "Keep home paths as written in Git and in review and allow-list reasons. Remove the queue-record history scan that existed solely to reject them. Shorten the home only in trace copies of commit text and withdrawal annotations so the existing log and checkpoint protections continue to apply.\n\nAll 66 selected suites passed and all 25 workflow replays matched. Disposable repositories verified ordinary and path-limited commits and a checkpoint dry run. The controls still refuse a raw home in a trace and report credentials in decision text, including one overlapping the allowed path. The agent instructions and workflow documentation now describe the same policy.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "rkomlmwykyqyqmoonnylvpnxvxmtrzwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the home path allowance in repository records, with the queue state and transfer refactors beneath it",
+      "body": "Brings change ooyxnunkzttv (22cc8c5b5f72) and the ten commits beneath it onto the default line, at the user's word (2026-12-07), including the user's authorized edit of CLAUDE.md. The tip lets agents write the local home path in commit messages, briefs, results pages, setup records, and review or allow-list reasons: Git keeps the wording, published session logs and trace copies of commit messages still show ~, and the path check that walked the queue's Git history is removed; no allow-list approval or redaction re-stamp is needed. Beneath it: queue persistence and settings moved out of the orchestrator, the versioned queue written through authorized lifecycle transitions and shadowed against journal and assembly records, run identity and phase records read below the controller, transfer slots separated from archive reporting (transfer_budget.py), review qualifiers registered on shared evidence interfaces, standalone redaction diagnostics kept behind the policy owner, queue workflows routed through their stores and pinned landed evidence, verified snapshots kept warm across workspace cache saves, and the trace and queue tool import layers pinned. One conflict, in the generated session trace manifest of 01a222d3, resolved by keeping both sides' log digests (the line's side holds all 200 of the other side's and one newer); verification/scripts.json and scripts.md rewritten with jobs/script_inventory.py --write (260 scripts); generated trace files regenerated. Verified on the resolved tree: python3 verification/replay/replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from the line's tip (33207198), 105 of 105 test files passed, llm-dlc/tools/test_performance.py flaky (failed once, passed on its second run). Built in the merge-fixes workspace.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "vzrysulsxkurmyzumztsrzsnvpqmzlzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "List the merge's sealed log in the watcher's trace manifest again",
+      "body": "The merge of the home path allowance (rkomlmwykyqy) was committed in the merge-fixes workspace, where its trace lines and those of the eleven commits it brings point at log 3693ed5297d3 of session 6c5c7798, sealed at that commit. When the merge was rebased onto the line's newer tip, its session manifest conflicted and was resolved by taking the tip's side, which did not list that log, so sync.py check reported 12 errors (each commit pointing at a log the manifest does not list). The manifest is now taken from the merge as tested (ca8384f1b1aa), whose 2341 digests include all 2340 of the tip's and 3693ed5297d3, and the generated trace files are regenerated. The check reports 0 errors.",
+      "log_sha256": "2b203a8330e7e0e4a254501ae6e953f509b8e615c8d5674e7f730930a4af1445"
     }
   ],
   "logs": {
@@ -39386,6 +39490,12 @@
       "gzip_bytes": 23863675,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2ac72aeb5456c29d05f0ab559f0edb703f2743524648c11920b26dc7069c33dc.jsonl.gz"
     },
+    "2b203a8330e7e0e4a254501ae6e953f509b8e615c8d5674e7f730930a4af1445": {
+      "bytes": 220757735,
+      "lines": 128148,
+      "gzip_bytes": 35011232,
+      "url": null
+    },
     "2b30a9c3ae20c7137397db2da96764566cdc78c6a43ea98c75f7f7c52bb1e4bc": {
       "bytes": 212739268,
       "lines": 123571,
@@ -40045,6 +40155,12 @@
       "lines": 9328,
       "gzip_bytes": 3818770,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/368d1e6abb428e19e7fb0d8d879365bdd5c491e73b63e6dbf37cc77d656cbfb2.jsonl.gz"
+    },
+    "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249": {
+      "bytes": 220484473,
+      "lines": 128004,
+      "gzip_bytes": 34969362,
+      "url": null
     },
     "36c1af7cb2f522a48d656ac2f201f77ba757aac3f68bef4a67d9688b084921ad": {
       "bytes": 202921662,
