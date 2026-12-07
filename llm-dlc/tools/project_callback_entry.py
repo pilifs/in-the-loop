@@ -16,6 +16,19 @@ from slot_permission import ACTIONS, State
 
 ACTORS = "LR"
 ROOT_NODE = ("-", 0, 0, "")
+INITIAL_SLOTS = {"occupied": ["A", "B"], "empty": ["empty"]}
+
+
+def coverage_for_question(result, question):
+    """Select the registered part of a shared receipt, including its independent control."""
+    part = result["byClaim"].get(question["id"])
+    if (result.get("profile") != PROFILE or not isinstance(part, dict) or part != question.get("conditionalCoverage")
+            or not part.get("control") or part["control"] != question.get("control") or part.get("receipt") != result["receipt"]):
+        return None
+    for kind, slots in INITIAL_SLOTS.items():
+        if part.get("initialSlots") == slots and question["conditionalScope"] == f"{result['scope']}, {kind} slot":
+            return part
+    return None
 
 
 def identity(node):
@@ -224,7 +237,8 @@ def corruptions(cases, graph):
 def attach(root, pair, review, view, q, qfile):
     recognized = list(q["claims"].values())
     claims = {row["id"]: row for row in review["claims"] if row["id"] in recognized}
-    require(set(claims) == set(recognized) and len(recognized) == 2, "missing occupied or empty registration")
+    require(set(q["claims"]) == set(INITIAL_SLOTS) and len(claims) == 2 and set(claims) == set(recognized),
+            "missing occupied or empty registration")
     records = [c["sides"]["fix"].get("conditionalTransfer") for c in claims.values()]
     if not any(records):
         return
@@ -350,7 +364,7 @@ def attach(root, pair, review, view, q, qfile):
                 and set(claim["requiresRoles"]) == {"compile", "observation", "checker"}
                 and claim["sides"]["fix"]["receipt"] == str(receipt_path), "unregistered conditional side or control")
         unchanged_controls({**q, "control": claim["control"]}, claim, review, job)
-        names = ["A", "B"] if kind == "occupied" else ["empty"]
+        names = INITIAL_SLOTS[kind]
         detail = {k: sum(counts["cases"][n][k] for n in names) for k in ("completePaths", "prefixes", "labelledPrefixEdges")}
         summary = {"initialSlots": names, **detail, "maxEntriesAtAnyPrefix": int(kind == "occupied"),
                    "entriesAtEndpoint": int(kind == "occupied"), "control": claim["control"], "receipt": str(receipt_path)}

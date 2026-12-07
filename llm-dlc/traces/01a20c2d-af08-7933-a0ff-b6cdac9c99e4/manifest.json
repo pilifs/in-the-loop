@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-07T09:02:05.056Z",
-  "duration_seconds": 1133474,
+  "ended": "2026-12-07T09:11:57.202Z",
+  "duration_seconds": 1134066,
   "stats": {
     "turns": 92,
-    "api_calls": 14043,
-    "tool_calls": 33452,
-    "tool_errors": 713,
+    "api_calls": 14065,
+    "tool_calls": 33519,
+    "tool_errors": 714,
     "compactions": 60,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 20005863,
-      "output_tokens": 8149492,
-      "cache_read_input_tokens": 3901839360,
+      "input_tokens": 20032444,
+      "output_tokens": 8170384,
+      "cache_read_input_tokens": 3905788416,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 17809,
-    "exec": 13306,
-    "apply_patch": 1814,
+    "Bash": 17847,
+    "exec": 13328,
+    "apply_patch": 1821,
     "wait": 333,
     "sleep": 126,
     "send_message": 43,
@@ -172,9 +172,11 @@
     "examples/650-reference-array-atomics/README.md",
     "examples/650-reference-array-atomics/claims/cells.json",
     "examples/650-reference-array-atomics/claims/weak.json",
+    "examples/650-reference-array-atomics/controls/ExchangeEntry.java",
     "examples/650-reference-array-atomics/controls/ExchangeMailbox.java",
     "examples/650-reference-array-atomics/controls/GuardedDelivery.java",
     "examples/650-reference-array-atomics/controls/check_guarded_delivery.py",
+    "examples/650-reference-array-atomics/controls/exchange-entry.json",
     "examples/650-reference-array-atomics/controls/exchange-frames.json",
     "examples/650-reference-array-atomics/controls/exchange_oracle.py",
     "examples/650-reference-array-atomics/controls/oracle.py",
@@ -211,6 +213,7 @@
     "examples/tools/targets/change_plan.py",
     "examples/tools/targets/deployment_graph.py",
     "examples/tools/targets/entry_discovery.py",
+    "examples/tools/targets/exchange_entry.py",
     "examples/tools/targets/field_order.py",
     "examples/tools/targets/frame_transfer.py",
     "examples/tools/targets/interval_cover.py",
@@ -497,6 +500,7 @@
     "llm-dlc/tools/fork_record.py",
     "llm-dlc/tools/landing.py",
     "llm-dlc/tools/project_assessment.py",
+    "llm-dlc/tools/project_callback_entry.py",
     "llm-dlc/tools/project_caller_qualification.py",
     "llm-dlc/tools/project_cold_qualification.py",
     "llm-dlc/tools/project_consumer.py",
@@ -1881,24 +1885,24 @@
     {
       "index": 60,
       "started": "2026-12-07T06:34:26.748Z",
-      "ended": "2026-12-07T09:02:05.056Z",
+      "ended": "2026-12-07T09:11:57.202Z",
       "turns": 2,
-      "api_calls": 21,
+      "api_calls": 43,
       "usage": {
-        "input_tokens": 195764,
-        "output_tokens": 13837,
-        "cache_read_input_tokens": 2052096,
+        "input_tokens": 222345,
+        "output_tokens": 34729,
+        "cache_read_input_tokens": 6001152,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 156772
+      "peak_context_tokens": 202458
     }
   ],
   "log": {
-    "sha256": "ce54bbbb917a4587830aee426d59162787c048ba71d93a2d33ac9f99ff0fbb0d",
-    "bytes": 232383100,
-    "lines": 110226,
-    "gzip_bytes": 42781844,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/ce54bbbb917a4587830aee426d59162787c048ba71d93a2d33ac9f99ff0fbb0d.jsonl.gz"
+    "sha256": "81734b7bf0c3dea34800e1f0db4951c162a9887e234042c980e1029cebea5c0e",
+    "bytes": 232827212,
+    "lines": 110441,
+    "gzip_bytes": 42858797,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/81734b7bf0c3dea34800e1f0db4951c162a9887e234042c980e1029cebea5c0e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8672,6 +8676,14 @@
       "summary": "Curate the Jackson two-release callback assessment",
       "body": "The repaired first exchanger reaches the exact installed pool with the original recycler. Each occupied start has 6,006 completed orders and an empty start has 252 silent pairs of returns. The fork record keeps the prepared-frame assumptions, the three earlier caller histories still open and the peer that can run past typed entry.\n\nChecked the round seal, landed review and story digests, all 15 outputs against the original collector, the watcher log and events, and both named redacted snapshots. All 31 record links resolve, all seven entries are curated, and the changed-test selector found no applicable suites.",
       "log_sha256": "ce54bbbb917a4587830aee426d59162787c048ba71d93a2d33ac9f99ff0fbb0d"
+    },
+    {
+      "change_id": "kyqktmuwlqtqlyvokspmvqxywqvwwwpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish and replay both Jackson callback domains",
+      "body": "Bind each subject row to its own initial cells, independent control, receipt, and public-entry boundary. Rebuild the ordinary review from the sealed first attempt and all 15 collected outputs. Occupied starts reached the exact typed pool once on 12,012 completed orders. The empty start returned silently on 252. Five paired JVM questions keep their results and three earlier histories remain open.\n\nThe round-six replay checked all 50,425 prefixes, the twelve rejected controls, the two exact bytecode refusals and both indexed rows. Round four and five readbacks, 61 affected suites, tier lint and 638 local links passed. The original sealed reviews are available for comparison.",
+      "log_sha256": "81734b7bf0c3dea34800e1f0db4951c162a9887e234042c980e1029cebea5c0e"
     }
   ],
   "logs": {
@@ -9850,6 +9862,12 @@
       "lines": 16595,
       "gzip_bytes": 5427551,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/815cdc145e9c97a2ff96e85f1a81b58f5e114cb858751c05000e26f3de9127fb.jsonl.gz"
+    },
+    "81734b7bf0c3dea34800e1f0db4951c162a9887e234042c980e1029cebea5c0e": {
+      "bytes": 232827212,
+      "lines": 110441,
+      "gzip_bytes": 42858797,
+      "url": null
     },
     "817c97347352c50b35edd4cdaada3ebec6f6f1071c27b3ea8aca2ffe1bb7dac9": {
       "bytes": 112294709,

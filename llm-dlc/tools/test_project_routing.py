@@ -155,6 +155,23 @@ class Routes(unittest.TestCase):
         self.assertNotIn("coverage", result["unattributed"][0])
         report["conditionalFrameTransfer"]["receipt"] = "earlier-attempt.json"
         self.assertNotIn("coverage", index()["subjects"][0]["evidence"][0])
+        # Two questions share this receipt. Each has its own initial cells and control.
+        occupied = {"initialSlots": ["A", "B"], "prefixes": 100, "control": "independent", "receipt": "measured.json"}
+        empty = {**occupied, "initialSlots": ["empty"], "prefixes": 5}
+        shared = report["conditionalFrameTransfer"] = {
+            "byClaim": {"detect": occupied, "parse": empty}, "profile": "compiled-double-release-entry/v1",
+            "receipt": "measured.json", "status": "established", "scope": "two initialized frames",
+            "publicEntry": {"receipt": "constructor.json"}, "coverage": {"prefixes": 105}, "prefixGraph": "frames.gz"}
+        q = report["qualifiedQuestions"][0]
+        q.update(conditionalScope="two initialized frames, occupied slot", conditionalCoverage=occupied, control="independent")
+        self.assertEqual(index()["subjects"][0]["evidence"][0]["coverage"], occupied)
+        self.assertIn("frames.gz", index()["subjects"][0]["evidence"][0]["receipts"])
+        for replacement in ({"byClaim": {"detect": empty}}, {"receipt": "old.json"}, {"scope": "other frames"}):
+            report["conditionalFrameTransfer"] = {**shared, **replacement}
+            self.assertNotIn("coverage", index()["subjects"][0]["evidence"][0])
+        report["conditionalFrameTransfer"] = shared
+        q["control"] = "different"
+        self.assertNotIn("coverage", index()["subjects"][0]["evidence"][0])
         project_evidence.write(root / "check.json", {**request, "subjectId": "Detector"})
         self.assertEqual([r["id"] for r in index()["unattributed"]], ["unbound", "archive"])
         (root / "check.json").unlink()
