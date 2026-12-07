@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T14:27:31.533Z",
-  "duration_seconds": 1890005,
+  "ended": "2026-12-07T14:30:10.370Z",
+  "duration_seconds": 1890164,
   "stats": {
-    "turns": 3228,
-    "api_calls": 13934,
-    "tool_calls": 12194,
+    "turns": 3229,
+    "api_calls": 13940,
+    "tool_calls": 12200,
     "tool_errors": 128,
     "compactions": 32,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 34704,
-      "output_tokens": 5544976,
-      "cache_read_input_tokens": 4512124497,
-      "cache_creation_input_tokens": 18997508
+      "input_tokens": 34718,
+      "output_tokens": 5548462,
+      "cache_read_input_tokens": 4514632090,
+      "cache_creation_input_tokens": 19002104
     }
   },
   "tools": {
-    "Bash": 11661,
+    "Bash": 11667,
     "SendMessage": 273,
     "Edit": 80,
     "ToolSearch": 40,
@@ -552,24 +552,24 @@
     {
       "index": 32,
       "started": "2026-12-06T20:47:06.517Z",
-      "ended": "2026-12-07T14:27:31.533Z",
-      "turns": 47,
-      "api_calls": 316,
+      "ended": "2026-12-07T14:30:10.370Z",
+      "turns": 48,
+      "api_calls": 322,
       "usage": {
-        "input_tokens": 756,
-        "output_tokens": 129683,
-        "cache_read_input_tokens": 83899530,
-        "cache_creation_input_tokens": 399592
+        "input_tokens": 770,
+        "output_tokens": 133169,
+        "cache_read_input_tokens": 86407123,
+        "cache_creation_input_tokens": 404188
       },
-      "peak_context_tokens": 415770
+      "peak_context_tokens": 420796
     }
   ],
   "log": {
-    "sha256": "c35c23cf8bf6a2bb42bfde3c18094697eb2c7de3698488a9325420ee4d2fe9c2",
-    "bytes": 215651165,
-    "lines": 125339,
-    "gzip_bytes": 34085517,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c35c23cf8bf6a2bb42bfde3c18094697eb2c7de3698488a9325420ee4d2fe9c2.jsonl.gz"
+    "sha256": "0cdd4a8a74609677c73a2d54938436bdd666e9821c4636f89e4af3fb9f8a2531",
+    "bytes": 215722070,
+    "lines": 125397,
+    "gzip_bytes": 34093583,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0cdd4a8a74609677c73a2d54938436bdd666e9821c4636f89e4af3fb9f8a2531.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -36284,6 +36284,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "c35c23cf8bf6a2bb42bfde3c18094697eb2c7de3698488a9325420ee4d2fe9c2"
+    },
+    {
+      "change_id": "yokvxrzvwynzruylyyywrwovzmsukwwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-proof-storage-current-drive on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-proof-storage-current-drive`: {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"xhigh\", \"session\": \"new\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0cdd4a8a74609677c73a2d54938436bdd666e9821c4636f89e4af3fb9f8a2531"
     }
   ],
   "logs": {
@@ -37153,6 +37161,12 @@
       "bytes": 207584070,
       "lines": 120936,
       "gzip_bytes": 32718682,
+      "url": null
+    },
+    "0cdd4a8a74609677c73a2d54938436bdd666e9821c4636f89e4af3fb9f8a2531": {
+      "bytes": 215722070,
+      "lines": 125397,
+      "gzip_bytes": 34093583,
       "url": null
     },
     "0cf26aed2a40a09d12c4812b74862dce58d2b1590f36c48dd51e3c6bcf6fc95e": {
