@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T20:21:06.280Z",
-  "duration_seconds": 794116,
+  "ended": "2026-12-07T20:22:05.167Z",
+  "duration_seconds": 794175,
   "stats": {
     "turns": 74,
-    "api_calls": 2526,
-    "tool_calls": 5185,
+    "api_calls": 2531,
+    "tool_calls": 5194,
     "tool_errors": 145,
     "compactions": 7,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7626508,
-      "output_tokens": 1168791,
-      "cache_read_input_tokens": 769543296,
+      "input_tokens": 7630085,
+      "output_tokens": 1170933,
+      "cache_read_input_tokens": 770444416,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2706,
-    "exec": 2342,
+    "Bash": 2710,
+    "exec": 2347,
     "wait": 74,
     "apply_patch": 41,
     "sleep": 10,
@@ -174,24 +174,24 @@
     {
       "index": 7,
       "started": "2026-12-07T20:11:00.599Z",
-      "ended": "2026-12-07T20:21:06.280Z",
+      "ended": "2026-12-07T20:22:05.167Z",
       "turns": 0,
-      "api_calls": 53,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 146042,
-        "output_tokens": 21730,
-        "cache_read_input_tokens": 6826240,
+        "input_tokens": 149619,
+        "output_tokens": 23872,
+        "cache_read_input_tokens": 7727360,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 177373
+      "peak_context_tokens": 182628
     }
   ],
   "log": {
-    "sha256": "72f913bd4de3059474c660f556dcfb1f04067ff9b0de72b9a9fea96a8ccec262",
-    "bytes": 43744607,
-    "lines": 19139,
-    "gzip_bytes": 8498614,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/72f913bd4de3059474c660f556dcfb1f04067ff9b0de72b9a9fea96a8ccec262.jsonl.gz"
+    "sha256": "809ffec8194933bc3a9049ebf4ccb885fc8ea2904d3ee4548af6c3c8378e2f38",
+    "bytes": 43791561,
+    "lines": 19181,
+    "gzip_bytes": 8505550,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/809ffec8194933bc3a9049ebf4ccb885fc8ea2904d3ee4548af6c3c8378e2f38.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5386,6 +5386,14 @@
       "summary": "Put the setup record of in-the-loop-concurrency-transfer-10 into its brief",
       "body": "The setup run in-the-loop-concurrency-transfer-10-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md and ~/code/scripts/analysis/in-the-loop-concurrency-transfer-10-brief.md, for the domain agent.",
       "log_sha256": "72f913bd4de3059474c660f556dcfb1f04067ff9b0de72b9a9fea96a8ccec262"
+    },
+    {
+      "change_id": "wyptrrwnxoknnsnrzlpuvywnvvqkzkyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "809ffec8194933bc3a9049ebf4ccb885fc8ea2904d3ee4548af6c3c8378e2f38"
     }
   ],
   "logs": {
@@ -5946,6 +5954,12 @@
       "lines": 1754,
       "gzip_bytes": 635024,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/7fa57002b8aecb1f32403a9e7adec66e319a7617d909721947a155bca1f656d4.jsonl.gz"
+    },
+    "809ffec8194933bc3a9049ebf4ccb885fc8ea2904d3ee4548af6c3c8378e2f38": {
+      "bytes": 43791561,
+      "lines": 19181,
+      "gzip_bytes": 8505550,
+      "url": null
     },
     "80f4f41be151f8e29434fbb58a85b2275e37f73f320b1ee8f8809db22b12cc94": {
       "bytes": 19368951,
