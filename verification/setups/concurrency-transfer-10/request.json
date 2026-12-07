@@ -67,6 +67,21 @@
       "name": "resilience4j",
       "url": "https://github.com/resilience4j/resilience4j.git",
       "mirror": "~/.cache/in-the-loop/git-mirrors/resilience4j.git"
+    },
+    {
+      "name": "vertx-dependencies",
+      "url": "https://github.com/eclipse-vertx/vertx-dependencies.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-dependencies.git"
+    },
+    {
+      "name": "vertx-codegen",
+      "url": "https://github.com/eclipse-vertx/vertx-codegen.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-codegen.git"
+    },
+    {
+      "name": "vertx-docgen",
+      "url": "https://github.com/eclipse-vertx/vertx-docgen.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-docgen.git"
     }
   ],
   "operation": {
@@ -332,6 +347,7 @@
       "jdk": "jdk-25.0.5-8-LTS",
       "tools": [
         "jdk-25.0.5-8-LTS",
+        "jdk-temurin-26",
         "gradle-9.9.2"
       ],
       "operation": {
@@ -390,7 +406,7 @@
             "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
             "spec": {
               "path": "verification/setups/concurrency-transfer-10/cases/t3-rxjava-8405.json",
-              "sha256": "14555e36f387026cb24276467eff26f459cc3ae5e4f660466c723cc67feed6de"
+              "sha256": "f73b9b89bd3cbd70913f54fa8c49b143ea8ba1369063eacc1d41841ab7049178"
             },
             "build": "gradle on JDK 25",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
@@ -672,6 +688,129 @@
               "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-transplant.json"
             ]
           }
+        },
+        {
+          "name": "rebuilt-inputs",
+          "level": "builds",
+          "timeout": 3600,
+          "tools": [
+            "jdk-21.0.13-9-LTS",
+            "maven-3.10.0"
+          ],
+          "title": "t5-vertx-6112: rebuild its unreleased inputs (vertx-dependencies, vertx-codegen, vertx-docgen) from their own repositories",
+          "steps": [
+            {
+              "name": "rebuild",
+              "run": "python3 jobs/rebuild.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.rebuild.json \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "rebuilt.json"
+            },
+            {
+              "path": "rebuilt",
+              "tree": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "operation": {
+            "door": {
+              "tools": [
+                "maven"
+              ]
+            }
+          },
+          "describes": {
+            "template": "jobs/rebuild.py",
+            "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+            "spec": {
+              "path": "verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.rebuild.json",
+              "sha256": "fb899b9d7c27ce07de68de8a058a4fbebf3fe2b3fd5ed90074310dd49716802b"
+            },
+            "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+            "inputs": [
+              {
+                "source": "vertx-dependencies",
+                "branch": "master",
+                "version": "5.1.0-SNAPSHOT",
+                "provides": [
+                  "io.vertx:vertx-dependencies"
+                ],
+                "why": "Vert.x's fix 064ee057242b (vert.x master, 5.1.0-SNAPSHOT) imports io.vertx:vertx-dependencies:${project.version} as its BOM: resolution 646f660b6c32 was withheld at the fetch stage, absent at every repository the request names (concurrency-transfer-10 J12)"
+              },
+              {
+                "source": "vertx-codegen",
+                "branch": "master",
+                "version": "5.1.0-SNAPSHOT",
+                "provides": [
+                  "io.vertx:vertx-codegen",
+                  "io.vertx:vertx-codegen-api",
+                  "io.vertx:vertx-codegen-json"
+                ],
+                "why": "Vert.x's fix 064ee057242b (vert.x master, 5.1.0-SNAPSHOT) compiles vertx-core against vertx-codegen-api and vertx-codegen-json and runs the vertx-codegen processor, at the versions that BOM manages (concurrency-transfer-10 J12)"
+              },
+              {
+                "source": "vertx-docgen",
+                "branch": "master",
+                "version": "5.1.0-SNAPSHOT",
+                "provides": [
+                  "io.vertx:vertx-docgen-api",
+                  "io.vertx:vertx-docgen-processor"
+                ],
+                "why": "Vert.x's fix 064ee057242b (vert.x master, 5.1.0-SNAPSHOT) compiles vertx-core against vertx-docgen-api and runs the vertx-docgen-processor, at the versions that BOM manages (concurrency-transfer-10 J12)"
+              }
+            ],
+            "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "rebuild",
+                "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.rebuild.json verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs/rebuilt.json"
+            ]
+          }
+        }
+      ],
+      "rebuild": [
+        {
+          "source": "vertx-dependencies",
+          "branch": "master",
+          "version": "5.1.0-SNAPSHOT",
+          "provides": [
+            "io.vertx:vertx-dependencies"
+          ],
+          "why": "Vert.x's fix 064ee057242b (vert.x master, 5.1.0-SNAPSHOT) imports io.vertx:vertx-dependencies:${project.version} as its BOM: resolution 646f660b6c32 was withheld at the fetch stage, absent at every repository the request names (concurrency-transfer-10 J12)"
+        },
+        {
+          "source": "vertx-codegen",
+          "branch": "master",
+          "version": "5.1.0-SNAPSHOT",
+          "provides": [
+            "io.vertx:vertx-codegen",
+            "io.vertx:vertx-codegen-api",
+            "io.vertx:vertx-codegen-json"
+          ],
+          "why": "Vert.x's fix 064ee057242b (vert.x master, 5.1.0-SNAPSHOT) compiles vertx-core against vertx-codegen-api and vertx-codegen-json and runs the vertx-codegen processor, at the versions that BOM manages (concurrency-transfer-10 J12)"
+        },
+        {
+          "source": "vertx-docgen",
+          "branch": "master",
+          "version": "5.1.0-SNAPSHOT",
+          "provides": [
+            "io.vertx:vertx-docgen-api",
+            "io.vertx:vertx-docgen-processor"
+          ],
+          "why": "Vert.x's fix 064ee057242b (vert.x master, 5.1.0-SNAPSHOT) compiles vertx-core against vertx-docgen-api and runs the vertx-docgen-processor, at the versions that BOM manages (concurrency-transfer-10 J12)"
         }
       ]
     },
@@ -1364,6 +1503,13 @@
       },
       "as": "downloads/gradle-9.4.1-bin.zip",
       "checksumFile": "~/.cache/in-the-loop/spring-pr-links-p01-p30/dl/gradle/gradle-9.4.1-bin.zip.sha256"
+    },
+    {
+      "id": "jdk-temurin-26",
+      "kind": "jdk-distribution",
+      "vendor": "temurin",
+      "feature": 26,
+      "as": "downloads/jdk-temurin-26.tar.gz"
     }
   ]
 }

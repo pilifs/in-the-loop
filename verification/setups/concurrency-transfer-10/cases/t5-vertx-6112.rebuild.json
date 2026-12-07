@@ -1,0 +1,55 @@
+{
+  "schema": "itl-rebuild/v1",
+  "case": "t5-vertx-6112",
+  "lock": "verification/setups/concurrency-transfer-10/input-lock.json",
+  "jdk": "jdk-21.0.13-9-LTS",
+  "jdks": [
+    {
+      "id": "jdk-11.0.33-10",
+      "feature": 11,
+      "version": "11.0.33+10",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+    },
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "feature": 21,
+      "version": "21.0.13+9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    }
+  ],
+  "maven": "~/.sdkman/candidates/maven/3.10.0",
+  "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+  "viewEnv": "CT10_VIEW",
+  "inputs": [
+    {
+      "source": "vertx-dependencies",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-dependencies.git",
+      "version": "5.1.0-SNAPSHOT",
+      "branch": "master",
+      "provides": [
+        "io.vertx:vertx-dependencies"
+      ]
+    },
+    {
+      "source": "vertx-codegen",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-codegen.git",
+      "version": "5.1.0-SNAPSHOT",
+      "branch": "master",
+      "provides": [
+        "io.vertx:vertx-codegen",
+        "io.vertx:vertx-codegen-api",
+        "io.vertx:vertx-codegen-json"
+      ]
+    },
+    {
+      "source": "vertx-docgen",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-docgen.git",
+      "version": "5.1.0-SNAPSHOT",
+      "branch": "master",
+      "provides": [
+        "io.vertx:vertx-docgen-api",
+        "io.vertx:vertx-docgen-processor"
+      ]
+    }
+  ]
+}

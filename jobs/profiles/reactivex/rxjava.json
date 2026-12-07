@@ -1,0 +1,9 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "reactivex/rxjava",
+  "tool": "gradle",
+  "toolchains": [
+    26
+  ],
+  "note": "toolchains: RxJava 4.x's build.gradle compiles on the toolchain 'def toolchainJdk = \"26\"' names (JavaLanguageVersion.of(toolchainJdk), sourceCompatibility and targetCompatibility VERSION_26), which the template does not read from a root build script. Seen at 18a771be5b165cd99535cba511d4296016171299 and f5ba79bb54c689918fed2345d5ba865a46b07ed4: without it, resolution 115f3a491c55 (concurrency-transfer-10) stopped at ':compileJava' for want of a Java 26 installation. Introduced by concurrency-transfer-10 J11."
+}
