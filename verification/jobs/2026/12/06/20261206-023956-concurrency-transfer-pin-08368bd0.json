@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-023956-concurrency-transfer-pin-08368bd0",
+  "title": "Pin the inputs of the setup concurrency-transfer-10",
+  "description": "The pin job of the setup request verification/setups/concurrency-transfer-10/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "concurrency-transfer-10"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "concurrency-transfer-10-pin",
+    "row": "pin",
+    "work": "08368bd00cf720355197fc85c917b80abfa7227e3f86cdb778ba5754a380ffae"
+  },
+  "submitted": {
+    "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+    "at": "2026-12-06T02:39:56+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/concurrency-transfer-10/request.json --run --out verification/setups/concurrency-transfer-10/pins.json --inputs 8c9a4d80ce687b185038c91f43535f091c7cfbedbb0e199c53e066b1ebe4144c"
+    }
+  ],
+  "outputs": [
+    "verification/setups/concurrency-transfer-10/pins.json"
+  ],
+  "supersedes": "20261206-023956-concurrency-transfer-pin-f202ac36"
+}

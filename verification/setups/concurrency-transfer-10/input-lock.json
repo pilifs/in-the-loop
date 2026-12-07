@@ -4,15 +4,15 @@
   "state": "blocked",
   "request": {
     "path": "verification/setups/concurrency-transfer-10/request.json",
-    "inputs": "e60dd45d98db6aaeeadf2b354b2045ee276cdd43c52eac39cacdd3825c89bc46"
+    "inputs": "ac5e046d2f2ab17e45293c465327982b70c969978a3d2dd473a9ff0e675328ef"
   },
-  "pinnedAt": "2026-12-07T18:43:32+00:00",
+  "pinnedAt": "2026-12-07T18:57:10+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261206-023956-concurrency-transfer-pin-08a98dcf",
+      "job": "20261206-023956-concurrency-transfer-pin-f202ac36",
       "status": "failed",
-      "sha256": "577c3b2e487d225d25c9fc0e7a169a22c9c3fd95d2acd3a69694c1e3b6da0cff"
+      "sha256": "f0710840c5dbbf2916cef5646cb66ab4340a7f2ce09c8373126a55d8c504847e"
     }
   ],
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
@@ -575,8 +575,12 @@
       "kind": "git-mirror",
       "name": "vertx-dependencies",
       "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-dependencies.git",
-      "url": "https://github.com/eclipse-vertx/vertx-dependencies.git",
-      "how": "held"
+      "url": "https://github.com/vert-x3/vertx-dependencies.git",
+      "how": "cloned",
+      "unlisted": {
+        "folder": "https://github.com/vert-x3/",
+        "first": "https://github.com/vert-x3/vertx-dependencies.git"
+      }
     },
     {
       "id": "source:vertx-codegen",
@@ -584,15 +588,19 @@
       "name": "vertx-codegen",
       "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-codegen.git",
       "url": "https://github.com/eclipse-vertx/vertx-codegen.git",
-      "how": "cloned"
+      "how": "held"
     },
     {
       "id": "source:vertx-docgen",
       "kind": "git-mirror",
       "name": "vertx-docgen",
       "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-docgen.git",
-      "url": "https://github.com/eclipse-vertx/vertx-docgen.git",
-      "how": "held"
+      "url": "https://github.com/vert-x3/vertx-docgen.git",
+      "how": "cloned",
+      "unlisted": {
+        "folder": "https://github.com/vert-x3/",
+        "first": "https://github.com/vert-x3/vertx-docgen.git"
+      }
     },
     {
       "id": "tool:jdk-17.0.21-9",
@@ -782,6 +790,36 @@
       "as": "downloads/jdk-temurin-26.tar.gz"
     },
     {
+      "id": "revision:vertx-dependencies@03669e5e384e193a123d204e5f110c07966e2bb1",
+      "kind": "revision",
+      "source": "vertx-dependencies",
+      "commit": "03669e5e384e193a123d204e5f110c07966e2bb1",
+      "cases": [
+        {
+          "case": "t5-vertx-6112",
+          "as": "rebuild:vertx-dependencies"
+        }
+      ],
+      "inMirror": true,
+      "tree": "1985abbf0f350e6494019a698fe94263550e0847",
+      "signature": {
+        "state": "missing"
+      },
+      "chosen": [
+        {
+          "for": "t5-vertx-6112",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "master",
+          "branchHead": "f8f3a2e5e5a7ec1052a4b599dfdebb7afdba304c",
+          "version": "5.1.0-SNAPSHOT",
+          "at": "2026-05-13T15:35:32+00:00",
+          "atCommit": "064ee057242bae94eb9268b26045055a7ad179de",
+          "commitTime": "2026-05-05T05:31:28+00:00",
+          "walked": 0
+        }
+      ]
+    },
+    {
       "id": "revision:vertx-codegen@81dcd0f8d383540eaf6b8bcfeb38d4eb173b444c",
       "kind": "revision",
       "source": "vertx-codegen",
@@ -813,9 +851,6 @@
     }
   ],
   "problems": [
-    "source vertx-dependencies: git clone --mirror https://github.com/eclipse-vertx/vertx-dependencies.git failed: fatal: could not read Username for 'https://github.com': terminal prompts disabled",
-    "source vertx-docgen: git clone --mirror https://github.com/eclipse-vertx/vertx-docgen.git failed: fatal: could not read Username for 'https://github.com': terminal prompts disabled",
-    "case t5-vertx-6112: the revision of vertx-dependencies to rebuild cannot be chosen: the mirror ~/.cache/in-the-loop/git-mirrors/vertx-dependencies.git is not there",
-    "case t5-vertx-6112: the revision of vertx-docgen to rebuild cannot be chosen: the mirror ~/.cache/in-the-loop/git-mirrors/vertx-docgen.git is not there"
+    "case t5-vertx-6112: no commit of vertx-docgen on master at or before 2026-05-13T15:35:32+00:00 (the commit time of the case's fix) states the version 5.1.0-SNAPSHOT in its root POM; the branch is at eac42e56b637 in the mirror"
   ]
 }

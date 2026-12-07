@@ -142,7 +142,7 @@
   "withheld": [
     {
       "what": "the pin",
-      "why": "the pin job 20261206-023956-concurrency-transfer-pin-f202ac36 has written no verification/setups/concurrency-transfer-10/pins.json yet (it is uncommitted: its file is in the working copy and in no commit of the queue: commit it to queue it): wait for it (`pipeline.py wait --batch concurrency-transfer-10-pin`)"
+      "why": "the pin job 20261206-023956-concurrency-transfer-pin-08368bd0 has written no verification/setups/concurrency-transfer-10/pins.json yet (it is uncommitted: its file is in the working copy and in no commit of the queue: commit it to queue it): wait for it (`pipeline.py wait --batch concurrency-transfer-10-pin`)"
     }
   ],
   "judgments": [
@@ -256,6 +256,14 @@
       "case": "t5-vertx-6112",
       "at": "2026-12-07T18:55:47+00:00",
       "n": 14
+    },
+    {
+      "by": "setup agent (Opus 5.5)",
+      "what": "vertx-docgen is no longer rebuilt, and its source is removed from the request: Vert.x's rebuilt inputs are vertx-dependencies and vertx-codegen at 5.1.0-SNAPSHOT, and vertx-docgen-api and vertx-docgen-processor are resolved as the release 0.9.9 the BOM manages. This narrows J12's rebuild and J14's sources; their other parts stand.",
+      "why": "Pin job 20261206-023956-concurrency-transfer-pin-f202ac36 cloned vertx-docgen from vert-x3 and found no commit on master at or before the fix that states 5.1.0-SNAPSHOT: vertx-docgen keeps its own version line (0.9.x; master is at 0.9.10-SNAPSHOT, eac42e56b637). The vertx-dependencies revision that job chose, 03669e5e384e, manages vertx-docgen-api and vertx-docgen-processor (both classifiers) at 0.9.9, a release, and the vertx-codegen artifacts at ${project.version}, 5.1.0-SNAPSHOT. Read from the local mirrors the pin job made, nothing fetched.",
+      "case": "t5-vertx-6112",
+      "at": "2026-12-07T19:08:55+00:00",
+      "n": 15
     }
   ],
   "rely": {
