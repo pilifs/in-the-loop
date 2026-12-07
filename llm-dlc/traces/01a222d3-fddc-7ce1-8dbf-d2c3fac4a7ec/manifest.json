@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T17:59:42.801Z",
-  "duration_seconds": 785633,
+  "ended": "2026-12-07T18:10:14.317Z",
+  "duration_seconds": 786264,
   "stats": {
     "turns": 70,
-    "api_calls": 2168,
-    "tool_calls": 4451,
-    "tool_errors": 120,
-    "compactions": 5,
+    "api_calls": 2203,
+    "tool_calls": 4529,
+    "tool_errors": 123,
+    "compactions": 6,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7067378,
-      "output_tokens": 975071,
-      "cache_read_input_tokens": 665479424,
+      "input_tokens": 7161998,
+      "output_tokens": 995615,
+      "cache_read_input_tokens": 675337984,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2330,
-    "exec": 1995,
+    "Bash": 2373,
+    "exec": 2030,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 10,
@@ -143,24 +143,38 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T17:59:42.801Z",
+      "ended": "2026-12-07T18:07:23.813Z",
       "turns": 4,
-      "api_calls": 408,
+      "api_calls": 422,
       "usage": {
-        "input_tokens": 356305,
-        "output_tokens": 198897,
-        "cache_read_input_tokens": 124519936,
+        "input_tokens": 361555,
+        "output_tokens": 213371,
+        "cache_read_input_tokens": 132674560,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 536271
+      "peak_context_tokens": 550194
+    },
+    {
+      "index": 6,
+      "started": "2026-12-07T18:07:23.821Z",
+      "ended": "2026-12-07T18:10:14.317Z",
+      "turns": 0,
+      "api_calls": 21,
+      "usage": {
+        "input_tokens": 89370,
+        "output_tokens": 6070,
+        "cache_read_input_tokens": 1703936,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 106955
     }
   ],
   "log": {
-    "sha256": "a3935e64cf0b022af50849fc42357dad4ba664a94f05d87eeff612900a725ab8",
-    "bytes": 36178082,
-    "lines": 16392,
-    "gzip_bytes": 7042474,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/a3935e64cf0b022af50849fc42357dad4ba664a94f05d87eeff612900a725ab8.jsonl.gz"
+    "sha256": "cf729f24ad2cec59470d00185b6247b88df924787bed8bea27a122d8b924bbbd",
+    "bytes": 37219714,
+    "lines": 16656,
+    "gzip_bytes": 7273725,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/cf729f24ad2cec59470d00185b6247b88df924787bed8bea27a122d8b924bbbd.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4979,6 +4993,22 @@
       "summary": "Write the versioned queue through authorized lifecycle transitions",
       "body": "Migrate client and kind session history on read, validate durable writes, and recover each transition audit across interrupted writes. A queue hold records its origin. Readers resolve a single committed parent while a merge is in progress. The legacy journal and 37 separately committed project finishes were checked in shadow before switching. Independent review identified and verified corrections to authorization, seals, concurrent withdrawal and torn journal recovery. The workflow replay and selected suites were exercised, including reruns of the changed fixtures.",
       "log_sha256": "a3935e64cf0b022af50849fc42357dad4ba664a94f05d87eeff612900a725ab8"
+    },
+    {
+      "change_id": "yrlpoosotrmrwxrqmnuukpnvrmyorzum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-173201-resolve-8907c68e197d-x4-resilience4j-250: passed: 1 passed step(s) in 3m06s, peak 2.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "5dcffa215aace2e392a3fa37df6117f15d6e07a834eb5520f9a4f2dbc9a63b24"
+    },
+    {
+      "change_id": "pylmxpwtwspkwyzyuloktqrwnynpwksx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate transfer slots from archive reporting",
+      "body": "Share the host-wide budget and measurements with the archive and runner capture. The archive fingerprints its budget implementation, including when selected from another checkout. All 25 command replays and the selected test suites passed after correcting the external archive loader.",
+      "log_sha256": "cf729f24ad2cec59470d00185b6247b88df924787bed8bea27a122d8b924bbbd"
     }
   ],
   "logs": {
@@ -5253,9 +5283,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/56e8f1a2493df295f637c7e375c7476bc9e713beaf6751bb4280e2164c75d19c.jsonl.gz"
     },
     "581ceddca03dd44238fee10d2cc4b699949309be7ead176e1f7f21e32488d6b4": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 36096619,
+      "lines": 16330,
+      "gzip_bytes": 7030963,
       "url": null
     },
     "5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67": {
@@ -5292,6 +5322,12 @@
       "bytes": 27571491,
       "lines": 11689,
       "gzip_bytes": 5534961,
+      "url": null
+    },
+    "5dcffa215aace2e392a3fa37df6117f15d6e07a834eb5520f9a4f2dbc9a63b24": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "5e4393dd140976026487fa97d0038a8af1e812c178a748b23748967f4a7e5464": {
@@ -5397,9 +5433,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/73655ca1436833afb81e4a906ee1b643fe97a5c31f6c68bdf3ca1a3502fb42ac.jsonl.gz"
     },
     "73680267d349e4c21e23d4d1b8b915fa000baa8deba125c143415c8a0ab9569b": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 35229234,
+      "lines": 15840,
+      "gzip_bytes": 6906403,
       "url": null
     },
     "73729178fb81b090b504ec0444bbc9604903883283468c0a6e58772ee22d2a8c": {
@@ -5845,6 +5881,12 @@
       "lines": 3303,
       "gzip_bytes": 1323636,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/cf07a1b8e765f2696d17e974779f119553fa49deafc3f73b0b3af9073fbcd0fa.jsonl.gz"
+    },
+    "cf729f24ad2cec59470d00185b6247b88df924787bed8bea27a122d8b924bbbd": {
+      "bytes": 37219714,
+      "lines": 16656,
+      "gzip_bytes": 7273725,
+      "url": null
     },
     "d04ed04e2b68484449a7102d6a1067e9d2cf8a1ec7ccc70a9978a9cae9345a87": {
       "bytes": 10175452,

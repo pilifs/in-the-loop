@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 import subprocess
-import transfers
+import transfer_budget as transfers
 
 import sys
 import re

@@ -24,7 +24,7 @@
         "session_costs",
         "tool_time",
         "trace_store",
-        "transfers"
+        "transfer_budget"
       ]
     },
     {
@@ -90,6 +90,7 @@
         "retired",
         "review_candidates",
         "round_handoff",
+        "transfers",
         "unstale",
         "vm_inventory"
       ]
@@ -142,11 +143,9 @@
       "profile_rules -> sync",
       "proof_line -> worker_view",
       "queue_keeping -> brief_queue",
-      "round_handoff -> worker_view",
-      "transfers -> artifacts"
+      "round_handoff -> worker_view"
     ],
     "cyclic": [
-      "artifacts -> transfers",
       "brief_queue -> single_run",
       "checkpoint -> detections",
       "checkpoint -> promotion",
@@ -211,12 +210,10 @@
       "sync -> promotion",
       "sync -> rehearsal",
       "sync -> sync_commands.upload",
-      "sync_commands.upload -> promotion",
-      "transfers -> artifacts"
+      "sync_commands.upload -> promotion"
     ],
     "deferred": {
       "agent_client": 4,
-      "artifacts": 1,
       "ask_codex": 1,
       "brief_queue": 31,
       "checkpoint": 4,
@@ -255,8 +252,7 @@
       "sync": 57,
       "sync_commands.regenerate": 1,
       "sync_commands.upload": 1,
-      "tool_time": 4,
-      "transfers": 4
+      "tool_time": 3
     }
   }
 }

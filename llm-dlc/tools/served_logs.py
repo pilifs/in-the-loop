@@ -9,7 +9,7 @@ import urllib.request
 import zlib
 
 from measure import perf
-import transfers
+import transfer_budget as transfers
 
 CDN_BASE = "https://terminalvalue.net"
 

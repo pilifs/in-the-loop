@@ -30,6 +30,8 @@ Standard library only, besides metrics.py next to it.
 """
 from __future__ import annotations
 
+import transfer_budget as transfers
+
 import argparse
 import gzip
 import hashlib
@@ -126,7 +128,6 @@ def load_entries(root: Path, sid: str, fetch: bool, cache: Path = CACHE) -> list
         if not url:
             return None
         req = urllib.request.Request(url, headers={"User-Agent": "llm-traces-tool-time"})
-        import transfers  # llm-dlc/tools/transfers.py: a download is a request like any other, admitted and measured
         with transfers.budget().admit("cdn", "GET") as slot:
             with urllib.request.urlopen(req, timeout=120) as r:
                 raw = r.read()
