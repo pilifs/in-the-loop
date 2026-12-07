@@ -28,16 +28,15 @@ python3 llm-dlc/tools/single_run.py setup NAME-setup --brief FILE [--workspace W
 - **Watch it as any run, with two more judgments.**
   - **It keeps to its role.** It commits its request, the manifests and jobs the skill writes, the lock, the
     record (`llm-dlc/loops/BRIEF-setup.md` by default, or `--record`) and nothing else of its own. If a commit of
-    it touches `lib/`, `jobs/`, `examples/`, claims, sidecars or adapters, or a third cycle starts without setup
-    being complete, answer `stop`: it has drifted into the domain work, which the domain agent does.
+    it touches `lib/`, `jobs/`, `examples/`, claims, sidecars or adapters, answer `stop`: it has drifted into the domain work, which the domain agent does. If another cycle repeats the same work, inspect its batch and outstanding inputs before continuing.
   - **It builds nothing inline.** A setup agent's cycle that ran `git clone`, a download, Gradle, Maven or a test
     in its own shell did the recipe itself (VF-072 item 6). Answer `stop`, say so in the reason, and start it
     again: the request it wrote is the place for that work.
 - **Its jobs are yours to keep moving,** as any run's are. The pin job comes first; then one job a task, each
   waiting for a readiness you admit (`python3 jobs/pipeline.py resolve`, at each look, as
-  [`/run-verification`](../run-verification/SKILL.md) says). When only its jobs are left it says so and names the
-  batch. Answer `stop` with that as the reason, run `single_run.py jobs NAME-setup` as a background task, and
-  when it returns, `single_run.py setup NAME-setup` (or `start`) continues it to read their results.
+  [`/run-verification`](../run-verification/SKILL.md) says). The setup agent waits briefly for its own batch in the same cycle and reads results across workspaces.
+  After a timeout, `single_run.py jobs NAME-setup` waits for the remaining rows. Continue the agent
+  directly when those rows have results or are blocked. A missing setup record means the run is unfinished.
 - **What waits for the user** is the user's: a source fetched from outside the list and proposed for it, or one a
   task waits for under strict mode (`python3 jobs/pipeline.py sources` lists both), a stand-in the agent proposes for a repository that is gone, a
   signature that fails to verify. Relay it with the command that is theirs to run, and don't answer it yourself.

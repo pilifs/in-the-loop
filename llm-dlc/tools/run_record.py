@@ -148,3 +148,24 @@ def record_state(text: str) -> tuple[str, list[str]]:
     gaps = record_gaps(notes)
     return ("gaps", gaps) if gaps else ("written", [])
 
+
+
+def setup_record_owed(data: dict, root: Path) -> dict | None:
+    """What the setup still owes from its five-section record, as read in its own checkout."""
+    setup = data.get("setup") or {}
+    if not setup.get("record"):
+        return None
+    folder = Path(data.get("folder") or root)
+    page = next((p for p in (folder / setup["record"], root / setup["record"]) if p.is_file()), None)
+    state, gaps = record_state(page.read_text()) if page else ("missing", [])
+    if state != "written":
+        said = {"missing": "has no `## Setup record` section, or an empty one", "gaps": "lacks, or has empty: " + "; ".join(gaps),
+                "free-form": "has the free-form notes of setups before 2026-11-28 and no `## Setup record`"}[state]
+        return {"kind": "record", "why": f"{setup['record']} {said}: `python3 jobs/setup.py record REQUEST --into {setup['record']}` writes it"}
+    return None
+
+
+def unfinished_setup(run: Run) -> dict | None:
+    if owed := setup_record_owed(run.read(), run.root):
+        return {"stopped": run.name, "unfinished": run.name, "owed": owed, "next": f"single_run.py start {run.name}"}
+    return None

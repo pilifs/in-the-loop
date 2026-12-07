@@ -551,6 +551,8 @@ by [`readiness_gate.py`](../verification/merged-pr-links/s01-s50/maven-war/readi
 
 ## Setup as a tool
 
+`python3 jobs/setup.py wait REQUEST --phase pin|tasks` waits for this setup's batch in its current cycle (180 seconds by default, adjustable with `--timeout`). It follows resubmissions. The pin check reads the output and its receipt where they were staged or committed. Run `lock` after a successful pin or `record` after the tasks settle. The report lists each row and its reason. A timeout passes the batch to the watcher, whose `single_run.py jobs` can finish when these rows are done or blocked.
+
 A resolution job uses the requesting consumer's immutable source revision when that revision contains
 the operation with its verified key. This also brings the consumer's build script into the resolver's
 checkout when the watcher admits work from another line. A setup output may be a path or an object
@@ -560,6 +562,8 @@ For module version indexes the open door tries the declared upstream repositorie
 mirrors, whose indexes may list only versions used on this machine. Fixed coordinates and snapshot
 build metadata keep the declared order. For Gradle before 8 the generated init script installs its
 identical contents in the isolated Gradle user home's `init.d` so that `buildSrc` also sees the door.
+
+Setup expansion reads each revision’s Maven wrapper, including its distribution checksum when provided. Each side runs its pinned distribution. A case without a wrapper uses the highest numeric Maven version installed. The root Gradle Java or Kotlin toolchain and the root Maven compiler release and active Java enforcer rules inform JDK selection. Build-withhold reasons quote the failing step’s tool diagnostic. Signature coverage distinguishes verified inputs, unsigned inputs, and signed inputs whose key was unavailable.
 
 A setup used to be a session's own work: a setup agent cloned, fetched, verified and built in its shell, and wrote
 what it had done as free notes. On the S batch that left 41 of 49 first jobs failing for setup reasons, steps that

@@ -28,6 +28,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+import batch as job_batch
+
 import conductor
 from queue_lock import writer
 from run_common import CAN_START, OUTSTANDING, Problem, Run, alive, detached, head_change, in_state, nudge, pipeline_path
@@ -62,6 +65,29 @@ def queue(root: Path) -> dict | None:
 def left(view: dict | None) -> int | None:
     """How many jobs the queue still has work on here: None when it could not be read, which is not zero."""
     return None if view is None else len(in_state(view, *OUTSTANDING))
+
+
+def setup_batch(run: Run, status: dict | None) -> dict | None:
+    """Use the batch the setup agent waited on in this leg, following resubmissions across checkouts."""
+    data = run.read()
+    if not status or not data.get("setup"):
+        return None
+    folder = Path(data.get("folder") or run.root)
+    path = folder / "verification/.state/setup-waits" / f"single-{run.name}.json"
+    try:
+        marker = json.loads(path.read_bytes())
+    except (OSError, ValueError):
+        return None
+    if not isinstance(marker, dict) or marker.get("leg") != len(data.get("legs") or []) or not isinstance(marker.get("rows"), dict) or not marker["rows"] or not marker.get("batch"):
+        return None
+    document = {"batch": marker["batch"], "title": marker["batch"], "rows": {
+        row: {"current": job, "history": []} for row, job in marker["rows"].items()}}
+    jobs = {j["id"]: j for j in status["jobs"]}
+    view = job_batch.view(document, jobs, "admission is drained" if status.get("drain") else None)
+    rows = view["rows"]
+    return {"held": view["allHeld"], "batch": marker["batch"], "leg": marker["leg"],
+            "left": sum(row["state"] not in job_batch.SETTLED for row in rows),
+            "jobs": [{"job": row["job"], "state": row["state"], "status": row["status"], "why": row.get("held") or row["why"]} for row in rows]}
 
 
 def collect(run: Run) -> dict | None:
@@ -148,7 +174,9 @@ def start_runner(run: Run, status: dict) -> dict | None:
     announced to it (nudge), once. None is started while admission is stopped (`pipeline.py drain`): a runner
     started then would admit nothing and end, at every look, and `admit` nudges the one at work itself."""
     root = run.root
-    waiting = in_state(status, *CAN_START)   # not the ones that are blocked, invalid, or more than this machine runs
+    waiting = [job["id"] for job in status["jobs"] if job["state"] in ("queued", "deferred")
+               and not job.get("result") and not job.get("supersededBy")]
+    # A waiting consumer has a prerequisite. Its resolver (or another queued job) starts the runner.
     data = run.read()
     if status.get("drain"):
         return None
@@ -265,7 +293,7 @@ def tend(run: Run) -> dict | None:
     # started by the function's last line, which every earlier `return` skipped: jsoup #2615's first review job
     # waited 25 minutes with no runner at work while the looks returned other things. `start_runner` starts nothing
     # while a runner is at work or admission is drained.
-    early = None
+    early = first = None
     try:
         if (first := queue(run.root)):
             # Not for jobs that wait on an answer only the user can give: a runner could do nothing for them.
@@ -344,6 +372,10 @@ def tend(run: Run) -> dict | None:
                         "is resubmitted (`pipeline.py resubmit ID ...`). Commit what you changed with `sync.py commit "
                         "--only $(python3 verification/pipeline.py commit-paths)`"
                         if got["attention"] else "say what came back in a line: every job passed"}
+    batch = setup_batch(run, first)
+    if batch and batch["left"] == 0 and run.read().get("setupBatchSaid") != batch:
+        run.update(setupBatchSaid=batch)
+        return {"kind": "setup-jobs-settled", **batch, "note": "The setup can read its batch now, including withheld results."}
     if (cases := transfer_cases(run)) is not None:
         return {**cases, **({"started": early} if early else {})}
     status = queue(run.root)

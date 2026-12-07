@@ -1095,6 +1095,9 @@ def conflict_refusal(root: Path, command: str) -> dict | None:
     44's landing failed with a conflict, `next` still recorded its handover commit into the conflicted merge."""
     found = line_conflicts(root)
     if not found:
+        if (root / ".jj").exists() and len(run_common.working_parents(root)) > 1:
+            return {"refused": "the watcher’s working copy is a merge in progress; finish it before advancing the queue",
+                    "next": CONFLICT_NEXT.format(command=command)}
         return None
     paths = sorted({path for paths in found.values() for path in paths})
     return {"refused": f"the watcher's line has an unresolved conflict in {', '.join(paths[:8])}"
@@ -1855,6 +1858,9 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         state = run_state(root, run)
         if state == "running":
             return {"underWay": run, "next": f"`single_run.py wait {run}`: nothing to hand over yet"}
+        if name == "setup-land" and not entry.get("project"):
+            if owed := single_run.unfinished_setup(single_run.Run(root, run)):
+                return owed
         if not finished:
             return {"stopped": run, "next": f"if {run} has finished, `brief_queue.py next --finished`; if it only waits on "
                                             f"its jobs, `single_run.py jobs {run}` and then `single_run.py start {run}`"}
@@ -1862,7 +1868,6 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         if not landed and single_run.Run(root, run).read().get("workspace"):
             # The watcher's verdicts on the run, and the queue's log, are committed first: a landing that needs a
             # merge refuses while the default workspace has uncommitted files.
-            mine = [f"llm-dlc/decisions/single-{run}.jsonl", f"llm-dlc/decisions/single-{run}.md", LOG]
             # Where the landing spends its time is kept with the attempt (landing_timing.py): the queue opens the
             # record here, so that its own commit before the landing and the landing's stages are one attempt's, and
             # a refused attempt keeps what it had measured.
@@ -1873,13 +1878,18 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                 with landing_timing.attempt(single_run.Run(root, run).dir, run=run, phase={
                         "entry": entry["name"], "stage": kind, **({"case": entry["project"]} if entry.get("project") else {})}) as timing:
                     with timing.stage("commits", "watcher-decisions"):
-                        commit(root, mine, f"Record the watcher's decisions on {run}",
-                               f"The watcher's verdicts on the single-agent run {run} (llm-dlc/decisions/single-{run}.jsonl), committed "
-                               f"before the run lands, with the brief queue's log.")
+                        try:
+                            mine = landing.pending_decision_paths(single_run.Run(root, run))
+                        except run_common.Problem as exc:
+                            raise Problem(str(exc)) from exc
+                        commit(root, [*mine, LOG], f"Record the watcher’s decisions and queue log for {run}",
+                               f"Record the watcher’s progress on the single-agent run {run} before landing its work.")
                     out = run_tool(root, "land", run)
             finally:
                 if timing is not None and getattr(timing, "record", None):
                     queue_state.phase_log(entry, "landings").append(landing_timing.brief(timing.record))
+            if out.get("unfinished"):
+                return out
             queue_state.remember_landing(entry, run, out.get("commit") or out.get("landed"))
             if name == "domain-land" and not entry.get("project"):
                 # The brief's own edit of its family's fork record is on the line now: what the queue put off while
@@ -1894,6 +1904,11 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         return written_brief(root, data, entry)
     if name == "notes":
         run = entry["runs"]["setup"]
+        if not entry.get("project") and (owed := single_run.unfinished_setup(single_run.Run(root, run))):
+            if "setup-land" in entry["done"]:
+                queue_state.transition(entry, "retry-land", "queue", "setup record is unfinished", step="setup-land")
+            queue_state.discard_field(entry, "problem", None)
+            return owed
         source = str(Path(entry["source"]).expanduser())
         # A setup that landed without its record: the queue has the tool write it, from the receipts (write_setup_record).
         recovered = write_setup_record(root, entry, run) if entry.get("project") else []

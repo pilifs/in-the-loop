@@ -17,7 +17,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `examples/tools/accept.py`; `examples/tools/build.py`; `examples/tools/targets/workflow_handoff.py`; 29 page(s), such as `ARCHITECTURE.md`; 38 run record(s), such as `llm-dlc/loops/application-core.md` |
+| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `examples/tools/accept.py`; `examples/tools/build.py`; `examples/tools/targets/workflow_handoff.py`; 29 page(s), such as `ARCHITECTURE.md`; 39 run record(s), such as `llm-dlc/loops/application-core.md` |
 
 ## Test (9)
 

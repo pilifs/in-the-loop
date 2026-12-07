@@ -3,6 +3,169 @@
   "shard": "2026/12/07",
   "results": [
     {
+      "id": "20261207-204720-pin-the-inputs-of-the-setup-vf128-wrappe",
+      "title": "Pin the inputs of the setup vf128-wrapper-readiness",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 1.4s, peak 309.6 MiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "pin",
+      "links": {},
+      "sourceCommit": "70b02c34f0bcf66a701e40b64177ad18da34bcaf",
+      "finishedAt": "2026-12-07T20:59:27+00:00",
+      "wallSeconds": 1.4,
+      "peakMemoryBytes": 324599808,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 3600.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/07/20261207-204720-pin-the-inputs-of-the-setup-vf128-wrappe/result.json"
+    },
+    {
+      "id": "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076",
+      "title": "x1-flink-29386: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 10m38s, peak 2.8 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "x1-flink-29386",
+      "links": {},
+      "sourceCommit": "c9ad1f35f6903c9ada0b8ea554245a7071af4bcc",
+      "finishedAt": "2026-12-07T20:58:32+00:00",
+      "wallSeconds": 638.2,
+      "peakMemoryBytes": 2979946496,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 1800.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/07/20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076/result.json"
+    },
+    {
+      "id": "20261207-203315-resolve-28d4f596937a-x1-flink-29386-buil",
+      "title": "Resolve readiness 28d4f596937a: x1-flink-29386: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 11m08s, peak 4.4 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "this resolution fetched from https://maven.repository.redhat.com/ga/ (8 request(s), first https://maven.repository.redhat.com/ga/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "x1-flink-29386",
+      "links": {
+        "jobs": [
+          "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076"
+        ],
+        "paths": [
+          "verification/readiness/28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061.json"
+        ]
+      },
+      "sourceCommit": "7668f4bf5a706ed00a0fee1a99b72d73cb10df28",
+      "finishedAt": "2026-12-07T20:47:19+00:00",
+      "wallSeconds": 669.0,
+      "peakMemoryBytes": 4729921536,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 1800.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/07/20261207-203315-resolve-28d4f596937a-x1-flink-29386-buil/result.json"
+    },
+    {
+      "id": "20261207-202349-resolve-da5268772a86-x1-flink-29386-buil",
+      "title": "Resolve readiness da5268772a86: x1-flink-29386: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 8m55s, peak 3.3 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) exited 1, expected 0"
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "x1-flink-29386",
+      "links": {
+        "jobs": [
+          "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-51e60a64"
+        ],
+        "paths": [
+          "verification/readiness/da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc.json"
+        ]
+      },
+      "sourceCommit": "8703971b597d89719d34bc0343c294add829e5ad",
+      "finishedAt": "2026-12-07T20:34:08+00:00",
+      "wallSeconds": 535.0,
+      "peakMemoryBytes": 3528163328,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 1800.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/07/20261207-202349-resolve-da5268772a86-x1-flink-29386-buil/result.json"
+    },
+    {
+      "id": "20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760",
+      "title": "x3-ratis-1617: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 3m57s, peak 1.2 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "build",
+      "case": "x3-ratis-1617",
+      "links": {},
+      "sourceCommit": "8703971b597d89719d34bc0343c294add829e5ad",
+      "finishedAt": "2026-12-07T20:33:56+00:00",
+      "wallSeconds": 237.9,
+      "peakMemoryBytes": 1249218560,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 1800.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/07/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/result.json"
+    },
+    {
+      "id": "20261207-202349-resolve-4c3f97991584-x3-ratis-1617-build",
+      "title": "Resolve readiness 4c3f97991584: x3-ratis-1617: build the jars, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 4m02s, peak 2.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "x3-ratis-1617",
+      "links": {
+        "jobs": [
+          "20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760"
+        ],
+        "paths": [
+          "verification/readiness/4c3f979915840ea3229a85a7fe0f2454bc3846fc7208d41eb9e8d5ad58498c62.json"
+        ]
+      },
+      "sourceCommit": "8703971b597d89719d34bc0343c294add829e5ad",
+      "finishedAt": "2026-12-07T20:29:15+00:00",
+      "wallSeconds": 242.3,
+      "peakMemoryBytes": 2233434112,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 1800.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/07/20261207-202349-resolve-4c3f97991584-x3-ratis-1617-build/result.json"
+    },
+    {
       "id": "20261207-195724-vf128-wrapper-readin-pin-7203e884",
       "title": "Pin the inputs of the setup vf128-wrapper-readiness",
       "status": "passed",

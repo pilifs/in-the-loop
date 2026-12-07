@@ -46,16 +46,11 @@ def setup_owes(root: Path, entry: dict, run_name: str) -> dict | None:
     jobs/setup.py, `record`). The dispatcher then continues the run instead of landing it (proof_line.OWED_LIMIT).
     A later assessment that reuses another's request is asked for its page alone: the request's record is not its own."""
     data = run_record.Run(root, run_name).read()
-    setup = data.get("setup") or {}
-    if not setup.get("record"):
+    if not (data.get("setup") or {}).get("record"):
         return None
+    if owed := run_record.setup_record_owed(data, root):
+        return owed
     folder = Path(data.get("folder") or root)
-    page = next((p for p in (folder / setup["record"], root / setup["record"]) if p.is_file()), None)
-    state, gaps = run_record.record_state(page.read_text()) if page else ("missing", [])
-    if state != "written":
-        said = {"missing": "has no `## Setup record` section, or an empty one", "gaps": "lacks, or has empty: " + "; ".join(gaps),
-                "free-form": "has the free-form notes of setups before 2026-11-28 and no `## Setup record`"}[state]
-        return {"kind": "record", "why": f"{setup['record']} {said}: `python3 jobs/setup.py record REQUEST --into {setup['record']}` writes it"}
     if not entry.get("project"):
         return None
     named = json.loads((folder / entry["project"] / "comparison.json").read_bytes()).get("setup") or {}

@@ -277,9 +277,32 @@ class Landing(Fixture):
         ours = self.head()
         theirs = self.jj(self.root, "log", "--no-graph", "-r", "ws@-", "-T", "commit_id").strip()
         self.jj(self.root, "new", ours, theirs)   # a landing whose commit was never made, or another session's merge
+        import brief_queue
+        self.assertIn("merge in progress", brief_queue.conflict_refusal(self.root, "next")["refused"])
         with self.assertRaisesRegex(landing.Problem, "the default working copy is a merge in progress"):
             landing.land(self.run, "ws", MESSAGE)
         self.assertEqual(len(self.jj(self.root, "log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\n"').split()), 2, "left as it was")
+
+    @cost("tool")
+    def test_landing_commits_only_its_runs_appended_watcher_decisions(self):
+        import io
+        import json
+        import decisions
+        import test_decisions
+        self.work()
+        folder = self.root / "llm-dlc/decisions"
+        name = "single-" + self.run.name
+        with mock.patch("sys.stdout", io.StringIO()):
+            code = decisions.main(["record", name], root=folder, stdin=io.StringIO(json.dumps(test_decisions.decided())))
+        self.assertEqual(code, 0)
+        self.write("another-author.md", "keep this draft")
+        landing.land(self.run, "ws", MESSAGE)
+        self.assertEqual(self.jj(self.root, "diff", "--name-only").split(), ["another-author.md"])
+        self.assertTrue(self.jj(self.root, "file", "show", "-r", "@-", f"llm-dlc/decisions/{name}.jsonl").strip())
+        record = folder / (name + ".jsonl")
+        record.write_text(record.read_text().replace("Runtime adapts", "Changed after landing"))
+        with self.assertRaisesRegex(landing.Problem, "previously recorded decisions"):
+            landing.commit_pending_decisions(self.run)
 
     @cost("tool")
     def test_what_another_session_wrote_during_the_merge_stays_uncommitted(self):

@@ -78,6 +78,33 @@ def lock(**over) -> dict:
 
 
 class TheRequestAndTheRecord(unittest.TestCase):
+    def test_transfer_10_short_pin_rounds_return_in_the_same_cycle(self):
+        # Replay D003–D007. The two long batches were still out; the three pins already had results on another line.
+        source = HERE / "fixtures/transfer-10-waits.json"
+        for item in json.loads(source.read_bytes()):
+            pin = item["batch"].endswith("-pin")
+            job = item.get("job", "still-running")
+            document = {"batch": item["batch"], "title": "transfer-10", "rows": {"pin" if pin else "case": {"current": job, "history": []}}}
+            status = {"idle": False, "jobs": [{"id": job, "state": "recorded-elsewhere" if pin else "running",
+                                               "result": {"status": item.get("status")}}]}
+            problems = ["pin withheld"] if item.get("status") == "failed" else []
+            with self.subTest(item["decision"]), unittest.mock.patch.object(setup.batch, "read_map", return_value=document), \
+                 unittest.mock.patch.object(setup, "queue_view", return_value=status), \
+                 unittest.mock.patch.object(setup, "compose_lock", return_value={"state": "blocked" if problems else "pinned", "problems": problems}):
+                code, report = setup.setup_wait({"batch": "concurrency-transfer-10"}, "request.json", "pin" if pin else "tasks", 0)
+                self.assertEqual((code, report["outcome"]), ((1, "blocked") if problems else (0, "settled")) if pin else (3, "timeout"))
+
+        # A queue-wide view only names the remote commit. The result itself supplies the verdict.
+        request_path = "request.json"
+        jobs = {"idle": True, "jobs": [{"id": job, "state": "recorded-elsewhere", "why": "merge it",
+                                        "result": {"where": "other-head", "commit": "c" * 40}}]}
+        with unittest.mock.patch.object(setup.batch, "read_map", return_value=document), \
+             unittest.mock.patch.object(setup, "queue_view", return_value=jobs), \
+             unittest.mock.patch.object(setup, "shown", return_value=b'{"status":"passed"}'):
+            code, report = setup.setup_wait({"batch": "concurrency-transfer-10"}, request_path, "tasks", 0)
+            self.assertEqual((code, report["rows"][0]["status"]), (0, "passed"))
+            self.assertNotIn("merge", report["rows"][0]["why"])
+
     def test_a_request_says_everything_that_is_wrong_with_it_before_anything_is_written(self):
         self.assertEqual(setup.problems(request()), [])
         wrong = request(batch="Made Up", created="yesterday", resolveFrom=["repo.example.invalid"],
@@ -219,7 +246,7 @@ class TheRequestAndTheRecord(unittest.TestCase):
             self.assertIn(f"S48 landed-tests: ready at `tests-run` by receipt `{plan['key'][:12]}`", done["rely"]["may"][0])
             self.assertIn("12 test(s) executed", done["rely"]["may"][0])
             self.assertTrue(any(f"revision `{FIX}` of made-up: in the mirror, and its signature verifies" in line for line in done["rely"]["may"]))
-            self.assertTrue(any(f"revision `{PARENT}` of made-up is pinned by its id alone: its signature is not checked" in line and "FEDCBA9876543210" in line
+            self.assertTrue(any(f"revision `{PARENT}` of made-up is pinned by its id alone: signed, key not held: not checked" in line and "FEDCBA9876543210" in line
                                 for line in done["rely"]["mayNot"]))
             self.assertTrue(any("S48: S48 is set up at both pins" in line for line in done["rely"]["may"]))
             # A file at the receipt's place that says `ready` and shows none of it (another operation's, another level's,
@@ -498,6 +525,20 @@ class WhatThePinJobFinds(Fixture):
         # What the revision's own wrapper would download, and which entry of the lock pins that file: both sides name the same one.
         self.assertEqual(fix["wrapper"], {"distributionUrl": self.url + "dist/tool-3.tar.gz", "buildPins": False, "pinnedAs": "tool:wrapper"})
         self.assertEqual(self.entry(pins, f"revision:made-up@{self.parent}")["wrapper"]["pinnedAs"], "tool:wrapper")
+        # Two Maven tools name the same URL, like Flink and Ratis. Each case's pin names its own tool.
+        maven_url = self.url + "dist/tool-3.tar.gz"
+        self.write(".mvn/wrapper/maven-wrapper.properties", f"distributionUrl={maven_url}\n")
+        plain = self.commit("wrapper without a checksum")
+        self.write(".mvn/wrapper/maven-wrapper.properties", f"distributionUrl={maven_url}\ndistributionSha256Sum={hashlib.sha256(self.tool).hexdigest()}\n")
+        checked = self.commit("wrapper with a checksum")
+        self.git("fetch", "-q", str(self.upstream), "main:main", cwd=self.mirror)
+        maven = self.request(tools=[{"id": name, "kind": "maven-distribution", "wrapperOf": {"source": "made-up", "revision": rev},
+                                    "as": f"downloads/{name}"} for name, rev in (("build-pins", checked), ("publisher-pins", plain))])
+        maven["cases"] = [{**maven["cases"][0], "case": name, "tools": [name], "revisions": {"fix": rev}}
+                          for name, rev in (("build-pins", checked), ("publisher-pins", plain))]
+        entries = self.pin(maven)
+        for name, rev in (("publisher-pins", plain), ("build-pins", checked)):
+            self.assertEqual(self.entry(entries, f"revision:made-up@{rev}")["mavenWrapper"]["pinnedAs"], "tool:" + name)
         # A request that names no such tool leaves the wrapper to download what it is given: the lock says nothing pins it, and so does the record.
         bare = self.pin(self.request())
         self.assertEqual(self.entry(bare, f"revision:made-up@{self.fix}")["wrapper"], {"distributionUrl": self.url + "dist/tool-3.tar.gz", "buildPins": False, "pinnedAs": None})
@@ -831,7 +872,7 @@ class WhatThePinJobFinds(Fixture):
         self.assertTrue(any("1 of 1 file(s) the request named are in its sources artifacts byte for byte" in line for line in by_list["rely"]["may"]), by_list["rely"]["may"])
         self.assertTrue(any("were chosen by the request, not taken from the revision's diff: the revision changed 2 main source file(s), and 1 of them were not matched "
                             "(other/src/main/java/a/C.java)" in line for line in by_list["rely"]["mayNot"]), by_list["rely"]["mayNot"])
-        self.assertTrue(any("pinned by their digests alone: no signature of 2 of 2 was verified" in line for line in by_list["rely"]["mayNot"]))
+        self.assertTrue(any("unsigned (no signature)" in line for line in by_list["rely"]["mayNot"]))
         # A file the revision deleted: a release that still has it is not the revision's, and one that no longer has it is.
         (self.upstream / "other/src/main/java/a/C.java").unlink()
         self.write("module/src/main/java/a/B.java", "class B { int answer() { return 46; } }\n")
@@ -1061,6 +1102,8 @@ class ASetupThroughThePipeline(Fixture):
         self.assertTrue(any(p.endswith("tool-3.tar.gz.sha256") for p in Quiet.seen))        # the job asked for the publisher's checksum; no command did
         # The lock, composed from what the job wrote (its result is not collected yet: it is read where it is).
         with self.fetching_nothing():
+            settled = json.loads(self.setup("wait", "request.json", "--phase", "pin", "--timeout", "0").stdout)
+            self.assertEqual((settled["outcome"], settled["rows"][0]["job"]), ("settled", pin_job["current"]))
             locked = json.loads(self.setup("lock", "request.json").stdout)
         self.assertEqual((locked["state"], locked["entries"], locked["problems"], locked["from"][0]["job"]), ("pinned", 5, [], pin_job["current"]))
         lock_path = self.repo.dir / "verification/setups/made-up/input-lock.json"
@@ -1068,6 +1111,18 @@ class ASetupThroughThePipeline(Fixture):
         wrapper = next(e for e in lock_file["entries"] if e["id"] == "tool:wrapper")
         self.assertEqual((wrapper["sha256"], wrapper["wrapperOf"]["buildPins"]), (hashlib.sha256(self.tool).hexdigest(), False))
         self.assertEqual(lock_file["request"], {"path": "request.json", "inputs": setup.inputs_digest(asked)})
+        # An applied path on another line can already hold the next pin. Use this result's immutable tree.
+        result_path = f"verification/results/{pin_job['current']}/result.json"
+        original = b"the first pin"
+        record = json.dumps({"status": "passed", "outputs": [{"path": "pins.json", "sha256": setup.sha256(original)}]}).encode()
+        files = {("tip", result_path): record, ("tip", "pins.json"): b"the second pin", ("birth", "pins.json"): original}
+        with unittest.mock.patch.object(setup, "shown", side_effect=lambda rev, path: files.get((rev, path))), \
+             unittest.mock.patch.object(setup.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "birth\n")):
+            job = {"id": pin_job["current"], "result": {"where": "other-head", "commit": "tip"}}
+            self.assertEqual(setup.output_of(job, "pins.json"), (original, "passed"))
+            files["birth", "pins.json"] = b"different"
+            with self.assertRaisesRegex(setup.Problem, "records another digest"):
+                setup.output_of(job, "pins.json")
         # The lock is what the pin job's output gives, and nothing else: one edited by hand is refused by whatever reads
         # it, and so is a job's output that is no longer what the job's own result recorded.
         edited = json.loads(lock_path.read_text())
@@ -1141,7 +1196,7 @@ class ASetupThroughThePipeline(Fixture):
         self.assertIn("Replaces J2.", page["judgments"])
         self.assertNotIn("the wrapper's own tool", page["rely"])
         self.assertIn("the machine's copy of the tool", page["rely"])
-        self.assertIn("is pinned by its id alone: its signature is missing", page["rely"])
+        self.assertIn("is pinned by its id alone: unsigned", page["rely"])
         # Mid-proof: the domain agent's work on the same case reaches a task the setup never ran. It says the case,
         # the task and what it is missing; that is one more operation of the same request, and one more job that waits.
         again = '{"name": "read-twice", "level": "builds", "steps": [{"name": "read", "run": "bash build.sh && cp \\"$ITL_READINESS_OUT/built.txt\\" \\"$ITL_READINESS_OUT/twice.txt\\""}], ' \

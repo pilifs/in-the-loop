@@ -122,6 +122,28 @@ POM = """<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0<
 
 
 class TheDecisions(unittest.TestCase):
+    def test_maven_executes_the_distribution_pinned_for_each_side(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            by_side = {}
+            for side, version in (("fix", "3.10.0"), ("parent", "3.9.16")):
+                name = "apache-maven-" + version
+                relative = Path("downloads") / name / (name + "-bin.zip")
+                archive = root / "view" / relative
+                archive.parent.mkdir(parents=True)
+                with zipfile.ZipFile(archive, "w") as z:
+                    z.writestr(name + "/bin/mvn", "distribution " + version)
+                    z.writestr(f"{name}/lib/maven-core-{version}.jar", b"stand-in")
+                by_side[side] = {"archive": str(relative), "version": version}
+            for side, pin in by_side.items():
+                work = root / side
+                work.mkdir()
+                home = case_task.maven_home({"mavenBySide": by_side}, side, root / "view", root / "scratch", work)
+                self.assertEqual((home / "bin/mvn").read_text(), "distribution " + pin["version"])
+                self.assertTrue(os.access(home / "bin/mvn", os.X_OK))
+                self.assertEqual(case_task.maven_home({"mavenBySide": by_side}, side, root / "view", root / "scratch", work), home)
+            self.assertEqual(case_task.maven_home({"maven": str(root)}, "parent", None, root, root), root)
+
     def test_a_landed_test_class_is_a_changed_test_file_that_exists_at_the_fix(self):
         """VF-097 item 10: Avro #3822 renamed a dormant class away, and the parent's copy of the old name was taken
         for a landed class and run."""

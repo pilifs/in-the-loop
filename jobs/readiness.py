@@ -1881,19 +1881,57 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
             started = time.monotonic()
             sink.write(f"--- {step.get('name') or step['run'][:60]}\n")
             sink.flush()
+            start_byte = sink.tell()
             popen = {"cwd": cwd / (operation["task"].get("cwd") or "."), "env": env, "stdout": sink, "stderr": subprocess.STDOUT}
             try:
                 code = behind(["bash", "-c", step["run"]], **popen) if behind else \
                     subprocess.run([*box, "bash", "-c", step["run"]], timeout=timeout, **popen).returncode
             except subprocess.TimeoutExpired:
                 code = 124
-            steps.append({"name": step.get("name"), "run": step["run"], "exitCode": code, "seconds": round(time.monotonic() - started, 1)})
+            steps.append({"name": step.get("name"), "run": step["run"], "exitCode": code, "seconds": round(time.monotonic() - started, 1),
+                          "logStart": start_byte, "logEnd": sink.tell()})
             if code != 0:
                 ok = False
                 if not operation["task"].get("independent"):
                     break
     sandbox.discard(out.parent / "box" / out.name)       # the run's home and /tmp: nothing of them is a result
     return ok, steps, seen
+
+
+def consumer_failure(step: dict, text: str) -> Withheld:
+    """Name a build tool's own diagnostic from the failed step. Case result JSON is evidence, not a diagnostic."""
+    lines = [line.strip() for line in re.sub(r"\x1b\[[;\d]*m", "", text).splitlines()
+             if line.strip() and not line.lstrip().startswith(("{", "--- "))]
+    log = "\n".join(lines)
+    label = f"step {step.get('name') or step['run'][:60]} exited {step['exitCode']} offline"
+    def reason(outcome, detail):
+        return Withheld("consumer", outcome, f"{label}: {detail[:600]}")
+    missing = re.search(r"(?:No matching toolchains? found|Cannot find a Java installation)[^\n]*(?:\n[^\n]*){0,2}?"
+                        r"languageVersion\s*[=:]\s*(\d+)", log, re.I)
+    if missing:
+        return reason("toolchain-missing", f"JDK {missing[1]} missing: the build tool found no matching Java installation")
+    if match := re.search(r"(?:release version (\d+) not supported|invalid (?:target|source) release:\s*(\d+))", log, re.I):
+        return reason("unsupported-release", f"the compiler cannot build Java release {match[1] or match[2]}")
+    errors = [line.removeprefix("[ERROR]").strip() for line in lines if line.startswith(("[ERROR]", "[FATAL]"))]
+    mismatch = next((line for line in lines if re.search(
+        r"requires (?:Apache )?Maven (?:version )?[\[(]?\d|Detected Maven Version:.*(?:not in|not allowed)|Maven version mismatch:", line, re.I)), None)
+    if mismatch:
+        banner = re.search(r"^(?:\[INFO\]\s+)?Apache Maven ([0-9][^\s]*)", log, re.M)
+        return reason("build-tool-version", mismatch + (f" (running Maven {banner[1]})" if banner and banner[1] not in mismatch else ""))
+    if errors:
+        if cause := next((line for line in errors if "must be unique" in line and "duplicate declaration" in line), None):
+            return reason("maven-model", cause)
+        if cause := next((line for line in errors if "Maven extension:" in line), None):
+            detail = next((line for line in errors if "NullInjectedIntoNonNullable" in line), "")
+            return reason("maven-extension", " ".join(filter(None, [cause, detail])))
+        if cause := next((line for line in errors if re.search(r"Rule \d+.*failed|(?i:enforcer).*failed", line)), None):
+            return reason("maven-enforcer", cause)
+        return reason("maven-build", errors[0])
+    if (gradle := next((i for i, line in enumerate(lines) if line == "* What went wrong:"), None)) is not None:
+        if gradle + 1 < len(lines):
+            return reason("gradle-build", lines[gradle + 1])
+    tail = " ".join(" ".join(lines).split()[-40:])[-400:]
+    return reason("undiagnosed", "named nothing it lacks" + (f": {tail}" if tail else ""))
 
 
 def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], list[str]]:
@@ -2352,15 +2390,17 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                         reopen = bool(again["fetched"])      # a task that asks an open door for nothing it needs is not asked twice
                     continue
             deeper = 0
-            text = log.read_text(errors="replace")
+            stopped = next(s for s in steps if s["exitCode"] != 0)
+            text = log.read_text(errors="replace")  # independent steps can request different missing modules in one round
             missing, named = missing_coordinates(text), missing_files(text)
             entry["missing"] = [":".join(m) for m in missing]
             if named:
                 entry["missingFiles"] = [f"{':'.join(f[:3])} {f[3]}" for f in named]
-            stopped = next(s for s in steps if s["exitCode"] != 0)
             if not missing and not named:
-                raise Withheld("consumer", "undiagnosed", f"step {stopped['name'] or steps.index(stopped) + 1} exited {stopped['exitCode']} offline and "
-                                                           f"named nothing it lacks: {' '.join(text.split()[-40:])[-400:]}")
+                with log.open("rb") as step_log:
+                    step_log.seek(stopped["logStart"])
+                    diagnostic = step_log.read(stopped["logEnd"] - stopped["logStart"]).decode(errors="replace")
+                raise consumer_failure(stopped, diagnostic)
             have = {f["path"] for f in staged}
             path_of = lambda f: f"{under}/{f[0].replace('.', '/')}/{f[1]}/{f[2]}/{f[3]}"
             # A module's own fetch brings its POM, its Gradle metadata and its main JAR: a file named beside them is

@@ -1,0 +1,360 @@
+--- /dev/null
++++ b/verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-fix.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "x1-flink-29386", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.6.jar", "sha256": "8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {"flink-connectors/flink-connector-base": {"entries": 1, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.flink.connector.base.source.reader.fetcher.SplitFetcherManagerTest"], "reports": 1, "revision": "f63fac7fed3ca011ee0c58958695a0af7697f832", "skipped": 0, "step": "fix", "tests": 11}
+--- /dev/null
++++ b/verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-fix.json
+@@ -0,0 +1,171 @@
++{
++ "bindingControl": {
++  "archive": "flink-connector-base-2.4-SNAPSHOT.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.class"
++   ],
++   "removed": []
++  },
++  "entry": "org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "x1-flink-29386",
++ "changedSources": [
++  "org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager"
++ ],
++ "how": "maven on 21.0.13+9-LTS",
++ "jars": [
++  {
++   "bytes": 148821,
++   "changedClasses": {
++    "org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.class": "57ac95f89fff2b88f293b614c995de18d5bb973d13009b1b3816eecfc7cf4b54"
++   },
++   "entries": {
++    "count": 117,
++    "sha256": "1f506c58c4d43c5f8f326d0f4a72f27865c78880cb1da9aa7e7dc09de1f50ba6"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/DEPENDENCIES": "2edc8f77d86eeb0a626fc1389f28c6165b2438700364f78edbdf8a92056d0d45",
++    "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
++    "META-INF/MANIFEST.MF": "9128bc48b634b0e5ceaa4092b886d454493066ea88f8fb27e6732b14c33e42c6",
++    "META-INF/NOTICE": "7fbd34d51c81bd7243898ae3e9d2867fc01fbe60ad16c07ce401ddfec937d9d7",
++    "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/DeliveryGuarantee.class": "bd90f8d1cd65552a005b1f5256e3497d96a2b30de50946333370c993839d3165",
++    "org/apache/flink/connector/base/sink/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/sink/AsyncSinkBase.class": "d73515acdb31c5c1553d4c43a68c97b201c7ccc1f851b07f5c92b7527a916c69",
++    "org/apache/flink/connector/base/sink/AsyncSinkBaseBuilder.class": "d27e8ff373832972dea64e7ced422a5028817674db4f0a116ef781b1b0ddf96e",
++    "org/apache/flink/connector/base/sink/throwable/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/sink/throwable/FatalExceptionClassifier.class": "31e1532677aa85523fd5d0ea3b986689c32fb7be76f7d06c0a277c6ca4ff75eb",
++    "org/apache/flink/connector/base/sink/writer/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/sink/writer/AsyncSinkFatalExceptionClassifiers.class": "b346f6d4dc6d883ba8c020e102175ee23cea90d273d3c031039cf5c5c7ec4766",
++    "org/apache/flink/connector/base/sink/writer/AsyncSinkWriter$AsyncSinkWriterResultHandler.class": "f005406f53663e45ddd68a555f1527dd1df95fee731d3c0977c5471ccf8b4c1f",
++    "org/apache/flink/connector/base/sink/writer/AsyncSinkWriter.class": "7741dc4e5f9c507718eb27939e8e8468c503b449ade3a186e0a1cb385cfc6f9c",
++    "org/apache/flink/connector/base/sink/writer/AsyncSinkWriterStateSerializer.class": "eb7431897b4e54aa369d67cce4dc12078e1308c76a9d4f6eb50f97ff5ad3c1fe",
++    "org/apache/flink/connector/base/sink/writer/Batch.class": "8fb9f066977e01beab273da482f070432a939a52258506f2ac85173318593d0b",
++    "org/apache/flink/connector/base/sink/writer/BatchCreator.class": "eddc412afa1103b1a63a0833af0a78fed92812fd3e8f8718b35e1ada85f8e3e0",
++    "org/apache/flink/connector/base/sink/writer/BufferedRequestState.class": "71aca7273cf2932cdbdb10140d7e690f165f32272cd931277a635468604d3855",
++    "org/apache/flink/connector/base/sink/writer/DequeRequestBuffer.class": "5b64b995ca86031089415ff9e499871f97ba6b54dad04417df3ea2cb95c61d7c",
++    "org/apache/flink/connector/base/sink/writer/ElementConverter.class": "c222b5d51a3ecee378f45dea430d59dee55180e05e21483d14fbabcfc0fc3a2d",
++    "org/apache/flink/connector/base/sink/writer/RequestBuffer.class": "597789dd11740ffa001f328636c68467218fa5b41855a9419ad684ef6011ea6d",
++    "org/apache/flink/connector/base/sink/writer/RequestEntryWrapper.class": "2f99ee867ef7d72b328fd920821cfe96f6d19d6b2354c530add6faaba6d5ce90",
++    "org/apache/flink/connector/base/sink/writer/ResultHandler.class": "6953814c53dae3399a1477f6c84038345289823f177158fc500e710d28186bda",
++    "org/apache/flink/connector/base/sink/writer/SimpleBatchCreator.class": "254967aced5b7fbac855c3eaa23ecfa72356cced4633ef6f3a44779983263bae",
++    "org/apache/flink/connector/base/sink/writer/config/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$AsyncSinkWriterConfigurationBuilder.class": "906f327822fd773fa46ca80b9dab354ac3140e714a3af199629b956cb2b01c91",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$ConfigurationMaxBatchSize.class": "cb718ffa2a820bb3168136a256c6fa558bac96c9ecfa59793b6a325715f7c76e",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$ConfigurationMaxBatchSizeInBytes.class": "5ae12bc29a00da881ae8deb27ac01bf79a8c586e551b0e5ac137c058524ac661",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$ConfigurationMaxBufferedRequests.class": "57c6fd71af770e356b6d9faa19201c9a6ced963aae2b1c1fbbdf458bebf9c544",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$ConfigurationMaxInFlightRequests.class": "eacf8246e1260046495d0d7a9c1ce21bae6108ef9195a0a35c6fc43550909ccf",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$ConfigurationMaxRecordSizeInBytes.class": "7be00106c3d20657b8f1f396da6dc50fae7e91d67fc318880169174e3a308367",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$ConfigurationMaxTimeInBufferMS.class": "a9b76a8da59f5dc8e11e62f492120b5f8e875e81c03174e5efbd70ef8c42f2bc",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration.class": "b1fbfbfe4c02a41d7ca6f4c9de923030f08c0a8c5ff1b6662db14a42bb4dd357",
++    "org/apache/flink/connector/base/sink/writer/strategy/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/sink/writer/strategy/AIMDScalingStrategy$AIMDScalingStrategyBuilder.class": "c98a3230f4ce50d7fc099e254b04068554ab415812ad7843cbddb7fffde778c8",
++    "org/apache/flink/connector/base/sink/writer/strategy/AIMDScalingStrategy.class": "034d12069a725e68282c80dc011ab70ad9fb5462f4866289a63efd6a92ee732a",
++    "org/apache/flink/connector/base/sink/writer/strategy/BasicRequestInfo.class": "14efceb04c096432441815d9de1ff62de0d4cb6877df55d7fc5d7d1a3b93d8df",
++    "org/apache/flink/connector/base/sink/writer/strategy/BasicResultInfo.class": "989654560e51f1b547747d47bf4210f2481ef5411aaa1bcbc01f15ec35156d1a",
++    "org/apache/flink/connector/base/sink/writer/strategy/CongestionControlRateLimitingStrategy$CongestionControlRateLimitingStrategyBuilder.class": "8e54b8c574cf25e02230593b6ad0c577efcc9326f98bd2bda7ed09ac3188bb02",
++    "org/apache/flink/connector/base/sink/writer/strategy/CongestionControlRateLimitingStrategy.class": "1cd34920b806752ad4ce1c92ecceae78f7e3c30b495047003cf670a4ee41a381",
++    "org/apache/flink/connector/base/sink/writer/strategy/NoOpScalingStrategy.class": "3fa6cb91df6924f0553ee8d4f60f7f3edc98e4a46bc48c0268a21879740305e9",
++    "org/apache/flink/connector/base/sink/writer/strategy/RateLimitingStrategy.class": "fa7da396b6a1a2746bb5338aa146438467f40890bdf9a3705c1d5b9d3acaec16",
++    "org/apache/flink/connector/base/sink/writer/strategy/RequestInfo.class": "f61f1d082f19f5a91c224985dfee8070471c650be72d7cd3e57dc2330fe9ac29",
++    "org/apache/flink/connector/base/sink/writer/strategy/ResultInfo.class": "2abfa6987cc884c63c3a6f2d2e6b9657dacc21743b990140ff76bf1cdbd7c606",
++    "org/apache/flink/connector/base/sink/writer/strategy/ScalingStrategy.class": "59c32c27b4e8ccee743af3e584c8d2d6acf13500fa20fe4c48095ccb65ac9874",
++    "org/apache/flink/connector/base/source/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/hybrid/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/hybrid/HybridSource$HybridSourceBuilder.class": "3e26be281c8f593c96b2538b8e5eaf153927a1fec937782cb25f185d77aa48e0",
++    "org/apache/flink/connector/base/source/hybrid/HybridSource$PassthroughSourceFactory.class": "a898949a42fede28699cd053a21153248b3979f42f8ef88b12638e7951f2bdfa",
++    "org/apache/flink/connector/base/source/hybrid/HybridSource$SourceFactory.class": "fbc5fc3673cd3df232855e5ff5c016a37cce2f8c71e3f62fae4bb11f463251d4",
++    "org/apache/flink/connector/base/source/hybrid/HybridSource$SourceListEntry.class": "acd7919707da1b7412f96e59958938ef73e58a8e6306f40b999f54a1986ce9d7",
++    "org/apache/flink/connector/base/source/hybrid/HybridSource$SourceSwitchContext.class": "568bad77b52dc264d866bf526476ffa6e679fe4f754231f8fb1a41868e3818ed",
++    "org/apache/flink/connector/base/source/hybrid/HybridSource.class": "6d70d7767bf4d1e407a6dc3f6b125051a9f2ce1ef6ca496d2d2d032bfdf16153",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceEnumeratorState.class": "9a5e5f1da3c2f3c142b65e3976f8e7420f8d3ca402b8329e9c567cbd432a1357",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceEnumeratorStateSerializer.class": "17a1ab8e02826acc5127c6a5eb7249c2cceaad34ce76fc64b38024571b3c7824",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceReader.class": "2359fc07ba7eb07a1c7b11609303895ffe8fd7fd1eee0e4e77f6042f6a1dc31a",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceSplit.class": "5c6412e8df0da22192d5bf976ae0fa8ea9d23ca63ee7e3f846dd04e89bc1430a",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceSplitEnumerator$1.class": "d81446d830e97d6ff0a0fc1469335a0bb82ab58b31cd28ffbf39c1286ffe1ae8",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceSplitEnumerator$SplitEnumeratorContextProxy.class": "7f940775b4e5a5f7234d1b812a49e5a12eecf43753fd1b1a0105ce7844c80188",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceSplitEnumerator.class": "d5a5c4ec4b765cf29e1a1ee72d187fa9763d979d669e4a835affb00dade5868a",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceSplitSerializer.class": "2ec7194600aaf8eb312bfd04040105ea31921301a4fc3eecb878a30ce156201a",
++    "org/apache/flink/connector/base/source/hybrid/SourceReaderFinishedEvent.class": "da8a2fcfc60e1c140e2374a56208d72ed5fde06f3dc2b5e095ea738be23df207",
++    "org/apache/flink/connector/base/source/hybrid/SwitchSourceEvent.class": "b0caf6b6cccc1738e27c9e5c228af9e8664aa19325fa5db79a7ef07a88b1240d",
++    "org/apache/flink/connector/base/source/hybrid/SwitchedSources.class": "73f0a7531a608c532d09aeb35c75c45d771353c83220bc790a63c03443d898d7",
++    "org/apache/flink/connector/base/source/reader/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/reader/RecordEmitter.class": "c73820f2bf479dfeea8cefaefff360c5a82c34ee04038b120de919d40c6de4fd",
++    "org/apache/flink/connector/base/source/reader/RecordEvaluator.class": "2565c52ce3cd7890cc4d3cdfe795d5ca59edb98f6030b9ec9cdcc7e49ee3747a",
++    "org/apache/flink/connector/base/source/reader/RecordsBySplits$Builder.class": "b75f71828b2b86a5528f1a6c6fcc9bdb31a751e0e59cf69507ec2f7665eea35c",
++    "org/apache/flink/connector/base/source/reader/RecordsBySplits.class": "d734d9f42451f08eb3145d022e0383f3b18cda7fb7c58b8ec8be1de03e83613a",
++    "org/apache/flink/connector/base/source/reader/RecordsWithSplitIds.class": "b2cb4d2ee0f91753bbfec209feb3f6d709d352c19a852b50ac13808f0389bef4",
++    "org/apache/flink/connector/base/source/reader/SingleThreadMultiplexSourceReaderBase.class": "908e1e7004ac815a69f08b0e8f313451280dcd3e235b2273c521a7eb42e7c02b",
++    "org/apache/flink/connector/base/source/reader/SourceReaderBase$RateLimitingSourceOutputWrapper.class": "b8922e9712c5dd3280dc6f3bf0c4ae37211662ebe0bc2b5f85e4a4ad2643e3c7",
++    "org/apache/flink/connector/base/source/reader/SourceReaderBase$SourceOutputWrapper.class": "62a2d84f99fec4fb985f782260f8d6e67d108e0b2e3282dcbb0306ff0d5e1381",
++    "org/apache/flink/connector/base/source/reader/SourceReaderBase$SplitContext.class": "785e401f013603a9c04365bd4d4d2f7d6793e89dd37c575a2f640dd4d764ec6b",
++    "org/apache/flink/connector/base/source/reader/SourceReaderBase.class": "c1c5f0c6a0210a275aa412d98ce5089a9272aa5660350703bd1ebd553898ea0b",
++    "org/apache/flink/connector/base/source/reader/SourceReaderOptions.class": "9a9d8b5a7da28ce3e35d60b0d9d1d4e6220713b15ff519e2568e0a4d42cf066d",
++    "org/apache/flink/connector/base/source/reader/fetcher/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/reader/fetcher/AddSplitsTask.class": "6f9e101d0367b042c288524150137d553136c195d4c27840048548f4fd675f71",
++    "org/apache/flink/connector/base/source/reader/fetcher/FetchTask.class": "a740c9559a1d949c2b096d0100e44f7e649e5890b5255c5ece6bd27c38181e9e",
++    "org/apache/flink/connector/base/source/reader/fetcher/PauseOrResumeSplitsTask.class": "b711acb96a6f7c5f37bdb3e1d52a06b091dc93f36bb72b36d25e510f88165d35",
++    "org/apache/flink/connector/base/source/reader/fetcher/RemoveSplitsTask.class": "cc63b43b99767e37f757a03967fdf0f1b9f923b2ae19197874235a4e8dfe6a79",
++    "org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.class": "57ac95f89fff2b88f293b614c995de18d5bb973d13009b1b3816eecfc7cf4b54",
++    "org/apache/flink/connector/base/source/reader/fetcher/SplitFetcher$1.class": "ece5fbac6bc1635db40c03e354effe8ed1fbd05788fecda1fe53b21e9092751f",
++    "org/apache/flink/connector/base/source/reader/fetcher/SplitFetcher.class": "10d236344c50a8c2fc20977a1a6fd883090ba1b078d2a38d78da2e72a825c0c1",
++    "org/apache/flink/connector/base/source/reader/fetcher/SplitFetcherManager$1.class": "3d3fcae7baa72d55c1765e62fc4f2c05c80bf301f89715dd8fcce63ef694c03b",
++    "org/apache/flink/connector/base/source/reader/fetcher/SplitFetcherManager.class": "4fd3a0e6c9d726802624d1621c6432014af97af5658ea4d65147fcc2f96c6d57",
++    "org/apache/flink/connector/base/source/reader/fetcher/SplitFetcherTask.class": "28b0ff9d500810d0b79f9624277376dc4268284c0d73891bb94cce0537de80e0",
++    "org/apache/flink/connector/base/source/reader/splitreader/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/reader/splitreader/SplitReader.class": "42c0738488db7ff674afbce4c99758bcf41c7bd27e3f11fcfde840566cbf7bd3",
++    "org/apache/flink/connector/base/source/reader/splitreader/SplitsAddition.class": "62f33e2a7144b886fa0e6842c576836018fca4664f0ef2c91f5c5f3c759b48c3",
++    "org/apache/flink/connector/base/source/reader/splitreader/SplitsChange.class": "331a9ea70546f087cff15d3d1d9cadc89e7297364414b108fd51d0b9481f79fd",
++    "org/apache/flink/connector/base/source/reader/splitreader/SplitsRemoval.class": "6dd5c4f76708b949188743f3d80b693bbb79aafcbb05cae86dee6e3508ca4464",
++    "org/apache/flink/connector/base/source/reader/synchronization/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/reader/synchronization/FutureCompletingBlockingQueue$ConditionAndFlag.class": "d423ad9a87303dd11f36ea6d20e03eb81ff7b3eb664c0147cbee1694b887a907",
++    "org/apache/flink/connector/base/source/reader/synchronization/FutureCompletingBlockingQueue.class": "03ff24981cb2e467b699555fd3ac94820019b171ff573d743f064a0ccc95124c",
++    "org/apache/flink/connector/base/source/utils/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/utils/SerdeUtils.class": "45c8722771d5fb4205519e6c91b470a384d41d6623062fb6245874fa807351eb",
++    "org/apache/flink/connector/base/table/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/table/AsyncDynamicTableSinkFactory$AsyncDynamicSinkContext.class": "9c97b22bab6929ab822cb3b5c146f0ec758527aa3f25c39c05d649fca7f8955a",
++    "org/apache/flink/connector/base/table/AsyncDynamicTableSinkFactory.class": "599495c9bb4298d9d3c4c1b332b8ec2c8fb74e1e1d7aae7daa2c739919e528c4",
++    "org/apache/flink/connector/base/table/AsyncSinkConnectorOptions.class": "93029afb4bd2b474792df9e1b4dc86f8b746117b0eb51e60f87260098cd40662",
++    "org/apache/flink/connector/base/table/options/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/table/options/ConfigurationValidator.class": "0d89445ff17a4d72543e6471011a34d1b28449d2f5b62cc5f218793cacb3147c",
++    "org/apache/flink/connector/base/table/options/TableOptionsUtils.class": "6eb2b0d77bcb31747c6f11eeacc11b7b2a306d611552a74608d81ff82aa35767",
++    "org/apache/flink/connector/base/table/sink/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/table/sink/AsyncDynamicTableSink.class": "c89e5d375b46bbbb5c13a5cd71165a72b8a6fb8d4f3af9e4371f156f0d041eee",
++    "org/apache/flink/connector/base/table/sink/AsyncDynamicTableSinkBuilder.class": "c8a2c4a2188ea628dc702876fd77190659d5a8311c49275e6cb777f658244bb6",
++    "org/apache/flink/connector/base/table/sink/options/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/table/sink/options/AsyncSinkConfigurationValidator.class": "d6ad15b07c0a8f62628006cbfddac5250231e136fa72211c61fc14cdff77c9d1",
++    "org/apache/flink/connector/base/table/util/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/table/util/ConfigurationValidatorUtil.class": "02eb5efb8cda5050e182799182cca2f9ed3ca6e3df8d97251bedaa25a54223c4"
++   },
++   "name": "flink-connector-base-2.4-SNAPSHOT.jar",
++   "sha256": "a961157e4a853b735e27dff27e39a2ff7f916b7edc7f217022bc674f301bc47b"
++  }
++ ],
++ "revision": "f63fac7fed3ca011ee0c58958695a0af7697f832",
++ "runtime": {
++  "flink-connectors/flink-connector-base": {
++   "entries": [
++    {
++     "coordinates": "org.apache.flink:flink-shaded-force-shading:22.0",
++     "file": "flink-shaded-force-shading-22.0.jar",
++     "kind": "module",
++     "sha256": "9f56601e0055cfd0829366e40a1f75541439b89746f52732dd4cc48a5bfa6124"
++    }
++   ],
++   "own": [
++    "flink-connector-base-2.4-SNAPSHOT.jar"
++   ]
++  }
++ },
++ "step": "fix"
++}
+--- /dev/null
++++ b/verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-parent.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "x1-flink-29386", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.6.jar", "sha256": "8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "tests", "ran": 10}, "profile": [], "runtime": {"flink-connectors/flink-connector-base": {"entries": 1, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.flink.connector.base.source.reader.fetcher.SplitFetcherManagerTest"], "reports": 1, "revision": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b", "skipped": 0, "step": "parent", "tests": 10}
+--- /dev/null
++++ b/verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-parent.json
+@@ -0,0 +1,171 @@
++{
++ "bindingControl": {
++  "archive": "flink-connector-base-2.4-SNAPSHOT.jar",
++  "changed": null,
++  "differences": {
++   "added": [],
++   "changed": [
++    "org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.class"
++   ],
++   "removed": []
++  },
++  "entry": "org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.class",
++  "holds": true,
++  "repacked": "entries"
++ },
++ "case": "x1-flink-29386",
++ "changedSources": [
++  "org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager"
++ ],
++ "how": "maven on 21.0.13+9-LTS",
++ "jars": [
++  {
++   "bytes": 148779,
++   "changedClasses": {
++    "org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.class": "24386057a2cb0c1a79652bc415ad598f07e7d8662d942f20e3dfadcac2a3cb11"
++   },
++   "entries": {
++    "count": 117,
++    "sha256": "e80af2016730a446756948048c7d4bf8fee37422a17749ad03a71fbe9ece7d0a"
++   },
++   "members": {
++    "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "META-INF/DEPENDENCIES": "2edc8f77d86eeb0a626fc1389f28c6165b2438700364f78edbdf8a92056d0d45",
++    "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
++    "META-INF/MANIFEST.MF": "9128bc48b634b0e5ceaa4092b886d454493066ea88f8fb27e6732b14c33e42c6",
++    "META-INF/NOTICE": "7fbd34d51c81bd7243898ae3e9d2867fc01fbe60ad16c07ce401ddfec937d9d7",
++    "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/DeliveryGuarantee.class": "bd90f8d1cd65552a005b1f5256e3497d96a2b30de50946333370c993839d3165",
++    "org/apache/flink/connector/base/sink/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/sink/AsyncSinkBase.class": "d73515acdb31c5c1553d4c43a68c97b201c7ccc1f851b07f5c92b7527a916c69",
++    "org/apache/flink/connector/base/sink/AsyncSinkBaseBuilder.class": "d27e8ff373832972dea64e7ced422a5028817674db4f0a116ef781b1b0ddf96e",
++    "org/apache/flink/connector/base/sink/throwable/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/sink/throwable/FatalExceptionClassifier.class": "31e1532677aa85523fd5d0ea3b986689c32fb7be76f7d06c0a277c6ca4ff75eb",
++    "org/apache/flink/connector/base/sink/writer/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/sink/writer/AsyncSinkFatalExceptionClassifiers.class": "b346f6d4dc6d883ba8c020e102175ee23cea90d273d3c031039cf5c5c7ec4766",
++    "org/apache/flink/connector/base/sink/writer/AsyncSinkWriter$AsyncSinkWriterResultHandler.class": "f005406f53663e45ddd68a555f1527dd1df95fee731d3c0977c5471ccf8b4c1f",
++    "org/apache/flink/connector/base/sink/writer/AsyncSinkWriter.class": "7741dc4e5f9c507718eb27939e8e8468c503b449ade3a186e0a1cb385cfc6f9c",
++    "org/apache/flink/connector/base/sink/writer/AsyncSinkWriterStateSerializer.class": "eb7431897b4e54aa369d67cce4dc12078e1308c76a9d4f6eb50f97ff5ad3c1fe",
++    "org/apache/flink/connector/base/sink/writer/Batch.class": "8fb9f066977e01beab273da482f070432a939a52258506f2ac85173318593d0b",
++    "org/apache/flink/connector/base/sink/writer/BatchCreator.class": "eddc412afa1103b1a63a0833af0a78fed92812fd3e8f8718b35e1ada85f8e3e0",
++    "org/apache/flink/connector/base/sink/writer/BufferedRequestState.class": "71aca7273cf2932cdbdb10140d7e690f165f32272cd931277a635468604d3855",
++    "org/apache/flink/connector/base/sink/writer/DequeRequestBuffer.class": "5b64b995ca86031089415ff9e499871f97ba6b54dad04417df3ea2cb95c61d7c",
++    "org/apache/flink/connector/base/sink/writer/ElementConverter.class": "c222b5d51a3ecee378f45dea430d59dee55180e05e21483d14fbabcfc0fc3a2d",
++    "org/apache/flink/connector/base/sink/writer/RequestBuffer.class": "597789dd11740ffa001f328636c68467218fa5b41855a9419ad684ef6011ea6d",
++    "org/apache/flink/connector/base/sink/writer/RequestEntryWrapper.class": "2f99ee867ef7d72b328fd920821cfe96f6d19d6b2354c530add6faaba6d5ce90",
++    "org/apache/flink/connector/base/sink/writer/ResultHandler.class": "6953814c53dae3399a1477f6c84038345289823f177158fc500e710d28186bda",
++    "org/apache/flink/connector/base/sink/writer/SimpleBatchCreator.class": "254967aced5b7fbac855c3eaa23ecfa72356cced4633ef6f3a44779983263bae",
++    "org/apache/flink/connector/base/sink/writer/config/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$AsyncSinkWriterConfigurationBuilder.class": "906f327822fd773fa46ca80b9dab354ac3140e714a3af199629b956cb2b01c91",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$ConfigurationMaxBatchSize.class": "cb718ffa2a820bb3168136a256c6fa558bac96c9ecfa59793b6a325715f7c76e",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$ConfigurationMaxBatchSizeInBytes.class": "5ae12bc29a00da881ae8deb27ac01bf79a8c586e551b0e5ac137c058524ac661",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$ConfigurationMaxBufferedRequests.class": "57c6fd71af770e356b6d9faa19201c9a6ced963aae2b1c1fbbdf458bebf9c544",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$ConfigurationMaxInFlightRequests.class": "eacf8246e1260046495d0d7a9c1ce21bae6108ef9195a0a35c6fc43550909ccf",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$ConfigurationMaxRecordSizeInBytes.class": "7be00106c3d20657b8f1f396da6dc50fae7e91d67fc318880169174e3a308367",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration$ConfigurationMaxTimeInBufferMS.class": "a9b76a8da59f5dc8e11e62f492120b5f8e875e81c03174e5efbd70ef8c42f2bc",
++    "org/apache/flink/connector/base/sink/writer/config/AsyncSinkWriterConfiguration.class": "b1fbfbfe4c02a41d7ca6f4c9de923030f08c0a8c5ff1b6662db14a42bb4dd357",
++    "org/apache/flink/connector/base/sink/writer/strategy/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/sink/writer/strategy/AIMDScalingStrategy$AIMDScalingStrategyBuilder.class": "c98a3230f4ce50d7fc099e254b04068554ab415812ad7843cbddb7fffde778c8",
++    "org/apache/flink/connector/base/sink/writer/strategy/AIMDScalingStrategy.class": "034d12069a725e68282c80dc011ab70ad9fb5462f4866289a63efd6a92ee732a",
++    "org/apache/flink/connector/base/sink/writer/strategy/BasicRequestInfo.class": "14efceb04c096432441815d9de1ff62de0d4cb6877df55d7fc5d7d1a3b93d8df",
++    "org/apache/flink/connector/base/sink/writer/strategy/BasicResultInfo.class": "989654560e51f1b547747d47bf4210f2481ef5411aaa1bcbc01f15ec35156d1a",
++    "org/apache/flink/connector/base/sink/writer/strategy/CongestionControlRateLimitingStrategy$CongestionControlRateLimitingStrategyBuilder.class": "8e54b8c574cf25e02230593b6ad0c577efcc9326f98bd2bda7ed09ac3188bb02",
++    "org/apache/flink/connector/base/sink/writer/strategy/CongestionControlRateLimitingStrategy.class": "1cd34920b806752ad4ce1c92ecceae78f7e3c30b495047003cf670a4ee41a381",
++    "org/apache/flink/connector/base/sink/writer/strategy/NoOpScalingStrategy.class": "3fa6cb91df6924f0553ee8d4f60f7f3edc98e4a46bc48c0268a21879740305e9",
++    "org/apache/flink/connector/base/sink/writer/strategy/RateLimitingStrategy.class": "fa7da396b6a1a2746bb5338aa146438467f40890bdf9a3705c1d5b9d3acaec16",
++    "org/apache/flink/connector/base/sink/writer/strategy/RequestInfo.class": "f61f1d082f19f5a91c224985dfee8070471c650be72d7cd3e57dc2330fe9ac29",
++    "org/apache/flink/connector/base/sink/writer/strategy/ResultInfo.class": "2abfa6987cc884c63c3a6f2d2e6b9657dacc21743b990140ff76bf1cdbd7c606",
++    "org/apache/flink/connector/base/sink/writer/strategy/ScalingStrategy.class": "59c32c27b4e8ccee743af3e584c8d2d6acf13500fa20fe4c48095ccb65ac9874",
++    "org/apache/flink/connector/base/source/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/hybrid/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/hybrid/HybridSource$HybridSourceBuilder.class": "3e26be281c8f593c96b2538b8e5eaf153927a1fec937782cb25f185d77aa48e0",
++    "org/apache/flink/connector/base/source/hybrid/HybridSource$PassthroughSourceFactory.class": "a898949a42fede28699cd053a21153248b3979f42f8ef88b12638e7951f2bdfa",
++    "org/apache/flink/connector/base/source/hybrid/HybridSource$SourceFactory.class": "fbc5fc3673cd3df232855e5ff5c016a37cce2f8c71e3f62fae4bb11f463251d4",
++    "org/apache/flink/connector/base/source/hybrid/HybridSource$SourceListEntry.class": "acd7919707da1b7412f96e59958938ef73e58a8e6306f40b999f54a1986ce9d7",
++    "org/apache/flink/connector/base/source/hybrid/HybridSource$SourceSwitchContext.class": "568bad77b52dc264d866bf526476ffa6e679fe4f754231f8fb1a41868e3818ed",
++    "org/apache/flink/connector/base/source/hybrid/HybridSource.class": "6d70d7767bf4d1e407a6dc3f6b125051a9f2ce1ef6ca496d2d2d032bfdf16153",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceEnumeratorState.class": "9a5e5f1da3c2f3c142b65e3976f8e7420f8d3ca402b8329e9c567cbd432a1357",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceEnumeratorStateSerializer.class": "17a1ab8e02826acc5127c6a5eb7249c2cceaad34ce76fc64b38024571b3c7824",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceReader.class": "2359fc07ba7eb07a1c7b11609303895ffe8fd7fd1eee0e4e77f6042f6a1dc31a",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceSplit.class": "5c6412e8df0da22192d5bf976ae0fa8ea9d23ca63ee7e3f846dd04e89bc1430a",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceSplitEnumerator$1.class": "d81446d830e97d6ff0a0fc1469335a0bb82ab58b31cd28ffbf39c1286ffe1ae8",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceSplitEnumerator$SplitEnumeratorContextProxy.class": "7f940775b4e5a5f7234d1b812a49e5a12eecf43753fd1b1a0105ce7844c80188",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceSplitEnumerator.class": "d5a5c4ec4b765cf29e1a1ee72d187fa9763d979d669e4a835affb00dade5868a",
++    "org/apache/flink/connector/base/source/hybrid/HybridSourceSplitSerializer.class": "2ec7194600aaf8eb312bfd04040105ea31921301a4fc3eecb878a30ce156201a",
++    "org/apache/flink/connector/base/source/hybrid/SourceReaderFinishedEvent.class": "da8a2fcfc60e1c140e2374a56208d72ed5fde06f3dc2b5e095ea738be23df207",
++    "org/apache/flink/connector/base/source/hybrid/SwitchSourceEvent.class": "b0caf6b6cccc1738e27c9e5c228af9e8664aa19325fa5db79a7ef07a88b1240d",
++    "org/apache/flink/connector/base/source/hybrid/SwitchedSources.class": "73f0a7531a608c532d09aeb35c75c45d771353c83220bc790a63c03443d898d7",
++    "org/apache/flink/connector/base/source/reader/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/reader/RecordEmitter.class": "c73820f2bf479dfeea8cefaefff360c5a82c34ee04038b120de919d40c6de4fd",
++    "org/apache/flink/connector/base/source/reader/RecordEvaluator.class": "2565c52ce3cd7890cc4d3cdfe795d5ca59edb98f6030b9ec9cdcc7e49ee3747a",
++    "org/apache/flink/connector/base/source/reader/RecordsBySplits$Builder.class": "b75f71828b2b86a5528f1a6c6fcc9bdb31a751e0e59cf69507ec2f7665eea35c",
++    "org/apache/flink/connector/base/source/reader/RecordsBySplits.class": "d734d9f42451f08eb3145d022e0383f3b18cda7fb7c58b8ec8be1de03e83613a",
++    "org/apache/flink/connector/base/source/reader/RecordsWithSplitIds.class": "b2cb4d2ee0f91753bbfec209feb3f6d709d352c19a852b50ac13808f0389bef4",
++    "org/apache/flink/connector/base/source/reader/SingleThreadMultiplexSourceReaderBase.class": "908e1e7004ac815a69f08b0e8f313451280dcd3e235b2273c521a7eb42e7c02b",
++    "org/apache/flink/connector/base/source/reader/SourceReaderBase$RateLimitingSourceOutputWrapper.class": "b8922e9712c5dd3280dc6f3bf0c4ae37211662ebe0bc2b5f85e4a4ad2643e3c7",
++    "org/apache/flink/connector/base/source/reader/SourceReaderBase$SourceOutputWrapper.class": "62a2d84f99fec4fb985f782260f8d6e67d108e0b2e3282dcbb0306ff0d5e1381",
++    "org/apache/flink/connector/base/source/reader/SourceReaderBase$SplitContext.class": "785e401f013603a9c04365bd4d4d2f7d6793e89dd37c575a2f640dd4d764ec6b",
++    "org/apache/flink/connector/base/source/reader/SourceReaderBase.class": "c1c5f0c6a0210a275aa412d98ce5089a9272aa5660350703bd1ebd553898ea0b",
++    "org/apache/flink/connector/base/source/reader/SourceReaderOptions.class": "9a9d8b5a7da28ce3e35d60b0d9d1d4e6220713b15ff519e2568e0a4d42cf066d",
++    "org/apache/flink/connector/base/source/reader/fetcher/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/reader/fetcher/AddSplitsTask.class": "6f9e101d0367b042c288524150137d553136c195d4c27840048548f4fd675f71",
++    "org/apache/flink/connector/base/source/reader/fetcher/FetchTask.class": "a740c9559a1d949c2b096d0100e44f7e649e5890b5255c5ece6bd27c38181e9e",
++    "org/apache/flink/connector/base/source/reader/fetcher/PauseOrResumeSplitsTask.class": "b711acb96a6f7c5f37bdb3e1d52a06b091dc93f36bb72b36d25e510f88165d35",
++    "org/apache/flink/connector/base/source/reader/fetcher/RemoveSplitsTask.class": "cc63b43b99767e37f757a03967fdf0f1b9f923b2ae19197874235a4e8dfe6a79",
++    "org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.class": "24386057a2cb0c1a79652bc415ad598f07e7d8662d942f20e3dfadcac2a3cb11",
++    "org/apache/flink/connector/base/source/reader/fetcher/SplitFetcher$1.class": "ece5fbac6bc1635db40c03e354effe8ed1fbd05788fecda1fe53b21e9092751f",
++    "org/apache/flink/connector/base/source/reader/fetcher/SplitFetcher.class": "10d236344c50a8c2fc20977a1a6fd883090ba1b078d2a38d78da2e72a825c0c1",
++    "org/apache/flink/connector/base/source/reader/fetcher/SplitFetcherManager$1.class": "3d3fcae7baa72d55c1765e62fc4f2c05c80bf301f89715dd8fcce63ef694c03b",
++    "org/apache/flink/connector/base/source/reader/fetcher/SplitFetcherManager.class": "4fd3a0e6c9d726802624d1621c6432014af97af5658ea4d65147fcc2f96c6d57",
++    "org/apache/flink/connector/base/source/reader/fetcher/SplitFetcherTask.class": "28b0ff9d500810d0b79f9624277376dc4268284c0d73891bb94cce0537de80e0",
++    "org/apache/flink/connector/base/source/reader/splitreader/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/reader/splitreader/SplitReader.class": "42c0738488db7ff674afbce4c99758bcf41c7bd27e3f11fcfde840566cbf7bd3",
++    "org/apache/flink/connector/base/source/reader/splitreader/SplitsAddition.class": "62f33e2a7144b886fa0e6842c576836018fca4664f0ef2c91f5c5f3c759b48c3",
++    "org/apache/flink/connector/base/source/reader/splitreader/SplitsChange.class": "331a9ea70546f087cff15d3d1d9cadc89e7297364414b108fd51d0b9481f79fd",
++    "org/apache/flink/connector/base/source/reader/splitreader/SplitsRemoval.class": "6dd5c4f76708b949188743f3d80b693bbb79aafcbb05cae86dee6e3508ca4464",
++    "org/apache/flink/connector/base/source/reader/synchronization/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/reader/synchronization/FutureCompletingBlockingQueue$ConditionAndFlag.class": "d423ad9a87303dd11f36ea6d20e03eb81ff7b3eb664c0147cbee1694b887a907",
++    "org/apache/flink/connector/base/source/reader/synchronization/FutureCompletingBlockingQueue.class": "03ff24981cb2e467b699555fd3ac94820019b171ff573d743f064a0ccc95124c",
++    "org/apache/flink/connector/base/source/utils/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/source/utils/SerdeUtils.class": "45c8722771d5fb4205519e6c91b470a384d41d6623062fb6245874fa807351eb",
++    "org/apache/flink/connector/base/table/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/table/AsyncDynamicTableSinkFactory$AsyncDynamicSinkContext.class": "9c97b22bab6929ab822cb3b5c146f0ec758527aa3f25c39c05d649fca7f8955a",
++    "org/apache/flink/connector/base/table/AsyncDynamicTableSinkFactory.class": "599495c9bb4298d9d3c4c1b332b8ec2c8fb74e1e1d7aae7daa2c739919e528c4",
++    "org/apache/flink/connector/base/table/AsyncSinkConnectorOptions.class": "93029afb4bd2b474792df9e1b4dc86f8b746117b0eb51e60f87260098cd40662",
++    "org/apache/flink/connector/base/table/options/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/table/options/ConfigurationValidator.class": "0d89445ff17a4d72543e6471011a34d1b28449d2f5b62cc5f218793cacb3147c",
++    "org/apache/flink/connector/base/table/options/TableOptionsUtils.class": "6eb2b0d77bcb31747c6f11eeacc11b7b2a306d611552a74608d81ff82aa35767",
++    "org/apache/flink/connector/base/table/sink/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/table/sink/AsyncDynamicTableSink.class": "c89e5d375b46bbbb5c13a5cd71165a72b8a6fb8d4f3af9e4371f156f0d041eee",
++    "org/apache/flink/connector/base/table/sink/AsyncDynamicTableSinkBuilder.class": "c8a2c4a2188ea628dc702876fd77190659d5a8311c49275e6cb777f658244bb6",
++    "org/apache/flink/connector/base/table/sink/options/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/table/sink/options/AsyncSinkConfigurationValidator.class": "d6ad15b07c0a8f62628006cbfddac5250231e136fa72211c61fc14cdff77c9d1",
++    "org/apache/flink/connector/base/table/util/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "org/apache/flink/connector/base/table/util/ConfigurationValidatorUtil.class": "02eb5efb8cda5050e182799182cca2f9ed3ca6e3df8d97251bedaa25a54223c4"
++   },
++   "name": "flink-connector-base-2.4-SNAPSHOT.jar",
++   "sha256": "33877bf5dc4ab4c477adbcec33c58f53d9f9304ef6b63e1dbbb0d7cf8685ad4a"
++  }
++ ],
++ "revision": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b",
++ "runtime": {
++  "flink-connectors/flink-connector-base": {
++   "entries": [
++    {
++     "coordinates": "org.apache.flink:flink-shaded-force-shading:22.0",
++     "file": "flink-shaded-force-shading-22.0.jar",
++     "kind": "module",
++     "sha256": "9f56601e0055cfd0829366e40a1f75541439b89746f52732dd4cc48a5bfa6124"
++    }
++   ],
++   "own": [
++    "flink-connector-base-2.4-SNAPSHOT.jar"
++   ]
++  }
++ },
++ "step": "parent"
++}
+--- /dev/null
++++ b/verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-transplant.json
+@@ -0,0 +1 @@
++{"buildExit": 0, "case": "x1-flink-29386", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.6.jar", "sha256": "8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": []}, "errors": 1, "failing": ["org.apache.flink.connector.base.source.reader.fetcher.SplitFetcherManagerTest.testGetRunningFetcherSurvivesFetcherRemovalInToctouWindow"], "failures": 0, "landedClasses": ["org.apache.flink.connector.base.source.reader.fetcher.SplitFetcherManagerTest"], "reports": 1, "revision": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b", "skipped": 0, "step": "transplant", "tests": 11, "verdict": "fails"}

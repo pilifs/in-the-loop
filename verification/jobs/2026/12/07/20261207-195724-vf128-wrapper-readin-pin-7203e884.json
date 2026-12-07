@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-195724-vf128-wrapper-readin-pin-7203e884",
+  "title": "Pin the inputs of the setup vf128-wrapper-readiness",
+  "description": "The pin job of the setup request verification/setups/vf128-wrapper-readiness/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "vf128-wrapper-readiness"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "vf128-wrapper-readiness-pin",
+    "row": "pin",
+    "work": "7203e8845a73f7e09b83d459fafc7adba0188bdd9f60f36c48a5d1ce2166e9e0"
+  },
+  "submitted": {
+    "by": "setup orchestration acceptance",
+    "at": "2026-12-07T19:57:24+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/vf128-wrapper-readiness/request.json --run --out verification/setups/vf128-wrapper-readiness/pins.json --inputs c0dac4e1db96b6f41274aa701baaf7da108342cbba078692ceb57dcf739c924d"
+    }
+  ],
+  "outputs": [
+    "verification/setups/vf128-wrapper-readiness/pins.json"
+  ]
+}

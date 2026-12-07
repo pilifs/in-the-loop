@@ -1,0 +1,317 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "vf128-wrapper-readiness",
+  "created": "2026-12-07T19:57:24+00:00",
+  "title": "Verify Flink and Ratis readiness with the Maven distributions of their pinned revisions",
+  "askedBy": "setup orchestration acceptance",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "60m"
+  },
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "sources": [
+    {
+      "name": "flink",
+      "url": "https://github.com/apache/flink.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/flink.git"
+    },
+    {
+      "name": "ratis",
+      "url": "https://github.com/apache/ratis.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/ratis.git"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal, and Central's snapshot repository for a SNAPSHOT parent or BOM a pin may name), and each build tool distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "CT10_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "x1-flink-29386",
+      "source": "flink",
+      "pullRequest": "https://github.com/apache/flink/pull/29386",
+      "revisions": {
+        "parent": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b",
+        "fix": "f63fac7fed3ca011ee0c58958695a0af7697f832"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.9.16-46b94c5baad6a523"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://central.sonatype.com/repository/maven-snapshots/",
+          "https://maven.repository.redhat.com/ga/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "x1-flink-29386: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c5b8a56924ff6be2576351bc0714953b268791a617e865cfafccf042b31153d8",
+            "spec": {
+              "path": "verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json",
+              "sha256": "196ad7e9021231e89a1215025247e16ab706d6f585dd9a3eca2ff4895fe04bf5"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/flink",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json fix verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json parent verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json transplant verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-fix.json",
+              "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-fix.json",
+              "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-parent.json",
+              "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-parent.json",
+              "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "x3-ratis-1617",
+      "source": "ratis",
+      "pullRequest": "https://github.com/apache/ratis/pull/1617",
+      "revisions": {
+        "parent": "456f1ea49c39d2e0eda4358d50bec38b996b1e12",
+        "fix": "68d21674cc35df1078467ad19fe0975baa55b8cd"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.9.16-75e192fe55dc6b3c"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "builds",
+          "independent": true,
+          "timeout": 3600,
+          "title": "x3-ratis-1617: build the jars, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c5b8a56924ff6be2576351bc0714953b268791a617e865cfafccf042b31153d8",
+            "spec": {
+              "path": "verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json",
+              "sha256": "3093e7047e4042deea7649cee6045ec66baadacaaf1f685dc1d9823dff7cb613"
+            },
+            "build": "maven on JDK 21",
+            "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/ratis",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json fix verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json parent verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json transplant verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-fix.json",
+              "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-fix.json",
+              "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-parent.json",
+              "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-parent.json",
+              "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-wrapper-3.9.16-46b94c5baad6a523",
+      "kind": "maven-distribution",
+      "version": "3.9.16",
+      "as": "downloads/maven-wrapper-3.9.16-46b94c5baad6a523/apache-maven-3.9.16-bin.zip",
+      "wrapperOf": {
+        "source": "flink",
+        "revision": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b"
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
+      "sha256": "5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce"
+    },
+    {
+      "id": "maven-wrapper-3.9.16-75e192fe55dc6b3c",
+      "kind": "maven-distribution",
+      "version": "3.9.16",
+      "as": "downloads/maven-wrapper-3.9.16-75e192fe55dc6b3c/apache-maven-3.9.16-bin.zip",
+      "wrapperOf": {
+        "source": "ratis",
+        "revision": "456f1ea49c39d2e0eda4358d50bec38b996b1e12"
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip"
+    }
+  ]
+}

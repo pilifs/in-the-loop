@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760",
+  "title": "x3-ratis-1617: landed-tests on the prepared inputs",
+  "description": "A task of the setup vf128-wrapper-readiness (request verification/setups/vf128-wrapper-readiness/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4c3f979915840ea3229a85a7fe0f2454bc3846fc7208d41eb9e8d5ad58498c62.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "vf128-wrapper-readiness"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "x3-ratis-1617",
+  "batch": {
+    "id": "vf128-wrapper-readiness",
+    "row": "x3-ratis-1617-landed-tests",
+    "work": "4506b7601c8f25c54953aacb5ec8fb59fe5449702343a5b96ff8ad35529cbf63"
+  },
+  "submitted": {
+    "by": "setup orchestration acceptance",
+    "at": "2026-12-07T19:57:24+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "4c3f979915840ea3229a85a7fe0f2454bc3846fc7208d41eb9e8d5ad58498c62"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json fix verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json parent verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json transplant verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-fix.json",
+    "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-fix.json",
+    "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-parent.json",
+    "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-parent.json",
+    "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-transplant.json"
+  ]
+}

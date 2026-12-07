@@ -36,6 +36,15 @@ Extend `jobs/setup.py`, `jobs/readiness.py` and `jobs/pipeline.py` over a common
 
 Scope names to the forge and owner, retain project identity across renames, and bind reuse to exact pins, task definition, toolchain, declared reads and access. One writer stages and verifies a shared input before publishing it atomically. Readers lease that generation. Recover an abandoned lease against the runner’s attempt record and reject writes from the old holder. Writable builds get private copies or isolated views. Scope both discovery and reads to the worker’s access, including blind comparisons. Mount only declared inputs into the job sandbox. [Readiness and job isolation][jobs]
 
+Preserve the setup behavior introduced in `yyxwuskykszl` when moving inputs. Each revision uses its Maven wrapper when present, wrapperless cases use numeric version order, the root build contributes its JDK requirement, and a failed step keeps its named diagnostic. Replay transfer-10 before and after migrating the inputs.
+
+Use transfer-10 to exercise these storage decisions:
+
+- Give a resolution with all dependencies held and digest-verified a local path through admission. If it encounters a cache miss that needs the network, acquire shared download capacity before fetching. Show time waiting for that capacity separately in the batch view.
+- Map a project to the repositories that supply its inputs. For Vert.x, surface both `eclipse-vertx` and `vert-x3` at expansion with the applicable source approval. Discovering a mapping may propose a source; only the existing approval mechanism grants it.
+- Give rebuilt inputs their own manifest kind. Record each source repository, exact commit, build recipe, output digest and the historical artifact it substitutes for. Carry that qualification into the setup record and the domain evidence. Replay the Vert.x parent using the recorded source commits.
+- Store signing keys by fingerprint and source, and Maven and JDK distributions by exact release, platform and digest. Demonstrate recovery on an empty cache with the project's retained KEYS material, Maven 3.9.16 and JDK 26. Verifying the restored bytes preserves the original signature coverage and tool pins.
+
 ## 2. Put the durable map in Git and the machine inventory beside the runner
 
 Commit a small versioned storage policy describing each class, its owner, key format, allowed writers, archive requirement and release conditions. Have the normal producer add an immutable reference to its existing setup, case or job receipt for each durable artifact group. Record the logical role and key, producing revision/job/attempt, input or output digest, file count, bytes, access class and a safe reference to its private manifest or archive receipt. Project indexes can be rendered from those records. Per-case records let two agents land work independently.
