@@ -235,6 +235,55 @@
       }
     },
     {
+      "row": "t5-vertx-6112-landed-tests",
+      "override": {
+        "title": "t5-vertx-6112: landed-tests on the prepared inputs",
+        "case": "t5-vertx-6112",
+        "description": "A task of the setup concurrency-transfer-10 (request verification/setups/concurrency-transfer-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json fix verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json parent verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json transplant verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-fix.json",
+          "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/artifacts-fix.json",
+          "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-parent.json",
+          "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/artifacts-parent.json",
+          "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
       "row": "t5-vertx-6112-rebuilt-inputs",
       "override": {
         "title": "t5-vertx-6112: rebuilt-inputs on the prepared inputs",
