@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T10:30:40.548Z",
-  "duration_seconds": 1720377,
+  "ended": "2026-12-07T10:51:22.963Z",
+  "duration_seconds": 1721620,
   "stats": {
-    "turns": 629,
-    "api_calls": 6848,
-    "tool_calls": 5971,
+    "turns": 631,
+    "api_calls": 6852,
+    "tool_calls": 5973,
     "tool_errors": 49,
     "compactions": 23,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116005,
-      "output_tokens": 4439290,
-      "cache_read_input_tokens": 2313134568,
-      "cache_creation_input_tokens": 13514144
+      "input_tokens": 116017,
+      "output_tokens": 4439959,
+      "cache_read_input_tokens": 2313660882,
+      "cache_creation_input_tokens": 13515397
     }
   },
   "tools": {
-    "Bash": 5312,
+    "Bash": 5314,
     "SendMessage": 250,
     "Edit": 114,
     "Write": 81,
@@ -482,24 +482,24 @@
     {
       "index": 23,
       "started": "2026-12-07T10:25:21.207Z",
-      "ended": "2026-12-07T10:30:40.548Z",
-      "turns": 1,
-      "api_calls": 5,
+      "ended": "2026-12-07T10:51:22.963Z",
+      "turns": 3,
+      "api_calls": 9,
       "usage": {
-        "input_tokens": 12,
-        "output_tokens": 2579,
-        "cache_read_input_tokens": 531159,
-        "cache_creation_input_tokens": 115491
+        "input_tokens": 24,
+        "output_tokens": 3248,
+        "cache_read_input_tokens": 1057473,
+        "cache_creation_input_tokens": 116744
       },
-      "peak_context_tokens": 131119
+      "peak_context_tokens": 132372
     }
   ],
   "log": {
-    "sha256": "69079ea0d2b861201098e1194c7028bf970cef35a495e4511860cdfde69b29c7",
-    "bytes": 121042384,
-    "lines": 58521,
-    "gzip_bytes": 20606163,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/69079ea0d2b861201098e1194c7028bf970cef35a495e4511860cdfde69b29c7.jsonl.gz"
+    "sha256": "2d70e5e9e6316e4a4fa0d719999cdab10885a4e10da92bc314fa05b2cf266148",
+    "bytes": 121118645,
+    "lines": 58559,
+    "gzip_bytes": 20616125,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/2d70e5e9e6316e4a4fa0d719999cdab10885a4e10da92bc314fa05b2cf266148.jsonl.gz"
   },
   "subagents": [
     {
@@ -31759,6 +31759,30 @@
       "summary": "Put the setup record of pr-jackson-core-1825-0561784f4790-brief into its brief",
       "body": "The setup run pr-jackson-core-1825-0561784f4790-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/pr-jackson-core-1825-0561784f4790-brief.md and ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/pr-jackson-core-1825-0561784f4790-brief.md, for the domain agent.",
       "log_sha256": "69079ea0d2b861201098e1194c7028bf970cef35a495e4511860cdfde69b29c7"
+    },
+    {
+      "change_id": "ltktuxovrxzovrnmlxrknlxmxluqsqsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-0561784f4790-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "2d70e5e9e6316e4a4fa0d719999cdab10885a4e10da92bc314fa05b2cf266148"
+    },
+    {
+      "change_id": "yzyxlomtoknusutmplpzsqmqrvumrluq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-095055-pr-jackson-core-1825-review-8ec55ccb: passed: 1 passed step(s) in 1m03s, peak 900.1 MiB (estimated 3m00s, 3.0 GiB); 11 output file(s) changed Applied 11 output(s). Collected by the watcher of the pr-jackson-core-1825-0561784f4790-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "2d70e5e9e6316e4a4fa0d719999cdab10885a4e10da92bc314fa05b2cf266148"
+    },
+    {
+      "change_id": "yonpyqmzkzqsyomymyxrnwtrmvrywoun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-concurrency-proof-library on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-concurrency-proof-library`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "2d70e5e9e6316e4a4fa0d719999cdab10885a4e10da92bc314fa05b2cf266148"
     }
   ],
   "logs": {
@@ -32621,6 +32645,12 @@
       "lines": 38140,
       "gzip_bytes": 12839804,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/2d5b81ffa03c8f199e70c1af0990e7dcc6129e031bcf607ddecacd97eb3e969a.jsonl.gz"
+    },
+    "2d70e5e9e6316e4a4fa0d719999cdab10885a4e10da92bc314fa05b2cf266148": {
+      "bytes": 121118645,
+      "lines": 58559,
+      "gzip_bytes": 20616125,
+      "url": null
     },
     "2d880c8187c0ecb5eaa7ef48c34a1a70f48fe089833a751ccbb079c61c179390": {
       "bytes": 2097538,
