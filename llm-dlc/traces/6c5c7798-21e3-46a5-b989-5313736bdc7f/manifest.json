@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T22:22:37.490Z",
-  "duration_seconds": 1918511,
+  "ended": "2026-12-07T23:07:29.697Z",
+  "duration_seconds": 1921203,
   "stats": {
-    "turns": 3298,
-    "api_calls": 14289,
-    "tool_calls": 12500,
+    "turns": 3299,
+    "api_calls": 14295,
+    "tool_calls": 12505,
     "tool_errors": 128,
     "compactions": 33,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35558,
-      "output_tokens": 5727645,
-      "cache_read_input_tokens": 4611791155,
-      "cache_creation_input_tokens": 19449311
+      "input_tokens": 35572,
+      "output_tokens": 5731315,
+      "cache_read_input_tokens": 4614322229,
+      "cache_creation_input_tokens": 19455908
     }
   },
   "tools": {
-    "Bash": 11960,
+    "Bash": 11965,
     "SendMessage": 280,
     "Edit": 80,
     "ToolSearch": 40,
@@ -566,24 +566,24 @@
     {
       "index": 33,
       "started": "2026-12-07T16:14:22.186Z",
-      "ended": "2026-12-07T22:22:37.490Z",
-      "turns": 62,
-      "api_calls": 305,
+      "ended": "2026-12-07T23:07:29.697Z",
+      "turns": 63,
+      "api_calls": 311,
       "usage": {
-        "input_tokens": 736,
-        "output_tokens": 152687,
-        "cache_read_input_tokens": 77594512,
-        "cache_creation_input_tokens": 401000
+        "input_tokens": 750,
+        "output_tokens": 156357,
+        "cache_read_input_tokens": 80125586,
+        "cache_creation_input_tokens": 407597
       },
-      "peak_context_tokens": 419159
+      "peak_context_tokens": 425756
     }
   ],
   "log": {
-    "sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe",
-    "bytes": 222519151,
-    "lines": 129204,
-    "gzip_bytes": 35307662,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe.jsonl.gz"
+    "sha256": "941996bf10f346d6700604102ccd416e5578549a124bf251a2f2c73c7e1f449d",
+    "bytes": 222621833,
+    "lines": 129270,
+    "gzip_bytes": 35319669,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/941996bf10f346d6700604102ccd416e5578549a124bf251a2f2c73c7e1f449d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -37626,6 +37626,14 @@
       "summary": "Release round 1 of in-the-loop-concurrency-transfer-10",
       "body": "Each membership of round 1 of the brief in-the-loop-concurrency-transfer-10 (plan bf09d2bb5e39) has its record under llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
       "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "rrqmmwyuumnrovwlnvmvslypkvlovopu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-commons-pool-452-37d7e79a2a12-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "941996bf10f346d6700604102ccd416e5578549a124bf251a2f2c73c7e1f449d"
     }
   ],
   "logs": {
@@ -45926,6 +45934,12 @@
       "lines": 64655,
       "gzip_bytes": 16959617,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/93fe992e95920211703ae6a099e195d0d136fda63788b86aa048e8255be3ab77.jsonl.gz"
+    },
+    "941996bf10f346d6700604102ccd416e5578549a124bf251a2f2c73c7e1f449d": {
+      "bytes": 222621833,
+      "lines": 129270,
+      "gzip_bytes": 35319669,
+      "url": null
     },
     "9477e2bc2e1640a446f40025768b49e9d8107ae94ace5063ba80470b37a0d359": {
       "bytes": 106602156,

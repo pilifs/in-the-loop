@@ -12,29 +12,29 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T22:50:27.044Z",
-  "duration_seconds": 1764764,
+  "ended": "2026-12-07T23:11:12.225Z",
+  "duration_seconds": 1766009,
   "stats": {
-    "turns": 664,
-    "api_calls": 7328,
-    "tool_calls": 6433,
-    "tool_errors": 53,
+    "turns": 665,
+    "api_calls": 7380,
+    "tool_calls": 6483,
+    "tool_errors": 54,
     "compactions": 25,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 117093,
-      "output_tokens": 4918633,
-      "cache_read_input_tokens": 2441520165,
-      "cache_creation_input_tokens": 14568208
+      "input_tokens": 117203,
+      "output_tokens": 4954813,
+      "cache_read_input_tokens": 2458968911,
+      "cache_creation_input_tokens": 14639618
     }
   },
   "tools": {
-    "Bash": 5742,
+    "Bash": 5791,
     "SendMessage": 262,
     "Edit": 115,
     "Write": 89,
     "Read": 85,
-    "ToolSearch": 41,
+    "ToolSearch": 42,
     "AskUserQuestion": 25,
     "ListAgents": 19,
     "CronCreate": 13,
@@ -517,24 +517,24 @@
     {
       "index": 25,
       "started": "2026-12-07T22:28:20.600Z",
-      "ended": "2026-12-07T22:50:27.044Z",
-      "turns": 4,
-      "api_calls": 102,
+      "ended": "2026-12-07T23:11:12.225Z",
+      "turns": 5,
+      "api_calls": 154,
       "usage": {
-        "input_tokens": 204,
-        "output_tokens": 103531,
-        "cache_read_input_tokens": 21814116,
-        "cache_creation_input_tokens": 287844
+        "input_tokens": 314,
+        "output_tokens": 139711,
+        "cache_read_input_tokens": 39262862,
+        "cache_creation_input_tokens": 359254
       },
-      "peak_context_tokens": 299346
+      "peak_context_tokens": 370756
     }
   ],
   "log": {
-    "sha256": "e4a313493fbf9445b2aca92d81da7f6263895042b7c6ecf703b2edf533158507",
-    "bytes": 131232057,
-    "lines": 63152,
-    "gzip_bytes": 22375182,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e4a313493fbf9445b2aca92d81da7f6263895042b7c6ecf703b2edf533158507.jsonl.gz"
+    "sha256": "1f0eca2c0fe7a7b06ee6e28e187494e28f964a4be966dec933c8ea6f16ef98cf",
+    "bytes": 131841598,
+    "lines": 63559,
+    "gzip_bytes": 22448367,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/1f0eca2c0fe7a7b06ee6e28e187494e28f964a4be966dec933c8ea6f16ef98cf.jsonl.gz"
   },
   "subagents": [
     {
@@ -33274,6 +33274,22 @@
       "summary": "Release round 1 of in-the-loop-concurrency-transfer-10",
       "body": "Each membership of round 1 of the brief in-the-loop-concurrency-transfer-10 (plan bf09d2bb5e39) has its record under llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
       "log_sha256": "e4a313493fbf9445b2aca92d81da7f6263895042b7c6ecf703b2edf533158507"
+    },
+    {
+      "change_id": "mslmlunzrrsoxsxynzlvkkvuzxmtqnym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the queue's log a file a line and settle tool files' merge conflicts",
+      "body": "Two sessions that logged a queue change at once met as a conflict in llm-dlc/loops/queue.jsonl, which jj (having no merge drivers) left for a person: on 2026-12-07 at 22:14Z transfer-10's round staging and the watcher's `set holdAfter` did, from the same default working copy, and the watcher resolved it by hand. Each new line of the queue's log is now a file of its own, llm-dlc/loops/queue-journal/DAY/STAMP-DIGEST.json (the UTC time to the microsecond, after every name the folder has, then the line's SHA-256 prefix), so two appends add two different files and every merge of them is clean. queue.jsonl stays as frozen history, read first and never written again. queue_state.py is the log's one writer (a line is written beside the queue's state and moved into place, so no snapshot sees part of it; a transition's intent names its files, and an intent from before the change writes only the rows the log lacks) and its one reader (journal_rows, journal_lines, journal_bytes_at for a revision); brief_queue, round_handoff, review_candidates, retired, worker_view, finding_numbers, project_pr (submission_wrote, through the landing), queue_history (no argument: the whole log) and the step-1 replays read through it. A queue command's commit names the folder.\n\nNew llm-dlc/tools/merge_resolution.py owns the conflicts that need no judgment, for a landing and for a merge made by hand: `merge_resolution.py resolve [--dry-run] [--workspace PATH] [--json]` settles the generated trace files (sync.py regenerate; a session's manifest that a rebase left in conflict, which regenerate does not see as two lines', becomes the union of its two sides, and the rest is regenerated), lib/tests/costs.json (rendered again with test_costs.py estimate), the frozen queue.jsonl (both sides' new lines after what they share, in time order), verification/findings.md (each entry's section from the side that changed it; a section changed on both sides is left), the script inventory and the review candidates (rendered again), and lists anything else as real work, untouched, with the commit of each side that last changed it. landing.py takes its existing steps from the module (the conflict listing, submission_sides, the candidates page, the regeneration) with no change in behaviour; the new classes are the command's until the line writer (VF-121) uses them for every merge. The operating notes now say to run it after any hand merge or rebase.\n\nVerified. Acceptance, on real records: (1) the 22:14Z race replayed in a scratch repository with the real log's lines 688 and 689 (the agent's delegate, the watcher's set) from two working copies on one base: appended to queue.jsonl they conflict, as files of their own they merge with no conflict and the log reads both in time order. (2) The merge of the home path allowance as the watcher met it (ca8384f1 rebased onto 3b822164, which left the watcher's manifest 6c5c7798 in conflict), reproduced in a scratch workspace: `resolve` settled it with no conflict left; its manifest lists log 3693ed5297d3, the later snapshot the hand resolution (a9ab5247, the tip's side) dropped and vzrysuls listed again, and the twelve commits of the merge's side; it leaves out 107 earlier uploaded snapshots that no commit names, by trace_publication.union's rule, which every landing's regeneration has applied since 2026-12-03. (3) Two sides editing one line of a .py file: left in conflict, untouched, both sides' commits listed (test_merge_resolution). (4) queue_history.replay of the real log (696 lines) is identical read from the one file and read with the lines after line 0, 400 or 686 written by queue_state as files of their own. (5) test_landing (39), test_shared_working_copy and test_landing_timing pass unchanged but for the queue's commit now naming the folder. The step-1 workflow replays match (25 cases) with the seven commit paths recorded as an intended change in workflow-v1.json; events and states are unchanged. `test_costs.py run --changed` passes; estimate added only this change's rows; lint agrees.",
+      "log_sha256": "1f0eca2c0fe7a7b06ee6e28e187494e28f964a4be966dec933c8ea6f16ef98cf"
+    },
+    {
+      "change_id": "rrqmmwyuumnrovwlnvmvslypkvlovopu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-commons-pool-452-37d7e79a2a12-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "1f0eca2c0fe7a7b06ee6e28e187494e28f964a4be966dec933c8ea6f16ef98cf"
     }
   ],
   "logs": {
@@ -33865,6 +33881,12 @@
       "lines": 13339,
       "gzip_bytes": 5665771,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/1ea686718c0e8e3293be88f4219c1c8ff73c6e39b79b6ad029027c38b0356ef6.jsonl.gz"
+    },
+    "1f0eca2c0fe7a7b06ee6e28e187494e28f964a4be966dec933c8ea6f16ef98cf": {
+      "bytes": 131841598,
+      "lines": 63559,
+      "gzip_bytes": 22448367,
+      "url": null
     },
     "1f10373952388a573a454d5b7987027d8c2953482dc459d8d54bfa93566ad469": {
       "bytes": 47125563,
