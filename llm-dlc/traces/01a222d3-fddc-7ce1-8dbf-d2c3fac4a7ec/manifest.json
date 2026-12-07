@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T18:16:52.459Z",
-  "duration_seconds": 786662,
+  "ended": "2026-12-07T18:20:50.168Z",
+  "duration_seconds": 786900,
   "stats": {
     "turns": 70,
-    "api_calls": 2234,
-    "tool_calls": 4592,
-    "tool_errors": 125,
+    "api_calls": 2252,
+    "tool_calls": 4630,
+    "tool_errors": 129,
     "compactions": 6,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7212368,
-      "output_tokens": 1010580,
-      "cache_read_input_tokens": 679508864,
+      "input_tokens": 7226528,
+      "output_tokens": 1020071,
+      "cache_read_input_tokens": 682941952,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2406,
-    "exec": 2060,
+    "Bash": 2425,
+    "exec": 2079,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 10,
@@ -157,24 +157,24 @@
     {
       "index": 6,
       "started": "2026-12-07T18:07:23.821Z",
-      "ended": "2026-12-07T18:16:52.459Z",
+      "ended": "2026-12-07T18:20:50.168Z",
       "turns": 0,
-      "api_calls": 52,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 139740,
-        "output_tokens": 21035,
-        "cache_read_input_tokens": 5874816,
+        "input_tokens": 153900,
+        "output_tokens": 30526,
+        "cache_read_input_tokens": 9307904,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 169864
+      "peak_context_tokens": 191856
     }
   ],
   "log": {
-    "sha256": "296070e420e9784ba77aafcc01f59d9f85db0809a35568129f5ffcae9b61d9f9",
-    "bytes": 37848645,
-    "lines": 16883,
-    "gzip_bytes": 7384604,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/296070e420e9784ba77aafcc01f59d9f85db0809a35568129f5ffcae9b61d9f9.jsonl.gz"
+    "sha256": "a7d84a30a3a8207173c1585a3ec8dc5ab901cc38cfe5429ab4536e9f84049a7a",
+    "bytes": 38087947,
+    "lines": 17018,
+    "gzip_bytes": 7421813,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/a7d84a30a3a8207173c1585a3ec8dc5ab901cc38cfe5429ab4536e9f84049a7a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5017,6 +5017,22 @@
       "summary": "Keep standalone redaction diagnostics behind the policy owner",
       "body": "Give detection-store commands and the profiler their configured rules explicitly. Outgoing-question checks request only masked results from the same policy owner via standard input. This retains machine-specific literals, approvals and fail-closed handling without importing the publishing orchestrator into store code.",
       "log_sha256": "296070e420e9784ba77aafcc01f59d9f85db0809a35568129f5ffcae9b61d9f9"
+    },
+    {
+      "change_id": "rlmopttozklxknorymnrptoqrsmwzrnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 9 job(s)",
+      "body": "Outputs applied for 7 of the 9 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8: passed: 3 passed step(s) in 7m28s, peak 734.7 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2: passed: 3 passed step(s) in 4m00s, peak 3.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172: passed: 3 passed step(s) in 9m47s, peak 6.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78: passed: 3 passed step(s) in 2m18s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1: passed: 3 passed step(s) in 1m56s, peak 1.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261207-173201-resolve-9552c2c0497a-t2-pulsar-25988-bui: passed: 1 passed step(s) in 8m56s, peak 5.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-9e0bd7cbd53e-x3-ratis-1617-build: failed: 1 failed step(s) in 31.6s, peak 590.1 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261207-173201-resolve-cbd4a2699cf0-x1-flink-29386-buil: failed: 1 failed step(s) in 1m27s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261207-173201-resolve-ec3cd824651f-x2-lucene-15590-bui: passed: 1 passed step(s) in 4m18s, peak 3.6 GiB (estimated 1h00m, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "abab0293d2c2ec69a1094666270e6a2f630c2c159dc319923e6c0654cdf912f2"
+    },
+    {
+      "change_id": "rlqnrzpwtqowkvxzopsuwtzuorlvtzxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register review qualifiers on their shared evidence interfaces",
+      "body": "Select the registered collector and renderer for each supported shape. Move the pinned evidence, registration logic and frame controls below their consumers. All 25 command replays and selected tests passed after moving the synthetic protocol evidence hook to its consumer.",
+      "log_sha256": "a7d84a30a3a8207173c1585a3ec8dc5ab901cc38cfe5429ab4536e9f84049a7a"
     }
   ],
   "logs": {
@@ -5704,6 +5720,12 @@
       "gzip_bytes": 6808136,
       "url": null
     },
+    "a7d84a30a3a8207173c1585a3ec8dc5ab901cc38cfe5429ab4536e9f84049a7a": {
+      "bytes": 38087947,
+      "lines": 17018,
+      "gzip_bytes": 7421813,
+      "url": null
+    },
     "a8310fcdcd73966db088de6ace2cd58764ecf13b5ec46449a0e9a1a1f0e9e4b0": {
       "bytes": 16713579,
       "lines": 7746,
@@ -5721,6 +5743,12 @@
       "lines": 7012,
       "gzip_bytes": 2653133,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/ab7e310bd6b59ceed0a4d304fbbcb2c72af0228b39d25c31107e3992c8c01ef3.jsonl.gz"
+    },
+    "abab0293d2c2ec69a1094666270e6a2f630c2c159dc319923e6c0654cdf912f2": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "af6f6ede368bfbc0bfe1d08603b27902d38f07aaa050a180ce01db6727782711": {
       "bytes": 10152598,

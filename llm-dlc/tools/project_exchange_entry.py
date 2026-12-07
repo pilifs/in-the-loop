@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 import project_callback_entry as suffix
 from project_evidence import JobOutput, digest, job_setup, load, within
-from project_frame_transfer import PUBLIC_RELEASE_PROFILE as PROFILE, permission_graph, require, unchanged_controls
+from frame_evidence import PUBLIC_RELEASE_PROFILE as PROFILE, permission_graph, require, unchanged_controls
 from project_pr import Problem, folder
 
 ACTORS = "LR"
@@ -423,3 +423,8 @@ def render(result):
             "the original return at PC 27. Linkage, casts and frame allocation must succeed. In the full driver, the first unsupported "
             "operation is `java.lang.Thread.<init>()V` at PC 1 of `PoolPrefix$Other.<init>`. "
             f"[First strict failure]({result['publicEntry']['receipt']})", ""]
+
+
+from qualifier_registry import Qualifier
+
+QUALIFIER = Qualifier(PROFILE, attach, render, coverage_for_question)

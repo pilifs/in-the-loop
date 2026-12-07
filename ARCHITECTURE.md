@@ -129,6 +129,8 @@ Before adopting a queue writer, [the history comparison](llm-dlc/tools/queue_his
 
 Standalone diagnostics ask the trace CLI for its configured policy. The [policy client](llm-dlc/tools/policy_client.py) sends a question on standard input and receives masked findings. Detection-store administration and profiling use the configured redactor in the CLI process.
 
+The [review qualifier registry](llm-dlc/tools/project_qualifiers.py) names attach and render operations for each supported shape. The [frame entry registry](llm-dlc/tools/frame_qualifiers.py) adds coverage selection for callback and exchange entry. Collectors depend on these registrations; qualifiers consume pinned evidence directly.
+
 The [transfer budget](llm-dlc/tools/transfer_budget.py) owns host request slots and measurements. The archive and [reporting commands](llm-dlc/tools/transfers.py) use that primitive.
 
 The [queue state store](llm-dlc/tools/queue_state.py) owns the [versioned queue format](llm-dlc/tools/queue.schema.json), migration, lifecycle and hold transitions, the queue lock and concurrent saves. A prepared transition audit is reconciled with the state actually saved before the next write. The [settings reader](llm-dlc/tools/queue_settings.py) resolves per-entry settings across kinds and defaults.

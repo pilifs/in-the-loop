@@ -2,39 +2,19 @@
 from __future__ import annotations
 
 from collections import Counter
+from assessment_evidence import original_bytes, baseline, primary_outcome, paired_formal
 from pathlib import Path
 import json
 import os
 import re
 import subprocess
 
+from frame_evidence import CALLBACK_PROFILE, PUBLIC_RELEASE_PROFILE
+from frame_qualifiers import ENTRIES
+from review_conditions import setup_conditions
 import project_pr
 import project_routing
 from project_evidence import digest, load, within
-
-
-def original_bytes(root, revision, path):
-    if not re.fullmatch("[a-f0-9]{40}", revision):
-        raise project_pr.Problem("evidence reuse needs the full immutable repository commit")
-    source = subprocess.run(["git", "-C", str(root), "cat-file", "blob", revision + ":" + path.as_posix()],
-                            capture_output=True)
-    if source.returncode:
-        raise project_pr.Problem(f"prior evidence is unavailable at {revision[:12]} in {path}")
-    return source.stdout
-
-
-def baseline(root, pair, revision):
-    source_dir = project_pr.folder({k:v for k,v in pair.items() if k != "assessment"})
-    def read(name):
-        return original_bytes(root, revision, source_dir / name)
-    old = json.loads(read("comparison.json"))
-    if any(old.get(k) != pair.get(k) for k in ("url", "before", "after", "kind")):
-        raise project_pr.Problem("the requested evidence does not belong to both pinned revisions")
-    plan, report = read("plan.json"), read("review.json")
-    if json.loads(report).get("state") != "reported":
-        raise project_pr.Problem("the selected generation has no completed evidence review")
-    return source_dir, old, json.loads(plan), json.loads(report), {"commit": revision, "case": str(source_dir),
-                      "planSha256": digest(plan), "reviewSha256": digest(report)}
 
 
 def recover_inputs(root, pair, revision):
@@ -117,15 +97,6 @@ def evidence_class(subject):
             "runtime-deployment": "downstream runtime observation"}.get(subject, "unknown")
 
 
-def primary_outcome(questions, covered="established"):
-    verdicts = {q["verdict"] for q in questions if q["role"].lower() == "intent"}
-    if verdicts == {"established"}:
-        return covered
-    if verdicts == {"refuted"}:
-        return "refuted"
-    return "partial" if "established" in verdicts else "open"
-
-
 def question_result(claim, subject, old_dir, directory):
     def link(path):
         return os.path.relpath(within(old_dir, path), directory)
@@ -181,8 +152,7 @@ def question_result(claim, subject, old_dir, directory):
             "firstOperation": first_operation}
 
 
-def collect(root, pair, plan, routing, view):
-    import project_review
+def collect(root, pair, plan, routing, view, *, collect_original):
     directory = root / project_pr.folder(pair)
     previous, old, _, stored, reference = baseline(root, pair, plan["reuse"]["commit"])
     if reference != plan["reuse"] or plan != register(root, pair, routing, reference["commit"]):
@@ -190,7 +160,7 @@ def collect(root, pair, plan, routing, view):
     origin = root / previous
     if digest((origin / "plan.json").read_bytes()) != reference["planSha256"]:
         raise project_pr.Problem("restore the selected original plan before requalifying its receipts")
-    reopened = project_review.collect(root, old, view)
+    reopened = collect_original(root, old, view)
     if reopened["state"] != "reported" or reopened["claims"] != stored["claims"]:
         raise project_pr.Problem("the reopened collector evidence does not reproduce the pinned prior claims")
     known = {a["job"]:a for a in stored["attempts"]}
@@ -311,8 +281,7 @@ def render(review, directory=Path(".")):
         lines.append(f"| {row['subject']} | {row['consumer']} | {row['method']} |")
     if review.get("changedExecutableMethods",{}).get("basis") == "complete pinned source difference":
         lines += ["", "The complete source difference has zero executable method edits. [Pinned blobs](routing.json)"]
-    import project_review
-    if conditions := project_review.setup_conditions(review, directory):      # what the setup this assessment rests on turned off, edited or rebuilt
+    if conditions := setup_conditions(review, directory):      # what the setup this assessment rests on turned off, edited or rebuilt
         lines += ["", *conditions[:-1]]
     lines += protocol_lines(review)
     if inspection := review.get("bytecodeInspection"):
@@ -415,16 +384,6 @@ def render(review, directory=Path(".")):
     if review.get("evidenceNotes"):
         lines += ["[Scope and remaining obligations](evidence-notes.md)", ""]
     return "\n".join(lines)
-
-
-def paired_formal(claim, formal):
-    if (claim.get("formalRelation") != "same-property" or claim.get("role", "").lower() == "control"
-            or set(formal) != {"parent","fix"}):
-        return False
-    left, right = formal["parent"], formal["fix"]
-    return (all(f.get("status") == "established" and f.get("receipt") for f in (left,right))
-            and all(k in left and k in right and left[k] == right[k] for k in ("assert","assume","bounds","checkedEntry","jdk"))
-            and bool(left["checkedEntry"]) and bool(left["assert"]) and bool(left["bounds"]) and bool(left["jdk"]))
 
 
 def finite_return_verdicts(claim, control):
@@ -545,11 +504,7 @@ def subject_evidence(directory, routing, review):
                     and transfer.get("publicEntry") == q["publicEntry"]
                     and transfer.get("receipt") and transfer["receipt"] == q["sides"].get("fix", {}).get("receipt")):
                 if transfer.get("byClaim"):
-                    from project_frame_transfer import PUBLIC_RELEASE_PROFILE
-                    if transfer.get("profile") == PUBLIC_RELEASE_PROFILE:
-                        from project_exchange_entry import coverage_for_question
-                    else:
-                        from project_callback_entry import coverage_for_question
+                    coverage_for_question = ENTRIES[PUBLIC_RELEASE_PROFILE if transfer.get("profile") == PUBLIC_RELEASE_PROFILE else CALLBACK_PROFILE].coverage
                     counts = coverage_for_question(transfer, q)
                 elif transfer.get("claim") == q["id"] and transfer.get("scope") == q["conditionalScope"]:
                     counts = transfer.get("coverage")

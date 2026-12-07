@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime
+from project_qualifiers import QUALIFIERS
+from review_conditions import relative, setup_conditions
 import json
 import os
 from pathlib import Path
@@ -17,10 +19,6 @@ import build
 import result_format
 import project_routing
 import review_findings
-
-
-def relative(path, directory):
-    return os.path.relpath(path, directory)
 
 
 def verify_target(directory, row, plan, handoff, job):
@@ -310,7 +308,7 @@ def collect(root, pair, view):
         import project_assessment
         if not routing or not pair.get("assessment"):
             raise Problem("prior evidence requires a separately registered reassessment")
-        reviewed = project_assessment.collect(root, pair, plan, routing, view)
+        reviewed = project_assessment.collect(root, pair, plan, routing, view, collect_original=collect)
         from project_observations import attach, attach_inspection
         attach(root, pair, reviewed, view)
         attach_inspection(root, pair, reviewed, view)
@@ -561,27 +559,6 @@ def collect(root, pair, view):
             "questions": plan.get("questions", []), "priorWork": plan.get("priorWork")}
 
 
-def setup_conditions(review, directory=Path(".")):
-    """The lines a review says of the setup it rests on, in the review itself: where the setup turned the project's own
-    verification off, edited its build files, or built against an input that is a reconstruction. Until 2026-12-03
-    only the setup record said them (guided-java-pr-calibration-10 J11, J13), and a reader of the review saw none."""
-    rows = [(task, condition) for task in (review.get("setup") or {}).get("tasks") or [] for condition in task.get("conditions") or []]
-    if not rows:
-        return []
-    lines, seen = ["**Setup conditions**", ""], set()
-    for task, condition in rows:
-        key = (condition.get("kind"), condition.get("what"))
-        sides = sorted({c.get("side") for t, c in rows if (c.get("kind"), c.get("what")) == key and c.get("side")})
-        if key in seen:
-            continue
-        seen.add(key)
-        where = "" if sides in ([], ["both"]) else f" at the {' and the '.join(sides)}"
-        by = f" ({', '.join(condition['by'])})" if condition.get("by") else ""
-        receipt = f" [Setup receipt]({relative(task['receipt'], directory)})" if task.get("receipt") else ""
-        lines.append(f"- `{task['task']}`{where}: {condition['what']}{by}.{receipt}")
-    return [*lines, ""]
-
-
 def setup_mappings(review):
     """The lines a review says of a setup that serves a task of the plan under another name (`jobs/setup.py map`):
     which task serves which, who said so and why. The gate held the serving task's own receipt to the plan's role."""
@@ -632,7 +609,7 @@ def render(review, directory=Path(".")):
     lines = ["# Proof Workflow review", "", review["summary"], ""]
     own = review_findings.own_question(review)
     lines += review_findings.headline(review)
-    from project_consumer import render as consumer_lines
+    consumer_lines = QUALIFIERS["consumer"].render
     lines += consumer_lines(review.get("consumerEvidence"))
     if review.get("previousAssessment"):
         lines += [f"[Previous assessment]({review['previousAssessment']})", ""]
@@ -665,10 +642,10 @@ def render(review, directory=Path(".")):
     if model := protocol_lines(review):
         lines += [*model, ""]
     if transfer := review.get("conditionalFrameTransfer"):
-        from project_frame_transfer import render as frame_lines
+        frame_lines = QUALIFIERS["frameQuestion"].render
         lines += frame_lines(transfer)
     if histories := review.get("permissionHistories"):
-        from project_permission_history import render as history_lines
+        history_lines = QUALIFIERS["permissionHistory"].render
         lines += history_lines(histories)
         if review.get("subjectIndex"):
             lines += [f"[Claims and evidence by changed subject]({review['subjectIndex']})", ""]
@@ -978,13 +955,13 @@ def publish_current(root, pair, view):
     # What the review found, each finding with the id it keeps however often the review is published. The list of
     # candidates for the register of upstream defects reads the claims themselves and comes to the same findings
     # (review_candidates.py): these are the record's own copy, for a reader of the record alone.
-    from project_consumer import attach as attach_consumer
+    attach_consumer = QUALIFIERS["consumer"].attach
     attach_consumer(root, pair, review, view)
     if plan.get("route", {}).get("frameQuestion") and review.get("qualifiedQuestions"):
-        from project_frame_transfer import attach as attach_frame_transfer
+        attach_frame_transfer = QUALIFIERS["frameQuestion"].attach
         attach_frame_transfer(root, pair, review, view)
     if plan.get("route", {}).get("permissionHistory") and review.get("qualifiedQuestions"):
-        from project_permission_history import attach as attach_histories
+        attach_histories = QUALIFIERS["permissionHistory"].attach
         attach_histories(root, pair, review, view)
         review["subjectIndex"] = "subject-evidence.json"
         write(directory / review["subjectIndex"], project_assessment.subject_evidence(directory, review["routing"], review))

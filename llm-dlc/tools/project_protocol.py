@@ -1,4 +1,6 @@
 """Qualify a bounded TLC exploration independently of claims about the implementation."""
+from assessment_evidence import original_bytes
+from project_registration import attach_registration
 import json
 import re
 import sys
@@ -95,8 +97,6 @@ def exploration(spec, output, dump, code):
 
 def original_readbacks(root, directory, req, check, source, view):
     """Compare a registered scalar in a reachable state with a named field of a prior public return."""
-    from project_assessment import original_bytes
-    from project_observations import attach_registration
     import os
     import project_routing
     ref = req["ordinaryControls"]
@@ -145,7 +145,6 @@ def original_readbacks(root, directory, req, check, source, view):
 
 
 def attach(root, pair, review, view):
-    from project_assessment import original_bytes
     directory = root / project_pr.folder(pair)
     registration = directory / "protocol-question.json"
     if not registration.is_file():

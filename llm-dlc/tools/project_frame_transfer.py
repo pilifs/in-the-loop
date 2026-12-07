@@ -3,6 +3,8 @@ from collections import Counter
 from dataclasses import asdict
 from io import BytesIO
 from itertools import product
+from frame_qualifiers import ENTRIES
+from frame_evidence import require, permission_graph, unchanged_controls
 import json
 import os
 from pathlib import Path
@@ -14,17 +16,7 @@ from project_protocol import scalar_states, slot_permission
 from slot_permission import ACTIONS, State
 
 
-PROFILE = "compiled-pool-link-transfer/v1"
-SCOPE = "two compiled steps from the registered post-exchange entry, sequentially consistent"
-EXCHANGE_PROFILE = "compiled-pool-link-transfer/v2"
-EXCHANGE_SCOPE = "three compiled steps from the two registered atomic call sites, sequentially consistent"
-CALLBACK_PROFILE = "compiled-double-release-entry/v1"
-PUBLIC_RELEASE_PROFILE = "compiled-public-release-entry/v1"
-
-
-def require(condition, reason):
-    if not condition:
-        raise Problem(reason)
+from frame_evidence import (PROFILE, SCOPE, EXCHANGE_PROFILE, EXCHANGE_SCOPE, CALLBACK_PROFILE, PUBLIC_RELEASE_PROFILE)
 
 
 def indexed_prefixes(records, paths):
@@ -36,13 +28,6 @@ def indexed_prefixes(records, paths):
         indexed[tuple(path)] = record
     require(len(records) == len(indexed) and set(indexed) == set(paths), "missing, repeated or extra actor-labelled prefix")
     return indexed
-
-
-def permission_graph(dump, cover):
-    model_rows = scalar_states(dump)
-    require(slot_permission.check(model_rows) == cover, "the registered permission cover differs from its complete dump")
-    return {(r["previous"], r["action"]): State(*(r[k] for k in State._fields))
-            for r in model_rows if r["action"] >= 0}
 
 
 def check_marked_cases(packet, dump, question, cover):
@@ -112,26 +97,6 @@ def check_marked_cases(packet, dump, question, cover):
         counts["rejectedMarkSubstitutions"] += "same-pool-mark" in faults
         counts["rejectedOmittedEdges"] += 1
     return dict(counts)
-
-
-def unchanged_controls(question, claim, review, job):
-    controls = question["independentControls"]
-    eligible = set(review["environmentAdmission"]["eligible"])
-    require(isinstance(controls, list) and controls and len(set(controls)) == len(controls)
-            and claim["control"] == question["control"] and claim["control"] in controls
-            and claim["id"] not in controls and {claim["id"], *controls} <= eligible,
-            "a conditional proof needs separate admitted controls including the registered control")
-    claims = {c["id"]: c for c in review["claims"]}
-    for ident in controls:
-        control = claims.get(ident, {})
-        paired = control.get("paired") or {}
-        expected = control.get("expected") or {}
-        sides = control.get("sides") or {}
-        require(control.get("role", "").lower() == "control" and paired.get("status") == "established"
-                and paired.get("job") == job and set(expected) == set(sides) == {"parent", "fix"}
-                and expected["parent"] == expected["fix"]
-                and all(sides[s]["conclusion"] == "matched" and sides[s]["observation"] == expected[s] for s in sides),
-                "unchanged control is open: " + ident)
 
 
 def exchange_rows(case, question, release, occupied, pool):
@@ -457,13 +422,9 @@ def attach(root, pair, review, view):
     if not config:
         return
     question = load(within(directory, config))
-    if question.get("schema") in (CALLBACK_PROFILE, PUBLIC_RELEASE_PROFILE):
-        if question["schema"] == PUBLIC_RELEASE_PROFILE:
-            from project_exchange_entry import attach as attach_two_releases
-        else:
-            from project_callback_entry import attach as attach_two_releases
+    if qualifier := ENTRIES.get(question.get("schema")):
         try:
-            attach_two_releases(root, pair, review, view, question, within(directory, config))
+            qualifier.attach(root, pair, review, view, question, within(directory, config))
         except (KeyError, IndexError, TypeError, StopIteration, BadZipFile, OSError) as exc:
             raise Problem(f"incomplete collected callback-entry proof: {exc}") from exc
         return
@@ -504,12 +465,8 @@ def attach(root, pair, review, view):
 def render(result):
     if not result:
         return []
-    if result.get("profile") == PUBLIC_RELEASE_PROFILE:
-        from project_exchange_entry import render as render_public_release
-        return render_public_release(result)
-    if result.get("profile") == CALLBACK_PROFILE:
-        from project_callback_entry import render as render_callback
-        return render_callback(result)
+    if qualifier := ENTRIES.get(result.get("profile")):
+        return qualifier.render(result)
     coverage = result["coverage"]
     if result.get("profile") == EXCHANGE_PROFILE:
         lines = [
@@ -554,3 +511,8 @@ def render(result):
         f"Deriving the entry from the public caller remains **{result['publicEntry']['status']}**. "
         f"{result['publicEntry']['firstOperation']} [First public-entry stop]({result['publicEntry']['receipt']})", "",
     ]
+
+
+from qualifier_registry import Qualifier
+
+QUALIFIER = Qualifier("frameQuestion", attach, render)
