@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T19:45:34.146Z",
-  "duration_seconds": 791984,
+  "ended": "2026-12-07T19:54:43.578Z",
+  "duration_seconds": 792534,
   "stats": {
-    "turns": 73,
-    "api_calls": 2409,
-    "tool_calls": 4937,
+    "turns": 74,
+    "api_calls": 2426,
+    "tool_calls": 4976,
     "tool_errors": 134,
     "compactions": 6,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7384264,
-      "output_tokens": 1105244,
-      "cache_read_input_tokens": 730834944,
+      "input_tokens": 7429175,
+      "output_tokens": 1112438,
+      "cache_read_input_tokens": 738065792,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2574,
-    "exec": 2226,
+    "Bash": 2597,
+    "exec": 2242,
     "wait": 74,
     "apply_patch": 41,
     "sleep": 10,
@@ -160,24 +160,24 @@
     {
       "index": 6,
       "started": "2026-12-07T18:07:23.821Z",
-      "ended": "2026-12-07T19:45:34.146Z",
-      "turns": 3,
-      "api_calls": 227,
+      "ended": "2026-12-07T19:54:43.578Z",
+      "turns": 4,
+      "api_calls": 244,
       "usage": {
-        "input_tokens": 311636,
-        "output_tokens": 115699,
-        "cache_read_input_tokens": 57200896,
+        "input_tokens": 356547,
+        "output_tokens": 122893,
+        "cache_read_input_tokens": 64431744,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 422973
+      "peak_context_tokens": 473549
     }
   ],
   "log": {
-    "sha256": "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b",
-    "bytes": 40486711,
-    "lines": 18249,
-    "gzip_bytes": 7833558,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b.jsonl.gz"
+    "sha256": "a284bf7bdb3ed30a8b4705fef771bcd36441392920f4eeab5497043bbb4c49c2",
+    "bytes": 41118575,
+    "lines": 18373,
+    "gzip_bytes": 7981986,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/a284bf7bdb3ed30a8b4705fef771bcd36441392920f4eeab5497043bbb4c49c2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5246,6 +5246,14 @@
       "log_sha256": "cd1ed0757c2a3494e6fc0fc0e7b3122d28e5dbb804e05bce6f0d68980ee9ac99"
     },
     {
+      "change_id": "xnkwsuousrknmvswvrlptxnwxullorvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for Vert.x's landed-tests on its rebuilt inputs and record RxJava's readiness for concurrency-transfer-10 (verification pending)",
+      "body": "RxJava's readiness (receipt 4e5175f25385, job 20261206-023956-concurrency-transfer-t3-rxjava-8405-lande-06aaeb39) passed at tests-run on Temurin 26: the one test of the landed class SubscriptionArbiterIsolatedTest, the brief's public oracle for T3, executed offline at the fix; the parent side is build-only because the parent has no copy of the class (judgment J16). Vert.x's rebuilt inputs (receipt 58d362942eea, job ...-t5-vertx-6112-rebuil-4d70a6e0) passed: vertx-dependencies at 03669e5e384e and vertx-codegen at 81dcd0f8d383 are rebuilt into one kept tree of 24 files, a reconstruction from their own repositories, not what Vert.x published.\n\nsetup.py tasks, run again once the rebuild's receipt was ready, wrote Vert.x's landed-tests on that tree (operation 456cc9f17411, at builds as J8 set). The submitted manifest kept the batch's other ten jobs and wrote job 20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0, superseding 39650ff7, which was withheld for the missing 5.1.0-SNAPSHOT. The setup record and its page were rewritten with setup.py record --into: 11 tasks asked, 8 ready, 3 not ready (Vert.x landed-tests pending; Flink and Ratis withheld under J13), 16 judgments.",
+      "log_sha256": "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b"
+    },
+    {
       "change_id": "kvyptlukxtuozyqyrwqwovvtsyxwulvq",
       "commit_id": null,
       "immutable": false,
@@ -5278,20 +5286,20 @@
       "log_sha256": "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b"
     },
     {
-      "change_id": "xnkwsuousrknmvswvrlptxnwxullorvl",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Ask for Vert.x's landed-tests on its rebuilt inputs and record RxJava's readiness for concurrency-transfer-10 (verification pending)",
-      "body": "RxJava's readiness (receipt 4e5175f25385, job 20261206-023956-concurrency-transfer-t3-rxjava-8405-lande-06aaeb39) passed at tests-run on Temurin 26: the one test of the landed class SubscriptionArbiterIsolatedTest, the brief's public oracle for T3, executed offline at the fix; the parent side is build-only because the parent has no copy of the class (judgment J16). Vert.x's rebuilt inputs (receipt 58d362942eea, job ...-t5-vertx-6112-rebuil-4d70a6e0) passed: vertx-dependencies at 03669e5e384e and vertx-codegen at 81dcd0f8d383 are rebuilt into one kept tree of 24 files, a reconstruction from their own repositories, not what Vert.x published.\n\nsetup.py tasks, run again once the rebuild's receipt was ready, wrote Vert.x's landed-tests on that tree (operation 456cc9f17411, at builds as J8 set). The submitted manifest kept the batch's other ten jobs and wrote job 20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0, superseding 39650ff7, which was withheld for the missing 5.1.0-SNAPSHOT. The setup record and its page were rewritten with setup.py record --into: 11 tasks asked, 8 ready, 3 not ready (Vert.x landed-tests pending; Flink and Ratis withheld under J13), 16 judgments.",
-      "log_sha256": "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b"
-    },
-    {
       "change_id": "xzyzmxurwzxxnplvxsmtpmysoutynoro",
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
       "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b"
+    },
+    {
+      "change_id": "pukotryvkqrlnunqloltztpmunvnyrvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261206-023956-concurrency-transfer-pin-027311b9: passed: 1 passed step(s) in 4.6s, peak 1.1 GiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "a284bf7bdb3ed30a8b4705fef771bcd36441392920f4eeab5497043bbb4c49c2"
     }
   ],
   "logs": {
@@ -5977,6 +5985,12 @@
       "bytes": 29639249,
       "lines": 12761,
       "gzip_bytes": 5902656,
+      "url": null
+    },
+    "a284bf7bdb3ed30a8b4705fef771bcd36441392920f4eeab5497043bbb4c49c2": {
+      "bytes": 41118575,
+      "lines": 18373,
+      "gzip_bytes": 7981986,
       "url": null
     },
     "a3935e64cf0b022af50849fc42357dad4ba664a94f05d87eeff612900a725ab8": {
