@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -390,21 +391,33 @@ def read_exchange():
             "usage": receipt["usage"], **exchange_fixture(folder, replay=True)}
 
 
-def read_guarded_delivery():
-    """Authenticate the original JVM, class archive and both endpoints before reporting the bridge."""
-    receipt, files = verified_collection(read(HERE / "round-6/callback-job.json"))
+def read_compiled_fixture(index, record_dir, class_file, checker):
+    """Authenticate both collector steps and the original class, JVM and checked result before replay."""
+    receipt, files = verified_collection(read(HERE / index))
     example = ROOT / "examples/650-reference-array-atomics"
-    folder = example / "records/guarded-delivery" / receipt["id"]
-    if (set(files.values()) != {folder / n for n in ("classes.zip", "jvm.txt", "result.json")}
+    folder = example / "records" / record_dir / receipt["id"]
+    script = example / "controls" / checker
+    output = str(folder.parent.relative_to(ROOT) / "$VERIFY_JOB_ID")
+    command = ["python3", str(script.relative_to(ROOT))]
+    steps = [shlex.split(s["run"]) for s in receipt["job"]["spec"]["steps"] if s.get("phase") == "proof"]
+    if (set(files.values()) != {folder / n for n in (class_file, "jvm.txt", "result.json")}
             or receipt["status"] != "passed" or receipt["fulfillment"]["state"] != "fulfilled"
-            or [s["status"] for s in receipt["steps"]] != ["passed", "passed"]):
-        raise ValueError("the guarded delivery needs the fulfilled JVM and retained-class steps")
+            or [s["status"] for s in receipt["steps"]] != ["passed", "passed"]
+            or steps != [[*command, output], [*command, "--replay", output]]):
+        raise ValueError("the compiled fixture needs its registered JVM and retained-class replay steps")
     sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
     import case_helpers
 
-    checker = case_helpers.load(example / "controls/check_guarded_delivery.py")
     return {"job": receipt["id"], "source": receipt["sourceCommit"], "outputs": len(files),
-            "usage": receipt["usage"], **checker.run(folder, replay=True)}
+            "usage": receipt["usage"], **case_helpers.load(script).run(folder, replay=True)}
+
+
+def read_guarded_delivery():
+    return read_compiled_fixture("round-6/callback-job.json", "guarded-delivery", "classes.zip", "check_guarded_delivery.py")
+
+
+def read_exchange_entry():
+    return read_compiled_fixture("round-7/entry-job.json", "exchange-entry", "ExchangeEntry.class.gz", "check_exchange_entry.py")
 
 
 def sealed_project_attempt(report):
@@ -898,6 +911,9 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--read-public-exchange-entry"]:
+        print(json.dumps(read_exchange_entry(), indent=2))
+        return
     if sys.argv[1:] == ["--read-round-6"]:
         print(json.dumps(read_round_six(), indent=2))
         return
