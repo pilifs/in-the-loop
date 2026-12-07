@@ -32969,6 +32969,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6"
+    },
+    {
+      "change_id": "ttrtmlnmsrzorqkrwqlzlwotzmoulzvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold in-the-loop-proof-storage-current-drive in the dead-letter list",
+      "body": "in-the-loop-proof-storage-current-drive stays in the brief queue's dead-letter list whatever the line does: Started out of the user's order at 20:52:13Z and interrupted by the watcher at 20:53:49Z: the queue passed the turn on when transfer-10's domain-start failed for want of a landing (the setup's last commit), but the user's order (2026-12-07 ~20:25Z, relayed by the advisor) keeps transfer-10's turn through its proving, and holds this entry until the user's setup-enhancements phase 1 (jobs/readiness.py, jobs/template.py) has landed, since it edits the same jobs/ files. Its uncommitted work (jobs/storage_inventory.py and one unsubmitted job) is kept in a side commit in foundation-domain-streams. The user releases it.. `brief_queue.py release in-the-loop-proof-storage-current-drive` ends the hold.",
+      "log_sha256": "24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6"
     }
   ],
   "logs": {

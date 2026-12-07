@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T20:52:08.705Z",
-  "duration_seconds": 795979,
+  "ended": "2026-12-07T20:55:26.800Z",
+  "duration_seconds": 796177,
   "stats": {
     "turns": 74,
-    "api_calls": 2641,
-    "tool_calls": 5395,
+    "api_calls": 2652,
+    "tool_calls": 5413,
     "tool_errors": 147,
     "compactions": 7,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7694697,
-      "output_tokens": 1213837,
-      "cache_read_input_tokens": 796647296,
+      "input_tokens": 7700365,
+      "output_tokens": 1216449,
+      "cache_read_input_tokens": 799518464,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2801,
-    "exec": 2448,
-    "wait": 83,
+    "Bash": 2809,
+    "exec": 2457,
+    "wait": 84,
     "apply_patch": 41,
     "sleep": 10,
     "followup_task": 4,
@@ -174,24 +174,24 @@
     {
       "index": 7,
       "started": "2026-12-07T20:11:00.599Z",
-      "ended": "2026-12-07T20:52:08.705Z",
+      "ended": "2026-12-07T20:55:26.800Z",
       "turns": 0,
-      "api_calls": 168,
+      "api_calls": 179,
       "usage": {
-        "input_tokens": 214231,
-        "output_tokens": 66776,
-        "cache_read_input_tokens": 33930240,
+        "input_tokens": 219899,
+        "output_tokens": 69388,
+        "cache_read_input_tokens": 36801408,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 283415
+      "peak_context_tokens": 290882
     }
   ],
   "log": {
-    "sha256": "1ca02228ea7f9364fd1da50900f082315ba6beabdfe1d9b26d9f961cb2306185",
-    "bytes": 44877893,
-    "lines": 19997,
-    "gzip_bytes": 8660636,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/1ca02228ea7f9364fd1da50900f082315ba6beabdfe1d9b26d9f961cb2306185.jsonl.gz"
+    "sha256": "6720fb71d07e831994c36933ae291ef45d822e624080f9639fa4e742ff674353",
+    "bytes": 44972288,
+    "lines": 20077,
+    "gzip_bytes": 8672785,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/6720fb71d07e831994c36933ae291ef45d822e624080f9639fa4e742ff674353.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5506,6 +5506,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "1ca02228ea7f9364fd1da50900f082315ba6beabdfe1d9b26d9f961cb2306185"
+    },
+    {
+      "change_id": "ttrtmlnmsrzorqkrwqlzlwotzmoulzvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold in-the-loop-proof-storage-current-drive in the dead-letter list",
+      "body": "in-the-loop-proof-storage-current-drive stays in the brief queue's dead-letter list whatever the line does: Started out of the user's order at 20:52:13Z and interrupted by the watcher at 20:53:49Z: the queue passed the turn on when transfer-10's domain-start failed for want of a landing (the setup's last commit), but the user's order (2026-12-07 ~20:25Z, relayed by the advisor) keeps transfer-10's turn through its proving, and holds this entry until the user's setup-enhancements phase 1 (jobs/readiness.py, jobs/template.py) has landed, since it edits the same jobs/ files. Its uncommitted work (jobs/storage_inventory.py and one unsubmitted job) is kept in a side commit in foundation-domain-streams. The user releases it.. `brief_queue.py release in-the-loop-proof-storage-current-drive` ends the hold.",
+      "log_sha256": "6720fb71d07e831994c36933ae291ef45d822e624080f9639fa4e742ff674353"
     }
   ],
   "logs": {
@@ -5612,9 +5620,9 @@
       "url": null
     },
     "1a3d4bdf9309772d8821c4cc55239645a1ba846389639e1ff70b641361926501": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 44773953,
+      "lines": 19895,
+      "gzip_bytes": 8647618,
       "url": null
     },
     "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a": {
@@ -5927,6 +5935,12 @@
       "bytes": 43889084,
       "lines": 19249,
       "gzip_bytes": 8518987,
+      "url": null
+    },
+    "6720fb71d07e831994c36933ae291ef45d822e624080f9639fa4e742ff674353": {
+      "bytes": 44972288,
+      "lines": 20077,
+      "gzip_bytes": 8672785,
       "url": null
     },
     "69ad636b04419fecf983a04a69f1dea16299fd8f3e76af39e187e598d599bc10": {
@@ -6476,9 +6490,9 @@
       "url": null
     },
     "c3d5b13f6c381d13a279c11d2f8f7f68442ba4ed060f59b6f88f3355ce42aeff": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 44754301,
+      "lines": 19881,
+      "gzip_bytes": 8644719,
       "url": null
     },
     "c3fca5c09e7f8b8a679f655b409958746b7116cef25b0e039a423869bea42a6c": {

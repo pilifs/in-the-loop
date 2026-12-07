@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T20:36:41.992Z",
-  "duration_seconds": 1912155,
+  "ended": "2026-12-07T20:55:03.482Z",
+  "duration_seconds": 1913257,
   "stats": {
-    "turns": 3287,
-    "api_calls": 14215,
-    "tool_calls": 12433,
+    "turns": 3288,
+    "api_calls": 14224,
+    "tool_calls": 12442,
     "tool_errors": 128,
     "compactions": 33,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35386,
-      "output_tokens": 5678929,
-      "cache_read_input_tokens": 4584523732,
-      "cache_creation_input_tokens": 19349047
+      "input_tokens": 35406,
+      "output_tokens": 5687400,
+      "cache_read_input_tokens": 4587430332,
+      "cache_creation_input_tokens": 19359978
     }
   },
   "tools": {
-    "Bash": 11896,
+    "Bash": 11905,
     "SendMessage": 277,
     "Edit": 80,
     "ToolSearch": 40,
@@ -566,24 +566,24 @@
     {
       "index": 33,
       "started": "2026-12-07T16:14:22.186Z",
-      "ended": "2026-12-07T20:36:41.992Z",
-      "turns": 51,
-      "api_calls": 231,
+      "ended": "2026-12-07T20:55:03.482Z",
+      "turns": 52,
+      "api_calls": 240,
       "usage": {
-        "input_tokens": 564,
-        "output_tokens": 103971,
-        "cache_read_input_tokens": 50327089,
-        "cache_creation_input_tokens": 300736
+        "input_tokens": 584,
+        "output_tokens": 112442,
+        "cache_read_input_tokens": 53233689,
+        "cache_creation_input_tokens": 311667
       },
-      "peak_context_tokens": 318137
+      "peak_context_tokens": 329068
     }
   ],
   "log": {
-    "sha256": "224e0f3d62d6320885130aae89b55f1428a028a471f4c71b0d50184a614ae370",
-    "bytes": 221098282,
-    "lines": 128376,
-    "gzip_bytes": 35057872,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/224e0f3d62d6320885130aae89b55f1428a028a471f4c71b0d50184a614ae370.jsonl.gz"
+    "sha256": "a139b28f7e7acc3ffda9cc1925b9e8741852467a7c644930d87fda0f189363fe",
+    "bytes": 221217947,
+    "lines": 128472,
+    "gzip_bytes": 35070304,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a139b28f7e7acc3ffda9cc1925b9e8741852467a7c644930d87fda0f189363fe.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -37114,6 +37114,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "224e0f3d62d6320885130aae89b55f1428a028a471f4c71b0d50184a614ae370"
+    },
+    {
+      "change_id": "ttrtmlnmsrzorqkrwqlzlwotzmoulzvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold in-the-loop-proof-storage-current-drive in the dead-letter list",
+      "body": "in-the-loop-proof-storage-current-drive stays in the brief queue's dead-letter list whatever the line does: Started out of the user's order at 20:52:13Z and interrupted by the watcher at 20:53:49Z: the queue passed the turn on when transfer-10's domain-start failed for want of a landing (the setup's last commit), but the user's order (2026-12-07 ~20:25Z, relayed by the advisor) keeps transfer-10's turn through its proving, and holds this entry until the user's setup-enhancements phase 1 (jobs/readiness.py, jobs/template.py) has landed, since it edits the same jobs/ files. Its uncommitted work (jobs/storage_inventory.py and one unsubmitted job) is kept in a side commit in foundation-domain-streams. The user releases it.. `brief_queue.py release in-the-loop-proof-storage-current-drive` ends the hold.",
+      "log_sha256": "a139b28f7e7acc3ffda9cc1925b9e8741852467a7c644930d87fda0f189363fe"
     }
   ],
   "logs": {
@@ -46000,6 +46008,12 @@
       "lines": 30497,
       "gzip_bytes": 9520381,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a0ea2977c57e9d435a172e35ae5fb5d2aeba564e2ae6058f8259ed480f51850b.jsonl.gz"
+    },
+    "a139b28f7e7acc3ffda9cc1925b9e8741852467a7c644930d87fda0f189363fe": {
+      "bytes": 221217947,
+      "lines": 128472,
+      "gzip_bytes": 35070304,
+      "url": null
     },
     "a186a9900d3b4f018687f44180cb06fd40b52e24cc5b300d682709f1a2366523": {
       "bytes": 142883627,
