@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "7fa3e3b2-fd33-478e-a94e-bdd88372ba8d",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/pr-jac",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.337"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-07T10:24:05.351Z",
+  "ended": "2026-12-07T10:25:34.223Z",
+  "duration_seconds": 89,
+  "stats": {
+    "turns": 1,
+    "api_calls": 10,
+    "tool_calls": 12,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 94309,
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 7602,
+      "cache_read_input_tokens": 689794,
+      "cache_creation_input_tokens": 82586
+    }
+  },
+  "tools": {
+    "Bash": 11,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1825-0561784f4790-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-07T10:24:05.351Z",
+      "ended": "2026-12-07T10:25:34.223Z",
+      "turns": 1,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 7602,
+        "cache_read_input_tokens": 689794,
+        "cache_creation_input_tokens": 82586
+      },
+      "peak_context_tokens": 94309
+    }
+  ],
+  "log": {
+    "sha256": "2acf601f6fe7807cd3cfb30260a6afce03ac117b155ca255c1980c18188fdcf6",
+    "bytes": 739034,
+    "lines": 144,
+    "gzip_bytes": 170453,
+    "path": "llm-dlc/traces/7fa3e3b2-fd33-478e-a94e-bdd88372ba8d/logs/2acf601f6fe7807cd3cfb30260a6afce03ac117b155ca255c1980c18188fdcf6.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "myppqqpwqkyunqutypvpkpxruuqswpwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of Jackson Core #1825 round 7 (pool-link-coverage-7)",
+      "body": "The brief for assessment pool-link-coverage-7 (two public release entries on one pool link, Q15/Q16 with the round 6 histories) names the existing setup request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json, case pr-1825, and its comparison says setup.created false. The setup reused that request, its pair and its three offline receipts (caller-runtime df090069cb9c at builds, landed-tests 90334fd130f2 at tests-run, rebuilt-inputs 13771c05f14b at builds), submitting no job and changing nothing in the request's folder.\n\nVerified with jobs/setup.py: check accepts the request; expand reads it for pool-link-coverage-7, changes nothing and finds no plan task missing; readiness.py entries checks all three receipts (exit 0), which name the plan's JARs (81dd264f, f24ef139) and JDK tree (254e8d04); the brief's routing file has the SHA-256 the request's routingIndex records; record --into wrote the Setup record section and reports the plan complete (caller-runtime and landed-tests ready). Every input the brief newly cites is already a file in this repository. Nothing waits for the user.",
+      "log_sha256": "2acf601f6fe7807cd3cfb30260a6afce03ac117b155ca255c1980c18188fdcf6"
+    }
+  ],
+  "logs": {
+    "2acf601f6fe7807cd3cfb30260a6afce03ac117b155ca255c1980c18188fdcf6": {
+      "bytes": 739034,
+      "lines": 144,
+      "gzip_bytes": 170453,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-600f2401953047f13e"
+}

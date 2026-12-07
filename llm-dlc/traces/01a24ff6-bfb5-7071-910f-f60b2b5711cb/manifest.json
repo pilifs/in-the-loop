@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T10:05:01.211Z",
-  "ended": "2026-12-07T10:14:11.795Z",
-  "duration_seconds": 551,
+  "ended": "2026-12-07T10:19:15.016Z",
+  "duration_seconds": 854,
   "stats": {
-    "turns": 1,
-    "api_calls": 52,
-    "tool_calls": 126,
-    "tool_errors": 3,
-    "compactions": 0,
-    "peak_context_tokens": 134566,
+    "turns": 2,
+    "api_calls": 76,
+    "tool_calls": 161,
+    "tool_errors": 4,
+    "compactions": 1,
+    "peak_context_tokens": 137382,
     "usage": {
-      "input_tokens": 107655,
-      "output_tokens": 17814,
-      "cache_read_input_tokens": 5119872,
+      "input_tokens": 143540,
+      "output_tokens": 21362,
+      "cache_read_input_tokens": 7239552,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 77,
-    "exec": 42,
+    "Bash": 91,
+    "exec": 63,
     "apply_patch": 3,
     "spawn_agent": 3,
     "followup_task": 1
@@ -44,34 +44,56 @@
     {
       "index": 0,
       "started": "2026-12-07T10:05:01.211Z",
-      "ended": "2026-12-07T10:14:11.795Z",
+      "ended": "2026-12-07T10:17:02.792Z",
       "turns": 1,
-      "api_calls": 52,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 107655,
-        "output_tokens": 17814,
-        "cache_read_input_tokens": 5119872,
+        "input_tokens": 110141,
+        "output_tokens": 19290,
+        "cache_read_input_tokens": 6745472,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 134566
+      "peak_context_tokens": 137382
+    },
+    {
+      "index": 1,
+      "started": "2026-12-07T10:17:02.797Z",
+      "ended": "2026-12-07T10:19:15.016Z",
+      "turns": 1,
+      "api_calls": 12,
+      "usage": {
+        "input_tokens": 33399,
+        "output_tokens": 2072,
+        "cache_read_input_tokens": 494080,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 47454
     }
   ],
   "log": {
-    "sha256": "293261f5eef5f70164d6b9367d62cbc53e4dd0c753b275bac3d966b563d6c911",
-    "bytes": 1404496,
-    "lines": 405,
-    "gzip_bytes": 326997,
-    "path": "llm-dlc/traces/01a24ff6-bfb5-7071-910f-f60b2b5711cb/logs/293261f5eef5f70164d6b9367d62cbc53e4dd0c753b275bac3d966b563d6c911.jsonl.gz"
+    "sha256": "57c61ec844f494c88eca85255869cee030f214d4cee4f2a94f69320a398e942e",
+    "bytes": 1945404,
+    "lines": 581,
+    "gzip_bytes": 441681,
+    "path": "llm-dlc/traces/01a24ff6-bfb5-7071-910f-f60b2b5711cb/logs/57c61ec844f494c88eca85255869cee030f214d4cee4f2a94f69320a398e942e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "vyznsuvnrvxlwmnlrrmyotklssrzzlmo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3d80b4adadae5edd653c4b139170f830acef99e3",
+      "immutable": true,
       "summary": "Register two public release entries for Jackson Core #1825",
       "body": "Freeze the occupied and empty claims from public method entry, with independent schedule counts and controls for the original receiver, adjacent buffer slot and callback endpoint. Preserve the earlier caller histories at their recorded boundaries and carry forward the release-note routing proposal.\n\nCompared all four PR files with the landed change, checked the pinned input digests, local links, brief and initial plan, and passed all 182 selected repository tests.",
       "log_sha256": "293261f5eef5f70164d6b9367d62cbc53e4dd0c753b275bac3d966b563d6c911"
+    },
+    {
+      "change_id": "myppqqpwqkyunqutypvpkpxruuqswpwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of Jackson Core #1825 round 7 (pool-link-coverage-7)",
+      "body": "The brief for assessment pool-link-coverage-7 (two public release entries on one pool link, Q15/Q16 with the round 6 histories) names the existing setup request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json, case pr-1825, and its comparison says setup.created false. The setup reused that request, its pair and its three offline receipts (caller-runtime df090069cb9c at builds, landed-tests 90334fd130f2 at tests-run, rebuilt-inputs 13771c05f14b at builds), submitting no job and changing nothing in the request's folder.\n\nVerified with jobs/setup.py: check accepts the request; expand reads it for pool-link-coverage-7, changes nothing and finds no plan task missing; readiness.py entries checks all three receipts (exit 0), which name the plan's JARs (81dd264f, f24ef139) and JDK tree (254e8d04); the brief's routing file has the SHA-256 the request's routingIndex records; record --into wrote the Setup record section and reports the plan complete (caller-runtime and landed-tests ready). Every input the brief newly cites is already a file in this repository. Nothing waits for the user.",
+      "log_sha256": "57c61ec844f494c88eca85255869cee030f214d4cee4f2a94f69320a398e942e"
     }
   ],
   "logs": {
@@ -79,6 +101,12 @@
       "bytes": 1404496,
       "lines": 405,
       "gzip_bytes": 326997,
+      "url": null
+    },
+    "57c61ec844f494c88eca85255869cee030f214d4cee4f2a94f69320a398e942e": {
+      "bytes": 1945404,
+      "lines": 581,
+      "gzip_bytes": 441681,
       "url": null
     }
   },
