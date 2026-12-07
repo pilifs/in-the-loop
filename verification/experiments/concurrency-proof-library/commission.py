@@ -552,18 +552,8 @@ def read_frame_round(number, seal):
     return result
 
 
-def read_round_six():
-    """Requalify both conditional claims and the five paired controls from the sealed collector."""
-    report = sealed_round("6", "4ac514872a59855a493c4fa258ec7fb8e8e30dea0101c6018b30280baa651a59")
-    case, prior, collector = sealed_project_attempt(report)
-    import case_helpers
-    from io import BytesIO
-    from zipfile import ZipFile
-    from project_assessment import original_bytes
-
-    directory = ROOT / case
-    question = read(directory / "callback-question.json")
-    sources = [Path(v["path"]) for v in question["frozen"].values()]
+def release_claims(report, case, prior, collector, question, sources):
+    """Republish the original claims and check each subject row against its own domain and control."""
     published, markdown, summary = republish_collected(case, collector, sources)
     transfer = published["conditionalFrameTransfer"]
     if (transfer != prior["conditionalFrameTransfer"] or published["qualifiedQuestions"] != prior["qualifiedQuestions"]
@@ -573,9 +563,12 @@ def read_round_six():
     subjects = summary["positions"][0]["subjectEvidence"]["subjects"]
     subject, = (s for s in subjects if s["id"] == question["subject"])
     indexed = {r["id"]: r for r in subject["evidence"]}
+    if set(transfer["byClaim"]) != set(question["claims"].values()):
+        raise ValueError("the publication changed the set of registered release claims")
     for claim, counts in transfer["byClaim"].items():
         row = indexed[claim]
-        required = [transfer[key] for key in ("receipt", "bindings", "returnTypeEvidence", "prefixGraph")]
+        required = [transfer[key] for key in ("receipt", "bindings", "returnTypeEvidence", "returnClasses", "prefixGraph")
+                    if key in transfer]
         required.append(transfer["publicEntry"]["receipt"])
         if (row["coverage"] != counts or row["verdict"] != "established" or row["strict"]
                 or any(link not in row["receipts"] or link not in markdown for link in required)
@@ -588,6 +581,27 @@ def read_round_six():
     if set(open_claims) != set(question["openHistories"]):
         raise ValueError("an original history changed disposition on readback")
 
+    return {"seal": report["sealSha256"], "job": collector.receipt["id"], "collectorSha256": transfer["collectorSha256"],
+            "outputs": len(collector.outputs), "usage": collector.receipt["usage"], "coverage": transfer["coverage"],
+            "byClaim": transfer["byClaim"], "openHistories": open_claims, "pairedCallerQuestions": paired,
+            "pairedStrictProofs": published["pairedProductProofs"], "mutationsRejected": transfer["mutationsRejected"],
+            "publicEntry": transfer["publicEntry"], "firstOutside": transfer["firstOutside"],
+            "remainingPremises": transfer["remainingPremises"], "wholeCaller": transfer["wholeCaller"],
+            "javaScheduleDenominator": transfer["javaScheduleDenominator"]}
+
+
+def read_round_six():
+    """Requalify both conditional claims and the five paired controls from the sealed collector."""
+    report = sealed_round("6", "4ac514872a59855a493c4fa258ec7fb8e8e30dea0101c6018b30280baa651a59")
+    case, prior, collector = sealed_project_attempt(report)
+    import case_helpers
+    from io import BytesIO
+    from zipfile import ZipFile
+    from project_assessment import original_bytes
+
+    question = read(ROOT / case / "callback-question.json")
+    result = release_claims(report, case, prior, collector, question, [Path(v["path"]) for v in question["frozen"].values()])
+    transfer = prior["conditionalFrameTransfer"]
     # Replay the two static binding refusals from the original producer on the four collected classes.
     adapter = case / "public/adapter/callback_paths.py"
     if original_bytes(ROOT, collector.receipt["sourceCommit"], adapter) != (ROOT / adapter).read_bytes():
@@ -599,13 +613,30 @@ def read_round_six():
     for fault in ("wrong-bridge-target", "inverted-null-branch"):
         if producer.altered_binding(classes, question, fault) != packet["refused"][fault]:
             raise ValueError("the original bytecode control stopped elsewhere: " + fault)
-    return {"seal": report["sealSha256"], "job": collector.receipt["id"], "collectorSha256": transfer["collectorSha256"],
-            "outputs": len(collector.outputs), "usage": collector.receipt["usage"], "coverage": transfer["coverage"],
-            "byClaim": transfer["byClaim"], "unchangedControls": packet["unchangedControls"], "openHistories": open_claims,
-            "pairedCallerQuestions": paired, "pairedStrictProofs": published["pairedProductProofs"],
-            "mutationsRejected": transfer["mutationsRejected"], "publicEntry": transfer["publicEntry"],
-            "firstOutside": transfer["firstOutside"], "remainingPremises": transfer["remainingPremises"],
-            "wholeCaller": transfer["wholeCaller"], "javaScheduleDenominator": transfer["javaScheduleDenominator"]}
+    return {**result, "unchangedControls": packet["unchangedControls"]}
+
+
+def read_round_seven():
+    """Recover both public-entry claims and the sealed suffix they use, without changing either review."""
+    report = sealed_round("7", "9f76dda5c91368b8c99a1628bd61bf8d52e0eb63a65a5b5f2f4346d84fa0d232")
+    case, prior, collector = sealed_project_attempt(report)
+    question = read(ROOT / case / "release-entry-question.json")
+    registration = read(ROOT / case / "plan.json")["registration"]
+    predecessor_seal = Path(question["suffixSeal"]["path"])
+    previous = sealed_round("6", predecessor_seal.stem)
+    _, earlier, earlier_collector = sealed_project_attempt(previous)
+    sources = [Path(asset["path"]) for asset in registration["repairedView"]["assets"]]
+    result = release_claims(report, case, prior, collector, question, [*sources, predecessor_seal, earlier_collector.directory])
+    packet = json.loads(collector.output(str(case / prior["conditionalFrameTransfer"]["receipt"])))
+    earlier_pairs = [q["id"] for q in earlier["qualifiedQuestions"]
+                     if q["evidenceClass"] == "finite original JVM" and q["verdict"] == "established" and q["pairedReceipt"]]
+    if (set(result["pairedCallerQuestions"]) != set(question["independentControls"])
+            or earlier_pairs != registration["finiteCallerEvidence"]["matched"]
+            or packet["suffixCoverage"] != earlier["conditionalFrameTransfer"]["coverage"]):
+        raise ValueError("the public-entry assessment has different controls or a different predecessor")
+    return {**result, "unchangedControls": packet["controls"], "earlierPairedCallerQuestions": earlier_pairs,
+            "earlierSeal": previous["sealSha256"], "earlierJob": earlier_collector.receipt["id"],
+            "overlapWitness": packet["overlapWitness"], "refusals": packet["refused"]}
 
 
 def read_round_three():
@@ -911,6 +942,9 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--read-round-7"]:
+        print(json.dumps(read_round_seven(), indent=2))
+        return
     if sys.argv[1:] == ["--read-public-exchange-entry"]:
         print(json.dumps(read_exchange_entry(), indent=2))
         return
