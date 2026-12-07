@@ -1319,8 +1319,8 @@ class Fingerprints(unittest.TestCase):
             if name.endswith("_services") and inspect.isfunction(factory):
                 contract = get_type_hints(factory)["return"]
                 self.assertEqual(vars(factory()).keys(), get_type_hints(contract).keys(), name)
-        workflows = (("checkpoint", [], "checkpoint", "cmd_checkpoint"), ("promote", [], "promote", "cmd_promote"),
-                     ("promote", ["--inventory"], "promotion", "cmd_inventory"), ("release", [], "promotion", "cmd_release"),
+        workflows = (("checkpoint", [], "checkpoint", "cmd_checkpoint"), 
+                     ("release", ["inventory"], "promotion", "cmd_inventory"), ("release", [], "promotion", "cmd_release"),
                      ("release", ["rehearse"], "rehearsal", "cmd_rehearse"), ("delegate", [], "delegation", "cmd_delegate"))
         for command, args, owner, entry in workflows:
             module = importlib.import_module(owner)

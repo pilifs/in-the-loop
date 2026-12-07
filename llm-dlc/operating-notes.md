@@ -96,7 +96,7 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
   user's to ask for, like every promotion, and it is on trial: its tags are `promotion-alpha/<commit>`. What an
   agent may run without asking is what changes nothing: `sync.py release --rev REV --dry-run` (the review view
   and what would block), `release rehearse --rev REV` (the whole promotion on stand-ins), `release show [REV]`,
-  `release pilot`, and `promote --inventory`. Rules of practice:
+  `release pilot`, and `release inventory`. Rules of practice:
   - Rehearse a cut before the first promotions with this writer, and after a change to it: `sync.py release
     rehearse --rev REV` promotes `REV` on a bare repository, a folder for the CDN and a folder for the private
     store, from a clean clone on the commit your checkout is on, and says what it published, scanned and took
@@ -148,18 +148,10 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
     waits for the store, run `artifacts.py upload --drain` and ask again. Do that before the first promotion there:
     a log withheld on the other machine, whose mark is in no commit yet, is known from nowhere else. Reading
     is anyone's; `--restore` is a person's or the watcher's. It takes half a minute, since it lists the store.
-  - The default run for the gate is made in the jj workspace `promote` (below) when no passed run covers the
+  - The default run for the gate is made in the jj workspace `promote` when no passed run covers the
     commit's tree. To have the gate reuse a run, run the default run on that commit, with nothing uncommitted,
     before asking.
-- `sync.py promote --rev REV`, the earlier writer, stays until the user has made the first promotion with the
-  one above. It builds in the jj workspace `promote` (the folder `REPO-promote`), which is for
-  promotions only: don't work there, and don't remove it (it is moved, not remade, at each promotion; its first
-  checkout takes a minute, and a default run there builds `lib/target` anew). To have the gate reuse a run
-  instead of running one, run the default run on the commit to be promoted, with nothing uncommitted, before
-  asking: a pass of that tree covers the record on top of it. A promotion that stopped is continued by the same
-  command; its state is in `~/.local/state/llm-traces/promotions/`, and nothing there is edited by hand.
-- When `main` moved under a promotion of the earlier writer (someone else promoted), merge `main` into the line
-  by an ordinary merge, checkpoint the merge and promote that. Never force `main` or `develop`.
+- Historical promotion summaries remain available through `release show REV`. The release test workspace keeps the jj name `promote`.
 - A test file run by hand (`python3 llm-dlc/tools/test_x.py`) does not have the runner's environment, which
   switches the private archive off and gives the transfer budget a folder of its own
   (`lib/tools/test_costs.py`). A test that can reach a sealing path sets `ITL_ORIGINALS_OFF=1`, or names an

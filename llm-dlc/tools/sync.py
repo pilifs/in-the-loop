@@ -96,18 +96,11 @@ Commands:
                                 the facts a promotion reads (bindings, publications), as the private archive
                                 holds them in sealed batches beside this machine's files; --restore adds what
                                 the files lack, after the state folder was lost or on a machine that takes over
-  sync.py promote --inventory (--rev REV [--base REV] | --of PROMOTION) [--json]
+  sync.py release inventory (--rev REV [--base REV] | --of PROMOTION) [--json]
                                 the release inventory of a range (promotion.py): what Git says a promotion of REV
                                 must account for (commits, trace lines, jobs) and what holds each (a recorded
                                 publication or binding, a custody receipt, or what an older record only claims);
                                 --of compares it with what a promotion already made recorded. Changes nothing
-  sync.py promote --rev REV [--dry-run]
-                                move origin's `main` forward to a commit of `develop`: the commits between
-                                them are frozen, their logs uploaded and their originals accounted for in a
-                                candidate workspace of its own, the record is a commit on top, the default
-                                run must cover that tree, and `main` moves only if it is still where the
-                                promotion found it (promote.py). --dry-run prints the review view and what
-                                would block; --skip-tests REASON is the user's alone
   sync.py check [--remote] [--full]
                                 verify hashes, trailers and redaction (--remote: re-download uploads);
                                 a log already scanned under these rules is not scanned again, --full
@@ -3048,7 +3041,7 @@ def process(transcript: Path, redact: Redactor, status: str, live: bool, current
 # over all sessions, index.json, the table in llm-dlc/README.md, traces/README.md, traces/metrics.json and the loops'
 # two files. Until 2026-11-21 every commit rewrote them: twelve generated files a commit, megabytes of them for a
 # long session, and a conflict in the global ones at every merge of two lines. They are now rendered when they are
-# published or asked for: by `sync.py promote` in its candidate, by `sync.py push`, and on demand by `sync.py sync`
+# published or asked for: by `sync.py release render`, by `sync.py push`, and on demand by `sync.py sync`
 # (also spelled `sync.py render`) and `sync.py regenerate`. An ordinary `sync.py commit` and the commit hook write the
 # session's manifest alone. `check` compares the generated files with their inputs only when asked (`--rendered`,
 # as a promotion and a push ask); it always scans them for what the redactor would change.
@@ -5241,8 +5234,8 @@ def adoption(remote: bool = True) -> dict:
                     for sid, sha in TRAILER_RE.findall(c["description"])
                     if sha and sha not in (manifests.get(sid, {}).get("logs") or {})]
         if unlisted:
-            import promote  # llm-dlc/tools/promote.py: where a missing reference's manifest and bytes are
-            where = promote.WorkspaceLogs(workspace_traces_services())
+            import promotion_records  # where a missing reference's manifest and bytes are
+            where = promotion_records.WorkspaceLogs(workspace_traces_services())
             for c, sid, sha in unlisted:
                 listing, copies, rejected = where.holders(sid, sha)
                 out["unbound"].append({"session": sid, "sha256": sha, "change": c["change_id"], "commit": c["commit_id"],
@@ -5617,7 +5610,7 @@ def checkpoint_review_services() -> sync_interfaces.CheckpointReview:
 
 
 def checkpoint_services() -> sync_interfaces.Checkpoint:
-    return SimpleNamespace(REPO=REPO, Redactor=Redactor, STATE=STATE, TRAILER_RE=TRAILER_RE,
+    return SimpleNamespace(record_bindings=record_bindings, REPO=REPO, Redactor=Redactor, STATE=STATE, TRAILER_RE=TRAILER_RE,
                            atomic_write=atomic_write, decision_problems=decision_problems, finding_id=finding_id,
                            full_audit=full_audit, jj=workflow_jj, perf=perf, read_only_jj=read_only_jj,
                            trace_owned=trace_owned, tree_files=tree_files)
@@ -5651,13 +5644,8 @@ def rehearsal_services() -> sync_interfaces.Rehearsal:
                            tree_files=tree_files, workspace_roots=workspace_roots)
 
 
-def legacy_promotion_commands_services() -> sync_interfaces.LegacyPromotionCommands:
-    return SimpleNamespace(inside_promotion=inside_promotion, prepare_promotion=prepare_promotion,
-                           read_only_jj=read_only_jj, without_skip_tests=without_skip_tests)
-
-
 def release_commands_services() -> sync_interfaces.ReleaseCommands:
-    return SimpleNamespace(pilot_release=pilot_release, read_only_jj=read_only_jj,
+    return SimpleNamespace(release_inventory=release_inventory, pilot_release=pilot_release, read_only_jj=read_only_jj,
                            rehearse_release=rehearse_release, release_facts=release_facts,
                            release_revision=release_revision, render_release=render_release,
                            show_release=show_release, without_skip_tests=without_skip_tests)
@@ -5696,17 +5684,6 @@ def prepare_promotion_services() -> sync_interfaces.PreparePromotion:
                            workspace_roots=workspace_roots)
 
 
-def candidate_promotion_services() -> sync_interfaces.CandidatePromotion:
-    return SimpleNamespace(Operation=Operation, REDACTION_POLICY=REDACTION_POLICY, REPO=REPO, Redactor=Redactor,
-                           STATE=STATE, TRAILER_RE=TRAILER_RE, adopt_logs=adopt_logs, all_manifests=all_manifests,
-                           atomic_write=atomic_write, checkpoint_revision=checkpoint_revision, cmd_check=cmd_check,
-                           cmd_regenerate=cmd_regenerate, cmd_sync=cmd_sync, cmd_upload=cmd_upload,
-                           decision_problems=decision_problems, finding_id=finding_id, full_audit=full_audit,
-                           jj=workflow_jj, jj_commits=jj_commits, log_path=log_path, perf=perf,
-                           publication_gate=publication_gate, trace_owned=trace_owned, tree_files=tree_files,
-                           write_index=write_index)
-
-
 def approve_delegated_services() -> sync_interfaces.ApproveDelegated:
     return SimpleNamespace(ALLOWLIST=ALLOWLIST, REDACTION_POLICY=REDACTION_POLICY, REPO=REPO, Redactor=Redactor,
                            STATE=STATE, _decision_digest=_decision_digest, _resolve=_resolve,
@@ -5725,6 +5702,11 @@ def rehearse_release(args):
 def checkpoint_revision(args):
     import checkpoint
     return checkpoint.cmd_checkpoint(checkpoint_services(), args)
+
+
+def record_bindings(commits, tip):
+    import promotion
+    return promotion.record_bindings(inventory_services(), commits, tip)
 
 
 def record_scan_decisions(decided: dict[tuple[str, str], str], scanner: str):
@@ -5757,6 +5739,11 @@ def open_escalations():
     return delegation.open_escalations(state_services())
 
 
+def release_inventory(args: list[str]):
+    import promotion
+    return promotion.cmd_inventory(inventory_services(), args)
+
+
 def show_release(args: list[str]):
     import promotion
     return promotion.cmd_show(git_repository_services(), args)
@@ -5785,16 +5772,6 @@ def release_revision(rev: str, dry: bool, skipped: str | None):
 def publish_pending_logs(state: dict, doc: dict, folder: Path):
     import promotion
     return promotion.publish_pending(publish_logs_services(), state, doc, folder)
-
-
-def prepare_promotion(args: list[str], skipped: str | None):
-    import promote
-    return promote._promote(prepare_promotion_services(), args, skipped)
-
-
-def inside_promotion(path: Path, skipped: str | None):
-    import promote
-    return promote.inside(candidate_promotion_services(), path, skipped)
 
 
 def approve_delegated(who: dict, args: list[str]):
@@ -5829,12 +5806,6 @@ def run(cmd: str, args: list[str]) -> int:
     elif cmd == "checkpoint":
         import checkpoint  # llm-dlc/tools/checkpoint.py
         return checkpoint.cmd_checkpoint(checkpoint_services(), args)
-    elif cmd == "promote":
-        if args[:1] == ["--inventory"]:
-            import promotion  # llm-dlc/tools/promotion.py: what a promotion is expected to account for, read-only
-            return promotion.cmd_inventory(inventory_services(), args[1:])
-        import promote  # llm-dlc/tools/promote.py
-        return promote.cmd_promote(legacy_promotion_commands_services(), args)
     elif cmd == "release":
         import promotion  # llm-dlc/tools/promotion.py: `main` moves forward to the commit itself, and a tag carries the record
         return promotion.cmd_release(release_commands_services(), args)

@@ -19,11 +19,11 @@ from pathlib import Path
 from unittest import mock
 
 import artifacts
-import promote
+import promotion_records
 import redactor
 import promotion
 import sync
-from test_promote import LOG, LOG_BYTES, PASSED, SESSION, Promotion, paths
+from test_promotion_records import LOG, LOG_BYTES, PASSED, SESSION, Promotion, paths
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -61,7 +61,7 @@ class Inventory(Promotion):
     def run_inventory(self, *args):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            status = sync.run("promote", ["--inventory", *args])
+            status = sync.run("release", ["inventory", *args])
         return status, out.getvalue(), err.getvalue()
 
     @cost("tool")
@@ -244,7 +244,7 @@ class Inventory(Promotion):
         self.assertEqual((doc["expected"]["trailers"], doc["expected"]["legacy_trailers"]), (2, 1))
         self.assertEqual(doc["members"]["legacy_trailers"], [{"kind": "legacy-trailer", "session": SESSION, "commit": head}])
         commits = [{"commit": m["commit"], "jobs": m["jobs"]} for m in doc["members"]["commits"]]
-        old = {"schema": promote.INVENTORY_SCHEMA, "promotion": "20261121T000000Z-made-up", "commits": commits,
+        old = {"schema": promotion_records.INVENTORY_SCHEMA, "promotion": "20261121T000000Z-made-up", "commits": commits,
                "trace_logs": {"public": [f"{SESSION}/{LOG[:12]}"], "withdrawn": [f"{SESSION}/{'0' * 12}"]},
                "originals": {"occurrences": [], "gaps": ["20261121-000000-made-up", "20261120-000000-another"]}}
         shadow = promotion.compare(doc, old)
@@ -273,7 +273,6 @@ class Writer(Promotion):
         self.cdn, self.puts, self.default_runs = base / "cdn", [], 0
         os.environ["ITL_TRANSFERS_HOME"] = str(base / "transfers")
         artifacts.Archive().close()  # a machine at work has an archive: a promotion is made where its journal is
-        self.real_build, self.real_forward = promote.build, promote.forward
         never = lambda what: mock.Mock(side_effect=AssertionError(f"the release {what}"))
         mine = [mock.patch.object(sync, "put_log", self.put), mock.patch.object(sync, "served", self.served),
                 mock.patch.object(promotion, "run_default", self.fake_run),
@@ -282,9 +281,7 @@ class Writer(Promotion):
                 mock.patch.object(sync, "save_manifest", never("rewrote a manifest")),
                 mock.patch.object(sync, "cmd_sync", never("synced sessions")),
                 mock.patch.object(sync, "cmd_upload", never("ran the manifests' upload")),
-                mock.patch.object(sync, "cmd_check", never("ran the trace check of a workspace")),
-                mock.patch.object(promote, "build", never("built a record commit")),
-                mock.patch.object(promote, "forward", never("merged a record back into develop"))]
+                mock.patch.object(sync, "cmd_check", never("ran the trace check of a workspace"))]
         for m in mine:
             m.start()
             self.addCleanup(m.stop)
@@ -674,7 +671,7 @@ class Writer(Promotion):
             for name, value in paths(clean).items():
                 stack.enter_context(mock.patch.object(sync, name, value))
             stack.enter_context(self.no_log_is_scanned())
-            stack.enter_context(mock.patch.object(promote, "candidate_workspace", side_effect=AssertionError("the release made a workspace")))
+            stack.enter_context(mock.patch.object(promotion_records, "candidate_workspace", side_effect=AssertionError("the release made a workspace")))
             status, out, err = self.run_release("--rev", head)
         self.assertEqual(status, 0, err + out)
         state = self.state_of(base, head)
@@ -1271,28 +1268,14 @@ class Writer(Promotion):
         self.assertIn("a tag may be", problems({**receipt, "withdrawn": ["x" * 1000] * 5000})[0])
 
     @cost("tool")
-    def test_the_earlier_writer_still_promotes_after_this_one_and_each_record_is_read_from_where_it_is(self):
-        base = self.remote_ref("main")
-        head = self.ready()
-        self.assertEqual(self.run_release("--rev", head)[0], 0)
-        self.assertEqual(promotion.latest(sync, head)["by"], "release tag")
-        self.commit("A later slice", {"lib/d.txt": "four\n"})
-        later = self.checkpointed()
-        write = lambda sid, m: sync.write_if_changed(sync.manifest_path(sid), json.dumps(m, indent=2) + "\n")
-        with contextlib.ExitStack() as stack:  # the earlier writer's own steps run again: what this class forbids is lifted
-            for where, name, value in ((sync, "adopt_logs", lambda: []), (sync, "save_manifest", write), (sync, "cmd_sync", lambda *a, **k: None),
-                                       (sync, "cmd_check", lambda *a, **k: 0), (sync, "cmd_upload", self.fake_upload),
-                                       (promote, "build", self.real_build), (promote, "forward", self.real_forward)):
-                stack.enter_context(mock.patch.object(where, name, value))
-            status, out, err = self.run_promote("--rev", later)
-        self.assertEqual(status, 0, err + out)
-        main = self.remote_ref("main")
-        self.assertEqual(self.parents(main), [later])  # its record is a commit on top, as before
-        found = promotion.latest(sync, main)
-        self.assertEqual((found["by"], found["record"]["kind"]), ("summary in the tree", "promotion"))
-        # The log this writer published was public to the earlier one too: nothing of it was looked for or sent again.
-        self.assertEqual(json.loads(self.show(main, found["where"]))["source"]["commits"], 1)
-        self.assertEqual(self.puts, [f"raw-traces/{SESSION}/{LOG}.jsonl.gz"])
+    def test_release_show_reads_an_earlier_writers_summary_from_its_record_commit(self):
+        summary = {"schema": promotion_records.SUMMARY_SCHEMA, "kind": "promotion", "id": "20261121T000000Z-made-up",
+                   "source": {"commits": 1, "frozen": self.remote_ref("main")}, "evidence": {"trace_logs": {}}}
+        path = "llm-dlc/artifacts/2026/11/21/promotion-" + summary["id"] + ".json"
+        self.commit("Earlier promotion record", {path: json.dumps(summary)})
+        commit = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
+        found = promotion.latest(sync, commit)
+        self.assertEqual((found["by"], found["where"], found["record"]), ("summary in the tree", path, summary))
 
     @cost("tool")
     def test_rendering_is_an_ordinary_change_made_from_what_is_on_record(self):
@@ -1312,7 +1295,7 @@ class Writer(Promotion):
         summary = json.loads((self.root / f"llm-dlc/artifacts/{ident[:4]}/{ident[4:6]}/{ident[6:8]}/release-{ident}.json").read_text())
         self.assertEqual((summary["kind"], summary["stage"], summary["source"]["frozen"], summary["source"]["tag"]),
                          ("release", "alpha", head, promotion.tag_name(head)))
-        self.assertEqual(promote.summary_problems(summary, 1), [])
+        self.assertEqual(promotion_records.summary_problems(summary, 1), [])
         self.assertEqual((self.remote_ref("main"), self.remote_ref("develop")), (head, head))  # rendering moved nothing
 
 

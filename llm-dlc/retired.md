@@ -145,3 +145,7 @@ outdated.
   `llm-dlc/tools/test_release.py`, `llm-dlc/tools/test_mode.py`, `llm-dlc/tools/test_claude_setup.py`,
   `llm-dlc/tools/test_contribute.py`
 - **Removed in:** change `vwytpwxyvmrr` (2026-11-27)
+
+## The earlier promotion writer
+
+Retired on 2026-12-07. `sync.py release --rev REV` publishes the selected develop commit and its promotion tag. `release show REV` reads the earlier writer’s summary from its record commit, and `release inventory --of ID` compares a saved inventory. For the former implementation, read `llm-dlc/tools/promote.py` at `2b09d29fbdfc`.

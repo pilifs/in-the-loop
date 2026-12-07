@@ -45,6 +45,7 @@ import contextlib
 import fcntl
 from functools import partial
 import git_objects
+from promotion_records import DEVELOP, MAIN, REMOTE, git, have, jq
 import hashlib
 import io
 import json
@@ -68,7 +69,7 @@ POLICY = 6           # bump when a rule below changes what is refused: every kep
 # read as text, and a container that cannot be opened is refused. The verdicts kept under 5 include "clean" for each
 # of those read in its stored form alone.
 PAGE = 1000          # commits whose messages one `git log` is asked for: every outgoing commit is read, page by page
-REMOTE, DEVELOP, MAIN = "origin", "develop", "main"
+
 MAX_BLOB = 16 << 20  # a larger blob is refused: GitHub warns at 50 MiB and refuses at 100, and none here is meant to be near
 RECEIPT_SCHEMA = "itl-checkpoint/v1"
 # Publication summaries (llm-dlc/artifacts/) are written for the public: each gets the redactor's whole rule set, as
@@ -115,15 +116,6 @@ REFUSED_ARGS = ("--all", "--bookmark", "-b", "--remote", "--force", "-f", "--all
                 "--mirror", "--tags", "--change", "-c", "--revisions", "-r", "--named", "--allow-new")
 
 
-def jq(s: sync_interfaces.Jujutsu, *args: str) -> subprocess.CompletedProcess:
-    """jj without a snapshot of the working copy: nothing uncommitted here is read, recorded or moved."""
-    return s.jj("--ignore-working-copy", *args)
-
-
-def git(s: sync_interfaces.GitRepository, *args: str, data: bytes | None = None, timeout: float = 120) -> subprocess.CompletedProcess:
-    return git_objects.git(s.REPO, *args, data=data, timeout=timeout, meter=s.perf)
-
-
 def remote_ref(s: sync_interfaces.GitRepository, name: str) -> str | None:
     """What the remote's branch points at now, asked of the remote. None when it has no such branch."""
     r = git(s, "ls-remote", REMOTE, f"refs/heads/{name}", timeout=60)
@@ -134,10 +126,6 @@ def remote_ref(s: sync_interfaces.GitRepository, name: str) -> str | None:
         if ref == f"refs/heads/{name}":
             return sha
     return None
-
-
-def have(s: sync_interfaces.GitRepository, sha: str) -> bool:
-    return git_objects.has_commit(partial(git, s), sha)
 
 
 def is_ancestor(s: sync_interfaces.GitRepository, old: str, new: str) -> bool:
@@ -966,8 +954,7 @@ def bind(s: sync_interfaces.TraceHistory, commits: list[str], tip: str) -> dict:
     added (promotion.py): the commit now exists for others and will not change, so this is when its binding is a
     fact. It never stops a checkpoint: what could not be recorded is said in the receipt."""
     try:
-        import promotion  # llm-dlc/tools/promotion.py
-        return {"recorded": promotion.record_bindings(s, commits, tip)}
+        return {"recorded": s.record_bindings(commits, tip)}
     except Exception as e:
         return {"recorded": 0, "note": f"not recorded ({type(e).__name__}): the release inventory infers them from the commits"}
 

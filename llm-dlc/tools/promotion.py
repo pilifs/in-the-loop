@@ -3,7 +3,7 @@
 A promotion says of the commits between the remote's `main` (P) and a commit of `develop` (D) that their logs are
 published or withdrawn, their originals are in the private archive, and a default run covers the tree. Until
 2026-12-02 that was worked out during the promotion, from a candidate workspace and whatever workspaces still
-stored the logs (promote.py). This module works the same answer out from records that exist before anyone
+stored the logs. This module works the same answer out from records that exist before anyone
 promotes, and writes nothing a person did not ask for:
 
   the expected set   comes from Git alone: every commit of `ancestors(D) - ancestors(P)`, merge parents included,
@@ -26,7 +26,7 @@ promotes, and writes nothing a person did not ask for:
                      (`itl-promotion-inventory/v1`) abbreviated a trace's hash to 12 digits; it stays readable as
                      written, and `compare` resolves each of its prefixes only through a unique full trailer.
 
-`sync.py promote --inventory --rev REV [--base P] [--of PROMOTION] [--json]` prints it, and with `--of` compares
+`sync.py release inventory --rev REV [--base P] [--of PROMOTION] [--json]` prints it, and with `--of` compares
 it with what that promotion recorded: per commit, per job, per trace and per original, every difference named.
 It is the shadow of the writer that moves `main`: it changes nothing.
 
@@ -53,7 +53,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import checkpoint
-import promote
+import promotion_records
 from checkpoint import DEVELOP, MAIN, REMOTE, git, have, is_ancestor, jq, remote_ref
 
 INVENTORY_SCHEMA = "itl-release-inventory/v2"
@@ -416,14 +416,14 @@ def commit_rows(s: sync_interfaces.TraceHistory, commits: list[str]) -> list[dic
     out = []
     for at in range(0, len(commits), 500):
         page = commits[at:at + 500]
-        # As promote.frozen reads them: a merge lists no file of its own, since what it brought in is its parents'.
+        # As promotion_records.frozen reads them: a merge lists no file of its own, since what it brought in is its parents'.
         r = git(s, "log", "--no-walk=unsorted", "--format=%x01%H%x00%T%x00%P%x00%B%x00", "--name-only", "--no-renames",
                 "--stdin", data="\n".join(page).encode() + b"\n", timeout=600)
         if r.returncode:
             raise RuntimeError(f"git log: {r.stderr.decode(errors='replace').strip()[:300]}")
         for entry in r.stdout.decode(errors="replace").split("\x01")[1:]:
             sha, tree, parents, message, names = entry.split("\0", 4)
-            jobs = sorted({found[0] for path in names.split() if (found := promote.layout.result_id_of(path)) and found[1] == "result.json"})
+            jobs = sorted({found[0] for path in names.split() if (found := promotion_records.layout.result_id_of(path)) and found[1] == "result.json"})
             pairs = s.TRAILER_RE.findall(message)
             out.append({"commit": sha, "tree": tree, "parents": parents.split(), "summary": message.strip().split("\n", 1)[0],
                         "trailers": [[sid, qualified(digest)] for sid, digest in pairs if digest],
@@ -488,7 +488,7 @@ def inventory(s: sync_interfaces.InventoryReader, base: str, head: str, manifest
     or for a promotion that already landed the record commit it put on top. `test` is the passed default run that
     covers the tree, when the caller knows it (None: none yet); otherwise it is looked up, which compares the tree
     with every run on record when none covers it."""
-    commits = promote.frozen(s, base, head)
+    commits = promotion_records.frozen(s, base, head)
     shas = [c["commit"] for c in commits]
     rows = {c["commit"]: c for c in commit_rows(s, shas)}
     bound, published = bindings(s), publications(s)
@@ -604,16 +604,16 @@ def inventory(s: sync_interfaces.InventoryReader, base: str, head: str, manifest
         row["url_in_tree"] = bool(info and info.get("url")) or bool(row.get("resealed") and info and info.get("resealed") and other_info and other_info.get("url"))
         traces.append(row)
     legacy = [{"kind": "legacy-trailer", "session": sid, "commit": c["commit"]} for c in rows.values() for sid in c["legacy_trailers"]]
-    orig = promote.originals(s, commits, head) if archive else {"jobs": 0, "by_kind": {}, "occurrences": [], "unverified": [], "gaps": [], "note": "not asked"}
+    orig = promotion_records.originals(s, commits, head) if archive else {"jobs": 0, "by_kind": {}, "occurrences": [], "unverified": [], "gaps": [], "note": "not asked"}
     originals = [{"kind": "original", "occurrence": o["id"], "of": o["kind"], "job": o["job"], "session": o["session"], "access": o["access"],
                   "custody": o["state"], "bytes": VERIFIED if o["state"] == "remote_verified" else ABSENT if o["state"] == "missing_input" else OPEN}
                  for o in orig["occurrences"]]
     gaps = [{"kind": "job-gap", "job": job, "bytes": ABSENT,
              "why": "no original in the archive: collected before capture began, or on a machine whose archive this one cannot see"} for job in orig["gaps"]]
     open_items += [f"original {u}" for u in orig["unverified"]]
-    tree = promote.tree_of(s, head)
+    tree = promotion_records.tree_of(s, head)
     if test is ...:
-        test = promote.covering(s, tree)
+        test = promotion_records.covering(s, tree)
     decisions = s.decision_problems(head)
     open_items += [f"decision {d}" for d in decisions]
     doc = {
@@ -659,7 +659,7 @@ GATE_TOOLS = ("lib/tools/test_costs.py", "lib/tools/default_run.py", "lib/tools/
               "llm-dlc/tools/redactor.py", "llm-dlc/tools/checkpoint.py", "llm-dlc/tools/promotion.py")
 
 
-class Blocked(promote.Blocked):
+class Blocked(promotion_records.Blocked):
     """The release cannot go on, and why. `main` and every tag are where they were."""
 
 
@@ -752,7 +752,7 @@ def withheld_here(s, doc: dict, locations) -> dict[tuple[str, str], dict]:
     out: dict[tuple[str, str], dict] = {}
     for sid in sorted({sid for sid, _ in pending}):
         for root in locations.roots:
-            m = promote._read(Path(root) / locations.trace_dir / sid / "manifest.json")
+            m = promotion_records.read_json(Path(root) / locations.trace_dir / sid / "manifest.json")
             logs = m.get("logs") if isinstance(m, dict) else None
             for sha, info in (logs.items() if isinstance(logs, dict) else []):
                 if (sid, sha) in pending and (sid, sha) not in out and isinstance(info, dict) and info.get("withdrawn"):
@@ -782,7 +782,7 @@ def publish_pending(s: sync_interfaces.PublishLogs, state: dict, doc: dict, fold
     if not pending:
         return work
     work["to_publish"] = len(pending)
-    locations, paths, missing = promote.WorkspaceLogs(s), {}, []
+    locations, paths, missing = promotion_records.WorkspaceLogs(s), {}, []
     for t in pending:
         sid, sha = t["session"], t["digest"].split(":", 1)[1]
         path, where = log_source(s, sid, sha, folder, locations)
@@ -848,12 +848,12 @@ def publish_pending(s: sync_interfaces.PublishLogs, state: dict, doc: dict, fold
 def tests_checkout(s: sync_interfaces.RepositoryJj, head: str) -> Path:
     """The promotions' own workspace (promote.py's candidate), with its working copy on the frozen commit: where the
     default run is made when no passed run covers the tree. It holds no one's work."""
-    root = promote.candidate_workspace(s, head)
+    root = promotion_records.candidate_workspace(s, head)
     run = lambda *a: subprocess.run([s.JJ, "--quiet", *a], cwd=root, capture_output=True, text=True, timeout=1800)
     if "stale" in (run("status").stderr or ""):
         subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "unstale.py")], cwd=root, capture_output=True, timeout=600)
     changed = run("diff", "--name-only").stdout.splitlines()
-    if foreign := [p for p in changed if not promote.is_record(p)]:
+    if foreign := [p for p in changed if not promotion_records.is_record(p)]:
         raise Blocked(f"the workspace {root} holds changes no promotion makes ({', '.join(foreign[:5])}): it is for promotions only, "
                       "and they are left as they are")
     parent = run("log", "--no-graph", "-r", "@-", "-T", 'commit_id ++ "\n"').stdout.split()
@@ -887,11 +887,11 @@ def gate(s: sync_interfaces.PreparePromotion, state: dict, folder: Path, skipped
     """A passed default run must cover the frozen commit's tree: one already recorded, or one run now. The old
     writer's gate, on the tree that `main` will be: there is no generated commit whose tree it could be instead."""
     tree = state["tree"]
-    record, ran, exit_code = promote.covering(s, tree), False, None
+    record, ran, exit_code = promotion_records.covering(s, tree), False, None
     if record is None and skipped is None:
         print(f"no passed default run covers tree {tree[:12]}: running it in the promotions' workspace", flush=True)
         ran, exit_code = True, run_default(s, state["commit"], folder / "gate" / "default-run.log")
-        record = promote.covering(s, tree)
+        record = promotion_records.covering(s, tree)
     passed = record is not None or skipped is not None
     doc = {"schema": GATE_SCHEMA, "release": state["id"], "commit": state["commit"], "tree": tree, "passed": passed,
            "covering_run": record, "ran_here": ran, "exit": exit_code, "skipped": skipped if record is None else None, "at": utc()}
@@ -1163,9 +1163,9 @@ def unblocked_cut(doc: dict, missing: set[tuple[str, str]]) -> tuple[str, int] |
 def review(s: sync_interfaces.Release, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, int]:
     """The review view of the old writer, from the inventory: source changes by finished change, the test receipt,
     the decisions, the evidence, and what would block. Returns it with the number of blockers."""
-    commits = promote.frozen(s, state["base"], state["commit"])
+    commits = promotion_records.frozen(s, state["base"], state["commit"])
     plan = {"public": [], "withdrawn": [], "upload": [], "missing": []}
-    locations = promote.WorkspaceLogs(s)
+    locations = promotion_records.WorkspaceLogs(s)
     marks, nowhere, going = withheld_here(s, doc, locations), set(), []
     for t in doc["members"]["traces"]:
         sha = t["digest"].split(":", 1)[1]
@@ -1183,7 +1183,7 @@ def review(s: sync_interfaces.Release, state: dict, doc: dict, develop: str, fol
                                    "when the promotion runs)")
     orig = {"jobs": doc["expected"]["jobs"], "by_kind": doc["held"]["originals_by_kind"], "note": doc.get("archive_note"),
             "unverified": [o[len("original "):] for o in doc["open"] if o.startswith("original ")], "gaps": [g["job"] for g in doc["members"]["job_gaps"]]}
-    view = promote.review(s, {"id": state["id"], "base": state["base"], "frozen": state["commit"]}, commits, plan, orig, develop)
+    view = promotion_records.review(s, {"id": state["id"], "base": state["base"], "frozen": state["commit"]}, commits, plan, orig, develop)
     view = view.replace(f"# Promotion {state['id']}", f"# Alpha promotion {state['id']}: `{MAIN}` becomes the commit itself", 1)
     view = view.replace("the promotion runs the default run in the candidate workspace", "the promotion runs the default run in the promotions' workspace")
     unlisted = sum(1 for t in doc["members"]["traces"] if t["binding"] != "listed")
@@ -1270,13 +1270,15 @@ def review(s: sync_interfaces.Release, state: dict, doc: dict, develop: str, fol
 
 def usage() -> int:
     print("usage: sync.py release --rev REV [--dry-run]\n       sync.py release rehearse --rev REV [--base REV] [--keep]\n"
-          "       sync.py release show [REV] [--json]\n"
+          "       sync.py release show [REV] [--json]\n       sync.py release inventory (--rev REV [--base REV] | --of PROMOTION) [--json]\n"
           "       sync.py release pilot [--days N] [--json]\n       sync.py release render\n"
           "       sync.py release facts [--restore] [--json]", file=sys.stderr)
     return 2
 
 
 def cmd_release(s: sync_interfaces.ReleaseCommands, args: list[str]) -> int:
+    if args[:1] == ["inventory"]:
+        return s.release_inventory(args[1:])
     if args[:1] == ["show"]:
         return s.show_release(args[1:])
     if args[:1] == ["pilot"]:
@@ -1309,8 +1311,7 @@ def _release(s: sync_interfaces.Release, rev: str, dry: bool, skipped: str | Non
         print(f"not promoted: {why}", file=sys.stderr)
         return 1
     if os.environ.get("ITL_REHEARSAL") or os.environ.get("LLM_TRACES_CDN") or s.rehearsal_state():
-        import rehearsal
-        if why := rehearsal.out_of_bounds(s):
+        if why := promotion_records.out_of_bounds(s):
             return no(why)
     try:
         target = checkpoint.resolve(s, rev)
@@ -1380,7 +1381,7 @@ def _asked(s: sync_interfaces.Release, target: dict, there: dict, dry: bool, ski
         fresh = True
         if state is None:
             state = {"schema": STATE_SCHEMA, "id": f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{head[:12]}", "base": main, "commit": head,
-                     "tree": promote.tree_of(s, head), "stage": "frozen", "started": utc()}
+                     "tree": promotion_records.tree_of(s, head), "stage": "frozen", "started": utc()}
             if moved := [d for _, d in earlier if d.get("base") != main and d.get("stage") != "promoted"]:
                 # Another promotion moved `main` since an earlier try of this one: what that try published and verified
                 # are facts and stand; the range, the inventory and the receipt are of the base observed now.
@@ -1416,7 +1417,7 @@ def _asked(s: sync_interfaces.Release, target: dict, there: dict, dry: bool, ski
     save(s, path, state)
     try:
         _cut(s, path, state, folder, skipped, started, doc)
-    except promote.Blocked as e:
+    except promotion_records.Blocked as e:
         state["last_failure"] = {"at": utc(), "stage": state.get("stage"), "reason": str(e)}
         save(s, path, state)
         try:
@@ -1482,7 +1483,7 @@ def _cut(s: sync_interfaces.Release, path: Path, state: dict, folder: Path, skip
         if there["tag"] is not None:
             raise Blocked(f"{REMOTE} already has the tag {tag} and its {MAIN} is at {base[:12]}: a tag is never written over, and this needs a person")
         doc = doc or inventory(s, base, head, test=None)
-        if marks := withheld_here(s, doc, promote.WorkspaceLogs(s)):
+        if marks := withheld_here(s, doc, promotion_records.WorkspaceLogs(s)):
             state["withheld_recorded"] = state.get("withheld_recorded", 0) + record_withheld(s, state, marks)
             doc = inventory(s, base, head, test=None)
         work, before = step("publish", lambda: s.publish_pending_logs(state, doc, folder)), state.get("work") or {}
@@ -1491,8 +1492,8 @@ def _cut(s: sync_interfaces.Release, path: Path, state: dict, folder: Path, skip
                          "published": before.get("published", 0) + work["published"], "scans": before.get("scans", 0) + work["scans"],
                          "from": {k: before.get("from", {}).get(k, 0) + work["from"].get(k, 0) for k in {**before.get("from", {}), **work["from"]}},
                          "workspace_adoptions": 0, "manifest_rewrites": 0, "return_merges": 0, "commits_made": 0}
-        commits = promote.frozen(s, base, head)
-        orig = step("originals", lambda: promote.originals(s, commits, head, settle=True))
+        commits = promotion_records.frozen(s, base, head)
+        orig = step("originals", lambda: promotion_records.originals(s, commits, head, settle=True))
         if orig.get("note"):
             # No journal, or one that could not be read: nothing was found unverified because nothing could be asked.
             # Only an inventory that was actually read can say that a range owes nothing.
@@ -1514,7 +1515,7 @@ def _cut(s: sync_interfaces.Release, path: Path, state: dict, folder: Path, skip
             data = json.dumps(doc, indent=1, sort_keys=True).encode() + b"\n"
             (folder / "inventory.json").write_bytes(data)
             sealing = {"id": state["id"], "base": base, "frozen": head, "candidate": None, "tree": state["tree"]}
-            occurrence = step("seal", lambda: promote.seal(s, folder / "inventory.json", "release-inventory",
+            occurrence = step("seal", lambda: promotion_records.seal(s, folder / "inventory.json", "release-inventory",
                                                            f"releases/{state['id']}/inventory.json", sealing, wait=True))
             state["inventory"] = {"digest": doc["digest"], "occurrence": occurrence, "sha256": hashlib.sha256(data).hexdigest()}
         fresh, kept = public_receipt(s, state, doc, gate_doc, state["inventory"]["occurrence"]), state.get("receipt")
@@ -1562,7 +1563,7 @@ def _cut(s: sync_interfaces.Release, path: Path, state: dict, folder: Path, skip
     timing["eligible_cut_to_main"] = round(timing["total"] - now.get("gate", 0), 2)  # apart from the time its test run took
     save(s, path, state)
     s.atomic_write(folder / "receipt.json", json.dumps(state, indent=1) + "\n")
-    promote.seal(s, folder / "receipt.json", "release-receipt", f"releases/{state['id']}/receipt.json",
+    promotion_records.seal(s, folder / "receipt.json", "release-receipt", f"releases/{state['id']}/receipt.json",
                  {"id": state["id"], "base": base, "frozen": head, "candidate": None, "tree": state["tree"]}, wait=False)
     shutil.rmtree(folder / "logs", ignore_errors=True)  # what the archive handed over to be published: it holds them
     work = state.get("work") or {}
@@ -1698,7 +1699,7 @@ def latest(s: sync_interfaces.GitRepository, rev: str | None = None) -> dict | N
     for row in release_tags(s):
         if row["commit"] == commit:
             return {"commit": commit, "by": "release tag", "where": row["tag"], "record": row["receipt"]}
-    names = git(s, "ls-tree", "-r", "--name-only", commit, "--", promote.ARTIFACTS + "/").stdout.decode().splitlines()
+    names = git(s, "ls-tree", "-r", "--name-only", commit, "--", promotion_records.ARTIFACTS + "/").stdout.decode().splitlines()
     summaries = sorted((n for n in names if n.rsplit("/", 1)[-1].startswith("promotion-") and n.endswith(".json")),
                        key=lambda n: n.rsplit("/", 1)[-1])
     if not summaries:
@@ -1719,7 +1720,7 @@ def cmd_show(s: sync_interfaces.GitRepository, args: list[str]) -> int:
     found = latest(s, args[0] if args else None)
     if found is None:
         print(f"no promotion is recorded for {args[0] if args else f'{REMOTE}/{MAIN}'} in this repository: neither a release tag on "
-              f"the commit nor a summary under {promote.ARTIFACTS} in its tree (a tag is fetched with `jj git fetch --remote {REMOTE}`)", file=sys.stderr)
+              f"the commit nor a summary under {promotion_records.ARTIFACTS} in its tree (a tag is fetched with `jj git fetch --remote {REMOTE}`)", file=sys.stderr)
         return 1
     if as_json:
         print(json.dumps(found, indent=1))
@@ -1853,8 +1854,8 @@ def cmd_render(s: sync_interfaces.RenderRelease, args: list[str]) -> int:
     written = 0
     for row in release_tags(s):
         doc, ident = row["receipt"], row["receipt"]["id"]
-        rel = f"{promote.ARTIFACTS}/{ident[:4]}/{ident[4:6]}/{ident[6:8]}/release-{ident}.json"
-        summary = {"schema": promote.SUMMARY_SCHEMA, "kind": "release", "id": ident,
+        rel = f"{promotion_records.ARTIFACTS}/{ident[:4]}/{ident[4:6]}/{ident[6:8]}/release-{ident}.json"
+        summary = {"schema": promotion_records.SUMMARY_SCHEMA, "kind": "release", "id": ident,
                    "source": {"base": doc["base"], "frozen": doc["commit"], "frozen_tree": doc["tree"], "commits": doc["expected"]["commits"],
                               "jobs": doc["expected"]["jobs"], "tag": row["tag"]},
                    "evidence": {"availability": "verified", "trace_logs": doc["held"]["trace_logs"],
@@ -1862,7 +1863,7 @@ def cmd_render(s: sync_interfaces.RenderRelease, args: list[str]) -> int:
                    "archive": {"occurrence": doc["inventory"]["occurrence"], "digest": doc["inventory"]["digest"], "read": doc["inventory"]["read"]},
                    "disposition": "published", "policy": doc["policy"], "stage": doc["stage"]}
         text = json.dumps(summary, indent=1, sort_keys=True) + "\n"
-        if problems := promote.summary_problems(summary, len(text.encode())):
+        if problems := promotion_records.summary_problems(summary, len(text.encode())):
             print(f"not rendered: the summary of {row['tag']} is not one that may be published: " + "; ".join(problems), file=sys.stderr)
             return 1
         path = s.REPO / rel
@@ -1924,16 +1925,6 @@ def compare(new: dict, old: dict) -> dict:
     return out
 
 
-def old_promotion(s: sync_interfaces.State, ident: str) -> tuple[dict, dict]:
-    """(receipt, inventory) of a promotion the earlier writer made, from this machine's record of it."""
-    folder = promote.promotions(s) / ident
-    try:
-        return json.loads((folder / "receipt.json").read_text()), json.loads((folder / "inventory.json").read_text())
-    except (OSError, ValueError) as e:
-        raise RuntimeError(f"this machine has no record of promotion {ident} ({folder}): {type(e).__name__}. Its inventory is an occurrence "
-                           "in the private archive (`artifacts.py list --kind promotion-inventory`), which `fetch` restores") from None
-
-
 def summary(doc: dict, shadow: dict | None = None) -> str:
     e, h = doc["expected"], doc["held"]
     test = doc["test"]["covering_run"]
@@ -1965,18 +1956,18 @@ def summary(doc: dict, shadow: dict | None = None) -> str:
 
 
 def cmd_inventory(s: sync_interfaces.Inventory, args: list[str]) -> int:
-    """`sync.py promote --inventory ...`: read-only, and it reads no working copy."""
+    """`sync.py release inventory ...`: read-only, and it reads no working copy."""
     as_json = "--json" in args
     args = [a for a in args if a != "--json"]
     options = dict(zip(args[::2], args[1::2]))
     if len(args) % 2 or set(options) - {"--rev", "--base", "--of"} or not ({"--rev", "--of"} & set(options)):
-        print("usage: sync.py promote --inventory (--rev REV [--base REV] | --of PROMOTION) [--json]", file=sys.stderr)
+        print("usage: sync.py release inventory (--rev REV [--base REV] | --of PROMOTION) [--json]", file=sys.stderr)
         return 2
     with s.read_only_jj():
         try:
             shadow = old = None
             if "--of" in options:
-                receipt, old = old_promotion(s, options["--of"])
+                receipt, old = promotion_records.old_promotion(s, options["--of"])
                 base, head, manifests_at = receipt["base"], receipt["frozen"], receipt.get("candidate")
             else:
                 import checkpoint

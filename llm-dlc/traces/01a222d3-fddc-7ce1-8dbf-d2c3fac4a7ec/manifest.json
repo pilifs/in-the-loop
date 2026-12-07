@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T21:54:04.577Z",
-  "duration_seconds": 799695,
+  "ended": "2026-12-07T22:01:17.205Z",
+  "duration_seconds": 800127,
   "stats": {
     "turns": 75,
-    "api_calls": 2801,
-    "tool_calls": 5663,
-    "tool_errors": 152,
+    "api_calls": 2832,
+    "tool_calls": 5725,
+    "tool_errors": 154,
     "compactions": 7,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7812813,
-      "output_tokens": 1264825,
-      "cache_read_input_tokens": 851243904,
+      "input_tokens": 7847996,
+      "output_tokens": 1282360,
+      "cache_read_input_tokens": 865652992,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2910,
-    "exec": 2579,
+    "Bash": 2941,
+    "exec": 2610,
     "wait": 111,
     "apply_patch": 41,
     "sleep": 10,
@@ -174,24 +174,24 @@
     {
       "index": 7,
       "started": "2026-12-07T20:11:00.599Z",
-      "ended": "2026-12-07T21:54:04.577Z",
+      "ended": "2026-12-07T22:01:17.205Z",
       "turns": 1,
-      "api_calls": 328,
+      "api_calls": 359,
       "usage": {
-        "input_tokens": 332347,
-        "output_tokens": 117764,
-        "cache_read_input_tokens": 88526848,
+        "input_tokens": 367530,
+        "output_tokens": 135299,
+        "cache_read_input_tokens": 102935936,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 440235
+      "peak_context_tokens": 490054
     }
   ],
   "log": {
-    "sha256": "1a5509c3adbc434ef190ecbed25206b768f07793cdc17b18e2270cbe017ebf18",
-    "bytes": 46632667,
-    "lines": 21140,
-    "gzip_bytes": 8954231,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/1a5509c3adbc434ef190ecbed25206b768f07793cdc17b18e2270cbe017ebf18.jsonl.gz"
+    "sha256": "5253a11716f7985aa6bfbb18b2aef99e6b5962102b5590cd8d09ce7aad211ff6",
+    "bytes": 47181898,
+    "lines": 21381,
+    "gzip_bytes": 9053287,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5253a11716f7985aa6bfbb18b2aef99e6b5962102b5590cd8d09ce7aad211ff6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5364,228 +5364,108 @@
       "log_sha256": "8a85a0d8ca7decf9a78293d029cb1fb8cf9ef796c6d728d84b17ac056fe3dffa"
     },
     {
-      "change_id": "yyxwuskykszlvoxnkprksmkwnrywwrko",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Pin Maven per revision and diagnose failed setup builds (verification pending)",
-      "body": "Read each revision's wrapper and root Java requirements, show the failing tool's error, and distinguish unsigned revisions from signatures the pin job could not check. Replayed transfer-10 diagnostics and ran the changed tests. Job 20261207-195724-vf128-wrapper-readin-pin-7203e884 starts a separate Flink and Ratis readiness check using their declared Maven versions.",
-      "log_sha256": "3bcc91fd9ff0a55be10a1813411a2aaebfdf79c308e6422ecf5e9a4b1231e878"
-    },
-    {
       "change_id": "tywlnpslnwxvlowppymykzkopprrtlqz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6d574d9fe6100d62c08632dd17dd61990ae9e777",
+      "immutable": true,
       "summary": "Record the watcher's last decision on transfer-10's setup run",
       "body": "Commits D010 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 20:17Z, when the setup was complete (11 tasks ready, Flink and Ratis's fix withheld by the user's decision), so that the queue lands it and starts the domain phase.",
       "log_sha256": "894609f5a136c8273b550444e6fa24ec050b3a89edbd41fa505bcd5f21939cff"
     },
     {
       "change_id": "qpqxqtnruwuwwlyuovxwulsknkzwtnmq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0c52ca3d85235d820ddbc45deb53c8c53c75215a",
+      "immutable": true,
       "summary": "Put the setup record of in-the-loop-concurrency-transfer-10 into its brief",
       "body": "The setup run in-the-loop-concurrency-transfer-10-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md and ~/code/scripts/analysis/in-the-loop-concurrency-transfer-10-brief.md, for the domain agent.",
       "log_sha256": "72f913bd4de3059474c660f556dcfb1f04067ff9b0de72b9a9fea96a8ccec262"
     },
     {
       "change_id": "wyptrrwnxoknnsnrzlpuvywnvvqkzkyx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4b6127815f35aaee1d18d6096672cc835aefac1b",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "809ffec8194933bc3a9049ebf4ccb885fc8ea2904d3ee4548af6c3c8378e2f38"
     },
     {
-      "change_id": "nqwtwrvvtsklskqqtmpwplnznltpmvsz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Carry transfer-10 setup requirements into the storage brief",
-      "body": "Exercise local fetch admission, project repository discovery, rebuild provenance and recovery of signing keys and toolchains. Preserve the tool selection and diagnostics already exercised on the transfer study.",
-      "log_sha256": "7d9e69b414d332a9626dc8a73801f31fe326cfaec140e4fbca132d44cb748a95"
-    },
-    {
-      "change_id": "xmlnvsmqxmtwtrswlposxnmykrwsrvqw",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Queue Flink and Ratis readiness on their pinned Maven (verification pending)",
-      "body": "The pin job passed with nine entries. Flink job 20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-51e60a64 asks for the original tests-run level. Ratis job 20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760 asks for builds. Both sides use the Maven 3.9.16 distribution named by the revision.",
-      "log_sha256": "4597d1c060a5c92f303ae272bf8e6f2b02637fbfeab1c7b2c71bb1c3a99154ef"
-    },
-    {
-      "change_id": "vslosyonnzvzmzmnxlnmwsutoysywstz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Admit the two Maven wrapper readiness checks (verification pending)",
-      "body": "Resolve the original Flink and Ratis task levels on their verified Maven distributions. Resolution jobs: 20261207-202349-resolve-4c3f97991584-x3-ratis-1617-build, 20261207-202349-resolve-da5268772a86-x1-flink-29386-buil.",
-      "log_sha256": "671738580088e853910ba288156145e4303819446a8286a7c44a631d65408f2c"
-    },
-    {
-      "change_id": "vkrwynurrrmuyrrspxrnxunrktnntxwk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record Ratis readiness on its wrapper-pinned Maven",
-      "body": "Readiness 4c3f97991584 passed on the first offline round at the builds level. The resolver built both revisions without the previous Develocity failure. Its receipt and job result were collected without conflicts.",
-      "log_sha256": "cd38999ad8a413cabd4260459100fced66864e088297df50b28be19e4a6025ad"
-    },
-    {
-      "change_id": "xuqyyuzvmqktpsntzznryqupsuzrpzuy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Include Flink's declared Jackson repository in its validation task (verification pending)",
-      "body": "Job 20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076 uses the Red Hat GA repository named in both pinned root POMs for the missing jackson-mapper-asl build dependency. The pinned revisions, toolchain, test selection and readiness level are the same.",
-      "log_sha256": "4f83ab1ce96a320c40ab4aa54801f5ae245d8849d49fb9a9269c6dd47142d6ab"
-    },
-    {
-      "change_id": "mqxswovlluptxurqpwpovmrlrsvsrumq",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Admit Flink readiness with its declared repository (verification pending)",
-      "body": "Job 20261207-203315-resolve-28d4f596937a-x1-flink-29386-buil resolves 28d4f596937a at tests-run using both original project pins. The build names its Jackson repository at both revisions.",
-      "log_sha256": "a8c4b7db45e36c5cdfafb6dcf91f24dc70fd7d53efe37a8503e633c7ad84ce03"
-    },
-    {
-      "change_id": "swwpvqkxrzqppsmnqwqqluzunssqskkv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Let setup consume its own short jobs and resume unfinished work",
-      "body": "Wait on the current batch in the same setup cycle and recover the exact pin output even after a later pin replaced the applied path. Collect finished work once, report blocked rows, and preserve the existing Proof Workflow continuation rules. A landing checks for a two-parent working copy and records only the run’s pending watcher decisions. Replayed transfer-10 D003–D007 and the 25 workflow cases, and ran the selected tests.",
-      "log_sha256": "ee3049de4d47b0ebcf66fe9c691c2b4257f6e0ec56ebf19e7bbdf8f3b95d187a"
-    },
-    {
-      "change_id": "tynrnprqrzouutlnnvomwowonnqkwvtr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the Ratis consumer and Flink’s missing repository",
-      "body": "Ratis ran all three consumer steps on the prepared bundle. The original Flink validation reached dependency resolution and withheld on the Red Hat Jackson mapper. Its later validation adds the repository named in the upstream POM. The captured results document both outcomes.",
-      "log_sha256": "d34b9ec8d1ff708ab533da7ab9228d511dd5294d34f4261bd5313ac2232a0270"
-    },
-    {
-      "change_id": "qtszsxvsywtnmlwkkkoytnzwvuwmyorp",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Check root toolchain declarations and exercise pinned Maven execution",
-      "body": "Read only root Gradle toolchain assignments, including RxJava's default variable and Kotlin declarations. Exercise both sides' Maven executables and report the running Maven version alongside a requirement when the failing tool supplied it. Ran the selected tests.",
-      "log_sha256": "ed873f01a3ba87488c9daf365bc9389348f644d7908d40ab3de63677d9e3836f"
-    },
-    {
       "change_id": "tnpyvnwkupkqtovquqrryonrwqmtuvkl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c86bd99e93e46c2871a08d2f777f3e370aaa6e96",
+      "immutable": true,
       "summary": "Complete concurrency-transfer-10's setup: Ratis's parent as the released 3.3.1",
       "body": "The sixth pin job (20261206-023956-concurrency-transfer-pin-027311b9) and the released-input job (20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276) both passed. The input lock was composed again from them (48 entries, no problems); setup.py tasks wrote no new operation, since every task's key is unchanged, so the nine receipts stand. The released-input job matched Ratis 3.3.1 and 3.3.0: their sources jars on Maven Central hold the parent's SegmentedRaftLog.java by git blob id, each file held to the repository's .sha1.\n\nJudgment J19 takes 3.3.1 as X3's parent side only: AwaitToRun.java is the same blob at the parent, the fix and both release tags (read from the local mirror), and 3.3.1 differs from the parent in 13 main files of ratis-server and ratis-common, none on the close, eviction or write-lock path (3.3.0 in 21). The jars' signatures were not checked (key 3936B4CE0788DB07 is not held). The setup record now counts 12 asked, 11 ready (nine tasks and the two matched releases), 2 withheld (Flink, and Ratis's build, which need Maven 3.9.16), 19 judgments. Setup is complete.",
       "log_sha256": "a6b8a138943cff7cca14d11405cb62eeaa806336cf251c59ca277b26f67c5ba1"
     },
     {
-      "change_id": "krnypouunxuypptwyxkzlllomssxvtqv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Tie a revision’s Maven wrapper to its own case’s lock entry",
-      "body": "Flink and Ratis name the same distribution URL but pin it through different evidence. Prefer the entry selected for the case and revision when reporting the wrapper. A regression exercises both a build checksum and a publisher checksum at the same URL.",
-      "log_sha256": "c3d5b13f6c381d13a279c11d2f8f7f68442ba4ed060f59b6f88f3355ce42aeff"
-    },
-    {
-      "change_id": "srpkowunxynpytyosxsysynruuplkspx",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Refresh Maven wrapper provenance from the verified pins (verification pending)",
-      "body": "Job 20261207-204720-pin-the-inputs-of-the-setup-vf128-wrappe repeats the original pin at the corrected record writer. Bundles and build receipts remain tied to the exact Maven file each case selected.",
-      "log_sha256": "1a3d4bdf9309772d8821c4cc55239645a1ba846389639e1ff70b641361926501"
-    },
-    {
       "change_id": "wrqwwrtppkuqsvowykuklkyqvvuoxzuw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1d6d98d3e36ed42cd054db6deed4957e2f3301cd",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
       "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "a6b8a138943cff7cca14d11405cb62eeaa806336cf251c59ca277b26f67c5ba1"
     },
     {
       "change_id": "rkqzmunlxswwpmkonvsmuwmyyvpzstro",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a6a8a223b9b1f678aa7ded69363d54e098abafc5",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "1ca02228ea7f9364fd1da50900f082315ba6beabdfe1d9b26d9f961cb2306185"
     },
     {
       "change_id": "ttrtmlnmsrzorqkrwqlzlwotzmoulzvq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dabaaea8569856efb5588c10b326d4bafa4d51e0",
+      "immutable": true,
       "summary": "Hold in-the-loop-proof-storage-current-drive in the dead-letter list",
       "body": "in-the-loop-proof-storage-current-drive stays in the brief queue's dead-letter list whatever the line does: Started out of the user's order at 20:52:13Z and interrupted by the watcher at 20:53:49Z: the queue passed the turn on when transfer-10's domain-start failed for want of a landing (the setup's last commit), but the user's order (2026-12-07 ~20:25Z, relayed by the advisor) keeps transfer-10's turn through its proving, and holds this entry until the user's setup-enhancements phase 1 (jobs/readiness.py, jobs/template.py) has landed, since it edits the same jobs/ files. Its uncommitted work (jobs/storage_inventory.py and one unsubmitted job) is kept in a side commit in foundation-domain-streams. The user releases it.. `brief_queue.py release in-the-loop-proof-storage-current-drive` ends the hold.",
       "log_sha256": "6720fb71d07e831994c36933ae291ef45d822e624080f9639fa4e742ff674353"
     },
     {
       "change_id": "nxwnqxyptnyzzumzktqskyxnsmqwyxol",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a6b2e48b6f3b1e4ca9aea5da872ec89d1694008c",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-concurrency-transfer-10 on the brief queue",
       "body": "`brief_queue.py set in-the-loop-concurrency-transfer-10`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "51ee5603a24b66b99eba97549b66c88f0e76c7ac6441d362c838f397fc15b913"
     },
     {
       "change_id": "noqltumlkkynlryxrzwzmtplqqrkmkro",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9aafed8ff5857b07fa9d60f58f56e042618fe87b",
+      "immutable": true,
       "summary": "Move in-the-loop-storage-hardening on the brief queue",
       "body": "in-the-loop-storage-hardening (queued) is moved before proof-follow-ups on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "a3604683b426fbcdbc4a02417a02c9b8393dd2bd5dc5079ae497ee11cde846cd"
     },
     {
       "change_id": "wntutpuklwtwtorotnvsnxnkpxvszlut",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+      "immutable": true,
       "summary": "Ask for the next turn for the family in-the-loop-concurrency-transfer-10",
       "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
       "log_sha256": "fc25aac26060a4fe2e20cac37f7219024da8cb13a3aa86a5b6d4344f82b8c6f0"
     },
     {
       "change_id": "zmorlnqoqzkzwlnzmkksxpkyrlpszqsl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "eb0d566ab473a113b600bdac5ee013b1ad9a1c84",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "d857888c999579f884cff891d1a1ae87aba88afd8ee286e1c76b8d2e661fd9ff"
     },
     {
       "change_id": "rkzsmlowmmxnwsswmlrpuxvmxyyspmnu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e146997724a46f971c5ce904af527ee6680bbc57",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-195724-vf128-wrapper-readin-pin-7203e884: passed: 1 passed step(s) in 1.4s, peak 350.0 MiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10 run, which keeps the queue while the run is under way.",
       "log_sha256": "74522bbd2b780d6ce37891442b24c8688ead772fa0873166aaabc30a15b6047a"
     },
     {
-      "change_id": "umuwmuuvuvvzmxypqxoyoypvorlwmnvo",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Close VF-128 with Flink and Ratis readiness on their Maven wrappers",
-      "body": "Ratis reached builds and Flink reached tests-run with 21 JUnit executions and zero failures, errors or skips. Both subsequently passed all three consumer steps. Flink required the Red Hat GA source named by its POM. The refreshed pin identifies the exact wrapper entry for each revision, and both operations retained their verified keys. The transfer-10 record and its original qualifications remain historical evidence.",
-      "log_sha256": "f3c3ade4a05604355126d7bb5f8c7789e526c1fd8cbfdef79071926e43363c6c"
-    },
-    {
-      "change_id": "zzplrlkqmoqrukxuwmprzqpvzusuqltv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Integrate setup evidence with the watcher’s collected jobs",
-      "body": "Keep both immutable pin job results and the latest verified pin projection, render the result index from all receipts, and regenerate the session manifest from both parents. This is a local integration for the watcher.",
-      "log_sha256": "c2978e614b76c9d72716f292585ba3bfa08bd59dbfd8683e021f0a74cafecf12"
-    },
-    {
       "change_id": "kpmosnpwoxlwlnlyvyowoyxszwxmlyoy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2b09d29fbdfc818a1c6266f666e09dc913a3012b",
+      "immutable": true,
       "summary": "Record the watcher's stop of transfer-10's first proving cycle",
       "body": "Commits D001 of single-in-the-loop-concurrency-transfer-10: the watcher's stop at 21:25Z. The cycle wrote the registration, frozen baseline, ten case cards, fork record, results draft and a validating round 1 declaration (uncommitted), but was also building a Maven-wrapper setup change for Flink and Ratis itself, which the user had withheld from this brief at ~19:05Z and which the user's own unlanded setup-enhancements line already implements (umuwmuuv, closing VF-128). The decision waits for the user: land that line first, separate the agent's duplicate jobs/ edits, and say whether Flink and Ratis return to transfer-10.",
       "log_sha256": "5028c9f84e74530247e6b9ccf7e1f81c33a76a5503fba1cda7ebc598e0a360b5"
-    },
-    {
-      "change_id": "quskkuymxosuwsrnrpmkpkvtpsytyrly",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Integrate setup selection, same-cycle waits and transfer-10 validation",
-      "body": "This handoff includes the watcher’s collected job results and the VF-128 closure. Both consumers passed, and setup read the pin and consumer results across workspaces without landing them first. The workflow replays and selected tests passed. The generated inventory and traces preserve the projects and log additions from both lines.",
-      "log_sha256": "9b1c3dfa998720427cdf3c86dd4a12c8225132b311c53d87b1028267567461ca"
     },
     {
       "change_id": "pyrmurwyzsknxrzlxnppkokqxprywumt",
@@ -5594,6 +5474,134 @@
       "summary": "Enforce decreasing size and import budgets for workflow tools",
       "body": "Measure production functions and modules, pin existing exceptions and compare successive budgets to catch a limit raised alongside a change. The workflow replay and selected tests cover the gate.",
       "log_sha256": "1a5509c3adbc434ef190ecbed25206b768f07793cdc17b18e2270cbe017ebf18"
+    },
+    {
+      "change_id": "swwpvqkxrzqppsmnqwqqluzunssqskkv",
+      "commit_id": "1a7f8611a9bd0321bcf12f0b0d2a586afec059ef",
+      "immutable": true,
+      "summary": "Let setup consume its own short jobs and resume unfinished work",
+      "body": "Wait on the current batch in the same setup cycle and recover the exact pin output even after a later pin replaced the applied path. Collect finished work once, report blocked rows, and preserve the existing Proof Workflow continuation rules. A landing checks for a two-parent working copy and records only the run’s pending watcher decisions. Replayed transfer-10 D003–D007 and the 25 workflow cases, and ran the selected tests.",
+      "log_sha256": "ee3049de4d47b0ebcf66fe9c691c2b4257f6e0ec56ebf19e7bbdf8f3b95d187a"
+    },
+    {
+      "change_id": "yyxwuskykszlvoxnkprksmkwnrywwrko",
+      "commit_id": "8f9f43d4b70b5221508e2bdf94747bf0a77372bf",
+      "immutable": true,
+      "summary": "Pin Maven per revision and diagnose failed setup builds (verification pending)",
+      "body": "Read each revision's wrapper and root Java requirements, show the failing tool's error, and distinguish unsigned revisions from signatures the pin job could not check. Replayed transfer-10 diagnostics and ran the changed tests. Job 20261207-195724-vf128-wrapper-readin-pin-7203e884 starts a separate Flink and Ratis readiness check using their declared Maven versions.",
+      "log_sha256": "3bcc91fd9ff0a55be10a1813411a2aaebfdf79c308e6422ecf5e9a4b1231e878"
+    },
+    {
+      "change_id": "nqwtwrvvtsklskqqtmpwplnznltpmvsz",
+      "commit_id": "b3a3d66c0615ec48065e7aad05a2c1ec1216093c",
+      "immutable": true,
+      "summary": "Carry transfer-10 setup requirements into the storage brief",
+      "body": "Exercise local fetch admission, project repository discovery, rebuild provenance and recovery of signing keys and toolchains. Preserve the tool selection and diagnostics already exercised on the transfer study.",
+      "log_sha256": "7d9e69b414d332a9626dc8a73801f31fe326cfaec140e4fbca132d44cb748a95"
+    },
+    {
+      "change_id": "xmlnvsmqxmtwtrswlposxnmykrwsrvqw",
+      "commit_id": "38f956ac412d2ac760ecf71a6cfe143fbfa3d5b0",
+      "immutable": true,
+      "summary": "Queue Flink and Ratis readiness on their pinned Maven (verification pending)",
+      "body": "The pin job passed with nine entries. Flink job 20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-51e60a64 asks for the original tests-run level. Ratis job 20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760 asks for builds. Both sides use the Maven 3.9.16 distribution named by the revision.",
+      "log_sha256": "4597d1c060a5c92f303ae272bf8e6f2b02637fbfeab1c7b2c71bb1c3a99154ef"
+    },
+    {
+      "change_id": "vslosyonnzvzmzmnxlnmwsutoysywstz",
+      "commit_id": "bee0e15ca7846f621fe50a8ffd6d58ea1c295815",
+      "immutable": true,
+      "summary": "Admit the two Maven wrapper readiness checks (verification pending)",
+      "body": "Resolve the original Flink and Ratis task levels on their verified Maven distributions. Resolution jobs: 20261207-202349-resolve-4c3f97991584-x3-ratis-1617-build, 20261207-202349-resolve-da5268772a86-x1-flink-29386-buil.",
+      "log_sha256": "671738580088e853910ba288156145e4303819446a8286a7c44a631d65408f2c"
+    },
+    {
+      "change_id": "vkrwynurrrmuyrrspxrnxunrktnntxwk",
+      "commit_id": "aa894445b46cb54e37bf22ec39aac3e371258f4a",
+      "immutable": true,
+      "summary": "Record Ratis readiness on its wrapper-pinned Maven",
+      "body": "Readiness 4c3f97991584 passed on the first offline round at the builds level. The resolver built both revisions without the previous Develocity failure. Its receipt and job result were collected without conflicts.",
+      "log_sha256": "cd38999ad8a413cabd4260459100fced66864e088297df50b28be19e4a6025ad"
+    },
+    {
+      "change_id": "xuqyyuzvmqktpsntzznryqupsuzrpzuy",
+      "commit_id": "3b64846ab9ceab7dee49b75178a40edaa60e849b",
+      "immutable": true,
+      "summary": "Include Flink's declared Jackson repository in its validation task (verification pending)",
+      "body": "Job 20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076 uses the Red Hat GA repository named in both pinned root POMs for the missing jackson-mapper-asl build dependency. The pinned revisions, toolchain, test selection and readiness level are the same.",
+      "log_sha256": "4f83ab1ce96a320c40ab4aa54801f5ae245d8849d49fb9a9269c6dd47142d6ab"
+    },
+    {
+      "change_id": "mqxswovlluptxurqpwpovmrlrsvsrumq",
+      "commit_id": "e9554a55960ff44778f52244b400d2e6999bf3cf",
+      "immutable": true,
+      "summary": "Admit Flink readiness with its declared repository (verification pending)",
+      "body": "Job 20261207-203315-resolve-28d4f596937a-x1-flink-29386-buil resolves 28d4f596937a at tests-run using both original project pins. The build names its Jackson repository at both revisions.",
+      "log_sha256": "a8c4b7db45e36c5cdfafb6dcf91f24dc70fd7d53efe37a8503e633c7ad84ce03"
+    },
+    {
+      "change_id": "tynrnprqrzouutlnnvomwowonnqkwvtr",
+      "commit_id": "403431ffe07763d521d0911b6dec2ac79894aef1",
+      "immutable": true,
+      "summary": "Record the Ratis consumer and Flink’s missing repository",
+      "body": "Ratis ran all three consumer steps on the prepared bundle. The original Flink validation reached dependency resolution and withheld on the Red Hat Jackson mapper. Its later validation adds the repository named in the upstream POM. The captured results document both outcomes.",
+      "log_sha256": "d34b9ec8d1ff708ab533da7ab9228d511dd5294d34f4261bd5313ac2232a0270"
+    },
+    {
+      "change_id": "qtszsxvsywtnmlwkkkoytnzwvuwmyorp",
+      "commit_id": "c050831c90590c5004dcf8c879b88d50b8fe2488",
+      "immutable": true,
+      "summary": "Check root toolchain declarations and exercise pinned Maven execution",
+      "body": "Read only root Gradle toolchain assignments, including RxJava's default variable and Kotlin declarations. Exercise both sides' Maven executables and report the running Maven version alongside a requirement when the failing tool supplied it. Ran the selected tests.",
+      "log_sha256": "ed873f01a3ba87488c9daf365bc9389348f644d7908d40ab3de63677d9e3836f"
+    },
+    {
+      "change_id": "krnypouunxuypptwyxkzlllomssxvtqv",
+      "commit_id": "a1209cabf132a653577a96005dec8e0f5b479471",
+      "immutable": true,
+      "summary": "Tie a revision’s Maven wrapper to its own case’s lock entry",
+      "body": "Flink and Ratis name the same distribution URL but pin it through different evidence. Prefer the entry selected for the case and revision when reporting the wrapper. A regression exercises both a build checksum and a publisher checksum at the same URL.",
+      "log_sha256": "c3d5b13f6c381d13a279c11d2f8f7f68442ba4ed060f59b6f88f3355ce42aeff"
+    },
+    {
+      "change_id": "srpkowunxynpytyosxsysynruuplkspx",
+      "commit_id": "df7ed68c3558a073c3c290536d127399aa2be3b8",
+      "immutable": true,
+      "summary": "Refresh Maven wrapper provenance from the verified pins (verification pending)",
+      "body": "Job 20261207-204720-pin-the-inputs-of-the-setup-vf128-wrappe repeats the original pin at the corrected record writer. Bundles and build receipts remain tied to the exact Maven file each case selected.",
+      "log_sha256": "1a3d4bdf9309772d8821c4cc55239645a1ba846389639e1ff70b641361926501"
+    },
+    {
+      "change_id": "umuwmuuvuvvzmxypqxoyoypvorlwmnvo",
+      "commit_id": "3330b8742b21618f8f3e694df02c877ca5e046b4",
+      "immutable": true,
+      "summary": "Close VF-128 with Flink and Ratis readiness on their Maven wrappers",
+      "body": "Ratis reached builds and Flink reached tests-run with 21 JUnit executions and zero failures, errors or skips. Both subsequently passed all three consumer steps. Flink required the Red Hat GA source named by its POM. The refreshed pin identifies the exact wrapper entry for each revision, and both operations retained their verified keys. The transfer-10 record and its original qualifications remain historical evidence.",
+      "log_sha256": "f3c3ade4a05604355126d7bb5f8c7789e526c1fd8cbfdef79071926e43363c6c"
+    },
+    {
+      "change_id": "zzplrlkqmoqrukxuwmprzqpvzusuqltv",
+      "commit_id": "4c14a65e820e1ef88d58883d032223d7e3b04428",
+      "immutable": true,
+      "summary": "Integrate setup evidence with the watcher’s collected jobs",
+      "body": "Keep both immutable pin job results and the latest verified pin projection, render the result index from all receipts, and regenerate the session manifest from both parents. This is a local integration for the watcher.",
+      "log_sha256": "c2978e614b76c9d72716f292585ba3bfa08bd59dbfd8683e021f0a74cafecf12"
+    },
+    {
+      "change_id": "quskkuymxosuwsrnrpmkpkvtpsytyrly",
+      "commit_id": "921dc02a7cdd9a580794ff6c0800be359692274c",
+      "immutable": true,
+      "summary": "Integrate setup selection, same-cycle waits and transfer-10 validation",
+      "body": "This handoff includes the watcher’s collected job results and the VF-128 closure. Both consumers passed, and setup read the pin and consumer results across workspaces without landing them first. The workflow replays and selected tests passed. The generated inventory and traces preserve the projects and log additions from both lines.",
+      "log_sha256": "9b1c3dfa998720427cdf3c86dd4a12c8225132b311c53d87b1028267567461ca"
+    },
+    {
+      "change_id": "npoznkptymoxqpwusyywovnzskmlozlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retire the candidate promotion writer and preserve its record readers",
+      "body": "Release now owns the read-only inventory as well as the main update. The frozen range, historical summaries and test-workspace readers live in promotion_records. Publish uses release for an already-checkpointed revision. Replayed workflow commands, compared all six historical summaries byte for byte, and tested release, rehearsal and cross-workspace log discovery.",
+      "log_sha256": "5253a11716f7985aa6bfbb18b2aef99e6b5962102b5590cd8d09ce7aad211ff6"
     }
   ],
   "logs": {
@@ -5919,6 +5927,12 @@
       "bytes": 28032181,
       "lines": 11814,
       "gzip_bytes": 5632569,
+      "url": null
+    },
+    "5253a11716f7985aa6bfbb18b2aef99e6b5962102b5590cd8d09ce7aad211ff6": {
+      "bytes": 47181898,
+      "lines": 21381,
+      "gzip_bytes": 9053287,
       "url": null
     },
     "53635f71890af0b91179e0f63a7c13cfad53763eb95f81b9d4ada93fdeb8c6f3": {
@@ -6366,9 +6380,9 @@
       "url": null
     },
     "9b1c3dfa998720427cdf3c86dd4a12c8225132b311c53d87b1028267567461ca": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 45811018,
+      "lines": 20938,
+      "gzip_bytes": 8780939,
       "url": null
     },
     "9b42202f0d66541f1e9625110c92a2c2ae4314654262557c865ea76634a22883": {
@@ -6606,9 +6620,9 @@
       "url": null
     },
     "c2978e614b76c9d72716f292585ba3bfa08bd59dbfd8683e021f0a74cafecf12": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 45670535,
+      "lines": 20789,
+      "gzip_bytes": 8764243,
       "url": null
     },
     "c3d5b13f6c381d13a279c11d2f8f7f68442ba4ed060f59b6f88f3355ce42aeff": {
@@ -6936,9 +6950,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/f2946384458af41ea647975b8402fd33463e3ac088049f49a2a45f2c046cce55.jsonl.gz"
     },
     "f3c3ade4a05604355126d7bb5f8c7789e526c1fd8cbfdef79071926e43363c6c": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 45352401,
+      "lines": 20403,
+      "gzip_bytes": 8724220,
       "url": null
     },
     "f3f0db507ff3b7353a1f94a540ba1812acc5fa54c0810303b0d48793e6a62209": {

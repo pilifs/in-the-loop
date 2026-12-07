@@ -54,7 +54,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import checkpoint
-import promote
+import promotion_records
 import promotion
 from checkpoint import DEVELOP, MAIN, REMOTE, git, have, is_ancestor, jq
 
@@ -207,7 +207,7 @@ def seed(s: sync_interfaces.Rehearsal, root: Path, base: str, head: str) -> dict
     if not artifacts.off():
         seeded["journal"] = copy_sqlite(artifacts.home() / "journal.sqlite", root / "originals" / "journal.sqlite")
     doc = promotion.inventory(s, base, head, archive=False, test=None)
-    locations, spool = promote.WorkspaceLogs(s), root / "originals" / "spool" / "ordinary"
+    locations, spool = promotion_records.WorkspaceLogs(s), root / "originals" / "spool" / "ordinary"
     # A log that a workspace of this machine marks as withdrawn: the promotion records that and sends nothing, and a
     # clone has no other workspace to find the mark in. It is written into the rehearsal's facts, never this machine's.
     marks = promotion.withheld_here(s, doc, locations)
@@ -227,7 +227,7 @@ def seed(s: sync_interfaces.Rehearsal, root: Path, base: str, head: str) -> dict
         shutil.copyfile(path, dest)
         seeded["logs"][where.split(" (")[0]] = seeded["logs"].get(where.split(" (")[0], 0) + 1
     # What the promotion would have its uploader finish first: the rehearsal uploads nothing real, so it stops at these.
-    waiting = promote.originals(s, promote.frozen(s, base, head), head)["unverified"] if seeded["journal"] else []
+    waiting = promotion_records.originals(s, promotion_records.frozen(s, base, head), head)["unverified"] if seeded["journal"] else []
     seeded.update(expected=doc["expected"], pending=len(pending), traces=doc["held"]["traces"], originals_waiting=len(waiting), withheld=len(marks))
     return seeded
 
@@ -256,33 +256,6 @@ def forget_repo_config(s: sync_interfaces.RepositoryJj, checkout: Path) -> None:
             shutil.rmtree(mine.parent, ignore_errors=True)
     except (OSError, subprocess.SubprocessError):
         pass
-
-
-def out_of_bounds(s: sync_interfaces.Release) -> str | None:
-    """Why a writer started as a rehearsal (ITL_REHEARSAL) may not run where it is, or None. Its remote must be a
-    folder on this machine, and its CDN and its private store stand-ins: the rehearsal sets all three, and the
-    writer does not take its word for it."""
-    urls = {git(s, "remote", "get-url", *flag, REMOTE).stdout.decode().strip() for flag in ((), ("--push",))}
-    if not all(u and Path(u).is_dir() for u in urls):
-        return f"a rehearsal's {REMOTE} is a folder on this machine, and this checkout's is not: nothing was done"
-    try:
-        cdn = s.cdn_folder()
-        if cdn is None:
-            return "a rehearsal has a folder for its CDN (LLM_TRACES_CDN), and none is set: nothing was done"
-    except RuntimeError as e:
-        return str(e)
-    if cdn.resolve().parent not in s.REPO.resolve().parents:
-        # The variables of a rehearsal, set where they do not belong: this checkout would be promoted to its own remote.
-        return "a rehearsal's writer runs in the clean clone its rehearsal made, and this checkout is not that clone: nothing was done"
-    if not os.environ.get("ITL_ORIGINALS_STORE", "").startswith("dir:") or not os.environ.get("ITL_ORIGINALS_HOME"):
-        return "a rehearsal has a private archive of its own (ITL_ORIGINALS_HOME, ITL_ORIGINALS_STORE=dir:...), and none is set: nothing was done"
-    named, state, clone = os.environ.get("ITL_REHEARSAL"), s.rehearsal_state(), s.rehearsal_checkout()
-    if not (named and named == state == clone):
-        # One rehearsal, all of it: its name, its state folder and its clean clone. A state folder left set alone held
-        # the rehearsal's records of logs as public, and a real promotion took them (an independent review, 2026-12-02).
-        return (f"a rehearsal's writer is named by its rehearsal (ITL_REHEARSAL: {named or 'not set'}), keeps its state in that rehearsal's "
-                f"folder (it is {state or 'not one'}) and runs in its clean clone (this is {clone or 'not one'}): nothing was done")
-    return None
 
 
 def run_writer(s, checkout: Path, head: str, env: dict, log: Path) -> int:

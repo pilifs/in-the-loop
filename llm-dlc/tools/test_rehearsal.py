@@ -23,7 +23,7 @@ import artifacts
 import promotion
 import rehearsal
 import sync
-from test_promote import LOG, LOG_BYTES, SESSION, Promotion, paths
+from test_promotion_records import LOG, LOG_BYTES, SESSION, Promotion, paths
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -343,7 +343,7 @@ class Rehearsal(Promotion):
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
                 return sync.run("release", ["--rev", head, "--skip-tests", rehearsal.SKIPPED]), err.getvalue()
         with mock.patch.dict(os.environ, stand_ins), mock.patch.object(promotion, "push", side_effect=AssertionError("pushed")):
-            self.assertIsNone(rehearsal.out_of_bounds(sync))  # this fixture's remote is a folder and its store a folder
+            self.assertIsNone(promotion.promotion_records.out_of_bounds(sync))  # this fixture's remote is a folder and its store a folder
             self.git("remote", "set-url", "origin", "https://example.invalid/made-up.git")
             self.assertEqual(release(), (1, "not promoted: a rehearsal's origin is a folder on this machine, and this checkout's is not: nothing was done\n"))
             self.git("remote", "set-url", "origin", str(self.remote))

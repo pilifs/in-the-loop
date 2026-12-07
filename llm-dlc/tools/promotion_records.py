@@ -1,0 +1,446 @@
+"""Durable promotion records, frozen inputs and the release test workspace.
+
+Reads summaries written by either generation of the writer. Release and rehearsal share
+the frozen evidence, review formatting, custody checks and bounded summary format here.
+"""
+from __future__ import annotations
+
+import sync_interfaces
+import artifacts
+import git_objects
+import gzip
+import zlib
+from functools import partial
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+REMOTE, DEVELOP, MAIN = "origin", "develop", "main"
+
+
+def jq(s: sync_interfaces.Jujutsu, *args: str) -> subprocess.CompletedProcess:
+    """jj without a snapshot of the working copy: nothing uncommitted here is read, recorded or moved."""
+    return s.jj("--ignore-working-copy", *args)
+
+
+def git(s: sync_interfaces.GitRepository, *args: str, data: bytes | None = None, timeout: float = 120) -> subprocess.CompletedProcess:
+    return git_objects.git(s.REPO, *args, data=data, timeout=timeout, meter=s.perf)
+
+
+def have(s: sync_interfaces.GitRepository, sha: str) -> bool:
+    return git_objects.has_commit(partial(git, s), sha)
+
+SUMMARY_SCHEMA = "itl-publication-summary/v1"
+INVENTORY_SCHEMA = "itl-promotion-inventory/v1"
+SUMMARY_MAX = 64 << 10       # a summary in git; more goes to the private inventory
+ARTIFACTS = "llm-dlc/artifacts"
+WORKSPACE = "promote"
+# What a publication record may change: generated records, never a source file. llm-dlc/README.md is in it for
+# its generated session table alone (default_run.covers checks that nothing else in it differs).
+RECORDS = ("llm-dlc/traces/", "llm-dlc/index.json", ARTIFACTS + "/", "llm-dlc/decisions/", "llm-dlc/README.md")
+# Paths a reviewer of the source diff does not page through: records of what ran.
+GENERATED = RECORDS + ("verification/results/", "verification/jobs/")
+EXAMPLE_RECORDS = re.compile(r"examples/[^/]+/records/")  # an example's replay records: evidence, not source
+VERIFIED = ("remote_verified", "missing_input")
+
+
+def _verification_layout():
+    """verification/layout.py: where a job and its result are kept, by id (flat, or under the day it was submitted)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("verification_layout", Path(__file__).resolve().parents[2] / "verification" / "layout.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+layout = _verification_layout()
+
+
+class Blocked(Exception):
+    """The promotion cannot go on, and why. `main` is where it was."""
+
+
+def promotions(s: sync_interfaces.State) -> Path:
+    return s.STATE / "promotions"
+
+
+def tree_of(s: sync_interfaces.GitRepository, commit: str) -> str:
+    return git(s, "rev-parse", f"{commit}^{{tree}}").stdout.decode().strip()
+
+
+def is_record(path: str) -> bool:
+    return any(path.startswith(r) if r.endswith("/") else path == r for r in RECORDS)
+
+
+def is_generated(path: str) -> bool:
+    return any(path.startswith(r) if r.endswith("/") else path == r for r in GENERATED) or bool(EXAMPLE_RECORDS.match(path))
+
+
+# --------------------------------------------------------------------------- the frozen set
+
+_FROZEN: dict[tuple[str, str, str], list[dict]] = {}
+
+
+def frozen(s: sync_interfaces.TracedCommits, base: str, head: str) -> list[dict]:
+    """The commits of `ancestors(head) - ancestors(base)`, newest first, each with its trailers, the jobs whose
+    results it added, and what it changed apart from generated records. Between two whole commit ids it is a fact
+    of the repository and is listed once a command: the listing counts every changed line of every commit (7 s for
+    the 817 commits of 2026-12-02's range), and a promotion asks for it five times."""
+    key = (str(s.REPO), base, head)
+    if key not in _FROZEN or not (len(base) >= 40 and len(head) >= 40):
+        _FROZEN[key] = _frozen(s, base, head)
+    return [dict(c) for c in _FROZEN[key]]
+
+
+def _frozen(s: sync_interfaces.TracedCommits, base: str, head: str) -> list[dict]:
+    r = git(s, "log", "--format=%x01%H%x00%P%x00%B%x00", "--numstat", "--no-renames", head, "--not", base, timeout=600)
+    if r.returncode:
+        raise RuntimeError(f"git log: {r.stderr.decode(errors='replace').strip()[:300]}")
+    changes = dict(line.split("\t") for line in jq(s, "log", "--no-graph", "-r", f"{base}..{head}", "-T",
+                                                    'commit_id ++ "\\t" ++ change_id ++ "\\n"').stdout.splitlines())
+    out = []
+    for entry in r.stdout.decode(errors="replace").split("\x01")[1:]:
+        sha, parents, message, stat = entry.split("\0", 3)
+        files = added = deleted = records = 0
+        jobs = set()
+        for line in stat.strip().splitlines():
+            a, d, path = line.split("\t", 2)
+            if (found := layout.result_id_of(path)) and found[1] == "result.json":
+                jobs.add(found[0])
+            if is_generated(path):
+                records += 1
+                continue
+            files += 1
+            added += int(a) if a.isdigit() else 0
+            deleted += int(d) if d.isdigit() else 0
+        out.append({"commit": sha, "change": changes.get(sha, ""), "summary": message.strip().split("\n", 1)[0],
+                    "merge": len(parents.split()) > 1, "files": files, "added": added, "deleted": deleted, "records": records,
+                    "jobs": sorted(jobs), "trailers": [[sid, sha256] for sid, sha256 in s.TRAILER_RE.findall(message) if sha256]})
+    return out
+
+
+class WorkspaceLogs:
+    """Read-only locations for a frozen promotion, including matching copies outside the manifest's workspace."""
+
+    def __init__(self, s: sync_interfaces.WorkspaceTraces):
+        self.roots = list(dict.fromkeys([s.REPO, *s.workspace_roots()]))
+        self.trace_dir = s.TRACES.relative_to(s.REPO)
+        self.checks = s.CheckCache(s.Redactor())
+        self.states = {}
+
+    def state(self, root, sid, sha):
+        path = root / self.trace_dir / sid / "logs" / (sha + ".jsonl.gz")
+        if path in self.states:
+            return self.states[path]
+        try:
+            with path.open("rb") as source:
+                # The existing check cache binds gzip bytes to a verified uncompressed digest.
+                key = "gz:" + hashlib.file_digest(source, "sha256").hexdigest()
+                known = self.checks.get(key)
+                if known is None:
+                    source.seek(0)
+                    with gzip.GzipFile(fileobj=source) as log:
+                        actual = hashlib.file_digest(log, "sha256").hexdigest()
+                else:
+                    actual = known["sha256"]
+            state = "verified" if actual == sha else "damaged"
+        except FileNotFoundError:
+            state = "absent"
+        except (OSError, EOFError, zlib.error):
+            state = "unreadable"
+        self.states[path] = state
+        return state
+
+    def stored(self, sid, sha):
+        return any(self.state(root, sid, sha) == "verified" for root in self.roots)
+
+    def holders(self, sid, sha):
+        """(workspaces whose manifest of the session lists the digest, those holding a verified copy, the copies
+        rejected and why): a binding and its bytes can be in different places."""
+        manifests, copies, rejected = [], [], []
+        for root in self.roots:
+            path = root / self.trace_dir / sid / "manifest.json"
+            manifest = read_json(path)
+            if isinstance(manifest, dict) and manifest.get("session_id") == sid and sha in (manifest.get("logs") or {}):
+                manifests.append(str(root))
+            state = self.state(root, sid, sha)
+            if state == "verified":
+                copies.append(str(root))
+            elif state != "absent":
+                rejected.append(f"{root} ({state})")
+        return manifests, copies, rejected
+
+    def locate(self, sid, sha, missing_manifest):
+        manifests, copies, rejected = self.holders(sid, sha)
+        detail = "; workspace manifests listing the digest: " + (", ".join(manifests) or "none")
+        detail += "; hash-verified workspace copies: " + (", ".join(copies) or "none")
+        if rejected:
+            detail += "; rejected copies: " + ", ".join(rejected)
+        if missing_manifest:
+            detail += "; land a session manifest listing this digest and checkpoint the resulting revision"
+        if not copies:
+            detail += "; locate or recover a verified copy before upload"
+        return detail
+
+
+def originals(s: sync_interfaces.TreeReader, commits: list[dict], rev: str, settle: bool = False) -> dict:
+    """What the private archive holds of the frozen set: the occurrences of its jobs, its sessions and its commits,
+    by kind and state; those not yet verified off this machine; and the jobs it has nothing of (a gap: collected
+    before capture began, or on a machine whose archive this one cannot see). With `settle`, one upload pass is
+    made first for what is still pending."""
+    jobs = sorted({j for c in commits for j in c["jobs"]})
+    sessions = {sid for c in commits for sid, _ in c["trailers"]}
+    shas = {c["commit"] for c in commits}
+    out = {"jobs": len(jobs), "by_kind": {}, "occurrences": [], "unverified": [], "gaps": []}
+    try:
+        if artifacts.off() or not (artifacts.home() / "journal.sqlite").exists():
+            out["note"] = "capture is switched off here (ITL_ORIGINALS_OFF)" if artifacts.off() else "this machine has no private archive journal"
+            return out
+        archive = artifacts.Archive()
+    except Exception as e:
+        out["note"] = f"the private archive could not be read: {type(e).__name__}"
+        return out
+    try:
+        wanted = set(jobs)
+        # A promotion's own records, and the release inventory's facts about the range, are not its evidence.
+        relevant = lambda r: not str(r.get("kind")).startswith(("promotion-", "release-")) and (
+            r.get("job") in wanted or r.get("session") in sessions or (r.get("source") or {}).get("commit") in shas)
+        rows = [r for r in archive.rows() if relevant(r)]
+        if settle and (waiting := [r["id"] for r in rows if r["custody"]["state"] not in VERIFIED]):
+            # Its own occurrences first, through the spool's one uploader and the host's transfer budget: no pool
+            # of its own, and no other transfer's backoff forgotten (until 2026-12-02 it reset every one and ran
+            # five passes of eight workers beside whatever else was uploading).
+            archive.settle(waiting)
+            rows = [r for r in archive.rows() if relevant(r)]
+    finally:
+        archive.close()
+    known = {r["id"]: r for r in rows}
+    held = {r.get("job") for r in rows}
+    results = s.tree_files([(rev, f"{layout.result_rel(j, how)}/result.json") for j in jobs for how in ("flat", "shards")]) if jobs else {}
+    reader = None
+    for job in jobs:
+        raw = next((r for how in ("flat", "shards") if (r := results.get((rev, f"{layout.result_rel(job, how)}/result.json")))), None)
+        try:
+            named = ((json.loads(raw) if raw else {}).get("originals") or {}).get("occurrences") or []
+        except ValueError:
+            named = []
+        named = list(named.values()) if isinstance(named, dict) else list(named)
+        for occurrence in (o for o in named if isinstance(o, str) and o not in known):
+            try:  # sealed by another machine: its receipt in the store says whether it is verified
+                reader = reader or artifacts.Reader()
+                known[occurrence] = reader.receipt(occurrence)
+                held.add(job)
+            except Exception as e:
+                out["unverified"].append(f"{occurrence} (named by the result of job {job}): {str(e)[:160]}")
+        if job not in held and not named:
+            out["gaps"].append(job)
+    for r in sorted(known.values(), key=lambda r: r["id"]):
+        state = (r.get("custody") or {}).get("state") or "unknown"
+        kinds = out["by_kind"].setdefault(r.get("kind") or "unknown", {})
+        kinds[state] = kinds.get(state, 0) + 1
+        out["occurrences"].append({"id": r["id"], "kind": r.get("kind"), "job": r.get("job"), "session": r.get("session"),
+                                   "state": state, "access": r.get("access"), "bytes": (r.get("raw") or {}).get("bytes")})
+        if state not in VERIFIED:
+            out["unverified"].append(f"{r['id']} ({r.get('kind')}, {state})")
+    return out
+
+
+_COVERING: dict[tuple, dict | None] = {}
+
+
+def covering(s: sync_interfaces.Repository, tree: str) -> dict | None:
+    """The latest passed default run whose tree covers `tree` (the same, or differing only in files no test reads).
+    Asked once a command for a tree and a list of runs: where none covers, every run on record is compared with the
+    tree (9 s for the 200 of 2026-12-02), and a promotion asks for its review view and again at its gate. A run
+    that ends meanwhile is a longer list, and is asked again."""
+    sys.path.append(str(s.REPO / "lib" / "tools"))
+    import default_run
+    records = default_run.records()
+    key = (str(s.REPO), tree, len(records), json.dumps(records[-1], sort_keys=True) if records else None)
+    if key not in _COVERING:
+        _COVERING[key] = next((record for record in reversed(records) if default_run.covers(record["tree"], tree, s.REPO)), None)
+    return _COVERING[key]
+
+
+# --------------------------------------------------------------------------- the review view
+
+def review(s: sync_interfaces.PromotionReview, state: dict, commits: list[dict], plan: dict, orig: dict, develop: str) -> str:
+    """One view of a promotion for whoever reviews it: the source diff by finished change first, then the test
+    receipt, open decisions and evidence counts, and where to drill down. Generated records are counted, not listed."""
+    base, head = state["base"], state["frozen"]
+    later = len(git(s, "rev-list", develop, "--not", head).stdout.split()) if develop != head and have(s, develop) else 0
+    lines = [f"# Promotion {state['id']}", "",
+             f"`{REMOTE}/{MAIN}` {base[:12]} -> `{DEVELOP}` commit {head[:12]}: {len(commits)} commit(s), frozen. "
+             + (f"`{DEVELOP}` is {later} commit(s) further on; they wait for the next promotion." if later else f"`{DEVELOP}` is at this commit."),
+             "", "## Source changes, by finished change", ""]
+    source = [c for c in commits if c["files"]]
+    for c in source[:200]:
+        lines.append(f"- `{c['change'][:12] or c['commit'][:12]}` {c['summary']}  (+{c['added']} -{c['deleted']} in {c['files']} file(s)"
+                     + (f"; {len(c['jobs'])} job result(s)" if c["jobs"] else "") + ")")
+    if len(source) > 200:
+        lines.append(f"- ... and {len(source) - 200} more, in the inventory")
+    only_records = sum(1 for c in commits if not c["files"] and not c["merge"])
+    merges = sum(1 for c in commits if c["merge"])
+    exclude = [f":(exclude){p.rstrip('/')}" for p in GENERATED if p != "llm-dlc/README.md"] + [":(exclude,glob)examples/*/records/**"]
+    total = git(s, "diff", "--shortstat", base, head, "--", ".", *exclude).stdout.decode().strip()
+    lines += ["", f"Together: {total or 'no source file changed'}. {only_records} commit(s) change generated records only "
+              f"(traces, job specifications and results, examples' replay records); {merges} merge(s).",
+              f"The whole diff: `git diff {base[:12]} {head[:12]} -- . {' '.join(repr(e) for e in exclude[:2])} ...`; one change: `jj show CHANGE`.",
+              "", "## Default test run", ""]
+    record = covering(s, tree_of(s, head))
+    lines.append(f"A passed run covers this tree: tree {record['tree'][:12]}, {record['when']} ({record['tally']})." if record else
+                 "No passed run covers this tree yet: the promotion runs the default run in the candidate workspace "
+                 "(several minutes, a few GB), and `main` stays where it is unless it passes.")
+    decisions = s.decision_problems(head)
+    try:
+        proposals = sum(1 for e in s.load_allowlist().values() if e.get("status") == "proposed")
+    except Exception:
+        proposals = 0
+    lines += ["", "## Decisions", "",
+              f"{len(decisions)} redaction decision(s) nobody is recorded as having taken" + (": " + "; ".join(decisions[:5]) if decisions else "")
+              + f". {proposals} allow-list proposal(s) open in this checkout: each asks for a redacted value back, and nothing waits for one.",
+              "", "## Evidence", "",
+              f"Trace logs the frozen commits point at: {len(plan['public'])} public, {len(plan['withdrawn'])} withdrawn, "
+              f"{len(plan['upload'])} to upload, {len(plan['missing'])} missing."]
+    lines += [f"- MISSING {m}" for m in plan["missing"][:50]]
+    if orig.get("note"):
+        lines.append(f"Originals: {orig['note']}.")
+    else:
+        counts = "; ".join(f"{kind} " + ", ".join(f"{n} {state}" for state, n in sorted(states.items()))
+                           for kind, states in sorted(orig["by_kind"].items())) or "none recorded"
+        lines.append(f"Originals in the private archive, for {orig['jobs']} job(s) and the frozen sessions: {counts}.")
+        lines += [f"- NOT VERIFIED {u}" for u in orig["unverified"][:50]]
+        if orig["gaps"]:
+            lines.append(f"{len(orig['gaps'])} job(s) have no original in the archive (collected before capture began, or elsewhere): "
+                         + ", ".join(orig["gaps"][:8]) + (" ..." if len(orig["gaps"]) > 8 else "") + ". They are disclosed as gaps.")
+    lines += ["", "Drill down: `python3 llm-dlc/tools/artifacts.py list --job ID` (or `--session`, `--source COMMIT`), "
+              "`show ID`, `fetch ID --to DIR`.", ""]
+    return "\n".join(lines)
+
+
+def read_json(path: Path) -> dict | None:
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def candidate_root(s: sync_interfaces.RepositoryJj) -> Path:
+    if os.environ.get("ITL_PROMOTE_WORKSPACE"):
+        return Path(os.environ["ITL_PROMOTE_WORKSPACE"])
+    r = jq(s, "workspace", "root", "--name", "default")
+    base = Path(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else s.REPO
+    return base.with_name(base.name + "-promote")
+
+
+def candidate_workspace(s: sync_interfaces.RepositoryJj, head: str) -> Path:
+    """The folder of the jj workspace promotions are built in, made on the first promotion and kept: removing a
+    workspace is the user's. It holds no one's work, only what a promotion generates."""
+    names = jq(s, "workspace", "list", "-T", 'name ++ "\\n"').stdout.split()
+    if WORKSPACE in names:
+        r = jq(s, "workspace", "root", "--name", WORKSPACE)
+        if r.returncode or not Path(r.stdout.strip()).is_dir():
+            raise Blocked(f"the jj workspace `{WORKSPACE}` is listed and its folder is gone: `jj workspace forget {WORKSPACE}` is the user's, then promote again")
+        return Path(r.stdout.strip())
+    root = candidate_root(s)
+    if root.exists() and any(root.iterdir()):
+        raise Blocked(f"{root} exists and is not the `{WORKSPACE}` workspace: the candidate is not built over someone's folder")
+    print(f"making the candidate workspace {root} (once; later promotions move it)", flush=True)
+    # jj makes a workspace only with the asking one's working copy in view: this once it is snapshotted, as any jj
+    # command does (no file changes). Every later promotion reads no working copy but the candidate's.
+    r = subprocess.run([s.JJ, "--quiet", "--config", "snapshot.max-new-file-size=100MiB", "workspace", "add", "--name", WORKSPACE,
+                        "-r", head, str(root)], cwd=s.REPO, capture_output=True, text=True, timeout=1800)
+    if r.returncode:
+        raise Blocked(f"jj workspace add failed: {r.stderr.strip()[:300]}")
+    return root
+
+
+def summary_problems(doc: dict, size: int) -> list[str]:
+    """What keeps a summary out of git: the common fields every kind carries (llm-dlc/publication-summary.schema.json),
+    its size, and what it must never hold: a credential's field, a signed or expiring URL."""
+    problems = [f"no `{k}`" for k in ("schema", "kind", "id", "source", "evidence", "archive", "disposition", "policy") if k not in doc]
+    if doc.get("schema") != SUMMARY_SCHEMA:
+        problems.append(f"schema is not {SUMMARY_SCHEMA}")
+    if doc.get("disposition") not in ("published", "withheld", "private-only"):
+        problems.append("disposition is not one of published, withheld, private-only")
+    if size > SUMMARY_MAX:
+        problems.append(f"{size:,} bytes, over the {SUMMARY_MAX:,} a summary may be: the detail belongs in the private inventory")
+    text = json.dumps(doc).lower()
+    for needle in ("x-amz-signature", "x-amz-credential", "secret_access_key", "access_key_id", "authorization"):
+        if needle in text:
+            problems.append(f"holds `{needle}`")
+    return problems
+
+
+def seal(s, file: Path, kind: str, logical: str, state: dict, wait: bool) -> str:
+    """Seal one of the promotion's own records in the private archive, as an ordinary occurrence, and return its id.
+    With `wait`, it must be verified in the store before this returns: what `main` is about to depend on is not left
+    on this machine only."""
+    try:
+        if artifacts.off():
+            raise Blocked("the private archive is switched off (ITL_ORIGINALS_OFF): a promotion seals its records there")
+        archive = artifacts.Archive()
+    except Blocked:
+        if wait:
+            raise
+        return ""
+    except Exception as e:
+        if wait:
+            raise Blocked(f"the private archive could not be opened: {type(e).__name__}: {e}")
+        return ""
+    try:
+        record = archive.capture(file, kind, logical, run=state["id"], source={
+            "commit": state.get("candidate") or state["frozen"], "tree": state.get("tree"), "base": state["base"], "frozen": state["frozen"]})
+        if not wait:
+            artifacts.kick()
+            return record["id"]
+        done = archive.settle([record["id"]])  # first in line, by the one uploader, under the host's budget
+        if archive.releasable(record["id"]):
+            return record["id"]
+        raise Blocked(f"{file.name} is sealed here ({record['id']}) and is not verified in the private archive"
+                      + (f": {done['errors'][0][:200]}" if done["errors"] else "") + ". `main` does not move on a record that is on this machine only")
+    finally:
+        archive.close()
+
+
+def out_of_bounds(s: sync_interfaces.Release) -> str | None:
+    """Why a writer started as a rehearsal (ITL_REHEARSAL) may not run where it is, or None. Its remote must be a
+    folder on this machine, and its CDN and its private store stand-ins: the rehearsal sets all three, and the
+    writer does not take its word for it."""
+    urls = {git(s, "remote", "get-url", *flag, REMOTE).stdout.decode().strip() for flag in ((), ("--push",))}
+    if not all(u and Path(u).is_dir() for u in urls):
+        return f"a rehearsal's {REMOTE} is a folder on this machine, and this checkout's is not: nothing was done"
+    try:
+        cdn = s.cdn_folder()
+        if cdn is None:
+            return "a rehearsal has a folder for its CDN (LLM_TRACES_CDN), and none is set: nothing was done"
+    except RuntimeError as e:
+        return str(e)
+    if cdn.resolve().parent not in s.REPO.resolve().parents:
+        # The variables of a rehearsal, set where they do not belong: this checkout would be promoted to its own remote.
+        return "a rehearsal's writer runs in the clean clone its rehearsal made, and this checkout is not that clone: nothing was done"
+    if not os.environ.get("ITL_ORIGINALS_STORE", "").startswith("dir:") or not os.environ.get("ITL_ORIGINALS_HOME"):
+        return "a rehearsal has a private archive of its own (ITL_ORIGINALS_HOME, ITL_ORIGINALS_STORE=dir:...), and none is set: nothing was done"
+    named, state, clone = os.environ.get("ITL_REHEARSAL"), s.rehearsal_state(), s.rehearsal_checkout()
+    if not (named and named == state == clone):
+        # One rehearsal, all of it: its name, its state folder and its clean clone. A state folder left set alone held
+        # the rehearsal's records of logs as public, and a real promotion took them (an independent review, 2026-12-02).
+        return (f"a rehearsal's writer is named by its rehearsal (ITL_REHEARSAL: {named or 'not set'}), keeps its state in that rehearsal's "
+                f"folder (it is {state or 'not one'}) and runs in its clean clone (this is {clone or 'not one'}): nothing was done")
+    return None
+
+
+def old_promotion(s: sync_interfaces.State, ident: str) -> tuple[dict, dict]:
+    """(receipt, inventory) of a promotion the earlier writer made, from this machine's record of it."""
+    folder = promotions(s) / ident
+    try:
+        return json.loads((folder / "receipt.json").read_text()), json.loads((folder / "inventory.json").read_text())
+    except (OSError, ValueError) as e:
+        raise RuntimeError(f"this machine has no record of promotion {ident} ({folder}): {type(e).__name__}. Its inventory is an occurrence "
+                           "in the private archive (`artifacts.py list --kind promotion-inventory`), which `fetch` restores") from None

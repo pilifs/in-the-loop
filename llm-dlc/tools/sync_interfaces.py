@@ -122,6 +122,7 @@ class CheckpointReview(CheckpointScan, Protocol):
 
 
 class Checkpoint(CheckpointScan, AtomicWrites, TreeReader, Protocol):
+    record_bindings: Callable
     Redactor: Callable
     TRAILER_RE: re.Pattern
     decision_problems: Callable
@@ -159,14 +160,8 @@ class Rehearsal(InventoryReader, LogPath, Protocol):
     workspace_roots: Callable[[], list[Path]]
 
 
-class LegacyPromotionCommands(Protocol):
-    inside_promotion: Callable[[Path, str | None], int]
-    prepare_promotion: Callable[[list[str], str | None], int]
-    read_only_jj: Callable[[], AbstractContextManager]
-    without_skip_tests: Callable[[list[str]], tuple[list[str], str | None]]
-
-
 class ReleaseCommands(Protocol):
+    release_inventory: Callable
     pilot_release: Callable[[list[str]], int]
     read_only_jj: Callable[[], AbstractContextManager]
     rehearse_release: Callable[[list[str]], int]
@@ -226,24 +221,6 @@ class PreparePromotion(WorkspaceTraces, WritableState, Jujutsu, TreeReader, Prot
     decision_problems: Callable
     load_allowlist: Callable[[], dict[str, dict]]
     perf: Perf
-
-
-class CandidatePromotion(CheckpointScan, AtomicWrites, TreeReader, LogPath, Protocol):
-    Operation: Callable
-    REDACTION_POLICY: int
-    Redactor: Callable
-    TRAILER_RE: re.Pattern
-    adopt_logs: Callable
-    all_manifests: Callable[[], dict]
-    checkpoint_revision: Callable[[list[str]], int]
-    cmd_check: Callable
-    cmd_regenerate: Callable
-    cmd_sync: Callable
-    cmd_upload: Callable
-    decision_problems: Callable
-    jj_commits: Callable
-    publication_gate: Callable
-    write_index: Callable
 
 
 class ApproveDelegated(WritablePolicyState, Repository, Jujutsu, FindingIdentity, Protocol):

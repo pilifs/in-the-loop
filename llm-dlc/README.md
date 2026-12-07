@@ -68,8 +68,8 @@ llm-dlc/
                                     update (no commit on top, nothing merged back); the release inventory it seals: what a
                                     promotion must account for, from Git, and what holds each member, from recorded facts
                                     (a commit's binding at its checkpoint, a log's publication, what `check` made of a
-                                    log) and custody receipts; `release show`, `pilot`, `render`, and `sync.py promote
-                                    --inventory`, which compares it with a promotion already made; test_promotion.py tests it
+                                    log) and custody receipts; `release show`, `pilot`, `render`, and `sync.py release
+                                    inventory`, which compares it with a promotion already made; test_promotion.py tests it
   tools/rehearsal.py                `sync.py release rehearse --rev REV`: the same writer on this repository's own commits,
                                     from a clean clone, with a bare repository for the remote and folders for the CDN and
                                     the private store; nothing real is written; test_rehearsal.py tests it
@@ -227,12 +227,7 @@ python3 llm-dlc/tools/sync.py release facts                 # what the archive h
 ```
 Since 2026-12-02 `main` is a commit of `develop` itself. `release` takes a commit that is already on `develop` and reads no working copy, so it runs from any workspace while `develop` goes on; the redaction decisions it applies are the ones that commit holds. The logs the frozen commits name are published from the bytes sealed when the commits were made, found by their digests; their originals must be verified in the private archive or be recorded gaps; a passed default run must cover the commit's tree, and is run in the promotions' workspace when none does; the inventory of all of it is sealed in the archive; and then `main` moves forward to the commit and the tag `promotion-alpha/<commit>` is created, together or not at all, only if `main` is still where the promotion found it. No commit is made on top and nothing is merged back. A promotion that stops leaves `main` where it was and is continued by the same command. The writer is on trial, which is what *alpha* in the tag's name says; [`specification.md`](specification.md#promotions) has the contract.
 
-Until the user has made the first promotion with it, the earlier writer stays:
-```bash
-python3 llm-dlc/tools/sync.py promote --rev REV --dry-run
-python3 llm-dlc/tools/sync.py promote --rev REV             # a record commit on top of a commit of develop becomes main, and is merged back
-```
-`promote` takes a commit that is already on `develop` and works in a candidate workspace of its own, so it runs from any workspace, whatever is uncommitted there, while `develop` goes on. The commits between `main` and `REV` are frozen; their logs are uploaded; their originals must be verified in the private archive or be recorded gaps; the record is one commit on top (the URLs, the index, and a small summary under `llm-dlc/artifacts/`); a passed default run must cover that tree, and is run in the candidate when none does; and `main` moves only if it is still where the promotion found it. A promotion that stops (a failing test, a log nobody stores, a store that does not answer) leaves `main` where it was, says why, and continues from there when the same command is run again. [`specification.md`](specification.md#promotions) has the contract.
+Read a historical promotion with `python3 llm-dlc/tools/sync.py release show REV`. [Earlier writer](retired.md#the-earlier-promotion-writer)
 
 The older entry point does the same for a workspace with nothing uncommitted, without a candidate:
 ```bash
