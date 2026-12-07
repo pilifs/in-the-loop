@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T18:45:01.143Z",
-  "duration_seconds": 788351,
+  "ended": "2026-12-07T18:51:25.621Z",
+  "duration_seconds": 788736,
   "stats": {
     "turns": 71,
-    "api_calls": 2324,
-    "tool_calls": 4764,
-    "tool_errors": 131,
+    "api_calls": 2339,
+    "tool_calls": 4797,
+    "tool_errors": 132,
     "compactions": 6,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7292347,
-      "output_tokens": 1052348,
-      "cache_read_input_tokens": 699578496,
+      "input_tokens": 7300252,
+      "output_tokens": 1064487,
+      "cache_read_input_tokens": 704308096,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2487,
-    "exec": 2144,
+    "Bash": 2503,
+    "exec": 2159,
     "wait": 74,
-    "apply_patch": 38,
+    "apply_patch": 40,
     "sleep": 10,
     "followup_task": 4,
     "send_message_to_user_async": 3,
@@ -160,24 +160,24 @@
     {
       "index": 6,
       "started": "2026-12-07T18:07:23.821Z",
-      "ended": "2026-12-07T18:45:01.143Z",
+      "ended": "2026-12-07T18:51:25.621Z",
       "turns": 1,
-      "api_calls": 142,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 219719,
-        "output_tokens": 62803,
-        "cache_read_input_tokens": 25944448,
+        "input_tokens": 227624,
+        "output_tokens": 74942,
+        "cache_read_input_tokens": 30674048,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 284545
+      "peak_context_tokens": 303276
     }
   ],
   "log": {
-    "sha256": "b8cda7ae91d28aa6f00db04591b53348c19b7caf55ba3a457caaafd9586ee7eb",
-    "bytes": 39006093,
-    "lines": 17575,
-    "gzip_bytes": 7579529,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/b8cda7ae91d28aa6f00db04591b53348c19b7caf55ba3a457caaafd9586ee7eb.jsonl.gz"
+    "sha256": "3383739e14f603db2a47c9941f4d965bbe11ea896ac2b153ece2d4e31d7b8ea3",
+    "bytes": 39159241,
+    "lines": 17712,
+    "gzip_bytes": 7601011,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/3383739e14f603db2a47c9941f4d965bbe11ea896ac2b153ece2d4e31d7b8ea3.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5068,6 +5068,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-pin-08a98dcf: failed: 1 failed step(s) in 5.0s, peak 1.2 GiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "b8cda7ae91d28aa6f00db04591b53348c19b7caf55ba3a457caaafd9586ee7eb"
+    },
+    {
+      "change_id": "zyrxuwlmqmsvpzmywzqkmkwzlyttwmzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep verified snapshots warm across workspace cache saves",
+      "body": "Serialize check-cache saves across workspaces. Merge matching verification records and prefix lengths under the lock, and prune obsolete file identities and unreachable results. A full check still recomputes its results. The performance record counts entries preserved from other runs and entries pruned.\n\nAll 59 selected suites passed, including the cache regression tests. A synthetic 7,000-snapshot workspace still recorded 7,000 cache hits and zero decompressions after a 200-snapshot workspace saved to the same file.",
+      "log_sha256": "e16cc0b50000a68052f8dacfe977d9e809d0872ce19614a9c8137dca7b16afea"
+    },
+    {
+      "change_id": "vytomsusrrttltkozxyqkwlozmoqxplo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's fourth decision on transfer-10's setup run",
+      "body": "Commits D004 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 18:47Z, when the cycle's only open job (the third pin job, 20261206-023956-concurrency-transfer-pin-08a98dcf) had already failed and been collected on the line, so that landing and continuing the run lets the agent see it. Six cases are ready; Flink and Ratis wait on the user's decision about Maven 3.9.16.",
+      "log_sha256": "3383739e14f603db2a47c9941f4d965bbe11ea896ac2b153ece2d4e31d7b8ea3"
     }
   ],
   "logs": {
@@ -5274,6 +5290,12 @@
       "lines": 3922,
       "gzip_bytes": 1566046,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/3285ad07bfb2156f5ec49022a7f612a3400493156e97d2846a1e6a5afe9bb5ad.jsonl.gz"
+    },
+    "3383739e14f603db2a47c9941f4d965bbe11ea896ac2b153ece2d4e31d7b8ea3": {
+      "bytes": 39159241,
+      "lines": 17712,
+      "gzip_bytes": 7601011,
+      "url": null
     },
     "34575e4e80a552b1c34bfd65e75fd647e8eb0bebc06260a4d3fd7e14d7387b82": {
       "bytes": 23209127,
@@ -6084,6 +6106,12 @@
       "lines": 3628,
       "gzip_bytes": 1395266,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38.jsonl.gz"
+    },
+    "e16cc0b50000a68052f8dacfe977d9e809d0872ce19614a9c8137dca7b16afea": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "e1992302b7ed7811805818ee2841518af7e00e9d67237ed6871171ece2ab1e28": {
       "bytes": 21269871,
