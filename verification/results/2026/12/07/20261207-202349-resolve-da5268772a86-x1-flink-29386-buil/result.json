@@ -1,0 +1,391 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261207-202349-resolve-da5268772a86-x1-flink-29386-buil",
+  "title": "Resolve readiness da5268772a86: x1-flink-29386: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 8m55s, peak 3.3 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/07/20261207-202349-resolve-da5268772a86-x1-flink-29386-buil.json",
+    "sha256": "32d4d481373f198d8e6d817073dd8793d82c66e43656e8f7f3ef7e29e67a3685",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261207-202349-resolve-da5268772a86-x1-flink-29386-buil",
+      "title": "Resolve readiness da5268772a86: x1-flink-29386: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-51e60a64.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-51e60a64"
+        ],
+        "paths": [
+          "verification/readiness/da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "x1-flink-29386",
+      "submitted": {
+        "at": "2026-12-07T20:23:49+00:00",
+        "session": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+        "by": "setup orchestration acceptance",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "8703971b597d89719d34bc0343c294add829e5ad"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc.json --receipt verification/readiness/receipts/da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "8703971b597d89719d34bc0343c294add829e5ad",
+  "runnerRoles": {
+    "source": "8703971b597d89719d34bc0343c294add829e5ad",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "448f5545d966208a3a931cab884849eaece2da22",
+        "digest": "d44719c1a711356b0fc18958c56c027455c1e2a680dec0ee5b72a135e248b967",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "448f5545d966208a3a931cab884849eaece2da22",
+        "digest": "d44719c1a711356b0fc18958c56c027455c1e2a680dec0ee5b72a135e248b967",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T20:24:46+00:00",
+  "finishedAt": "2026-12-07T20:34:08+00:00",
+  "wallSeconds": 562.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1660324,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d44719c1a711356b0fc18958c56c027455c1e2a680dec0ee5b72a135e248b967",
+      "commit": "448f5545d966208a3a931cab884849eaece2da22",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3528163328,
+    "wallSeconds": 535.0,
+    "cpuSeconds": 383.0,
+    "memoryOfEstimate": 0.82,
+    "durationOfEstimate": 0.3
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc.json --receipt verification/readiness/receipts/da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 535.026,
+      "cpuSeconds": 383.03,
+      "cpuThrottledSeconds": 74.226,
+      "peakMemoryBytes": 3528163328,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 979,
+        "sha256": "273d838ed9ef942d9e6af62ad34ce0fee27268d5368ee5aed419be0ccb82d611",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness da5268772a86: failed after 1 fetch run(s) and 2 round(s), 1731 file(s) fetched; round 2 failed and asked for nothing a repository of the operation could still bring; withheld at the fetch stage (absent): org.codehaus.jackson:jackson-mapper-asl:1.9.14.jdk17-redhat-00001: file:///home/filip/"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc.json",
+      "change": "added",
+      "bytes": 982253,
+      "sha256": "6ba174418eb3a9ae77f60be9f51123a9ee794f25df152866cf3b0bc88984fabc",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T20:35:26+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "25c15bc6d2c36abb47497208d2c87b2a920f7f6315ced63ee9c16bbb62c5adf0",
+    "disk": {
+      "resultBytes": 1032192,
+      "retainedBytes": 1052672
+    }
+  },
+  "attempt": {
+    "id": "20261207-202349-resolve-da5268772a86-x1-flink-29386-buil.001.14a142",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-202349-resolve-da5268772a86-x1-flink-29386-buil/001-14a142",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 26.3,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261207-202349-resolve-da5268772a86-x1-flink-29386-buil.001.14a142"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 57.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 562.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 26.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 535.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 383.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 535.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T20:23:49+00:00",
+      "announcedAt": "2026-12-07T20:24:06+00:00",
+      "seenAt": "2026-12-07T20:24:46+00:00",
+      "admittedAt": "2026-12-07T20:24:46+00:00",
+      "startedAt": "2026-12-07T20:24:46+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 17.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 40.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 57.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc",
+        "verdict": "withheld",
+        "stage": "fetch",
+        "outcome": "absent",
+        "why": "org.codehaus.jackson:jackson-mapper-asl:1.9.14.jdk17-redhat-00001: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom: no such file; https://repo.maven.apache.org/maven2/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom: HTTP 404; https://plugins.gradle.org/m2/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom: HTTP 404; https://central.sonatype.com/repository/maven-snapshots/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom: HTTP 404",
+        "level": "tests-run",
+        "rounds": 2,
+        "fetch": {
+          "files": 1731,
+          "bytes": 310181563,
+          "seconds": 142.367,
+          "reused": 1409,
+          "reusedBytes": 189466507,
+          "outside": {
+            "files": 316,
+            "bytes": 117597183
+          },
+          "doorAsked": {
+            "questions": 3057,
+            "outside": 1326
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/codehaus/jackson/jackson-mapper-asl/1.9.14.jdk17-redhat-00001/jackson-mapper-asl-1.9.14.jdk17-redhat-00001.pom",
+              "code": 303
+            }
+          ]
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T203408Z-442131ee82e4d360",
+      "outputs": "20261207T203408Z-483087af5450e03f",
+      "diff": "20261207T203408Z-508306b17f321d6a",
+      "workdir": "20261207T203517Z-318150d8e01d8641"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-202349-resolve-da5268772a86-x1-flink-29386-buil/001-14a142/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 553037877248,
+    "peakBytes": 4130639872,
+    "endBytes": 3046289408,
+    "retainedBytes": 2989408256,
+    "samples": 39,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
