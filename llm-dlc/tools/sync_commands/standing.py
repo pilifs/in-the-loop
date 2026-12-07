@@ -1,13 +1,17 @@
 """The `sync.py standing` command."""
 from __future__ import annotations
 
+from datetime import datetime
+from datetime import timezone
+import os
+
 import sys
 import re
 import json
 
 
-def run(sync, args: list[str]) -> int:
-    entries = sync.standing_sessions()
+def run(args: list[str], *, STANDING, standing_sessions, write_if_changed, write_index) -> int:
+    entries = standing_sessions()
     if args[:1] == ["--end"] and len(args) == 2:
         sid = args[1]
         if entries.pop(sid, None) is None:
@@ -19,16 +23,16 @@ def run(sync, args: list[str]) -> int:
             print(f"not a session id: {sid}", file=sys.stderr)
             return 2
         was = entries.get(sid) or {}
-        entries[sid] = {"role": role, "since": was.get("since") or sync.datetime.now(sync.timezone.utc).strftime("%Y-%m-%d"),
-                        "recordedBy": sync.os.environ.get("CLAUDE_CODE_SESSION_ID") or sync.os.environ.get("CODEX_THREAD_ID")
+        entries[sid] = {"role": role, "since": was.get("since") or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                        "recordedBy": os.environ.get("CLAUDE_CODE_SESSION_ID") or os.environ.get("CODEX_THREAD_ID")
                         or "a person, at their terminal"}
     elif args:
         print("usage: sync.py standing [SESSION ROLE... | --end SESSION]", file=sys.stderr)
         return 2
     if args:
-        sync.write_if_changed(sync.STANDING, json.dumps({"schema": "standing-sessions/v1", "sessions": dict(sorted(entries.items()))},
+        write_if_changed(STANDING, json.dumps({"schema": "standing-sessions/v1", "sessions": dict(sorted(entries.items()))},
                                               indent=2, ensure_ascii=False) + "\n")
-        sync.write_index()
+        write_index()
     for sid, e in sorted(entries.items(), key=lambda kv: kv[1]["since"]):
         print(f"{sid}  {e['role']}  (since {e['since']})")
     if not entries:

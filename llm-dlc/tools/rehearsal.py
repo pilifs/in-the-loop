@@ -33,9 +33,11 @@ the CDN sync.py refuses every request to the real one. The one thing left outsid
 record in this machine's state folder (`rehearsals/`), which `sync.py release pilot` reads. The folder itself is
 removed afterwards unless --keep.
 
-The module is given sync.py's own module object (`s`), as promotion.py is.
+The command boundary declares the services this workflow consumes in sync_interfaces.py.
 """
 from __future__ import annotations
+
+import sync_interfaces
 
 import gzip
 import hashlib
@@ -71,7 +73,7 @@ def home() -> Path:
     return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop" / "rehearsals"
 
 
-def records(s) -> Path:
+def records(s: sync_interfaces.State) -> Path:
     return s.STATE / "rehearsals"
 
 
@@ -100,7 +102,7 @@ def running(owner: dict) -> bool:
     return owner.get("start") is None or process_start(pid) in (None, owner["start"])
 
 
-def sweep(s, where: Path) -> list[str]:
+def sweep(s: sync_interfaces.Rehearsal, where: Path) -> list[str]:
     """Remove what a rehearsal that was killed left behind: a folder a rehearsal marked (sync.REHEARSAL_MARK) whose
     record says it was not to be kept and whose process is gone. Each is about 3 GB (a clean checkout, copies of
     the journal, the decision records and the detection store with its key), and nothing swept them until
@@ -149,7 +151,7 @@ def _run(argv: list, cwd: Path | None = None, timeout: float = 900) -> str:
     return r.stdout.strip()
 
 
-def stand_ins(s, root: Path, base: str, develop: str, tools: str) -> tuple[Path, Path]:
+def stand_ins(s: sync_interfaces.Rehearsal, root: Path, base: str, develop: str, tools: str) -> tuple[Path, Path]:
     """(the bare remote, the clean checkout). The remote borrows this repository's objects; the checkout is a clone of
     the remote alone, on the tools' commit, and knows no other remote: that is checked before anything runs in it."""
     common = Path(git(s, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.decode().strip())
@@ -180,7 +182,7 @@ def stand_ins(s, root: Path, base: str, develop: str, tools: str) -> tuple[Path,
     return remote, checkout
 
 
-def seed(s, root: Path, base: str, head: str) -> dict:
+def seed(s: sync_interfaces.Rehearsal, root: Path, base: str, head: str) -> dict:
     """What a promotion trusts, copied: this machine's facts, its record of whose decisions the redaction decisions
     are, its detection store, its archive's journal. And each log still to publish, put into the stand-in
     archive's spool from where the promotion would take it."""
@@ -239,7 +241,7 @@ def environment(root: Path, ident: str) -> dict:
     return env
 
 
-def forget_repo_config(s, checkout: Path) -> None:
+def forget_repo_config(s: sync_interfaces.RepositoryJj, checkout: Path) -> None:
     """Remove what jj keeps of the clone outside it: `jj config set --repo` writes under the user's own configuration
     folder (`~/.config/jj/repos/ID/`), one folder a clone, and each rehearsal left one behind for a checkout that no
     longer exists. Only a folder jj names for this clone, under that place, and never this repository's own."""
@@ -256,7 +258,7 @@ def forget_repo_config(s, checkout: Path) -> None:
         pass
 
 
-def out_of_bounds(s) -> str | None:
+def out_of_bounds(s: sync_interfaces.Release) -> str | None:
     """Why a writer started as a rehearsal (ITL_REHEARSAL) may not run where it is, or None. Its remote must be a
     folder on this machine, and its CDN and its private store stand-ins: the rehearsal sets all three, and the
     writer does not take its word for it."""
@@ -295,7 +297,7 @@ def run_writer(s, checkout: Path, head: str, env: dict, log: Path) -> int:
         return proc.wait()
 
 
-def observe(s, root: Path, remote: Path, base: str, head: str, develop: str, tag_before: str) -> tuple[dict, dict | None, dict | None]:
+def observe(s: sync_interfaces.GitRepository, root: Path, remote: Path, base: str, head: str, develop: str, tag_before: str) -> tuple[dict, dict | None, dict | None]:
     """(what was checked from outside the writer, the receipt the stand-in's tag carries, the writer's own state)."""
     at = lambda ref: subprocess.run(["git", "--git-dir", str(remote), "rev-parse", "-q", "--verify", ref], capture_output=True, text=True).stdout.strip()
     tag = promotion.tag_name(head)
@@ -323,22 +325,18 @@ def observe(s, root: Path, remote: Path, base: str, head: str, develop: str, tag
     return checks, receipt, state
 
 
-def cmd_rehearse(s, args: list[str]) -> int:
+def cmd_rehearse(s: sync_interfaces.Rehearsal, args: list[str]) -> int:
     keep = "--keep" in args
     args = [a for a in args if a != "--keep"]
     options = dict(zip(args[::2], args[1::2]))
     if len(args) % 2 or "--rev" not in options or set(options) - {"--rev", "--base"}:
         print("usage: sync.py release rehearse --rev REV [--base REV] [--keep]", file=sys.stderr)
         return 2
-    real = s.jj  # no working copy is read, as in the promotion it rehearses
-    s.jj = lambda *a: real(*a) if "--ignore-working-copy" in a else real("--ignore-working-copy", *a)
-    try:
+    with s.read_only_jj():
         return _rehearse(s, options["--rev"], options.get("--base"), keep)
-    finally:
-        s.jj = real
 
 
-def _rehearse(s, rev: str, base_rev: str | None, keep: bool) -> int:
+def _rehearse(s: sync_interfaces.Rehearsal, rev: str, base_rev: str | None, keep: bool) -> int:
     started = time.perf_counter()
 
     def no(why: str) -> int:

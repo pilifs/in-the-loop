@@ -214,6 +214,8 @@ import decisions  # llm-dlc/tools/decisions.py
 import detections  # llm-dlc/tools/detections.py: what a scan found, by the content's digest, for the whole machine
 import codex_rollout  # llm-dlc/tools/codex_rollout.py: Codex sessions, read as Claude Code transcripts
 import loop_stats  # llm-dlc/tools/loop_stats.py
+from types import SimpleNamespace
+import sync_interfaces
 import decisions_store
 from decisions_store import (ALLOWLIST, ALLOWLIST_SCHEMA, NOT_HELD, NOT_SHOWN, REVIEWED, REVIEWED_SCHEMA,
                              in_agent_session, masked_excerpt)
@@ -322,7 +324,7 @@ def save_perf(command: str) -> dict:
 def cmd_perf(args: list[str]) -> int:
     """The last N command records (default 5), or those of one command: `perf [N] [COMMAND]`."""
     from sync_commands.perf import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, PERF_LOG=PERF_LOG, format_perf=format_perf)
 
 
 def _cmd(*args: str) -> str:
@@ -880,13 +882,14 @@ _tools_digest: str | None = None
 
 
 def tools_digest() -> str:
-    """SHA-256 of sync.py, its command modules, metrics.py and codex_rollout.py (how a Codex log is read), read once:
+    """SHA-256 of the trace CLI, its command, service and metrics sources, read once:
     for results that depend on more than the redactor and the rules (Redactor.fingerprint)."""
     global _tools_digest
     if _tools_digest is None:
         h = hashlib.sha256()
         commands = sorted(Path(__file__).with_name("sync_commands").glob("*.py"))
-        for source in (Path(__file__), Path(metrics.__file__), Path(codex_rollout.__file__), Path(decisions_store.__file__), Path(trace_store.__file__), Path(served_logs.__file__), Path(git_objects.__file__), Path(repo_context.__file__), *commands):
+        services = (metrics, codex_rollout, repo_context, git_objects, served_logs, trace_store, decisions_store, sync_interfaces)
+        for source in (Path(__file__), *(Path(module.__file__) for module in services), *commands):
             h.update(source.name.encode() + b"\0" + source.read_bytes() + b"\0")
         _tools_digest = h.hexdigest()
     return _tools_digest
@@ -986,7 +989,8 @@ def load_manifest(sid: str) -> dict:
 
 def publication_maps():
     import promotion
-    return promotion.published_urls(sys.modules[__name__]), promotion.resealed(sys.modules[__name__])
+    services = published_logs_services()
+    return promotion.published_urls(services), promotion.resealed(services)
 
 
 def with_publications(sid: str, m: dict) -> dict:
@@ -1051,7 +1055,8 @@ def standing_sessions() -> dict[str, dict]:
 def cmd_standing(args: list[str]) -> int:
     """`sync.py standing [SESSION ROLE... | --end SESSION]`: list, record or end a standing session."""
     from sync_commands.standing import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, STANDING=STANDING, standing_sessions=standing_sessions, write_if_changed=write_if_changed,
+                   write_index=write_index)
 
 
 def redacted(transcript: Path, sid: str, known: str | None, redact: Redactor, key: str,
@@ -1308,6 +1313,27 @@ def jj(*args: str) -> subprocess.CompletedProcess:
     return repo_context.jj(REPO, JJ, *args)
 
 
+@contextlib.contextmanager
+def read_only_jj():
+    """Give every nested helper the same no-snapshot jj, including helpers called from worker threads."""
+    global jj
+    original = jj
+    jj = lambda *args: original(*args) if "--ignore-working-copy" in args else original("--ignore-working-copy", *args)
+    try:
+        yield
+    finally:
+        jj = original
+
+
+def describe_count() -> int:
+    return _describes
+
+
+def workflow_jj(*args):
+    # A release may enter or leave the no-snapshot scope after its services have been bound.
+    return jj(*args)
+
+
 def has_jj() -> bool:
     return (REPO / ".jj").is_dir() and os.access(JJ, os.X_OK)
 
@@ -1365,7 +1391,10 @@ def cmd_trace(args: list[str]) -> int:
     For each: the session and its summary, and the log: public at its URL, withdrawn and why, or pending, with
     where it is stored meanwhile. Reads no working copy and contacts nothing."""
     from sync_commands.trace import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, COMMIT_TEMPLATE=COMMIT_TEMPLATE, REPO=REPO, TRAILER_RE=TRAILER_RE,
+                   commit_summary=commit_summary, jj=jj, load_manifest=load_manifest, log_path=log_path,
+                   published_as=published_as, sealed_again=sealed_again, summary_path=summary_path,
+                   workspace_roots=workspace_roots)
 
 
 def commit_summary(desc: str) -> str | None:
@@ -1900,7 +1929,7 @@ def promotion_watermark() -> list[tuple[str, str]]:
     yet (`sync.py release render` brings it up). No row where the repository knows of no promotion."""
     try:
         import promotion  # llm-dlc/tools/promotion.py
-        found = promotion.latest(sys.modules[__name__])
+        found = promotion.latest(git_repository_services())
     except Exception:
         return []
     if not found or not found["record"].get("id"):
@@ -2500,7 +2529,7 @@ def withdrawn_logs() -> set[tuple[str, str]]:
     """(session, log) of every log this machine has on record as withdrawn (promotion.py's publication facts): a log
     withheld in one workspace is then sent from none, whichever command asks and whatever its own manifest says."""
     import promotion
-    return {(sid, digest.split(":", 1)[1]) for (sid, digest), fact in promotion.publications(sys.modules[__name__]).items()
+    return {(sid, digest.split(":", 1)[1]) for (sid, digest), fact in promotion.publications(state_services()).items()
             if fact.get("disposition") == "withdrawn"}
 
 
@@ -2657,7 +2686,13 @@ def cmd_upload(include_at: bool = False, full: bool = False) -> int:
     """Upload every log a commit points at (and subagent logs), then record the URLs: each in its
     manifest as soon as the CDN serves it, so an interrupted push keeps what it verified."""
     from sync_commands.upload import run as command
-    return command(sys.modules[__name__], include_at, full)
+    return command(include_at, full, CheckCache=CheckCache, Redactor=Redactor, SCHEMA=SCHEMA, ScanCache=ScanCache,
+                   UploadRecord=UploadRecord, UploadStopped=UploadStopped, Uploader=Uploader,
+                   all_manifests=all_manifests, commit_logs=commit_logs, full_audit=full_audit, has_jj=has_jj,
+                   jj_commits=jj_commits, published_as=published_as, real_cdn=real_cdn,
+                   record_publication=record_publication, save_manifest=save_manifest,
+                   save_previewed=save_previewed, seal_publications=seal_publications, sealed_again=sealed_again,
+                   upload_jobs=upload_jobs, withdrawn_logs=withdrawn_logs)
 
 
 def cloudflare(method: str, path: str, token: str, body: dict | None = None) -> dict:
@@ -2711,7 +2746,11 @@ def cmd_unpublish(args: list[str]) -> int:
     With --reason, require a verified restore first and record the reason and occurrence in the manifest.
     The local snapshot stays in place."""
     from sync_commands.unpublish import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, CDN_BUCKET=CDN_BUCKET, CDN_DIR=CDN_DIR, NODE=NODE, R2Client=R2Client,
+                   UploadRecord=UploadRecord, WRANGLER=WRANGLER, commit_logs=commit_logs,
+                   load_manifest=load_manifest, log_url=log_url, purge_url=purge_url, real_cdn=real_cdn,
+                   record_publication=record_publication, save_manifest=save_manifest,
+                   seal_publications=seal_publications, withdrawal_occurrence=withdrawal_occurrence)
 
 
 # --------------------------------------------------------------------------- the repository coordinator
@@ -3075,7 +3114,7 @@ def cmd_langfuse(args: list[str]) -> int:
     Langfuse. The first failure stops it, and only sent turns are recorded, so a rerun resumes.
     --pending lists the sessions that may have turns to send; --all sends for all of them."""
     from sync_commands.langfuse import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, langfuse_send=langfuse_send, langfuse_todo=langfuse_todo, log=log)
 
 
 _MAY_BREAK = re.compile(rb"[\r\x0b\x0c\x1c-\x1e\x80-\xff]")
@@ -3162,7 +3201,8 @@ def cmd_hook() -> None:
     gives the same payload (`transcript_path` is the session's rollout), and so does agent_client.py after a
     turn it ran."""
     from sync_commands.hook import run as command
-    return command(sys.modules[__name__])
+    return command(Redactor=Redactor, hook_export=hook_export, langfuse_config=langfuse_config, log=log,
+                   mark_hook_unsent=mark_hook_unsent, sid_of=sid_of)
 
 
 def trace_owned(path: str) -> bool:
@@ -3180,7 +3220,9 @@ def cmd_hook_commit() -> None:
     carries this session's trailer and its manifest whichever way it was made. It reopens the new
     commit as @, syncs into it exactly as `sync.py commit` does, and returns to the working copy."""
     from sync_commands.hook_commit import run as command
-    return command(sys.modules[__name__])
+    return command(Busy=Busy, HOOK_LOCK_WAIT=HOOK_LOCK_WAIT, Operation=Operation, PLAIN_COMMIT=PLAIN_COMMIT,
+                   commit_summary=commit_summary, has_jj=has_jj, hook_commit=hook_commit, jj_commits=jj_commits,
+                   log=log, session_trailers=session_trailers, sid_of=sid_of)
 
 
 def hook_commit(transcript: Path, at: dict, parent: dict) -> None:
@@ -3217,7 +3259,16 @@ def cmd_sync(args: list[str], publishing: bool = False, redact: "Redactor | None
     calls it, only the manifests are written (see RENDERING); a session synced that way is rendered by
     the next sync that renders, whether or not it changed since."""
     from sync_commands.sync import run as command
-    return command(sys.modules[__name__], args, publishing, redact, render)
+    return command(args, publishing, redact, render, LIVE_SECONDS=LIVE_SECONDS, Redactor=Redactor, TRACES=TRACES,
+                   bound_metrics=bound_metrics, claude_project_dir=claude_project_dir, commit_index=commit_index,
+                   current_here=current_here, describe_count=describe_count, end_idle_elsewhere=end_idle_elsewhere,
+                   full_audit=full_audit, journaled=journaled, literals_note=literals_note, process=process,
+                   publish_runs=publish_runs, refresh_metrics=refresh_metrics, render_elsewhere=render_elsewhere,
+                   running_session=running_session, running_transcript=running_transcript,
+                   seal_run_records=seal_run_records, seal_transcripts=seal_transcripts,
+                   session_state=session_state, session_transcripts=session_transcripts, sid_of=sid_of,
+                   splice_runs=splice_runs, sync_cache=sync_cache, transcript_cache=transcript_cache,
+                   transcript_of=transcript_of, write_index=write_index)
 
 
 def seal_transcripts(transcripts: list[Path]) -> None:
@@ -3273,7 +3324,7 @@ def judge_sealed(sid: str, logs: list[tuple[str, Path]], redact: Redactor) -> di
             decided[sid, sha] = "refused" if redact.cached_leaks(found) else "eligible"
     finally:
         redact.skipped = skipped
-    promotion.record_decisions(sys.modules[__name__], decided, scans.store.scanner[:16] if scans.store else scans.fingerprint[:16])
+    promotion.record_decisions(policy_state_services(), decided, scans.store.scanner[:16] if scans.store else scans.fingerprint[:16])
     return decided
 
 
@@ -3441,7 +3492,8 @@ def cmd_events(args: list[str]) -> int:
     revision that rendered the file; a later price list or metrics.py can give another). Changes nothing in the
     checkout."""
     from sync_commands.events import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, Redactor=Redactor, fetch_log=fetch_log, load_log=load_log, load_manifest=load_manifest,
+                   log_entries=log_entries, metrics_path=metrics_path, whole_metrics=whole_metrics)
 
 
 def render_elsewhere(here: set[str], redact: Redactor, states: LocalCache) -> int:
@@ -3508,7 +3560,11 @@ def cmd_scan(args: list[str]) -> int:
     the transcript of the session that runs it. Only what a transcript gained since its last
     `sync` is redacted, and a log `check` scanned is not scanned again; --full does it all."""
     from sync_commands.scan import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, Redactor=Redactor, _kinds_of=_kinds_of, _skipped=_skipped,
+                   claude_project_dir=claude_project_dir, full_audit=full_audit, older_than_stamp=older_than_stamp,
+                   preview_caches=preview_caches, redacted_now=redacted_now, save_previewed=save_previewed,
+                   session_transcripts=session_transcripts, sha256=sha256, sid_of=sid_of,
+                   transcript_of=transcript_of, transcripts_of=transcripts_of)
 
 
 def _skipped(redact: Redactor) -> str:
@@ -3751,11 +3807,11 @@ def unrecorded_decisions(rev: str | None = None) -> dict[str, dict[str, dict]]:
         except ValueError:
             current[path] = {}  # allowlist_problems and reviewed_problems say what is wrong with the file
     import delegation
-    state.update(delegation.fingerprint(sys.modules[__name__]))  # the watcher's record, and whether it counts
+    state.update(delegation.fingerprint(policy_state_services()))  # the watcher's record, and whether it counts
     doc = load_decided()
     if state.hexdigest() in _in_order() or state.hexdigest() in doc.get("in order", []):
         return {}
-    watcher = delegation.recorded(sys.modules[__name__])
+    watcher = delegation.recorded(writable_policy_state_services())
     bases = [c["commit_id"] for c in jj_commits(f"heads({DECISIONS_PUBLISHED} & ::({rev or '@'}))")] if any(current.values()) else []
     open_ = {}
     for path, decisions in current.items():
@@ -3782,12 +3838,12 @@ def cmd_decisions(args: list[str]) -> int:
     """`sync.py decisions [--at REV]`: the decisions no person is recorded as having taken, in this working copy or
     in a commit. Status 1 when there is one: landing.py's `land` asks it of a workspace's line before merging."""
     from sync_commands.decisions import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, decision_problems=decision_problems)
 
 
 def delegation_errors():
     import delegation
-    return delegation.problems(sys.modules[__name__])
+    return delegation.problems(writable_state_services())
 
 
 def decision_problems(rev: str | None = None) -> list[str]:
@@ -3839,7 +3895,8 @@ def cmd_stamp(args: list[str]) -> int:
     about the proposal until a person approves or drops it. With --equivalent, the rules keep the
     date of their last stamp instead, if they give the same results as the stamped ones."""
     from sync_commands.stamp import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, ALLOWABLE_KINDS=ALLOWABLE_KINDS, Redactor=Redactor, open_findings=open_findings,
+                   shown_mask=shown_mask, stamp_equivalent=stamp_equivalent)
 
 
 RULES_FILE = "llm-dlc/tools/redaction_rules.py"
@@ -3994,7 +4051,12 @@ def cmd_review(args: list[str]) -> int:
     is refused for (checkpoint.reviewable): only values new to the remote's develop and main, worked out again for
     an acceptance, never one of a kind that is never waived, and never a refusal of another sort."""
     from sync_commands.review import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, CONFIRMATION=CONFIRMATION, NEVER_REVIEWED=NEVER_REVIEWED, REPO=REPO, REVIEWED=REVIEWED,
+                   Redactor=Redactor, _cmd=_cmd, _mask=_mask, checkpoint_review=checkpoint_review,
+                   delegated_review=delegated_review, load_allowlist=load_allowlist, load_reviewed=load_reviewed,
+                   open_findings=open_findings, person_at_terminal=person_at_terminal,
+                   record_decisions=record_decisions, save_reviewed=save_reviewed, show_finding=show_finding,
+                   shown_mask=shown_mask)
 
 
 def reviewed_problems() -> list[str]:
@@ -4111,7 +4173,15 @@ def cmd_allow(args: list[str]) -> int:
     are a person's decision, made at a terminal where they see the real value. None of these
     scans the logs unless a value is not known from the last scan."""
     from sync_commands.allow import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, ALLOWLIST=ALLOWLIST, CONFIRMATION=CONFIRMATION, REPO=REPO, Redactor=Redactor, _cmd=_cmd,
+                   _mask=_mask, _resolve=_resolve, _split_reason=_split_reason, _value_problem=_value_problem,
+                   _who=_who, commit_allowlist=commit_allowlist, finding_id=finding_id,
+                   finding_key_kept=finding_key_kept, has_jj=has_jj, load_allowlist=load_allowlist,
+                   load_findings_cache=load_findings_cache, open_findings=open_findings,
+                   person_at_terminal=person_at_terminal, reason_names_home=reason_names_home,
+                   record_decisions=record_decisions, rekey_allowlist=rekey_allowlist,
+                   save_allowlist=save_allowlist, unkeyed_id=unkeyed_id, unrecorded_decisions=unrecorded_decisions,
+                   usage=__doc__)
 
 
 def rekey_allowlist(args: list[str]) -> int:
@@ -4317,6 +4387,16 @@ def fileset(paths: list[str]) -> str:
 # the working copy, which holds other sessions' files or a merge in progress, is not this session's commit.
 BESIDE: dict | None = None
 FILESET_MOST = 300  # paths named in one jj command: one argument is capped by the OS (128 KiB on Linux)
+
+
+def sync_beside(made: dict):
+    """Stamp the change made by commit --only while cmd_sync runs its nested trace operations."""
+    global BESIDE
+    BESIDE = made
+    try:
+        return cmd_sync([], render=False)
+    finally:
+        BESIDE = None
 
 
 def trace_roots(readme: bool = True) -> list[str]:
@@ -4530,7 +4610,12 @@ def cmd_commit(args: list[str]) -> int:
     named path had a change that the commit does not hold, and when no named path has a change, in which case no
     commit is made: until 2026-12-04 that made a commit of the trace manifests alone under the message given."""
     from sync_commands.commit import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, Ambiguous=Ambiguous, sync_beside=sync_beside, HOME_INSTEAD=HOME_INSTEAD,
+                   adopt_outside_view=adopt_outside_view, beside=beside, cmd_check=cmd_check, cmd_sync=cmd_sync,
+                   commit_message=commit_message, home_in_other_names=home_in_other_names, home_named=home_named,
+                   jj=jj, jj_commits=jj_commits, journaled=journaled, listed=listed,
+                   note_commit_made=note_commit_made, nudge_queue=nudge_queue, only_paths=only_paths,
+                   only_report=only_report, running_session=running_session, traces_into=traces_into)
 
 
 def uncommitted_work() -> list[str]:
@@ -4546,7 +4631,8 @@ def cmd_push(args: list[str]) -> int:
     """Publish everything and leave the repo clean. Whatever the trace tools have to say goes into
     one last commit, which needs no follow-up: nothing is written after the push."""
     from sync_commands.push import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, journaled=journaled, publish=publish, tests_gate=tests_gate,
+                   uncommitted_work=uncommitted_work, without_skip_tests=without_skip_tests)
 
 
 def without_skip_tests(args: list[str]) -> tuple[list[str], str | None]:
@@ -5130,7 +5216,7 @@ def adoption(remote: bool = True) -> dict:
                     if sha and sha not in (manifests.get(sid, {}).get("logs") or {})]
         if unlisted:
             import promote  # llm-dlc/tools/promote.py: where a missing reference's manifest and bytes are
-            where = promote.WorkspaceLogs(sys.modules[__name__])
+            where = promote.WorkspaceLogs(workspace_traces_services())
             for c, sid, sha in unlisted:
                 listing, copies, rejected = where.holders(sid, sha)
                 out["unbound"].append({"session": sid, "sha256": sha, "change": c["change_id"], "commit": c["commit_id"],
@@ -5236,7 +5322,7 @@ def cmd_adopt_logs(args: list[str]) -> int:
     """`sync.py adopt-logs [--json]`: exit 0 when every log a manifest names has a checked answer and every unpublished
     trace line is bound, here or in a workspace it names; 1 when bytes or a binding are missing, each said."""
     from sync_commands.adopt_logs import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, adoption=adoption, adoption_problems=adoption_problems)
 
 
 def rendered_again(inputs: list[str]) -> tuple[list[str], list[str]]:
@@ -5299,7 +5385,12 @@ def cmd_regenerate(args: list[str]) -> int:
     since its outputs would be read from conflict markers. A decision record in conflict keeps its
     view as it is, and both are listed. Exits 0 when no conflict is left."""
     from sync_commands.regenerate import run as command
-    return command(sys.modules[__name__], args)
+    return command(args, CHANGES_README=CHANGES_README, CONFLICT_MARKER_RE=CONFLICT_MARKER_RE, INDEX=INDEX,
+                   INDEX_BEGIN=INDEX_BEGIN, INDEX_END=INDEX_END, METRICS_ROLLUP=METRICS_ROLLUP, REPO=REPO,
+                   TRACES=TRACES, TRACES_README=TRACES_README, adopt_logs=adopt_logs, atomic_write=atomic_write,
+                   conflicted_paths=conflicted_paths, jj=jj, log_url=log_url, loops_data_path=loops_data_path,
+                   loops_page_path=loops_page_path, rendered_again=rendered_again,
+                   write_if_changed=write_if_changed, write_index=write_index)
 
 
 def tree_files(wanted: list[tuple[str, str]], reduce=None) -> dict[tuple[str, str], bytes | None]:
@@ -5556,12 +5647,21 @@ def cmd_check(args: list[str] = (), redact: Redactor | None = None, notes_listed
     again (CheckCache); --full does all of it again, trusting no earlier result. `commit` runs it
     with notes_listed off: the notes are only counted, since they need no action."""
     from sync_commands.check import run as command
-    return command(sys.modules[__name__], args, redact, notes_listed)
+    return command(args, redact, notes_listed, CheckCache=CheckCache, HOOK_GRACE=HOOK_GRACE, REPO=REPO,
+                   Redactor=Redactor, ScanCache=ScanCache, _skipped=_skipped, all_manifests=all_manifests,
+                   allowlist_problems=allowlist_problems, check_global_files=check_global_files,
+                   check_sessions=check_sessions, check_trailers=check_trailers,
+                   decision_problems=decision_problems, full_audit=full_audit, hook_unsent=hook_unsent, log=log,
+                   loops_warnings=loops_warnings, open_escalations=open_escalations,
+                   proposed_sources=proposed_sources, record_home_lines=record_home_lines,
+                   record_scan_decisions=record_scan_decisions, records_budget=records_budget,
+                   reviewed_problems=reviewed_problems, run_notes=run_notes, unbound_commits=unbound_commits,
+                   unpublished_commits=unpublished_commits, verification_layout=verification_layout)
 
 
 def cmd_init() -> None:
     from sync_commands.init import run as command
-    return command(sys.modules[__name__])
+    return command(CDN_DIR=CDN_DIR, jj=jj)
 
 
 def log(msg: str) -> None:
@@ -5610,6 +5710,240 @@ def main(argv: list[str]) -> int:
             save_perf(cmd)
 
 
+# Bind only the operations each workflow can call. Resolve checkout paths and decisions for each invocation.
+def git_repository_services() -> sync_interfaces.GitRepository:
+    return SimpleNamespace(REPO=REPO, perf=perf)
+
+
+def state_services() -> sync_interfaces.State:
+    return SimpleNamespace(STATE=STATE)
+
+
+def policy_state_services() -> sync_interfaces.PolicyState:
+    return SimpleNamespace(REDACTION_POLICY=REDACTION_POLICY, STATE=STATE)
+
+
+def writable_state_services() -> sync_interfaces.WritableState:
+    return SimpleNamespace(STATE=STATE, atomic_write=atomic_write)
+
+
+def writable_policy_state_services() -> sync_interfaces.WritablePolicyState:
+    return SimpleNamespace(REDACTION_POLICY=REDACTION_POLICY, STATE=STATE, atomic_write=atomic_write)
+
+
+def stored_manifests_services() -> sync_interfaces.StoredManifests:
+    return SimpleNamespace(STATE=STATE, all_manifests=all_manifests)
+
+
+def published_logs_services() -> sync_interfaces.PublishedLogs:
+    return SimpleNamespace(REPO=REPO, STATE=STATE, TRAILER_RE=TRAILER_RE, atomic_write=atomic_write,
+                           log_url=log_url, perf=perf)
+
+
+def workspace_traces_services() -> sync_interfaces.WorkspaceTraces:
+    return SimpleNamespace(CheckCache=CheckCache, REPO=REPO, Redactor=Redactor, TRACES=TRACES,
+                           workspace_roots=workspace_roots)
+
+
+def inventory_services() -> sync_interfaces.Inventory:
+    return SimpleNamespace(REDACTION_POLICY=REDACTION_POLICY, REPO=REPO, STATE=STATE, TRACES=TRACES,
+                           TRAILER_RE=TRAILER_RE, atomic_write=atomic_write, decision_problems=decision_problems,
+                           jj=workflow_jj, log_url=log_url, perf=perf, read_only_jj=read_only_jj,
+                           tree_files=tree_files)
+
+
+def checkpoint_review_services() -> sync_interfaces.CheckpointReview:
+    return SimpleNamespace(NEVER_REVIEWED=NEVER_REVIEWED, REPO=REPO, Redactor=Redactor, STATE=STATE, _mask=_mask,
+                           decision_problems=decision_problems, finding_id=finding_id, full_audit=full_audit,
+                           jj=workflow_jj, perf=perf, read_only_jj=read_only_jj, trace_owned=trace_owned)
+
+
+def checkpoint_services() -> sync_interfaces.Checkpoint:
+    return SimpleNamespace(REPO=REPO, Redactor=Redactor, STATE=STATE, TRAILER_RE=TRAILER_RE,
+                           atomic_write=atomic_write, decision_problems=decision_problems, finding_id=finding_id,
+                           full_audit=full_audit, jj=workflow_jj, perf=perf, read_only_jj=read_only_jj,
+                           trace_owned=trace_owned, tree_files=tree_files)
+
+
+def delegated_review_services() -> sync_interfaces.DelegatedReview:
+    return SimpleNamespace(EXTRA_REDACTIONS=EXTRA_REDACTIONS, REDACTION_POLICY=REDACTION_POLICY, STATE=STATE,
+                           UploadRecord=UploadRecord, _cmd=_cmd, _mask=_mask, _resolve=_resolve,
+                           all_manifests=all_manifests, atomic_write=atomic_write,
+                           in_agent_session=in_agent_session, load_findings_cache=load_findings_cache,
+                           load_manifest=load_manifest, log_path=log_path, person_at_terminal=person_at_terminal,
+                           save_manifest=save_manifest, withdrawal_occurrence=withdrawal_occurrence)
+
+
+def delegation_services() -> sync_interfaces.Delegation:
+    return SimpleNamespace(EXTRA_REDACTIONS=EXTRA_REDACTIONS, REDACTION_POLICY=REDACTION_POLICY, REPO=REPO,
+                           STATE=STATE, UploadRecord=UploadRecord, _cmd=_cmd, _mask=_mask, _resolve=_resolve,
+                           all_manifests=all_manifests, approve_delegated=approve_delegated,
+                           atomic_write=atomic_write, in_agent_session=in_agent_session,
+                           load_findings_cache=load_findings_cache, load_manifest=load_manifest, log_path=log_path,
+                           person_at_terminal=person_at_terminal, running_session=running_session,
+                           save_manifest=save_manifest, withdrawal_occurrence=withdrawal_occurrence)
+
+
+def rehearsal_services() -> sync_interfaces.Rehearsal:
+    return SimpleNamespace(CheckCache=CheckCache, JJ=JJ, REDACTION_POLICY=REDACTION_POLICY,
+                           REHEARSAL_CHECKOUT=REHEARSAL_CHECKOUT, REHEARSAL_MARK=REHEARSAL_MARK, REPO=REPO,
+                           Redactor=Redactor, STATE=STATE, TRACES=TRACES, TRAILER_RE=TRAILER_RE,
+                           atomic_write=atomic_write, decision_problems=decision_problems, jj=workflow_jj,
+                           log_path=log_path, log_url=log_url, perf=perf, read_only_jj=read_only_jj,
+                           tree_files=tree_files, workspace_roots=workspace_roots)
+
+
+def legacy_promotion_commands_services() -> sync_interfaces.LegacyPromotionCommands:
+    return SimpleNamespace(inside_promotion=inside_promotion, prepare_promotion=prepare_promotion,
+                           read_only_jj=read_only_jj, without_skip_tests=without_skip_tests)
+
+
+def release_commands_services() -> sync_interfaces.ReleaseCommands:
+    return SimpleNamespace(pilot_release=pilot_release, read_only_jj=read_only_jj,
+                           rehearse_release=rehearse_release, release_facts=release_facts,
+                           release_revision=release_revision, render_release=render_release,
+                           show_release=show_release, without_skip_tests=without_skip_tests)
+
+
+def release_services() -> sync_interfaces.Release:
+    return SimpleNamespace(ALLOWLIST=ALLOWLIST, CheckCache=CheckCache, JJ=JJ, REDACTION_POLICY=REDACTION_POLICY,
+                           REPO=REPO, REVIEWED=REVIEWED, Redactor=Redactor, SCAN_CACHE=SCAN_CACHE, STATE=STATE,
+                           ScanCache=ScanCache, TRACES=TRACES, TRAILER_RE=TRAILER_RE, atomic_write=atomic_write,
+                           cdn_folder=cdn_folder, decision_problems=decision_problems, decisions_at=decisions_at,
+                           jj=workflow_jj, load_allowlist=load_allowlist, log_path=log_path, log_url=log_url,
+                           perf=perf, person_at_terminal=person_at_terminal,
+                           publish_pending_logs=publish_pending_logs, rehearsal_checkout=rehearsal_checkout,
+                           rehearsal_state=rehearsal_state, tree_files=tree_files, workspace_roots=workspace_roots)
+
+
+def publish_logs_services() -> sync_interfaces.PublishLogs:
+    return SimpleNamespace(CHECK_CACHE=CHECK_CACHE, CheckCache=CheckCache, GZIP_LEVEL=GZIP_LEVEL,
+                           REDACTION_POLICY=REDACTION_POLICY, REPO=REPO, Redactor=Redactor, SCAN_CACHE=SCAN_CACHE,
+                           STATE=STATE, ScanCache=ScanCache, TRACES=TRACES, UPLOADS=UPLOADS,
+                           UploadRecord=UploadRecord, Uploader=Uploader, atomic_write=atomic_write,
+                           full_audit=full_audit, log_path=log_path, perf=perf, save_previewed=save_previewed,
+                           upload_jobs=upload_jobs, withdrawn_logs=withdrawn_logs, workspace_roots=workspace_roots)
+
+
+def render_release_services() -> sync_interfaces.RenderRelease:
+    return SimpleNamespace(REPO=REPO, STATE=STATE, TRAILER_RE=TRAILER_RE, all_manifests=all_manifests,
+                           atomic_write=atomic_write, cmd_sync=cmd_sync, log_url=log_url,
+                           manifest_path=manifest_path, perf=perf, save_manifest=save_manifest)
+
+
+def prepare_promotion_services() -> sync_interfaces.PreparePromotion:
+    return SimpleNamespace(CheckCache=CheckCache, JJ=JJ, REPO=REPO, Redactor=Redactor, STATE=STATE, TRACES=TRACES,
+                           TRAILER_RE=TRAILER_RE, atomic_write=atomic_write, decision_problems=decision_problems,
+                           jj=workflow_jj, load_allowlist=load_allowlist, perf=perf, tree_files=tree_files,
+                           workspace_roots=workspace_roots)
+
+
+def candidate_promotion_services() -> sync_interfaces.CandidatePromotion:
+    return SimpleNamespace(Operation=Operation, REDACTION_POLICY=REDACTION_POLICY, REPO=REPO, Redactor=Redactor,
+                           STATE=STATE, TRAILER_RE=TRAILER_RE, adopt_logs=adopt_logs, all_manifests=all_manifests,
+                           atomic_write=atomic_write, checkpoint_revision=checkpoint_revision, cmd_check=cmd_check,
+                           cmd_regenerate=cmd_regenerate, cmd_sync=cmd_sync, cmd_upload=cmd_upload,
+                           decision_problems=decision_problems, finding_id=finding_id, full_audit=full_audit,
+                           jj=workflow_jj, jj_commits=jj_commits, log_path=log_path, perf=perf,
+                           publication_gate=publication_gate, trace_owned=trace_owned, tree_files=tree_files,
+                           write_index=write_index)
+
+
+def approve_delegated_services() -> sync_interfaces.ApproveDelegated:
+    return SimpleNamespace(ALLOWLIST=ALLOWLIST, REDACTION_POLICY=REDACTION_POLICY, REPO=REPO, Redactor=Redactor,
+                           STATE=STATE, _decision_digest=_decision_digest, _resolve=_resolve,
+                           _value_problem=_value_problem, all_manifests=all_manifests, atomic_write=atomic_write,
+                           commit_allowlist=commit_allowlist, finding_id=finding_id,
+                           finding_key_kept=finding_key_kept, has_jj=has_jj, jj=workflow_jj,
+                           load_allowlist=load_allowlist, load_findings_cache=load_findings_cache,
+                           open_findings=open_findings, save_allowlist=save_allowlist, unkeyed_id=unkeyed_id)
+
+
+def rehearse_release(args):
+    import rehearsal
+    return rehearsal.cmd_rehearse(rehearsal_services(), args)
+
+
+def checkpoint_revision(args):
+    import checkpoint
+    return checkpoint.cmd_checkpoint(checkpoint_services(), args)
+
+
+def record_scan_decisions(decided: dict[tuple[str, str], str], scanner: str):
+    import promotion
+    return promotion.record_decisions(policy_state_services(), decided, scanner)
+
+
+def record_publication(session: str, sha: str, disposition: str, **detail):
+    import promotion
+    return promotion.record_publication(policy_state_services(), session, sha, disposition, **detail)
+
+
+def seal_publications(rows: list[dict]):
+    import promotion
+    return promotion.seal_publications(state_services(), rows)
+
+
+def checkpoint_review(redact, rev: str):
+    import checkpoint
+    return checkpoint.reviewable(checkpoint_review_services(), redact, rev)
+
+
+def delegated_review(args: list[str]):
+    import delegation
+    return delegation.cmd_review(delegated_review_services(), args)
+
+
+def open_escalations():
+    import delegation
+    return delegation.open_escalations(state_services())
+
+
+def show_release(args: list[str]):
+    import promotion
+    return promotion.cmd_show(git_repository_services(), args)
+
+
+def pilot_release(args: list[str]):
+    import promotion
+    return promotion.cmd_pilot(stored_manifests_services(), args)
+
+
+def render_release(args: list[str]):
+    import promotion
+    return promotion.cmd_render(render_release_services(), args)
+
+
+def release_facts(args: list[str]):
+    import promotion
+    return promotion.cmd_facts(stored_manifests_services(), args)
+
+
+def release_revision(rev: str, dry: bool, skipped: str | None):
+    import promotion
+    return promotion._release(release_services(), rev, dry, skipped)
+
+
+def publish_pending_logs(state: dict, doc: dict, folder: Path):
+    import promotion
+    return promotion.publish_pending(publish_logs_services(), state, doc, folder)
+
+
+def prepare_promotion(args: list[str], skipped: str | None):
+    import promote
+    return promote._promote(prepare_promotion_services(), args, skipped)
+
+
+def inside_promotion(path: Path, skipped: str | None):
+    import promote
+    return promote.inside(candidate_promotion_services(), path, skipped)
+
+
+def approve_delegated(who: dict, args: list[str]):
+    import delegation
+    return delegation.approve(approve_delegated_services(), who, args)
+
+
 def run(cmd: str, args: list[str]) -> int:
     if cmd == "hook":
         cmd_hook()
@@ -5622,17 +5956,17 @@ def run(cmd: str, args: list[str]) -> int:
     elif cmd == "push":
         return cmd_push(args)
     elif cmd == "checkpoint":
-        import checkpoint  # llm-dlc/tools/checkpoint.py; it is handed this module, which runs as __main__
-        return checkpoint.cmd_checkpoint(sys.modules[__name__], args)
+        import checkpoint  # llm-dlc/tools/checkpoint.py
+        return checkpoint.cmd_checkpoint(checkpoint_services(), args)
     elif cmd == "promote":
         if args[:1] == ["--inventory"]:
             import promotion  # llm-dlc/tools/promotion.py: what a promotion is expected to account for, read-only
-            return promotion.cmd_inventory(sys.modules[__name__], args[1:])
+            return promotion.cmd_inventory(inventory_services(), args[1:])
         import promote  # llm-dlc/tools/promote.py
-        return promote.cmd_promote(sys.modules[__name__], args)
+        return promote.cmd_promote(legacy_promotion_commands_services(), args)
     elif cmd == "release":
         import promotion  # llm-dlc/tools/promotion.py: `main` moves forward to the commit itself, and a tag carries the record
-        return promotion.cmd_release(sys.modules[__name__], args)
+        return promotion.cmd_release(release_commands_services(), args)
     elif cmd == "trace":
         return cmd_trace(args)
     elif cmd == "events":
@@ -5654,7 +5988,7 @@ def run(cmd: str, args: list[str]) -> int:
         return cmd_allow(args)
     elif cmd == "delegate":
         import delegation  # llm-dlc/tools/delegation.py
-        return delegation.cmd_delegate(sys.modules[__name__], args)
+        return delegation.cmd_delegate(delegation_services(), args)
     elif cmd == "stamp":
         return cmd_stamp(args)
     elif cmd == "regenerate":

@@ -5,11 +5,12 @@ import sys
 import json
 
 
-def run(sync, args: list[str]) -> int:
+def run(args: list[str], *, COMMIT_TEMPLATE, REPO, TRAILER_RE, commit_summary, jj, load_manifest, log_path,
+        published_as, sealed_again, summary_path, workspace_roots) -> int:
     if len(args) > 1:
         print("usage: sync.py trace [REV]", file=sys.stderr)
         return 2
-    r = sync.jj("--ignore-working-copy", "log", "--no-graph", "-r", args[0] if args else "@-", "-T", sync.COMMIT_TEMPLATE)
+    r = jj("--ignore-working-copy", "log", "--no-graph", "-r", args[0] if args else "@-", "-T", COMMIT_TEMPLATE)
     if r.returncode:
         print(f"cannot read that revision: {r.stderr.strip()[:200]}", file=sys.stderr)
         return 1
@@ -17,14 +18,14 @@ def run(sync, args: list[str]) -> int:
     for row in r.stdout.splitlines():
         change, commit, _, desc = row.split("\t", 3)
         desc = json.loads(desc)
-        found = [(sid, sha) for sid, sha in sync.TRAILER_RE.findall(desc)]
-        print(f"{change[:12]} {commit[:12]}  {sync.commit_summary(desc) or '(no description)'}" + ("" if found else "\n  no LLM-Trace line"))
+        found = [(sid, sha) for sid, sha in TRAILER_RE.findall(desc)]
+        print(f"{change[:12]} {commit[:12]}  {commit_summary(desc) or '(no description)'}" + ("" if found else "\n  no LLM-Trace line"))
         for sid, sha in found:
-            m = sync.load_manifest(sid)
+            m = load_manifest(sid)
             info = (m.get("logs") or {}).get(sha) if sha else None
             print(f"  session {sid}" + (f"  {m.get('title') or ''}".rstrip() if m else "  (no manifest of it in this checkout: its workspace's line brings it)"))
             if m:
-                print(f"    summary  {sync.summary_path(sid).relative_to(sync.REPO)}")
+                print(f"    summary  {summary_path(sid).relative_to(REPO)}")
             if not sha:
                 print("    log      not named (a trailer from before logs were named by their hash)")
                 continue
@@ -34,16 +35,16 @@ def run(sync, args: list[str]) -> int:
                     state += f" (restricted occurrence {info['withheldOccurrence']})"
             elif info and info.get("url"):
                 state = f"public  {info['url']}"
-            elif (new := sync.sealed_again(m.get("logs"), sha)):
-                url = sync.published_as(m.get("logs"), sha)[1]
+            elif (new := sealed_again(m.get("logs"), sha)):
+                url = published_as(m.get("logs"), sha)[1]
                 state = (f"sealed again before its upload as {new[:12]}, with the values a person approved put back and the "
                          "values of review kinds nobody approved redacted: " + (f"public  {url}" if url else "pending")
                          + "; the log as the commit names it is in the private archive")
-            elif sync.log_path(sid, sha).exists():
+            elif log_path(sid, sha).exists():
                 state = "pending: stored in this workspace; a promotion uploads it"
             else:
-                roots = sync.workspace_roots() if roots is None else roots
-                rel = sync.log_path(sid, sha).relative_to(sync.REPO)
+                roots = workspace_roots() if roots is None else roots
+                rel = log_path(sid, sha).relative_to(REPO)
                 where = next((str(root) for root in roots if (root / rel).exists()), None)
                 state = (f"pending: stored in the workspace {where}; a promotion takes it from there" if where else
                          "pending, and stored in no workspace of this machine" + ("" if info else "; the manifest here does not list it"))

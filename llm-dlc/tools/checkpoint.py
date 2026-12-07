@@ -34,9 +34,11 @@ What it does, in order:
 
 `sync.py checkpoint --bootstrap` creates `develop` where the remote `main` is, once.
 
-The module is given sync.py's own module object (`s`), since sync.py runs as __main__.
+The command boundary declares the services this workflow consumes in sync_interfaces.py.
 """
 from __future__ import annotations
+
+import sync_interfaces
 
 import bz2
 import contextlib
@@ -113,16 +115,16 @@ REFUSED_ARGS = ("--all", "--bookmark", "-b", "--remote", "--force", "-f", "--all
                 "--mirror", "--tags", "--change", "-c", "--revisions", "-r", "--named", "--allow-new")
 
 
-def jq(s, *args: str) -> subprocess.CompletedProcess:
+def jq(s: sync_interfaces.Jujutsu, *args: str) -> subprocess.CompletedProcess:
     """jj without a snapshot of the working copy: nothing uncommitted here is read, recorded or moved."""
     return s.jj("--ignore-working-copy", *args)
 
 
-def git(s, *args: str, data: bytes | None = None, timeout: float = 120) -> subprocess.CompletedProcess:
+def git(s: sync_interfaces.GitRepository, *args: str, data: bytes | None = None, timeout: float = 120) -> subprocess.CompletedProcess:
     return git_objects.git(s.REPO, *args, data=data, timeout=timeout, meter=s.perf)
 
 
-def remote_ref(s, name: str) -> str | None:
+def remote_ref(s: sync_interfaces.GitRepository, name: str) -> str | None:
     """What the remote's branch points at now, asked of the remote. None when it has no such branch."""
     r = git(s, "ls-remote", REMOTE, f"refs/heads/{name}", timeout=60)
     if r.returncode:
@@ -134,15 +136,15 @@ def remote_ref(s, name: str) -> str | None:
     return None
 
 
-def have(s, sha: str) -> bool:
+def have(s: sync_interfaces.GitRepository, sha: str) -> bool:
     return git_objects.has_commit(partial(git, s), sha)
 
 
-def is_ancestor(s, old: str, new: str) -> bool:
+def is_ancestor(s: sync_interfaces.GitRepository, old: str, new: str) -> bool:
     return git(s, "merge-base", "--is-ancestor", old, new).returncode == 0
 
 
-def resolve(s, rev: str) -> dict:
+def resolve(s: sync_interfaces.Jujutsu, rev: str) -> dict:
     """REV as one committed revision, or a ValueError saying why it is not one."""
     template = 'commit_id ++ "\\t" ++ change_id ++ "\\t" ++ empty ++ "\\t" ++ conflict ++ "\\t" ++ json(description) ++ "\\n"'
     r = jq(s, "log", "--no-graph", "-r", rev, "-T", template)
@@ -214,7 +216,7 @@ class Verdicts:
         return refused_kinds(self.s, self.redact, self.entries[oid], strict)
 
 
-def detect(s, redact, data: bytes) -> dict[str, dict[str, int]]:
+def detect(s: sync_interfaces.FindingIdentity, redact, data: bytes) -> dict[str, dict[str, int]]:
     """What the rules find in the content, before anyone's decision: kind -> {finding id: count}."""
     data, why = opened_or_why(data)
     if data is None:
@@ -451,7 +453,7 @@ def findings(s, redact, data: bytes, strict: bool) -> set[tuple[str, str]]:
     return {(kind, value) for kind, found in hits.items() if not strict or kind in STRICT_KINDS for value in found}
 
 
-def known_at_bases(s, redact, path: str, bases: list[str], strict: bool) -> set[tuple[str, str]]:
+def known_at_bases(s: sync_interfaces.GitRepository, redact, path: str, bases: list[str], strict: bool) -> set[tuple[str, str]]:
     """The (kind, value) pairs the same file already holds at a base (the remote's `develop` or `main`)."""
     known: set[tuple[str, str]] = set()
     for base in bases:
@@ -462,7 +464,7 @@ def known_at_bases(s, redact, path: str, bases: list[str], strict: bool) -> set[
     return known
 
 
-def carried(s, redact, oid: str, path: str, bases: list[str], strict: bool) -> bool:
+def carried(s: sync_interfaces.GitRepository, redact, oid: str, path: str, bases: list[str], strict: bool) -> bool:
     """Whether everything a blob is refused for is already in the same file at a base (the remote's `develop` or
     `main`): an edit elsewhere in a file that holds a made-up credential, as the redaction tests do, re-issues the
     file whole and exposes nothing that was not public before. A value the base's copy does not hold is new."""
@@ -470,7 +472,7 @@ def carried(s, redact, oid: str, path: str, bases: list[str], strict: bool) -> b
     return bool(new) and new <= known_at_bases(s, redact, path, bases, strict)
 
 
-def outgoing(s, target: str, bases: list[str]) -> tuple[list[str], list[tuple[str, int, str]]]:
+def outgoing(s: sync_interfaces.GitRepository, target: str, bases: list[str]) -> tuple[list[str], list[tuple[str, int, str]]]:
     """(commits, blobs as (id, size, path)) that a push of `target` would expose and `bases` do not already hold.
     Every outgoing commit's tree is walked, merge parents included."""
     exclude = [b for b in bases if b]
@@ -491,11 +493,11 @@ def outgoing(s, target: str, bases: list[str]) -> tuple[list[str], list[tuple[st
     return commits, blobs
 
 
-def commit_objects(s, commits: list[str]):
+def commit_objects(s: sync_interfaces.GitRepository, commits: list[str]):
     return git_objects.commit_objects(partial(git, s), commits, PAGE)
 
 
-def messages(s, commits: list[str]):
+def messages(s: sync_interfaces.GitRepository, commits: list[str]):
     """(commit, message) of every commit named: the whole message, as the object holds it."""
     for sha, _, message in commit_objects(s, commits):
         yield sha, message
@@ -506,7 +508,7 @@ def summary_max(path: str) -> int:
     return CATALOG_MAX if path.rsplit("/", 1)[-1].startswith("catalog-") else SUMMARY_MAX
 
 
-def placements(s, target: str, bases: list[str]) -> list[tuple[str, str]]:
+def placements(s: sync_interfaces.GitRepository, target: str, bases: list[str]) -> list[tuple[str, str]]:
     """(blob id, path) wherever an outgoing commit adds or changes a file, each pair once. `git rev-list --objects`
     names a new blob once and a blob the remote already holds never, so a path is not judged there when its content
     is not new: these are the paths themselves, read from every outgoing commit against each of its parents."""
@@ -527,7 +529,7 @@ def placements(s, target: str, bases: list[str]) -> list[tuple[str, str]]:
     return list(found)
 
 
-def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], target: str, bases: list[str],
+def scan(s: sync_interfaces.CheckpointScan, redact, commits: list[str], blobs: list[tuple[str, int, str]], target: str, bases: list[str],
          refused: list[tuple[str, str, bool, str]] | None = None) -> tuple[list[str], dict]:
     """(problems, counts) for what a push would expose. `refused`, when given, gets (blob, path, strict, problem)
     for each blob refused for what it holds, as `reviewable` reads it."""
@@ -635,7 +637,7 @@ def _kinds(found: dict[str, int]) -> str:
     return ", ".join(f"{kind} ×{n}" for kind, n in found.items())
 
 
-def evidence(s, commits: list[str], target: str) -> dict:
+def evidence(s: sync_interfaces.Checkpoint, commits: list[str], target: str) -> dict:
     """Which evidence of the outgoing commits is public, which is pending, and what the private archive holds:
     ids and counts only. A pending log is one its session's manifest in the target's tree gives no URL for."""
     pointed = {}
@@ -668,7 +670,7 @@ def evidence(s, commits: list[str], target: str) -> dict:
     return out
 
 
-def altered_view(s) -> list[str]:
+def altered_view(s: sync_interfaces.GitRepository) -> list[str]:
     """What makes git show this repository other objects than a push sends: a replace ref (`git replace`), under
     which every reading here is of the replacement while the push sends the object replaced, and a graft file,
     under which the commits a range holds are not the ones the remote will see. Either stops a checkpoint, since
@@ -702,7 +704,7 @@ def altered_view(s) -> list[str]:
     return found
 
 
-def ensure_immutable(s) -> None:
+def ensure_immutable(s: sync_interfaces.Jujutsu) -> None:
     """A commit that is on the remote `develop` is published: jj must treat it as immutable, so that no later
     `sync.py commit` stamps a trailer on it and rewrites what others have fetched."""
     wanted = f"builtin_immutable_heads() | present({DEVELOP}@{REMOTE})"
@@ -711,7 +713,7 @@ def ensure_immutable(s) -> None:
         jq(s, "config", "set", "--repo", name, wanted)
 
 
-def push(s, sha: str, branch: str, expected: str | None) -> tuple[bool | None, str]:
+def push(s: sync_interfaces.GitRepository, sha: str, branch: str, expected: str | None) -> tuple[bool | None, str]:
     """Push exactly SHA to the remote's branch, forward only, and only if the branch is where `expected` says (None:
     not there yet). A push whose answer is lost or refused is settled by reading the remote: True when it holds the
     commit, False when it does not, None when it could not be read either, and nothing is known."""
@@ -735,7 +737,7 @@ def push(s, sha: str, branch: str, expected: str | None) -> tuple[bool | None, s
     return False, f"the remote's {branch} is at {(there or 'nothing')[:12]}, not {sha[:12]}: {said[-300:] or 'git push failed'}"
 
 
-def seen_on_remote(s, branch: str, sha: str) -> None:
+def seen_on_remote(s: sync_interfaces.GitRepository, branch: str, sha: str) -> None:
     """Set this repository's view of the remote's branch to the commit the remote was just read to hold, as a fetch
     would. git moves that view only when a push's answer arrives, and jj counts a commit as published by it: after
     a push whose answer was lost, the commit others can fetch stayed one jj would rewrite (until 2026-12-02)."""
@@ -743,7 +745,7 @@ def seen_on_remote(s, branch: str, sha: str) -> None:
         git(s, "update-ref", f"refs/remotes/{REMOTE}/{branch}", sha)
 
 
-def reviewable(s, redact, rev: str) -> tuple[dict[str, dict], list[str]]:
+def reviewable(s: sync_interfaces.CheckpointReview, redact, rev: str) -> tuple[dict[str, dict], list[str]]:
     """What a person may accept as a false positive so that a checkpoint of REV is not refused for it, and what no
     acceptance clears. `redact` None: the redactor a checkpoint of REV uses, with the decisions REV itself holds. The first is each value that an outgoing blob holds and the same file at the remote's
     `develop` and `main` does not, the comparison `carried` makes: finding id -> {kind, value, masked, count, where},
@@ -751,9 +753,7 @@ def reviewable(s, redact, rev: str) -> tuple[dict[str, dict], list[str]]:
     The second is every other refusal: a conflict, a raw payload, a name, a size, a message, a decision, and a blob
     holding a kind that is never waived (this machine's own secrets and account identifiers) or that was not read.
     Those are fixed, not accepted."""
-    real = s.jj
-    s.jj = lambda *a: real(*a) if "--ignore-working-copy" in a else real("--ignore-working-copy", *a)
-    try:
+    with s.read_only_jj():
         sha = resolve(s, rev)["commit"]
         if altered := altered_view(s):
             raise ValueError("; ".join(altered))
@@ -767,8 +767,6 @@ def reviewable(s, redact, rev: str) -> tuple[dict[str, dict], list[str]]:
         refused: list[tuple[str, str, bool, str]] = []
         problems, _ = scan(s, redact, commits, blobs, sha, bases, refused)
         problems += s.decision_problems(sha)
-    finally:
-        s.jj = real
     rows: dict[str, dict] = {}
     waivable: set[str] = set()
     for oid, path, strict, problem in refused:
@@ -789,7 +787,7 @@ def usage() -> int:
     return 2
 
 
-def cmd_checkpoint(s, args: list[str]) -> int:
+def cmd_checkpoint(s: sync_interfaces.Checkpoint, args: list[str]) -> int:
     for i, a in enumerate(args):
         revision = i > 0 and args[i - 1] == "--rev"  # a revset may hold a colon; a refspec is never an argument here
         if a.split("=", 1)[0] in REFUSED_ARGS or "*" in a or (":" in a and not revision and not a.startswith("--")):
@@ -797,9 +795,7 @@ def cmd_checkpoint(s, args: list[str]) -> int:
                   f"{DEVELOP}, forward only: no other ref or remote, no pattern, no force", file=sys.stderr)
             return 2
     # Every jj call of this command, the ones sync.py's own helpers make included, leaves the working copy alone.
-    real = s.jj
-    s.jj = lambda *a: real(*a) if "--ignore-working-copy" in a else real("--ignore-working-copy", *a)
-    try:
+    with s.read_only_jj():
         if "--dry-run" in args or "--bootstrap" in args:
             return _checkpoint(s, args)
         # One checkpoint at a time on this machine, from before the remote is read: a second one of the same commit
@@ -822,11 +818,9 @@ def cmd_checkpoint(s, args: list[str]) -> int:
                         return 1
                     time.sleep(0.2)
             return _checkpoint(s, args)
-    finally:
-        s.jj = real
 
 
-def _checkpoint(s, args: list[str]) -> int:
+def _checkpoint(s: sync_interfaces.Checkpoint, args: list[str]) -> int:
     dry = "--dry-run" in args
     rest = [a for a in args if a != "--dry-run"]
     started, timing = time.perf_counter(), {}
@@ -948,7 +942,7 @@ def _checkpoint(s, args: list[str]) -> int:
     return 0
 
 
-def bootstrap(s) -> int:
+def bootstrap(s: sync_interfaces.RevisionReader) -> int:
     main = remote_ref(s, MAIN)
     develop = remote_ref(s, DEVELOP)
     if develop is not None:
@@ -967,7 +961,7 @@ def bootstrap(s) -> int:
     return 0
 
 
-def bind(s, commits: list[str], tip: str) -> dict:
+def bind(s: sync_interfaces.TraceHistory, commits: list[str], tip: str) -> dict:
     """Record, for each commit this checkpoint published, the trace lines it carries and the jobs whose results it
     added (promotion.py): the commit now exists for others and will not change, so this is when its binding is a
     fact. It never stops a checkpoint: what could not be recorded is said in the receipt."""
@@ -978,15 +972,15 @@ def bind(s, commits: list[str], tip: str) -> dict:
         return {"recorded": 0, "note": f"not recorded ({type(e).__name__}): the release inventory infers them from the commits"}
 
 
-def receipt_path(s, sha: str) -> Path:
+def receipt_path(s: sync_interfaces.State, sha: str) -> Path:
     return s.STATE / "checkpoints" / f"{sha}.json"
 
 
-def intent_path(s, sha: str) -> Path:
+def intent_path(s: sync_interfaces.State, sha: str) -> Path:
     return s.STATE / "checkpoints" / f"{sha}.intent.json"
 
 
-def finish_interrupted(s, develop: str, dry: bool = False) -> list[str]:
+def finish_interrupted(s: sync_interfaces.Checkpoint, develop: str, dry: bool = False) -> list[str]:
     """Every checkpoint begun on this machine that wrote what its receipt would say and never the receipt, and whose
     commit the remote's `develop` now holds (it is at that commit, or at a later one of its line): the command was
     killed after the remote took the push, or could not learn whether it had. Do what each had left, once: tell jj,
@@ -1030,7 +1024,7 @@ def finish_interrupted(s, develop: str, dry: bool = False) -> list[str]:
     return finished
 
 
-def save_receipt(s, receipt: dict) -> None:
+def save_receipt(s: sync_interfaces.WritableState, receipt: dict) -> None:
     """The receipt, on this machine, and as an ordinary occurrence in the private archive, so that a reader on
     another machine can ask for the checkpoint of a given commit (artifacts.py list --source SHA)."""
     path = receipt_path(s, receipt["after"])

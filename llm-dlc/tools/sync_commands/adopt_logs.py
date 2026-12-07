@@ -5,12 +5,12 @@ import sys
 import json
 
 
-def run(sync, args: list[str]) -> int:
+def run(args: list[str], *, adoption, adoption_problems) -> int:
     if set(args) - {"--json", "--local"}:
         print("usage: sync.py adopt-logs [--json] [--local]", file=sys.stderr)
         return 2
-    result = sync.adoption(remote="--local" not in args)
-    problems = sync.adoption_problems(result)
+    result = adoption(remote="--local" not in args)
+    problems = adoption_problems(result)
     if "--json" in args:
         print(json.dumps({**result, "problems": problems}, indent=1))
     else:

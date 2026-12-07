@@ -39,9 +39,11 @@ it is on `main`, recorded as a person's, or recorded here with the same bytes, u
 delegation is on. Everything on this machine runs as one user, so this is evidence against a mistake or a careless
 edit, and the remote copy is what a forger would also have to change.
 
-The module is given sync.py's own module object (`s`).
+The command boundary declares the services this workflow consumes in sync_interfaces.py.
 """
 from __future__ import annotations
+
+import sync_interfaces
 
 import fcntl
 import gzip
@@ -76,15 +78,15 @@ def utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def grant_path(s) -> Path:
+def grant_path(s: sync_interfaces.State) -> Path:
     return s.STATE / "delegation.json"
 
 
-def ledger_path(s) -> Path:
+def ledger_path(s: sync_interfaces.State) -> Path:
     return s.STATE / "watcher-decisions.jsonl"
 
 
-def escalations_path(s) -> Path:
+def escalations_path(s: sync_interfaces.State) -> Path:
     return s.STATE / "escalations.jsonl"
 
 
@@ -123,7 +125,7 @@ def client_process(pid: int | None = None) -> dict | None:
     return None
 
 
-def load_grant(s) -> dict:
+def load_grant(s: sync_interfaces.State) -> dict:
     try:
         doc = json.loads(grant_path(s).read_text())
     except (OSError, ValueError):
@@ -135,7 +137,7 @@ def enabled(s) -> bool:
     return bool(load_grant(s).get("enabled"))
 
 
-def actor(s) -> dict | None:
+def actor(s: sync_interfaces.State) -> dict | None:
     """Who this command is, if it is the designated watcher's: None otherwise."""
     grant = load_grant(s)
     watcher, me = grant.get("watcher") or {}, client_process()
@@ -145,7 +147,7 @@ def actor(s) -> dict | None:
             "epoch": grant.get("epoch", 0)}
 
 
-def why_not(s) -> str:
+def why_not(s: sync_interfaces.State) -> str:
     grant = load_grant(s)
     if not grant.get("enabled"):
         return ("delegation is off: a person turns it on for a watcher with `sync.py delegate on CODE`, after the watcher "
@@ -158,7 +160,7 @@ def why_not(s) -> str:
 
 # --------------------------------------------------------------------------- the record
 
-def key(s, create: bool = False) -> bytes | None:
+def key(s: sync_interfaces.AtomicWrites, create: bool = False) -> bytes | None:
     path = key_path()
     try:
         return bytes.fromhex(path.read_text().strip())
@@ -178,7 +180,7 @@ def _sign(k: bytes, body: dict) -> str:
     return hmac.new(k, _line(body).encode(), hashlib.sha256).hexdigest()
 
 
-def append(s, who: dict, **fields) -> dict:
+def append(s: sync_interfaces.WritableState, who: dict, **fields) -> dict:
     """Add one decision to the record: after the last line, naming that line's hash, signed."""
     k = key(s)
     if k is None:
@@ -199,7 +201,7 @@ def append(s, who: dict, **fields) -> dict:
     return body
 
 
-def _seal(s) -> None:
+def _seal(s: sync_interfaces.State) -> None:
     """The record as an append-only stream in the restricted archive: what a rewrite here would not change there."""
     try:
         import artifacts
@@ -215,7 +217,7 @@ def _seal(s) -> None:
         print(f"note: the decision record was not sealed into the private archive ({type(e).__name__})", file=sys.stderr)
 
 
-def read(s) -> tuple[list[dict], list[str]]:
+def read(s: sync_interfaces.WritableState) -> tuple[list[dict], list[str]]:
     """(the lines that verify, in order; what is wrong). A line that does not verify, and every line after it, is
     left out: nothing later can be shown to follow from what was recorded."""
     try:
@@ -242,7 +244,7 @@ def read(s) -> tuple[list[dict], list[str]]:
     return out, []
 
 
-def recorded(s) -> dict[str, dict[str, str]]:
+def recorded(s: sync_interfaces.WritablePolicyState) -> dict[str, dict[str, str]]:
     """{file name: {finding id: digest of the entry}} of the watcher's decisions that count now: the delegation is on,
     the line verifies, it was taken in the current epoch and under the redaction policy in force, and no later
     line took it back."""
@@ -261,7 +263,7 @@ def recorded(s) -> dict[str, dict[str, str]]:
     return out
 
 
-def fingerprint(s) -> bytes:
+def fingerprint(s: sync_interfaces.PolicyState) -> bytes:
     """What the cached answer of `unrecorded_decisions` depends on here: a change clears it."""
     h = hashlib.sha256(str(s.REDACTION_POLICY).encode())
     for path in (grant_path(s), ledger_path(s)):
@@ -272,13 +274,13 @@ def fingerprint(s) -> bytes:
     return h.digest()
 
 
-def problems(s) -> list[str]:
+def problems(s: sync_interfaces.WritableState) -> list[str]:
     return read(s)[1]
 
 
 # --------------------------------------------------------------------------- on and off
 
-def cmd_delegate(s, args: list[str]) -> int:
+def cmd_delegate(s: sync_interfaces.Delegation, args: list[str]) -> int:
     cmd = args[0] if args else "status"
     if cmd == "status" and len(args) <= 1:
         grant = load_grant(s)
@@ -359,7 +361,7 @@ def cmd_delegate(s, args: list[str]) -> int:
             return 1
         try:
             if cmd == "approve":
-                return approve(s, who, args[1:])
+                return s.approve_delegated(who, args[1:])
             words, options = _options(args[1:], ("--reason",))
             if not options.get("--reason") or (cmd == "withhold" and len(words) != 2):
                 raise Refused(f"usage: sync.py delegate {cmd} {'SESSION SHA256' if cmd == 'withhold' else 'ID...'} --reason TEXT")
@@ -394,7 +396,7 @@ def _options(args: list[str], names: tuple[str, ...]) -> tuple[list[str], dict[s
     return words, options
 
 
-def evidence_of(s, kind: str, value: str, spec: str) -> dict:
+def evidence_of(s: sync_interfaces.ApproveDelegated, kind: str, value: str, spec: str) -> dict:
     """Check the origin claimed for a value, and return what the record keeps of it. Raises Refused."""
     how, _, detail = spec.partition(":")
     if how not in EVIDENCE:
@@ -433,7 +435,7 @@ def evidence_of(s, kind: str, value: str, spec: str) -> dict:
             "sha256": hashlib.sha256(f"{how}\0{detail}\0{bound}\0{s.finding_id(kind, value)}".encode()).hexdigest()}
 
 
-def approve(s, who: dict, args: list[str]) -> int:
+def approve(s: sync_interfaces.ApproveDelegated, who: dict, args: list[str]) -> int:
     """`delegate approve ID... --evidence KIND:DETAIL --reason TEXT`. Prints no value: the watcher's own transcript
     is published."""
     no_commit = "--no-commit" in args
@@ -489,7 +491,7 @@ def approve(s, who: dict, args: list[str]) -> int:
     return s.commit_allowlist(chosen, f"The watcher of {who['run']}", how="under the delegation a person granted, each with evidence in the record")
 
 
-def _withhold(s, who: dict | None, by: str, sid: str, sha: str, reason: str) -> str:
+def _withhold(s: sync_interfaces.DelegatedReview, who: dict | None, by: str, sid: str, sha: str, reason: str) -> str:
     m = s.load_manifest(sid)
     info = (m.get("logs") or {}).get(sha)
     if info is None:
@@ -522,7 +524,7 @@ def _withhold(s, who: dict | None, by: str, sid: str, sha: str, reason: str) -> 
     return f"withheld log {sha[:12]} of {sid[:8]}: never published, marked withdrawn in its manifest"
 
 
-def cmd_review(s, args: list[str]) -> int | None:
+def cmd_review(s: sync_interfaces.DelegatedReview, args: list[str]) -> int | None:
     """The forms of `sync.py review` this module adds; None when the arguments are another form."""
     if not args or args[0] not in ("withhold", "mask", "escalate", "close"):
         return None
@@ -555,7 +557,7 @@ def cmd_review(s, args: list[str]) -> int | None:
         return 2 if str(r).startswith("usage:") else 1
 
 
-def mask(s, who: dict | None, by: str, ids: list[str], reason: str) -> int:
+def mask(s: sync_interfaces.DelegatedReview, who: dict | None, by: str, ids: list[str], reason: str) -> int:
     cache = s.load_findings_cache()
     done, missing = s._resolve(ids, cache)
     if not ids or missing:
@@ -609,7 +611,7 @@ def mask(s, who: dict | None, by: str, ids: list[str], reason: str) -> int:
     return 1 if pending else 0
 
 
-def escalate(s, ids: list[str], reason: str, contained: str, where: list[str] | None = None, by: str | None = None) -> int:
+def escalate(s: sync_interfaces.DelegatedReview, ids: list[str], reason: str, contained: str, where: list[str] | None = None, by: str | None = None) -> int:
     """One masked record for a person: what is affected, what was contained, what remains to decide."""
     cache = s.load_findings_cache()
     done, _ = s._resolve(ids, cache)
@@ -633,14 +635,14 @@ def escalate(s, ids: list[str], reason: str, contained: str, where: list[str] | 
     return 0
 
 
-def _escalations(s) -> list[dict]:
+def _escalations(s: sync_interfaces.State) -> list[dict]:
     try:
         return [json.loads(line) for line in escalations_path(s).read_text().splitlines() if line.strip()]
     except (OSError, ValueError):
         return []
 
 
-def open_escalations(s) -> list[str]:
+def open_escalations(s: sync_interfaces.State) -> list[str]:
     closed = {e["closes"] for e in _escalations(s) if e.get("closes")}
     return [f"escalation {e['id']} ({e['at']}, {e['by']}) awaits a person: {e['choice']}"
             + (f"; contained: {e['contained']}" if e.get("contained") else "")
@@ -650,7 +652,7 @@ def open_escalations(s) -> list[str]:
             for e in _escalations(s) if e.get("open") and e["id"] not in closed]
 
 
-def close(s, ident: str, reason: str) -> int:
+def close(s: sync_interfaces.DelegatedReview, ident: str, reason: str) -> int:
     if not any(e.get("open") and e["id"] == ident for e in _escalations(s)):
         print(f"no open escalation {ident}", file=sys.stderr)
         return 1

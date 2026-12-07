@@ -83,7 +83,7 @@ class Sandbox(unittest.TestCase):
     def run_checkpoint(self, *args):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            status = checkpoint.cmd_checkpoint(sync, list(args))
+            status = sync.run("checkpoint", list(args))
         return status, out.getvalue(), err.getvalue()
 
     def run_review(self, *args, person=False):

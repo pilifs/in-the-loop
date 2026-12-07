@@ -5,20 +5,22 @@ import re
 from collections import Counter
 
 
-def run(sync, args: list[str]) -> int:
-    src, full = sync.claude_project_dir(), sync.full_audit(args)
+def run(args: list[str], *, Redactor, _kinds_of, _skipped, claude_project_dir, full_audit, older_than_stamp,
+        preview_caches, redacted_now, save_previewed, session_transcripts, sha256, sid_of, transcript_of,
+        transcripts_of) -> int:
+    src, full = claude_project_dir(), full_audit(args)
     args = [a for a in args if a != "--full"]
     named = args not in ([], ["--all"])
-    paths = [sync.transcript_of(a) for a in args] if named else sync.session_transcripts()
-    redact, errors = sync.Redactor(), 0
-    scans, checks, transcripts = sync.preview_caches(redact, full)
+    paths = [transcript_of(a) for a in args] if named else session_transcripts()
+    redact, errors = Redactor(), 0
+    scans, checks, transcripts = preview_caches(redact, full)
     for p in paths:
-        for key, path in sync.transcripts_of(p):
-            if not named and sync.older_than_stamp(path):
+        for key, path in transcripts_of(p):
+            if not named and older_than_stamp(path):
                 continue
-            name = sync.sid_of(p) if path == p else f"{sync.sid_of(p)} agent {path.stem}"
-            raw, data = sync.redacted_now(path, sync.sid_of(p), key, redact, transcripts)
-            found = scans.hits(sync.sid_of(p), sync.sha256(data), data)
+            name = sid_of(p) if path == p else f"{sid_of(p)} agent {path.stem}"
+            raw, data = redacted_now(path, sid_of(p), key, redact, transcripts)
+            found = scans.hits(sid_of(p), sha256(data), data)
             kinds = Counter(k.decode() for k in re.findall(rb"\[REDACTED:([a-z.\-]+)(?:#[0-9a-f]+)?\]", data))
             print(f"{name}: {len(raw):,} B raw, {len(data):,} B redacted; "
                   + (", ".join(f"{k} {n}" for k, n in kinds.most_common()) if kinds else "no redaction markers"))
@@ -29,10 +31,10 @@ def run(sync, args: list[str]) -> int:
                 print(f"  warn  {warning}")
             waiting, back = redact.marked_ids(found)
             if waiting:
-                print(f"  note  {len(waiting)} value(s) of review kinds are redacted and not reviewed ({sync._kinds_of(waiting)})")
+                print(f"  note  {len(waiting)} value(s) of review kinds are redacted and not reviewed ({_kinds_of(waiting)})")
             if back:
                 print(f"  note  {len(back)} value(s) approved since stand redacted: put back when the log is sealed again")
-    sync.save_previewed(scans, checks)
+    save_previewed(scans, checks)
     if redact.skipped:
-        print(f"left out as reviewed false positives: {sync._skipped(redact)}")
+        print(f"left out as reviewed false positives: {_skipped(redact)}")
     return 1 if errors else 0

@@ -27,9 +27,11 @@ in the private archive. It is one transaction, written down as it goes, so that 
 `--dry-run` prints the review view and what would block, and changes nothing. `--skip-tests REASON` is the user's
 alone, as for a push.
 
-The module is given sync.py's own module object (`s`), since sync.py runs as __main__.
+The command boundary declares the services this workflow consumes in sync_interfaces.py.
 """
 from __future__ import annotations
+
+import sync_interfaces
 
 import gzip
 import hashlib
@@ -83,20 +85,20 @@ def utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def promotions(s) -> Path:
+def promotions(s: sync_interfaces.State) -> Path:
     return s.STATE / "promotions"
 
 
-def state_path(s, base: str, frozen: str) -> Path:
+def state_path(s: sync_interfaces.State, base: str, frozen: str) -> Path:
     return promotions(s) / f"{base[:12]}-{frozen[:12]}.json"
 
 
-def save(s, path: Path, state: dict) -> None:
+def save(s: sync_interfaces.AtomicWrites, path: Path, state: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     s.atomic_write(path, json.dumps(state, indent=1) + "\n")
 
 
-def tree_of(s, commit: str) -> str:
+def tree_of(s: sync_interfaces.GitRepository, commit: str) -> str:
     return git(s, "rev-parse", f"{commit}^{{tree}}").stdout.decode().strip()
 
 
@@ -113,7 +115,7 @@ def is_generated(path: str) -> bool:
 _FROZEN: dict[tuple[str, str, str], list[dict]] = {}
 
 
-def frozen(s, base: str, head: str) -> list[dict]:
+def frozen(s: sync_interfaces.TracedCommits, base: str, head: str) -> list[dict]:
     """The commits of `ancestors(head) - ancestors(base)`, newest first, each with its trailers, the jobs whose
     results it added, and what it changed apart from generated records. Between two whole commit ids it is a fact
     of the repository and is listed once a command: the listing counts every changed line of every commit (7 s for
@@ -124,7 +126,7 @@ def frozen(s, base: str, head: str) -> list[dict]:
     return [dict(c) for c in _FROZEN[key]]
 
 
-def _frozen(s, base: str, head: str) -> list[dict]:
+def _frozen(s: sync_interfaces.TracedCommits, base: str, head: str) -> list[dict]:
     r = git(s, "log", "--format=%x01%H%x00%P%x00%B%x00", "--numstat", "--no-renames", head, "--not", base, timeout=600)
     if r.returncode:
         raise RuntimeError(f"git log: {r.stderr.decode(errors='replace').strip()[:300]}")
@@ -179,7 +181,7 @@ def trace_plan(s, commits: list[dict], manifests: dict[str, dict], stored, locat
     return plan
 
 
-def manifests_at(s, rev: str, sessions) -> dict[str, dict]:
+def manifests_at(s: sync_interfaces.TreeReader, rev: str, sessions) -> dict[str, dict]:
     files = s.tree_files([(rev, f"llm-dlc/traces/{sid}/manifest.json") for sid in sessions])
     out = {}
     for (_, path), raw in files.items():
@@ -191,7 +193,7 @@ def manifests_at(s, rev: str, sessions) -> dict[str, dict]:
 class WorkspaceLogs:
     """Read-only locations for a frozen promotion, including matching copies outside the manifest's workspace."""
 
-    def __init__(self, s):
+    def __init__(self, s: sync_interfaces.WorkspaceTraces):
         self.roots = list(dict.fromkeys([s.REPO, *s.workspace_roots()]))
         self.trace_dir = s.TRACES.relative_to(s.REPO)
         self.checks = s.CheckCache(s.Redactor())
@@ -252,7 +254,7 @@ class WorkspaceLogs:
         return detail
 
 
-def originals(s, commits: list[dict], rev: str, settle: bool = False) -> dict:
+def originals(s: sync_interfaces.TreeReader, commits: list[dict], rev: str, settle: bool = False) -> dict:
     """What the private archive holds of the frozen set: the occurrences of its jobs, its sessions and its commits,
     by kind and state; those not yet verified off this machine; and the jobs it has nothing of (a gap: collected
     before capture began, or on a machine whose archive this one cannot see). With `settle`, one upload pass is
@@ -318,7 +320,7 @@ def originals(s, commits: list[dict], rev: str, settle: bool = False) -> dict:
 _COVERING: dict[tuple, dict | None] = {}
 
 
-def covering(s, tree: str) -> dict | None:
+def covering(s: sync_interfaces.Repository, tree: str) -> dict | None:
     """The latest passed default run whose tree covers `tree` (the same, or differing only in files no test reads).
     Asked once a command for a tree and a list of runs: where none covers, every run on record is compared with the
     tree (9 s for the 200 of 2026-12-02), and a promotion asks for its review view and again at its gate. A run
@@ -334,7 +336,7 @@ def covering(s, tree: str) -> dict | None:
 
 # --------------------------------------------------------------------------- the review view
 
-def review(s, state: dict, commits: list[dict], plan: dict, orig: dict, develop: str) -> str:
+def review(s: sync_interfaces.PromotionReview, state: dict, commits: list[dict], plan: dict, orig: dict, develop: str) -> str:
     """One view of a promotion for whoever reviews it: the source diff by finished change first, then the test
     receipt, open decisions and evidence counts, and where to drill down. Generated records are counted, not listed."""
     base, head = state["base"], state["frozen"]
@@ -395,7 +397,7 @@ def usage() -> int:
     return 2
 
 
-def cmd_promote(s, args: list[str]) -> int:
+def cmd_promote(s: sync_interfaces.LegacyPromotionCommands, args: list[str]) -> int:
     args, skipped = s.without_skip_tests(args)
     for i, a in enumerate(args):
         revision = i > 0 and args[i - 1] == "--rev"
@@ -404,16 +406,12 @@ def cmd_promote(s, args: list[str]) -> int:
                   f"{DEVELOP}: no other ref or remote, no pattern, no force", file=sys.stderr)
             return 2
     if args[:1] == ["--inside"] and len(args) == 2:
-        return inside(s, Path(args[1]), skipped)
-    real = s.jj  # where the command is asked, no working copy is read: the candidate has one of its own
-    s.jj = lambda *a: real(*a) if "--ignore-working-copy" in a else real("--ignore-working-copy", *a)
-    try:
-        return _promote(s, args, skipped)
-    finally:
-        s.jj = real
+        return s.inside_promotion(Path(args[1]), skipped)
+    with s.read_only_jj():
+        return s.prepare_promotion(args, skipped)
 
 
-def _promote(s, args: list[str], skipped: str | None) -> int:
+def _promote(s: sync_interfaces.PreparePromotion, args: list[str], skipped: str | None) -> int:
     dry = "--dry-run" in args
     rest = [a for a in args if a != "--dry-run"]
     if len(rest) != 2 or rest[0] != "--rev":
@@ -487,7 +485,7 @@ def _read(path: Path) -> dict | None:
         return None
 
 
-def candidate_root(s) -> Path:
+def candidate_root(s: sync_interfaces.RepositoryJj) -> Path:
     if os.environ.get("ITL_PROMOTE_WORKSPACE"):
         return Path(os.environ["ITL_PROMOTE_WORKSPACE"])
     r = jq(s, "workspace", "root", "--name", "default")
@@ -495,7 +493,7 @@ def candidate_root(s) -> Path:
     return base.with_name(base.name + "-promote")
 
 
-def candidate_workspace(s, head: str) -> Path:
+def candidate_workspace(s: sync_interfaces.RepositoryJj, head: str) -> Path:
     """The folder of the jj workspace promotions are built in, made on the first promotion and kept: removing a
     workspace is the user's. It holds no one's work, only what a promotion generates."""
     names = jq(s, "workspace", "list", "-T", 'name ++ "\\n"').stdout.split()
@@ -529,7 +527,7 @@ def run_inside(s, candidate: Path, path: Path, skipped: str | None) -> int:
 
 # --------------------------------------------------------------------------- in the candidate workspace
 
-def inside(s, path: Path, skipped: str | None) -> int:
+def inside(s: sync_interfaces.CandidatePromotion, path: Path, skipped: str | None) -> int:
     state = _read(path)
     if not state:
         print(f"not promoted: no promotion is recorded at {path}", file=sys.stderr)
@@ -553,7 +551,7 @@ def inside(s, path: Path, skipped: str | None) -> int:
     return 0
 
 
-def _inside(s, path: Path, state: dict, skipped: str | None) -> None:
+def _inside(s: sync_interfaces.CandidatePromotion, path: Path, state: dict, skipped: str | None) -> None:
     base, head = state["base"], state["frozen"]
     timing = state.setdefault("timing_seconds", {})
 
@@ -618,7 +616,7 @@ def acknowledge(state: dict, path: Path, s) -> None:
     save(s, path, state)
 
 
-def prepare(s, head: str) -> None:
+def prepare(s: sync_interfaces.CandidatePromotion, head: str) -> None:
     """Put the candidate's working copy on the frozen commit. What an interrupted promotion left there is generated,
     and is made again; anything else is not this command's to touch."""
     r = s.jj("status")
@@ -638,7 +636,7 @@ def prepare(s, head: str) -> None:
         s.jj("abandon", at["change_id"])  # generated files of an interrupted promotion of another commit
 
 
-def build(s, path: Path, state: dict) -> None:
+def build(s: sync_interfaces.CandidatePromotion, path: Path, state: dict) -> None:
     """The publication record of the frozen set, as a commit of its own on the frozen commit."""
     base, head, ident = state["base"], state["frozen"], state["id"]
     prepare(s, head)
@@ -774,7 +772,7 @@ def seal(s, file: Path, kind: str, logical: str, state: dict, wait: bool) -> str
         archive.close()
 
 
-def scan_candidate(s, state: dict) -> None:
+def scan_candidate(s: sync_interfaces.CandidatePromotion, state: dict) -> None:
     """The bytes the push adds to what `develop` already published, read as a checkpoint reads them."""
     candidate, bases = state["candidate"], [state["frozen"], state["base"]]
     commits, blobs = checkpoint.outgoing(s, candidate, bases)
@@ -785,7 +783,7 @@ def scan_candidate(s, state: dict) -> None:
     state["scan"] = stats
 
 
-def run_default(s, log: Path) -> int:
+def run_default(s: sync_interfaces.Repository, log: Path) -> int:
     """The default run, in the candidate, in a memory cap of its own; its output goes to the terminal and to `log`."""
     argv = [sys.executable, str(s.REPO / "lib" / "tools" / "test_costs.py"), "run", "--rust-jobs", "2"]
     if shutil.which("systemd-run"):
@@ -799,7 +797,7 @@ def run_default(s, log: Path) -> int:
         return proc.wait()
 
 
-def gate_candidate(s, state: dict, skipped: str | None) -> None:
+def gate_candidate(s: sync_interfaces.CandidatePromotion, state: dict, skipped: str | None) -> None:
     """A passed default run must cover the candidate's tree: one already recorded, or one run here. The gate's
     record, and the run's log when it ran, are sealed and verified in the archive before `main` may move."""
     tree, folder = state["tree"], promotions(s) / state["id"] / "gate"
@@ -827,7 +825,7 @@ def gate_candidate(s, state: dict, skipped: str | None) -> None:
         print(f"the default run covers tree {tree[:12]}: tree {record['tree'][:12]}, {record['when']} ({record['tally']})")
 
 
-def forward(s, state: dict) -> dict:
+def forward(s: sync_interfaces.CandidatePromotion, state: dict) -> dict:
     """Bring `develop` up to the publication record: forward when it is still at the frozen commit, and by an
     ordinary merge when it moved meanwhile, so the later work is kept and the next promotion starts from `main`."""
     head, candidate = state["frozen"], state["candidate"]
@@ -850,7 +848,7 @@ def forward(s, state: dict) -> dict:
     if s.jj("new", develop, candidate, "-m", message).returncode or s.cmd_regenerate([]) != 0 or s.jj("new").returncode:
         return {"before": develop, "after": develop, "pending": True, "how": by_hand}
     merge = s.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").stdout.strip()
-    status = checkpoint.cmd_checkpoint(s, ["--rev", merge])
+    status = s.checkpoint_revision(["--rev", merge])
     return {"before": develop, "after": merge if status == 0 else develop, "merge": merge, "pending": status != 0,
             "how": f"moved on to {develop[:12]} meanwhile; merged the record into it as {merge[:12]}" if status == 0
             else f"merged as {merge[:12]} here, and the checkpoint of the merge was refused: see above"}
