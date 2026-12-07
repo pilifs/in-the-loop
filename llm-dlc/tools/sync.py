@@ -214,6 +214,8 @@ import decisions  # llm-dlc/tools/decisions.py
 import detections  # llm-dlc/tools/detections.py: what a scan found, by the content's digest, for the whole machine
 import codex_rollout  # llm-dlc/tools/codex_rollout.py: Codex sessions, read as Claude Code transcripts
 import loop_stats  # llm-dlc/tools/loop_stats.py
+import served_logs
+from served_logs import CDN_BASE, NotInStandIn
 import git_objects
 from git_objects import git_blob_id
 import repo_context
@@ -273,7 +275,6 @@ MAX_ATTR = 64 * 1024           # truncate large tool outputs sent to Langfuse
 LIVE_SECONDS = 600             # a transcript written this recently may have an unfinished turn
 EDIT_TOOLS = {"Edit", "Write", "NotebookEdit", "MultiEdit", "apply_patch"}  # apply_patch: Codex
 # Logs are served from R2 by the Worker in llm-dlc/infra/cdn; the URL path is the object key.
-CDN_BASE = "https://terminalvalue.net"
 CDN_BUCKET = "llm-traces"
 CDN_DIR = CHANGES / "infra" / "cdn"
 NODE = shutil.which("node") or str(Path.home() / ".local" / "bin" / "node")
@@ -885,7 +886,7 @@ def tools_digest() -> str:
     if _tools_digest is None:
         h = hashlib.sha256()
         commands = sorted(Path(__file__).with_name("sync_commands").glob("*.py"))
-        for source in (Path(__file__), Path(metrics.__file__), Path(codex_rollout.__file__), Path(git_objects.__file__), Path(repo_context.__file__), *commands):
+        for source in (Path(__file__), Path(metrics.__file__), Path(codex_rollout.__file__), Path(served_logs.__file__), Path(git_objects.__file__), Path(repo_context.__file__), *commands):
             h.update(source.name.encode() + b"\0" + source.read_bytes() + b"\0")
         _tools_digest = h.hexdigest()
     return _tools_digest
@@ -2250,7 +2251,7 @@ def export_langfuse(sid: str, entries: list[dict], m: dict, live: bool, first_tu
 # --------------------------------------------------------------------------- CDN upload
 
 def log_url(sid: str, sha: str) -> str:
-    return f"{CDN_BASE}/raw-traces/{sid}/{sha}.jsonl.gz"
+    return served_logs.log_url(sid, sha, CDN_BASE)
 
 
 def cdn_folder() -> Path | None:
@@ -2332,43 +2333,16 @@ def real_cdn(what: str) -> None:
         raise RuntimeError(f"{what}: a folder stands in for the CDN (LLM_TRACES_CDN), and nothing of a rehearsal reaches the real one")
 
 
-class NotInStandIn(FileNotFoundError):
-    """The folder that stands in for the CDN has no object under a log's name."""
-
-
 def fetch_log(url: str) -> bytes:
-    if (folder := cdn_folder()) is not None:
-        try:
-            return gzip.decompress((folder / url.removeprefix(CDN_BASE + "/")).read_bytes())
-        except FileNotFoundError:
-            raise NotInStandIn(f"the stand-in for the CDN has nothing at {url}") from None
-    perf.count("network requests CDN")
-    req = urllib.request.Request(url, headers={"User-Agent": "llm-traces-sync"})
-    with transfers.budget().admit("cdn", "GET") as slot:  # a CDN check is a request like any other: admitted, measured
-        with urllib.request.urlopen(req, timeout=60) as r:
-            data = r.read()
-        slot.record["bytes"] = len(data)
-    return gzip.decompress(data)
+    return served_logs.fetch_log(url, cdn_folder=cdn_folder, base=CDN_BASE)
 
 
 def remote_matches(url: str, sha: str) -> bool:
-    return served(url, sha) == "ok"
+    return served_logs.remote_matches(url, sha, served=served)
 
 
 def served(url: str, sha: str) -> str:
-    """What the CDN serves at a log's URL, as transfers.classify names it: `ok` (content with that SHA-256),
-    `absent` (it answered that there is none), `mismatch` (other bytes under the log's name), `unauthorized`, or
-    `retryable` (no usable answer: nothing is known of what it holds)."""
-    try:
-        return "ok" if hashlib.sha256(fetch_log(url)).hexdigest() == sha else "mismatch"
-    except urllib.error.HTTPError as e:
-        return transfers.classify(e, status=e.code)
-    except NotInStandIn:
-        return "absent"
-    except (EOFError, gzip.BadGzipFile, zlib.error):
-        return "mismatch"
-    except OSError:
-        return "retryable"
+    return served_logs.served(url, sha, fetch_log=fetch_log)
 
 
 class UploadRecord:

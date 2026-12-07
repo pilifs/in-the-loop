@@ -1160,7 +1160,7 @@ class Fingerprints(unittest.TestCase):
 
     TOOLS = Path(__file__).resolve().parent
     SOURCES = ("sync.py", "redactor.py", "redaction_rules.py", "measure.py", "metrics.py", "loop_stats.py",
-               "repo_context.py", "git_objects.py", "decisions.py", "codex_rollout.py", "transfers.py", "detections.py")
+               "repo_context.py", "git_objects.py", "served_logs.py", "decisions.py", "codex_rollout.py", "transfers.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
         tree = ast.parse((self.TOOLS / name).read_text())
@@ -1179,6 +1179,7 @@ class Fingerprints(unittest.TestCase):
         self.assertEqual(self.imports("redactor.py") - allowed, {"redaction_rules", "measure"})
         self.assertEqual(self.imports("repo_context.py") - allowed, {"redactor", "measure"})
         self.assertEqual(self.imports("git_objects.py") - allowed, {"measure"})
+        self.assertEqual(self.imports("served_logs.py") - allowed, {"measure", "transfers"})
         self.assertEqual(self.imports("measure.py") - allowed, set())
         self.assertEqual(self.imports("redaction_rules.py") - allowed, set())
         self.assertEqual({p.name for p in redactor.FINGERPRINTED}, {"redaction_rules.py", "redactor.py"})
