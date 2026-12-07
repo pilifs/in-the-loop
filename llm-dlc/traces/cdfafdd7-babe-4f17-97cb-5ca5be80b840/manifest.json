@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "cdfafdd7-babe-4f17-97cb-5ca5be80b840",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/pr-jac",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.337"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-07T08:05:36.674Z",
+  "ended": "2026-12-07T08:07:35.714Z",
+  "duration_seconds": 119,
+  "stats": {
+    "turns": 1,
+    "api_calls": 13,
+    "tool_calls": 14,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 94138,
+    "usage": {
+      "input_tokens": 26,
+      "output_tokens": 8593,
+      "cache_read_input_tokens": 952283,
+      "cache_creation_input_tokens": 82415
+    }
+  },
+  "tools": {
+    "Bash": 12,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1825-e08e8f2d47ce-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-07T08:05:36.674Z",
+      "ended": "2026-12-07T08:07:35.714Z",
+      "turns": 1,
+      "api_calls": 13,
+      "usage": {
+        "input_tokens": 26,
+        "output_tokens": 8593,
+        "cache_read_input_tokens": 952283,
+        "cache_creation_input_tokens": 82415
+      },
+      "peak_context_tokens": 94138
+    }
+  ],
+  "log": {
+    "sha256": "013069b2936f96d1ed512f023c29e30ec0ecf2d49ef467f06bd9b9a69009a7b1",
+    "bytes": 769551,
+    "lines": 158,
+    "gzip_bytes": 176344,
+    "path": "llm-dlc/traces/cdfafdd7-babe-4f17-97cb-5ca5be80b840/logs/013069b2936f96d1ed512f023c29e30ec0ecf2d49ef467f06bd9b9a69009a7b1.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ntoooswkrxqyouptzuzqkqlqllprvqpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up pr-jackson-core-1825-e08e8f2d47ce-brief from the existing project request",
+      "body": "The setup phase of the Jackson Core #1825 two-release brief (assessment pool-link-coverage-6) reuses the project setup request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json, case pr-1825, and its offline receipts, as the brief and its comparison (setup.created: false) name. No job was submitted and nothing in the request's folder changed. check accepts the request; expand reads it for pool-link-coverage-6, changes nothing and finds no plan task missing; the brief's routing file is byte-identical (476bf4a1) to the one the request records. The caller-runtime receipt still names both original JARs (parent 81dd264f, fix f24ef139) and the pinned Temurin 21.0.13+9 tree, and readiness.py entries checks all three receipts' lists on this machine. setup.py record --into wrote the page's Setup record: 3 tasks asked, 3 ready (caller-runtime at builds, landed-tests at tests-run with 24 tests, rebuilt-inputs at builds), none withheld, plan complete, exit 0.",
+      "log_sha256": "013069b2936f96d1ed512f023c29e30ec0ecf2d49ef467f06bd9b9a69009a7b1"
+    }
+  ],
+  "logs": {
+    "013069b2936f96d1ed512f023c29e30ec0ecf2d49ef467f06bd9b9a69009a7b1": {
+      "bytes": 769551,
+      "lines": 158,
+      "gzip_bytes": 176344,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-a45490333abd72d489"
+}
