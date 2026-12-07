@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T17:57:56.609Z",
-  "duration_seconds": 785527,
+  "ended": "2026-12-07T18:00:31.340Z",
+  "duration_seconds": 785681,
   "stats": {
     "turns": 70,
-    "api_calls": 2159,
-    "tool_calls": 4435,
-    "tool_errors": 119,
+    "api_calls": 2171,
+    "tool_calls": 4458,
+    "tool_errors": 120,
     "compactions": 5,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7063890,
-      "output_tokens": 972215,
-      "cache_read_input_tokens": 661210240,
+      "input_tokens": 7068506,
+      "output_tokens": 976582,
+      "cache_read_input_tokens": 667092224,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2322,
-    "exec": 1987,
+    "Bash": 2334,
+    "exec": 1998,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 10,
@@ -143,24 +143,24 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T17:57:56.609Z",
+      "ended": "2026-12-07T18:00:31.340Z",
       "turns": 4,
-      "api_calls": 399,
+      "api_calls": 411,
       "usage": {
-        "input_tokens": 352817,
-        "output_tokens": 196041,
-        "cache_read_input_tokens": 120250752,
+        "input_tokens": 357433,
+        "output_tokens": 200408,
+        "cache_read_input_tokens": 126132736,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 530806
+      "peak_context_tokens": 538957
     }
   ],
   "log": {
-    "sha256": "581ceddca03dd44238fee10d2cc4b699949309be7ead176e1f7f21e32488d6b4",
-    "bytes": 36096619,
-    "lines": 16330,
-    "gzip_bytes": 7030963,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/581ceddca03dd44238fee10d2cc4b699949309be7ead176e1f7f21e32488d6b4.jsonl.gz"
+    "sha256": "5dcffa215aace2e392a3fa37df6117f15d6e07a834eb5520f9a4f2dbc9a63b24",
+    "bytes": 36218343,
+    "lines": 16414,
+    "gzip_bytes": 7048879,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5dcffa215aace2e392a3fa37df6117f15d6e07a834eb5520f9a4f2dbc9a63b24.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4941,20 +4941,20 @@
       "log_sha256": "e8a61f7b3dee3f90a8c553a88994d881b84eb20ec258f893fa8b31393774c753"
     },
     {
-      "change_id": "wqqusnlmvwxrkuyvkprwrkqkyurquuso",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the watcher's third decision on transfer-10's setup run",
-      "body": "Commits D003 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 17:35Z, when all that was left for the setup was to act on its ten readiness jobs (batch concurrency-transfer-10). Committed at once so that the record and the rendered page stay in step on the line.",
-      "log_sha256": "20ba0cb13019361eaea6a10699f9907066e32e7d5492350c3d7406ac71bc4cd6"
-    },
-    {
       "change_id": "rmrlpttwupszvtkvulvntsxunqruttmn",
       "commit_id": null,
       "immutable": false,
       "summary": "Shadow the queue lifecycle against journal and assembly records",
       "body": "Record transition guards, versioned types and the session migration before the queue uses them. Compare 669 historical command events, including 427 lifecycle observations, and verify 37 separately recorded project finishes at a pinned revision. Account explicitly for three off-workspace intakes and one later replacement run. The old writer still operates in this slice.",
       "log_sha256": "25fc6239e047793a973f9b4323656ba2295d20c849468c67102119d04e8d5051"
+    },
+    {
+      "change_id": "wqqusnlmvwxrkuyvkprwrkqkyurquuso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's third decision on transfer-10's setup run",
+      "body": "Commits D003 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 17:35Z, when all that was left for the setup was to act on its ten readiness jobs (batch concurrency-transfer-10). Committed at once so that the record and the rendered page stay in step on the line.",
+      "log_sha256": "20ba0cb13019361eaea6a10699f9907066e32e7d5492350c3d7406ac71bc4cd6"
     },
     {
       "change_id": "sqxvnnyttulsyzqkutnppmmvnzkwoqxp",
@@ -4971,6 +4971,22 @@
       "summary": "Record verification results for 5 job(s)",
       "body": "Outputs applied for 4 of the 5 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e: passed: 3 passed step(s) in 3m58s, peak 2.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261207-173201-resolve-0d50af0c2848-t4-hadoop-8518-buil: passed: 1 passed step(s) in 9m34s, peak 3.3 GiB (estimated 30m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261207-173201-resolve-1a72b5b98efb-t6-junit-6261-build: passed: 1 passed step(s) in 12m58s, peak 8.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452: passed: 1 passed step(s) in 9m06s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build: failed: 1 failed step(s) in 11.1s, peak 785.4 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "581ceddca03dd44238fee10d2cc4b699949309be7ead176e1f7f21e32488d6b4"
+    },
+    {
+      "change_id": "wvnwqyzxlrktxkkmxztqpyztxppvuwvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the versioned queue through authorized lifecycle transitions",
+      "body": "Migrate client and kind session history on read, validate durable writes, and recover each transition audit across interrupted writes. A queue hold records its origin. Readers resolve a single committed parent while a merge is in progress. The legacy journal and 37 separately committed project finishes were checked in shadow before switching. Independent review identified and verified corrections to authorization, seals, concurrent withdrawal and torn journal recovery. The workflow replay and selected suites were exercised, including reruns of the changed fixtures.",
+      "log_sha256": "a3935e64cf0b022af50849fc42357dad4ba664a94f05d87eeff612900a725ab8"
+    },
+    {
+      "change_id": "yrlpoosotrmrwxrqmnuukpnvrmyorzum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-173201-resolve-8907c68e197d-x4-resilience4j-250: passed: 1 passed step(s) in 3m06s, peak 2.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "5dcffa215aace2e392a3fa37df6117f15d6e07a834eb5520f9a4f2dbc9a63b24"
     }
   ],
   "logs": {
@@ -5284,6 +5300,12 @@
       "bytes": 27571491,
       "lines": 11689,
       "gzip_bytes": 5534961,
+      "url": null
+    },
+    "5dcffa215aace2e392a3fa37df6117f15d6e07a834eb5520f9a4f2dbc9a63b24": {
+      "bytes": 36218343,
+      "lines": 16414,
+      "gzip_bytes": 7048879,
       "url": null
     },
     "5e4393dd140976026487fa97d0038a8af1e812c178a748b23748967f4a7e5464": {
@@ -5620,6 +5642,12 @@
       "bytes": 29639249,
       "lines": 12761,
       "gzip_bytes": 5902656,
+      "url": null
+    },
+    "a3935e64cf0b022af50849fc42357dad4ba664a94f05d87eeff612900a725ab8": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff": {
