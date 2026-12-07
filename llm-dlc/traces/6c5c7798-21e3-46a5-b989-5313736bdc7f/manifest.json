@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T10:18:19.109Z",
-  "duration_seconds": 1875052,
+  "ended": "2026-12-07T10:20:10.275Z",
+  "duration_seconds": 1875164,
   "stats": {
     "turns": 3207,
-    "api_calls": 13812,
-    "tool_calls": 12090,
+    "api_calls": 13814,
+    "tool_calls": 12092,
     "tool_errors": 128,
     "compactions": 32,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 34400,
-      "output_tokens": 5490108,
-      "cache_read_input_tokens": 4468216354,
-      "cache_creation_input_tokens": 18890983
+      "input_tokens": 34404,
+      "output_tokens": 5491236,
+      "cache_read_input_tokens": 4468834915,
+      "cache_creation_input_tokens": 18893258
     }
   },
   "tools": {
-    "Bash": 11563,
+    "Bash": 11565,
     "SendMessage": 269,
     "Edit": 80,
     "ToolSearch": 40,
@@ -552,24 +552,24 @@
     {
       "index": 32,
       "started": "2026-12-06T20:47:06.517Z",
-      "ended": "2026-12-07T10:18:19.109Z",
+      "ended": "2026-12-07T10:20:10.275Z",
       "turns": 26,
-      "api_calls": 194,
+      "api_calls": 196,
       "usage": {
-        "input_tokens": 452,
-        "output_tokens": 74815,
-        "cache_read_input_tokens": 39991387,
-        "cache_creation_input_tokens": 293067
+        "input_tokens": 456,
+        "output_tokens": 75943,
+        "cache_read_input_tokens": 40609948,
+        "cache_creation_input_tokens": 295342
       },
-      "peak_context_tokens": 308759
+      "peak_context_tokens": 311034
     }
   ],
   "log": {
-    "sha256": "db6ac086dbb17fc7899fc55dba0e6d53238f269d34a112bcc03707f5680dba06",
-    "bytes": 213457408,
-    "lines": 124004,
-    "gzip_bytes": 33734831,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/db6ac086dbb17fc7899fc55dba0e6d53238f269d34a112bcc03707f5680dba06.jsonl.gz"
+    "sha256": "88887c905245fcae75a1a99b67d77117ca5316b2256a9e3ee014e0bdc7f36527",
+    "bytes": 213505552,
+    "lines": 124030,
+    "gzip_bytes": 33742711,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/88887c905245fcae75a1a99b67d77117ca5316b2256a9e3ee014e0bdc7f36527.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -35510,6 +35510,22 @@
       "log_sha256": "2438c2662017c0d712292bc5d2b379e2e9f877a4232e8bd33a66f860ae99e1aa"
     },
     {
+      "change_id": "zmrqxponkltsqzwwksltmplxnupqxsxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Split the user's storage and merge-intake fast-follow into two briefs",
+      "body": "At the user's word (2026-12-07), ~/code/scripts/analysis/in-the-loop-storage-and-merge-intake-fast-follow.md is split into in-the-loop-storage-fast-follow-brief.md (three storage replays: Commons Lang #1635 concurrent readers, Commons Numbers #225 recovery by key, Guava #8921 interrupted attempt and cleanup; to run after in-the-loop-proof-storage-current-drive) and in-the-loop-merge-intake-fast-follow-brief.md (six merges discovered from three repository windows: Jackson Core #1772/#1769, Commons Text #770/#768, JSON-java #1078/#1083; to run after in-the-loop-continuous-merged-pr-verification, with Fable case forks of its parent). The user's text is kept; each brief takes its own row, section, references and stopping-point items, and says where its other half is.",
+      "log_sha256": "54b74586a8245b1850b23db67356f16b0f6e67bf8ded6f8b61fa6f67c966b9f5"
+    },
+    {
+      "change_id": "vvxvxpnzlkvlwrqywpwyppopsnwoosxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the two storage and merge-intake follow-up briefs as hardening briefs",
+      "body": "At the user's word (2026-12-07), for consistency with the other hardening briefs: in-the-loop-storage-fast-follow-brief.md becomes in-the-loop-storage-hardening-brief.md and in-the-loop-merge-intake-fast-follow-brief.md becomes in-the-loop-merge-intake-hardening-brief.md, both here and in ~/code/scripts/analysis/. Their titles read Hardening, and each names the other by its new file. The content is otherwise unchanged; neither had been queued yet.",
+      "log_sha256": "db6ac086dbb17fc7899fc55dba0e6d53238f269d34a112bcc03707f5680dba06"
+    },
+    {
       "change_id": "zwkslnxrumpzuskwuunqnulqwunqklwz",
       "commit_id": null,
       "immutable": false,
@@ -35542,14 +35558,6 @@
       "log_sha256": "d85c4cd7562833bda42d8372d69be1c77bb45655df0c8c273f6fa57cba83a6cf"
     },
     {
-      "change_id": "zmrqxponkltsqzwwksltmplxnupqxsxy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Split the user's storage and merge-intake fast-follow into two briefs",
-      "body": "At the user's word (2026-12-07), ~/code/scripts/analysis/in-the-loop-storage-and-merge-intake-fast-follow.md is split into in-the-loop-storage-fast-follow-brief.md (three storage replays: Commons Lang #1635 concurrent readers, Commons Numbers #225 recovery by key, Guava #8921 interrupted attempt and cleanup; to run after in-the-loop-proof-storage-current-drive) and in-the-loop-merge-intake-fast-follow-brief.md (six merges discovered from three repository windows: Jackson Core #1772/#1769, Commons Text #770/#768, JSON-java #1078/#1083; to run after in-the-loop-continuous-merged-pr-verification, with Fable case forks of its parent). The user's text is kept; each brief takes its own row, section, references and stopping-point items, and says where its other half is.",
-      "log_sha256": "54b74586a8245b1850b23db67356f16b0f6e67bf8ded6f8b61fa6f67c966b9f5"
-    },
-    {
       "change_id": "wutrontyyzqpuorzwrxryxrqlvmvvwzm",
       "commit_id": null,
       "immutable": false,
@@ -35558,20 +35566,28 @@
       "log_sha256": "54b74586a8245b1850b23db67356f16b0f6e67bf8ded6f8b61fa6f67c966b9f5"
     },
     {
-      "change_id": "vvxvxpnzlkvlwrqywpwyppopsnwoosxx",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Name the two storage and merge-intake follow-up briefs as hardening briefs",
-      "body": "At the user's word (2026-12-07), for consistency with the other hardening briefs: in-the-loop-storage-fast-follow-brief.md becomes in-the-loop-storage-hardening-brief.md and in-the-loop-merge-intake-fast-follow-brief.md becomes in-the-loop-merge-intake-hardening-brief.md, both here and in ~/code/scripts/analysis/. Their titles read Hardening, and each names the other by its new file. The content is otherwise unchanged; neither had been queued yet.",
-      "log_sha256": "db6ac086dbb17fc7899fc55dba0e6d53238f269d34a112bcc03707f5680dba06"
-    },
-    {
       "change_id": "zxqzkzkwtkvtympwmozxxkmkopokzqox",
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the advisor's renaming of the two follow-up briefs to hardening briefs",
       "body": "Brings change vvxvxpnzlkvl (ce8d5860a4ee) onto the default line: llm-dlc/loops/in-the-loop-storage-fast-follow-brief.md and in-the-loop-merge-intake-fast-follow-brief.md become in-the-loop-storage-hardening-brief.md and in-the-loop-merge-intake-hardening-brief.md, with their titles and cross-references, for consistency with the other hardening briefs (the user's word, through the advisor). The advisor's trace manifest conflict was taken from its side and the generated trace files regenerated.",
       "log_sha256": "db6ac086dbb17fc7899fc55dba0e6d53238f269d34a112bcc03707f5680dba06"
+    },
+    {
+      "change_id": "vyznsuvnrvxlwmnlrrmyotklssrzzlmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register two public release entries for Jackson Core #1825",
+      "body": "Freeze the occupied and empty claims from public method entry, with independent schedule counts and controls for the original receiver, adjacent buffer slot and callback endpoint. Preserve the earlier caller histories at their recorded boundaries and carry forward the release-note routing proposal.\n\nCompared all four PR files with the landed change, checked the pinned input digests, local links, brief and initial plan, and passed all 182 selected repository tests.",
+      "log_sha256": "88887c905245fcae75a1a99b67d77117ca5316b2256a9e3ee014e0bdc7f36527"
+    },
+    {
+      "change_id": "tommrrqqnwpsunywvusqxkxmvyqykxvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1825-0561784f4790-generate into the line",
+      "body": "The single-agent run pr-jackson-core-1825-0561784f4790-generate (session 0d2376b9-e113-4880-a2fc-42765a744a51) worked in the workspace proof-line-600f2401953047f13e while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "88887c905245fcae75a1a99b67d77117ca5316b2256a9e3ee014e0bdc7f36527"
     }
   ],
   "logs": {
@@ -42835,6 +42851,12 @@
       "lines": 91112,
       "gzip_bytes": 23812838,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8826ac9def822689f4f4ce76b86653806e0cb0014af999a47a09932f68d67d0b.jsonl.gz"
+    },
+    "88887c905245fcae75a1a99b67d77117ca5316b2256a9e3ee014e0bdc7f36527": {
+      "bytes": 213505552,
+      "lines": 124030,
+      "gzip_bytes": 33742711,
+      "url": null
     },
     "8891d99305f8919e2108ba97a6657d6d8988c1ac8c0099333e431d74d8dcbf8a": {
       "bytes": 183569693,
