@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T20:45:50.037Z",
-  "duration_seconds": 1757287,
+  "ended": "2026-12-07T21:01:16.441Z",
+  "duration_seconds": 1758213,
   "stats": {
     "turns": 658,
-    "api_calls": 7187,
-    "tool_calls": 6288,
+    "api_calls": 7189,
+    "tool_calls": 6290,
     "tool_errors": 52,
     "compactions": 24,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116795,
-      "output_tokens": 4767767,
-      "cache_read_input_tokens": 2403791042,
-      "cache_creation_input_tokens": 14201610
+      "input_tokens": 116801,
+      "output_tokens": 4770994,
+      "cache_read_input_tokens": 2404538402,
+      "cache_creation_input_tokens": 14208434
     }
   },
   "tools": {
-    "Bash": 5602,
-    "SendMessage": 260,
+    "Bash": 5603,
+    "SendMessage": 261,
     "Edit": 115,
     "Write": 86,
     "Read": 85,
@@ -500,24 +500,24 @@
     {
       "index": 24,
       "started": "2026-12-07T17:40:51.040Z",
-      "ended": "2026-12-07T20:45:50.037Z",
+      "ended": "2026-12-07T21:01:16.441Z",
       "turns": 11,
-      "api_calls": 117,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 268,
-        "output_tokens": 144447,
-        "cache_read_input_tokens": 27835754,
-        "cache_creation_input_tokens": 356042
+        "input_tokens": 274,
+        "output_tokens": 147674,
+        "cache_read_input_tokens": 28583114,
+        "cache_creation_input_tokens": 362866
       },
-      "peak_context_tokens": 371672
+      "peak_context_tokens": 378494
     }
   ],
   "log": {
-    "sha256": "24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6",
-    "bytes": 127892321,
-    "lines": 61814,
-    "gzip_bytes": 21752945,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6.jsonl.gz"
+    "sha256": "033e45293299c422daae18a057d7b84a7f83ba39354fb7d37d63b813f798c079",
+    "bytes": 127948128,
+    "lines": 61844,
+    "gzip_bytes": 21760996,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/033e45293299c422daae18a057d7b84a7f83ba39354fb7d37d63b813f798c079.jsonl.gz"
   },
   "subagents": [
     {
@@ -32977,6 +32977,46 @@
       "summary": "Hold in-the-loop-proof-storage-current-drive in the dead-letter list",
       "body": "in-the-loop-proof-storage-current-drive stays in the brief queue's dead-letter list whatever the line does: Started out of the user's order at 20:52:13Z and interrupted by the watcher at 20:53:49Z: the queue passed the turn on when transfer-10's domain-start failed for want of a landing (the setup's last commit), but the user's order (2026-12-07 ~20:25Z, relayed by the advisor) keeps transfer-10's turn through its proving, and holds this entry until the user's setup-enhancements phase 1 (jobs/readiness.py, jobs/template.py) has landed, since it edits the same jobs/ files. Its uncommitted work (jobs/storage_inventory.py and one unsubmitted job) is kept in a side commit in foundation-domain-streams. The user releases it.. `brief_queue.py release in-the-loop-proof-storage-current-drive` ends the hold.",
       "log_sha256": "24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6"
+    },
+    {
+      "change_id": "nxwnqxyptnyzzumzktqskyxnsmqwyxol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-concurrency-transfer-10 on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-concurrency-transfer-10`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "033e45293299c422daae18a057d7b84a7f83ba39354fb7d37d63b813f798c079"
+    },
+    {
+      "change_id": "noqltumlkkynlryxrzwzmtplqqrkmkro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move in-the-loop-storage-hardening on the brief queue",
+      "body": "in-the-loop-storage-hardening (queued) is moved before proof-follow-ups on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "033e45293299c422daae18a057d7b84a7f83ba39354fb7d37d63b813f798c079"
+    },
+    {
+      "change_id": "wntutpuklwtwtorotnvsnxnkpxvszlut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the next turn for the family in-the-loop-concurrency-transfer-10",
+      "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
+      "log_sha256": "033e45293299c422daae18a057d7b84a7f83ba39354fb7d37d63b813f798c079"
+    },
+    {
+      "change_id": "zmorlnqoqzkzwlnzmkksxpkyrlpszqsl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "033e45293299c422daae18a057d7b84a7f83ba39354fb7d37d63b813f798c079"
+    },
+    {
+      "change_id": "rkzsmlowmmxnwsswmlrpuxvmxyyspmnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-195724-vf128-wrapper-readin-pin-7203e884: passed: 1 passed step(s) in 1.4s, peak 350.0 MiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10 run, which keeps the queue while the run is under way.",
+      "log_sha256": "033e45293299c422daae18a057d7b84a7f83ba39354fb7d37d63b813f798c079"
     }
   ],
   "logs": {
@@ -33035,6 +33075,12 @@
       "lines": 3493,
       "gzip_bytes": 1697418,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/02d7d2515a872b91fda69ece9e7b95d2f1ce165b14733a2a1a51c1b4d6285846.jsonl.gz"
+    },
+    "033e45293299c422daae18a057d7b84a7f83ba39354fb7d37d63b813f798c079": {
+      "bytes": 127948128,
+      "lines": 61844,
+      "gzip_bytes": 21760996,
+      "url": null
     },
     "040856ed0635a28d87dc4c014ee4282ebef603efa3707661a85ee8d52ed4da60": {
       "bytes": 81560267,

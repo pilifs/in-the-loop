@@ -1,0 +1,179 @@
+--- /dev/null
++++ b/verification/setups/vf128-wrapper-readiness/pins.json
+@@ -0,0 +1,176 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "vf128-wrapper-readiness",
++  "state": "pinned",
++  "pinnedAt": "2026-12-07T20:19:46+00:00",
++  "job": "20261207-195724-vf128-wrapper-readin-pin-7203e884",
++  "inputs": "c0dac4e1db96b6f41274aa701baaf7da108342cbba078692ceb57dcf739c924d",
++  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
++  "entries": [
++    {
++      "id": "source:flink",
++      "kind": "git-mirror",
++      "name": "flink",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/flink.git",
++      "url": "https://github.com/apache/flink.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:flink@140140a88fbf6e09ae76d37dd8da135c61e6cd1b",
++      "kind": "revision",
++      "source": "flink",
++      "commit": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b",
++      "cases": [
++        {
++          "case": "x1-flink-29386",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "7d297801d19d19a8cb9da44f6031dc107db82be2",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
++        "buildPins": true,
++        "pinnedAs": "tool:maven-wrapper-3.9.16-46b94c5baad6a523"
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:flink@f63fac7fed3ca011ee0c58958695a0af7697f832",
++      "kind": "revision",
++      "source": "flink",
++      "commit": "f63fac7fed3ca011ee0c58958695a0af7697f832",
++      "cases": [
++        {
++          "case": "x1-flink-29386",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "dadc0a2fad911ae384d856b878b58835b726d472",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
++        "buildPins": true,
++        "pinnedAs": "tool:maven-wrapper-3.9.16-46b94c5baad6a523"
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "source:ratis",
++      "kind": "git-mirror",
++      "name": "ratis",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/ratis.git",
++      "url": "https://github.com/apache/ratis.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:ratis@456f1ea49c39d2e0eda4358d50bec38b996b1e12",
++      "kind": "revision",
++      "source": "ratis",
++      "commit": "456f1ea49c39d2e0eda4358d50bec38b996b1e12",
++      "cases": [
++        {
++          "case": "x3-ratis-1617",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "ef0069f640ea5fe6dfad5a9517256aedc772d7f5",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
++        "buildPins": false,
++        "pinnedAs": "tool:maven-wrapper-3.9.16-46b94c5baad6a523"
++      },
++      "signature": {
++        "state": "verified",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
++        "signer": "GitHub <noreply@github.com>",
++        "by": "gpgv with the batch's keys"
++      }
++    },
++    {
++      "id": "revision:ratis@68d21674cc35df1078467ad19fe0975baa55b8cd",
++      "kind": "revision",
++      "source": "ratis",
++      "commit": "68d21674cc35df1078467ad19fe0975baa55b8cd",
++      "cases": [
++        {
++          "case": "x3-ratis-1617",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "321ef2fdf884644934ee0fbb57dee03e4e7b6b1e",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
++        "buildPins": false,
++        "pinnedAs": "tool:maven-wrapper-3.9.16-46b94c5baad6a523"
++      },
++      "signature": {
++        "state": "verified",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
++        "signer": "GitHub <noreply@github.com>",
++        "by": "gpgv with the batch's keys"
++      }
++    },
++    {
++      "id": "tool:jdk-21.0.13-9-LTS",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    },
++    {
++      "id": "tool:maven-wrapper-3.9.16-46b94c5baad6a523",
++      "kind": "maven-distribution",
++      "version": "3.9.16",
++      "wrapperOf": {
++        "source": "flink",
++        "revision": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b",
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
++        "buildPins": true
++      },
++      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
++      "sha256": "5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce",
++      "pinnedBy": [
++        "the build's own wrapper properties (distributionSha256Sum)",
++        "the request"
++      ],
++      "as": "downloads/maven-wrapper-3.9.16-46b94c5baad6a523/apache-maven-3.9.16-bin.zip"
++    },
++    {
++      "id": "tool:maven-wrapper-3.9.16-75e192fe55dc6b3c",
++      "kind": "maven-distribution",
++      "version": "3.9.16",
++      "wrapperOf": {
++        "source": "ratis",
++        "revision": "456f1ea49c39d2e0eda4358d50bec38b996b1e12",
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
++        "buildPins": false
++      },
++      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
++      "sha512": "ed41650d42485cfc243fad22158caf9cbb5dc408ce7a09ddb94dd42a019de929ca43065bfa450612cf12bf78b5cafa3884b96c090de326ff590448c933454af3",
++      "pinnedBy": [
++        "the publisher's checksum at https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip.sha512"
++      ],
++      "as": "downloads/maven-wrapper-3.9.16-75e192fe55dc6b3c/apache-maven-3.9.16-bin.zip"
++    }
++  ],
++  "problems": []
++}
