@@ -33,11 +33,11 @@ the CDN sync.py refuses every request to the real one. The one thing left outsid
 record in this machine's state folder (`rehearsals/`), which `sync.py release pilot` reads. The folder itself is
 removed afterwards unless --keep.
 
-The command boundary declares the services this workflow consumes in sync_interfaces.py.
+The command boundary declares the services this workflow consumes in Services.
 """
 from __future__ import annotations
 
-import sync_interfaces
+from sync_interfaces import Services
 
 import gzip
 import hashlib
@@ -48,7 +48,7 @@ import sqlite3
 import subprocess
 import sys
 import time
-import types
+from dataclasses import replace
 import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
@@ -73,8 +73,8 @@ def home() -> Path:
     return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop" / "rehearsals"
 
 
-def records(s: sync_interfaces.State) -> Path:
-    return s.STATE / "rehearsals"
+def records(s: Services) -> Path:
+    return s.state.STATE / "rehearsals"
 
 
 OWNER = "owner.json"  # in a rehearsal's folder: the process that runs it, and whether the folder is to be kept
@@ -102,7 +102,7 @@ def running(owner: dict) -> bool:
     return owner.get("start") is None or process_start(pid) in (None, owner["start"])
 
 
-def sweep(s: sync_interfaces.Rehearsal, where: Path) -> list[str]:
+def sweep(s: Services, where: Path) -> list[str]:
     """Remove what a rehearsal that was killed left behind: a folder a rehearsal marked (sync.REHEARSAL_MARK) whose
     record says it was not to be kept and whose process is gone. Each is about 3 GB (a clean checkout, copies of
     the journal, the decision records and the detection store with its key), and nothing swept them until
@@ -118,7 +118,7 @@ def sweep(s: sync_interfaces.Rehearsal, where: Path) -> list[str]:
             owner = json.loads((root / OWNER).read_text())
         except (OSError, ValueError):
             continue
-        if not isinstance(owner, dict) or owner.get("keep") is not False or not (root / s.REHEARSAL_MARK).is_file() or running(owner):
+        if not isinstance(owner, dict) or owner.get("keep") is not False or not (root / s.traces.REHEARSAL_MARK).is_file() or running(owner):
             continue
         forget_repo_config(s, root / "checkout")
         shutil.rmtree(root, ignore_errors=True)
@@ -151,7 +151,7 @@ def _run(argv: list, cwd: Path | None = None, timeout: float = 900) -> str:
     return r.stdout.strip()
 
 
-def stand_ins(s: sync_interfaces.Rehearsal, root: Path, base: str, develop: str, tools: str) -> tuple[Path, Path]:
+def stand_ins(s: Services, root: Path, base: str, develop: str, tools: str) -> tuple[Path, Path]:
     """(the bare remote, the clean checkout). The remote borrows this repository's objects; the checkout is a clone of
     the remote alone, on the tools' commit, and knows no other remote: that is checked before anything runs in it."""
     common = Path(git(s, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.decode().strip())
@@ -168,13 +168,13 @@ def stand_ins(s: sync_interfaces.Rehearsal, root: Path, base: str, develop: str,
             _run(["git", "--git-dir", remote, "update-ref", f"refs/tags/{row['tag']}", row["object"]])
     _run(["git", "clone", "-q", "--shared", "--no-checkout", "--origin", REMOTE, remote, checkout])
     _run(["git", "-C", checkout, "checkout", "-q", "--detach", tools])
-    (checkout / ".git" / s.REHEARSAL_CHECKOUT).write_text(root.name + "\n")  # no command runs here outside this rehearsal (sync.main)
-    _run([s.JJ, "git", "init", "--colocate"], cwd=checkout)
+    (checkout / ".git" / s.traces.REHEARSAL_CHECKOUT).write_text(root.name + "\n")  # no command runs here outside this rehearsal (sync.main)
+    _run([s.repo.JJ, "git", "init", "--colocate"], cwd=checkout)
     # What counts as published is read through these two (sync.DECISIONS_PUBLISHED): the clone takes this
     # repository's, not what jj would work out for a fresh clone from the stand-in's default branch.
     for name in ('revset-aliases."trunk()"', 'revset-aliases."immutable_heads()"'):
         if value := jq(s, "config", "get", name).stdout.strip():
-            _run([s.JJ, "--ignore-working-copy", "config", "set", "--repo", name, value], cwd=checkout)
+            _run([s.repo.JJ, "--ignore-working-copy", "config", "set", "--repo", name, value], cwd=checkout)
     urls = {_run(["git", "-C", checkout, "remote", "get-url", *flag, REMOTE]) for flag in ((), ("--push",))}
     if _run(["git", "-C", checkout, "remote"]).split() != [REMOTE] or {Path(u).resolve() for u in urls} != {remote.resolve()}:
         raise RuntimeError(f"the rehearsal's checkout would reach something other than its stand-in remote ({', '.join(sorted(urls))}): "
@@ -182,7 +182,7 @@ def stand_ins(s: sync_interfaces.Rehearsal, root: Path, base: str, develop: str,
     return remote, checkout
 
 
-def seed(s: sync_interfaces.Rehearsal, root: Path, base: str, head: str) -> dict:
+def seed(s: Services, root: Path, base: str, head: str) -> dict:
     """What a promotion trusts, copied: this machine's facts, its record of whose decisions the redaction decisions
     are, its detection store, its archive's journal. And each log still to publish, put into the stand-in
     archive's spool from where the promotion would take it."""
@@ -191,7 +191,7 @@ def seed(s: sync_interfaces.Rehearsal, root: Path, base: str, head: str) -> dict
     state = root / "state" / "llm-traces"
     (state / "facts").mkdir(parents=True, mode=0o700)
     seeded = {"facts": 0, "decided": 0, "detections": False, "journal": False, "logs": {}, "missing": []}
-    for kind, source, names in (("facts", promotion.facts_dir(s), FACTS), ("decided", s.STATE, DECIDED)):
+    for kind, source, names in (("facts", promotion.facts_dir(s), FACTS), ("decided", s.state.STATE, DECIDED)):
         for name in names:
             dest = state / ("facts" if kind == "facts" else "") / name
             try:
@@ -200,10 +200,10 @@ def seed(s: sync_interfaces.Rehearsal, root: Path, base: str, head: str) -> dict
                 seeded[kind] += 1
             except FileNotFoundError:
                 dest.unlink(missing_ok=True)
-    if (s.STATE / detections.KEY).exists():
+    if (s.state.STATE / detections.KEY).exists():
         os.close(os.open(state / detections.KEY, os.O_CREAT | os.O_WRONLY, 0o600))
-        shutil.copyfile(s.STATE / detections.KEY, state / detections.KEY)
-        seeded["detections"] = copy_sqlite(s.STATE / detections.NAME, state / detections.NAME)
+        shutil.copyfile(s.state.STATE / detections.KEY, state / detections.KEY)
+        seeded["detections"] = copy_sqlite(s.state.STATE / detections.NAME, state / detections.NAME)
     if not artifacts.off():
         seeded["journal"] = copy_sqlite(artifacts.home() / "journal.sqlite", root / "originals" / "journal.sqlite")
     doc = promotion.inventory(s, base, head, archive=False, test=None)
@@ -211,7 +211,7 @@ def seed(s: sync_interfaces.Rehearsal, root: Path, base: str, head: str) -> dict
     # A log that a workspace of this machine marks as withdrawn: the promotion records that and sends nothing, and a
     # clone has no other workspace to find the mark in. It is written into the rehearsal's facts, never this machine's.
     marks = promotion.withheld_here(s, doc, locations)
-    scratch = types.SimpleNamespace(STATE=state, REDACTION_POLICY=s.REDACTION_POLICY)
+    scratch = replace(s, state=replace(s.state, STATE=state))
     for (sid, sha), mark in sorted(marks.items()):
         promotion.record_publication(scratch, sid, sha, "withdrawn", reason=mark["reason"], occurrence=mark["occurrence"], basis="inferred",
                                      inferred_from=f"the session's manifest in the workspace {Path(mark['where']).name}", by="the rehearsal's seeding")
@@ -241,16 +241,16 @@ def environment(root: Path, ident: str) -> dict:
     return env
 
 
-def forget_repo_config(s: sync_interfaces.RepositoryJj, checkout: Path) -> None:
+def forget_repo_config(s: Services, checkout: Path) -> None:
     """Remove what jj keeps of the clone outside it: `jj config set --repo` writes under the user's own configuration
     folder (`~/.config/jj/repos/ID/`), one folder a clone, and each rehearsal left one behind for a checkout that no
     longer exists. Only a folder jj names for this clone, under that place, and never this repository's own."""
     try:
         if not (checkout / ".jj").is_dir():
             return
-        ask = lambda cwd: Path(subprocess.run([s.JJ, "--ignore-working-copy", "config", "path", "--repo"], cwd=cwd, capture_output=True,
+        ask = lambda cwd: Path(subprocess.run([s.repo.JJ, "--ignore-working-copy", "config", "path", "--repo"], cwd=cwd, capture_output=True,
                                               text=True, timeout=60).stdout.strip() or "/")
-        mine, own = ask(checkout), ask(s.REPO)
+        mine, own = ask(checkout), ask(s.repo.REPO)
         repos = Path.home() / ".config" / "jj" / "repos"
         if mine.name == "config.toml" and mine.parent.parent == repos and mine != own and checkout.resolve() not in mine.resolve().parents:
             shutil.rmtree(mine.parent, ignore_errors=True)
@@ -270,7 +270,7 @@ def run_writer(s, checkout: Path, head: str, env: dict, log: Path) -> int:
         return proc.wait()
 
 
-def observe(s: sync_interfaces.GitRepository, root: Path, remote: Path, base: str, head: str, develop: str, tag_before: str) -> tuple[dict, dict | None, dict | None]:
+def observe(s: Services, root: Path, remote: Path, base: str, head: str, develop: str, tag_before: str) -> tuple[dict, dict | None, dict | None]:
     """(what was checked from outside the writer, the receipt the stand-in's tag carries, the writer's own state)."""
     at = lambda ref: subprocess.run(["git", "--git-dir", str(remote), "rev-parse", "-q", "--verify", ref], capture_output=True, text=True).stdout.strip()
     tag = promotion.tag_name(head)
@@ -298,18 +298,18 @@ def observe(s: sync_interfaces.GitRepository, root: Path, remote: Path, base: st
     return checks, receipt, state
 
 
-def cmd_rehearse(s: sync_interfaces.Rehearsal, args: list[str]) -> int:
+def cmd_rehearse(s: Services, args: list[str]) -> int:
     keep = "--keep" in args
     args = [a for a in args if a != "--keep"]
     options = dict(zip(args[::2], args[1::2]))
     if len(args) % 2 or "--rev" not in options or set(options) - {"--rev", "--base"}:
         print("usage: sync.py release rehearse --rev REV [--base REV] [--keep]", file=sys.stderr)
         return 2
-    with s.read_only_jj():
+    with s.repo.read_only_jj():
         return _rehearse(s, options["--rev"], options.get("--base"), keep)
 
 
-def _rehearse(s: sync_interfaces.Rehearsal, rev: str, base_rev: str | None, keep: bool) -> int:
+def _rehearse(s: Services, rev: str, base_rev: str | None, keep: bool) -> int:
     started = time.perf_counter()
 
     def no(why: str) -> int:
@@ -342,7 +342,7 @@ def _rehearse(s: sync_interfaces.Rehearsal, rev: str, base_rev: str | None, keep
     on_develop = bool(real_develop and have(s, real_develop) and (head == real_develop or is_ancestor(s, head, real_develop)))
     develop = real_develop if on_develop else head
     where = home()
-    if s.REPO.resolve() in (where.resolve(), *where.resolve().parents):
+    if s.repo.REPO.resolve() in (where.resolve(), *where.resolve().parents):
         return no(f"{where} is inside this checkout: a rehearsal's folder is never there")
     where.mkdir(parents=True, exist_ok=True, mode=0o700)
     if swept := sweep(s, where):
@@ -358,7 +358,7 @@ def _rehearse(s: sync_interfaces.Rehearsal, rev: str, base_rev: str | None, keep
               "result": "not run", "kept": str(root) if keep else None}
     try:
         root.mkdir(mode=0o700)
-        (root / s.REHEARSAL_MARK).write_text(ident + "\n")  # what makes its folders stand-ins a command will take (sync.cdn_folder)
+        (root / s.traces.REHEARSAL_MARK).write_text(ident + "\n")  # what makes its folders stand-ins a command will take (sync.cdn_folder)
         (root / OWNER).write_text(json.dumps({"pid": os.getpid(), "start": process_start(os.getpid()), "keep": keep, "at": promotion.utc()}) + "\n")
     except OSError as e:
         return no(f"{root} could not be made: {e}")
@@ -416,7 +416,7 @@ def _rehearse(s: sync_interfaces.Rehearsal, rev: str, base_rev: str | None, keep
     finally:
         try:
             records(s).mkdir(parents=True, exist_ok=True)
-            s.atomic_write(records(s) / f"{ident}.json", json.dumps(record, indent=1, sort_keys=True) + "\n")
+            s.state.atomic_write(records(s) / f"{ident}.json", json.dumps(record, indent=1, sort_keys=True) + "\n")
             print(f"  record: {records(s) / f'{ident}.json'}" + (f"; the rehearsal's folder is kept: {root}" if keep else ""))
         finally:
             if not keep:

@@ -5,7 +5,8 @@ the frozen evidence, review formatting, custody checks and bounded summary forma
 """
 from __future__ import annotations
 
-import sync_interfaces
+from sync_interfaces import Services
+from measure import perf
 import artifacts
 import git_objects
 import gzip
@@ -24,16 +25,16 @@ from pathlib import Path
 REMOTE, DEVELOP, MAIN = "origin", "develop", "main"
 
 
-def jq(s: sync_interfaces.Jujutsu, *args: str) -> subprocess.CompletedProcess:
+def jq(s: Services, *args: str) -> subprocess.CompletedProcess:
     """jj without a snapshot of the working copy: nothing uncommitted here is read, recorded or moved."""
-    return s.jj("--ignore-working-copy", *args)
+    return s.repo.jj("--ignore-working-copy", *args)
 
 
-def git(s: sync_interfaces.GitRepository, *args: str, data: bytes | None = None, timeout: float = 120) -> subprocess.CompletedProcess:
-    return git_objects.git(s.REPO, *args, data=data, timeout=timeout, meter=s.perf)
+def git(s: Services, *args: str, data: bytes | None = None, timeout: float = 120) -> subprocess.CompletedProcess:
+    return git_objects.git(s.repo.REPO, *args, data=data, timeout=timeout, meter=perf)
 
 
-def have(s: sync_interfaces.GitRepository, sha: str) -> bool:
+def have(s: Services, sha: str) -> bool:
     return git_objects.has_commit(partial(git, s), sha)
 
 SUMMARY_SCHEMA = "itl-publication-summary/v1"
@@ -66,11 +67,15 @@ class Blocked(Exception):
     """The promotion cannot go on, and why. `main` is where it was."""
 
 
-def promotions(s: sync_interfaces.State) -> Path:
-    return s.STATE / "promotions"
+def utc() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def tree_of(s: sync_interfaces.GitRepository, commit: str) -> str:
+def promotions(s: Services) -> Path:
+    return s.state.STATE / "promotions"
+
+
+def tree_of(s: Services, commit: str) -> str:
     return git(s, "rev-parse", f"{commit}^{{tree}}").stdout.decode().strip()
 
 
@@ -87,18 +92,18 @@ def is_generated(path: str) -> bool:
 _FROZEN: dict[tuple[str, str, str], list[dict]] = {}
 
 
-def frozen(s: sync_interfaces.TracedCommits, base: str, head: str) -> list[dict]:
+def frozen(s: Services, base: str, head: str) -> list[dict]:
     """The commits of `ancestors(head) - ancestors(base)`, newest first, each with its trailers, the jobs whose
     results it added, and what it changed apart from generated records. Between two whole commit ids it is a fact
     of the repository and is listed once a command: the listing counts every changed line of every commit (7 s for
     the 817 commits of 2026-12-02's range), and a promotion asks for it five times."""
-    key = (str(s.REPO), base, head)
+    key = (str(s.repo.REPO), base, head)
     if key not in _FROZEN or not (len(base) >= 40 and len(head) >= 40):
         _FROZEN[key] = _frozen(s, base, head)
     return [dict(c) for c in _FROZEN[key]]
 
 
-def _frozen(s: sync_interfaces.TracedCommits, base: str, head: str) -> list[dict]:
+def _frozen(s: Services, base: str, head: str) -> list[dict]:
     r = git(s, "log", "--format=%x01%H%x00%P%x00%B%x00", "--numstat", "--no-renames", head, "--not", base, timeout=600)
     if r.returncode:
         raise RuntimeError(f"git log: {r.stderr.decode(errors='replace').strip()[:300]}")
@@ -121,17 +126,17 @@ def _frozen(s: sync_interfaces.TracedCommits, base: str, head: str) -> list[dict
             deleted += int(d) if d.isdigit() else 0
         out.append({"commit": sha, "change": changes.get(sha, ""), "summary": message.strip().split("\n", 1)[0],
                     "merge": len(parents.split()) > 1, "files": files, "added": added, "deleted": deleted, "records": records,
-                    "jobs": sorted(jobs), "trailers": [[sid, sha256] for sid, sha256 in s.TRAILER_RE.findall(message) if sha256]})
+                    "jobs": sorted(jobs), "trailers": [[sid, sha256] for sid, sha256 in s.repo.TRAILER_RE.findall(message) if sha256]})
     return out
 
 
 class WorkspaceLogs:
     """Read-only locations for a frozen promotion, including matching copies outside the manifest's workspace."""
 
-    def __init__(self, s: sync_interfaces.WorkspaceTraces):
-        self.roots = list(dict.fromkeys([s.REPO, *s.workspace_roots()]))
-        self.trace_dir = s.TRACES.relative_to(s.REPO)
-        self.checks = s.CheckCache(s.Redactor())
+    def __init__(self, s: Services):
+        self.roots = list(dict.fromkeys([s.repo.REPO, *s.repo.workspace_roots()]))
+        self.trace_dir = s.traces.TRACES.relative_to(s.repo.REPO)
+        self.checks = s.state.CheckCache(s.state.Redactor())
         self.states = {}
 
     def state(self, root, sid, sha):
@@ -189,7 +194,7 @@ class WorkspaceLogs:
         return detail
 
 
-def originals(s: sync_interfaces.TreeReader, commits: list[dict], rev: str, settle: bool = False) -> dict:
+def originals(s: Services, commits: list[dict], rev: str, settle: bool = False) -> dict:
     """What the private archive holds of the frozen set: the occurrences of its jobs, its sessions and its commits,
     by kind and state; those not yet verified off this machine; and the jobs it has nothing of (a gap: collected
     before capture began, or on a machine whose archive this one cannot see). With `settle`, one upload pass is
@@ -222,7 +227,7 @@ def originals(s: sync_interfaces.TreeReader, commits: list[dict], rev: str, sett
         archive.close()
     known = {r["id"]: r for r in rows}
     held = {r.get("job") for r in rows}
-    results = s.tree_files([(rev, f"{layout.result_rel(j, how)}/result.json") for j in jobs for how in ("flat", "shards")]) if jobs else {}
+    results = s.repo.tree_files([(rev, f"{layout.result_rel(j, how)}/result.json") for j in jobs for how in ("flat", "shards")]) if jobs else {}
     reader = None
     for job in jobs:
         raw = next((r for how in ("flat", "shards") if (r := results.get((rev, f"{layout.result_rel(job, how)}/result.json")))), None)
@@ -254,23 +259,23 @@ def originals(s: sync_interfaces.TreeReader, commits: list[dict], rev: str, sett
 _COVERING: dict[tuple, dict | None] = {}
 
 
-def covering(s: sync_interfaces.Repository, tree: str) -> dict | None:
+def covering(s: Services, tree: str) -> dict | None:
     """The latest passed default run whose tree covers `tree` (the same, or differing only in files no test reads).
     Asked once a command for a tree and a list of runs: where none covers, every run on record is compared with the
     tree (9 s for the 200 of 2026-12-02), and a promotion asks for its review view and again at its gate. A run
     that ends meanwhile is a longer list, and is asked again."""
-    sys.path.append(str(s.REPO / "lib" / "tools"))
+    sys.path.append(str(s.repo.REPO / "lib" / "tools"))
     import default_run
     records = default_run.records()
-    key = (str(s.REPO), tree, len(records), json.dumps(records[-1], sort_keys=True) if records else None)
+    key = (str(s.repo.REPO), tree, len(records), json.dumps(records[-1], sort_keys=True) if records else None)
     if key not in _COVERING:
-        _COVERING[key] = next((record for record in reversed(records) if default_run.covers(record["tree"], tree, s.REPO)), None)
+        _COVERING[key] = next((record for record in reversed(records) if default_run.covers(record["tree"], tree, s.repo.REPO)), None)
     return _COVERING[key]
 
 
 # --------------------------------------------------------------------------- the review view
 
-def review(s: sync_interfaces.PromotionReview, state: dict, commits: list[dict], plan: dict, orig: dict, develop: str) -> str:
+def review(s: Services, state: dict, commits: list[dict], plan: dict, orig: dict, develop: str) -> str:
     """One view of a promotion for whoever reviews it: the source diff by finished change first, then the test
     receipt, open decisions and evidence counts, and where to drill down. Generated records are counted, not listed."""
     base, head = state["base"], state["frozen"]
@@ -297,9 +302,9 @@ def review(s: sync_interfaces.PromotionReview, state: dict, commits: list[dict],
     lines.append(f"A passed run covers this tree: tree {record['tree'][:12]}, {record['when']} ({record['tally']})." if record else
                  "No passed run covers this tree yet: the promotion runs the default run in the candidate workspace "
                  "(several minutes, a few GB), and `main` stays where it is unless it passes.")
-    decisions = s.decision_problems(head)
+    decisions = s.decisions.decision_problems(head)
     try:
-        proposals = sum(1 for e in s.load_allowlist().values() if e.get("status") == "proposed")
+        proposals = sum(1 for e in s.decisions.load_allowlist().values() if e.get("status") == "proposed")
     except Exception:
         proposals = 0
     lines += ["", "## Decisions", "",
@@ -331,15 +336,15 @@ def read_json(path: Path) -> dict | None:
         return None
 
 
-def candidate_root(s: sync_interfaces.RepositoryJj) -> Path:
+def candidate_root(s: Services) -> Path:
     if os.environ.get("ITL_PROMOTE_WORKSPACE"):
         return Path(os.environ["ITL_PROMOTE_WORKSPACE"])
     r = jq(s, "workspace", "root", "--name", "default")
-    base = Path(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else s.REPO
+    base = Path(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else s.repo.REPO
     return base.with_name(base.name + "-promote")
 
 
-def candidate_workspace(s: sync_interfaces.RepositoryJj, head: str) -> Path:
+def candidate_workspace(s: Services, head: str) -> Path:
     """The folder of the jj workspace promotions are built in, made on the first promotion and kept: removing a
     workspace is the user's. It holds no one's work, only what a promotion generates."""
     names = jq(s, "workspace", "list", "-T", 'name ++ "\\n"').stdout.split()
@@ -354,8 +359,8 @@ def candidate_workspace(s: sync_interfaces.RepositoryJj, head: str) -> Path:
     print(f"making the candidate workspace {root} (once; later promotions move it)", flush=True)
     # jj makes a workspace only with the asking one's working copy in view: this once it is snapshotted, as any jj
     # command does (no file changes). Every later promotion reads no working copy but the candidate's.
-    r = subprocess.run([s.JJ, "--quiet", "--config", "snapshot.max-new-file-size=100MiB", "workspace", "add", "--name", WORKSPACE,
-                        "-r", head, str(root)], cwd=s.REPO, capture_output=True, text=True, timeout=1800)
+    r = subprocess.run([s.repo.JJ, "--quiet", "--config", "snapshot.max-new-file-size=100MiB", "workspace", "add", "--name", WORKSPACE,
+                        "-r", head, str(root)], cwd=s.repo.REPO, capture_output=True, text=True, timeout=1800)
     if r.returncode:
         raise Blocked(f"jj workspace add failed: {r.stderr.strip()[:300]}")
     return root
@@ -409,7 +414,7 @@ def seal(s, file: Path, kind: str, logical: str, state: dict, wait: bool) -> str
         archive.close()
 
 
-def out_of_bounds(s: sync_interfaces.Release) -> str | None:
+def out_of_bounds(s: Services) -> str | None:
     """Why a writer started as a rehearsal (ITL_REHEARSAL) may not run where it is, or None. Its remote must be a
     folder on this machine, and its CDN and its private store stand-ins: the rehearsal sets all three, and the
     writer does not take its word for it."""
@@ -417,17 +422,17 @@ def out_of_bounds(s: sync_interfaces.Release) -> str | None:
     if not all(u and Path(u).is_dir() for u in urls):
         return f"a rehearsal's {REMOTE} is a folder on this machine, and this checkout's is not: nothing was done"
     try:
-        cdn = s.cdn_folder()
+        cdn = s.traces.cdn_folder()
         if cdn is None:
             return "a rehearsal has a folder for its CDN (LLM_TRACES_CDN), and none is set: nothing was done"
     except RuntimeError as e:
         return str(e)
-    if cdn.resolve().parent not in s.REPO.resolve().parents:
+    if cdn.resolve().parent not in s.repo.REPO.resolve().parents:
         # The variables of a rehearsal, set where they do not belong: this checkout would be promoted to its own remote.
         return "a rehearsal's writer runs in the clean clone its rehearsal made, and this checkout is not that clone: nothing was done"
     if not os.environ.get("ITL_ORIGINALS_STORE", "").startswith("dir:") or not os.environ.get("ITL_ORIGINALS_HOME"):
         return "a rehearsal has a private archive of its own (ITL_ORIGINALS_HOME, ITL_ORIGINALS_STORE=dir:...), and none is set: nothing was done"
-    named, state, clone = os.environ.get("ITL_REHEARSAL"), s.rehearsal_state(), s.rehearsal_checkout()
+    named, state, clone = os.environ.get("ITL_REHEARSAL"), s.traces.rehearsal_state(), s.traces.rehearsal_checkout()
     if not (named and named == state == clone):
         # One rehearsal, all of it: its name, its state folder and its clean clone. A state folder left set alone held
         # the rehearsal's records of logs as public, and a real promotion took them (an independent review, 2026-12-02).
@@ -436,7 +441,7 @@ def out_of_bounds(s: sync_interfaces.Release) -> str | None:
     return None
 
 
-def old_promotion(s: sync_interfaces.State, ident: str) -> tuple[dict, dict]:
+def old_promotion(s: Services, ident: str) -> tuple[dict, dict]:
     """(receipt, inventory) of a promotion the earlier writer made, from this machine's record of it."""
     folder = promotions(s) / ident
     try:

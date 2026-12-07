@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T22:01:17.205Z",
-  "duration_seconds": 800127,
+  "ended": "2026-12-07T22:06:05.452Z",
+  "duration_seconds": 800415,
   "stats": {
     "turns": 75,
-    "api_calls": 2832,
-    "tool_calls": 5725,
-    "tool_errors": 154,
+    "api_calls": 2850,
+    "tool_calls": 5758,
+    "tool_errors": 155,
     "compactions": 7,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7847996,
-      "output_tokens": 1282360,
-      "cache_read_input_tokens": 865652992,
+      "input_tokens": 7861959,
+      "output_tokens": 1294033,
+      "cache_read_input_tokens": 874711552,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2941,
-    "exec": 2610,
+    "Bash": 2956,
+    "exec": 2628,
     "wait": 111,
     "apply_patch": 41,
     "sleep": 10,
@@ -174,24 +174,24 @@
     {
       "index": 7,
       "started": "2026-12-07T20:11:00.599Z",
-      "ended": "2026-12-07T22:01:17.205Z",
+      "ended": "2026-12-07T22:06:05.452Z",
       "turns": 1,
-      "api_calls": 359,
+      "api_calls": 377,
       "usage": {
-        "input_tokens": 367530,
-        "output_tokens": 135299,
-        "cache_read_input_tokens": 102935936,
+        "input_tokens": 381493,
+        "output_tokens": 146972,
+        "cache_read_input_tokens": 111994496,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 490054
+      "peak_context_tokens": 515110
     }
   ],
   "log": {
-    "sha256": "5253a11716f7985aa6bfbb18b2aef99e6b5962102b5590cd8d09ce7aad211ff6",
-    "bytes": 47181898,
-    "lines": 21381,
-    "gzip_bytes": 9053287,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5253a11716f7985aa6bfbb18b2aef99e6b5962102b5590cd8d09ce7aad211ff6.jsonl.gz"
+    "sha256": "7108e503bf2685c586db2edaaa01b70c864c715aac05d4c545fd2b8f77ff46c0",
+    "bytes": 47433808,
+    "lines": 21526,
+    "gzip_bytes": 9094750,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/7108e503bf2685c586db2edaaa01b70c864c715aac05d4c545fd2b8f77ff46c0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5602,6 +5602,14 @@
       "summary": "Retire the candidate promotion writer and preserve its record readers",
       "body": "Release now owns the read-only inventory as well as the main update. The frozen range, historical summaries and test-workspace readers live in promotion_records. Publish uses release for an already-checkpointed revision. Replayed workflow commands, compared all six historical summaries byte for byte, and tested release, rehearsal and cross-workspace log discovery.",
       "log_sha256": "5253a11716f7985aa6bfbb18b2aef99e6b5962102b5590cd8d09ce7aad211ff6"
+    },
+    {
+      "change_id": "tzpsnvpqvwvsyyykuvsnzrqvmrlxtsot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind trace commands and workflows to five invocation-scoped services",
+      "body": "Replace the per-workflow protocols and builders and the separate keyword dependencies of all 21 commands. Repository, local state, traces, decisions and operations bind the checkout’s current overrides, including the dynamic read-only jj guard. Verified all selected suites, the workflow replay and the six historical promotion records.",
+      "log_sha256": "7108e503bf2685c586db2edaaa01b70c864c715aac05d4c545fd2b8f77ff46c0"
     }
   ],
   "logs": {
@@ -6089,6 +6097,12 @@
       "bytes": 19677958,
       "lines": 8444,
       "gzip_bytes": 3900674,
+      "url": null
+    },
+    "7108e503bf2685c586db2edaaa01b70c864c715aac05d4c545fd2b8f77ff46c0": {
+      "bytes": 47433808,
+      "lines": 21526,
+      "gzip_bytes": 9094750,
       "url": null
     },
     "71599936888eeaeb3535e44eb061477c6424b4d0438271fc9934ba770731560b": {

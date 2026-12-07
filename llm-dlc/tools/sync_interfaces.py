@@ -1,248 +1,246 @@
-"""Service contracts for the release, checkpoint and delegated review workflows.
+"""The five services used by trace commands and publication workflows.
 
-The CLI binds checkout-specific readers and writers at the point of use. Shared helper functions
-accept structural subsets so a facts lookup or a served-log upload need not depend on a CLI dispatcher.
+The CLI binds these records when it calls a command. Readers that use another checkout or
+a stand-in can replace a service without importing the command dispatcher.
 """
 from __future__ import annotations
 
 from collections.abc import Callable
 from contextlib import AbstractContextManager
-import subprocess
+from dataclasses import dataclass
 from pathlib import Path
 import re
-from typing import Protocol
-
-from measure import Perf
+import subprocess
 
 
-class Repository(Protocol):
-    REPO: Path
-
-
-class AtomicWrites(Protocol):
-    atomic_write: Callable[..., None]
-
-
-class Jujutsu(Protocol):
-    jj: Callable[..., subprocess.CompletedProcess]
-
-
-class TreeReader(Protocol):
-    tree_files: Callable
-
-
-class LogPath(Protocol):
-    log_path: Callable[[str, str], Path]
-
-
-class GitRepository(Repository, Protocol):
-    perf: Perf
-
-
-class State(Protocol):
-    STATE: Path
-
-
-class PolicyState(State, Protocol):
-    REDACTION_POLICY: int
-
-
-class WritableState(AtomicWrites, State, Protocol):
-    pass
-
-
-class WritablePolicyState(PolicyState, AtomicWrites, Protocol):
-    pass
-
-
-class AuditScope(State, Protocol):
-    full_audit: Callable[[list[str]], bool]
-
-
-class FindingIdentity(Protocol):
-    finding_id: Callable[[str, str], str]
-
-
-class CheckpointScan(GitRepository, AuditScope, Jujutsu, FindingIdentity, Protocol):
-    trace_owned: Callable[[str], bool]
-
-
-class PromotionReview(GitRepository, Protocol):
-    decision_problems: Callable
-    load_allowlist: Callable[[], dict[str, dict]]
-
-
-class StoredManifests(State, Protocol):
-    all_manifests: Callable[[], dict]
-
-
-class RepositoryJj(Repository, Jujutsu, Protocol):
+@dataclass(frozen=True)
+class Repository:
+    COMMIT_TEMPLATE: str
     JJ: str
-
-
-class RevisionReader(GitRepository, Jujutsu, Protocol):
-    pass
-
-
-class TraceHistory(GitRepository, State, Protocol):
+    REPO: Path
     TRAILER_RE: re.Pattern
-
-
-class TracedCommits(RevisionReader, Protocol):
-    TRAILER_RE: re.Pattern
-
-
-class PublishedLogs(TraceHistory, AtomicWrites, Protocol):
-    log_url: Callable[[str, str], str]
-
-
-class WorkspaceTraces(Repository, Protocol):
-    CheckCache: Callable
-    Redactor: Callable
-    TRACES: Path
+    commit_index: Callable
+    commit_message: Callable
+    commit_summary: Callable
+    conflicted_paths: Callable
+    describe_count: Callable
+    has_jj: Callable[[], bool]
+    jj: Callable[..., subprocess.CompletedProcess]
+    jj_commits: Callable
+    only_paths: Callable
+    read_only_jj: Callable[[], AbstractContextManager]
+    session_trailers: Callable
+    sha256: Callable
+    trace_owned: Callable[[str], bool]
+    tree_files: Callable
+    unbound_commits: Callable
+    uncommitted_work: Callable
+    unpublished_commits: Callable
     workspace_roots: Callable[[], list[Path]]
 
 
-class InventoryReader(PublishedLogs, Jujutsu, TreeReader, Protocol):
-    REDACTION_POLICY: int
-    TRACES: Path
-    decision_problems: Callable
-
-
-class Inventory(InventoryReader, Protocol):
-    read_only_jj: Callable[[], AbstractContextManager]
-
-
-class CheckpointReview(CheckpointScan, Protocol):
-    NEVER_REVIEWED: frozenset[str]
-    Redactor: Callable
-    _mask: Callable[[str], str]
-    decision_problems: Callable
-    read_only_jj: Callable[[], AbstractContextManager]
-
-
-class Checkpoint(CheckpointScan, AtomicWrites, TreeReader, Protocol):
-    record_bindings: Callable
-    Redactor: Callable
-    TRAILER_RE: re.Pattern
-    decision_problems: Callable
-    read_only_jj: Callable[[], AbstractContextManager]
-
-
-class DelegatedReview(WritablePolicyState, LogPath, Protocol):
-    EXTRA_REDACTIONS: Path
-    UploadRecord: Callable
-    _cmd: Callable
-    _mask: Callable[[str], str]
-    _resolve: Callable[[list[str], dict[str, dict]], tuple[dict[str, str], list[str]]]
-    all_manifests: Callable[[], dict]
-    in_agent_session: Callable[[], bool]
-    load_findings_cache: Callable[[], dict[str, dict]]
-    load_manifest: Callable[[str], dict]
-    person_at_terminal: Callable[[], bool]
-    save_manifest: Callable[[str, dict], None]
-    withdrawal_occurrence: Callable
-    without_home: Callable[[str], str]
-
-
-class Delegation(DelegatedReview, Repository, Protocol):
-    approve_delegated: Callable[[dict, list[str]], int]
-    running_session: Callable[[], str | None]
-
-
-class Rehearsal(InventoryReader, LogPath, Protocol):
-    read_only_jj: Callable[[], AbstractContextManager]
+@dataclass(frozen=True)
+class LocalState:
+    Ambiguous: type[Exception]
+    Busy: type[Exception]
+    CHECK_CACHE: Path
+    CONFIRMATION: str
     CheckCache: Callable
-    JJ: str
+    EXTRA_REDACTIONS: Path
+    HOOK_GRACE: int
+    HOOK_LOCK_WAIT: int
+    LIVE_SECONDS: int
+    Operation: Callable
+    PERF_LOG: Path
+    PLAIN_COMMIT: re.Pattern
+    REDACTION_POLICY: int
+    Redactor: Callable
+    SCAN_CACHE: Path
+    STANDING: Path
+    STATE: Path
+    ScanCache: Callable
+    run_command: Callable
+    kinds_of: Callable
+    mask: Callable[[str], str]
+    skipped: Callable
+    who: Callable
+    atomic_write: Callable[..., None]
+    current_here: Callable
+    finding_id: Callable[[str, str], str]
+    finding_key_kept: Callable
+    format_perf: Callable
+    full_audit: Callable[[list[str]], bool]
+    in_agent_session: Callable[[], bool]
+    journaled: Callable
+    literals_note: Callable
+    log: Callable
+    older_than_stamp: Callable
+    person_at_terminal: Callable[[], bool]
+    preview_caches: Callable
+    running_session: Callable[[], str | None]
+    save_previewed: Callable
+    sync_cache: Callable
+    transcript_cache: Callable
+    unkeyed_id: Callable
+    without_home: Callable[[str], str]
+    write_if_changed: Callable
+
+
+@dataclass(frozen=True)
+class Decisions:
+    ALLOWABLE_KINDS: frozenset[str]
+    ALLOWLIST: Path
+    NEVER_REVIEWED: frozenset[str]
+    REVIEWED: Path
+    decision_digest: Callable[[dict], str]
+    resolve: Callable[[list[str], dict[str, dict]], tuple[dict[str, str], list[str]]]
+    split_reason: Callable
+    value_problem: Callable
+    allowlist_problems: Callable
+    approve_delegated: Callable[[dict, list[str]], int]
+    checkpoint_review: Callable
+    commit_allowlist: Callable
+    decision_problems: Callable
+    decisions_at: Callable
+    delegated_review: Callable
+    load_allowlist: Callable[[], dict[str, dict]]
+    load_findings_cache: Callable[[], dict[str, dict]]
+    load_reviewed: Callable
+    open_escalations: Callable
+    open_findings: Callable
+    record_decisions: Callable
+    record_scan_decisions: Callable
+    rekey_allowlist: Callable
+    reviewed_problems: Callable
+    save_allowlist: Callable
+    save_reviewed: Callable
+    show_finding: Callable
+    shown_mask: Callable
+    stamp_equivalent: Callable
+    unrecorded_decisions: Callable
+
+
+@dataclass(frozen=True)
+class Traces:
+    CDN_BUCKET: str
+    CDN_DIR: str
+    CHANGES_README: Path
+    CONFLICT_MARKER_RE: re.Pattern
+    GZIP_LEVEL: int
+    INDEX: Path
+    INDEX_BEGIN: str
+    INDEX_END: str
+    METRICS_ROLLUP: Path
+    NODE: str
+    R2Client: Callable
     REHEARSAL_CHECKOUT: str
     REHEARSAL_MARK: str
-    Redactor: Callable
-    workspace_roots: Callable[[], list[Path]]
+    SCHEMA: str
+    TRACES: Path
+    TRACES_README: Path
+    UPLOADS: Path
+    UploadRecord: Callable
+    UploadStopped: type[Exception]
+    Uploader: Callable
+    WRANGLER: Path
+    adoption: Callable
+    adoption_problems: Callable
+    all_manifests: Callable[[], dict]
+    bound_metrics: Callable
+    cdn_folder: Callable[[], Path | None]
+    claude_project_dir: Callable
+    commit_logs: Callable
+    end_idle_elsewhere: Callable
+    fetch_log: Callable
+    hook_unsent: Callable
+    langfuse_config: Callable
+    langfuse_send: Callable
+    langfuse_todo: Callable
+    load_log: Callable
+    load_manifest: Callable[[str], dict]
+    log_entries: Callable
+    log_path: Callable[[str, str], Path]
+    log_url: Callable[[str, str], str]
+    loops_data_path: Callable
+    loops_page_path: Callable
+    loops_warnings: Callable
+    manifest_path: Callable[[str], Path]
+    mark_hook_unsent: Callable
+    metrics_path: Callable
+    process: Callable
+    publish: Callable
+    publish_runs: Callable
+    published_as: Callable
+    purge_url: Callable
+    real_cdn: Callable
+    record_publication: Callable
+    redacted_now: Callable
+    refresh_metrics: Callable
+    rehearsal_checkout: Callable[[], str | None]
+    rehearsal_state: Callable[[], str | None]
+    render_elsewhere: Callable
+    rendered_again: Callable
+    run_notes: Callable
+    running_transcript: Callable
+    save_manifest: Callable[[str, dict], None]
+    seal_publications: Callable
+    seal_run_records: Callable
+    seal_transcripts: Callable
+    sealed_again: Callable
+    session_state: Callable
+    session_transcripts: Callable
+    sid_of: Callable
+    splice_runs: Callable
+    standing_sessions: Callable
+    summary_path: Callable
+    transcript_of: Callable
+    transcripts_of: Callable
+    upload_jobs: Callable[[], tuple[int, int]]
+    whole_metrics: Callable
+    withdrawal_occurrence: Callable
+    withdrawn_logs: Callable[[], set[tuple[str, str]]]
+    write_index: Callable
 
 
-class ReleaseCommands(Protocol):
-    release_inventory: Callable
+@dataclass(frozen=True)
+class Operations:
+    adopt_logs: Callable
+    adopt_outside_view: Callable
+    beside: Callable
+    check_global_files: Callable
+    check_sessions: Callable
+    check_trailers: Callable
+    cmd_check: Callable
+    cmd_sync: Callable
+    hook_commit: Callable
+    hook_export: Callable
+    listed: Callable
+    note_commit_made: Callable
+    nudge_queue: Callable
+    only_report: Callable
     pilot_release: Callable[[list[str]], int]
-    read_only_jj: Callable[[], AbstractContextManager]
+    proposed_sources: Callable
+    publish_pending_logs: Callable[[dict, dict, Path], dict]
+    record_bindings: Callable
+    records_budget: Callable
     rehearse_release: Callable[[list[str]], int]
     release_facts: Callable[[list[str]], int]
+    release_inventory: Callable
     release_revision: Callable[[str, bool, str | None], int]
     render_release: Callable[[list[str]], int]
     show_release: Callable[[list[str]], int]
+    sync_beside: Callable
+    tests_gate: Callable
+    traces_into: Callable
+    usage_text: str
+    verification_layout: Callable
     without_skip_tests: Callable[[list[str]], tuple[list[str], str | None]]
 
 
-class Release(PublishedLogs, Jujutsu, TreeReader, LogPath, Protocol):
-    ALLOWLIST: Path
-    CheckCache: Callable
-    JJ: str
-    REDACTION_POLICY: int
-    REVIEWED: Path
-    Redactor: Callable
-    SCAN_CACHE: Path
-    ScanCache: Callable
-    TRACES: Path
-    cdn_folder: Callable[[], Path | None]
-    decision_problems: Callable
-    decisions_at: Callable
-    load_allowlist: Callable[[], dict[str, dict]]
-    person_at_terminal: Callable[[], bool]
-    publish_pending_logs: Callable[[dict, dict, Path], dict]
-    rehearsal_checkout: Callable[[], str | None]
-    rehearsal_state: Callable[[], str | None]
-    workspace_roots: Callable[[], list[Path]]
-
-
-class PublishLogs(WorkspaceTraces, WritablePolicyState, LogPath, Protocol):
-    CHECK_CACHE: Path
-    GZIP_LEVEL: int
-    SCAN_CACHE: Path
-    ScanCache: Callable
-    UPLOADS: Path
-    UploadRecord: Callable
-    Uploader: Callable
-    full_audit: Callable[[list[str]], bool]
-    perf: Perf
-    save_previewed: Callable
-    upload_jobs: Callable[[], tuple[int, int]]
-    withdrawn_logs: Callable[[], set[tuple[str, str]]]
-
-
-class RenderRelease(PublishedLogs, Protocol):
-    all_manifests: Callable[[], dict]
-    cmd_sync: Callable
-    manifest_path: Callable[[str], Path]
-    save_manifest: Callable[[str, dict], None]
-
-
-class PreparePromotion(WorkspaceTraces, WritableState, Jujutsu, TreeReader, Protocol):
-    JJ: str
-    TRAILER_RE: re.Pattern
-    decision_problems: Callable
-    load_allowlist: Callable[[], dict[str, dict]]
-    perf: Perf
-
-
-class ApproveDelegated(WritablePolicyState, Repository, Jujutsu, FindingIdentity, Protocol):
-    ALLOWLIST: Path
-    Redactor: Callable
-    _decision_digest: Callable[[dict], str]
-    _resolve: Callable[[list[str], dict[str, dict]], tuple[dict[str, str], list[str]]]
-    _value_problem: Callable
-    all_manifests: Callable[[], dict]
-    commit_allowlist: Callable
-    finding_key_kept: Callable
-    has_jj: Callable[[], bool]
-    load_allowlist: Callable[[], dict[str, dict]]
-    load_findings_cache: Callable[[], dict[str, dict]]
-    open_findings: Callable
-    save_allowlist: Callable
-    unkeyed_id: Callable
-
-
-class ManifestHistory(GitRepository, Protocol):
-    TRACES: Path
-
-
-class ManifestTrees(Repository, TreeReader, Protocol):
-    TRACES: Path
+@dataclass(frozen=True)
+class Services:
+    repo: Repository
+    state: LocalState
+    traces: Traces
+    decisions: Decisions
+    operations: Operations

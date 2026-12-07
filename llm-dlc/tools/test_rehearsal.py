@@ -175,7 +175,7 @@ class Rehearsal(Promotion):
         return status, out.getvalue(), err.getvalue()
 
     def record(self):
-        files = sorted(rehearsal.records(sync).glob("*.json"))
+        files = sorted(rehearsal.records(sync.services()).glob("*.json"))
         return json.loads(files[-1].read_text())
 
     def git(self, *args, repo=None):
@@ -190,8 +190,8 @@ class Rehearsal(Promotion):
         self.assertEqual((self.remote_ref("main"), self.remote_ref("develop")), (base, develop))
         tag = f"refs/tags/{promotion.tag_name(head)}"
         self.assertEqual((self.git("rev-parse", "-q", "--verify", tag), self.git("rev-parse", "-q", "--verify", tag, repo=self.remote)), ("", ""))
-        self.assertFalse(promotion.releases(sync).exists())
-        self.assertEqual(promotion._read(sync, "publications.jsonl"), [])
+        self.assertFalse(promotion.releases(sync.services()).exists())
+        self.assertEqual(promotion._read(sync.services(), "publications.jsonl"), [])
 
     @cost("tool")
     def test_a_rehearsal_promotes_on_stand_ins_from_a_clean_clone_and_leaves_the_repository_as_it_was(self):
@@ -230,9 +230,9 @@ class Rehearsal(Promotion):
         self.assertEqual(sync.manifest_path(SESSION).read_bytes(), manifest)
         self.assertIn("rehearsed: the stand-in's main went", out)
         self.assertIn("nothing here writes to origin", out)
-        self.assertEqual([r["id"] for r in promotion.pilot(sync)["rehearsals"]], [record["id"]])
+        self.assertEqual([r["id"] for r in promotion.pilot(sync.services())["rehearsals"]], [record["id"]])
         # The real promotion afterwards starts from nothing the rehearsal left: the log is still to publish.
-        self.assertEqual(promotion.inventory(sync, base, head, archive=False, test=None)["held"]["traces"], {"pending": 1})
+        self.assertEqual(promotion.inventory(sync.services(), base, head, archive=False, test=None)["held"]["traces"], {"pending": 1})
 
     @cost("tool")
     def test_a_log_withheld_in_a_workspace_here_is_not_published_by_the_rehearsal_either(self):
@@ -287,7 +287,7 @@ class Rehearsal(Promotion):
         reused = left("number-given-again", {"pid": os.getpid(), "start": "1", "keep": False})  # this process has the number, and is not it
         unknown = left("no-record", None)
         other = left("not-a-rehearsal", {"pid": gone.pid, "start": "1", "keep": False}, marked=False)
-        self.assertEqual(rehearsal.sweep(sync, where), ["killed", "number-given-again"])
+        self.assertEqual(rehearsal.sweep(sync.services(), where), ["killed", "number-given-again"])
         self.assertEqual([p.exists() for p in (killed, reused, kept, at_work, unknown, other)], [False, False, True, True, True, True])
         # A rehearsal says who runs it, sweeps as it starts, and leaves nothing of its own.
         self.traced("A slice", {"lib/b.txt": "two\n"})
@@ -313,7 +313,7 @@ class Rehearsal(Promotion):
             self.assertIn(why, err)
         self.assertEqual(self.rehearse("--rev")[0], 2)
         self.assertFalse(rehearsal.home().exists() and any(rehearsal.home().iterdir()))
-        self.assertFalse(rehearsal.records(sync).exists())
+        self.assertFalse(rehearsal.records(sync.services()).exists())
 
     @cost("tool")
     def test_a_commit_that_is_not_on_develop_is_rehearsed_and_said_not_to_be_promotable_yet(self):
@@ -343,7 +343,7 @@ class Rehearsal(Promotion):
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
                 return sync.run("release", ["--rev", head, "--skip-tests", rehearsal.SKIPPED]), err.getvalue()
         with mock.patch.dict(os.environ, stand_ins), mock.patch.object(promotion, "push", side_effect=AssertionError("pushed")):
-            self.assertIsNone(promotion.promotion_records.out_of_bounds(sync))  # this fixture's remote is a folder and its store a folder
+            self.assertIsNone(promotion.promotion_records.out_of_bounds(sync.services()))  # this fixture's remote is a folder and its store a folder
             self.git("remote", "set-url", "origin", "https://example.invalid/made-up.git")
             self.assertEqual(release(), (1, "not promoted: a rehearsal's origin is a folder on this machine, and this checkout's is not: nothing was done\n"))
             self.git("remote", "set-url", "origin", str(self.remote))

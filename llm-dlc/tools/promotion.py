@@ -30,11 +30,12 @@ promotes, and writes nothing a person did not ask for:
 it with what that promotion recorded: per commit, per job, per trace and per original, every difference named.
 It is the shadow of the writer that moves `main`: it changes nothing.
 
-The command boundary declares the services this workflow consumes in sync_interfaces.py.
+The command boundary declares the services this workflow consumes in Services.
 """
 from __future__ import annotations
 
-import sync_interfaces
+from sync_interfaces import Services
+from measure import perf
 
 from functools import partial
 import git_objects
@@ -54,6 +55,7 @@ from pathlib import Path
 
 import checkpoint
 import promotion_records
+from promotion_records import utc
 from checkpoint import DEVELOP, MAIN, REMOTE, git, have, is_ancestor, jq, remote_ref
 
 INVENTORY_SCHEMA = "itl-release-inventory/v2"
@@ -74,10 +76,6 @@ WRITER = "promotion.py/1"
 VERIFIED, ABSENT, CLAIMED, OPEN = "verified", "recorded-absent", "claimed", "open"
 
 
-def utc() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
 def qualified(sha: str) -> str:
     return f"sha256:{sha}"
 
@@ -88,11 +86,11 @@ def canonical(doc) -> bytes:
 
 # --------------------------------------------------------------------------- the facts
 
-def facts_dir(s: sync_interfaces.State) -> Path:
-    return s.STATE / "facts"
+def facts_dir(s: Services) -> Path:
+    return s.state.STATE / "facts"
 
 
-def _append(s: sync_interfaces.State, name: str, rows: list[dict]) -> None:
+def _append(s: Services, name: str, rows: list[dict]) -> None:
     if not rows:
         return
     path = facts_dir(s) / name
@@ -108,7 +106,7 @@ def _append(s: sync_interfaces.State, name: str, rows: list[dict]) -> None:
         f.write((("\n" if cut else "") + "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)).encode())
 
 
-def _read(s: sync_interfaces.State, name: str) -> list[dict]:
+def _read(s: Services, name: str) -> list[dict]:
     try:
         lines = (facts_dir(s) / name).read_text().splitlines()
     except OSError:
@@ -122,7 +120,7 @@ def _read(s: sync_interfaces.State, name: str) -> list[dict]:
     return out
 
 
-def _seal(s: sync_interfaces.State, name: str, rows: list[dict], logical: str, source: dict | None = None) -> str | None:
+def _seal(s: Services, name: str, rows: list[dict], logical: str, source: dict | None = None) -> str | None:
     """The durable copy of a batch of facts: one ordinary occurrence in the private archive. None where capture is
     off, where this machine has no archive yet (a fact never starts one, as a checkpoint's receipt does not) or
     where it cannot be opened; the lines in the state folder are then the only copy, and say so. Facts kept
@@ -134,7 +132,7 @@ def _seal(s: sync_interfaces.State, name: str, rows: list[dict], logical: str, s
         if artifacts.off() or not rows or not (artifacts.home() / "journal.sqlite").exists():
             return None
         machine = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state")) / "llm-traces"
-        if Path(s.STATE) != machine and not os.environ.get("ITL_ORIGINALS_HOME"):
+        if Path(s.state.STATE) != machine and not os.environ.get("ITL_ORIGINALS_HOME"):
             return None
         folder = facts_dir(s) / "sealing"
         folder.mkdir(parents=True, exist_ok=True)
@@ -152,7 +150,7 @@ def _seal(s: sync_interfaces.State, name: str, rows: list[dict], logical: str, s
         return None
 
 
-def record_bindings(s: sync_interfaces.TraceHistory, commits: list[str], tip: str) -> int:
+def record_bindings(s: Services, commits: list[str], tip: str) -> int:
     """Bind each commit a checkpoint just published to the trace lines it carries and the jobs whose results it
     added: written after the commit exists and is immutable, from the commit itself. Returns how many were bound."""
     known = {b["commit"] for b in _read(s, "bindings.jsonl")}
@@ -169,7 +167,7 @@ def record_bindings(s: sync_interfaces.TraceHistory, commits: list[str], tip: st
     return len(rows)
 
 
-def record_publication(s: sync_interfaces.PolicyState, session: str, sha: str, disposition: str, **detail) -> dict:
+def record_publication(s: Services, session: str, sha: str, disposition: str, **detail) -> dict:
     """One log's publication decision as it happened: `public` when its upload was verified from the served URL
     (`url`, `verified_how`), `withdrawn` with its reason and the restricted occurrence that holds the original
     (a log withheld before it was ever public included), `unpublished` when it was taken off the CDN with no
@@ -178,7 +176,7 @@ def record_publication(s: sync_interfaces.PolicyState, session: str, sha: str, d
     count what changed, sync.Uploader.sealed_again). The latest for a log stands, so one taken down is not read as
     public from the fact of its upload."""
     row = {"schema": PUBLICATION_SCHEMA, "session": session, "digest": qualified(sha), "disposition": disposition,
-           "basis": "recorded", "at": utc(), "host": socket.gethostname(), "policy": {"redaction": s.REDACTION_POLICY}, **detail}
+           "basis": "recorded", "at": utc(), "host": socket.gethostname(), "policy": {"redaction": s.state.REDACTION_POLICY}, **detail}
     _append(s, "publications.jsonl", [row])
     if disposition == "withdrawn":
         archive_follows(withdrawn={sha: str(detail.get("reason") or "withdrawn from publication")})
@@ -214,7 +212,7 @@ def archive_follows(withdrawn: dict[str, str] | None = None, refused=(), eligibl
         return 0, 0
 
 
-def record_decisions(s: sync_interfaces.PolicyState, decided: dict[tuple[str, str], str], scanner: str) -> int:
+def record_decisions(s: Services, decided: dict[tuple[str, str], str], scanner: str) -> int:
     """What the rules and the decisions in force made of each log that is not public yet, when `check` read it:
     `eligible` (nothing found, or everything found is waived by a recorded decision), `needs-a-person` (something
     no rule removes and nobody has decided on) or `refused` (something the redactor would still change). One line
@@ -226,7 +224,7 @@ def record_decisions(s: sync_interfaces.PolicyState, decided: dict[tuple[str, st
     latest = {(r.get("session"), r.get("digest"), r.get("scanner")): r.get("state") for r in _read(s, "decisions.jsonl")}
     now, host = utc(), socket.gethostname()
     rows = [{"schema": DECISION_SCHEMA, "session": sid, "digest": qualified(sha), "state": state, "scanner": scanner,
-             "policy": {"redaction": s.REDACTION_POLICY}, "at": now, "host": host}
+             "policy": {"redaction": s.state.REDACTION_POLICY}, "at": now, "host": host}
             for (sid, sha), state in sorted(decided.items()) if latest.get((sid, qualified(sha), scanner)) != state]
     _append(s, "decisions.jsonl", rows)
     refused = {sha for (_, sha), state in decided.items() if state == "refused"}
@@ -234,7 +232,7 @@ def record_decisions(s: sync_interfaces.PolicyState, decided: dict[tuple[str, st
     return len(rows)
 
 
-def decision_lag(s: sync_interfaces.StoredManifests, days: float = 7) -> dict | None:
+def decision_lag(s: Services, days: float = 7) -> dict | None:
     """From a log's sealing to its first redaction decision, for the logs sealed in the last `days`, and what waits
     for a person now. A sealed log that was already public (this checkout's manifests give its URL) has nothing to
     decide and is not counted. None on a machine with no archive journal: nothing is sealed there."""
@@ -262,7 +260,7 @@ def decision_lag(s: sync_interfaces.StoredManifests, days: float = 7) -> dict | 
             first.setdefault(key, r)
             latest[key] = r
     try:
-        manifests = s.all_manifests()
+        manifests = s.traces.all_manifests()
     except Exception:
         manifests = {}
     public = {(sid, qualified(sha)) for sid, m in manifests.items() for sha, info in (m.get("logs") or {}).items()
@@ -289,11 +287,11 @@ def decision_lag(s: sync_interfaces.StoredManifests, days: float = 7) -> dict | 
             "within_a_minute": round(sum(1 for x in took if x <= 60) / len(took), 3) if took else None, "now": states}
 
 
-def seal_publications(s: sync_interfaces.State, rows: list[dict]) -> str | None:
+def seal_publications(s: Services, rows: list[dict]) -> str | None:
     return _seal(s, "publications", rows, f"facts/publications/{utc().replace(':', '')}.json")
 
 
-def publications(s: sync_interfaces.State) -> dict[tuple[str, str], dict]:
+def publications(s: Services) -> dict[tuple[str, str], dict]:
     """The recorded decision that stands for each (session, qualified digest): the latest, except that a withdrawal
     stands over whatever was recorded after it. A log that was withdrawn is never public again under the same
     digest (a corrected log has another), so an upload that was already under way when the log was withheld, or
@@ -310,7 +308,7 @@ def publications(s: sync_interfaces.State) -> dict[tuple[str, str], dict]:
     return out
 
 
-def bindings(s: sync_interfaces.State) -> dict[str, dict]:
+def bindings(s: Services) -> dict[str, dict]:
     return {r["commit"]: r for r in _read(s, "bindings.jsonl") if r.get("schema") == BINDING_SCHEMA}
 
 
@@ -355,7 +353,7 @@ def sealed_facts(s) -> tuple[dict[str, list[dict]], dict]:
     return found, seen
 
 
-def restore_facts(s: sync_interfaces.StoredManifests, write: bool) -> dict:
+def restore_facts(s: Services, write: bool) -> dict:
     """What the archive's sealed batches hold and this machine's fact files lack, and with `write` its addition to
     them: after the state folder was lost, or on a machine that takes a promotion over from another. A binding is
     added for a commit that has none here (it is a function of the commit, whoever bound it); a publication record
@@ -367,7 +365,7 @@ def restore_facts(s: sync_interfaces.StoredManifests, write: bool) -> dict:
     withdrawal is added whatever the session: a log can be withheld before any commit names it."""
     sealed, seen = sealed_facts(s)
     bound, here = set(bindings(s)), {canonical(r) for r in _read(s, "publications.jsonl")}
-    known = set(s.all_manifests())
+    known = set(s.traces.all_manifests())
     add: dict[str, list[dict]] = {"bindings": [], "publications": []}
     for r in sealed["bindings"]:
         if r["commit"] not in bound:
@@ -395,7 +393,7 @@ def restore_facts(s: sync_interfaces.StoredManifests, write: bool) -> dict:
             "whole": whole}
 
 
-def repository(s: sync_interfaces.GitRepository) -> str:
+def repository(s: Services) -> str:
     """The remote's address without anything a URL can carry of an account: host and path."""
     r = git(s, "remote", "get-url", REMOTE)
     url = r.stdout.decode().strip() if r.returncode == 0 else ""
@@ -410,7 +408,7 @@ def repository(s: sync_interfaces.GitRepository) -> str:
 
 # --------------------------------------------------------------------------- the expected set
 
-def commit_rows(s: sync_interfaces.TraceHistory, commits: list[str]) -> list[dict]:
+def commit_rows(s: Services, commits: list[str]) -> list[dict]:
     """Each commit named, from Git: tree, parents, every trace line (digest-qualified; a line with no digest apart)
     and the jobs whose result it added."""
     out = []
@@ -424,14 +422,14 @@ def commit_rows(s: sync_interfaces.TraceHistory, commits: list[str]) -> list[dic
         for entry in r.stdout.decode(errors="replace").split("\x01")[1:]:
             sha, tree, parents, message, names = entry.split("\0", 4)
             jobs = sorted({found[0] for path in names.split() if (found := promotion_records.layout.result_id_of(path)) and found[1] == "result.json"})
-            pairs = s.TRAILER_RE.findall(message)
+            pairs = s.repo.TRAILER_RE.findall(message)
             out.append({"commit": sha, "tree": tree, "parents": parents.split(), "summary": message.strip().split("\n", 1)[0],
                         "trailers": [[sid, qualified(digest)] for sid, digest in pairs if digest],
                         "legacy_trailers": [sid for sid, digest in pairs if not digest], "jobs": jobs})
     return out
 
 
-def frozen_range(s: sync_interfaces.GitRepository, base: str, head: str) -> list[str]:
+def frozen_range(s: Services, base: str, head: str) -> list[str]:
     r = git(s, "rev-list", head, "--not", base, timeout=600)
     if r.returncode:
         raise RuntimeError(f"git rev-list: {r.stderr.decode(errors='replace').strip()[:300]}")
@@ -443,20 +441,20 @@ def frozen_range(s: sync_interfaces.GitRepository, base: str, head: str) -> list
 LISTED = ("subagent-log", "session-log")  # the logs a session's manifest lists and no trace line names
 
 
-def changed_manifests(s: sync_interfaces.ManifestHistory, base: str, head: str) -> set[str]:
+def changed_manifests(s: Services, base: str, head: str) -> set[str]:
     """The sessions whose manifest differs between the two commits' trees."""
-    r = git(s, "diff", "--name-only", "--no-renames", base, head, "--", s.TRACES.relative_to(s.REPO).as_posix() + "/", timeout=600)
+    r = git(s, "diff", "--name-only", "--no-renames", base, head, "--", s.traces.TRACES.relative_to(s.repo.REPO).as_posix() + "/", timeout=600)
     if r.returncode:
         raise RuntimeError(f"git diff: {r.stderr.decode(errors='replace').strip()[:300]}")
     return {parts[-2] for line in r.stdout.decode(errors="replace").splitlines() if (parts := line.split("/"))[-1] == "manifest.json" and len(parts) >= 2}
 
 
-def manifests_in(s: sync_interfaces.ManifestTrees, rev: str, sessions) -> tuple[dict[str, dict], list[str]]:
+def manifests_in(s: Services, rev: str, sessions) -> tuple[dict[str, dict], list[str]]:
     """(the manifests of these sessions as the commit holds them, the sessions whose manifest there is no JSON
     object). A checkpoint does not parse a manifest, so a damaged one can be on `develop`: it is named, and never
     ends the command (until 2026-12-02 one damaged manifest anywhere in the tree ended every dry run and promotion
     with a traceback)."""
-    files = s.tree_files([(rev, f"{s.TRACES.relative_to(s.REPO).as_posix()}/{sid}/manifest.json") for sid in sessions])
+    files = s.repo.tree_files([(rev, f"{s.traces.TRACES.relative_to(s.repo.REPO).as_posix()}/{sid}/manifest.json") for sid in sessions])
     out, unreadable = {}, []
     for (_, path), raw in files.items():
         if raw is None:
@@ -482,7 +480,7 @@ def named_how(t: dict) -> str:
     return f"commit {t['first_commit'][:12]} names it"
 
 
-def inventory(s: sync_interfaces.InventoryReader, base: str, head: str, manifests_at: str | None = None, archive: bool = True, test=...) -> dict:
+def inventory(s: Services, base: str, head: str, manifests_at: str | None = None, archive: bool = True, test=...) -> dict:
     """The release inventory of `ancestors(head) - ancestors(base)`. `manifests_at` is the commit whose tree's
     session manifests are read for what older records claim (a log's URL, a withdrawal): the frozen commit itself,
     or for a promotion that already landed the record commit it put on top. `test` is the passed default run that
@@ -573,7 +571,7 @@ def inventory(s: sync_interfaces.InventoryReader, base: str, head: str, manifest
                        evidence={"basis": "recorded", "kind": "publication", "at": other["at"], "how": other.get("verified_how"),
                                  "of": "the log this one was sealed again as before its upload; this one is in the private archive"})
         elif again and not other and (tagged.get((sid, again.split(":", 1)[1])) or {}).get("disposition") == "public":
-            row.update(disposition="public", bytes=CLAIMED, url=s.log_url(sid, again.split(":", 1)[1]), resealed=again,
+            row.update(disposition="public", bytes=CLAIMED, url=s.traces.log_url(sid, again.split(":", 1)[1]), resealed=again,
                        evidence={"basis": "recorded", "kind": "release tag", "tag": tagged[sid, again.split(":", 1)[1]]["tag"],
                                  "of": "the log this one was sealed again as before its upload"})
         elif again and not other and other_info and other_info.get("url"):
@@ -614,7 +612,7 @@ def inventory(s: sync_interfaces.InventoryReader, base: str, head: str, manifest
     tree = promotion_records.tree_of(s, head)
     if test is ...:
         test = promotion_records.covering(s, tree)
-    decisions = s.decision_problems(head)
+    decisions = s.decisions.decision_problems(head)
     open_items += [f"decision {d}" for d in decisions]
     doc = {
         "schema": INVENTORY_SCHEMA, "repository": repository(s), "base": base, "frozen": head, "tree": tree, "built_at": utc(),
@@ -625,7 +623,7 @@ def inventory(s: sync_interfaces.InventoryReader, base: str, head: str, manifest
                      "jobs": len({j for r in rows.values() for j in r["jobs"]}), "sessions": len(sessions)},
         "held": {"traces": _count(traces, "disposition"), "trace_bytes": _count(traces, "bytes"), "originals": _count(originals, "bytes"),
                  "originals_by_kind": orig["by_kind"], "job_gaps": len(gaps), "bindings": _count([m["binding"] for m in members], "basis")},
-        "test": {"covering_run": test, "tree": tree}, "policy": {"redaction": s.REDACTION_POLICY, "decisions_open": len(decisions)},
+        "test": {"covering_run": test, "tree": tree}, "policy": {"redaction": s.state.REDACTION_POLICY, "decisions_open": len(decisions)},
         "archive_note": orig.get("note"), "open": open_items, "closed": not open_items and test is not None,
         "members": {"commits": members, "traces": traces, "legacy_trailers": legacy, "originals": originals, "job_gaps": gaps},
     }
@@ -663,21 +661,21 @@ class Blocked(promotion_records.Blocked):
     """The release cannot go on, and why. `main` and every tag are where they were."""
 
 
-def releases(s: sync_interfaces.State) -> Path:
-    return s.STATE / "releases"
+def releases(s: Services) -> Path:
+    return s.state.STATE / "releases"
 
 
 def tag_name(commit: str) -> str:
     return TAG_PREFIX + commit
 
 
-def state_path(s: sync_interfaces.State, base: str, head: str) -> Path:
+def state_path(s: Services, base: str, head: str) -> Path:
     return releases(s) / f"{base[:12]}-{head[:12]}.json"
 
 
-def save(s: sync_interfaces.AtomicWrites, path: Path, state: dict) -> None:
+def save(s: Services, path: Path, state: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    s.atomic_write(path, json.dumps(state, indent=1) + "\n")
+    s.state.atomic_write(path, json.dumps(state, indent=1) + "\n")
 
 
 def _load(path: Path) -> dict | None:
@@ -687,7 +685,7 @@ def _load(path: Path) -> dict | None:
         return None
 
 
-def observed(s: sync_interfaces.GitRepository, tag: str) -> dict:
+def observed(s: Services, tag: str) -> dict:
     """What the remote holds now, asked of the remote: `main`, `develop`, and the tag with the commit it points at."""
     r = git(s, "ls-remote", REMOTE, f"refs/heads/{MAIN}", f"refs/heads/{DEVELOP}", f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}", timeout=60)
     if r.returncode:
@@ -697,12 +695,12 @@ def observed(s: sync_interfaces.GitRepository, tag: str) -> dict:
             "tag": refs.get(f"refs/tags/{tag}"), "tag_commit": refs.get(f"refs/tags/{tag}^{{}}") or refs.get(f"refs/tags/{tag}")}
 
 
-def log_source(s: sync_interfaces.LogPath, sid: str, sha: str, folder: Path, locations=None) -> tuple[Path | None, str]:
+def log_source(s: Services, sid: str, sha: str, folder: Path, locations=None) -> tuple[Path | None, str]:
     """(file, where it came from) for the bytes of a log a release is about to publish, with no workspace changed:
     the asking checkout's own copy, then the private archive by the digest alone (this machine's spool, then the
     store), then another workspace of this machine, which is recovery and is said to be. Each is used only when
     it holds the content of its name: the uploader checks the bytes it is about to send."""
-    own = s.log_path(sid, sha)
+    own = s.traces.log_path(sid, sha)
     if own.exists():
         return own, "this checkout"
     dest = folder / "logs" / sid / f"{sha}.jsonl.gz"
@@ -720,10 +718,10 @@ def log_source(s: sync_interfaces.LogPath, sid: str, sha: str, folder: Path, loc
     return None, "nowhere"
 
 
-def log_at_hand(s: sync_interfaces.LogPath, sid: str, sha: str, folder: Path, locations) -> bool:
+def log_at_hand(s: Services, sid: str, sha: str, folder: Path, locations) -> bool:
     """Whether log_source would find the bytes, asked without placing or fetching anything: a dry run writes nothing.
     The store is taken at the journal's word that the object was verified there."""
-    if s.log_path(sid, sha).exists() or (folder / "logs" / sid / f"{sha}.jsonl.gz").exists():
+    if s.traces.log_path(sid, sha).exists() or (folder / "logs" / sid / f"{sha}.jsonl.gz").exists():
         return True
     try:
         import artifacts
@@ -760,7 +758,7 @@ def withheld_here(s, doc: dict, locations) -> dict[tuple[str, str], dict]:
     return out
 
 
-def record_withheld(s: sync_interfaces.PolicyState, state: dict, marks: dict[tuple[str, str], dict]) -> int:
+def record_withheld(s: Services, state: dict, marks: dict[tuple[str, str], dict]) -> int:
     """Each of those marks as a fact, said to be inferred and from where: the log is then withdrawn for the inventory,
     the receipt and every reader, and is never sent."""
     rows = [record_publication(s, sid, sha, "withdrawn", reason=mark["reason"], occurrence=mark["occurrence"], basis="inferred",
@@ -770,7 +768,7 @@ def record_withheld(s: sync_interfaces.PolicyState, state: dict, marks: dict[tup
     return len(rows)
 
 
-def publish_pending(s: sync_interfaces.PublishLogs, state: dict, doc: dict, folder: Path) -> dict:
+def publish_pending(s: Services, state: dict, doc: dict, folder: Path) -> dict:
     """Publish each log the frozen commits name that is on record nowhere as public or withdrawn: the bytes already
     sealed, read under the rules and the decisions as they are now (from the detection store when these bytes were
     scanned under these rules), put where nothing is written over and verified from the served URL, through the
@@ -797,23 +795,23 @@ def publish_pending(s: sync_interfaces.PublishLogs, state: dict, doc: dict, fold
     if missing:
         raise Blocked(f"{len(missing)} log(s) of the frozen commits cannot be published:\n  " + "\n  ".join(missing[:50]))
     try:
-        redact = s.Redactor(at=state["commit"])  # the decisions the promoted commit holds, whichever checkout asks
+        redact = s.state.Redactor(at=state["commit"])  # the decisions the promoted commit holds, whichever checkout asks
     except RuntimeError as e:
         raise Blocked(f"the redaction decisions of {state['commit'][:12]} could not be read ({e}): nothing was published")
     # The caches of the state folder as it is now (a test points it elsewhere), with the machine's detection store.
-    full = s.full_audit([])  # `LLM_TRACES_FULL=1`: nothing kept is trusted, here as in `check` and `upload`, and every log is read
-    scans, checks = (s.ScanCache(redact, s.STATE / s.SCAN_CACHE.name, trusted=not full),
-                     s.CheckCache(redact, s.STATE / s.CHECK_CACHE.name, trusted=not full))
-    jobs, puts = s.upload_jobs()
+    full = s.state.full_audit([])  # `LLM_TRACES_FULL=1`: nothing kept is trusted, here as in `check` and `upload`, and every log is read
+    scans, checks = (s.state.ScanCache(redact, s.state.STATE / s.state.SCAN_CACHE.name, trusted=not full),
+                     s.state.CheckCache(redact, s.state.STATE / s.state.CHECK_CACHE.name, trusted=not full))
+    jobs, puts = s.traces.upload_jobs()
     def place(sid: str, data: bytes) -> Path:
         """Where a log sealed again before its upload is kept: beside what the release took from the archive, in no workspace."""
         dest = folder / "logs" / sid / f"{hashlib.sha256(data).hexdigest()}.jsonl.gz"
         if not dest.exists():
-            s.atomic_write(dest, gzip.compress(data, compresslevel=s.GZIP_LEVEL, mtime=0))
+            s.state.atomic_write(dest, gzip.compress(data, compresslevel=s.traces.GZIP_LEVEL, mtime=0))
         return dest
 
-    uploader = s.Uploader(redact, scans, checks, s.UploadRecord(s.STATE / s.UPLOADS.name), puts, where=lambda sid, sha: paths[sid, sha], place=place)
-    before, facts, failed = s.perf.counters.get("scan texts", 0), [], []
+    uploader = s.traces.Uploader(redact, scans, checks, s.traces.UploadRecord(s.state.STATE / s.traces.UPLOADS.name), puts, where=lambda sid, sha: paths[sid, sha], place=place)
+    before, facts, failed = perf.counters.get("scan texts", 0), [], []
     from concurrent.futures import ThreadPoolExecutor, as_completed
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         running = {pool.submit(uploader, sid, sha): (sid, sha) for sid, sha in paths}
@@ -824,7 +822,7 @@ def publish_pending(s: sync_interfaces.PublishLogs, state: dict, doc: dict, fold
             except Exception as e:
                 failed.append(f"trace {sid}/{sha}: {e}")
                 continue
-            if (sid, sha) in s.withdrawn_logs():
+            if (sid, sha) in s.traces.withdrawn_logs():
                 # Withheld while its upload was under way: the withdrawal stands, and what is on the CDN is to take down.
                 failed.append(f"trace {sid}/{sha}: it was withdrawn while it was being uploaded, and is on the CDN at {url}. "
                               f"`sync.py unpublish {sid} {sha} --reason ...` takes it down")
@@ -836,20 +834,20 @@ def publish_pending(s: sync_interfaces.PublishLogs, state: dict, doc: dict, fold
                 sha = again["sha256"]
             facts.append(record_publication(s, sid, sha, "public", url=url, verified_how="read back through the CDN and hashed",
                                             by=f"release {state['id']}"))
-    s.save_previewed(scans, checks)
+    s.state.save_previewed(scans, checks)
     seal_publications(s, facts)
-    work["published"], work["scans"] = len(facts), int(s.perf.counters.get("scan texts", 0) - before)
+    work["published"], work["scans"] = len(facts), int(perf.counters.get("scan texts", 0) - before)
     if failed:
         raise Blocked(f"{len(failed)} log(s) could not be published; what was verified is recorded, and the same command goes on from "
                       "there:\n  " + "\n  ".join(failed[:50]))
     return work
 
 
-def tests_checkout(s: sync_interfaces.RepositoryJj, head: str) -> Path:
+def tests_checkout(s: Services, head: str) -> Path:
     """The promotions' own workspace (promote.py's candidate), with its working copy on the frozen commit: where the
     default run is made when no passed run covers the tree. It holds no one's work."""
     root = promotion_records.candidate_workspace(s, head)
-    run = lambda *a: subprocess.run([s.JJ, "--quiet", *a], cwd=root, capture_output=True, text=True, timeout=1800)
+    run = lambda *a: subprocess.run([s.repo.JJ, "--quiet", *a], cwd=root, capture_output=True, text=True, timeout=1800)
     if "stale" in (run("status").stderr or ""):
         subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "unstale.py")], cwd=root, capture_output=True, timeout=600)
     changed = run("diff", "--name-only").stdout.splitlines()
@@ -866,7 +864,7 @@ def tests_checkout(s: sync_interfaces.RepositoryJj, head: str) -> Path:
     return root
 
 
-def run_default(s: sync_interfaces.RepositoryJj, head: str, log: Path) -> int:
+def run_default(s: Services, head: str, log: Path) -> int:
     """The default run on the frozen commit's tree, in the promotions' workspace and a memory cap of its own. A run
     that passes records the tree it tested (lib/tools/default_run.py), which is what the gate then reads."""
     root = tests_checkout(s, head)
@@ -883,7 +881,7 @@ def run_default(s: sync_interfaces.RepositoryJj, head: str, log: Path) -> int:
         return proc.wait()
 
 
-def gate(s: sync_interfaces.PreparePromotion, state: dict, folder: Path, skipped: str | None) -> dict:
+def gate(s: Services, state: dict, folder: Path, skipped: str | None) -> dict:
     """A passed default run must cover the frozen commit's tree: one already recorded, or one run now. The old
     writer's gate, on the tree that `main` will be: there is no generated commit whose tree it could be instead."""
     tree = state["tree"]
@@ -896,7 +894,7 @@ def gate(s: sync_interfaces.PreparePromotion, state: dict, folder: Path, skipped
     doc = {"schema": GATE_SCHEMA, "release": state["id"], "commit": state["commit"], "tree": tree, "passed": passed,
            "covering_run": record, "ran_here": ran, "exit": exit_code, "skipped": skipped if record is None else None, "at": utc()}
     (folder / "gate").mkdir(parents=True, exist_ok=True)
-    s.atomic_write(folder / "gate" / "gate.json", json.dumps(doc, indent=1) + "\n")
+    s.state.atomic_write(folder / "gate" / "gate.json", json.dumps(doc, indent=1) + "\n")
     if not passed:
         raise Blocked(f"the default run did not pass for tree {tree[:12]} (exit {exit_code}; its log is "
                       f"{folder / 'gate' / 'default-run.log'}). A default run that fails is taken up before new work")
@@ -907,7 +905,7 @@ def gate(s: sync_interfaces.PreparePromotion, state: dict, folder: Path, skipped
     return doc
 
 
-def public_receipt(s: sync_interfaces.Release, state: dict, doc: dict, gate_doc: dict, occurrence: str) -> dict:
+def public_receipt(s: Services, state: dict, doc: dict, gate_doc: dict, occurrence: str) -> dict:
     """The small record a clone can read from the tag: what moved, what was accounted for, under which policy and
     test result, and where the whole inventory is. It names no value, no private path and no credential; a trace's
     address follows from its trailer, so only the withdrawn ones are listed."""
@@ -933,10 +931,10 @@ def public_receipt(s: sync_interfaces.Release, state: dict, doc: dict, gate_doc:
                       "read": f"python3 llm-dlc/tools/artifacts.py fetch {occurrence} --to DIR" if occurrence else None},
         "test": {"passed": run is not None, "covering_run": {k: run.get(k) for k in ("tree", "when", "tally")} if run else None,
                  "ran_here": gate_doc.get("ran_here", False), "skipped": gate_doc.get("skipped")},
-        "policy": {"checkpoint": checkpoint.POLICY, "redaction": s.REDACTION_POLICY},
-        "lookup": {"trace_log": s.log_url("SESSION", "SHA256"), "of": "each `LLM-Trace: SESSION sha256:SHA256` line of the commits, unless listed as withdrawn; "
+        "policy": {"checkpoint": checkpoint.POLICY, "redaction": s.state.REDACTION_POLICY},
+        "lookup": {"trace_log": s.traces.log_url("SESSION", "SHA256"), "of": "each `LLM-Trace: SESSION sha256:SHA256` line of the commits, unless listed as withdrawn; "
                                                                         "one listed as resealed is at the address of the log named after `=`"},
-        "decided": {"at": utc(), "asked_by": "a person at a terminal" if s.person_at_terminal() else "a command without a terminal"},
+        "decided": {"at": utc(), "asked_by": "a person at a terminal" if s.state.person_at_terminal() else "a command without a terminal"},
     }
 
 
@@ -972,7 +970,7 @@ def read_receipt(message: str) -> dict | None:
     return doc if isinstance(doc, dict) and doc.get("schema") == RECEIPT_SCHEMA else None
 
 
-def receipt_problems(s: sync_interfaces.WorkspaceTraces, receipt: dict, message: str) -> list[str]:
+def receipt_problems(s: Services, receipt: dict, message: str) -> list[str]:
     """What keeps a receipt and its tag's message from becoming public: its size, a credential's field or a signed
     URL, and anything the redaction rules find in it, read as strictly as a commit's message."""
     problems = []
@@ -987,7 +985,7 @@ def receipt_problems(s: sync_interfaces.WorkspaceTraces, receipt: dict, message:
     problems += [f"it holds `{needle}`" for needle in ("x-amz-signature", "x-amz-credential", "secret_access_key", "access_key_id", "authorization")
                  if needle in text]
     try:
-        redact = s.Redactor(at=receipt["commit"])  # under the decisions the logs were published under: the commit's
+        redact = s.state.Redactor(at=receipt["commit"])  # under the decisions the logs were published under: the commit's
     except (RuntimeError, KeyError) as e:
         return problems + [f"the redaction decisions of its commit could not be read ({e}), so it was not read under them"]
     if found := checkpoint.content_kinds(s, redact, message.encode(), strict=True):
@@ -998,7 +996,7 @@ def receipt_problems(s: sync_interfaces.WorkspaceTraces, receipt: dict, message:
 
 
 
-def make_tag(s: sync_interfaces.RevisionReader, name: str, commit: str, message: str, kept: str | None = None) -> str:
+def make_tag(s: Services, name: str, commit: str, message: str, kept: str | None = None) -> str:
     """The annotated tag as an object of this repository, with no name here yet: a tag this repository has under
     `refs/tags/` is then always one the remote took (`name_tag`), and a try whose push did not land leaves nothing
     a reader could take for a record. An earlier try's object is kept when it says the same of the same commit.
@@ -1019,7 +1017,7 @@ def make_tag(s: sync_interfaces.RevisionReader, name: str, commit: str, message:
     return made
 
 
-def name_tag(s: sync_interfaces.GitRepository, name: str, tag_object: str) -> None:
+def name_tag(s: Services, name: str, tag_object: str) -> None:
     """Give the tag its name in this repository, once the remote is seen to hold exactly this object under it. A name
     left here by something else gives way: the remote's is the record."""
     if git(s, "rev-parse", "-q", "--verify", f"refs/tags/{name}").stdout.decode().strip() != tag_object:
@@ -1028,7 +1026,7 @@ def name_tag(s: sync_interfaces.GitRepository, name: str, tag_object: str) -> No
 
 
 
-def one_update(s: sync_interfaces.GitRepository, main: str) -> tuple[str, str]:
+def one_update(s: Services, main: str) -> tuple[str, str]:
     """Whether the remote takes `main` and the tag in one update, both or neither (git's `atomic`), asked before
     anything is published. The question is put by a push that could change nothing, twice over: it is a dry run,
     and the one ref it names is `main` at the commit the remote already has it at. To prepare even that, git reads
@@ -1042,10 +1040,10 @@ def one_update(s: sync_interfaces.GitRepository, main: str) -> tuple[str, str]:
                remote that cannot take the update whole, and `main` stays;
 
     with the reason in words."""
-    s.perf.count("subprocess git push --dry-run")
+    perf.count("subprocess git push --dry-run")
     env = {**os.environ, "GIT_TRACE_PACKET": "1", "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C"}
     try:
-        r = subprocess.run(["git", "-C", str(s.REPO), "push", "--dry-run", "--atomic", "--no-verify", "--no-follow-tags", REMOTE,
+        r = subprocess.run(["git", "-C", str(s.repo.REPO), "push", "--dry-run", "--atomic", "--no-verify", "--no-follow-tags", REMOTE,
                             f"{main}:refs/heads/{MAIN}"], capture_output=True, timeout=120, env=env)
     except subprocess.TimeoutExpired:
         return "refused", "it did not answer in two minutes"
@@ -1067,7 +1065,7 @@ def one_update(s: sync_interfaces.GitRepository, main: str) -> tuple[str, str]:
     return "unknown", "git showed nothing of what the remote announces to a push"
 
 
-def push(s: sync_interfaces.GitRepository, head: str, base: str, tag: str, tag_object: str, main_too: bool = True) -> tuple[bool, str, dict | None]:
+def push(s: Services, head: str, base: str, tag: str, tag_object: str, main_too: bool = True) -> tuple[bool, str, dict | None]:
     """Move the remote's `main` from BASE to exactly HEAD and create the tag, in one atomic update: both or neither.
     `main` moves only if it is still at BASE, forward only, and the tag is made only if the remote has none of that
     name; nothing is forced, and `develop` is not touched. Whatever git answered, or did not, the remote is read
@@ -1160,7 +1158,7 @@ def unblocked_cut(doc: dict, missing: set[tuple[str, str]]) -> tuple[str, int] |
     return best, covers(best)
 
 
-def review(s: sync_interfaces.Release, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, int]:
+def review(s: Services, state: dict, doc: dict, develop: str, folder: Path) -> tuple[str, int]:
     """The review view of the old writer, from the inventory: source changes by finished change, the test receipt,
     the decisions, the evidence, and what would block. Returns it with the number of blockers."""
     commits = promotion_records.frozen(s, state["base"], state["commit"])
@@ -1214,7 +1212,7 @@ def review(s: sync_interfaces.Release, state: dict, doc: dict, develop: str, fol
     # Under the rules in use on this machine now: a line another workspace wrote under other rules says nothing here
     # (until 2026-12-02 the last line stood, whichever rules wrote it, and the count of what blocks went by it).
     try:
-        scans = s.ScanCache(s.Redactor(at=state["commit"]), s.STATE / s.SCAN_CACHE.name)
+        scans = s.state.ScanCache(s.state.Redactor(at=state["commit"]), s.state.STATE / s.state.SCAN_CACHE.name)
         scanner = scans.store.scanner[:16] if scans.store else scans.fingerprint[:16]
     except Exception:
         scanner = None
@@ -1248,10 +1246,10 @@ def review(s: sync_interfaces.Release, state: dict, doc: dict, develop: str, fol
     # asking sees `check` and `review` under the checkout's.
     unread = 0
     try:
-        held, here = s.decisions_at(state["commit"]), s.decisions_at(None)
+        held, here = s.decisions.decisions_at(state["commit"]), s.decisions.decisions_at(None)
         differ = lambda a, b: sum(1 for name, entries in a.items() for fid, e in entries.items() if (b.get(name) or {}).get(fid) != e)
         line = (f"Redaction decisions are read from the commit, whichever checkout asks: its allow list approves "
-                f"{len(held.get(s.ALLOWLIST.name) or {})} value(s) and its reviewed findings hold {len(held.get(s.REVIEWED.name) or {})}.")
+                f"{len(held.get(s.decisions.ALLOWLIST.name) or {})} value(s) and its reviewed findings hold {len(held.get(s.decisions.REVIEWED.name) or {})}.")
         if only_here := differ(here, held):
             line += (f" {only_here} decision(s) in this checkout's files are not in the commit and are not in force for this promotion: "
                      "checkpoint the commit that carries them, and promote that one.")
@@ -1276,20 +1274,20 @@ def usage() -> int:
     return 2
 
 
-def cmd_release(s: sync_interfaces.ReleaseCommands, args: list[str]) -> int:
+def cmd_release(s: Services, args: list[str]) -> int:
     if args[:1] == ["inventory"]:
-        return s.release_inventory(args[1:])
+        return s.operations.release_inventory(args[1:])
     if args[:1] == ["show"]:
-        return s.show_release(args[1:])
+        return s.operations.show_release(args[1:])
     if args[:1] == ["pilot"]:
-        return s.pilot_release(args[1:])
+        return s.operations.pilot_release(args[1:])
     if args[:1] == ["render"]:
-        return s.render_release(args[1:])
+        return s.operations.render_release(args[1:])
     if args[:1] == ["facts"]:
-        return s.release_facts(args[1:])
+        return s.operations.release_facts(args[1:])
     if args[:1] == ["rehearse"]:
-        return s.rehearse_release(args[1:])
-    args, skipped = s.without_skip_tests(args)
+        return s.operations.rehearse_release(args[1:])
+    args, skipped = s.operations.without_skip_tests(args)
     for i, a in enumerate(args):
         revision = i > 0 and args[i - 1] == "--rev"
         if a.split("=", 1)[0] in checkpoint.REFUSED_ARGS or "*" in a or (":" in a and not revision and not a.startswith("--")):
@@ -1300,17 +1298,17 @@ def cmd_release(s: sync_interfaces.ReleaseCommands, args: list[str]) -> int:
     rest = [a for a in args if a != "--dry-run"]
     if len(rest) != 2 or rest[0] != "--rev":
         return usage()
-    with s.read_only_jj():
-        return s.release_revision(rest[1], dry, skipped)
+    with s.repo.read_only_jj():
+        return s.operations.release_revision(rest[1], dry, skipped)
 
 
-def _release(s: sync_interfaces.Release, rev: str, dry: bool, skipped: str | None) -> int:
+def _release(s: Services, rev: str, dry: bool, skipped: str | None) -> int:
     started = time.perf_counter()
 
     def no(why: str) -> int:
         print(f"not promoted: {why}", file=sys.stderr)
         return 1
-    if os.environ.get("ITL_REHEARSAL") or os.environ.get("LLM_TRACES_CDN") or s.rehearsal_state():
+    if os.environ.get("ITL_REHEARSAL") or os.environ.get("LLM_TRACES_CDN") or s.traces.rehearsal_state():
         if why := promotion_records.out_of_bounds(s):
             return no(why)
     try:
@@ -1334,7 +1332,7 @@ def _release(s: sync_interfaces.Release, rev: str, dry: bool, skipped: str | Non
         lock.close()
 
 
-def _asked(s: sync_interfaces.Release, target: dict, there: dict, dry: bool, skipped: str | None, started: float, no) -> int:
+def _asked(s: Services, target: dict, there: dict, dry: bool, skipped: str | None, started: float, no) -> int:
     head, main, develop = target["commit"], there["main"], there["develop"]
     if main is None:
         return no(f"{REMOTE} has no {MAIN}")
@@ -1413,7 +1411,7 @@ def _asked(s: sync_interfaces.Release, target: dict, there: dict, dry: bool, ski
     if whole:
         return no(f"{whole}. Nothing was published, tagged or pushed")
     folder.mkdir(parents=True, exist_ok=True)
-    s.atomic_write(folder / "review.md", view)
+    s.state.atomic_write(folder / "review.md", view)
     save(s, path, state)
     try:
         _cut(s, path, state, folder, skipped, started, doc)
@@ -1436,7 +1434,7 @@ def _asked(s: sync_interfaces.Release, target: dict, there: dict, dry: bool, ski
     return 0
 
 
-def _cut(s: sync_interfaces.Release, path: Path, state: dict, folder: Path, skipped: str | None, started: float, doc: dict | None = None) -> None:
+def _cut(s: Services, path: Path, state: dict, folder: Path, skipped: str | None, started: float, doc: dict | None = None) -> None:
     base, head, tag = state["base"], state["commit"], tag_name(state["commit"])
     timing, now = state.setdefault("timing_seconds", {}), {}
 
@@ -1486,7 +1484,7 @@ def _cut(s: sync_interfaces.Release, path: Path, state: dict, folder: Path, skip
         if marks := withheld_here(s, doc, promotion_records.WorkspaceLogs(s)):
             state["withheld_recorded"] = state.get("withheld_recorded", 0) + record_withheld(s, state, marks)
             doc = inventory(s, base, head, test=None)
-        work, before = step("publish", lambda: s.publish_pending_logs(state, doc, folder)), state.get("work") or {}
+        work, before = step("publish", lambda: s.operations.publish_pending_logs(state, doc, folder)), state.get("work") or {}
         # Over every try of this promotion: a log an earlier try published is counted, and is not published again.
         state["work"] = {"to_publish": before.get("to_publish", work["to_publish"]),
                          "published": before.get("published", 0) + work["published"], "scans": before.get("scans", 0) + work["scans"],
@@ -1562,7 +1560,7 @@ def _cut(s: sync_interfaces.Release, path: Path, state: dict, folder: Path, skip
     timing["total"] = round(time.perf_counter() - started, 2)  # of the command that moved `main`
     timing["eligible_cut_to_main"] = round(timing["total"] - now.get("gate", 0), 2)  # apart from the time its test run took
     save(s, path, state)
-    s.atomic_write(folder / "receipt.json", json.dumps(state, indent=1) + "\n")
+    s.state.atomic_write(folder / "receipt.json", json.dumps(state, indent=1) + "\n")
     promotion_records.seal(s, folder / "receipt.json", "release-receipt", f"releases/{state['id']}/receipt.json",
                  {"id": state["id"], "base": base, "frozen": head, "candidate": None, "tree": state["tree"]}, wait=False)
     shutil.rmtree(folder / "logs", ignore_errors=True)  # what the archive handed over to be published: it holds them
@@ -1580,7 +1578,7 @@ def _cut(s: sync_interfaces.Release, path: Path, state: dict, folder: Path, skip
 
 # --------------------------------------------------------------------------- reading a release
 
-def release_tags(s: sync_interfaces.GitRepository) -> list[dict]:
+def release_tags(s: Services) -> list[dict]:
     """Every release tag of this repository that can be a promotion's record: its name is the alpha prefix and the
     commit it points at, that commit is `main` or an earlier commit of `main` as this repository last saw the
     remote's, and its message carries a receipt for that commit under an id of the writer's form. The writer gives
@@ -1602,7 +1600,7 @@ def release_tags(s: sync_interfaces.GitRepository) -> list[dict]:
     return sorted(out, key=lambda row: row["receipt"].get("decided", {}).get("at") or "")
 
 
-def released(s: sync_interfaces.PublishedLogs) -> dict[tuple[str, str], dict]:
+def released(s: Services) -> dict[tuple[str, str], dict]:
     """What the release tags say of each log, for a reader with nothing but Git: every `LLM-Trace` line of the commits
     a release covered names a log that is public at the address its line gives, unless the receipt lists it as
     withdrawn. (session, log) -> {"tag", "disposition"}. The ranges are read once a tag and kept beside the state
@@ -1649,7 +1647,7 @@ def released(s: sync_interfaces.PublishedLogs) -> dict[tuple[str, str], dict]:
 _PUBLISHED: dict = {}
 
 
-def published_urls(s: sync_interfaces.PublishedLogs) -> dict[tuple[str, str], str]:
+def published_urls(s: Services) -> dict[tuple[str, str], str]:
     """(session, log) -> URL for every log on record as public: the reader for what a session's manifest does not
     say. Until 2026-12-02 a promotion wrote each log's URL into its manifest in a commit of its own; the writer that
     moves `main` to the commit itself writes none, and the URL of a log is read from a publication fact of this
@@ -1661,12 +1659,12 @@ def published_urls(s: sync_interfaces.PublishedLogs) -> dict[tuple[str, str], st
         stamp = (st.st_size, st.st_mtime_ns)
     except OSError:
         stamp = None
-    key = (str(s.STATE), str(s.REPO))
+    key = (str(s.state.STATE), str(s.repo.REPO))
     kept = _PUBLISHED.get(key)
     if kept and kept[0] == stamp:
         return kept[1]
     tagged = kept[2] if kept else released(s)
-    out = {pair: s.log_url(*pair) for pair, row in tagged.items() if row["disposition"] == "public"}
+    out = {pair: s.traces.log_url(*pair) for pair, row in tagged.items() if row["disposition"] == "public"}
     again = {pair: row["as"].split(":", 1)[1] for pair, row in tagged.items() if row["disposition"] == "resealed"}
     for (sid, digest), fact in publications(s).items():
         pair = (sid, digest.split(":", 1)[1])
@@ -1681,15 +1679,15 @@ def published_urls(s: sync_interfaces.PublishedLogs) -> dict[tuple[str, str], st
     return out
 
 
-def resealed(s: sync_interfaces.PublishedLogs) -> dict[tuple[str, str], str]:
+def resealed(s: Services) -> dict[tuple[str, str], str]:
     """(session, log) -> the log it was sealed again as before its upload, for every log on record as such: a
     publication fact of this machine or a release tag's receipt. The log a commit names is then public under that
     other name alone (published_urls gives its URL), and is itself in the private archive."""
     published_urls(s)
-    return _PUBLISHED[str(s.STATE), str(s.REPO)][3]
+    return _PUBLISHED[str(s.state.STATE), str(s.repo.REPO)][3]
 
 
-def latest(s: sync_interfaces.GitRepository, rev: str | None = None) -> dict | None:
+def latest(s: Services, rev: str | None = None) -> dict | None:
     """The record of the promotion that made REV `main` (default: the remote's `main` as this repository last saw
     it), from wherever that promotion left it: the release tag on the commit, or, for a promotion of the earlier
     writer, the newest summary under llm-dlc/artifacts in the commit's own tree. None when there is neither."""
@@ -1711,7 +1709,7 @@ def latest(s: sync_interfaces.GitRepository, rev: str | None = None) -> dict | N
         return None
 
 
-def cmd_show(s: sync_interfaces.GitRepository, args: list[str]) -> int:
+def cmd_show(s: Services, args: list[str]) -> int:
     """`sync.py release show [REV] [--json]`: the record of the promotion that made REV `main`."""
     as_json = "--json" in args
     args = [a for a in args if a != "--json"]
@@ -1747,7 +1745,7 @@ def cmd_show(s: sync_interfaces.GitRepository, args: list[str]) -> int:
     return 0
 
 
-def pilot(s: sync_interfaces.StoredManifests, days: float = 7) -> dict:
+def pilot(s: Services, days: float = 7) -> dict:
     """The pilot's measurements in one place: custody, redaction decisions, the cuts made by this writer, and what a
     person or an agent had to do by hand."""
     import transfers
@@ -1756,7 +1754,7 @@ def pilot(s: sync_interfaces.StoredManifests, days: float = 7) -> dict:
     took = sorted(d["timing_seconds"]["eligible_cut_to_main"] for d in done if "eligible_cut_to_main" in (d.get("timing_seconds") or {}))
     pick = lambda q: took[min(len(took) - 1, int(q * len(took)))] if took else None
     interventions = transfers.interventions(days)
-    rehearsed = [d for p in sorted((s.STATE / "rehearsals").glob("*.json")) if (d := _load(p)) and d.get("result") == "promoted on the stand-ins"]
+    rehearsed = [d for p in sorted((s.state.STATE / "rehearsals").glob("*.json")) if (d := _load(p)) and d.get("result") == "promoted on the stand-ins"]
     return {"days": days, "custody": transfers.custody(days), "redaction": decision_lag(s, days), "transfers": transfers.report(days),
             "rehearsals": [{"id": d["id"], "commits": (d.get("expected") or {}).get("commits"), "published": (d.get("work") or {}).get("published"),
                             "scans": (d.get("work") or {}).get("scans"),
@@ -1770,7 +1768,7 @@ def pilot(s: sync_interfaces.StoredManifests, days: float = 7) -> dict:
                               "attention_now": len(transfers.attention())}}
 
 
-def cmd_pilot(s: sync_interfaces.StoredManifests, args: list[str]) -> int:
+def cmd_pilot(s: Services, args: list[str]) -> int:
     as_json = "--json" in args
     args = [a for a in args if a != "--json"]
     days = float(args[1]) if len(args) == 2 and args[0] == "--days" else 7.0
@@ -1797,7 +1795,7 @@ def cmd_pilot(s: sync_interfaces.StoredManifests, args: list[str]) -> int:
     return 0
 
 
-def cmd_facts(s: sync_interfaces.StoredManifests, args: list[str]) -> int:
+def cmd_facts(s: Services, args: list[str]) -> int:
     """`sync.py release facts [--restore] [--json]`: what this machine's fact files hold beside what the archive's
     sealed batches hold. Without `--restore` it reads and says what a restore would add. With it, the records the
     files lack are added: recovery, for a person or a run's watcher, after the state folder was lost or on a machine
@@ -1837,7 +1835,7 @@ def cmd_facts(s: sync_interfaces.StoredManifests, args: list[str]) -> int:
     return 1 if doc["unreadable"] or doc["store"] or ("--restore" in args and not doc["whole"]) else 0
 
 
-def cmd_render(s: sync_interfaces.RenderRelease, args: list[str]) -> int:
+def cmd_render(s: Services, args: list[str]) -> int:
     """`sync.py release render`: bring this checkout's generated pages up to what is on record, as an ordinary
     change. Each session's manifest takes the URL of every log a publication fact or a release tag says is public,
     each release tag gets its public summary under llm-dlc/artifacts, and the summaries, the metrics, the index and
@@ -1845,11 +1843,11 @@ def cmd_render(s: sync_interfaces.RenderRelease, args: list[str]) -> int:
     a rendering job, and the release it would describe is already verified. Commit what it changed like any change."""
     if args:
         return usage()
-    urls, manifests, touched = published_urls(s), s.all_manifests(), 0
+    urls, manifests, touched = published_urls(s), s.traces.all_manifests(), 0
     for sid, m in manifests.items():
-        on_disk = json.loads(s.manifest_path(sid).read_text())
+        on_disk = json.loads(s.traces.manifest_path(sid).read_text())
         if on_disk != m:  # all_manifests read the URLs on record into it: now they are written down
-            s.save_manifest(sid, m)
+            s.traces.save_manifest(sid, m)
             touched += 1
     written = 0
     for row in release_tags(s):
@@ -1866,12 +1864,12 @@ def cmd_render(s: sync_interfaces.RenderRelease, args: list[str]) -> int:
         if problems := promotion_records.summary_problems(summary, len(text.encode())):
             print(f"not rendered: the summary of {row['tag']} is not one that may be published: " + "; ".join(problems), file=sys.stderr)
             return 1
-        path = s.REPO / rel
+        path = s.repo.REPO / rel
         if not path.exists() or path.read_text() != text:
             path.parent.mkdir(parents=True, exist_ok=True)
-            s.atomic_write(path, text)
+            s.state.atomic_write(path, text)
             written += 1
-    s.cmd_sync([])
+    s.operations.cmd_sync([])
     print(f"rendered: {touched} manifest(s) took the URLs on record ({len(urls):,} log(s) are on record as public), {written} release "
           "summary file(s) written, and the summaries, the metrics, the index and the overview were rendered. Commit it like any change")
     return 0
@@ -1955,7 +1953,7 @@ def summary(doc: dict, shadow: dict | None = None) -> str:
     return "\n".join(lines) + "\n"
 
 
-def cmd_inventory(s: sync_interfaces.Inventory, args: list[str]) -> int:
+def cmd_inventory(s: Services, args: list[str]) -> int:
     """`sync.py release inventory ...`: read-only, and it reads no working copy."""
     as_json = "--json" in args
     args = [a for a in args if a != "--json"]
@@ -1963,7 +1961,7 @@ def cmd_inventory(s: sync_interfaces.Inventory, args: list[str]) -> int:
     if len(args) % 2 or set(options) - {"--rev", "--base", "--of"} or not ({"--rev", "--of"} & set(options)):
         print("usage: sync.py release inventory (--rev REV [--base REV] | --of PROMOTION) [--json]", file=sys.stderr)
         return 2
-    with s.read_only_jj():
+    with s.repo.read_only_jj():
         try:
             shadow = old = None
             if "--of" in options:
