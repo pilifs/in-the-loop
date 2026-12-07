@@ -1,0 +1,321 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276",
+  "title": "Match released inputs for x3-ratis-1617 of the setup concurrency-transfer-10",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 7.0s, peak 57.7 MiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276.json",
+    "sha256": "d2696b873e6774d8538a1f2045b3d68936ecf91e5455243f33c480379fa1f8f6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276",
+      "title": "Match released inputs for x3-ratis-1617 of the setup concurrency-transfer-10",
+      "description": "A released-input job of the setup request verification/setups/concurrency-transfer-10/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "concurrency-transfer-10"
+        ]
+      },
+      "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+      "case": "x3-ratis-1617",
+      "batch": {
+        "id": "concurrency-transfer-10-pin",
+        "row": "released-x3-ratis-1617",
+        "work": "bb7e72765098967bdd89d2402e629c3913f511b45abf9bce3344ef067d8ea20b"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+        "at": "2026-12-06T02:39:56+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261206-023956-concurrency-transfer-pin-027311b9"
+        }
+      ],
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "match",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py released verification/setups/concurrency-transfer-10/request.json --case x3-ratis-1617 --run --out verification/setups/concurrency-transfer-10/released-x3-ratis-1617.json --inputs 66091fb6b953492b9ee0585b0ae2d5c1eb12aee17cbce92c96eef9c1dbce58a2"
+        }
+      ],
+      "outputs": [
+        "verification/setups/concurrency-transfer-10/released-x3-ratis-1617.json"
+      ]
+    }
+  },
+  "sourceCommit": "db2db2b9df160b7da55bf6d66aa464a627826991",
+  "runnerRoles": {
+    "source": "db2db2b9df160b7da55bf6d66aa464a627826991",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "e866235427070be8037689bfeabce7324cbcacaf",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "e866235427070be8037689bfeabce7324cbcacaf",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T19:54:10+00:00",
+  "finishedAt": "2026-12-07T19:54:37+00:00",
+  "wallSeconds": 27.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 543114,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "e866235427070be8037689bfeabce7324cbcacaf",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 60477440,
+    "wallSeconds": 7.0,
+    "cpuSeconds": 0.4,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "match",
+      "run": "python3 jobs/setup.py released verification/setups/concurrency-transfer-10/request.json --case x3-ratis-1617 --run --out verification/setups/concurrency-transfer-10/released-x3-ratis-1617.json --inputs 66091fb6b953492b9ee0585b0ae2d5c1eb12aee17cbce92c96eef9c1dbce58a2",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 7.012,
+      "cpuSeconds": 0.41,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 60477440,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-match.log",
+        "lines": 1,
+        "bytes": 142,
+        "sha256": "499ed8ab7c90780f991b093919bedcac3aee6157dc5290d115d90a0883dd5f58",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "matched: org.apache.ratis:ratis-server,ratis-common:3.3.1 matched (1 of 1); org.apache.ratis:ratis-server,ratis-common:3.3.0 matched (1 of 1)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/released-x3-ratis-1617.json",
+      "change": "added",
+      "bytes": 10798,
+      "sha256": "07e5c68d06f13ef6e2a22e0358c592e805a5b756f14927a0d481e909c5cec3db",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T19:57:58+00:00",
+    "applied": [
+      "verification/setups/concurrency-transfer-10/released-x3-ratis-1617.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "46ca468a2080a9543953febe6bb898c9424480a064265363d8d201c8dfb4304b",
+    "disk": {
+      "resultBytes": 36864,
+      "retainedBytes": 86016
+    }
+  },
+  "attempt": {
+    "id": "20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276.001.f84c54",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276/001-f84c54",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 19.9,
+  "declared": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/released-x3-ratis-1617.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276.001.f84c54"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 148454.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 27.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 7.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 7.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T19:52:14+00:00",
+      "announcedAt": "2026-12-07T19:53:11+00:00",
+      "seenAt": "2026-12-07T19:53:33+00:00",
+      "admittedAt": "2026-12-07T19:54:10+00:00",
+      "startedAt": "2026-12-07T19:54:10+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 57.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 22.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 37.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 116.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "20261206-023956-concurrency-transfer-pin-027311b9 has not finished",
+          "at": "2026-12-07T19:53:34+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T195437Z-467182b6450ee857",
+      "outputs": "20261207T195437Z-498505c74877dacc",
+      "diff": "20261207T195437Z-5634390a2fc7c8af"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 556045996032,
+    "peakBytes": 2988482560,
+    "endBytes": 2988482560,
+    "retainedBytes": 73728,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
