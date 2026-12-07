@@ -32522,88 +32522,88 @@
     },
     {
       "change_id": "zzqpwrzkqtstyuyptxqxxzzovqoslrnn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6c75b3b77eb8c9cfc7efd7739891dae658576e27",
+      "immutable": true,
       "summary": "Lock the concurrency-transfer-10 pins, expand all ten cases and pin their tools (verification pending)",
       "body": "The first pin job (20261206-023956-concurrency-transfer-pin-0cc27522) passed; setup.py lock composed the input lock from it (35 entries, no problems). Commons Pool's parent is signed by a key outside the batch's keys, and Flink's pins and Lucene's parent are unsigned, so those are pinned by id alone. expand then wrote the nine remaining case specs: tests-run for Commons Pool, RxJava, Hadoop, Flink and Resilience4j (and JUnit, from before), builds for Pulsar, Vert.x, Lucene and Ratis, whose landings have no test class; judgments J7-J10 record why builds is enough there. expand added Maven 3.10.0, Gradle 9.3.1/9.4.1/9.5.1/9.9.2 and JDK 11 to the tools, so the request is pinned again.",
       "log_sha256": "9ed0b5ba8d895c8e59240599d79141e292fa1ea82f38c80d406fb87762b85179"
     },
     {
       "change_id": "sotrmyolumunpzwzxuworllpwykrzrxm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "26bba0c6407ef15858c9daf26a587fd6de9fa3d7",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
       "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "9ed0b5ba8d895c8e59240599d79141e292fa1ea82f38c80d406fb87762b85179"
     },
     {
       "change_id": "tkktlpwtnmwwylkwsnuupqkxlmwtkvqp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b4d893b28ca13f30e984f96aed5d1bd310c89865",
+      "immutable": true,
       "summary": "Make the ten concurrency-transfer-10 tasks ready (verification pending)",
       "body": "The second pin job of the concurrency-transfer-10 setup (20261206-023956-concurrency-transfer-pin-0bb26033) passed, pinning the tools the case expansion added: Maven 3.10.0, Gradle 9.3.1, 9.4.1, 9.5.1 and 9.9.2, and JDK 11. jobs/setup.py lock composed the input lock again from it (41 entries, no problems). jobs/setup.py tasks then wrote one readiness operation for each case's landed-tests task, six at tests-run (Commons Pool, RxJava, Hadoop, JUnit, Flink, Resilience4j) and four at builds (Pulsar, Vert.x, Lucene, Ratis), submitted as batch concurrency-transfer-10 (ten jobs, 20261206-023956-concurrency-transfer-*). The setup page records the step. Nothing was built or fetched in the session: the jobs do that.",
       "log_sha256": "dfe91e8a1c948c80c93e6dd36006ae33275ffee44c5a1a48bb13228471812549"
     },
     {
       "change_id": "ulxvroznvmxyummntorrxoorktvmsuor",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "09276d0ab63d1cd5e980fa1fd97f7aa85dc95cce",
+      "immutable": true,
       "summary": "Queue the resolution of 10 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "9ed0b5ba8d895c8e59240599d79141e292fa1ea82f38c80d406fb87762b85179"
     },
     {
       "change_id": "uxvrrwoukotvxvnnqwnnopmsvqyzqxrp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4bfcb7cfe7005e952a42aae257fc30ae93752560",
+      "immutable": true,
       "summary": "Record the watcher's second decision on transfer-10's setup run",
       "body": "Commits D002 of single-in-the-loop-concurrency-transfer-10-setup to its decision record: the watcher's stop at 17:13Z, when the cycle's only open job (pin job 20261206-023956-concurrency-transfer-pin-0bb26033) had already been collected on the line, so that landing and restarting the run would let it see the result. The answer had been appended to the record in the default working copy but was left uncommitted when the run landed, so the line's rendered decision page listed D002 while its record held only D001, and the setup's commit check reported that as an error. The page already shows D002, so nothing is re-rendered.",
       "log_sha256": "20082f1c4501a5c7a6fa2f7d76914b9b2270005d124c3d9b2ac54e11a9206ced"
     },
     {
       "change_id": "wqqusnlmvwxrkuyvkprwrkqkyurquuso",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "64f313009c4150c7cb6dad46e96ad87354542d93",
+      "immutable": true,
       "summary": "Record the watcher's third decision on transfer-10's setup run",
       "body": "Commits D003 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 17:35Z, when all that was left for the setup was to act on its ten readiness jobs (batch concurrency-transfer-10). Committed at once so that the record and the rendered page stay in step on the line.",
       "log_sha256": "e9c1775b39651d201edff6cd70b14c50ac4256fb2b4671c58e001108b6450538"
     },
     {
       "change_id": "sqxvnnyttulsyzqkutnppmmvnzkwoqxp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f4775505561e59e734ddde880f38839d69fa0a6e",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261207-173201-resolve-115f3a491c55-t3-rxjava-8405-buil: failed: 1 failed step(s) in 1m51s, peak 1.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "5000a6f7a26554831fdce51a75a1097847b6630062b3d04085ea0d44109d0c82"
     },
     {
       "change_id": "zqwpkkyxqnvuzxvznzrtosnyvmuvxkox",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4fefcc275eefc65664e305dd72d1df1896e6214a",
+      "immutable": true,
       "summary": "Record verification results for 5 job(s)",
       "body": "Outputs applied for 4 of the 5 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e: passed: 3 passed step(s) in 3m58s, peak 2.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261207-173201-resolve-0d50af0c2848-t4-hadoop-8518-buil: passed: 1 passed step(s) in 9m34s, peak 3.3 GiB (estimated 30m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261207-173201-resolve-1a72b5b98efb-t6-junit-6261-build: passed: 1 passed step(s) in 12m58s, peak 8.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452: passed: 1 passed step(s) in 9m06s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build: failed: 1 failed step(s) in 11.1s, peak 785.4 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "d6cdf528ad89bd6d9bac6b0657959577dba474166b70b53a7f189fcda0a89e16"
     },
     {
       "change_id": "yrlpoosotrmrwxrqmnuukpnvrmyorzum",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5a8bc797c2fe0c8be0bd0845147256d3a8384c9e",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-173201-resolve-8907c68e197d-x4-resilience4j-250: passed: 1 passed step(s) in 3m06s, peak 2.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "27a1b8f653c8acfde6581d87ecc39d9eddcbc6bd61983bbd63eff372e61bdc80"
     },
     {
       "change_id": "rlmopttozklxknorymnrptoqrsmwzrnr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "03ea0234dbb8854256c075b6862c6ec2327e200d",
+      "immutable": true,
       "summary": "Record verification results for 9 job(s)",
       "body": "Outputs applied for 7 of the 9 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8: passed: 3 passed step(s) in 7m28s, peak 734.7 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2: passed: 3 passed step(s) in 4m00s, peak 3.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172: passed: 3 passed step(s) in 9m47s, peak 6.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78: passed: 3 passed step(s) in 2m18s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1: passed: 3 passed step(s) in 1m56s, peak 1.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261207-173201-resolve-9552c2c0497a-t2-pulsar-25988-bui: passed: 1 passed step(s) in 8m56s, peak 5.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-9e0bd7cbd53e-x3-ratis-1617-build: failed: 1 failed step(s) in 31.6s, peak 590.1 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261207-173201-resolve-cbd4a2699cf0-x1-flink-29386-buil: failed: 1 failed step(s) in 1m27s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261207-173201-resolve-ec3cd824651f-x2-lucene-15590-bui: passed: 1 passed step(s) in 4m18s, peak 3.6 GiB (estimated 1h00m, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "a38455fa273bed85ef1ff9df9b58043bd4c00e175b9484bac476ac31d8219bdd"
     },
     {
       "change_id": "yspkruyrsyuqlsqylwsmmqroqorpswvu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e531dcd29821151c188c37c86372d359dd3d2b02",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
       "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "dfe91e8a1c948c80c93e6dd36006ae33275ffee44c5a1a48bb13228471812549"
