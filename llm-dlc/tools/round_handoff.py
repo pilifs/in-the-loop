@@ -1108,7 +1108,7 @@ def resume_text(q, root: Path, entry: dict, cont: str, fresh: dict | None = None
             f"({counts}).{said} Its results are in `{settled['summary']}`, and the receipt behind them is `{settled['results']}` (seal "
             f"`{settled['sealSha256'][:12]}`). Read them first. You declared the round to decide this: {state.get('decision')}\n\n"
             f"This is phase {rounds.phase_number(entry)} of the brief. The round's first attempts are sealed: a repeat of one is "
-            f"another assessment, declared as a `reassessment` that names it. When you declare the next round "
+            f"another assessment, declared as a `reassessment` that names it. If the brief calls for another delegated round "
             f"(`python3 llm-dlc/tools/brief_queue.py delegate FILE`), commit, say which round waits, and end your turn; when "
             f"the brief's stopping point is reached, say so.\n\n")
     curation = q.fork_curation(root, entry, waits["round"]) if hasattr(q, "fork_curation") else None

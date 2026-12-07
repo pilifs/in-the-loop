@@ -22,7 +22,9 @@ Setup artifact manifests can include a `members` map of ZIP names to SHA-256s of
 
 ## A brief that delegates rounds
 
-A product brief that needs proofs of pull requests does not run them itself and does not ask to be requeued. Its run is the campaign's evaluator: it commits its work, declares one finite round, and ends its turn. The watcher lands the run, the line produces each review, and the same brief is started again, once, with the round's results. One round is declared at a time, since what a round shows decides the next.
+During product development, the domain session implements the change and proves its PR examples in the same run. Use the prepared comparison and setup receipts, register claims and controls before measurement, submit jobs, and publish the requested evidence. The session can work on another obligation while those jobs run and return to the first after compaction. Request missing preparation through the setup procedure. Brief writing and setup keep their own handoffs.
+
+For a campaign commissioned to use separate evaluators, the product run is the campaign's evaluator: it commits its work, declares one finite round, and ends its turn. The watcher lands the run, the line produces each review, and the same brief is started again, once, with the round's results. One round is declared at a time, since what a round shows decides the next.
 
 Write the round as a JSON file and stage it from your run's own workspace:
 
