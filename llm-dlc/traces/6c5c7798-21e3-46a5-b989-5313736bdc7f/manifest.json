@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T08:01:56.339Z",
-  "duration_seconds": 1866870,
+  "ended": "2026-12-07T08:10:46.570Z",
+  "duration_seconds": 1867400,
   "stats": {
-    "turns": 3196,
-    "api_calls": 13759,
-    "tool_calls": 12046,
+    "turns": 3197,
+    "api_calls": 13765,
+    "tool_calls": 12052,
     "tool_errors": 128,
     "compactions": 32,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 34266,
-      "output_tokens": 5471451,
-      "cache_read_input_tokens": 4453271681,
-      "cache_creation_input_tokens": 18845015
+      "input_tokens": 34280,
+      "output_tokens": 5473918,
+      "cache_read_input_tokens": 4454858336,
+      "cache_creation_input_tokens": 18849525
     }
   },
   "tools": {
-    "Bash": 11521,
-    "SendMessage": 267,
+    "Bash": 11526,
+    "SendMessage": 268,
     "Edit": 80,
     "ToolSearch": 40,
     "Read": 36,
@@ -552,24 +552,24 @@
     {
       "index": 32,
       "started": "2026-12-06T20:47:06.517Z",
-      "ended": "2026-12-07T08:01:56.339Z",
-      "turns": 15,
-      "api_calls": 141,
+      "ended": "2026-12-07T08:10:46.570Z",
+      "turns": 16,
+      "api_calls": 147,
       "usage": {
-        "input_tokens": 318,
-        "output_tokens": 56158,
-        "cache_read_input_tokens": 25046714,
-        "cache_creation_input_tokens": 247099
+        "input_tokens": 332,
+        "output_tokens": 58625,
+        "cache_read_input_tokens": 26633369,
+        "cache_creation_input_tokens": 251609
       },
-      "peak_context_tokens": 262793
+      "peak_context_tokens": 267301
     }
   ],
   "log": {
-    "sha256": "e53d010878c5aff8228dedd32add9f79996218dde80e6324fd445dc0b7cf3a9b",
-    "bytes": 212515190,
-    "lines": 123460,
-    "gzip_bytes": 33577134,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e53d010878c5aff8228dedd32add9f79996218dde80e6324fd445dc0b7cf3a9b.jsonl.gz"
+    "sha256": "b65b5a612728ac51a15a74df9bd088fa7fdaa123544e2b3db5676ba664800e55",
+    "bytes": 212640714,
+    "lines": 123518,
+    "gzip_bytes": 33602804,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b65b5a612728ac51a15a74df9bd088fa7fdaa123544e2b3db5676ba664800e55.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -35260,6 +35260,22 @@
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-e08e8f2d47ce-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "e53d010878c5aff8228dedd32add9f79996218dde80e6324fd445dc0b7cf3a9b"
+    },
+    {
+      "change_id": "ntoooswkrxqyouptzuzqkqlqllprvqpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up pr-jackson-core-1825-e08e8f2d47ce-brief from the existing project request",
+      "body": "The setup phase of the Jackson Core #1825 two-release brief (assessment pool-link-coverage-6) reuses the project setup request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json, case pr-1825, and its offline receipts, as the brief and its comparison (setup.created: false) name. No job was submitted and nothing in the request's folder changed. check accepts the request; expand reads it for pool-link-coverage-6, changes nothing and finds no plan task missing; the brief's routing file is byte-identical (476bf4a1) to the one the request records. The caller-runtime receipt still names both original JARs (parent 81dd264f, fix f24ef139) and the pinned Temurin 21.0.13+9 tree, and readiness.py entries checks all three receipts' lists on this machine. setup.py record --into wrote the page's Setup record: 3 tasks asked, 3 ready (caller-runtime at builds, landed-tests at tests-run with 24 tests, rebuilt-inputs at builds), none withheld, plan complete, exit 0.",
+      "log_sha256": "b65b5a612728ac51a15a74df9bd088fa7fdaa123544e2b3db5676ba664800e55"
+    },
+    {
+      "change_id": "xqrmpvpyvplvtklrvkvwsrlmluzwxkzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1825-e08e8f2d47ce-brief-setup into the line",
+      "body": "The single-agent run pr-jackson-core-1825-e08e8f2d47ce-brief-setup (session cdfafdd7-babe-4f17-97cb-5ca5be80b840) worked in the workspace proof-line-a45490333abd72d489 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "b65b5a612728ac51a15a74df9bd088fa7fdaa123544e2b3db5676ba664800e55"
     }
   ],
   "logs": {
@@ -44878,6 +44894,12 @@
       "lines": 91938,
       "gzip_bytes": 24003268,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/b64e256ada9dc1cee69daa403facf90ddb2f0c2869bc0a0436f65395626e8c7e.jsonl.gz"
+    },
+    "b65b5a612728ac51a15a74df9bd088fa7fdaa123544e2b3db5676ba664800e55": {
+      "bytes": 212640714,
+      "lines": 123518,
+      "gzip_bytes": 33602804,
+      "url": null
     },
     "b65d9d36f2208130d3bec4934ac0ff3ce1b5597b6af8459d76fc262f4c96c491": {
       "bytes": 208091180,
