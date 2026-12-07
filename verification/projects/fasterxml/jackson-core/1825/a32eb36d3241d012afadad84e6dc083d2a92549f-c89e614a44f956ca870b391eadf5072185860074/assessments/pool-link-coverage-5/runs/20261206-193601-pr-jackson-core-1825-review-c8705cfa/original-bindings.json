@@ -1,0 +1,162 @@
+{
+  "classSha256": {
+    "parent": "369b60c43617e05c52700a90cd6fbbb5a0725cd8f580a9b906d774ba457a85a1",
+    "fix": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5"
+  },
+  "launchOrder": {
+    "fix": [
+      {
+        "file": "fix/jackson-core-3.3.1-SNAPSHOT.jar",
+        "role": "original",
+        "sha256": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+      },
+      {
+        "file": "dependencies/fastdoubleparser-2.0.1.jar",
+        "role": "dependency",
+        "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+      }
+    ],
+    "parent": [
+      {
+        "file": "parent/jackson-core-3.3.1-SNAPSHOT.jar",
+        "role": "original",
+        "sha256": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+      },
+      {
+        "file": "dependencies/fastdoubleparser-2.0.1.jar",
+        "role": "dependency",
+        "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+      }
+    ]
+  },
+  "jdk": {
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "bootstrapSha256": "f261f57ac928404643052ad39233e1f4ecdf49fd02a6a24a816a17163073fc39",
+  "accessors": {
+    "compareAndSet": {
+      "owner": "java/lang/invoke/VarHandleReferences$Array",
+      "method": "compareAndSet",
+      "descriptor": "(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z",
+      "code_sha256": "4dccb597ed92f7ce8355b8c55a9b73e40aaa9085b4a32d5c147acddd203582b5",
+      "pc": 67,
+      "following": 70,
+      "opcode": 182,
+      "member": [
+        "jdk/internal/misc/Unsafe",
+        "compareAndSetReference",
+        "(Ljava/lang/Object;JLjava/lang/Object;Ljava/lang/Object;)Z"
+      ],
+      "class_sha256": "87d424aff87acdc9430e29e28126e134d150fcc4ea861137de9cd6f2c1c20a69"
+    },
+    "getAndSet": {
+      "owner": "java/lang/invoke/VarHandleReferences$Array",
+      "method": "getAndSet",
+      "descriptor": "(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;)Ljava/lang/Object;",
+      "code_sha256": "c98f634e6d3a94a11cf14328837ba3f18e4200d1a8127127a32aff98214953ea",
+      "pc": 57,
+      "following": 60,
+      "opcode": 182,
+      "member": [
+        "jdk/internal/misc/Unsafe",
+        "getAndSetReference",
+        "(Ljava/lang/Object;JLjava/lang/Object;)Ljava/lang/Object;"
+      ],
+      "class_sha256": "87d424aff87acdc9430e29e28126e134d150fcc4ea861137de9cd6f2c1c20a69"
+    }
+  },
+  "classInstructions": [
+    {
+      "owner": "tools/jackson/core/util/BufferRecycler",
+      "method": "releaseToPool",
+      "descriptor": "()V",
+      "code_sha256": "ff20b6398a13e4a7250aa85bc745c14c010139c2ecdac9873aa8a39caf0a796a",
+      "pc": 12,
+      "following": 15,
+      "opcode": 182,
+      "member": [
+        "java/lang/invoke/VarHandle",
+        "getAndSet",
+        "([Ljava/lang/Object;ILjava/lang/Object;)Ltools/jackson/core/util/RecyclerPool;"
+      ],
+      "class_sha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5"
+    },
+    {
+      "owner": "tools/jackson/core/util/BufferRecycler",
+      "method": "releaseToPool",
+      "descriptor": "()V",
+      "code_sha256": "ff20b6398a13e4a7250aa85bc745c14c010139c2ecdac9873aa8a39caf0a796a",
+      "pc": 15,
+      "following": 16,
+      "opcode": 76,
+      "member": null,
+      "class_sha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5"
+    },
+    {
+      "owner": "tools/jackson/core/util/BufferRecycler",
+      "method": "releaseToPool",
+      "descriptor": "()V",
+      "code_sha256": "ff20b6398a13e4a7250aa85bc745c14c010139c2ecdac9873aa8a39caf0a796a",
+      "pc": 16,
+      "following": 17,
+      "opcode": 43,
+      "member": null,
+      "class_sha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5"
+    },
+    {
+      "owner": "tools/jackson/core/util/BufferRecycler",
+      "method": "withPool",
+      "descriptor": "(Ltools/jackson/core/util/RecyclerPool;)Ltools/jackson/core/util/BufferRecycler;",
+      "code_sha256": "d62a9269bab26c2e152d19a623437e2a04a40575b6f7e1d9699b62b9bbc36189",
+      "pc": 18,
+      "following": 21,
+      "opcode": 182,
+      "member": [
+        "java/lang/invoke/VarHandle",
+        "compareAndSet",
+        "([Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z"
+      ],
+      "class_sha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5"
+    },
+    {
+      "owner": "tools/jackson/core/util/BufferRecycler",
+      "method": "withPool",
+      "descriptor": "(Ltools/jackson/core/util/RecyclerPool;)Ltools/jackson/core/util/BufferRecycler;",
+      "code_sha256": "d62a9269bab26c2e152d19a623437e2a04a40575b6f7e1d9699b62b9bbc36189",
+      "pc": 21,
+      "following": 24,
+      "opcode": 154,
+      "member": null,
+      "class_sha256": "83e1d794db03ea9ee86bd9efc7a4947108069e2c579f3963817ec7c2b62098e5"
+    }
+  ],
+  "jvmCoordinates": {
+    "handleClass": "java.lang.invoke.VarHandleReferences$Array",
+    "exchangeType": "([Ljava/lang/Object;ILjava/lang/Object;)Ljava/lang/Object;",
+    "arrayType": "[Ljava.lang.Object;",
+    "length": "73",
+    "index": "32",
+    "linkedIdentical": "true",
+    "priorIsA": "true",
+    "sameArgument": "true",
+    "sameArray": "true",
+    "sameIndex": "true",
+    "nullAtEntry": "true",
+    "linkedAtEntry": "false",
+    "dispatchBci": "22",
+    "entriesOnA": "1",
+    "nullAtReturn": "true"
+  },
+  "qualifiedExchange": {
+    "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2/runs/20261206-041120-pr-jackson-core-1825-review-f4f464eb/receipts/q7-fix/20261206T052030Z-52b66455/result.json",
+    "sha256": "b25e20f02c91e7d33e63b19974bdc19a60e0330cf57fadfc19f452b0e49785e4"
+  },
+  "firstOutside": {
+    "release": "PC 16 loads local 1",
+    "link": "PC 21 branches on CAS success"
+  },
+  "returnClassesSha256": "01d86a23f036ccf1e8ba1cdaa2a4b18d466a7629777441102378ca92e4400507",
+  "loaderObservationSha256": "156a3626f5840cfd711ec47e382cd7a14809e26f432f6e8a4e8c59f57787d664"
+}

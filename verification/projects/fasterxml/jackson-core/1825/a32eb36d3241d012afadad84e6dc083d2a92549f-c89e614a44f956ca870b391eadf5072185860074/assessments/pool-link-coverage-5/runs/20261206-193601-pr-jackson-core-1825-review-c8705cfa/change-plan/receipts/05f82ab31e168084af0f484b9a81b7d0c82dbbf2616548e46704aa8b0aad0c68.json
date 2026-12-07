@@ -1,0 +1,187 @@
+{
+  "entry": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "observer": "Use Q1's schedule and change the second link argument from B to the identical A. Mark the first successful installation. Keep both named pool objects, actor identities and drain.",
+  "domainBasis": "Reinstalling an identical pool creates a fresh right to one callback. The release actor's saved value and the intervening successful installation distinguish the two in the original instruction trace.",
+  "cases": [
+    {
+      "args": [
+        "q5"
+      ],
+      "expected": {
+        "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+      }
+    }
+  ],
+  "operandScope": "runtime",
+  "probeSha256": "050783500b9be8266c4717752cff71953963fb944236701fffc66c7c3a305f60",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "tracerSha256": "826fcac62a9eedf21db2664554950694cf625cc09a9c2e23114e5be43161233b",
+  "lookupSha256": "f5a634f898e0d9a267a7649c0e218de8a4d0c2a06790ca9ff02bcfd58fd39642",
+  "jdk": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "sides": {
+    "old": {
+      "commit": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+      "sourceSha256": "887ad425eebb03a9cb04c7b7014ef6dc3c6e8f2d0af245ab69e459e05c857d58",
+      "callerClassSha256": "01942982881bebeee0b1e8762059a1f9c7529aca391ed67ad68c9e77214ab438",
+      "classpath": [
+        "12a52e5faf5f2f655d0826e0254141f07e6ff0e10db1e36b339db26bf454cf65",
+        "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee",
+        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+      ],
+      "dependency": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "12a52e5faf5f2f655d0826e0254141f07e6ff0e10db1e36b339db26bf454cf65",
+      "clientArtifactSha256": "12a52e5faf5f2f655d0826e0254141f07e6ff0e10db1e36b339db26bf454cf65",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "2d4bdb7c6ba7a2c7894146cfce5afe2aea419479dc2f2a504c9b94d2198b5c74",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+            },
+            {
+              "return": "link=ISE|L:A(r,false)|drain=[]|end=false"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "tools.jackson.core.util.BufferRecycler",
+        "tools.jackson.core.util.RecyclerPool",
+        "tools.jackson.core.util.RecyclerPool$WithPool"
+      ]
+    },
+    "new": {
+      "commit": "c89e614a44f956ca870b391eadf5072185860074",
+      "sourceSha256": "887ad425eebb03a9cb04c7b7014ef6dc3c6e8f2d0af245ab69e459e05c857d58",
+      "callerClassSha256": "01942982881bebeee0b1e8762059a1f9c7529aca391ed67ad68c9e77214ab438",
+      "classpath": [
+        "12a52e5faf5f2f655d0826e0254141f07e6ff0e10db1e36b339db26bf454cf65",
+        "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa",
+        "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1"
+      ],
+      "dependency": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa",
+      "clientIndex": 0,
+      "dependencyIndex": 1,
+      "entryProviderIndex": 0,
+      "entryArtifactSha256": "12a52e5faf5f2f655d0826e0254141f07e6ff0e10db1e36b339db26bf454cf65",
+      "clientArtifactSha256": "12a52e5faf5f2f655d0826e0254141f07e6ff0e10db1e36b339db26bf454cf65",
+      "preparation": "Same compiled project caller and the registered original runtime for this revision.",
+      "compiledClasses": null,
+      "resources": null,
+      "entryBinding": "89e65908d5ae736b92236259a4e97a5e91c6aff32ade89e3210942b6e95b17aa",
+      "trials": [
+        {
+          "input": 0,
+          "qualifiedMethodEntries": 2,
+          "observations": [
+            {
+              "return": "link=r|L:A(r,true)|drain=A(r,false)|end=false"
+            },
+            {
+              "return": "link=r|L:A(r,true)|drain=A(r,false)|end=false"
+            }
+          ],
+          "entryInvocations": [
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            },
+            {
+              "observerCodeIndex": 1,
+              "dispatchedTo": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "implementation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+              "receiver": "static"
+            }
+          ],
+          "changedBodyChains": [
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ],
+            [
+              [
+                "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            ]
+          ],
+          "loadedUpgradeOnEachReplay": true
+        }
+      ],
+      "loadedDependencyClasses": [
+        "tools.jackson.core.util.BufferRecycler",
+        "tools.jackson.core.util.RecyclerPool",
+        "tools.jackson.core.util.RecyclerPool$WithPool"
+      ]
+    }
+  },
+  "status": "changed",
+  "originalFixtures": [],
+  "runtimeCompanions": [],
+  "observerInvocation": {
+    "declaration": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+    "codeIndices": [
+      1
+    ]
+  },
+  "workingDirectory": ".",
+  "originalInvocation": "PublicCaller#observe([Ljava/lang/String;)Ljava/lang/String;",
+  "invocationVia": null,
+  "probeClasses": {
+    "UpgradeClassLookup": "3a80b6fa2f6cfcac11cf16a408ecb89aea122e83907156708124874392aca0da",
+    "UpgradeObservation": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+    "UpgradeProbe": "4aad22263510f5dd43f39f68a9fde6c42ff2e64f1b852c62c43aeba3b508d1b5",
+    "UpgradeTrace$CheckedReplay": "3f849e05e156990690a1d01f114a8fcba77a92dcc0a2592da9df55ec49bd8919",
+    "UpgradeTrace$NumericInputs": "42d92cf63213c538fe3ecb54b368d0b99e3ce4666b1651f086f3b683ee572e6d",
+    "UpgradeTrace$PublicActions": "8eac2d40b20401296839c0a9c700ce3d1e8faddfc05781ca81318c00c2bf422f",
+    "UpgradeTrace": "e17a5337fef824350875cb910c111619d9f52f73d850862a31a0fcf852310024"
+  },
+  "differences": [
+    0
+  ],
+  "oldOracleDisagreements": [],
+  "elapsedSeconds": 7.312
+}
