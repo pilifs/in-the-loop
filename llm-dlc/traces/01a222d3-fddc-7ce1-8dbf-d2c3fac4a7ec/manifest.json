@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T20:19:55.509Z",
-  "duration_seconds": 794045,
+  "ended": "2026-12-07T20:21:06.280Z",
+  "duration_seconds": 794116,
   "stats": {
     "turns": 74,
-    "api_calls": 2519,
-    "tool_calls": 5172,
+    "api_calls": 2526,
+    "tool_calls": 5185,
     "tool_errors": 145,
     "compactions": 7,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7620461,
-      "output_tokens": 1166287,
-      "cache_read_input_tokens": 768329856,
+      "input_tokens": 7626508,
+      "output_tokens": 1168791,
+      "cache_read_input_tokens": 769543296,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2700,
-    "exec": 2335,
+    "Bash": 2706,
+    "exec": 2342,
     "wait": 74,
     "apply_patch": 41,
     "sleep": 10,
@@ -174,24 +174,24 @@
     {
       "index": 7,
       "started": "2026-12-07T20:11:00.599Z",
-      "ended": "2026-12-07T20:19:55.509Z",
+      "ended": "2026-12-07T20:21:06.280Z",
       "turns": 0,
-      "api_calls": 46,
+      "api_calls": 53,
       "usage": {
-        "input_tokens": 139995,
-        "output_tokens": 19226,
-        "cache_read_input_tokens": 5612800,
+        "input_tokens": 146042,
+        "output_tokens": 21730,
+        "cache_read_input_tokens": 6826240,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 169380
+      "peak_context_tokens": 177373
     }
   ],
   "log": {
-    "sha256": "894609f5a136c8273b550444e6fa24ec050b3a89edbd41fa505bcd5f21939cff",
-    "bytes": 43646297,
-    "lines": 19085,
-    "gzip_bytes": 8483472,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/894609f5a136c8273b550444e6fa24ec050b3a89edbd41fa505bcd5f21939cff.jsonl.gz"
+    "sha256": "72f913bd4de3059474c660f556dcfb1f04067ff9b0de72b9a9fea96a8ccec262",
+    "bytes": 43744607,
+    "lines": 19139,
+    "gzip_bytes": 8498614,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/72f913bd4de3059474c660f556dcfb1f04067ff9b0de72b9a9fea96a8ccec262.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5378,6 +5378,14 @@
       "summary": "Record the watcher's last decision on transfer-10's setup run",
       "body": "Commits D010 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 20:17Z, when the setup was complete (11 tasks ready, Flink and Ratis's fix withheld by the user's decision), so that the queue lands it and starts the domain phase.",
       "log_sha256": "894609f5a136c8273b550444e6fa24ec050b3a89edbd41fa505bcd5f21939cff"
+    },
+    {
+      "change_id": "qpqxqtnruwuwwlyuovxwulsknkzwtnmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of in-the-loop-concurrency-transfer-10 into its brief",
+      "body": "The setup run in-the-loop-concurrency-transfer-10-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md and ~/code/scripts/analysis/in-the-loop-concurrency-transfer-10-brief.md, for the domain agent.",
+      "log_sha256": "72f913bd4de3059474c660f556dcfb1f04067ff9b0de72b9a9fea96a8ccec262"
     }
   ],
   "logs": {
@@ -5610,9 +5618,9 @@
       "url": null
     },
     "3bcc91fd9ff0a55be10a1813411a2aaebfdf79c308e6422ecf5e9a4b1231e878": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 43580269,
+      "lines": 19031,
+      "gzip_bytes": 8474706,
       "url": null
     },
     "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b": {
@@ -5823,6 +5831,12 @@
       "bytes": 23057441,
       "lines": 9340,
       "gzip_bytes": 4695390,
+      "url": null
+    },
+    "72f913bd4de3059474c660f556dcfb1f04067ff9b0de72b9a9fea96a8ccec262": {
+      "bytes": 43744607,
+      "lines": 19139,
+      "gzip_bytes": 8498614,
       "url": null
     },
     "73655ca1436833afb81e4a906ee1b643fe97a5c31f6c68bdf3ca1a3502fb42ac": {
