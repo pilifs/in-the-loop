@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T10:30:17.046Z",
-  "duration_seconds": 758667,
+  "ended": "2026-12-07T10:49:57.306Z",
+  "duration_seconds": 759847,
   "stats": {
-    "turns": 56,
-    "api_calls": 1205,
-    "tool_calls": 2429,
-    "tool_errors": 58,
+    "turns": 58,
+    "api_calls": 1214,
+    "tool_calls": 2461,
+    "tool_errors": 59,
     "compactions": 3,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 6164189,
-      "output_tokens": 533847,
-      "cache_read_input_tokens": 342994944,
+      "input_tokens": 6185741,
+      "output_tokens": 542170,
+      "cache_read_input_tokens": 346573696,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1251,
-    "exec": 1071,
+    "Bash": 1275,
+    "exec": 1079,
     "wait": 72,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -108,24 +108,24 @@
     {
       "index": 3,
       "started": "2026-12-05T14:12:29.086Z",
-      "ended": "2026-12-07T10:30:17.046Z",
-      "turns": 7,
-      "api_calls": 91,
+      "ended": "2026-12-07T10:49:57.306Z",
+      "turns": 9,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 1040441,
-        "output_tokens": 94164,
-        "cache_read_input_tokens": 21077376,
+        "input_tokens": 1061993,
+        "output_tokens": 102487,
+        "cache_read_input_tokens": 24656128,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 381810
+      "peak_context_tokens": 411653
     }
   ],
   "log": {
-    "sha256": "17b6cef9c164acceaa33c7600be3a8060f0b6cc440db3cfd29ac4ca68785fe98",
-    "bytes": 21398659,
-    "lines": 8874,
-    "gzip_bytes": 4358457,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/17b6cef9c164acceaa33c7600be3a8060f0b6cc440db3cfd29ac4ca68785fe98.jsonl.gz"
+    "sha256": "0c4b4e083410b08d3f9140567f63ded248a27d49ab2aa5f37b974fe3f7c9a4a6",
+    "bytes": 21795740,
+    "lines": 8963,
+    "gzip_bytes": 4449157,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/0c4b4e083410b08d3f9140567f63ded248a27d49ab2aa5f37b974fe3f7c9a4a6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4032,6 +4032,30 @@
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1825-0561784f4790-brief-setup finished its pinned setup phase.",
       "log_sha256": "17b6cef9c164acceaa33c7600be3a8060f0b6cc440db3cfd29ac4ca68785fe98"
+    },
+    {
+      "change_id": "vtprpvmwqvprxnzvxlukkksuqvkzkxku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-jackson-core-1825-0561784f4790-brief into its brief",
+      "body": "The setup run pr-jackson-core-1825-0561784f4790-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/pr-jackson-core-1825-0561784f4790-brief.md and ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/pr-jackson-core-1825-0561784f4790-brief.md, for the domain agent.",
+      "log_sha256": "0c4b4e083410b08d3f9140567f63ded248a27d49ab2aa5f37b974fe3f7c9a4a6"
+    },
+    {
+      "change_id": "ltktuxovrxzovrnmlxrknlxmxluqsqsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-0561784f4790-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "0c4b4e083410b08d3f9140567f63ded248a27d49ab2aa5f37b974fe3f7c9a4a6"
+    },
+    {
+      "change_id": "yzyxlomtoknusutmplpzsqmqrvumrluq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-095055-pr-jackson-core-1825-review-8ec55ccb: passed: 1 passed step(s) in 1m03s, peak 900.1 MiB (estimated 3m00s, 3.0 GiB); 11 output file(s) changed Applied 11 output(s). Collected by the watcher of the pr-jackson-core-1825-0561784f4790-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "0c4b4e083410b08d3f9140567f63ded248a27d49ab2aa5f37b974fe3f7c9a4a6"
     }
   ],
   "logs": {
@@ -4051,6 +4075,12 @@
       "bytes": 21124087,
       "lines": 8786,
       "gzip_bytes": 4306989,
+      "url": null
+    },
+    "0c4b4e083410b08d3f9140567f63ded248a27d49ab2aa5f37b974fe3f7c9a4a6": {
+      "bytes": 21795740,
+      "lines": 8963,
+      "gzip_bytes": 4449157,
       "url": null
     },
     "141dbe1492a943a1c9e1e775493236f1c8ea04ee10c631caae80f55bdfe1c081": {
