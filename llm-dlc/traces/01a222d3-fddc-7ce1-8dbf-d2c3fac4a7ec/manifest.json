@@ -4350,6 +4350,22 @@
       "summary": "Merge the domain-proof-mode line: select single-parent or two-PR fork proofs for each queued brief",
       "body": "Brings change lzotoumottwy (b2566fc89ca8) from the domain-proof-mode workspace onto the default line, with its two parents: c424059dbb02, which lets one proof worker own a PR and overlap two assisted cases, and d8606ad1fc69, which keeps a product brief's implementation and proof work in one session. A queued brief now has a proofMode: single-parent, where one session owns implementation, proof jobs and evaluation (the default for new product briefs), or two-pr-fork, where the parent owns product decisions and one persistent fork owns the assigned PR proofs and can work a second PR while the first awaits jobs. The presets put in-the-loop-concurrency-proof-library and in-the-loop-concurrency-transfer-10 on two-pr-fork from this landing; brief_queue.py set BRIEF proofMode=... overrides. Landed at the user's word (2026-12-07). Conflicts were only in generated trace files and the line's own session manifest, taken from its side and regenerated. test_costs.py run --changed --from the line's tip (tqsyypku): 68 of 68 test files passed, test_round_handoff.py, test_forked_proving.py and verification/test_pipeline.py among them.",
       "log_sha256": "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57"
+    },
+    {
+      "change_id": "vvsywrokmsttruntppylynwywxpwrvxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record a housekeeping finding: job outputs at the root, and the examples table oldest first",
+      "body": "At the user's word (2026-12-07), VF-NEW-root-housekeeping records two things to take on later. The three folders at the repository root, runtime-calibration, runtime-mutant and runtime-upstream, are the outputs of three example-targets runtime jobs of 2026-11-14 and read as parts of the product. The advisor proposes verification/example-targets-runtime/ for them, beside verification's other campaign folders, with a check that warns on a new top-level folder. The table of all examples in examples/README.md lists 001 first; the user wants the newest first, which is a change to examples/tools/build.py's rendering. Nothing is moved or rendered here.",
+      "log_sha256": "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57"
+    },
+    {
+      "change_id": "mwyztopmxzlsoyoryzlqquopylspvrvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's housekeeping finding on the root's job-output folders and the examples table",
+      "body": "Brings change vvsywrokmstt (605f20f63b8a) onto the default line: VF-NEW-root-housekeeping at the top of Open in verification/findings.md, the user's housekeeping for later (the three runtime-* job-output folders at the repository root, and the examples table to list the newest examples first). Nothing is moved or rendered. verification/findings.md conflicted only because the domain-proof-mode line had just added VF-NEW-product-domain-handoffs at the same place; both entries are kept, that one first. The advisor's trace manifest was taken from its side and the generated trace files regenerated.",
+      "log_sha256": "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57"
     }
   ],
   "logs": {
@@ -4858,9 +4874,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/afae1f0712018667a221c7d331d4d82847967a7f36d6133a2eeb06ad2c0f8610.jsonl.gz"
     },
     "b30e05d61e1ac154ae700713d9bbfda8579dce80172b37383972835c1346a1be": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 27514766,
+      "lines": 11653,
+      "gzip_bytes": 5527331,
       "url": null
     },
     "b31bf206e393725c151b287ea1ea2cd98072a2ca619883850fb121c3e00e7dd4": {

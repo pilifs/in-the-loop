@@ -12,28 +12,28 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T12:54:47.973Z",
-  "duration_seconds": 1884441,
+  "ended": "2026-12-07T12:57:42.253Z",
+  "duration_seconds": 1884616,
   "stats": {
     "turns": 3221,
-    "api_calls": 13875,
-    "tool_calls": 12142,
+    "api_calls": 13880,
+    "tool_calls": 12147,
     "tool_errors": 128,
     "compactions": 32,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 34558,
-      "output_tokens": 5515727,
-      "cache_read_input_tokens": 4489213497,
-      "cache_creation_input_tokens": 18941133
+      "input_tokens": 34568,
+      "output_tokens": 5518031,
+      "cache_read_input_tokens": 4491021285,
+      "cache_creation_input_tokens": 18948052
     }
   },
   "tools": {
-    "Bash": 11613,
+    "Bash": 11617,
     "SendMessage": 271,
     "Edit": 80,
     "ToolSearch": 40,
-    "Read": 36,
+    "Read": 37,
     "Write": 32,
     "TaskStop": 22,
     "AskUserQuestion": 21,
@@ -552,24 +552,24 @@
     {
       "index": 32,
       "started": "2026-12-06T20:47:06.517Z",
-      "ended": "2026-12-07T12:54:47.973Z",
+      "ended": "2026-12-07T12:57:42.253Z",
       "turns": 40,
-      "api_calls": 257,
+      "api_calls": 262,
       "usage": {
-        "input_tokens": 610,
-        "output_tokens": 100434,
-        "cache_read_input_tokens": 60988530,
-        "cache_creation_input_tokens": 343217
+        "input_tokens": 620,
+        "output_tokens": 102738,
+        "cache_read_input_tokens": 62796318,
+        "cache_creation_input_tokens": 350136
       },
-      "peak_context_tokens": 359187
+      "peak_context_tokens": 366106
     }
   ],
   "log": {
-    "sha256": "08ea4978e47a35f853d78620880f50e2d850463c716366c279669f496c1b4c9b",
-    "bytes": 214543353,
-    "lines": 124679,
-    "gzip_bytes": 33908385,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/08ea4978e47a35f853d78620880f50e2d850463c716366c279669f496c1b4c9b.jsonl.gz"
+    "sha256": "c4b2d7ed5d58677a755824dae85dd64f970f1bd38c4c56f5f3f1830d558af771",
+    "bytes": 214700969,
+    "lines": 124742,
+    "gzip_bytes": 33935392,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/c4b2d7ed5d58677a755824dae85dd64f970f1bd38c4c56f5f3f1830d558af771.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -35950,19 +35950,19 @@
       "log_sha256": "58205ac65c172534c149f9812415772cfe82c57057bcb6fe1d2f7e6adc4ceca2"
     },
     {
-      "change_id": "vuqknqrqqvwqvyymtoslkooxrvqqsqlr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Keep product domain implementation and proof work in one session",
-      "body": "The product domain first and continuation prompts ask one session to implement, register and queue proofs, follow their receipts and evaluate the result. The agent can overlap independent jobs and recover its place after compaction. Clarify the instructions for separately commissioned rounds and leave brief generation, setup and queue settings in place.\n\nRecord two deferred comparisons in one finding: a second model for another perspective and concurrent domain sessions for routine PR proofs. Rendered both prompts with the concurrency library's resolved settings, checked the finding, and exercised the selected suites, including the round handoff and isolated trace tests.",
-      "log_sha256": "08ea4978e47a35f853d78620880f50e2d850463c716366c279669f496c1b4c9b"
-    },
-    {
       "change_id": "nzwkvnmunqvqpotwppmnssmspwmksqnm",
       "commit_id": null,
       "immutable": false,
       "summary": "Let one proof worker own a PR and overlap two assisted cases",
       "body": "A brief-lived parent fork can retain the complete registered proof work for a PR and continue a technical leg within its budget. While a cleanly stopped run awaits jobs, the dispatcher can land its scoped progress and give the same session a second eligible PR. Each run retains its producer identity, receipts, charges and final review. Blind members keep independent sessions.\n\nVerified with all 65 suites selected by test_costs.py run --changed and with the cost inventory lint. The dispatcher regression covers a refused intermediate landing, returning jobs, the two-case limit, one parent return for a batch and recovery of a charged leg after interruption.",
+      "log_sha256": "08ea4978e47a35f853d78620880f50e2d850463c716366c279669f496c1b4c9b"
+    },
+    {
+      "change_id": "vuqknqrqqvwqvyymtoslkooxrvqqsqlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep product domain implementation and proof work in one session",
+      "body": "The product domain first and continuation prompts ask one session to implement, register and queue proofs, follow their receipts and evaluate the result. The agent can overlap independent jobs and recover its place after compaction. Clarify the instructions for separately commissioned rounds and leave brief generation, setup and queue settings in place.\n\nRecord two deferred comparisons in one finding: a second model for another perspective and concurrent domain sessions for routine PR proofs. Rendered both prompts with the concurrency library's resolved settings, checked the finding, and exercised the selected suites, including the round handoff and isolated trace tests.",
       "log_sha256": "08ea4978e47a35f853d78620880f50e2d850463c716366c279669f496c1b4c9b"
     },
     {
@@ -35980,6 +35980,22 @@
       "summary": "Merge the domain-proof-mode line: select single-parent or two-PR fork proofs for each queued brief",
       "body": "Brings change lzotoumottwy (b2566fc89ca8) from the domain-proof-mode workspace onto the default line, with its two parents: c424059dbb02, which lets one proof worker own a PR and overlap two assisted cases, and d8606ad1fc69, which keeps a product brief's implementation and proof work in one session. A queued brief now has a proofMode: single-parent, where one session owns implementation, proof jobs and evaluation (the default for new product briefs), or two-pr-fork, where the parent owns product decisions and one persistent fork owns the assigned PR proofs and can work a second PR while the first awaits jobs. The presets put in-the-loop-concurrency-proof-library and in-the-loop-concurrency-transfer-10 on two-pr-fork from this landing; brief_queue.py set BRIEF proofMode=... overrides. Landed at the user's word (2026-12-07). Conflicts were only in generated trace files and the line's own session manifest, taken from its side and regenerated. test_costs.py run --changed --from the line's tip (tqsyypku): 68 of 68 test files passed, test_round_handoff.py, test_forked_proving.py and verification/test_pipeline.py among them.",
       "log_sha256": "08ea4978e47a35f853d78620880f50e2d850463c716366c279669f496c1b4c9b"
+    },
+    {
+      "change_id": "vvsywrokmsttruntppylynwywxpwrvxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record a housekeeping finding: job outputs at the root, and the examples table oldest first",
+      "body": "At the user's word (2026-12-07), VF-NEW-root-housekeeping records two things to take on later. The three folders at the repository root, runtime-calibration, runtime-mutant and runtime-upstream, are the outputs of three example-targets runtime jobs of 2026-11-14 and read as parts of the product. The advisor proposes verification/example-targets-runtime/ for them, beside verification's other campaign folders, with a check that warns on a new top-level folder. The table of all examples in examples/README.md lists 001 first; the user wants the newest first, which is a change to examples/tools/build.py's rendering. Nothing is moved or rendered here.",
+      "log_sha256": "c4b2d7ed5d58677a755824dae85dd64f970f1bd38c4c56f5f3f1830d558af771"
+    },
+    {
+      "change_id": "mwyztopmxzlsoyoryzlqquopylspvrvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the advisor's housekeeping finding on the root's job-output folders and the examples table",
+      "body": "Brings change vvsywrokmstt (605f20f63b8a) onto the default line: VF-NEW-root-housekeeping at the top of Open in verification/findings.md, the user's housekeeping for later (the three runtime-* job-output folders at the repository root, and the examples table to list the newest examples first). Nothing is moved or rendered. verification/findings.md conflicted only because the domain-proof-mode line had just added VF-NEW-product-domain-handoffs at the same place; both entries are kept, that one first. The advisor's trace manifest was taken from its side and the generated trace files regenerated.",
+      "log_sha256": "c4b2d7ed5d58677a755824dae85dd64f970f1bd38c4c56f5f3f1830d558af771"
     }
   ],
   "logs": {
@@ -46562,6 +46578,12 @@
       "lines": 77757,
       "gzip_bytes": 20306627,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c4ad66d7eebd20dd9ba6659b5d0fa4ce382d27e4d28943a5477ea387dbe9c74c.jsonl.gz"
+    },
+    "c4b2d7ed5d58677a755824dae85dd64f970f1bd38c4c56f5f3f1830d558af771": {
+      "bytes": 214700969,
+      "lines": 124742,
+      "gzip_bytes": 33935392,
+      "url": null
     },
     "c4d225b8faf090b0bf0e99b6381ef5fc51a0e93a133ab9b9d8303314442239f0": {
       "bytes": 107063680,
