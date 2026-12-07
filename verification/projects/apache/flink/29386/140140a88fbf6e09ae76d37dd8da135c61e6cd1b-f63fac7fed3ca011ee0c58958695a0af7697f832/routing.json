@@ -1,0 +1,105 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/flink/pull/29386",
+  "revisions": {
+    "parent": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b",
+    "fix": "f63fac7fed3ca011ee0c58958695a0af7697f832"
+  },
+  "trees": {
+    "parent": "7d297801d19d19a8cb9da44f6031dc107db82be2",
+    "fix": "dadc0a2fad911ae384d856b878b58835b726d472"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-04ba21828bec",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "flink-connectors/flink-connector-base/src/main/java/org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.java",
+          "blob": "adb903cbcd6b76da0ee86fe0c2274bd03b74a285",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "flink-connector-base",
+            "type": "jar",
+            "path": "flink-connectors/flink-connector-base/pom.xml",
+            "blob": "b63232dda8e1327952030f611c5a9f8630a40365"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "flink-connectors/flink-connector-base/src/main/java/org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.java",
+          "blob": "f13c523686f409dff0b434870713e941d640e73d",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "flink-connector-base",
+            "type": "jar",
+            "path": "flink-connectors/flink-connector-base/pom.xml",
+            "blob": "b63232dda8e1327952030f611c5a9f8630a40365"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-705abc988b87",
+      "subject": "unresolved",
+      "consumer": "unknown",
+      "relation": "intent",
+      "method": "unknown",
+      "decision": "open",
+      "minimumInput": "complete pinned source or packaging evidence",
+      "rationale": [
+        "Inspect the effective Maven test packaging and the artifact member inventory for this file."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "flink-connectors/flink-connector-base/src/test/java/org/apache/flink/connector/base/source/reader/fetcher/SplitFetcherManagerTest.java",
+          "blob": "bcf8bb934de6e36c6e82f34ebc4f9587c322b9a2",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "flink-connector-base",
+            "type": "jar",
+            "path": "flink-connectors/flink-connector-base/pom.xml",
+            "blob": "b63232dda8e1327952030f611c5a9f8630a40365",
+            "testArchiveUnresolved": true
+          }
+        },
+        {
+          "side": "fix",
+          "path": "flink-connectors/flink-connector-base/src/test/java/org/apache/flink/connector/base/source/reader/fetcher/SplitFetcherManagerTest.java",
+          "blob": "4a603dd041166e0977aefc1acc9d10022d0b4ae8",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "flink-connector-base",
+            "type": "jar",
+            "path": "flink-connectors/flink-connector-base/pom.xml",
+            "blob": "b63232dda8e1327952030f611c5a9f8630a40365",
+            "testArchiveUnresolved": true
+          }
+        }
+      ],
+      "question": "What does the change to unresolved mean for unknown?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": "Inspect the effective Maven test packaging and the artifact member inventory for this file.",
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
