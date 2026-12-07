@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-07T06:00:57.459Z",
-  "duration_seconds": 1122607,
+  "ended": "2026-12-07T06:08:23.323Z",
+  "duration_seconds": 1123053,
   "stats": {
     "turns": 90,
-    "api_calls": 13910,
-    "tool_calls": 33121,
-    "tool_errors": 708,
+    "api_calls": 13941,
+    "tool_calls": 33206,
+    "tool_errors": 710,
     "compactions": 59,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 19591431,
-      "output_tokens": 8092510,
-      "cache_read_input_tokens": 3873098624,
+      "input_tokens": 19606999,
+      "output_tokens": 8106008,
+      "cache_read_input_tokens": 3879384448,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 17615,
-    "exec": 13195,
-    "apply_patch": 1807,
+    "Bash": 17665,
+    "exec": 13225,
+    "apply_patch": 1812,
     "wait": 314,
     "sleep": 126,
     "send_message": 43,
@@ -174,6 +174,7 @@
     "examples/650-reference-array-atomics/claims/weak.json",
     "examples/650-reference-array-atomics/controls/ExchangeMailbox.java",
     "examples/650-reference-array-atomics/controls/GuardedDelivery.java",
+    "examples/650-reference-array-atomics/controls/check_guarded_delivery.py",
     "examples/650-reference-array-atomics/controls/exchange-frames.json",
     "examples/650-reference-array-atomics/controls/exchange_oracle.py",
     "examples/650-reference-array-atomics/controls/oracle.py",
@@ -254,6 +255,7 @@
     "examples/tools/targets/startup_facts.py",
     "examples/tools/targets/synchronized_map.py",
     "examples/tools/targets/test_acceptance.py",
+    "examples/tools/targets/test_callback_entry.py",
     "examples/tools/targets/test_change_plan.py",
     "examples/tools/targets/test_field_order.py",
     "examples/tools/targets/test_frame_transfer.py",
@@ -555,6 +557,7 @@
     "verification/experiments/concurrency-proof-library/round-4/jackson.md",
     "verification/experiments/concurrency-proof-library/round-5/exchange-first.json",
     "verification/experiments/concurrency-proof-library/round-5/jackson.md",
+    "verification/experiments/concurrency-proof-library/round-6/jackson.md",
     "verification/experiments/concurrency-proof-library/utf8_cover.py",
     "verification/experiments/guided-java-pr-calibration-10/evaluate.py",
     "verification/experiments/guided-java-pr-calibration-10/measure.py",
@@ -1864,24 +1867,24 @@
     {
       "index": 59,
       "started": "2026-12-06T19:29:07.881Z",
-      "ended": "2026-12-07T06:00:57.459Z",
+      "ended": "2026-12-07T06:08:23.323Z",
       "turns": 2,
-      "api_calls": 48,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 215261,
-        "output_tokens": 30883,
-        "cache_read_input_tokens": 6620416,
+        "input_tokens": 230829,
+        "output_tokens": 44381,
+        "cache_read_input_tokens": 12906240,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 195560
+      "peak_context_tokens": 222527
     }
   ],
   "log": {
-    "sha256": "2348c8bab1076c98d7dd6e1160ab5a483f9f22944b3d06dd12c8039b27f933f7",
-    "bytes": 229940186,
-    "lines": 109053,
-    "gzip_bytes": 42292426,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/2348c8bab1076c98d7dd6e1160ab5a483f9f22944b3d06dd12c8039b27f933f7.jsonl.gz"
+    "sha256": "e84f2fd7bc8500fdd5bc9ac0733c45181296815cd01f14a20aa3086f9364c622",
+    "bytes": 230277348,
+    "lines": 109312,
+    "gzip_bytes": 42350084,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/e84f2fd7bc8500fdd5bc9ac0733c45181296815cd01f14a20aa3086f9364c622.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8599,6 +8602,14 @@
       "summary": "Publish the scope and replay of the repaired Jackson exchange",
       "body": "Rebuild the standard Jackson review from its round-five seal and all sixteen collector outputs. The subject index now carries the exact coverage, next compiled instructions, loader evidence and whole-caller limit. Its four endpoint rows retain their distinct continuation assumptions. The mailbox and the original class used the same frozen executor.\n\nThe original round-four and round-five collectors both requalified. The latter checked 24 complete orders, 72 prefixes and 64 labelled edges across eight initial cases, plus 108 marked prefixes. Five paired finite questions keep their results and the strict paired count stays zero. All 60 affected suites, tier lint and 618 local documentation links passed.",
       "log_sha256": "2348c8bab1076c98d7dd6e1160ab5a483f9f22944b3d06dd12c8039b27f933f7"
+    },
+    {
+      "change_id": "prxqqkqsnmwrruquopzzmrxxozxlmskv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind a saved receiver through a Java bridge (verification pending)",
+      "body": "Check the private null branch, saved callback receiver, original owner and actual erased bridge through entry to the concrete typed method. The binding requires verified classes from one loader and leaves schedules and callback execution to separate obligations. A registered numbered fixture includes independent JVM observations and changed callers for the guard, receiver and argument.\n\nAll nine affected suites, tier lint, the four numbered plans and example 650 validation passed. The tool test also rejected a changed jump destination, changed bridge load, unbound pool and wrong class. Job 20261207-060403-check-the-saved-receiver-through-a-compi-d11bf26f2bed commissions the fixture and reopens its collected outputs in a fresh process.",
+      "log_sha256": "e84f2fd7bc8500fdd5bc9ac0733c45181296815cd01f14a20aa3086f9364c622"
     }
   ],
   "logs": {
@@ -10791,6 +10802,12 @@
       "lines": 84417,
       "gzip_bytes": 32206163,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/e768c2122b25e68e12811f2e6564d2c5f8ad3e589acbfef8ab3ae9b481eaedab.jsonl.gz"
+    },
+    "e84f2fd7bc8500fdd5bc9ac0733c45181296815cd01f14a20aa3086f9364c622": {
+      "bytes": 230277348,
+      "lines": 109312,
+      "gzip_bytes": 42350084,
+      "url": null
     },
     "e8c0d66133dd6e87f006a7ac8e590704add4deda321d35cdf689626b100c3933": {
       "bytes": 47220528,

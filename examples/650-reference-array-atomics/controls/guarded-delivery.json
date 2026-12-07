@@ -1,0 +1,74 @@
+{
+  "schema": "guarded-callback-entry-control/v1",
+  "source": "GuardedDelivery.java",
+  "sourceSha256": "f25e4ff3bae0cedec7311668ccf0c9d1782e8214b1d72e9573483ee01a398068",
+  "owner": "GuardedDelivery",
+  "interface": "GuardedDelivery$Sink",
+  "implementation": "GuardedDelivery$Recorder",
+  "argumentInterface": "DeliveredOwner",
+  "caller": {
+    "name": "deliver",
+    "descriptor": "(LGuardedDelivery$Sink;)V",
+    "entry": 0,
+    "savedLocal": 1
+  },
+  "callback": "accept",
+  "domain": "One initialized exact owner and two distinct initialized recording sinks from the same loader. At the guard the operand stack is empty and local 1 holds null or a recording sink. Calls and casts resolve, the JVM has space for the frames, and execution is observed through typed callback entry.",
+  "claim": "Null returns without entering a sink. A saved sink enters the typed accept(GuardedDelivery) of that exact receiver once with the original owner in local 1. Two installations on A retain separate event identities.",
+  "projections": [
+    [
+      null,
+      null
+    ],
+    [
+      "A",
+      "first"
+    ],
+    [
+      "B",
+      "second"
+    ],
+    [
+      "A",
+      "third"
+    ]
+  ],
+  "independentJvm": [
+    "empty=0,0",
+    "A=2,owner=true",
+    "B=1,owner=true",
+    "controls=true,2"
+  ],
+  "falsifiers": {
+    "otherArgument": "(LGuardedDelivery$Sink;LGuardedDelivery;)V",
+    "otherReceiver": "(LGuardedDelivery$Sink;LGuardedDelivery$Sink;)V",
+    "inverted": "(LGuardedDelivery$Sink;)V"
+  },
+  "limits": [
+    "Entering the typed method is the endpoint. Its body, completion, exceptions, reentry and schedules involving another actor need separate evidence.",
+    "This commissioning fixture contains no exchange. A project must bind its saved local and loader to its own original deployment."
+  ],
+  "toolchains": {
+    "path": "examples/651-volatile-publication/memory-order.json",
+    "sha256": "544d98cb65d644dbe9558255e37b591ba3c7db8ae89c4313910377665b9fb8be"
+  },
+  "priorExecutor": {
+    "path": "examples/tools/targets/frame_transfer.py",
+    "sha256": "ed6d1dc22186ef5716507b3add30d1325a2fff9aa26dda020701386430946645"
+  },
+  "expectedFirstStop": "unsupported frame transfer at deliver PC 0",
+  "checkerInputs": [
+    {
+      "path": "examples/tools/targets/callback_entry.py",
+      "sha256": "581d051a65b4553b6d81124f7eb8d0dffbff0a0b979a3f2e463cfa80b01feaee"
+    },
+    {
+      "path": "examples/tools/targets/runtime_jar.py",
+      "sha256": "3583c96043401fdb1efcac3f0141fb4794ff7e7aa6ff00197daaa47a6443bdcd"
+    },
+    {
+      "path": "examples/tools/targets/change_inventory.py",
+      "sha256": "ed5d0e64e74ad7399ec854dc9cfa88f0a53baed50544a4e82c92461d24f7d903"
+    }
+  ]
+}
