@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T15:16:18.718Z",
-  "duration_seconds": 775829,
+  "ended": "2026-12-07T15:18:41.401Z",
+  "duration_seconds": 775971,
   "stats": {
     "turns": 68,
-    "api_calls": 1896,
-    "tool_calls": 3904,
+    "api_calls": 1905,
+    "tool_calls": 3920,
     "tool_errors": 107,
     "compactions": 5,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 6886100,
-      "output_tokens": 828027,
-      "cache_read_input_tokens": 559464192,
+      "input_tokens": 6889773,
+      "output_tokens": 832187,
+      "cache_read_input_tokens": 561338112,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2044,
-    "exec": 1744,
+    "Bash": 2052,
+    "exec": 1752,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 5,
@@ -141,24 +141,24 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T15:16:18.718Z",
+      "ended": "2026-12-07T15:18:41.401Z",
       "turns": 2,
-      "api_calls": 136,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 175027,
-        "output_tokens": 51853,
-        "cache_read_input_tokens": 18504704,
+        "input_tokens": 178700,
+        "output_tokens": 56013,
+        "cache_read_input_tokens": 20378624,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 230736
+      "peak_context_tokens": 237560
     }
   ],
   "log": {
-    "sha256": "291f5e7ea1bf023e0be9e10ac53ce72cc7471a05ec2b3b066d751500588c5f3b",
-    "bytes": 32418958,
-    "lines": 14220,
-    "gzip_bytes": 6440640,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/291f5e7ea1bf023e0be9e10ac53ce72cc7471a05ec2b3b066d751500588c5f3b.jsonl.gz"
+    "sha256": "8abcbb99bb6ce02a16d3e21b362dfbbfacba1cadf3af7624770a7ac86a552157",
+    "bytes": 32513845,
+    "lines": 14285,
+    "gzip_bytes": 6454318,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/8abcbb99bb6ce02a16d3e21b362dfbbfacba1cadf3af7624770a7ac86a552157.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4753,6 +4753,22 @@
       "summary": "Separate served-log fetching and digest verification",
       "body": "The served_logs interface receives the validated rehearsal location and fetch operation. It keeps full content verification, the transfer budget and the distinctions between missing, mismatched and retryable responses. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
       "log_sha256": "291f5e7ea1bf023e0be9e10ac53ce72cc7471a05ec2b3b066d751500588c5f3b"
+    },
+    {
+      "change_id": "kprvxmtosuynssymlzunnmwnklwkmnku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's decisions on in-the-loop-concurrency-proof-library",
+      "body": "The watcher's verdicts on the single-agent run in-the-loop-concurrency-proof-library (llm-dlc/decisions/single-in-the-loop-concurrency-proof-library.jsonl), committed before the run lands, with the brief queue's log.",
+      "log_sha256": "125657ad21e76a8f7ce85f1d9933ab52f2f5c46f9f1664125dde25dc644a8e7b"
+    },
+    {
+      "change_id": "wnuzlvmwyulqprolsxrmxvoyotzoksqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Extract trace manifests and durable upload receipts",
+      "body": "The trace store owns snapshot paths, manifest overlays and upload receipts. Publication facts and atomic writes enter as explicit dependencies, preserving lazy reads, withdrawals and resealed mappings. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
+      "log_sha256": "8abcbb99bb6ce02a16d3e21b362dfbbfacba1cadf3af7624770a7ac86a552157"
     }
   ],
   "logs": {
@@ -4790,6 +4806,12 @@
       "bytes": 25056523,
       "lines": 10136,
       "gzip_bytes": 5111858,
+      "url": null
+    },
+    "125657ad21e76a8f7ce85f1d9933ab52f2f5c46f9f1664125dde25dc644a8e7b": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "141dbe1492a943a1c9e1e775493236f1c8ea04ee10c631caae80f55bdfe1c081": {
@@ -5240,6 +5262,12 @@
       "bytes": 27544157,
       "lines": 11682,
       "gzip_bytes": 5530973,
+      "url": null
+    },
+    "8abcbb99bb6ce02a16d3e21b362dfbbfacba1cadf3af7624770a7ac86a552157": {
+      "bytes": 32513845,
+      "lines": 14285,
+      "gzip_bytes": 6454318,
       "url": null
     },
     "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d": {
