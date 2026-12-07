@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-023956-concurrency-transfer-x3-ratis-1617-landed-2c0139da",
+  "title": "x3-ratis-1617: landed-tests on the prepared inputs",
+  "description": "A task of the setup concurrency-transfer-10 (request verification/setups/concurrency-transfer-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9e0bd7cbd53e289945c8dab143516826a6c0b627b7e96bf8ac30f0a4c8b15ee3.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "concurrency-transfer-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "x3-ratis-1617",
+  "batch": {
+    "id": "concurrency-transfer-10",
+    "row": "x3-ratis-1617-landed-tests",
+    "work": "2c0139da55e7295462e963909f4e07b53a6defc7912686a2961f1f37ed83b03c"
+  },
+  "submitted": {
+    "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+    "at": "2026-12-06T02:39:56+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "9e0bd7cbd53e289945c8dab143516826a6c0b627b7e96bf8ac30f0a4c8b15ee3"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x3-ratis-1617.json fix verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x3-ratis-1617.json parent verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x3-ratis-1617.json transplant verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests/tests-fix.json",
+    "verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests/artifacts-fix.json",
+    "verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests/tests-parent.json",
+    "verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests/artifacts-parent.json",
+    "verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests/tests-transplant.json"
+  ]
+}

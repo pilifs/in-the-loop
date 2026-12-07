@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e",
+  "title": "t4-hadoop-8518: landed-tests on the prepared inputs",
+  "description": "A task of the setup concurrency-transfer-10 (request verification/setups/concurrency-transfer-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "concurrency-transfer-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "t4-hadoop-8518",
+  "batch": {
+    "id": "concurrency-transfer-10",
+    "row": "t4-hadoop-8518-landed-tests",
+    "work": "1359275e3ce5896a43bbec38ea054bf173e5d77fe7dde551cd5933698d347921"
+  },
+  "submitted": {
+    "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+    "at": "2026-12-06T02:39:56+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json fix verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json parent verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json transplant verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-fix.json",
+    "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/artifacts-fix.json",
+    "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-parent.json",
+    "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/artifacts-parent.json",
+    "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-transplant.json"
+  ]
+}

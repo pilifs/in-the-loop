@@ -38,3 +38,8 @@ Hadoop, JUnit, Flink and Resilience4j. Four have no landed test class and are at
 and Ratis. The brief's properties for those are the domain agent's own observers, so no upstream test was put in
 the template's place (J7–J10). Pulsar builds with Gradle at these pins; Resilience4j's build agrees with J4
 (JDK 21). The tools `expand` added (Maven 3.10.0, four Gradle releases, JDK 11) are pinned by a second pin job.
+
+That second pin job (`20261206-023956-concurrency-transfer-pin-0bb26033`) passed, and the lock was composed again
+from it: 41 entries, no problems, every JDK and build tool pinned. `setup.py tasks` then wrote one readiness
+operation for each of the ten `landed-tests` tasks (batch `concurrency-transfer-10`), with the default resources:
+none of the ten has yet shown in a withheld log that it needs more.
