@@ -107,6 +107,18 @@ def delegate(q, root: Path, source: Path) -> dict:
                             f"(`brief_queue.py set {name} family={declaration['family']}`, before it has begun), or leave "
                             f"`family` out")
         known = rounds.rounds_of(entry)
+        prior = known.get(round_) or entry.get("staged") or {}
+        repeated = prior.get("round", round_) == round_ and prior.get("planSha256") == declaration["planSha256"]
+        if repeated:
+            mode = prior.get("proofMode", "as-briefed")
+        else:
+            mode = q.effective(data, entry)["proofMode"]
+            if submitter:
+                run_record = q.single_run.Run(home, submitter["run"]).read()
+                mode = ((run_record.get("queue") or {}).get("settings") or {}).get("proofMode", mode)
+        if mode == "single-parent" and any(m["operation"] == "delegate" for m in rounds.memberships(declaration)):
+            raise q.Problem(f"{name} uses proofMode=single-parent: its domain session owns these proofs. "
+                            "Select proofMode=two-pr-fork on the brief to delegate a new proof round.")
         unsealed = [need["round"] for need in declaration["requires"] if (known.get(need["round"]) or {}).get("state") != "sealed"]
         if unsealed:
             # A parent declares its next round when the last one is back, so what it requires is sealed by then. A
@@ -148,6 +160,8 @@ def delegate(q, root: Path, source: Path) -> dict:
                                 f"seal has a key of its own")
         try:
             out = rounds.stage(data, entry, declaration, by=q.who(), at=q.now(), run=(submitter or {}).get("run"), path=path)
+            if out.get("staged"):
+                entry["staged"]["proofMode"] = mode
         except rounds.Problem as exc:
             # A plan that is sealed and a declaration that differs from it: say exactly where, from the landed one.
             where = ""
@@ -263,6 +277,7 @@ def await_round(q, root: Path, data: dict, entry: dict, run: str, said: dict) ->
         "ended": (record.get("loop") or {}).get("ended"), "declared": round_, "handoff": said, **cost})
     rounds.rounds_of(entry)[round_] = {
         "planSha256": declaration["planSha256"], "state": "released", "phase": phase, "releasedAt": q.now(), "line": landed.commit,
+        "proofMode": staged.get("proofMode", "as-briefed"),
         "declaration": staged["declaration"], "family": family, "epoch": (data.get("families") or {}).get("epoch"),
         "slots": [m["slot"] for m in members], "assessments": {m["slot"]: m["assessment"] for m in members},
         "urls": {m["slot"]: m["url"] for m in members},
@@ -334,6 +349,7 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
     family, written = state["family"], [str(member_path(name, round_, m["slot"])) for m in members if m not in todo]
     unanswered, on_file = None, len(written)
     for member in todo:
+        member = {**member, "proofMode": state.get("proofMode", "as-briefed")}
         child, refused = None, None
         if member["operation"] == "delegate":
             current = q.read(root)
@@ -473,7 +489,20 @@ def member_settings(q, data: dict, child: dict, family: str, member: dict, paren
     base = q.effective(data, child)
     of_family = (families.settings(data, family).get("members") or {})
     declared = member.get("settings") or {}
+    owner = rounds.TWO_PR_FORK if member.get("proofMode") == "two-pr-fork" else {}
+    # An explicitly independent arm uses its own session and has no fork lifetime or capacity.
+    independent = (declared.get("domain") or {}).get("session") == "fresh"
+    if independent and owner:
+        of_family = {**of_family, "domain": {k: v for k, v in of_family.get("domain", {}).items() if k not in owner}}
+        owner = {}
+    if owner:
+        for field, value in owner.items():
+            requested = (declared.get("domain") or {}).get(field, value)
+            if requested != value:
+                raise families.Problem(f"proofMode=two-pr-fork requires domain.{field}={value} for assisted members, "
+                                       f"but the declaration requests {requested}")
     said = lambda phase, field: ((declared.get(phase) or {}).get(field) is not None and (declared[phase][field], "the round's declaration")
+                                 or phase == "domain" and field in owner and (owner[field], "the brief’s two-pr-fork setting")
                                  or (of_family.get(phase) or {}).get(field) is not None and (of_family[phase][field], f"the family {family}")
                                  or None)
     forks = (said("domain", "session") or ("fresh",))[0] == rounds.PARENT_FORK
@@ -1121,7 +1150,7 @@ def resume_text(q, root: Path, entry: dict, cont: str, fresh: dict | None = None
             f"({counts}).{said} Its results are in `{settled['summary']}`, and the receipt behind them is `{settled['results']}` (seal "
             f"`{settled['sealSha256'][:12]}`). Read them first. You declared the round to decide this: {state.get('decision')}\n\n"
             f"This is phase {rounds.phase_number(entry)} of the brief. The round's first attempts are sealed: a repeat of one is "
-            f"another assessment, declared as a `reassessment` that names it. When you declare the next round "
+            f"another assessment, declared as a `reassessment` that names it. If the brief calls for another delegated round "
             f"(`python3 llm-dlc/tools/brief_queue.py delegate FILE`), commit, say which round waits, and end your turn; when "
             f"the brief's stopping point is reached, say so.\n\n")
     curation = q.fork_curation(root, entry, waits["round"]) if hasattr(q, "fork_curation") else None
@@ -1211,7 +1240,11 @@ def resume(q, root: Path, data: dict, entry: dict, s: dict) -> dict:
                              "--client", s["client"], "--model", s["model"], "--effort", s["effort"], "--workspace", s["workspace"],
                              "--memory", s["memory"], "--cycles", s["cycles"], "--queue-record", json.dumps(ran, sort_keys=True))
         else:
-            out = q.run_tool(root, "start", run, "--prompt-file", str(first),
+            # Preserve the session and its saved message. The delivery of each cycle appends this leg's policy.
+            ran = dict(record.get("queue") or q.ran_with(entry, s, *q.resolved(data, entry), "domain"))
+            ran["settings"] = {**(ran.get("settings") or {}), "proofMode": s["proofMode"]}
+            ran["from"] = {**(ran.get("from") or {}), "proofMode": q.resolved(data, entry)[1]["proofMode"]}
+            out = q.run_tool(root, "start", run, "--prompt-file", str(first), "--queue-record", json.dumps(ran),
                              *(["--compact-first"] if handed and handed["did"] == "compact-first" else []))
         began = {"run": target, "fresh": fresh, "session": out.get("session"), "handover": handed}
     target = began["run"]

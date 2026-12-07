@@ -727,6 +727,25 @@ def settle_fork(run: Run) -> None:
     run.update(forkOwes=owes)
 
 
+def proof_guidance(queued: dict) -> str:
+    """Domain ownership for this leg, delivered beside the person's first and continuation messages."""
+    if queued.get("phase") != "domain" or queued.get("kind") == "proof-domain":
+        return ""
+    mode = (queued.get("settings") or {}).get("proofMode")
+    if mode == "single-parent":
+        return ("Own the product implementation, proofs and evaluation in this domain session. Complete the brief’s "
+                "domain tasks yourself, even when it describes several agents. For example, register a claim and "
+                "control, submit the proof job and prepare another case while it runs. Choose the sequence and use "
+                "the receipts to finish every requested review. Commit your next decision and job IDs before compaction. "
+                "Surface any acceptance criterion requiring an independent evaluator.")
+    if mode == "two-pr-fork":
+        return ("Own the product decisions and evaluate the sealed results. Delegate the full registered proof backlog "
+                "for each PR to the brief-lived fork. Group eligible PRs in one round with their controls, allowed "
+                "shared writes and stopping conditions. The fork can take a second PR while the first awaits jobs. "
+                "Keep blind assessments independent. Follow llm-dlc/project-proof.md.")
+    return ""
+
+
 def cmd_loop(run: Run) -> int:
     """The detached process of a run: the loop itself, and afterwards the record of how it ended."""
     data = run.read()
@@ -745,6 +764,8 @@ def cmd_loop(run: Run) -> int:
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
     if routing_index := (data.get("setup") or {}).get("routingIndex"):
         env["ITL_SETUP_ROUTING_INDEX"] = json.dumps(routing_index)
+    if guidance := proof_guidance(data.get("queue") or {}):
+        env["FEATURE_LOOP_PROOF_GUIDANCE"] = guidance
     env.pop("ITL_CASE_CONTINUE", None)
     if (data.get("queue") or {}).get("openCases"):
         env["ITL_CASE_CONTINUE"] = str(run.continuation(data))

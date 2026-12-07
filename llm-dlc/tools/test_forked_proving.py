@@ -101,8 +101,14 @@ class OwnedPullRequests(Forks):
     def test_a_waiting_pr_hands_the_fork_to_a_second_pr_then_continues_its_own_run(self):
         parent = self.product("campaign-brief.md")
         self.poll()
-        self.forking(parent, "members.domain.openCases=2")
+        # The brief switch alone overrides a round-lived family and is frozen at staging.
+        self.forking(parent, "members.domain.forkLife=round")
+        self.assertEqual(self.queue("set", parent, "proofMode=single-parent")[0], 0)
+        source = self.declaration(parent, "1", [position("alpha", 11)])
+        self.assertIn("single-parent", self.queue("delegate", source)[2])
+        self.assertEqual(self.queue("set", parent, "proofMode=two-pr-fork")[0], 0)
         self.delegate(parent, "1", [position("alpha", 11), position("beta", 12), position("gamma", 13)])
+        self.assertEqual(self.queue("set", parent, "proofMode=single-parent")[0], 0)
         self.hand_off(parent)
         runs = [f"pr-up-{n}-brief" for n in (11, 12, 13)]
 
@@ -183,6 +189,9 @@ class OwnedPullRequests(Forks):
         self.job_out[b.name] = []
         self.drain()
         self.assertEqual(len(self.receipt(parent, "1")["members"]), 3)
+        self.assertEqual(self.named(parent)["rounds"]["1"]["proofMode"], "two-pr-fork")
+        returned = single_run.Run(self.root, self.brief_run(parent)).read()["queue"]
+        self.assertIn("in this domain session", single_run.proof_guidance(returned))
         self.assertEqual(len({self.session_of(run) for run in runs}), 1)
         self.assertEqual(len(self.named(parent)["phases"]), 1, "one parent return for the whole batch")
         self.assertEqual(self.named(a.name)["member"]["settings"]["domain"]["forkLife"], "brief")
@@ -536,8 +545,8 @@ class AForkCaseAndItsView(Forks):
         self.poll()
         brief_session = self.session_of(parent)
         views, hint = self.views()
-        self.forking(parent, "members.domain.openCases=2")
-        # alpha is given the fork by the family's settings and gamma by its own position; beta is blind.
+        self.assertEqual(self.queue("set", parent, "proofMode=two-pr-fork")[0], 0)
+        # Alpha inherits the brief's fork, gamma also names it, and beta is blind.
         self.delegate(parent, "1", [position("alpha", 11, members=[{"view": "given", "assessment": "a"}]),
                                     position("beta", 12, members=[{"view": "hidden", "assessment": "b"}]),
                                     position("gamma", 13, settings={"domain": {"session": "parent-fork"}}, members=[{"view": "given", "assessment": "c"}])],

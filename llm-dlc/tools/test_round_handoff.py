@@ -82,6 +82,8 @@ class Campaign(Agents):
                 # A run that has stopped is continued in its own session: a further leg of the same run.
                 world.started.append((command, run, args))
                 began = world.tick()
+                if "--queue-record" in args:
+                    record.update(queue=json.loads(args[args.index("--queue-record") + 1]))
                 record.update(legs=[*before["legs"], {"started": began, "first": "the prompt" if "--prompt-file" in args else "the continue message",
                                                       **({"compactFirst": True} if "--compact-first" in args else {})}],
                               loop={"pid": os.getpid(), "started": began}, landed=None)

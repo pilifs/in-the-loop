@@ -22,7 +22,9 @@ Setup artifact manifests can include a `members` map of ZIP names to SHA-256s of
 
 ## A brief that delegates rounds
 
-A product brief that needs proofs of pull requests does not run them itself and does not ask to be requeued. Its run is the campaign's evaluator: it commits its work, declares one finite round, and ends its turn. The watcher lands the run, the line produces each review, and the same brief is started again, once, with the round's results. One round is declared at a time, since what a round shows decides the next.
+With `proofMode=single-parent` (the product default), the domain session implements the change and proves its PR examples in the same run. Use the prepared comparison and setup receipts, register claims and controls before measurement, submit jobs, and publish the requested evidence. The session can work on another obligation while those jobs run and return to the first after compaction. Request missing preparation through the setup procedure. Brief writing and setup keep their own handoffs.
+
+For a campaign commissioned to use separate evaluators, the product run is the campaign's evaluator: it commits its work, declares one finite round, and ends its turn. The watcher lands the run, the line produces each review, and the same brief is started again, once, with the round's results. One round is declared at a time, since what a round shows decides the next.
 
 Write the round as a JSON file and stage it from your run's own workspace:
 
@@ -69,7 +71,16 @@ What comes back is `results/SEAL.md` and its receipt beside the declaration: eve
 
 An assisted product batch can give each PR one assessment covering its agreed obligations and let a single fork work through the batch. Declare the pins, controls, permitted shared writes and stopping conditions once. If the proof boundary changes, use `project_plan.py revise` to register the new prediction and control before gathering their evidence. Keep the initial attempts, counterexamples and reproducible blockers in the case. The parent gets the sealed batch when its positions have dispositions.
 
-For new members the watcher can select this policy by family (or the parent can name the same domain settings in its round):
+Select the proof mode on the parent queue entry. Both of these commands apply to a brief already on the queue. The same key works with `add` or as `queue.proofMode` in a new brief’s front matter.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py set BRIEF proofMode=two-pr-fork
+python3 llm-dlc/tools/brief_queue.py set BRIEF proofMode=single-parent
+```
+
+The queue ships named presets for the concurrency proof library and concurrency transfer study in `brief-kinds.json`. An entry’s own setting takes precedence. The product default is `single-parent`. The compatibility setting `as-briefed` uses the brief’s texts and its existing round and family settings. The domain start and continuation texts use the selected mode, including when the brief supplied its own texts. Each domain leg records its mode. The loop appends its instructions to the first and subsequent cycles beside the saved message, including on return from a round. A setting change takes effect at the next queue launch of the parent domain session. A staged or released round keeps its policy across later setting changes. In single-parent mode a new round may observe existing evidence. Staging new delegated proof work requires a different mode.
+
+Two-pr-fork sets the assisted members’ session, lifetime and capacity together. Blind assessments keep separate sessions. For a campaign using `as-briefed`, the equivalent lower-level family settings are:
 
 ```sh
 python3 llm-dlc/tools/brief_queue.py families set FAMILY members.domain.session=parent-fork members.domain.forkLife=brief members.domain.openCases=2

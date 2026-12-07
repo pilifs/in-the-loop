@@ -130,6 +130,9 @@ FORK_FOLDER=${FEATURE_LOOP_FORK_FOLDER:-}
 # since after a compact the session's memory of the brief is a summary.
 single_text() {
   local text=$1
+  if [[ -n "${FEATURE_LOOP_PROOF_GUIDANCE:-}" ]]; then
+    text+=$'\n\n'"$FEATURE_LOOP_PROOF_GUIDANCE"
+  fi
   if [[ -n "${FEATURE_LOOP_BRIEF:-}" ]]; then
     text+=$'\n\n'"The brief for this work is \`$FEATURE_LOOP_BRIEF\`. Read it in full first, even if you have read it before: what you remember of it may be a summary."
   fi

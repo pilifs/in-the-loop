@@ -101,6 +101,7 @@ SESSION_KEY = re.compile(r"[a-z0-9][a-z0-9-]{0,47}/(?:" + "|".join(CLIENTS) + ")
 # parent afresh at its first case, and the fork is closed when the round seals) or `brief` (one fork serves all the
 # brief's rounds and is closed when the parent ends). It means nothing for any other session.
 PARENT_FORK = "parent-fork"
+TWO_PR_FORK = {"session": PARENT_FORK, "forkLife": "brief", "openCases": "2"}
 SESSION_WORDS = ("fresh", "family", PARENT_FORK)
 FORK_LIVES = ("round", "brief")
 
@@ -684,6 +685,7 @@ def bound(data_entries: list[dict], parent: str, round_: str) -> dict[str, dict]
 def membership_record(declaration: dict, member: dict, entry: dict | None, *, family: str, admitted: dict, outcome: dict | None = None) -> dict:
     view = declaration["views"][member["view"]]
     return {"schema": MEMBERSHIP, "family": family, "parent": declaration["parent"], "round": declaration["round"],
+            **({"proofMode": member["proofMode"]} if member.get("proofMode") in ("two-pr-fork", "single-parent") else {}),
             "planSha256": declaration["planSha256"], "position": member["position"], "slot": member["slot"], "url": member["url"],
             "pinned": member.get("revisions"), "assessment": member["assessment"], "arm": member["arm"],
             "attempt": member["attempt"], **({k: member[k] for k in ("of", "reason", "changedInputs", "repairInformed") if k in member}),

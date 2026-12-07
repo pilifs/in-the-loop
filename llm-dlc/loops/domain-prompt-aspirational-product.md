@@ -6,7 +6,7 @@ the last few runs having gone well, which the user wants kept for briefs that pr
 briefs: there it suggests that fewer changes may be needed. On 2026-12-02 the user gave these texts to every brief
 then queued after `in-the-loop-promotion-design` (which has texts of its own); the default is unchanged. `{brief}`
 is the brief's path as the user gave it. A run's continue message is still the user's to change mid-run, with
-`single_run.py message`. This file is not itself a brief: don't run a loop on it.
+`single_run.py message`. The queue appends the selected domain proof instructions to both texts. This file is not itself a brief: don't run a loop on it.
 
 ## First text
 

@@ -690,6 +690,17 @@ class TextsAndKinds(HeldQueue):
                                  "said-brief.md": {"kind": "pull-requests", "prompt": "aspirational"}})
         self.assertEqual(self.texts("product")[0], f"First of aspirational-product: `{brief_queue.shown(briefs / 'product-brief.md')}`.\n")
         data = brief_queue.read(self.root)
+        self.assertEqual(self.run_queue("set", "product", "proofMode=invented")[0], 1)
+        self.assertEqual(self.run_queue("set", "product", "proofMode=single-parent")[0], 0)
+        def guidance(name, phase):
+            current = brief_queue.read(self.root)
+            entry = self.entry(name)
+            base, origin = brief_queue.resolved(current, entry)
+            return brief_queue.single_run.proof_guidance(brief_queue.ran_with(entry, base, base, origin, phase))
+        self.assertEqual(self.run_queue("set", "named", "proofMode=two-pr-fork", "first=Start {brief}.")[0], 0)
+        self.assertIn("Delegate the full registered proof backlog", guidance("named", "domain"))
+        self.assertIn("in this domain session", guidance("product", "domain"))
+        self.assertEqual([guidance("named", phase) for phase in ("setup", "generate")], ["", ""])
         # An entry from before kinds were recorded keeps the texts it had, and one that names a template keeps that.
         self.assertEqual((self.entry().get("settings", {}).get("prompt"), "kind" in self.entry(), brief_queue.effective(data, self.entry())["prompt"]),
                          (None, False, "aspirational"))
