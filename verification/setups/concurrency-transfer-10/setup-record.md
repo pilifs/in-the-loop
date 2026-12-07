@@ -26,7 +26,7 @@ Nothing.
 
 ### What was withheld, and why
 
-- the pin: the pin job 20261206-023956-concurrency-transfer-pin-08a98dcf has written no verification/setups/concurrency-transfer-10/pins.json yet (it is uncommitted: its file is in the working copy and in no commit of the queue: commit it to queue it): wait for it (`pipeline.py wait --batch concurrency-transfer-10-pin`)
+- the pin: the pin job 20261206-023956-concurrency-transfer-pin-08a98dcf has written no verification/setups/concurrency-transfer-10/pins.json yet (it is queued): wait for it (`pipeline.py wait --batch concurrency-transfer-10-pin`)
 
 ### The judgment calls, and by whom
 

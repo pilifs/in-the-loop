@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-06T02:37:16.885Z",
-  "ended": "2026-12-07T18:42:52.243Z",
-  "duration_seconds": 144335,
+  "ended": "2026-12-07T18:44:35.117Z",
+  "duration_seconds": 144438,
   "stats": {
     "turns": 18,
-    "api_calls": 130,
-    "tool_calls": 133,
+    "api_calls": 133,
+    "tool_calls": 136,
     "tool_errors": 1,
     "compactions": 3,
-    "peak_context_tokens": 170596,
+    "peak_context_tokens": 174232,
     "usage": {
-      "input_tokens": 272,
-      "output_tokens": 72650,
-      "cache_read_input_tokens": 13327390,
-      "cache_creation_input_tokens": 485849
+      "input_tokens": 278,
+      "output_tokens": 73609,
+      "cache_read_input_tokens": 13843812,
+      "cache_creation_input_tokens": 489485
     }
   },
   "tools": {
-    "Bash": 115,
+    "Bash": 118,
     "Read": 9,
     "Edit": 3,
     "ToolSearch": 2,
@@ -87,24 +87,24 @@
     {
       "index": 3,
       "started": "2026-12-07T17:37:08.158Z",
-      "ended": "2026-12-07T18:42:52.243Z",
+      "ended": "2026-12-07T18:44:35.117Z",
       "turns": 6,
-      "api_calls": 60,
+      "api_calls": 63,
       "usage": {
-        "input_tokens": 126,
-        "output_tokens": 32933,
-        "cache_read_input_tokens": 7442526,
-        "cache_creation_input_tokens": 156832
+        "input_tokens": 132,
+        "output_tokens": 33892,
+        "cache_read_input_tokens": 7958948,
+        "cache_creation_input_tokens": 160468
       },
-      "peak_context_tokens": 170596
+      "peak_context_tokens": 174232
     }
   ],
   "log": {
-    "sha256": "b716b9d131b7b0f902398e0e4b25d0bd0e5b0225f48890b4a2fcd5f7197cf929",
-    "bytes": 4665371,
-    "lines": 1470,
-    "gzip_bytes": 1046809,
-    "path": "llm-dlc/traces/5b875a0a-d9a0-4e64-8893-cda8aed3302d/logs/b716b9d131b7b0f902398e0e4b25d0bd0e5b0225f48890b4a2fcd5f7197cf929.jsonl.gz"
+    "sha256": "188e0964b157e2d644c74bfadd93c08cd74f0844e3400cf4d97a231dc8f725f0",
+    "bytes": 4724449,
+    "lines": 1498,
+    "gzip_bytes": 1054722,
+    "path": "llm-dlc/traces/5b875a0a-d9a0-4e64-8893-cda8aed3302d/logs/188e0964b157e2d644c74bfadd93c08cd74f0844e3400cf4d97a231dc8f725f0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -235,6 +235,14 @@
       "summary": "Pin JDK 26 for RxJava and Vert.x's rebuilt inputs for concurrency-transfer-10 (verification pending)",
       "body": "Six of the ten readiness tasks came back ready, each with its case job passed: Commons Pool, Hadoop, JUnit and Resilience4j at tests-run, and Pulsar and Lucene at builds. Four were withheld. RxJava's root build.gradle compiles on a JDK 26 toolchain the template did not read, so a new build profile, jobs/profiles/reactivex/rxjava.json, names 26 (J11). Vert.x's fix imports io.vertx:vertx-dependencies:5.1.0-SNAPSHOT, which no repository serves, so that BOM, vertx-codegen and vertx-docgen are rebuilt from their eclipse-vertx repositories as the task rebuilt-inputs (J12). Flink and Ratis stop when Maven 3.10.0, the only Maven on this machine, reads their projects (Flink: a duplicate plugin in flink-python/pom.xml; Ratis: its Develocity extension). Both wrappers name Maven 3.9.16, so they stay withheld until this machine holds that Maven or the template honours a Maven wrapper (J13).\n\nexpand added Temurin 26 and Vert.x's rebuild spec. The new pin job, 20261206-023956-concurrency-transfer-pin-08a98dcf (batch concurrency-transfer-10-pin), pins JDK 26 and the three Vert.x repositories. The lock, the tasks and the setup record are written again from its result. The tests chosen by the changed files pass (49 of 49).",
       "log_sha256": "b716b9d131b7b0f902398e0e4b25d0bd0e5b0225f48890b4a2fcd5f7197cf929"
+    },
+    {
+      "change_id": "smytukkyovrtrkyvlyxyyvoytyqzmoxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write concurrency-transfer-10's setup record again with its pin job queued",
+      "body": "The record and its section on the setup page now say that the third pin job (20261206-023956-concurrency-transfer-pin-08a98dcf) is queued rather than uncommitted. Until it runs and the lock is composed again, the record names nothing as ready.",
+      "log_sha256": "188e0964b157e2d644c74bfadd93c08cd74f0844e3400cf4d97a231dc8f725f0"
     }
   ],
   "logs": {
@@ -242,6 +250,12 @@
       "bytes": 3034229,
       "lines": 802,
       "gzip_bytes": 742663,
+      "url": null
+    },
+    "188e0964b157e2d644c74bfadd93c08cd74f0844e3400cf4d97a231dc8f725f0": {
+      "bytes": 4724449,
+      "lines": 1498,
+      "gzip_bytes": 1054722,
       "url": null
     },
     "94bfd0de7c6eb9c2288b11b9c54c13624e549b5c40b19bf2b58e8bd61b3676ff": {
