@@ -18,6 +18,36 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-concurrency-library-resume: the concurrency proof library closed after round 8 at the user's word; its open gates wait for the efficiency fixes, and this is what resuming needs
+
+- **Status**: open (parked by the user; resume after the round machinery is made efficient)
+- **Raised**: 2026-12-07 on `claude-vm`, by the advisor session at the user's word. [`in-the-loop-concurrency-proof-library-brief.md`](../llm-dlc/loops/in-the-loop-concurrency-proof-library-brief.md) ran from 2026-12-05 13:28Z to 2026-12-07 15:15Z: eight rounds, on Codex Astra max (parent session `c3caedf3`). From round 4, each case was a compacted fork of the parent. The parent's own work cost $364 over 27 turns. Each Jackson case of rounds 4–8 cost $18–34 (generate, setup and domain). A round took about 2.5–3 hours of wall-clock time, of which the proof jobs took minutes. Its results page: [`in-the-loop-concurrency-proof-library-brief-results.md`](../llm-dlc/loops/in-the-loop-concurrency-proof-library-brief-results.md).
+- **Found**:
+  1. **Why it stopped.** The user judged the per-round overhead inefficient (2026-12-07): about 12 minutes to write a case's brief, about 13 minutes of log adoption in a fresh workspace, setup, about 45 minutes of the fork's own work, and about an hour of the parent's leg, including a re-audit summary. Each round asked one narrow question. The user allowed at most one more round, recorded in the brief's Stopping point. The parent judged the work done after round 8 and wrote the results page and the short library reference.
+  2. **What it established.** On repaired Jackson Core #1825 (`c89e614a44f9`), each successful non-null public link authorizes at most one typed callback entry on its pool with the original recycler, across arbitrary overlapping calls by two actors. Every completed wave of one link and two releases delivers it exactly once. Both results remove the operation-count bound, under sequential consistency with an exact returning leaf. The independent reconstruction re-derived 189,376 labelled edges, and the byte replay matched 1,136 retained transitions and rejected three altered inputs. Commissioning reproduced all 14 original verdicts of examples 342–344.
+  3. **What it added to the product.** From rounds 1–3, the reusable core:
+     - bounded schedule exploration whose receipts check every enabled actor, with independent replay (`examples/tools/targets/monitor_*`, `schedule_reduction`, `interval_cover`);
+     - `VarHandle` reference-array atomics in the verifier (`lib/src/bmc/reference_handles.rs`, example 650);
+     - two-actor field-publication and memory-order checks, with the plain-field refusal (example 651);
+     - the caller's JDK resolved from its verified readiness inputs.
+
+     From rounds 4–8, the composition of a proof outward: from the exchange (`frame_transfer`), through a saved receiver and a compiler bridge (`callback_entry`), to public method entry (`exchange_entry`). Each new claim shape added its own qualifier module (`project_frame_transfer`, `project_callback_entry`, `project_exchange_entry`). Those have only run on Jackson.
+  4. **What stays open** (from the results page's stopping table, where each row also says what resuming needs):
+     - the paired Jackson result: no independently qualified parent witness for the identical property and endpoints, and Q10, Q11 and Q12 open on both pins;
+     - Jackson's Java-wide memory-order claim, which needs the array access modes and conflicting accesses bound under the Java memory model;
+     - exceptional or reentrant callbacks, more actors or writers, and driver startup, which first needs the platform constructor (example 391's pre-start claims, `Thread.<init>`);
+     - the three-worker duty mask (example 402);
+     - the whole driver's denominator;
+     - the upstream transfer: Kafka #24425's Java callback correspondence and Reactor #3707's field operation, both held under VF-061 after safety-filter stops. Their dispositions are sealed.
+  5. **A maintainer question** (RC-53d7a4ff54): an already-owned recycler passed `null` raises `IllegalStateException` on the parent and `NullPointerException` on the repair, and both keep the incumbent owner. It is for the user to raise upstream if they choose; agents only prepare it.
+- **Needs**:
+  1. **The efficiency fixes first** (the user's next brief). Several questions per round. Narrow follow-ups proved in the parent's own session, without a full generate, setup and fork cycle. No log-adoption wait at a member's first start (product backlog #26). A supported way for a person to leave a note for a family's next leg (a leg is one cycle and never reads the continue message). A shorter end-of-leg summary.
+  2. **transfer-10 before any resumption.** [`in-the-loop-concurrency-transfer-10-brief.md`](../llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md) runs the frozen library on ten PRs from other projects. It is the designed test of whether the composition steps and qualifiers of item 3 transfer.
+  3. **Then, one consolidation:** a single qualifier interface in place of the per-shape modules, shaped by the claim kinds transfer-10 shows to recur.
+  4. **The user decides** what a resumed brief takes first. The candidates are the paired Jackson witness (the "first shippable" gate), the Java memory model for Jackson, or the platform-constructor gate. The Kafka and Reactor transfers wait on VF-061's retry record.
+- **Tracked in**: the results page above; `llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/`; VF-061 for the held transfers; the product backlog (#26 and the next-leg note).
+- **Closes when**: the user resumes the open gates with a new brief, or decides to retire them.
+
 ### VF-126: measure when a second domain model earns its handoff
 
 - **Status**: open, deferred by the user while the proof product is evolving.
