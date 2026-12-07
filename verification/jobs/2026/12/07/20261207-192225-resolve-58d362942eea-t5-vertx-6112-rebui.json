@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-192225-resolve-58d362942eea-t5-vertx-6112-rebui",
+  "title": "Resolve readiness 58d362942eea: t5-vertx-6112: rebuild its unreleased inputs (vertx-dependencies, vertx-codegen) from their own repositories",
+  "description": "Makes the operation in verification/readiness/58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0"
+    ],
+    "paths": [
+      "verification/readiness/58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "t5-vertx-6112",
+  "submitted": {
+    "at": "2026-12-07T19:22:25+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-concurrency-transfer-10-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "d0b2d15ec4abf6f5b39f2f4727551c9a3add818d"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb.json --receipt verification/readiness/receipts/58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
