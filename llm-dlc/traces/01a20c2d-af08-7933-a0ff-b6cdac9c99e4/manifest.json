@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-07T11:27:18.293Z",
-  "duration_seconds": 1142187,
+  "ended": "2026-12-07T11:40:57.672Z",
+  "duration_seconds": 1143007,
   "stats": {
     "turns": 94,
-    "api_calls": 14202,
-    "tool_calls": 33890,
-    "tool_errors": 716,
+    "api_calls": 14240,
+    "tool_calls": 33975,
+    "tool_errors": 717,
     "compactions": 61,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 20232799,
-      "output_tokens": 8253605,
-      "cache_read_input_tokens": 3937421056,
+      "input_tokens": 20255681,
+      "output_tokens": 8282068,
+      "cache_read_input_tokens": 3945577600,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 18073,
-    "exec": 13448,
-    "apply_patch": 1832,
+    "Bash": 18111,
+    "exec": 13486,
+    "apply_patch": 1841,
     "wait": 347,
     "sleep": 126,
     "send_message": 43,
@@ -177,9 +177,11 @@
     "examples/650-reference-array-atomics/controls/GuardedDelivery.java",
     "examples/650-reference-array-atomics/controls/check_exchange_entry.py",
     "examples/650-reference-array-atomics/controls/check_guarded_delivery.py",
+    "examples/650-reference-array-atomics/controls/check_mailbox_history.py",
     "examples/650-reference-array-atomics/controls/exchange-entry.json",
     "examples/650-reference-array-atomics/controls/exchange-frames.json",
     "examples/650-reference-array-atomics/controls/exchange_oracle.py",
+    "examples/650-reference-array-atomics/controls/mailbox_history_oracle.py",
     "examples/650-reference-array-atomics/controls/oracle.py",
     "examples/650-reference-array-atomics/controls/wrong-array.patch",
     "examples/650-reference-array-atomics/driver/arrayops/ReadCells.java",
@@ -421,7 +423,9 @@
     "lib/python/jvm_disassembly.py",
     "lib/python/proof_coverage.py",
     "lib/python/slot_permission.py",
+    "lib/python/slot_refinement.py",
     "lib/python/test_proof_coverage.py",
+    "lib/python/test_slot_refinement.py",
     "lib/src/bmc/byte_views.rs",
     "lib/src/bmc/bytes.rs",
     "lib/src/bmc/calendar.rs",
@@ -1902,24 +1906,24 @@
     {
       "index": 61,
       "started": "2026-12-07T09:43:17.628Z",
-      "ended": "2026-12-07T11:27:18.293Z",
+      "ended": "2026-12-07T11:40:57.672Z",
       "turns": 2,
-      "api_calls": 31,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 146347,
-        "output_tokens": 29932,
-        "cache_read_input_tokens": 3848832,
+        "input_tokens": 169229,
+        "output_tokens": 58395,
+        "cache_read_input_tokens": 12005376,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 187199
+      "peak_context_tokens": 235287
     }
   ],
   "log": {
-    "sha256": "2289f1ef33b20035758e57b3dddf613efe3ad43fe08afa0294f759cf6df5c6ba",
-    "bytes": 235568147,
-    "lines": 111687,
-    "gzip_bytes": 43419476,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/2289f1ef33b20035758e57b3dddf613efe3ad43fe08afa0294f759cf6df5c6ba.jsonl.gz"
+    "sha256": "58ca7514b82bd1477b790182a8da7e1262f1e738b822187cce77141c492d15c8",
+    "bytes": 236086128,
+    "lines": 112012,
+    "gzip_bytes": 43502203,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/58ca7514b82bd1477b790182a8da7e1262f1e738b822187cce77141c492d15c8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8757,6 +8761,14 @@
       "summary": "Reopen the two Jackson claims from public release entry",
       "body": "Rebuild the normal review and per-claim subject rows from the sealed round 7 collector and its complete round 6 predecessor. The first exchanger alone reaches the installed pool on every completed occupied order. Both actors return on empty. Record the two current and three inherited finite controls, exact endpoint, and independent driver stop.\n\nVerified 11 original outputs and the three domains covering 74,572,680 complete orders and 291,844,641 prefixes. Replayed all six altered inputs, both earlier commissioning readers, and checked 658 local links. The 20 affected suites and tier lint passed.",
       "log_sha256": "2289f1ef33b20035758e57b3dddf613efe3ad43fe08afa0294f759cf6df5c6ba"
+    },
+    {
+      "change_id": "zxlnytkonpvkxkznsqztmylrwyssprzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check cyclic slot-permission refinement (verification pending)",
+      "body": "Check initialization and all concrete choices and labelled model steps, including self-loops and return to an idle actor. The mailbox selects any successful installation, keeps both actors enabled and distinguishes the earlier and later installation of the same String at the actual reference return.\n\nJob 20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f checks the registered intervals, original JVM controls and arbitrary finite prefixes, then reopens its compressed graph. All 49 affected suites, three focused unit tests, tier lint, example 650 validation and four task plans passed before submission.",
+      "log_sha256": "58ca7514b82bd1477b790182a8da7e1262f1e738b822187cce77141c492d15c8"
     }
   ],
   "logs": {
@@ -9587,6 +9599,12 @@
       "lines": 71045,
       "gzip_bytes": 26756468,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/583e596e3b38b6ef5ecadffc4768e2df7aebbcea7520832c58a7ad82c516feba.jsonl.gz"
+    },
+    "58ca7514b82bd1477b790182a8da7e1262f1e738b822187cce77141c492d15c8": {
+      "bytes": 236086128,
+      "lines": 112012,
+      "gzip_bytes": 43502203,
+      "url": null
     },
     "58fc30311b94d92a4b8f9e0de5edc93dce1f26b77c55491fe1310a8bb910975e": {
       "bytes": 230886109,
