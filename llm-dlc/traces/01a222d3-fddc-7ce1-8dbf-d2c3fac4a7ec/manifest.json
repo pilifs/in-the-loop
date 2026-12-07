@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T13:21:54.276Z",
-  "duration_seconds": 768964,
+  "ended": "2026-12-07T13:23:20.083Z",
+  "duration_seconds": 769050,
   "stats": {
     "turns": 66,
-    "api_calls": 1588,
-    "tool_calls": 3239,
-    "tool_errors": 83,
+    "api_calls": 1594,
+    "tool_calls": 3253,
+    "tool_errors": 84,
     "compactions": 4,
     "peak_context_tokens": 550529,
     "usage": {
-      "input_tokens": 6622169,
-      "output_tokens": 687125,
-      "cache_read_input_tokens": 456600576,
+      "input_tokens": 6627513,
+      "output_tokens": 690414,
+      "cache_read_input_tokens": 459438080,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1688,
-    "exec": 1443,
+    "Bash": 1695,
+    "exec": 1450,
     "wait": 73,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -122,24 +122,24 @@
     {
       "index": 4,
       "started": "2026-12-07T11:21:16.782Z",
-      "ended": "2026-12-07T13:21:54.276Z",
+      "ended": "2026-12-07T13:23:20.083Z",
       "turns": 7,
-      "api_calls": 291,
+      "api_calls": 297,
       "usage": {
-        "input_tokens": 330362,
-        "output_tokens": 96254,
-        "cache_read_input_tokens": 68812672,
+        "input_tokens": 335706,
+        "output_tokens": 99543,
+        "cache_read_input_tokens": 71650176,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 400852
+      "peak_context_tokens": 408462
     }
   ],
   "log": {
-    "sha256": "0624e8436c0a2b20373a55d9b1fa3e24c36f9a1b2f0bd86a8b88c9169e072b2f",
-    "bytes": 28177439,
-    "lines": 11858,
-    "gzip_bytes": 5661172,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/0624e8436c0a2b20373a55d9b1fa3e24c36f9a1b2f0bd86a8b88c9169e072b2f.jsonl.gz"
+    "sha256": "bda9ed20f5b70a8fd6d9783892d786a214204eed8c6c19e5971ba27d86d0f4a9",
+    "bytes": 28258036,
+    "lines": 11903,
+    "gzip_bytes": 5673957,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/bda9ed20f5b70a8fd6d9783892d786a214204eed8c6c19e5971ba27d86d0f4a9.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4494,6 +4494,22 @@
       "summary": "Change the settings of in-the-loop-proof-storage-two-drives on the brief queue",
       "body": "`brief_queue.py set in-the-loop-proof-storage-two-drives`: {\"client\": \"claude\", \"model\": \"claude-opus-5-5\", \"effort\": \"xhigh\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "0624e8436c0a2b20373a55d9b1fa3e24c36f9a1b2f0bd86a8b88c9169e072b2f"
+    },
+    {
+      "change_id": "nyttzqxmlnttrqnnvyuvkrmkuxuqxwzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Order the promotion-log-throughput brief: equivalence first, re-reading before parallelism",
+      "body": "At the user's word (2026-12-07), after the review of llm-dlc's complexity and the move of this brief to Opus 5.5 xhigh, a new section 0 binds the rest. The serial-equivalence comparison is built first and gates every later commit, with the 24 VF-088 withholds as a named control on the real record (none queued or uploaded, each withdrawal's source reported) and e61d882b/50a460f7fcb9 staying public. Re-reading sealed logs after a rules stamp comes before any process pool; only what is still bound is parallelised. The parallel publisher is a module of its own with a narrow interface, so that sync.py grows only at its call site. Staging uses the storage brief's data root. The 6 Gbps link is live (the user), so the fast-link target is validated on it. The source in ~/code/scripts/analysis/ has the same text.",
+      "log_sha256": "bda9ed20f5b70a8fd6d9783892d786a214204eed8c6c19e5971ba27d86d0f4a9"
+    },
+    {
+      "change_id": "nlnsqoowquklnmnlolmxtlpzrowqwlmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the user's revision of the promotion-log-throughput brief: section 0 binds the rest",
+      "body": "Brings change nyttzqxmlntt (03fbb644229a) onto the default line. It changes only llm-dlc/loops/in-the-loop-promotion-log-throughput-brief.md (the source in ~/code/scripts/analysis/ carries the same text): a new section 0 binds the rest of the brief. Serial equivalence comes first and gates every later commit, with the 24 VF-088 withholds as a named control; the logs are re-read after a rules stamp before any parallel pool is built; the publisher is its own module, so sync.py grows only at its call site; staging goes under the storage brief's data root; and the 6 Gbps link is live. Approved by the user, written by the advisor. The advisor's trace manifest was taken from its side and the generated trace files regenerated.",
+      "log_sha256": "bda9ed20f5b70a8fd6d9783892d786a214204eed8c6c19e5971ba27d86d0f4a9"
     }
   ],
   "logs": {
@@ -5078,6 +5094,12 @@
       "lines": 1269,
       "gzip_bytes": 516690,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/bd29520e2c1ed88bc30be66d83a0e307de79c8a214ce0a03d3257332996c3a7c.jsonl.gz"
+    },
+    "bda9ed20f5b70a8fd6d9783892d786a214204eed8c6c19e5971ba27d86d0f4a9": {
+      "bytes": 28258036,
+      "lines": 11903,
+      "gzip_bytes": 5673957,
+      "url": null
     },
     "c0f49e67657102949a7c05b5640fe301524c3cdff263a2a881b9803c6edb038b": {
       "bytes": 10770415,

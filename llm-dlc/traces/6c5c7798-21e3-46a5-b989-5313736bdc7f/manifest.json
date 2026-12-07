@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T13:21:29.515Z",
-  "duration_seconds": 1886043,
+  "ended": "2026-12-07T13:22:48.948Z",
+  "duration_seconds": 1886122,
   "stats": {
     "turns": 3224,
-    "api_calls": 13902,
-    "tool_calls": 12168,
+    "api_calls": 13906,
+    "tool_calls": 12172,
     "tool_errors": 128,
     "compactions": 32,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 34622,
-      "output_tokens": 5529218,
-      "cache_read_input_tokens": 4499284989,
-      "cache_creation_input_tokens": 18968413
+      "input_tokens": 34632,
+      "output_tokens": 5531734,
+      "cache_read_input_tokens": 4500839239,
+      "cache_creation_input_tokens": 18972751
     }
   },
   "tools": {
-    "Bash": 11638,
+    "Bash": 11642,
     "SendMessage": 271,
     "Edit": 80,
     "ToolSearch": 40,
@@ -552,24 +552,24 @@
     {
       "index": 32,
       "started": "2026-12-06T20:47:06.517Z",
-      "ended": "2026-12-07T13:21:29.515Z",
+      "ended": "2026-12-07T13:22:48.948Z",
       "turns": 43,
-      "api_calls": 284,
+      "api_calls": 288,
       "usage": {
-        "input_tokens": 674,
-        "output_tokens": 113925,
-        "cache_read_input_tokens": 71060022,
-        "cache_creation_input_tokens": 370497
+        "input_tokens": 684,
+        "output_tokens": 116441,
+        "cache_read_input_tokens": 72614272,
+        "cache_creation_input_tokens": 374835
       },
-      "peak_context_tokens": 386675
+      "peak_context_tokens": 391013
     }
   ],
   "log": {
-    "sha256": "33ae872f1a4f4e670695fabb8927963361ed4aa98d67879556f0ca34fa35952f",
-    "bytes": 215141817,
-    "lines": 124995,
-    "gzip_bytes": 34013481,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/33ae872f1a4f4e670695fabb8927963361ed4aa98d67879556f0ca34fa35952f.jsonl.gz"
+    "sha256": "e9bb5982bdf41ccd53f67c92c1703f4e0dfb621fd907d4aedcf86454e44bea3b",
+    "bytes": 215237137,
+    "lines": 125044,
+    "gzip_bytes": 34027340,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e9bb5982bdf41ccd53f67c92c1703f4e0dfb621fd907d4aedcf86454e44bea3b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -36148,6 +36148,22 @@
       "summary": "Change the settings of in-the-loop-proof-storage-two-drives on the brief queue",
       "body": "`brief_queue.py set in-the-loop-proof-storage-two-drives`: {\"client\": \"claude\", \"model\": \"claude-opus-5-5\", \"effort\": \"xhigh\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "33ae872f1a4f4e670695fabb8927963361ed4aa98d67879556f0ca34fa35952f"
+    },
+    {
+      "change_id": "nyttzqxmlnttrqnnvyuvkrmkuxuqxwzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Order the promotion-log-throughput brief: equivalence first, re-reading before parallelism",
+      "body": "At the user's word (2026-12-07), after the review of llm-dlc's complexity and the move of this brief to Opus 5.5 xhigh, a new section 0 binds the rest. The serial-equivalence comparison is built first and gates every later commit, with the 24 VF-088 withholds as a named control on the real record (none queued or uploaded, each withdrawal's source reported) and e61d882b/50a460f7fcb9 staying public. Re-reading sealed logs after a rules stamp comes before any process pool; only what is still bound is parallelised. The parallel publisher is a module of its own with a narrow interface, so that sync.py grows only at its call site. Staging uses the storage brief's data root. The 6 Gbps link is live (the user), so the fast-link target is validated on it. The source in ~/code/scripts/analysis/ has the same text.",
+      "log_sha256": "e9bb5982bdf41ccd53f67c92c1703f4e0dfb621fd907d4aedcf86454e44bea3b"
+    },
+    {
+      "change_id": "nlnsqoowquklnmnlolmxtlpzrowqwlmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the user's revision of the promotion-log-throughput brief: section 0 binds the rest",
+      "body": "Brings change nyttzqxmlntt (03fbb644229a) onto the default line. It changes only llm-dlc/loops/in-the-loop-promotion-log-throughput-brief.md (the source in ~/code/scripts/analysis/ carries the same text): a new section 0 binds the rest of the brief. Serial equivalence comes first and gates every later commit, with the 24 VF-088 withholds as a named control; the logs are re-read after a rules stamp before any parallel pool is built; the publisher is its own module, so sync.py grows only at its call site; staging goes under the storage brief's data root; and the 6 Gbps link is live. Approved by the user, written by the advisor. The advisor's trace manifest was taken from its side and the generated trace files regenerated.",
+      "log_sha256": "e9bb5982bdf41ccd53f67c92c1703f4e0dfb621fd907d4aedcf86454e44bea3b"
     }
   ],
   "logs": {
@@ -48767,6 +48783,12 @@
       "lines": 36265,
       "gzip_bytes": 10851821,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e93b0020ce0394f22be9e118aa36e0654f731761d95cded852583fa3d0cbd917.jsonl.gz"
+    },
+    "e9bb5982bdf41ccd53f67c92c1703f4e0dfb621fd907d4aedcf86454e44bea3b": {
+      "bytes": 215237137,
+      "lines": 125044,
+      "gzip_bytes": 34027340,
+      "url": null
     },
     "e9e9e54da30f67d49622865aa9b31118ed80dc31ce5288e52d3eb1061a140043": {
       "bytes": 177927156,
