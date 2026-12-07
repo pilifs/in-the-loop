@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T15:18:41.401Z",
-  "duration_seconds": 775971,
+  "ended": "2026-12-07T15:19:15.043Z",
+  "duration_seconds": 776005,
   "stats": {
     "turns": 68,
-    "api_calls": 1905,
-    "tool_calls": 3920,
+    "api_calls": 1906,
+    "tool_calls": 3925,
     "tool_errors": 107,
     "compactions": 5,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 6889773,
-      "output_tokens": 832187,
-      "cache_read_input_tokens": 561338112,
+      "input_tokens": 6890735,
+      "output_tokens": 833423,
+      "cache_read_input_tokens": 561815552,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2052,
-    "exec": 1752,
+    "Bash": 2055,
+    "exec": 1754,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 5,
@@ -141,24 +141,24 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T15:18:41.401Z",
+      "ended": "2026-12-07T15:19:15.043Z",
       "turns": 2,
-      "api_calls": 145,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 178700,
-        "output_tokens": 56013,
-        "cache_read_input_tokens": 20378624,
+        "input_tokens": 179662,
+        "output_tokens": 57249,
+        "cache_read_input_tokens": 20856064,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 237560
+      "peak_context_tokens": 239568
     }
   ],
   "log": {
-    "sha256": "8abcbb99bb6ce02a16d3e21b362dfbbfacba1cadf3af7624770a7ac86a552157",
-    "bytes": 32513845,
-    "lines": 14285,
-    "gzip_bytes": 6454318,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/8abcbb99bb6ce02a16d3e21b362dfbbfacba1cadf3af7624770a7ac86a552157.jsonl.gz"
+    "sha256": "8d2034058dad4af7b8bf0823d6d5e5ceb3072f0d0dd188e68d050f6d07c3d129",
+    "bytes": 32536205,
+    "lines": 14304,
+    "gzip_bytes": 6457602,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/8d2034058dad4af7b8bf0823d6d5e5ceb3072f0d0dd188e68d050f6d07c3d129.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4769,6 +4769,14 @@
       "summary": "Extract trace manifests and durable upload receipts",
       "body": "The trace store owns snapshot paths, manifest overlays and upload receipts. Publication facts and atomic writes enter as explicit dependencies, preserving lazy reads, withdrawals and resealed mappings. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
       "log_sha256": "8abcbb99bb6ce02a16d3e21b362dfbbfacba1cadf3af7624770a7ac86a552157"
+    },
+    {
+      "change_id": "ltvyrrnqltoomqxqnwnsxszrzxttzvkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Extract the review decision store and terminal checks",
+      "body": "Decision storage, identity and masking, evidence checks, finding aggregation and allow-list commit routing have named inputs. The CLI retains its authorization checks and the existing versioned decision document formats. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
+      "log_sha256": "8d2034058dad4af7b8bf0823d6d5e5ceb3072f0d0dd188e68d050f6d07c3d129"
     }
   ],
   "logs": {
@@ -4809,9 +4817,9 @@
       "url": null
     },
     "125657ad21e76a8f7ce85f1d9933ab52f2f5c46f9f1664125dde25dc644a8e7b": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 32433012,
+      "lines": 14230,
+      "gzip_bytes": 6442543,
       "url": null
     },
     "141dbe1492a943a1c9e1e775493236f1c8ea04ee10c631caae80f55bdfe1c081": {
@@ -5268,6 +5276,12 @@
       "bytes": 32513845,
       "lines": 14285,
       "gzip_bytes": 6454318,
+      "url": null
+    },
+    "8d2034058dad4af7b8bf0823d6d5e5ceb3072f0d0dd188e68d050f6d07c3d129": {
+      "bytes": 32536205,
+      "lines": 14304,
+      "gzip_bytes": 6457602,
       "url": null
     },
     "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d": {

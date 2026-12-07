@@ -214,6 +214,9 @@ import decisions  # llm-dlc/tools/decisions.py
 import detections  # llm-dlc/tools/detections.py: what a scan found, by the content's digest, for the whole machine
 import codex_rollout  # llm-dlc/tools/codex_rollout.py: Codex sessions, read as Claude Code transcripts
 import loop_stats  # llm-dlc/tools/loop_stats.py
+import decisions_store
+from decisions_store import (ALLOWLIST, ALLOWLIST_SCHEMA, NOT_HELD, NOT_SHOWN, REVIEWED, REVIEWED_SCHEMA,
+                             in_agent_session, masked_excerpt)
 import trace_store
 from trace_store import published_as, sealed_again
 import served_logs
@@ -256,15 +259,11 @@ ACCEPTED_LOGS = frozenset({
 })
 # False positives a person has reviewed. An entry covers one kind and one exact value, so it survives
 # new log snapshots and a different value still warns.
-REVIEWED = CHANGES / "reviewed-findings.json"
-REVIEWED_SCHEMA = "llm-trace-reviewed/v1"
 CONFIRMATION = "false positive"
 # The allow list: false positives named by their value, so that a person can read the list and add
 # to it without a scan. An agent proposes an entry by finding id, and the value stays out of the
 # file until a person approves it at a terminal. Only kinds the redactor leaves in the logs can be
 # listed: a value it removes would be published by the list itself.
-ALLOWLIST = CHANGES / "allowlist.json"
-ALLOWLIST_SCHEMA = "llm-trace-allowlist/v1"
 ALLOWABLE_KINDS = frozenset(kind for kind, _, _ in REVIEW_PATTERNS)
 # Real values of the findings the last scan saw, by id, so that proposing and approving need no
 # rescan. Local to this machine and never printed to an agent.
@@ -536,16 +535,15 @@ def finding_key_id(key: bytes | None = None) -> str:
 
 
 def finding_id(kind: str, value: str) -> str:
-    """A finding's id on this machine: keyed for a review kind, the plain hash for a kind the redactor removes."""
-    return redactor.finding_id(kind, value, finding_key())
+    return decisions_store.finding_id(kind, value, finding_key())
 
 
 def load_reviewed() -> dict[str, dict]:
-    return json.loads(REVIEWED.read_text())["findings"] if REVIEWED.exists() else {}
+    return decisions_store.load_reviewed(REVIEWED)
 
 
 def load_allowlist() -> dict[str, dict]:
-    return json.loads(ALLOWLIST.read_text())["entries"] if ALLOWLIST.exists() else {}
+    return decisions_store.load_allowlist(ALLOWLIST)
 
 
 def allowed_ids() -> dict[str, dict]:
@@ -888,7 +886,7 @@ def tools_digest() -> str:
     if _tools_digest is None:
         h = hashlib.sha256()
         commands = sorted(Path(__file__).with_name("sync_commands").glob("*.py"))
-        for source in (Path(__file__), Path(metrics.__file__), Path(codex_rollout.__file__), Path(trace_store.__file__), Path(served_logs.__file__), Path(git_objects.__file__), Path(repo_context.__file__), *commands):
+        for source in (Path(__file__), Path(metrics.__file__), Path(codex_rollout.__file__), Path(decisions_store.__file__), Path(trace_store.__file__), Path(served_logs.__file__), Path(git_objects.__file__), Path(repo_context.__file__), *commands):
             h.update(source.name.encode() + b"\0" + source.read_bytes() + b"\0")
         _tools_digest = h.hexdigest()
     return _tools_digest
@@ -3567,95 +3565,14 @@ def scan_targets(redact: Redactor, everything: bool, transcripts: LocalCache | N
 
 def open_findings(redact: Redactor, everything: bool = False, values: bool = False,
                   full: bool = False) -> dict[str, dict]:
-    """Everything `check` or `scan` would raise now, by id: level, kind, masked value, count and
-    where. A text already scanned under these rules (by `check`, `scan` or an earlier call) is
-    not scanned again, and a transcript is redacted only from where its last stored log ends;
-    --full trusts neither. Each row also has its "value" when it is known, from this scan or the
-    last ones (remember_findings); with `values`, every row has it, scanning everything again
-    if one is not known. A value is real: never print one unmasked to an agent."""
-    scans, checks, transcripts = preview_caches(redact, full)
-    skipped = Counter(redact.skipped)
-    found: dict[str, dict] = {}
-    marked: dict[tuple[str, str], dict] = {}
-    for where, sid, sha, content, size in scan_targets(redact, everything, transcripts, checks):
-        entry, where = scans.hits(sid, sha, content, size), where[:8]
-        for level, part in (("ERROR", "leaks"), ("warn", "review")):
-            for kind, rows in entry[part].items():
-                for fid, (masked, n) in rows.items():
-                    if redact.decided(kind, fid, entry.get("plain")):
-                        redact.skipped[kind] += n
-                        continue
-                    row = found.setdefault(fid, {"level": level, "kind": kind, "masked": masked, "count": 0,
-                                                 "where": set()})
-                    row["count"] += n
-                    row["where"].add(where)
-        for kind, mid in redact.marked_ids(entry)[0]:  # a marker nobody approved the value of: a redaction to review
-            row = marked.setdefault((kind, mid), {"level": "redacted", "kind": kind, "masked": NOT_HELD, "count": 0, "where": set()})
-            row["count"] += entry["marked"][kind][mid]
-            row["where"].add(where)
-    save_previewed(scans, checks)
-    known = {fid: (f["kind"], f["value"]) for fid, f in load_findings_cache().items()} | scans.values | redact.marked
-    known = {fid: pair for fid, pair in known.items() if redact.id_of(*pair) == fid}  # the id names the kind and the value, under this redactor's key
-    for fid, row in found.items():
-        if fid in known:
-            row["value"] = known[fid][1]
-    by_marker = {(kind, fid[:MARKER_ID]): fid for fid, (kind, _) in known.items()}
-    for (kind, mid), row in marked.items():  # under its whole id where its value is held here, else under the marker's
-        if (fid := by_marker.get((kind, mid))) is not None:
-            row.update(value=known[fid][1], masked=_mask(known[fid][1]))
-        if fid is not None and (standing := found.get(fid)) is not None:
-            # The same value also stands as found, in a log made before policy 10: one row, of the value that is
-            # still to be seen, with every place either was found. Filed over it, the marker's row hid that one.
-            standing["count"] += row["count"]
-            standing["where"] |= row["where"]
-            continue
-        found[fid or mid] = row
-    if values and any("value" not in row for row in found.values()):
-        perf.count("findings scanned again for their values")
-        redact.skipped = skipped
-        # Every row with its value, as asked: a marker whose value is held nowhere here any more (its transcript is
-        # gone, and so is this machine's record of it) can be listed, and cannot be shown, proposed or approved.
-        return {fid: row for fid, row in scanned_findings(redact, everything).items() if "value" in row}
-    remember_findings({fid: row for fid, row in found.items() if "value" in row})
-    return found
+    return decisions_store.open_findings(redact, everything, values, full, preview_caches=preview_caches, scan_targets=scan_targets,
+                                         save_previewed=save_previewed, load_findings_cache=load_findings_cache,
+                                         scanned_findings=scanned_findings, remember_findings=remember_findings)
 
 
 def scanned_findings(redact: Redactor, everything: bool = False) -> dict[str, dict]:
-    """open_findings worked out from the texts alone, with every value: no cache is read. A transcript is redacted
-    whole, so the value of each marker in what it gives is known again (Rules.marked); a marker in a stored log
-    whose transcript is gone keeps the value this machine held of it, or none."""
-    found: dict[str, dict] = {}
-    marked: dict[tuple[str, str], dict] = {}
-    approved = redact.approved_markers()
-    for where, _, _, content, _ in scan_targets(redact, everything, None):
-        text = content.decode(errors="replace")
-        for level, hits in (("ERROR", redact.leak_hits(text)), ("warn", redact.review_hits(text))):
-            for kind, values in hits.items():
-                for value, n in values.items():
-                    row = found.setdefault(redact.id_of(kind, value), {"level": level, "kind": kind, "masked": _mask(value),
-                                                                       "value": value, "count": 0, "where": set()})
-                    row["count"] += n
-                    row["where"].add(where[:8])
-        for kind, rows in redactor.markers_in(content).items():
-            for mid, n in rows.items():
-                if (kind, mid) not in approved:
-                    row = marked.setdefault((kind, mid), {"level": "redacted", "kind": kind, "masked": NOT_HELD, "count": 0, "where": set()})
-                    row["count"] += n
-                    row["where"].add(where[:8])
-    known = {fid: (f["kind"], f["value"]) for fid, f in load_findings_cache().items()} | redact.marked
-    by_marker = {(kind, fid[:MARKER_ID]): fid for fid, (kind, value) in known.items() if redact.id_of(kind, value) == fid}
-    for (kind, mid), row in marked.items():
-        if (fid := by_marker.get((kind, mid))) is not None:
-            row.update(value=known[fid][1], masked=_mask(known[fid][1]))
-        if fid is not None and (standing := found.get(fid)) is not None:
-            # The same value also stands as found, in a log made before policy 10: one row, of the value that is
-            # still to be seen, with every place either was found. Filed over it, the marker's row hid that one.
-            standing["count"] += row["count"]
-            standing["where"] |= row["where"]
-            continue
-        found[fid or mid] = row
-    remember_findings({fid: row for fid, row in found.items() if "value" in row})
-    return found
+    return decisions_store.scanned_findings(redact, everything, scan_targets=scan_targets, load_findings_cache=load_findings_cache,
+                                            remember_findings=remember_findings)
 
 
 def load_findings_cache() -> dict[str, dict]:
@@ -3690,17 +3607,10 @@ def remember_findings(found: dict[str, dict]) -> None:
         pass  # the next propose or approve reads the transcripts instead
 
 
-NOT_HELD = "(its value is not held on this machine)"  # in place of a masked value, for a marker nothing here explains
-NOT_SHOWN = "(redacted: its mask is shown at a person's terminal)"
 
 
 def shown_mask(row: dict) -> str:
-    """What a listing prints of a finding's value. A value that stands in the logs is masked, as ever. A value the
-    logs hold a marker for is in no log, and an agent's session is a log: no part of it is printed (three characters
-    and a length of an address would be most of what the marker's keyed id keeps back) except to a person at a
-    terminal, so a caller that is neither (a script, a pipe) gets none either. The words around the marker
-    (`review show`) are what an agent judges it by."""
-    return NOT_SHOWN if row.get("level") == "redacted" and row.get("masked") != NOT_HELD and not person_at_terminal() else row["masked"]
+    return decisions_store.shown_mask(row, person_at_terminal=person_at_terminal)
 
 
 def remember_marked(redact: Redactor, where: str | None = None) -> int:
@@ -3720,14 +3630,7 @@ def remember_marked(redact: Redactor, where: str | None = None) -> int:
 
 
 def person_at_terminal() -> bool:
-    """A check that an agent's shell fails: it has no terminal, and Claude Code and Codex each mark the environment
-    of the commands they run (Codex may give a command a terminal, so the mark is what tells)."""
-    return sys.stdin.isatty() and sys.stdout.isatty() and not in_agent_session()
-
-
-def in_agent_session() -> bool:
-    """Whether this command was started by an agent's session, Claude Code's or Codex's."""
-    return bool(os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID"))
+    return decisions_store.person_at_terminal(in_agent_session=in_agent_session)
 
 
 # --------------------------------------------------------------------------- a person's decisions, and a record of them
@@ -3882,46 +3785,17 @@ def cmd_decisions(args: list[str]) -> int:
     return command(sys.modules[__name__], args)
 
 
-def decision_problems(rev: str | None = None) -> list[str]:
+def delegation_errors():
     import delegation
-    errors = delegation.problems(sys.modules[__name__])
-    try:
-        unrecorded = unrecorded_decisions(rev)
-    except RuntimeError as e:
-        return errors + [f"the decisions in the allow list and the reviewed findings could not be read ({e}): nothing says that "
-                         "each is a person's"]
-    for name, missing in unrecorded.items():
-        how = "sync.py allow approve" if name == ALLOWLIST.name else "sync.py review accept"
-        for fid, e in sorted(missing.items()):
-            errors.append(f"{name}: {fid[:8]} ({e.get('kind')}) is a decision in the file that no person is recorded as having "
-                          f"taken here, and it is in no published commit: only `{how}`, run by a person at their terminal "
-                          f"(or by the watcher a person delegated to, with the entry unchanged since), writes one. If a person did decide it, they run `python3 llm-dlc/tools/sync.py allow vouch`; "
-                          f"otherwise take it out of the file and propose it (`sync.py allow propose`)")
-    return errors
+    return delegation.problems(sys.modules[__name__])
+
+
+def decision_problems(rev: str | None = None) -> list[str]:
+    return decisions_store.decision_problems(rev, delegation_errors(), ALLOWLIST.name, unrecorded_decisions=unrecorded_decisions)
 
 
 def save_reviewed(findings: dict[str, dict]) -> None:
-    REVIEWED.write_text(json.dumps({"schema": REVIEWED_SCHEMA, "findings": dict(sorted(findings.items()))},
-                                   indent=2, ensure_ascii=False) + "\n")
-
-
-def masked_excerpt(redact: Redactor, line: str, at: int, length: int, reach: int = 80) -> str:
-    """The words around a finding, safe for a transcript: every finding in them is masked, and a
-    word the cut left partial is dropped, since a piece of a secret no longer looks like one."""
-    start, end = max(0, at - reach), at + length + reach
-    value = line[at:at + length]
-    excerpt = line[start:end]
-    if start:
-        excerpt = re.sub(r"^\S*\s?", "", excerpt)
-    if end < len(line):
-        excerpt = re.sub(r"\s?\S*$", "", excerpt)
-    # The line is raw JSON: an escape glued to a value, at any depth of quoting, hides it from the
-    # rules, which read decoded strings.
-    excerpt = re.sub(r'\\+[nrt"]?', " ", excerpt)
-    leaks, reviewable = redact.hits_of_line(excerpt)
-    for _, hit in sorted(leaks + reviewable + [("", value)], key=lambda hit: -len(hit[1])):
-        excerpt = excerpt.replace(hit, _mask(hit))
-    return excerpt
+    return decisions_store.save_reviewed(findings, REVIEWED)
 
 
 def show_finding(prefix: str, limit: int = 4) -> int:
@@ -4143,21 +4017,11 @@ def reviewed_problems() -> list[str]:
 
 
 def allowlist_ids(path: Path | None = None) -> dict | None:
-    """What the allow list says its entries are named under (`ids`: the scheme, and which key by finding_key_id),
-    once `allow rekey` has named them all under a key; None for a list that says nothing."""
-    try:
-        ids = json.loads((path or ALLOWLIST).read_text()).get("ids")
-    except (OSError, ValueError, AttributeError):
-        return None
-    return ids if isinstance(ids, dict) else None
+    return decisions_store.allowlist_ids(path or ALLOWLIST)
 
 
 def save_allowlist(entries: dict[str, dict], ids=..., path: Path | None = None) -> None:
-    """Write the list. Its `ids` field is kept as it is unless the caller (`allow rekey`) gives one."""
-    path = path or ALLOWLIST
-    ids = allowlist_ids(path) if ids is ... else ids
-    doc = {"schema": ALLOWLIST_SCHEMA, **({"ids": ids} if ids else {}), "entries": dict(sorted(entries.items()))}
-    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+    return decisions_store.save_allowlist(entries, ids, path or ALLOWLIST)
 
 
 def rekeyed(entries: dict[str, dict], held: dict[str, dict]) -> tuple[dict[str, dict], dict]:
@@ -4340,46 +4204,12 @@ def rekey_allowlist(args: list[str]) -> int:
 
 def commit_allowlist(chosen: dict[str, dict], who: str, how: str = "at their terminal with sync.py allow",
                      verb: str = "approved") -> int:
-    """Commit a decision just recorded in the allow list, so that it never waits in @ for someone to
-    commit it (push refuses uncommitted work). With nothing else changed in @, as `sync.py commit`
-    commits, with trace lines and the check after it. With other work in @, the allow list alone,
-    by `jj commit PATH`, leaving that work where it was; the next `sync.py commit` adds the trace
-    lines. A described @ is left alone: its message belongs to whoever wrote it."""
-    path = str(ALLOWLIST.relative_to(REPO))
-    # A message is published: an approved value's mask says nothing its entry does not, a proposal's would narrow a
-    # value nobody has judged, so a proposal is named by its id and kind alone.
-    lines = [f"{fid[:8]}  {e['kind']}" + (f"  {_mask(e['value'])}" if isinstance(e.get("value"), str) and verb == "approved" else "")
-             + f": {e['reason']}" for fid, e in chosen.items()]
-    # A message is one argument to jj, which the OS caps (128 KiB on Linux): 511 values at once overflowed it on
-    # 2026-11-21. Name the first few in the summary and list the first 50 lines; the allow list holds them all.
-    ids = [fid[:8] for fid in chosen]
-    summary = f"Allow list: {who} {verb} {', '.join(ids[:8])}" + (f" and {len(ids) - 8} more" if len(ids) > 8 else "")
-    shown = lines[:50] + ([f"... and {len(lines) - 50} more, each in {ALLOWLIST.name}"] if len(lines) > 50 else [])
-    body = (f"{who} {verb} {len(chosen)} value(s) {how}; the command committed "
-            + ("the decision itself." if verb == "approved" else
-               "the proposal itself. A proposal waives nothing until a person approves it.") + "\n\n" + "\n".join(shown))
-    return commit_allowlist_file(summary, body)
+    return decisions_store.commit_allowlist(chosen, who, how, verb, ALLOWLIST, REPO, commit_allowlist_file=commit_allowlist_file)
 
 
 def commit_allowlist_file(summary: str, body: str) -> int:
-    """Commit the allow list as it is in @ under this message: see commit_allowlist. The message is written without
-    this machine's home whichever way the commit is made: a reason recorded before reasons were asked about it
-    (reason_names_home) would have `sync.py commit` refuse a decision that is already in the file, and the
-    `jj commit` below takes any message."""
-    summary, body = without_home(summary), without_home(body)
-    path = str(ALLOWLIST.relative_to(REPO))
-    others = [p for p in uncommitted_work() if p != path]
-    if jj_commits("@")[0]["description"].strip():
-        print("@ has a description of its own, so the decision is left there: commit it with `sync.py commit`")
-        return 0
-    if not others:
-        return cmd_commit(["-m", summary, "-m", body])
-    r = jj("commit", path, "-m", f"{summary}\n\n{body}")
-    if r.returncode:
-        print(f"jj commit failed; the decision stays in @:\n{r.stderr}", file=sys.stderr)
-        return 1
-    print(f"committed {path} alone; {len(others)} other changed path(s) stay in @")
-    return 0
+    return decisions_store.commit_allowlist_file(summary, body, str(ALLOWLIST.relative_to(REPO)), without_home=without_home,
+                                                  uncommitted_work=uncommitted_work, jj_commits=jj_commits, cmd_commit=cmd_commit, jj=jj)
 
 
 def allowlist_problems(redact: Redactor) -> tuple[list[str], list[str]]:
