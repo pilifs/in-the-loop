@@ -1,0 +1,763 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076",
+  "title": "x1-flink-29386: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 10m38s, peak 2.8 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/07/20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076.json",
+    "sha256": "f02a7041593addfb010652cc00211c52918ead60001f66ea23bcc0e45fbc8321",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076",
+      "title": "x1-flink-29386: landed-tests on the prepared inputs",
+      "description": "A task of the setup vf128-wrapper-readiness (request verification/setups/vf128-wrapper-readiness/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "vf128-wrapper-readiness"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "x1-flink-29386",
+      "batch": {
+        "id": "vf128-wrapper-readiness",
+        "row": "x1-flink-29386-landed-tests",
+        "work": "440f4076e98ab224ffa7d1d6a50565e71eaa076c2604be3505d98b1a52c77c1e"
+      },
+      "submitted": {
+        "by": "setup orchestration acceptance",
+        "at": "2026-12-07T19:57:24+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json fix verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json parent verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json transplant verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-fix.json",
+        "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-fix.json",
+        "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-parent.json",
+        "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-parent.json",
+        "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-transplant.json"
+      ],
+      "supersedes": "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-51e60a64"
+    }
+  },
+  "sourceCommit": "c9ad1f35f6903c9ada0b8ea554245a7071af4bcc",
+  "runnerRoles": {
+    "source": "c9ad1f35f6903c9ada0b8ea554245a7071af4bcc",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "60d4cd1ea8f7ae0e4dbd5590c491d1967c6994f0",
+        "digest": "96a852a0e9a42dd9706122c2adc703d06091c64757d59433b85b65051ba67471",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061",
+          "bundleDigest": "9268c9cbb8dc7aeba1f6128c6d257f0c5ef97fc270c7ea812be1b63ecd65a663",
+          "resolvedBy": {
+            "job": "20261207-203315-resolve-28d4f596937a-x1-flink-29386-buil",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "60d4cd1ea8f7ae0e4dbd5590c491d1967c6994f0",
+        "digest": "96a852a0e9a42dd9706122c2adc703d06091c64757d59433b85b65051ba67471",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T20:47:37+00:00",
+  "finishedAt": "2026-12-07T20:58:32+00:00",
+  "wallSeconds": 655.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2220960,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "96a852a0e9a42dd9706122c2adc703d06091c64757d59433b85b65051ba67471",
+      "commit": "60d4cd1ea8f7ae0e4dbd5590c491d1967c6994f0",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2979946496,
+    "wallSeconds": 638.2,
+    "cpuSeconds": 550.1,
+    "memoryOfEstimate": 0.69,
+    "durationOfEstimate": 0.35
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json fix verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 210.303,
+      "cpuSeconds": 184.258,
+      "cpuThrottledSeconds": 26.798,
+      "peakMemoryBytes": 2956914688,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 3627,
+        "bytes": 398529,
+        "sha256": "65eb92766f01f34fe048be839595467fb50af22d36a4c79ba5299c68e4fb855c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Flink : DataStream : API ........................... SUCCESS [  0.212 s]",
+        "[INFO] Flink : RPC : ...................................... SUCCESS [  0.049 s]",
+        "[INFO] Flink : RPC : Core ................................. SUCCESS [  0.505 s]",
+        "[INFO] Flink : RPC : Akka ................................. SUCCESS [  6.158 s]",
+        "[INFO] Flink : RPC : Akka-Loader .......................... SUCCESS [  1.249 s]",
+        "[INFO] Flink : Test utils : Connector ..................... SUCCESS [  0.310 s]",
+        "[INFO] Flink : Queryable state : .......................... SUCCESS [  0.052 s]",
+        "[INFO] Flink : Queryable state : Client Java .............. SUCCESS [  0.317 s]",
+        "[INFO] Flink : FileSystems : .............................. SUCCESS [  0.032 s]",
+        "[INFO] Flink : FileSystems : Hadoop FS .................... SUCCESS [ 18.380 s]",
+        "[INFO] Flink : Connectors : ............................... SUCCESS [  0.049 s]",
+        "[INFO] Flink : Connectors : Datagen ....................... SUCCESS [  0.308 s]",
+        "[INFO] Flink : Runtime .................................... SUCCESS [ 38.070 s]",
+        "[INFO] Flink : Table : .................................... SUCCESS [  0.053 s]",
+        "[INFO] Flink : Table : Common ............................. SUCCESS [  3.152 s]",
+        "[INFO] Flink : Table : API Java ........................... SUCCESS [  1.595 s]",
+        "[INFO] Flink : Connectors : File Sink Common .............. SUCCESS [  0.179 s]",
+        "[INFO] Flink : Streaming Java ............................. SUCCESS [  3.661 s]",
+        "[INFO] Flink : DataStream : Impl .......................... SUCCESS [  0.951 s]",
+        "[INFO] Flink : Clients : Test Utils ....................... SUCCESS [  0.149 s]",
+        "[INFO] Flink : Clients .................................... SUCCESS [  9.263 s]",
+        "[INFO] Flink : State backends : ........................... SUCCESS [  0.044 s]",
+        "[INFO] Flink : State backends : RocksDB ................... SUCCESS [  1.118 s]",
+        "[INFO] Flink : State backends : Common .................... SUCCESS [  0.316 s]",
+        "[INFO] Flink : DSTL ....................................... SUCCESS [  0.063 s]",
+        "[INFO] Flink : DSTL : DFS ................................. SUCCESS [  0.464 s]",
+        "[INFO] Flink : State backends : Changelog ................. SUCCESS [  0.459 s]",
+        "[INFO] Flink : Test utils : Utils ......................... SUCCESS [  3.094 s]",
+        "[INFO] Flink : Test utils : Connectors .................... SUCCESS [  0.575 s]",
+        "[INFO] Flink : Connectors : Base .......................... SUCCESS [  3.167 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  03:20 min",
+        "[INFO] Finished at: 2026-12-07T20:51:21Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"x1-flink-29386\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.6.jar\", \"sha256\": \"8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its ",
+        "binding control on flink-connector-base-2.4-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.flink.connector.base.source.reader.fetcher.SplitFetcherManagerTest"
+          ],
+          "executed": 11,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json parent verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 210.323,
+      "cpuSeconds": 181.516,
+      "cpuThrottledSeconds": 23.313,
+      "peakMemoryBytes": 2979946496,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 3627,
+        "bytes": 400280,
+        "sha256": "835d0b82d171af43787b4ca92449b9b405da7fb4e7230a8cdc122f6e63284b5e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Flink : DataStream : API ........................... SUCCESS [  0.326 s]",
+        "[INFO] Flink : RPC : ...................................... SUCCESS [  0.095 s]",
+        "[INFO] Flink : RPC : Core ................................. SUCCESS [  0.299 s]",
+        "[INFO] Flink : RPC : Akka ................................. SUCCESS [  6.380 s]",
+        "[INFO] Flink : RPC : Akka-Loader .......................... SUCCESS [  1.508 s]",
+        "[INFO] Flink : Test utils : Connector ..................... SUCCESS [  0.274 s]",
+        "[INFO] Flink : Queryable state : .......................... SUCCESS [  0.046 s]",
+        "[INFO] Flink : Queryable state : Client Java .............. SUCCESS [  0.313 s]",
+        "[INFO] Flink : FileSystems : .............................. SUCCESS [  0.037 s]",
+        "[INFO] Flink : FileSystems : Hadoop FS .................... SUCCESS [ 18.439 s]",
+        "[INFO] Flink : Connectors : ............................... SUCCESS [  0.035 s]",
+        "[INFO] Flink : Connectors : Datagen ....................... SUCCESS [  0.180 s]",
+        "[INFO] Flink : Runtime .................................... SUCCESS [ 36.851 s]",
+        "[INFO] Flink : Table : .................................... SUCCESS [  0.036 s]",
+        "[INFO] Flink : Table : Common ............................. SUCCESS [  3.335 s]",
+        "[INFO] Flink : Table : API Java ........................... SUCCESS [  1.686 s]",
+        "[INFO] Flink : Connectors : File Sink Common .............. SUCCESS [  0.170 s]",
+        "[INFO] Flink : Streaming Java ............................. SUCCESS [  3.275 s]",
+        "[INFO] Flink : DataStream : Impl .......................... SUCCESS [  0.942 s]",
+        "[INFO] Flink : Clients : Test Utils ....................... SUCCESS [  0.157 s]",
+        "[INFO] Flink : Clients .................................... SUCCESS [  9.050 s]",
+        "[INFO] Flink : State backends : ........................... SUCCESS [  0.032 s]",
+        "[INFO] Flink : State backends : RocksDB ................... SUCCESS [  1.140 s]",
+        "[INFO] Flink : State backends : Common .................... SUCCESS [  0.220 s]",
+        "[INFO] Flink : DSTL ....................................... SUCCESS [  0.029 s]",
+        "[INFO] Flink : DSTL : DFS ................................. SUCCESS [  0.558 s]",
+        "[INFO] Flink : State backends : Changelog ................. SUCCESS [  0.393 s]",
+        "[INFO] Flink : Test utils : Utils ......................... SUCCESS [  3.357 s]",
+        "[INFO] Flink : Test utils : Connectors .................... SUCCESS [  0.597 s]",
+        "[INFO] Flink : Connectors : Base .......................... SUCCESS [  3.203 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  03:20 min",
+        "[INFO] Finished at: 2026-12-07T20:54:51Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"x1-flink-29386\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.6.jar\", \"sha256\": \"8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its ",
+        "binding control on flink-connector-base-2.4-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json transplant verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 217.608,
+      "cpuSeconds": 184.34,
+      "cpuThrottledSeconds": 25.404,
+      "peakMemoryBytes": 2968985600,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 3519,
+        "bytes": 384414,
+        "sha256": "eed3b7dbdc568a02e7e20a67c08c0929eee4ed45109e774b4cb6f9d67a6ea84f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Flink : Test utils : MigrationTestUtils ............ SUCCESS [  0.398 s]",
+        "[INFO] Flink : Core ....................................... SUCCESS [ 15.480 s]",
+        "[INFO] Flink : DataStream : API ........................... SUCCESS [  0.131 s]",
+        "[INFO] Flink : RPC : ...................................... SUCCESS [  0.046 s]",
+        "[INFO] Flink : RPC : Core ................................. SUCCESS [  0.414 s]",
+        "[INFO] Flink : RPC : Akka ................................. SUCCESS [  6.211 s]",
+        "[INFO] Flink : RPC : Akka-Loader .......................... SUCCESS [ 10.849 s]",
+        "[INFO] Flink : Test utils : Connector ..................... SUCCESS [  0.369 s]",
+        "[INFO] Flink : Queryable state : .......................... SUCCESS [  0.044 s]",
+        "[INFO] Flink : Queryable state : Client Java .............. SUCCESS [  0.368 s]",
+        "[INFO] Flink : FileSystems : .............................. SUCCESS [  0.050 s]",
+        "[INFO] Flink : FileSystems : Hadoop FS .................... SUCCESS [ 18.257 s]",
+        "[INFO] Flink : Connectors : ............................... SUCCESS [  0.042 s]",
+        "[INFO] Flink : Connectors : Datagen ....................... SUCCESS [  0.299 s]",
+        "[INFO] Flink : Runtime .................................... SUCCESS [ 38.899 s]",
+        "[INFO] Flink : Table : .................................... SUCCESS [  0.051 s]",
+        "[INFO] Flink : Table : Common ............................. SUCCESS [  3.851 s]",
+        "[INFO] Flink : Table : API Java ........................... SUCCESS [  1.975 s]",
+        "[INFO] Flink : Connectors : File Sink Common .............. SUCCESS [  0.174 s]",
+        "[INFO] Flink : Streaming Java ............................. SUCCESS [  3.930 s]",
+        "[INFO] Flink : DataStream : Impl .......................... SUCCESS [  0.991 s]",
+        "[INFO] Flink : Clients : Test Utils ....................... SUCCESS [  0.176 s]",
+        "[INFO] Flink : Clients .................................... SUCCESS [  9.354 s]",
+        "[INFO] Flink : State backends : ........................... SUCCESS [  0.036 s]",
+        "[INFO] Flink : State backends : RocksDB ................... SUCCESS [  1.195 s]",
+        "[INFO] Flink : State backends : Common .................... SUCCESS [  0.382 s]",
+        "[INFO] Flink : DSTL ....................................... SUCCESS [  0.081 s]",
+        "[INFO] Flink : DSTL : DFS ................................. SUCCESS [  0.488 s]",
+        "[INFO] Flink : State backends : Changelog ................. SUCCESS [  0.493 s]",
+        "[INFO] Flink : Test utils : Utils ......................... SUCCESS [  3.406 s]",
+        "[INFO] Flink : Test utils : Connectors .................... SUCCESS [  0.734 s]",
+        "[INFO] Flink : Connectors : Base .......................... SUCCESS [  3.477 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  03:26 min",
+        "[INFO] Finished at: 2026-12-07T20:58:29Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"x1-flink-29386\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.6.jar\", \"sha256\": \"8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 858,
+      "sha256": "1706256dcb772c67ff19d5a0816f0c066b7e0c68c35afdb8c7ba304169255525",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 18651,
+      "sha256": "4ddd3fc14093220040d7dc8b76d0fb2c52bec0b16b1650d170e2a3c2efd5e3f4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 905,
+      "sha256": "c7102145e2564ada5b1faa127e16284ecfe224d6dd4eb7b44b5121562a8287d4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 18654,
+      "sha256": "75a8ca1f3699d15d74adcba20670da4690dd1a6d61f9b363a3d4c2fa98031f65",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 936,
+      "sha256": "ce88bec60c0fd7105e84ef99d1c6be26eb08ead4fd22834d68466358953ad228",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T20:58:51+00:00",
+    "applied": [
+      "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-fix.json",
+      "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-fix.json",
+      "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-parent.json",
+      "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-parent.json",
+      "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "ec656ed01bedf583b00fc9a009afd415870c8db7464ebb8bd2ccdc4238ba923d",
+    "disk": {
+      "resultBytes": 1277952,
+      "retainedBytes": 51228672
+    }
+  },
+  "attempt": {
+    "id": "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076.001.dda55e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076/001-dda55e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "28d4f596937a08d33d14dff2351f124f22f19683be6b4e02f883c424ea837061",
+      "view": "/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076/001-dda55e/readiness/28d4f596937a08d3",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076/001-dda55e/readiness/28d4f596937a08d3/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076/001-dda55e/readiness/28d4f596937a08d3/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076/001-dda55e/readiness/28d4f596937a08d3/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "9268c9cbb8dc7aeba1f6128c6d257f0c5ef97fc270c7ea812be1b63ecd65a663",
+      "receiptAt": "2026-12-07T20:47:19+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/flink.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-203315-resolve-28d4f596937a-x1-flink-29386-buil",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 15.0,
+  "declared": [
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076.001.dda55e"
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076.001.dda55e"
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076.001.dda55e"
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076.001.dda55e"
+    },
+    {
+      "path": "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261207-195724-vf128-wrapper-readin-x1-flink-29386-lande-440f4076.001.dda55e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3013.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 655.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 638.2,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 550.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 638.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T20:32:48+00:00",
+      "announcedAt": "2026-12-07T20:33:07+00:00",
+      "seenAt": "2026-12-07T20:35:54+00:00",
+      "admittedAt": "2026-12-07T20:47:37+00:00",
+      "startedAt": "2026-12-07T20:47:37+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 19.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 167.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 703.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 889.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261207-203315-resolve-28d4f596937a-x1-flink-29386-buil for readiness 28d4f596937a has not finished",
+          "at": "2026-12-07T20:35:54+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T205832Z-785415459dda41c3",
+      "outputs": "20261207T205832Z-814624ffbbc9d03e",
+      "diff": "20261207T205832Z-8346448a60d1c67e"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 551514583040,
+    "peakBytes": 4124753920,
+    "endBytes": 3040280576,
+    "retainedBytes": 51195904,
+    "samples": 43,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

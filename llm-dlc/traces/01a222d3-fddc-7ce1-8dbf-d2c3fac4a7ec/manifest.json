@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T21:01:12.231Z",
-  "duration_seconds": 796522,
+  "ended": "2026-12-07T21:28:13.227Z",
+  "duration_seconds": 798143,
   "stats": {
     "turns": 74,
-    "api_calls": 2675,
-    "tool_calls": 5458,
-    "tool_errors": 147,
+    "api_calls": 2754,
+    "tool_calls": 5576,
+    "tool_errors": 148,
     "compactions": 7,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7712887,
-      "output_tokens": 1223542,
-      "cache_read_input_tokens": 806695424,
+      "input_tokens": 7738724,
+      "output_tokens": 1246366,
+      "cache_read_input_tokens": 833283840,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2830,
-    "exec": 2478,
-    "wait": 87,
+    "Bash": 2869,
+    "exec": 2538,
+    "wait": 106,
     "apply_patch": 41,
     "sleep": 10,
     "followup_task": 4,
@@ -41,8 +41,6 @@
     "spawn_agent": 1
   },
   "files_touched": [
-    "llm-dlc/tools/redaction_rules.py",
-    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -66,6 +64,8 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
+    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-lifecycle-brief.md",
@@ -174,24 +174,24 @@
     {
       "index": 7,
       "started": "2026-12-07T20:11:00.599Z",
-      "ended": "2026-12-07T21:01:12.231Z",
+      "ended": "2026-12-07T21:28:13.227Z",
       "turns": 0,
-      "api_calls": 202,
+      "api_calls": 281,
       "usage": {
-        "input_tokens": 232421,
-        "output_tokens": 76481,
-        "cache_read_input_tokens": 43978368,
+        "input_tokens": 258258,
+        "output_tokens": 99305,
+        "cache_read_input_tokens": 70566784,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 308551
+      "peak_context_tokens": 350723
     }
   ],
   "log": {
-    "sha256": "74522bbd2b780d6ce37891442b24c8688ead772fa0873166aaabc30a15b6047a",
-    "bytes": 45178776,
-    "lines": 20258,
-    "gzip_bytes": 8700293,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/74522bbd2b780d6ce37891442b24c8688ead772fa0873166aaabc30a15b6047a.jsonl.gz"
+    "sha256": "c2978e614b76c9d72716f292585ba3bfa08bd59dbfd8683e021f0a74cafecf12",
+    "bytes": 45670535,
+    "lines": 20789,
+    "gzip_bytes": 8764243,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/c2978e614b76c9d72716f292585ba3bfa08bd59dbfd8683e021f0a74cafecf12.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5554,6 +5554,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-195724-vf128-wrapper-readin-pin-7203e884: passed: 1 passed step(s) in 1.4s, peak 350.0 MiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10 run, which keeps the queue while the run is under way.",
       "log_sha256": "74522bbd2b780d6ce37891442b24c8688ead772fa0873166aaabc30a15b6047a"
+    },
+    {
+      "change_id": "umuwmuuvuvvzmxypqxoyoypvorlwmnvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-128 with Flink and Ratis readiness on their Maven wrappers",
+      "body": "Ratis reached builds and Flink reached tests-run with 21 JUnit executions and zero failures, errors or skips. Both subsequently passed all three consumer steps. Flink required the Red Hat GA source named by its POM. The refreshed pin identifies the exact wrapper entry for each revision, and both operations retained their verified keys. The transfer-10 record and its original qualifications remain historical evidence.",
+      "log_sha256": "f3c3ade4a05604355126d7bb5f8c7789e526c1fd8cbfdef79071926e43363c6c"
+    },
+    {
+      "change_id": "zzplrlkqmoqrukxuwmprzqpvzusuqltv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Integrate setup evidence with the watcher’s collected jobs",
+      "body": "Keep both immutable pin job results and the latest verified pin projection, render the result index from all receipts, and regenerate the session manifest from both parents. This is a local integration for the watcher.",
+      "log_sha256": "c2978e614b76c9d72716f292585ba3bfa08bd59dbfd8683e021f0a74cafecf12"
     }
   ],
   "logs": {
@@ -6547,6 +6563,12 @@
       "gzip_bytes": 7498702,
       "url": null
     },
+    "c2978e614b76c9d72716f292585ba3bfa08bd59dbfd8683e021f0a74cafecf12": {
+      "bytes": 45670535,
+      "lines": 20789,
+      "gzip_bytes": 8764243,
+      "url": null
+    },
     "c3d5b13f6c381d13a279c11d2f8f7f68442ba4ed060f59b6f88f3355ce42aeff": {
       "bytes": 44754301,
       "lines": 19881,
@@ -6870,6 +6892,12 @@
       "lines": 293,
       "gzip_bytes": 198834,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/f2946384458af41ea647975b8402fd33463e3ac088049f49a2a45f2c046cce55.jsonl.gz"
+    },
+    "f3c3ade4a05604355126d7bb5f8c7789e526c1fd8cbfdef79071926e43363c6c": {
+      "bytes": 45352401,
+      "lines": 20403,
+      "gzip_bytes": 8724220,
+      "url": null
     },
     "f3f0db507ff3b7353a1f94a540ba1812acc5fa54c0810303b0d48793e6a62209": {
       "bytes": 15639411,
