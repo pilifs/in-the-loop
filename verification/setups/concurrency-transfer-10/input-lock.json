@@ -1,18 +1,18 @@
 {
   "schema": "itl-input-lock/v1",
   "batch": "concurrency-transfer-10",
-  "state": "pinned",
+  "state": "blocked",
   "request": {
     "path": "verification/setups/concurrency-transfer-10/request.json",
-    "inputs": "67a1d13fe0e24830f091787bc8315d0f7caa6ad2aa4ffa2016ff93d2cc0f3686"
+    "inputs": "e60dd45d98db6aaeeadf2b354b2045ee276cdd43c52eac39cacdd3825c89bc46"
   },
-  "pinnedAt": "2026-12-07T17:07:43+00:00",
+  "pinnedAt": "2026-12-07T18:43:32+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261206-023956-concurrency-transfer-pin-0bb26033",
-      "status": "passed",
-      "sha256": "8156ac50b61c91773327b08f8bf76a066b11e72866c6b386894e0948502968e4"
+      "job": "20261206-023956-concurrency-transfer-pin-08a98dcf",
+      "status": "failed",
+      "sha256": "577c3b2e487d225d25c9fc0e7a169a22c9c3fd95d2acd3a69694c1e3b6da0cff"
     }
   ],
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
@@ -571,6 +571,30 @@
       }
     },
     {
+      "id": "source:vertx-dependencies",
+      "kind": "git-mirror",
+      "name": "vertx-dependencies",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-dependencies.git",
+      "url": "https://github.com/eclipse-vertx/vertx-dependencies.git",
+      "how": "held"
+    },
+    {
+      "id": "source:vertx-codegen",
+      "kind": "git-mirror",
+      "name": "vertx-codegen",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-codegen.git",
+      "url": "https://github.com/eclipse-vertx/vertx-codegen.git",
+      "how": "cloned"
+    },
+    {
+      "id": "source:vertx-docgen",
+      "kind": "git-mirror",
+      "name": "vertx-docgen",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-docgen.git",
+      "url": "https://github.com/eclipse-vertx/vertx-docgen.git",
+      "how": "held"
+    },
+    {
       "id": "tool:jdk-17.0.21-9",
       "kind": "jdk",
       "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
@@ -741,7 +765,57 @@
         "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-pr-links-p01-p30/dl/gradle/gradle-9.4.1-bin.zip.sha256"
       ],
       "as": "downloads/gradle-9.4.1-bin.zip"
+    },
+    {
+      "id": "tool:jdk-temurin-26",
+      "kind": "jdk-distribution",
+      "vendor": "temurin",
+      "version": "26.0.2.1+1",
+      "feature": 26,
+      "platform": "linux-x64",
+      "resolvedBy": "the publisher's latest release of JDK 26 (jdk-26.0.2.1+1), which https://github.com/adoptium/temurin26-binaries/releases/latest led to",
+      "url": "https://github.com/adoptium/temurin26-binaries/releases/download/jdk-26.0.2.1%2B1/OpenJDK26U-jdk_x64_linux_hotspot_26.0.2.1_1.tar.gz",
+      "sha256": "451c12e68747bcfa2fb5a2c16b00483fedb9fa6d77bc962d30957f76ac17044d",
+      "pinnedBy": [
+        "the publisher's checksum at https://github.com/adoptium/temurin26-binaries/releases/download/jdk-26.0.2.1%2B1/OpenJDK26U-jdk_x64_linux_hotspot_26.0.2.1_1.tar.gz.sha256.txt"
+      ],
+      "as": "downloads/jdk-temurin-26.tar.gz"
+    },
+    {
+      "id": "revision:vertx-codegen@81dcd0f8d383540eaf6b8bcfeb38d4eb173b444c",
+      "kind": "revision",
+      "source": "vertx-codegen",
+      "commit": "81dcd0f8d383540eaf6b8bcfeb38d4eb173b444c",
+      "cases": [
+        {
+          "case": "t5-vertx-6112",
+          "as": "rebuild:vertx-codegen"
+        }
+      ],
+      "inMirror": true,
+      "tree": "850d29e1b0b60176b8a311d87bf209a5c5dcdf18",
+      "signature": {
+        "state": "missing"
+      },
+      "chosen": [
+        {
+          "for": "t5-vertx-6112",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "master",
+          "branchHead": "bb7d1bf99ee3236d6a24d47d318c6dc190315ce6",
+          "version": "5.1.0-SNAPSHOT",
+          "at": "2026-05-13T15:35:32+00:00",
+          "atCommit": "064ee057242bae94eb9268b26045055a7ad179de",
+          "commitTime": "2025-07-29T12:25:45+00:00",
+          "walked": 0
+        }
+      ]
     }
   ],
-  "problems": []
+  "problems": [
+    "source vertx-dependencies: git clone --mirror https://github.com/eclipse-vertx/vertx-dependencies.git failed: fatal: could not read Username for 'https://github.com': terminal prompts disabled",
+    "source vertx-docgen: git clone --mirror https://github.com/eclipse-vertx/vertx-docgen.git failed: fatal: could not read Username for 'https://github.com': terminal prompts disabled",
+    "case t5-vertx-6112: the revision of vertx-dependencies to rebuild cannot be chosen: the mirror ~/.cache/in-the-loop/git-mirrors/vertx-dependencies.git is not there",
+    "case t5-vertx-6112: the revision of vertx-docgen to rebuild cannot be chosen: the mirror ~/.cache/in-the-loop/git-mirrors/vertx-docgen.git is not there"
+  ]
 }
