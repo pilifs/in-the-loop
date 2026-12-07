@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T11:06:14.199Z",
-  "duration_seconds": 760824,
+  "ended": "2026-12-07T11:08:49.632Z",
+  "duration_seconds": 760980,
   "stats": {
     "turns": 59,
-    "api_calls": 1251,
-    "tool_calls": 2538,
+    "api_calls": 1259,
+    "tool_calls": 2555,
     "tool_errors": 61,
     "compactions": 3,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 6258375,
-      "output_tokens": 562501,
-      "cache_read_input_tokens": 363062272,
+      "input_tokens": 6265255,
+      "output_tokens": 568027,
+      "cache_read_input_tokens": 367597312,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1317,
-    "exec": 1114,
+    "Bash": 1325,
+    "exec": 1123,
     "wait": 72,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -108,24 +108,24 @@
     {
       "index": 3,
       "started": "2026-12-05T14:12:29.086Z",
-      "ended": "2026-12-07T11:06:14.199Z",
+      "ended": "2026-12-07T11:08:49.632Z",
       "turns": 10,
-      "api_calls": 137,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 1134627,
-        "output_tokens": 122818,
-        "cache_read_input_tokens": 41144704,
+        "input_tokens": 1141507,
+        "output_tokens": 128344,
+        "cache_read_input_tokens": 45679744,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 499506
+      "peak_context_tokens": 509468
     }
   ],
   "log": {
-    "sha256": "26e74a531ded3ee6ed56d9bebbb001ee68c2b394c502ed598b1163bb48b44f41",
-    "bytes": 22873637,
-    "lines": 9247,
-    "gzip_bytes": 4663293,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/26e74a531ded3ee6ed56d9bebbb001ee68c2b394c502ed598b1163bb48b44f41.jsonl.gz"
+    "sha256": "ee9cab5c449fcbf6b63733e30834903620d6c07aba8fbd953b86627fc82dc5a6",
+    "bytes": 23004497,
+    "lines": 9313,
+    "gzip_bytes": 4685395,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/ee9cab5c449fcbf6b63733e30834903620d6c07aba8fbd953b86627fc82dc5a6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4112,6 +4112,14 @@
       "summary": "Project the integrated tests and their immutable timings",
       "body": "",
       "log_sha256": "26e74a531ded3ee6ed56d9bebbb001ee68c2b394c502ed598b1163bb48b44f41"
+    },
+    {
+      "change_id": "tusqsxxlssyupummqlpmlwvqrtqoywkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-proving-8cb52e890168 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-7/public/adapter/public_releases.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "ee9cab5c449fcbf6b63733e30834903620d6c07aba8fbd953b86627fc82dc5a6"
     }
   ],
   "logs": {
@@ -4750,6 +4758,12 @@
       "lines": 6630,
       "gzip_bytes": 2417482,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496.jsonl.gz"
+    },
+    "ee9cab5c449fcbf6b63733e30834903620d6c07aba8fbd953b86627fc82dc5a6": {
+      "bytes": 23004497,
+      "lines": 9313,
+      "gzip_bytes": 4685395,
+      "url": null
     },
     "eec7b4d9b3da49c57fbd5d369367075cce65b0c11f75ca33d1c0f4366438fcce": {
       "bytes": 8008063,
