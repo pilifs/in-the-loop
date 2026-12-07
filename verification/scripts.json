@@ -904,7 +904,8 @@
     "lib/benchmark/trusted-kernel/verdict_qualification.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/vm_inventory.py",
-    "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py"
+    "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
+    "verification/replay/replay_workflows.py"
    ],
    "pages": [
     "jobs/schema/result.schema.json",
@@ -3022,10 +3023,12 @@
     "llm-dlc/tools/promote.py",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/sync_commands/check.py",
     "llm-dlc/tools/vm_inventory.py",
     "verification/capture.py",
     "verification/experiments/redact-by-default/replay.py",
-    "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py"
+    "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
+    "verification/replay/replay_workflows.py"
    ],
    "pages": [
     "jobs/README.md",
@@ -4072,6 +4075,7 @@
     "llm-dlc/tools/run_common.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/sync_commands/check.py",
     "llm-dlc/tools/worker_view.py",
     "verification/blind-caller/collector.py",
     "verification/capture.py",
@@ -5549,7 +5553,7 @@
    "recordsCount": 0
   },
   {
-   "script": "verification/replay/workflow.py",
+   "script": "verification/replay/replay_workflows.py",
    "class": "supported campaign replay",
    "why": "a test names it, and the default test run runs that test",
    "owner": "replay",
@@ -5559,21 +5563,18 @@
    "lastWorkedAt": null,
    "replayCheck": {
     "kind": "test",
-    "by": "examples/tools/targets/test_workflow.py"
+    "by": "verification/test_workflow_replay.py"
    },
    "tests": [
-    "examples/tools/targets/test_workflow.py"
+    "verification/test_workflow_replay.py"
    ],
-   "code": [
-    "examples/tools/build.py",
-    "examples/tools/targets/interfaces.py"
+   "code": [],
+   "pages": [
+    "verification/replay/README.md"
    ],
-   "pages": [],
-   "pagesCount": 0,
-   "records": [
-    "llm-dlc/loops/example-targets.md"
-   ],
-   "recordsCount": 1
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/setups/formal-verification-opportunities/step.py",

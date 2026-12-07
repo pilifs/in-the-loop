@@ -83,11 +83,12 @@ def worker():
     with patch.object(single_run.run_common, "detached", detach), patch.object(single_run.conductor, "now", return_value=started["time"]), \
             patch.object(single_run.uuid, "uuid4", return_value=uuid.UUID(started["session"])):
         runs = result["run-legs"] = []
-        for args in (["start", name, "--prompt", "Prepare the recorded comparison", "--cycles", "2"], ["start", name]):
+        for args, expected_status in ((["start", name, "--prompt", "Prepare the recorded comparison", "--cycles", "2"], 0),
+                                      (["start", name], 0), (["start", name, "--client", "codex"], 1)):
             obs = invoke("single_run.py", args, lambda: single_run.main(args, root=root))
             run = single_run.Run(root, name)
             runs.append({**obs, "record": run.read(), "launches": list(launches)})
-            assert obs["status"] == 0 and run.read()["session"] == started["session"]
+            assert obs["status"] == expected_status and run.read()["session"] == started["session"]
 
     # The existing dispatcher stand-ins use the actual admission loop and a controllable runner clock.
     sys.path.insert(0, "/standins/llm-dlc/tools")
@@ -99,6 +100,26 @@ def worker():
         wave.run()
         result["admission-wave"] = {"state": wave.data, "starts": wave.starts, "lands": wave.lands,
                                     "events": wave.log, "commits": wave.commits}
+
+        landing = corpus["landing"]
+        test.enterContext(patch.object(queue, "now", return_value=landing["time"]))
+        wave = Wave(test, sessions=1, generate=1)
+        entry = wave.case(0)
+        entry["name"] = landing["name"]
+        wave.case(1)
+        failure = (entry["name"], landing["step"])
+        wave.refuse[failure] = "fixture: integration needs a decision"
+        wave.api.land_refusal = lambda root, e, run: wave.refuse.get((e["name"], landing["step"]))
+        wave.poll()
+        wave.tick()
+        report = wave.poll()
+        # Persist the refused boundary before the stand-in integration writer resolves it.
+        refused = json.loads(json.dumps(wave.data))
+        del wave.refuse[failure]
+        wave.landing("resolved")
+        wave.run()
+        result["refused-landing"] = {"refused": refused, "report": report, "after": wave.data, "starts": wave.starts,
+                                     "lands": wave.lands, "events": wave.log, "commits": wave.commits}
     finally:
         test.doCleanups()
 
@@ -180,6 +201,11 @@ def verify_sources(checkout):
     for row in [corpus["start"], *(step for case in corpus["queue"] for step in case["steps"] if "event" in step)]:
         if json.loads(journal[row["line"] - 1]) != row["event"]:
             raise SystemExit(f"journal line {row['line']} differs at {rev}")
+    landing = corpus["landing"]
+    event = json.loads(journal[landing["line"] - 1])
+    if any(event[k] != landing[k] for k in ("name", "action", "time")) or any(
+            event["blocker"][k] != landing[k] for k in ("stage", "step")):
+        raise SystemExit("historical landing refusal differs")
     for case in corpus["queue"]:
         if "source" in case and json.loads(blob(case["source"])) != case["files"]["round.json"]:
             raise SystemExit(f"{case['source']} differs at {rev}")
@@ -212,11 +238,14 @@ def main():
         print(json.dumps(actual, indent=2, sort_keys=True))
         return 0
     expected = json.loads((HERE / "workflow-baseline.json").read_text())
-    for line in difflib.unified_diff(json.dumps(expected, indent=2, sort_keys=True).splitlines(),
-                                     json.dumps(actual, indent=2, sort_keys=True).splitlines(),
-                                     fromfile="recorded", tofile="replayed", lineterm=""):
-        print(line)
     if actual != expected:
+        for name in sorted(actual.keys() | expected.keys()):
+            if name not in actual or name not in expected:
+                print(f"{name}: " + ("missing case" if name not in actual else "unexpected case"))
+            elif actual[name] != expected[name]:
+                before = json.dumps(expected[name], indent=2, sort_keys=True).splitlines()
+                after = json.dumps(actual[name], indent=2, sort_keys=True).splitlines()
+                print("\n".join(difflib.unified_diff(before, after, f"recorded/{name}", f"replayed/{name}", lineterm="")))
         return 1
     print(f"{len(actual)} workflow cases matched")
     return 0

@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T13:49:36.231Z",
-  "duration_seconds": 770626,
+  "ended": "2026-12-07T13:55:02.603Z",
+  "duration_seconds": 770953,
   "stats": {
     "turns": 66,
-    "api_calls": 1694,
-    "tool_calls": 3455,
-    "tool_errors": 92,
+    "api_calls": 1709,
+    "tool_calls": 3482,
+    "tool_errors": 94,
     "compactions": 4,
     "peak_context_tokens": 550529,
     "usage": {
-      "input_tokens": 6687772,
-      "output_tokens": 744586,
-      "cache_read_input_tokens": 505981312,
+      "input_tokens": 6693748,
+      "output_tokens": 750057,
+      "cache_read_input_tokens": 513156096,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1797,
-    "exec": 1550,
+    "Bash": 1810,
+    "exec": 1564,
     "wait": 73,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -122,24 +122,24 @@
     {
       "index": 4,
       "started": "2026-12-07T11:21:16.782Z",
-      "ended": "2026-12-07T13:49:36.231Z",
+      "ended": "2026-12-07T13:55:02.603Z",
       "turns": 7,
-      "api_calls": 397,
+      "api_calls": 412,
       "usage": {
-        "input_tokens": 395965,
-        "output_tokens": 153715,
-        "cache_read_input_tokens": 118193408,
+        "input_tokens": 401941,
+        "output_tokens": 159186,
+        "cache_read_input_tokens": 125368192,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 508623
+      "peak_context_tokens": 517748
     }
   ],
   "log": {
-    "sha256": "b1346e20a95d0df645465c7e6a700ffba6b824a95e7fcbb8e2e46e8e6d92919c",
-    "bytes": 29534553,
-    "lines": 12651,
-    "gzip_bytes": 5888330,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/b1346e20a95d0df645465c7e6a700ffba6b824a95e7fcbb8e2e46e8e6d92919c.jsonl.gz"
+    "sha256": "1a0a88998181d84ab760a516b525d41f01f7684dacb7c0732a2becdef894896c",
+    "bytes": 29647476,
+    "lines": 12772,
+    "gzip_bytes": 5903583,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/1a0a88998181d84ab760a516b525d41f01f7684dacb7c0732a2becdef894896c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4520,14 +4520,6 @@
       "log_sha256": "f53d4a7f71bcf9a3f040dfca0524a95ed3513419f17940110b9197d27ff1f601"
     },
     {
-      "change_id": "mzuzyumswqnunmutsyozkrkpzmsxvxpp",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record verification results for 1 job(s)",
-      "body": "Outputs applied for 1 of the 1 job(s). 20261207-123046-pr-jackson-core-1825-review-b22ca629: passed: 1 passed step(s) in 1m23s, peak 947.7 MiB (estimated 4m00s, 4.0 GiB); 16 output file(s) changed Applied 16 output(s). Collected by the watcher of the pr-jackson-core-1825-f5629b01bee8-brief run, which keeps the queue while the run is under way.",
-      "log_sha256": "187949a3e7c6d99526d173cc03a6610bc07e4239d9659cec7bab70983e2c6f00"
-    },
-    {
       "change_id": "lomrtxvoosuylmoqwmsllpwxurnzrsxm",
       "commit_id": null,
       "immutable": false,
@@ -4550,6 +4542,30 @@
       "summary": "Separate the trace CLI command implementations into a package",
       "body": "Keep sync.py as the executable and stable import surface. Move the 21 command bodies into sync_commands, passing the active module to retain its repositories, caches, client decisions and writer locks. Include the package in trace tool fingerprints and queue code-change detection. Verify with the frozen workflow replay, including a complete sync and retry, and the selected suites.",
       "log_sha256": "b1346e20a95d0df645465c7e6a700ffba6b824a95e7fcbb8e2e46e8e6d92919c"
+    },
+    {
+      "change_id": "mzuzyumswqnunmutsyozkrkpzmsxvxpp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-123046-pr-jackson-core-1825-review-b22ca629: passed: 1 passed step(s) in 1m23s, peak 947.7 MiB (estimated 4m00s, 4.0 GiB); 16 output file(s) changed Applied 16 output(s). Collected by the watcher of the pr-jackson-core-1825-f5629b01bee8-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "187949a3e7c6d99526d173cc03a6610bc07e4239d9659cec7bab70983e2c6f00"
+    },
+    {
+      "change_id": "qxkkqxruyzyozytqpnztwyxxuqqrnwrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-123046-reopen-both-jackson-cyclic-covers-from-t-59a9afb65366: passed: 1 passed step(s) in 1.0s, peak 49.9 MiB (estimated 20.0s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1825-f5629b01bee8-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "9f9a148cbedb62c09696ead409bfa846facd691e0972df9a93c9ed55e92a1ef4"
+    },
+    {
+      "change_id": "ynopryutvopqktrkqtkrwmtkktlnzppm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay a refused landing, its recovery and a rejected run restart",
+      "body": "Exercise the dispatcher at the recorded Kafka generation-landing failure and after a simulated repair. Compare the dead-letter entry, reservations, subsequent state and writer requests. Retain the saved run and launch history across an incompatible client request. Both paths match the original revision. Group replay differences by case and refresh the script inventory.",
+      "log_sha256": "1a0a88998181d84ab760a516b525d41f01f7684dacb7c0732a2becdef894896c"
     }
   ],
   "logs": {
@@ -4629,6 +4645,12 @@
       "bytes": 29158932,
       "lines": 12331,
       "gzip_bytes": 5834116,
+      "url": null
+    },
+    "1a0a88998181d84ab760a516b525d41f01f7684dacb7c0732a2becdef894896c": {
+      "bytes": 29647476,
+      "lines": 12772,
+      "gzip_bytes": 5903583,
       "url": null
     },
     "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a": {
@@ -5062,6 +5084,12 @@
       "lines": 3663,
       "gzip_bytes": 1403366,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/9db4da69edab795f644ddfe548b658a237c07c71bb87617d856777470ada6f57.jsonl.gz"
+    },
+    "9f9a148cbedb62c09696ead409bfa846facd691e0972df9a93c9ed55e92a1ef4": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff": {
       "bytes": 18365905,

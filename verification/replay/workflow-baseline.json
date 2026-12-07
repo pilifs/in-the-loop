@@ -619,6 +619,809 @@
     "stderr": "the check after commit xnzytumrmlzr found errors: fix them and commit the fix\n",
     "stdout": "committed xnzytumrmlzr\n"
   },
+  "refused-landing": {
+    "after": {
+      "assembly": {
+        "autoLand": 1,
+        "bauQuantum": 0,
+        "cpus": 8,
+        "domain": 1,
+        "domainReserveCents": 7600,
+        "downloads": 2,
+        "familyPassLimit": 3,
+        "familyYield": "blocked",
+        "generate": 1,
+        "generateReserveCents": 1200,
+        "high": 3,
+        "inFlight": 0,
+        "limitHours": 24,
+        "limitScope": "wave",
+        "low": 1,
+        "maxSpendCents": 50000,
+        "maxStarts": 100,
+        "memoryFloorGiB": 8,
+        "memoryGiB": 48,
+        "mode": "pipeline",
+        "phaseCents": 500,
+        "projectShare": 2,
+        "proofReserveCPUs": 1,
+        "proofReserveGiB": 2,
+        "sessionCPUs": 2,
+        "sessionGiB": 8,
+        "sessionSpoolGiB": 1,
+        "sessions": 1,
+        "setup": 1,
+        "setupReserveCents": 1600,
+        "spoolGiB": 24
+      },
+      "assemblyLedger": {
+        "admissionLog": [
+          {
+            "at": "t0",
+            "batch": null,
+            "epoch": 0.0,
+            "family": "bau",
+            "run": "pr-kafka-24425-8bb0dfe85a66-generate",
+            "stage": "generate",
+            "turn": null,
+            "wave": 1
+          },
+          {
+            "at": "t2",
+            "batch": null,
+            "epoch": 7200.0,
+            "family": "bau",
+            "run": "c1-generate",
+            "stage": "generate",
+            "turn": null,
+            "wave": 1
+          },
+          {
+            "at": "t4",
+            "batch": null,
+            "epoch": 14400.0,
+            "family": "bau",
+            "run": "pr-kafka-24425-8bb0dfe85a66-brief-setup",
+            "stage": "setup",
+            "turn": null,
+            "wave": 1
+          },
+          {
+            "at": "t7",
+            "batch": null,
+            "epoch": 25200.0,
+            "family": "bau",
+            "run": "pr-kafka-24425-8bb0dfe85a66-brief",
+            "stage": "domain",
+            "turn": null,
+            "wave": 1
+          },
+          {
+            "at": "t12",
+            "batch": null,
+            "epoch": 43200.0,
+            "family": "bau",
+            "run": "c1-brief-setup",
+            "stage": "setup",
+            "turn": null,
+            "wave": 1
+          },
+          {
+            "at": "t15",
+            "batch": null,
+            "epoch": 54000.0,
+            "family": "bau",
+            "run": "c1-brief",
+            "stage": "domain",
+            "turn": null,
+            "wave": 1
+          }
+        ],
+        "admissions": {
+          "33a801ebbd352c8cd31d527e36a153fa68424b963f16ed4cb5db99cbdd73b589": "pr-kafka-24425-8bb0dfe85a66-brief",
+          "4605265fb274b72e777d58aeb3be365629c0586dad90745392b194cabcf41fc8": "pr-kafka-24425-8bb0dfe85a66-generate",
+          "7f939c40c55704281d841eea5e342006399a2a8aff32a854cdd5c68e5f48bcd1": "c1-generate",
+          "8685fdb44569b6c98f9bebae6a2bccdab5d10d25f13a53935ca84f5330f6248c": "c1-brief",
+          "8bb041f59657a4861ed07e5a4066af3da8f01a618017e3cb53f1a8d5c2d9c11e": "pr-kafka-24425-8bb0dfe85a66-brief-setup",
+          "8f69b4c1290afe523d40974195926c3f4bd367a9c369f2f62fda0d3c33f4b1b4": "c1-brief-setup"
+        },
+        "ahead": 0,
+        "charges": {
+          "c1-brief": 6000,
+          "c1-brief-setup": 1500,
+          "c1-generate": 1000,
+          "pr-kafka-24425-8bb0dfe85a66-brief": 6000,
+          "pr-kafka-24425-8bb0dfe85a66-brief-setup": 1500,
+          "pr-kafka-24425-8bb0dfe85a66-generate": 1000
+        },
+        "paused": false,
+        "phases": {
+          "c1-brief": {
+            "admissions": 1,
+            "basis": "the run's turns",
+            "open": false,
+            "reportedCents": 6000,
+            "reservedCents": 7600,
+            "stage": "domain",
+            "turns": 1,
+            "unknownTurns": 0
+          },
+          "c1-brief-setup": {
+            "admissions": 1,
+            "basis": "the run's turns",
+            "open": false,
+            "reportedCents": 1500,
+            "reservedCents": 1600,
+            "stage": "setup",
+            "turns": 1,
+            "unknownTurns": 0
+          },
+          "c1-generate": {
+            "admissions": 1,
+            "basis": "the run's turns",
+            "open": false,
+            "reportedCents": 1000,
+            "reservedCents": 1200,
+            "stage": "generate",
+            "turns": 1,
+            "unknownTurns": 0
+          },
+          "pr-kafka-24425-8bb0dfe85a66-brief": {
+            "admissions": 1,
+            "basis": "the run's turns",
+            "open": false,
+            "reportedCents": 6000,
+            "reservedCents": 7600,
+            "stage": "domain",
+            "turns": 1,
+            "unknownTurns": 0
+          },
+          "pr-kafka-24425-8bb0dfe85a66-brief-setup": {
+            "admissions": 1,
+            "basis": "the run's turns",
+            "open": false,
+            "reportedCents": 1500,
+            "reservedCents": 1600,
+            "stage": "setup",
+            "turns": 1,
+            "unknownTurns": 0
+          },
+          "pr-kafka-24425-8bb0dfe85a66-generate": {
+            "admissions": 1,
+            "basis": "the run's turns",
+            "open": false,
+            "reportedCents": 1000,
+            "reservedCents": 1200,
+            "stage": "generate",
+            "turns": 1,
+            "unknownTurns": 0
+          }
+        },
+        "ready": 0,
+        "starts": 6,
+        "wave": {
+          "chargedCents": 17000,
+          "ended": "t20",
+          "n": 1,
+          "open": false,
+          "since": "t0",
+          "starts": 6
+        },
+        "waves": [
+          {
+            "chargedCents": 17000,
+            "ended": "t20",
+            "n": 1,
+            "open": false,
+            "since": "t0",
+            "starts": 6
+          }
+        ]
+      },
+      "deadLetter": [],
+      "deadLetterChecked": 1,
+      "defaults": {},
+      "entries": [
+        {
+          "added": "000",
+          "brief": "verification/projects/p/repo0/0/pins/brief.md",
+          "copy": "verification/projects/p/repo0/0/pins/brief.md",
+          "done": [
+            "generate-start",
+            "generate-land",
+            "brief",
+            "checkpoint"
+          ],
+          "ended": "t2",
+          "generation": "f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958",
+          "history": [
+            {
+              "action": "dead-lettered",
+              "at": "2026-12-05T16:20:17Z",
+              "blocker": {
+                "askable": true,
+                "kind": "land",
+                "run": "pr-kafka-24425-8bb0dfe85a66-generate",
+                "stage": "generate",
+                "step": "generate-land",
+                "why": "fixture: integration needs a decision"
+              },
+              "commit": "queue-commit-1"
+            },
+            {
+              "action": "unblocked",
+              "at": "2026-12-05T16:20:17Z",
+              "blockedAt": "queue-commit-1",
+              "blocker": {
+                "askable": true,
+                "kind": "land",
+                "run": "pr-kafka-24425-8bb0dfe85a66-generate",
+                "stage": "generate",
+                "step": "generate-land",
+                "why": "fixture: integration needs a decision"
+              },
+              "commit": "resolved",
+              "why": "the landed line no longer holds its blocker"
+            }
+          ],
+          "name": "pr-kafka-24425-8bb0dfe85a66",
+          "profile": [],
+          "project": "verification/projects/p/repo0/0/pins",
+          "queued": "pr-kafka-24425-8bb0dfe85a66-brief",
+          "runs": {
+            "generate": "pr-kafka-24425-8bb0dfe85a66-generate"
+          },
+          "settings": {
+            "generate": "model"
+          },
+          "source": "verification/projects/p/repo0/0/pins/brief.md",
+          "state": "done",
+          "toolRevision": "tool"
+        },
+        {
+          "added": "002",
+          "brief": null,
+          "briefSha256": "79fb6fec9f97dfc7270bb80d8e3ec38ab04072420dacbdc679567c1d4b1d3534",
+          "copy": "verification/projects/p/repo0/0/pins/brief.md",
+          "done": [
+            "setup-start",
+            "setup-land",
+            "notes",
+            "domain-start",
+            "domain-land",
+            "checkpoint",
+            "cleanup"
+          ],
+          "ended": "t12",
+          "generatedBy": "pr-kafka-24425-8bb0dfe85a66",
+          "generation": "f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958",
+          "name": "pr-kafka-24425-8bb0dfe85a66-brief",
+          "profile": [],
+          "project": "verification/projects/p/repo0/0/pins",
+          "readySince": "t7",
+          "runs": {
+            "domain": "pr-kafka-24425-8bb0dfe85a66-brief",
+            "setup": "pr-kafka-24425-8bb0dfe85a66-brief-setup"
+          },
+          "settings": {
+            "generate": "none"
+          },
+          "source": "verification/projects/p/repo0/0/pins/brief.md",
+          "state": "done",
+          "toolRevision": "tool"
+        },
+        {
+          "added": "001",
+          "brief": "verification/projects/p/repo1/1/pins/brief.md",
+          "copy": "verification/projects/p/repo1/1/pins/brief.md",
+          "done": [
+            "generate-start",
+            "generate-land",
+            "brief",
+            "checkpoint"
+          ],
+          "ended": "t4",
+          "generation": "99cf5357a62f500c1cc8a950b347b4b0bb09844fa4198466a5453711003224ce",
+          "name": "c1",
+          "profile": [],
+          "project": "verification/projects/p/repo1/1/pins",
+          "queued": "c1-brief",
+          "runs": {
+            "generate": "c1-generate"
+          },
+          "settings": {
+            "generate": "model"
+          },
+          "source": "verification/projects/p/repo1/1/pins/brief.md",
+          "state": "done",
+          "toolRevision": "tool"
+        },
+        {
+          "added": "003",
+          "brief": null,
+          "briefSha256": "79fb6fec9f97dfc7270bb80d8e3ec38ab04072420dacbdc679567c1d4b1d3534",
+          "copy": "verification/projects/p/repo1/1/pins/brief.md",
+          "done": [
+            "setup-start",
+            "setup-land",
+            "notes",
+            "domain-start",
+            "domain-land",
+            "checkpoint",
+            "cleanup"
+          ],
+          "ended": "t20",
+          "generatedBy": "c1",
+          "generation": "99cf5357a62f500c1cc8a950b347b4b0bb09844fa4198466a5453711003224ce",
+          "name": "c1-brief",
+          "profile": [],
+          "project": "verification/projects/p/repo1/1/pins",
+          "readySince": "t15",
+          "runs": {
+            "domain": "c1-brief",
+            "setup": "c1-brief-setup"
+          },
+          "settings": {
+            "generate": "none"
+          },
+          "source": "verification/projects/p/repo1/1/pins/brief.md",
+          "state": "done",
+          "toolRevision": "tool"
+        }
+      ],
+      "landings": {
+        "at": "t20",
+        "commit": "line-6",
+        "n": 7
+      }
+    },
+    "commits": [
+      [
+        "Record the admitted project phase",
+        [
+          "verification/projects/p/repo0/0/pins/assembly/f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958/a7ae1e0e1f8a39de36ac14bd3bc3e97ee7802da0833483b93227dd9ce1f68d87.json"
+        ]
+      ],
+      [
+        "Set the blocked entry pr-kafka-24425-8bb0dfe85a66 aside",
+        [
+          "llm-dlc/loops/queue.jsonl",
+          "verification/projects/p/repo0/0/pins/assembly/f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958/23a5da41ce79735700af1c1eacb4efc5de4fa06959833fa1b47b9ec0e22403a7.json"
+        ]
+      ],
+      [
+        "Record the admitted project phase",
+        [
+          "verification/projects/p/repo1/1/pins/assembly/99cf5357a62f500c1cc8a950b347b4b0bb09844fa4198466a5453711003224ce/f3f214ddbbf67a3c560a9410c18bd48d9747fa466688c6088ddc06fdb338867f.json"
+        ]
+      ],
+      [
+        "Return pr-kafka-24425-8bb0dfe85a66 from the dead-letter list",
+        [
+          "llm-dlc/loops/queue.jsonl",
+          "verification/projects/p/repo0/0/pins/assembly/f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958/bc034bd3fdd58c687e775963a72c79ebf5466e9a206d27ac844c9d5f351b59a1.json"
+        ]
+      ],
+      [
+        "Record the completed project phase",
+        [
+          "verification/projects/p/repo0/0/pins/assembly/f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958/0647cf526d4282322d49b3f4b031d9376f6802374630dfc80664e51eab6ae046.json"
+        ]
+      ],
+      [
+        "Freeze the generated project brief",
+        [
+          "verification/projects/p/repo0/0/pins/assembly/f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958/3c479c0702a90bc1981d4bdca1e03bfbe777b1133150dd03f18a83f40b112794.json",
+          "verification/projects/p/repo0/0/pins/assembly/f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958/brief.md",
+          "verification/projects/p/repo0/0/pins/assembly/f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958/questions.json"
+        ]
+      ],
+      [
+        "Record the completed project phase",
+        [
+          "verification/projects/p/repo1/1/pins/assembly/99cf5357a62f500c1cc8a950b347b4b0bb09844fa4198466a5453711003224ce/88842d2deea971d47458d17dc1be4f240e5fb160f6b5f42d7532c90f06527b74.json"
+        ]
+      ],
+      [
+        "Freeze the generated project brief",
+        [
+          "verification/projects/p/repo1/1/pins/assembly/99cf5357a62f500c1cc8a950b347b4b0bb09844fa4198466a5453711003224ce/eea79ab3e64f2506c4caf0a376460a1036ea100bbaa973114810452601986d5a.json",
+          "verification/projects/p/repo1/1/pins/assembly/99cf5357a62f500c1cc8a950b347b4b0bb09844fa4198466a5453711003224ce/brief.md",
+          "verification/projects/p/repo1/1/pins/assembly/99cf5357a62f500c1cc8a950b347b4b0bb09844fa4198466a5453711003224ce/questions.json"
+        ]
+      ],
+      [
+        "Record the admitted project phase",
+        [
+          "verification/projects/p/repo0/0/pins/assembly/f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958/9c90448e372d3928cf5e2647234f666f7ce0b23f566c24a4d1c0648f5f989d57.json"
+        ]
+      ],
+      [
+        "Record the completed project phase",
+        [
+          "verification/projects/p/repo0/0/pins/assembly/f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958/4a8b58b5d5a5456c0e4cccf5cab7ce9dedccc8da7268a1ea768bed01b33776d9.json"
+        ]
+      ],
+      [
+        "Record the admitted project phase",
+        [
+          "verification/projects/p/repo0/0/pins/assembly/f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958/38d5546728bd6208ce0feb8fc7fd180dd35b1b885123e7fc8bb29135d7426789.json"
+        ]
+      ],
+      [
+        "Record the completed project phase",
+        [
+          "verification/projects/p/repo0/0/pins/assembly/f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958/97fea2140ab0381dc0c8ab00f2b2a0dd1fef1c08ce5671f9b64ca4e01be6a82a.json"
+        ]
+      ],
+      [
+        "Record the admitted project phase",
+        [
+          "verification/projects/p/repo1/1/pins/assembly/99cf5357a62f500c1cc8a950b347b4b0bb09844fa4198466a5453711003224ce/2f00f9148a11921f0308b0c3096ecda0d517c162c4c3a4496dd2007798daa54b.json"
+        ]
+      ],
+      [
+        "Record the completed project phase",
+        [
+          "verification/projects/p/repo1/1/pins/assembly/99cf5357a62f500c1cc8a950b347b4b0bb09844fa4198466a5453711003224ce/fa5395803a42704f7180d45c15055389cc8b50bc76857789c3fef9d3aa6b641f.json"
+        ]
+      ],
+      [
+        "Record the admitted project phase",
+        [
+          "verification/projects/p/repo1/1/pins/assembly/99cf5357a62f500c1cc8a950b347b4b0bb09844fa4198466a5453711003224ce/9750457b7fb7d62bbb359db41e9855b8f75f33691876eaf394fbe316d654c9c5.json"
+        ]
+      ],
+      [
+        "Record the completed project phase",
+        [
+          "verification/projects/p/repo1/1/pins/assembly/99cf5357a62f500c1cc8a950b347b4b0bb09844fa4198466a5453711003224ce/33de271b7c0b85d1299282e64a2876d054690ce1bef45230f4f6f82639c51159.json"
+        ]
+      ]
+    ],
+    "events": [
+      {
+        "action": "dead-letter",
+        "batch": null,
+        "blocker": {
+          "askable": true,
+          "kind": "land",
+          "run": "pr-kafka-24425-8bb0dfe85a66-generate",
+          "stage": "generate",
+          "step": "generate-land",
+          "why": "fixture: integration needs a decision"
+        },
+        "line": "queue-commit-1",
+        "name": "pr-kafka-24425-8bb0dfe85a66",
+        "position": {
+          "after": null,
+          "before": "c1",
+          "index": 0
+        }
+      },
+      {
+        "action": "unblocked",
+        "blockedAt": "queue-commit-1",
+        "blocker": {
+          "askable": true,
+          "kind": "land",
+          "run": "pr-kafka-24425-8bb0dfe85a66-generate",
+          "stage": "generate",
+          "step": "generate-land",
+          "why": "fixture: integration needs a decision"
+        },
+        "name": "pr-kafka-24425-8bb0dfe85a66",
+        "unblockedBy": "resolved"
+      }
+    ],
+    "lands": [
+      [
+        2,
+        "pr-kafka-24425-8bb0dfe85a66-generate"
+      ],
+      [
+        4,
+        "c1-generate"
+      ],
+      [
+        7,
+        "pr-kafka-24425-8bb0dfe85a66-brief-setup"
+      ],
+      [
+        12,
+        "pr-kafka-24425-8bb0dfe85a66-brief"
+      ],
+      [
+        15,
+        "c1-brief-setup"
+      ],
+      [
+        20,
+        "c1-brief"
+      ]
+    ],
+    "refused": {
+      "assembly": {
+        "autoLand": 1,
+        "bauQuantum": 0,
+        "cpus": 8,
+        "domain": 1,
+        "domainReserveCents": 7600,
+        "downloads": 2,
+        "familyPassLimit": 3,
+        "familyYield": "blocked",
+        "generate": 1,
+        "generateReserveCents": 1200,
+        "high": 3,
+        "inFlight": 0,
+        "limitHours": 24,
+        "limitScope": "wave",
+        "low": 1,
+        "maxSpendCents": 50000,
+        "maxStarts": 100,
+        "memoryFloorGiB": 8,
+        "memoryGiB": 48,
+        "mode": "pipeline",
+        "phaseCents": 500,
+        "projectShare": 2,
+        "proofReserveCPUs": 1,
+        "proofReserveGiB": 2,
+        "sessionCPUs": 2,
+        "sessionGiB": 8,
+        "sessionSpoolGiB": 1,
+        "sessions": 1,
+        "setup": 1,
+        "setupReserveCents": 1600,
+        "spoolGiB": 24
+      },
+      "assemblyLedger": {
+        "admissionLog": [
+          {
+            "at": "t0",
+            "batch": null,
+            "epoch": 0.0,
+            "family": "bau",
+            "run": "pr-kafka-24425-8bb0dfe85a66-generate",
+            "stage": "generate",
+            "turn": null,
+            "wave": 1
+          },
+          {
+            "at": "t2",
+            "batch": null,
+            "epoch": 7200.0,
+            "family": "bau",
+            "run": "c1-generate",
+            "stage": "generate",
+            "turn": null,
+            "wave": 1
+          }
+        ],
+        "admissions": {
+          "4605265fb274b72e777d58aeb3be365629c0586dad90745392b194cabcf41fc8": "pr-kafka-24425-8bb0dfe85a66-generate",
+          "7f939c40c55704281d841eea5e342006399a2a8aff32a854cdd5c68e5f48bcd1": "c1-generate"
+        },
+        "ahead": 1,
+        "charges": {
+          "c1-generate": 1200,
+          "pr-kafka-24425-8bb0dfe85a66-generate": 1000
+        },
+        "paused": false,
+        "phases": {
+          "c1-generate": {
+            "admissions": 1,
+            "open": true,
+            "reservedCents": 1200,
+            "stage": "generate"
+          },
+          "pr-kafka-24425-8bb0dfe85a66-generate": {
+            "admissions": 1,
+            "awaiting": "decision",
+            "basis": "the run's turns",
+            "open": false,
+            "refused": {
+              "at": "t2",
+              "why": "fixture: integration needs a decision"
+            },
+            "reportedCents": 1000,
+            "reservedCents": 1200,
+            "stage": "generate",
+            "turns": 1,
+            "unknownTurns": 0
+          }
+        },
+        "ready": 0,
+        "starts": 2,
+        "wave": {
+          "n": 1,
+          "open": true,
+          "since": "t0"
+        }
+      },
+      "deadLetter": [
+        {
+          "added": "000",
+          "brief": "verification/projects/p/repo0/0/pins/brief.md",
+          "copy": "verification/projects/p/repo0/0/pins/brief.md",
+          "deadLetter": {
+            "batch": null,
+            "blocker": {
+              "askable": true,
+              "kind": "land",
+              "run": "pr-kafka-24425-8bb0dfe85a66-generate",
+              "stage": "generate",
+              "step": "generate-land",
+              "why": "fixture: integration needs a decision"
+            },
+            "checked": 0,
+            "commit": "queue-commit-1",
+            "hold": null,
+            "landings": 0,
+            "position": {
+              "after": null,
+              "before": "c1",
+              "index": 0
+            },
+            "since": "2026-12-05T16:20:17Z"
+          },
+          "done": [
+            "generate-start"
+          ],
+          "finished": [
+            "pr-kafka-24425-8bb0dfe85a66-generate",
+            "f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958"
+          ],
+          "generation": "f11d8b1fd7a6ea90995c67aded3e95df928e822819c40d9d6143a66a473f4958",
+          "history": [
+            {
+              "action": "dead-lettered",
+              "at": "2026-12-05T16:20:17Z",
+              "blocker": {
+                "askable": true,
+                "kind": "land",
+                "run": "pr-kafka-24425-8bb0dfe85a66-generate",
+                "stage": "generate",
+                "step": "generate-land",
+                "why": "fixture: integration needs a decision"
+              },
+              "commit": "queue-commit-1"
+            }
+          ],
+          "name": "pr-kafka-24425-8bb0dfe85a66",
+          "problem": "fixture: integration needs a decision",
+          "profile": [],
+          "project": "verification/projects/p/repo0/0/pins",
+          "runs": {
+            "generate": "pr-kafka-24425-8bb0dfe85a66-generate"
+          },
+          "settings": {
+            "generate": "model"
+          },
+          "source": "verification/projects/p/repo0/0/pins/brief.md",
+          "state": "generate",
+          "toolRevision": "tool"
+        }
+      ],
+      "deadLetterChecked": 0,
+      "defaults": {},
+      "entries": [
+        {
+          "added": "001",
+          "brief": "verification/projects/p/repo1/1/pins/brief.md",
+          "copy": "verification/projects/p/repo1/1/pins/brief.md",
+          "done": [
+            "generate-start"
+          ],
+          "generation": "99cf5357a62f500c1cc8a950b347b4b0bb09844fa4198466a5453711003224ce",
+          "name": "c1",
+          "profile": [],
+          "project": "verification/projects/p/repo1/1/pins",
+          "runs": {
+            "generate": "c1-generate"
+          },
+          "settings": {
+            "generate": "model"
+          },
+          "source": "verification/projects/p/repo1/1/pins/brief.md",
+          "state": "generate",
+          "toolRevision": "tool"
+        }
+      ]
+    },
+    "report": {
+      "blocked": {
+        "pr-kafka-24425-8bb0dfe85a66": "fixture: integration needs a decision"
+      },
+      "deadLettered": [
+        {
+          "blocker": {
+            "askable": true,
+            "kind": "land",
+            "run": "pr-kafka-24425-8bb0dfe85a66-generate",
+            "stage": "generate",
+            "step": "generate-land",
+            "why": "fixture: integration needs a decision"
+          },
+          "name": "pr-kafka-24425-8bb0dfe85a66"
+        }
+      ],
+      "done": [],
+      "next": "session capacity",
+      "refusedLandings": [
+        {
+          "name": "pr-kafka-24425-8bb0dfe85a66",
+          "run": "pr-kafka-24425-8bb0dfe85a66-generate",
+          "stage": "generate",
+          "why": "fixture: integration needs a decision"
+        }
+      ],
+      "spend": {
+        "capCents": 50000,
+        "chargedCents": 2200,
+        "maxStarts": 100,
+        "openPhases": 1,
+        "reportedCents": 1000,
+        "reservedBeyondReportedCents": 1200,
+        "scope": {
+          "chargedCents": 2200,
+          "limits": "wave",
+          "starts": 2,
+          "wave": {
+            "chargedCents": 17000,
+            "ended": "t20",
+            "n": 1,
+            "open": false,
+            "since": "t0",
+            "starts": 6
+          }
+        },
+        "starts": 2,
+        "unknownTurns": 0
+      },
+      "startedRuns": [
+        {
+          "case": "verification/projects/p/repo1/1/pins",
+          "generation": "99cf5357a62f500c1cc8a950b347b4b0bb09844fa4198466a5453711003224ce",
+          "run": "c1-generate",
+          "stage": "generate"
+        }
+      ],
+      "steps": [],
+      "workflow": "Proof Workflow"
+    },
+    "starts": [
+      [
+        0,
+        "pr-kafka-24425-8bb0dfe85a66-generate",
+        "generate"
+      ],
+      [
+        2,
+        "c1-generate",
+        "generate"
+      ],
+      [
+        4,
+        "pr-kafka-24425-8bb0dfe85a66-brief-setup",
+        "setup"
+      ],
+      [
+        7,
+        "pr-kafka-24425-8bb0dfe85a66-brief",
+        "domain"
+      ],
+      [
+        12,
+        "c1-brief-setup",
+        "setup"
+      ],
+      [
+        15,
+        "c1-brief",
+        "domain"
+      ]
+    ]
+  },
   "remove-entry": [
     {
       "argv": [
@@ -942,6 +1745,86 @@
       "status": 0,
       "stderr": "",
       "stdout": "{\n \"started\": \"trusted-kernel-and-receiver-recovery-setup\",\n \"pid\": 1234567,\n \"session\": \"029d6ffd-7f50-45f4-8e24-9e04dfc875a6\",\n \"newSession\": false,\n \"forkOf\": null,\n \"folder\": \"/case\",\n \"workspace\": null,\n \"client\": \"claude\",\n \"model\": \"claude-fable-5-2\",\n \"effort\": \"high\",\n \"memory\": \"12G\",\n \"cycles\": 2,\n \"firstCycleTakes\": \"the continue message\",\n \"continueMessage\": \"Continue the work toward the outcome you were given. Take the next piece that is not done, finish it, verify it, and commit it as CLAUDE.md describes. If the outcome is reached, or what is left needs a decision from the user, don't start something new: say so plainly at the end of your reply, with what is left.\",\n \"brief\": null,\n \"verificationQueue\": \"off: this checkout is not the default workspace\",\n \"keptFromTheLegBefore\": [\n  \"cycles: 2, as the leg before (--cycles N changes it, --cycles 0 removes the limit)\"\n ],\n \"output\": \"/case/llm-dlc/loop-summaries/single-trusted-kernel-and-receiver-recovery-setup/loop.log\",\n \"next\": \"run `python3 llm-dlc/tools/single_run.py wait trusted-kernel-and-receiver-recovery-setup` as a background task\"\n}\n"
+    },
+    {
+      "argv": [
+        "start",
+        "trusted-kernel-and-receiver-recovery-setup",
+        "--client",
+        "codex"
+      ],
+      "launches": [
+        [
+          [
+            "/usr/bin/python3",
+            "/case/llm-dlc/tools/single_run.py",
+            "--root",
+            "/case",
+            "loop",
+            "trusted-kernel-and-receiver-recovery-setup"
+          ],
+          "/case",
+          "/case/llm-dlc/loop-summaries/single-trusted-kernel-and-receiver-recovery-setup/loop.log"
+        ],
+        [
+          [
+            "/usr/bin/python3",
+            "/case/llm-dlc/tools/single_run.py",
+            "--root",
+            "/case",
+            "loop",
+            "trusted-kernel-and-receiver-recovery-setup"
+          ],
+          "/case",
+          "/case/llm-dlc/loop-summaries/single-trusted-kernel-and-receiver-recovery-setup/loop.log"
+        ]
+      ],
+      "record": {
+        "base": null,
+        "brief": null,
+        "changePlan": null,
+        "client": "claude",
+        "compactFirst": false,
+        "continued": false,
+        "cycles": 2,
+        "effort": "high",
+        "folder": "/case",
+        "fork": null,
+        "forkCompact": false,
+        "forkFolder": null,
+        "landed": null,
+        "lastSummary": null,
+        "legs": [
+          {
+            "base": null,
+            "first": "the prompt",
+            "started": "2026-11-24T02:57:12Z"
+          },
+          {
+            "base": null,
+            "first": "the continue message",
+            "started": "2026-11-24T02:57:12Z"
+          }
+        ],
+        "loop": {
+          "log": "/case/llm-dlc/loop-summaries/single-trusted-kernel-and-receiver-recovery-setup/loop.log",
+          "pid": 1234567,
+          "started": "2026-11-24T02:57:12Z"
+        },
+        "memory": "12G",
+        "model": "claude-fable-5-2",
+        "name": "trusted-kernel-and-receiver-recovery-setup",
+        "runs": "claude-fable-5-2",
+        "session": "029d6ffd-7f50-45f4-8e24-9e04dfc875a6",
+        "stopAsked": null,
+        "told": [],
+        "verdictWait": 900,
+        "verification": "off: this checkout is not the default workspace",
+        "workspace": null
+      },
+      "status": 1,
+      "stderr": "single_run.py: the run trusted-kernel-and-receiver-recovery-setup is claude's: a run keeps the client it started with. A new piece of work with the other client takes another name\n",
+      "stdout": ""
     }
   ],
   "stage-concurrency-round": [
