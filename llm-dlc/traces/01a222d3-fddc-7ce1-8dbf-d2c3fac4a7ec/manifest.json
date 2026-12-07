@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T13:54:12.906Z",
-  "duration_seconds": 770903,
+  "ended": "2026-12-07T14:16:03.482Z",
+  "duration_seconds": 772213,
   "stats": {
     "turns": 66,
-    "api_calls": 1707,
-    "tool_calls": 3480,
-    "tool_errors": 94,
-    "compactions": 4,
-    "peak_context_tokens": 550529,
+    "api_calls": 1762,
+    "tool_calls": 3581,
+    "tool_errors": 95,
+    "compactions": 5,
+    "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 6693504,
-      "output_tokens": 749577,
-      "cache_read_input_tokens": 512638592,
+      "input_tokens": 6743191,
+      "output_tokens": 776831,
+      "cache_read_input_tokens": 541017984,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1809,
-    "exec": 1563,
+    "Bash": 1856,
+    "exec": 1617,
     "wait": 73,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -122,24 +122,38 @@
     {
       "index": 4,
       "started": "2026-12-07T11:21:16.782Z",
-      "ended": "2026-12-07T13:54:12.906Z",
+      "ended": "2026-12-07T14:15:46.446Z",
       "turns": 7,
-      "api_calls": 410,
+      "api_calls": 463,
       "usage": {
-        "input_tokens": 401697,
-        "output_tokens": 158706,
-        "cache_read_input_tokens": 124850688,
+        "input_tokens": 419266,
+        "output_tokens": 185303,
+        "cache_read_input_tokens": 153171584,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 517486
+      "peak_context_tokens": 551532
+    },
+    {
+      "index": 5,
+      "started": "2026-12-07T14:15:46.456Z",
+      "ended": "2026-12-07T14:16:03.482Z",
+      "turns": 0,
+      "api_calls": 2,
+      "usage": {
+        "input_tokens": 32118,
+        "output_tokens": 657,
+        "cache_read_input_tokens": 58496,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 45688
     }
   ],
   "log": {
-    "sha256": "9f9a148cbedb62c09696ead409bfa846facd691e0972df9a93c9ed55e92a1ef4",
-    "bytes": 29639249,
-    "lines": 12761,
-    "gzip_bytes": 5902656,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/9f9a148cbedb62c09696ead409bfa846facd691e0972df9a93c9ed55e92a1ef4.jsonl.gz"
+    "sha256": "de56b1ce84cdfc661c88d522b147e8244c3fd18e0ce21f4e2c199c024029e9d3",
+    "bytes": 30328984,
+    "lines": 13177,
+    "gzip_bytes": 6049745,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/de56b1ce84cdfc661c88d522b147e8244c3fd18e0ce21f4e2c199c024029e9d3.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4558,6 +4572,54 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-123046-reopen-both-jackson-cyclic-covers-from-t-59a9afb65366: passed: 1 passed step(s) in 1.0s, peak 49.9 MiB (estimated 20.0s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1825-f5629b01bee8-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "9f9a148cbedb62c09696ead409bfa846facd691e0972df9a93c9ed55e92a1ef4"
+    },
+    {
+      "change_id": "ynopryutvopqktrkqtkrwmtkktlnzppm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay a refused landing, its recovery and a rejected run restart",
+      "body": "Exercise the dispatcher at the recorded Kafka generation-landing failure and after a simulated repair. Compare the dead-letter entry, reservations, subsequent state and writer requests. Retain the saved run and launch history across an incompatible client request. Both paths match the original revision. Group replay differences by case and refresh the script inventory.",
+      "log_sha256": "1a0a88998181d84ab760a516b525d41f01f7684dacb7c0732a2becdef894896c"
+    },
+    {
+      "change_id": "xmnpszwknvwzoxqozmyyqsulsxwolmyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate the steps of proof admission",
+      "body": "Keep poll order, state transitions and persistence boundaries in admit. Group recovery, watcher commands, stopped-phase decisions, reservations for waiting rows, landing outcomes, freezing a child and starting or continuing its run into named operations. Each poll still reads the current ledger and policy after synchronizing the queue. Verified with recorded replay, including refused landing and recovery, and affected suites.",
+      "log_sha256": "f58899e2cf32c75e1d346cdaa471e3f388985136459beb84fe4015150a705c63"
+    },
+    {
+      "change_id": "krrzyvlmwqyosykyukrnuoowznuotozw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the public documentation on the importable sync command functions",
+      "body": "Keep each existing cmd_* function’s signature, return annotation and help text on the compatibility surface. The implementation stays in its command module. Compared all 21 public functions with the base revision and replayed the command corpus.",
+      "log_sha256": "2c58e81138279f605f9566fd61e69463dd9fddc17745a7594f27d7ee7e1e37bd"
+    },
+    {
+      "change_id": "yrtyxuulqsukmwvkxzzulvywyuvxlstk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Split run startup into workspace, client and leg preparation steps",
+      "body": "Keep cmd_start’s validation, workspace acquisition, saved session and limits, recording, and detached launch in the same order. Separate the prompt checks, proof scope, workspace readiness, client binding, queue record and conductor files. Verified with public-record replay, the start/restart/refusal cases and the whole default tier.",
+      "log_sha256": "bfb73d95122d481b489d66f9bfa1aac34480c48243b1ab057737ff82829f18ed"
+    },
+    {
+      "change_id": "kvqnmzyzxntolwpynlmkowwvooypmlzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound the concurrency library to one more round, at the user's word",
+      "body": "The user decided on 2026-12-07 that the concurrency proof library runs at most one more round: round 9 may run, and there is no round 10. A note at the end of the brief's Stopping point tells the parent, which reads the full brief at each leg. The leg after round 9's case returns is the last: it curates the fork and writes the results page and library reference with each gate marked, names what stays open and what a resumption needs, and declares no further round. If the next leg judges the work done after round 8, it writes them then. The work is to resume after the efficiency fixes, through a finding written at the end. The source in ~/code/scripts/analysis/ has the same text.",
+      "log_sha256": "de56b1ce84cdfc661c88d522b147e8244c3fd18e0ce21f4e2c199c024029e9d3"
+    },
+    {
+      "change_id": "prvmlktwzmklrqmsoyynprswlmxlymnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the user's end to the concurrency library's rounds into its brief's stopping point",
+      "body": "Brings change kvqnmzyzxnto (0ac2b1f01479) onto the default line. It adds one paragraph, at the user's word (2026-12-07 ~14:05Z, written by the advisor), to the end of the Stopping point in llm-dlc/loops/in-the-loop-concurrency-proof-library-brief.md: at most one more round (round 9, no round 10); the leg after round 9's case returns is the last, and it curates, writes the results page and the library reference with the gates marked, names what stays open and what a resumption needs, and declares no further round; and if the next leg judges the work done after round 8, it writes them then. The parent reads its whole brief at each leg, so this is how the instruction reaches it. The advisor's trace manifest was taken from its side and the generated trace files regenerated.",
+      "log_sha256": "de56b1ce84cdfc661c88d522b147e8244c3fd18e0ce21f4e2c199c024029e9d3"
     }
   ],
   "logs": {
@@ -4639,6 +4701,12 @@
       "gzip_bytes": 5834116,
       "url": null
     },
+    "1a0a88998181d84ab760a516b525d41f01f7684dacb7c0732a2becdef894896c": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "1b5eb6056108829d40ef4a3844c864755dba71ba9d416087bb223bd487a7b66a": {
       "bytes": 16790419,
       "lines": 7818,
@@ -4679,6 +4747,12 @@
       "bytes": 21034499,
       "lines": 8752,
       "gzip_bytes": 4292314,
+      "url": null
+    },
+    "2c58e81138279f605f9566fd61e69463dd9fddc17745a7594f27d7ee7e1e37bd": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "30354749de927dc32343417bbd5ec2df0d0f4e246cb5cfbbbafbdbd8f5fd2826": {
@@ -4850,9 +4924,9 @@
       "url": null
     },
     "6d014fc38acf3b60f1311f436b5bf9d577bbb237e96ecdec51d07712661f9197": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 29336561,
+      "lines": 12483,
+      "gzip_bytes": 5859103,
       "url": null
     },
     "6d7b6763e3ac5402aea98e5995b793cb4f6928efed80421411ba8df66d78b9fe": {
@@ -5120,9 +5194,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/afae1f0712018667a221c7d331d4d82847967a7f36d6133a2eeb06ad2c0f8610.jsonl.gz"
     },
     "b1346e20a95d0df645465c7e6a700ffba6b824a95e7fcbb8e2e46e8e6d92919c": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 29534553,
+      "lines": 12651,
+      "gzip_bytes": 5888330,
       "url": null
     },
     "b30e05d61e1ac154ae700713d9bbfda8579dce80172b37383972835c1346a1be": {
@@ -5171,6 +5245,12 @@
       "bytes": 28258036,
       "lines": 11903,
       "gzip_bytes": 5673957,
+      "url": null
+    },
+    "bfb73d95122d481b489d66f9bfa1aac34480c48243b1ab057737ff82829f18ed": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "c0f49e67657102949a7c05b5640fe301524c3cdff263a2a881b9803c6edb038b": {
@@ -5335,6 +5415,12 @@
       "gzip_bytes": 2270997,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/de533805b10faa4e1f686b67bc905192b4c7d71f931b166e1c6b6ee6fa664fe5.jsonl.gz"
     },
+    "de56b1ce84cdfc661c88d522b147e8244c3fd18e0ce21f4e2c199c024029e9d3": {
+      "bytes": 30328984,
+      "lines": 13177,
+      "gzip_bytes": 6049745,
+      "url": null
+    },
     "e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38": {
       "bytes": 7523853,
       "lines": 3628,
@@ -5425,6 +5511,12 @@
       "gzip_bytes": 5819689,
       "url": null
     },
+    "f58899e2cf32c75e1d346cdaa471e3f388985136459beb84fe4015150a705c63": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "fa16ac25fcb0f4bc76035ef6adab79d127e1373b61395c48f0b67839abf21763": {
       "bytes": 7620611,
       "lines": 3692,
@@ -5438,9 +5530,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/fbb8deb27497d0e49dc76d476bf71a78ac3a8bcd267cb0805d2a40f5e083b364.jsonl.gz"
     },
     "fc73c0a3549881041970181002ffbd570b16e5485819e840d90aa997543f3b06": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 29317907,
+      "lines": 12463,
+      "gzip_bytes": 5856404,
       "url": null
     },
     "fcc1fbce8f45af71809cc3d68a9435f1be7b0649aa910b7052395b7a13dc4c20": {
