@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T20:58:38.278Z",
-  "duration_seconds": 796368,
+  "ended": "2026-12-07T20:59:52.757Z",
+  "duration_seconds": 796443,
   "stats": {
     "turns": 74,
-    "api_calls": 2661,
-    "tool_calls": 5427,
+    "api_calls": 2666,
+    "tool_calls": 5436,
     "tool_errors": 147,
     "compactions": 7,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7703863,
-      "output_tokens": 1219299,
-      "cache_read_input_tokens": 802170368,
+      "input_tokens": 7705836,
+      "output_tokens": 1220302,
+      "cache_read_input_tokens": 803661056,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2814,
-    "exec": 2464,
-    "wait": 86,
+    "Bash": 2818,
+    "exec": 2468,
+    "wait": 87,
     "apply_patch": 41,
     "sleep": 10,
     "followup_task": 4,
@@ -174,24 +174,24 @@
     {
       "index": 7,
       "started": "2026-12-07T20:11:00.599Z",
-      "ended": "2026-12-07T20:58:38.278Z",
+      "ended": "2026-12-07T20:59:52.757Z",
       "turns": 0,
-      "api_calls": 188,
+      "api_calls": 193,
       "usage": {
-        "input_tokens": 223397,
-        "output_tokens": 72238,
-        "cache_read_input_tokens": 39453312,
+        "input_tokens": 225370,
+        "output_tokens": 73241,
+        "cache_read_input_tokens": 40944000,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 296600
+      "peak_context_tokens": 299335
     }
   ],
   "log": {
-    "sha256": "fc25aac26060a4fe2e20cac37f7219024da8cb13a3aa86a5b6d4344f82b8c6f0",
-    "bytes": 45031525,
-    "lines": 20142,
-    "gzip_bytes": 8679426,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/fc25aac26060a4fe2e20cac37f7219024da8cb13a3aa86a5b6d4344f82b8c6f0.jsonl.gz"
+    "sha256": "d857888c999579f884cff891d1a1ae87aba88afd8ee286e1c76b8d2e661fd9ff",
+    "bytes": 45067317,
+    "lines": 20178,
+    "gzip_bytes": 8684492,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/d857888c999579f884cff891d1a1ae87aba88afd8ee286e1c76b8d2e661fd9ff.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5538,6 +5538,14 @@
       "summary": "Ask for the next turn for the family in-the-loop-concurrency-transfer-10",
       "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
       "log_sha256": "fc25aac26060a4fe2e20cac37f7219024da8cb13a3aa86a5b6d4344f82b8c6f0"
+    },
+    {
+      "change_id": "zmorlnqoqzkzwlnzmkksxpkyrlpszqsl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "d857888c999579f884cff891d1a1ae87aba88afd8ee286e1c76b8d2e661fd9ff"
     }
   ],
   "logs": {
@@ -6680,6 +6688,12 @@
       "lines": 3995,
       "gzip_bytes": 1577196,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/d827975d04f560d992e9a0ee8d7900938d32811873aa34ce64901517be2d1ab8.jsonl.gz"
+    },
+    "d857888c999579f884cff891d1a1ae87aba88afd8ee286e1c76b8d2e661fd9ff": {
+      "bytes": 45067317,
+      "lines": 20178,
+      "gzip_bytes": 8684492,
+      "url": null
     },
     "d89e119e1607cb658a79bb13baf416aadec80d000c2283c67372aac0064170d1": {
       "bytes": 13760407,
