@@ -12,29 +12,29 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T14:18:22.373Z",
-  "duration_seconds": 772352,
+  "ended": "2026-12-07T14:21:46.898Z",
+  "duration_seconds": 772557,
   "stats": {
     "turns": 66,
-    "api_calls": 1774,
-    "tool_calls": 3616,
+    "api_calls": 1780,
+    "tool_calls": 3625,
     "tool_errors": 95,
     "compactions": 5,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 6750994,
-      "output_tokens": 779225,
-      "cache_read_input_tokens": 541641600,
+      "input_tokens": 6751834,
+      "output_tokens": 779905,
+      "cache_read_input_tokens": 541980800,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1879,
-    "exec": 1627,
+    "Bash": 1882,
+    "exec": 1630,
     "wait": 73,
     "apply_patch": 31,
+    "sleep": 5,
     "send_message_to_user_async": 3,
-    "sleep": 2,
     "request_user_input_async": 1
   },
   "files_touched": [
@@ -137,24 +137,24 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T14:18:22.373Z",
+      "ended": "2026-12-07T14:21:46.898Z",
       "turns": 0,
-      "api_calls": 14,
+      "api_calls": 20,
       "usage": {
-        "input_tokens": 39921,
-        "output_tokens": 3051,
-        "cache_read_input_tokens": 682112,
+        "input_tokens": 40761,
+        "output_tokens": 3731,
+        "cache_read_input_tokens": 1021312,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 56036
+      "peak_context_tokens": 57147
     }
   ],
   "log": {
-    "sha256": "ceed53fc598e8bf5e8d4c9a481be75e68170016d60ce4b22107747f970ccdd0a",
-    "bytes": 30447486,
-    "lines": 13268,
-    "gzip_bytes": 6067908,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/ceed53fc598e8bf5e8d4c9a481be75e68170016d60ce4b22107747f970ccdd0a.jsonl.gz"
+    "sha256": "73729178fb81b090b504ec0444bbc9604903883283468c0a6e58772ee22d2a8c",
+    "bytes": 30475795,
+    "lines": 13306,
+    "gzip_bytes": 6070932,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/73729178fb81b090b504ec0444bbc9604903883283468c0a6e58772ee22d2a8c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4661,6 +4661,14 @@
       "summary": "Project the integrated tests and their immutable timings",
       "body": "",
       "log_sha256": "ceed53fc598e8bf5e8d4c9a481be75e68170016d60ce4b22107747f970ccdd0a"
+    },
+    {
+      "change_id": "xsqsyqsoulvplyrknmuprlqpwukksxko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-proving-8cb52e890168 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/check_public_history.py, verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/history_cover.py, verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/public/adapter/leaf_steps.py, verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/readback/check_cover.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "73729178fb81b090b504ec0444bbc9604903883283468c0a6e58772ee22d2a8c"
     }
   ],
   "logs": {
@@ -4999,6 +5007,12 @@
       "lines": 7680,
       "gzip_bytes": 3154162,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/73655ca1436833afb81e4a906ee1b643fe97a5c31f6c68bdf3ca1a3502fb42ac.jsonl.gz"
+    },
+    "73729178fb81b090b504ec0444bbc9604903883283468c0a6e58772ee22d2a8c": {
+      "bytes": 30475795,
+      "lines": 13306,
+      "gzip_bytes": 6070932,
+      "url": null
     },
     "74d040b040eedeee73f62cd9aa1089b010a8f9d656670964a28642b87afdcd9a": {
       "bytes": 15648060,
