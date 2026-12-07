@@ -1000,7 +1000,15 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
             wrapper = wrapper_of(mirror, commit, build)
             if not wrapper:
                 continue
-            for tool in request.get("tools") or []:
+            tools = request.get("tools") or []
+            if build == "maven":
+                # Two wrappers can request the same URL but anchor it differently. Name the entry this case uses.
+                names = {row["case"] for row in cases}
+                selected = {tool_id for c in request["cases"] if c["case"] in names
+                            for tool_id in [c.get("tool"), *(c.get("tools") or [])]}
+                tools = sorted(tools, key=lambda t: (t["id"] not in selected,
+                               (t.get("wrapperOf") or {}).get("revision") != commit))
+            for tool in tools:
                 if tool["kind"] != build + "-distribution":
                     continue
                 of = tool.get("wrapperOf") or {}

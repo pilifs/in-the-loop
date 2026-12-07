@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T20:36:13.993Z",
-  "duration_seconds": 795024,
+  "ended": "2026-12-07T20:46:44.077Z",
+  "duration_seconds": 795654,
   "stats": {
     "turns": 74,
-    "api_calls": 2593,
-    "tool_calls": 5314,
+    "api_calls": 2624,
+    "tool_calls": 5366,
     "tool_errors": 147,
     "compactions": 7,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7670417,
-      "output_tokens": 1195865,
-      "cache_read_input_tokens": 783820416,
+      "input_tokens": 7689190,
+      "output_tokens": 1208482,
+      "cache_read_input_tokens": 791902080,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2768,
-    "exec": 2407,
-    "wait": 76,
+    "Bash": 2789,
+    "exec": 2434,
+    "wait": 80,
     "apply_patch": 41,
     "sleep": 10,
     "followup_task": 4,
@@ -174,24 +174,24 @@
     {
       "index": 7,
       "started": "2026-12-07T20:11:00.599Z",
-      "ended": "2026-12-07T20:36:13.993Z",
+      "ended": "2026-12-07T20:46:44.077Z",
       "turns": 0,
-      "api_calls": 120,
+      "api_calls": 151,
       "usage": {
-        "input_tokens": 189951,
-        "output_tokens": 48804,
-        "cache_read_input_tokens": 21103360,
+        "input_tokens": 208724,
+        "output_tokens": 61421,
+        "cache_read_input_tokens": 29185024,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 244481
+      "peak_context_tokens": 273727
     }
   ],
   "log": {
-    "sha256": "ed873f01a3ba87488c9daf365bc9389348f644d7908d40ab3de63677d9e3836f",
-    "bytes": 44464729,
-    "lines": 19662,
-    "gzip_bytes": 8601887,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/ed873f01a3ba87488c9daf365bc9389348f644d7908d40ab3de63677d9e3836f.jsonl.gz"
+    "sha256": "c3d5b13f6c381d13a279c11d2f8f7f68442ba4ed060f59b6f88f3355ce42aeff",
+    "bytes": 44754301,
+    "lines": 19881,
+    "gzip_bytes": 8644719,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/c3d5b13f6c381d13a279c11d2f8f7f68442ba4ed060f59b6f88f3355ce42aeff.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5466,6 +5466,30 @@
       "summary": "Check root toolchain declarations and exercise pinned Maven execution",
       "body": "Read only root Gradle toolchain assignments, including RxJava's default variable and Kotlin declarations. Exercise both sides' Maven executables and report the running Maven version alongside a requirement when the failing tool supplied it. Ran the selected tests.",
       "log_sha256": "ed873f01a3ba87488c9daf365bc9389348f644d7908d40ab3de63677d9e3836f"
+    },
+    {
+      "change_id": "tnpyvnwkupkqtovquqrryonrwqmtuvkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete concurrency-transfer-10's setup: Ratis's parent as the released 3.3.1",
+      "body": "The sixth pin job (20261206-023956-concurrency-transfer-pin-027311b9) and the released-input job (20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276) both passed. The input lock was composed again from them (48 entries, no problems); setup.py tasks wrote no new operation, since every task's key is unchanged, so the nine receipts stand. The released-input job matched Ratis 3.3.1 and 3.3.0: their sources jars on Maven Central hold the parent's SegmentedRaftLog.java by git blob id, each file held to the repository's .sha1.\n\nJudgment J19 takes 3.3.1 as X3's parent side only: AwaitToRun.java is the same blob at the parent, the fix and both release tags (read from the local mirror), and 3.3.1 differs from the parent in 13 main files of ratis-server and ratis-common, none on the close, eviction or write-lock path (3.3.0 in 21). The jars' signatures were not checked (key 3936B4CE0788DB07 is not held). The setup record now counts 12 asked, 11 ready (nine tasks and the two matched releases), 2 withheld (Flink, and Ratis's build, which need Maven 3.9.16), 19 judgments. Setup is complete.",
+      "log_sha256": "a6b8a138943cff7cca14d11405cb62eeaa806336cf251c59ca277b26f67c5ba1"
+    },
+    {
+      "change_id": "wrqwwrtppkuqsvowykuklkyqvvuoxzuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "a6b8a138943cff7cca14d11405cb62eeaa806336cf251c59ca277b26f67c5ba1"
+    },
+    {
+      "change_id": "krnypouunxuypptwyxkzlllomssxvtqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tie a revision’s Maven wrapper to its own case’s lock entry",
+      "body": "Flink and Ratis name the same distribution URL but pin it through different evidence. Prefer the entry selected for the case and revision when reporting the wrapper. A regression exercises both a build checksum and a publisher checksum at the same URL.",
+      "log_sha256": "c3d5b13f6c381d13a279c11d2f8f7f68442ba4ed060f59b6f88f3355ce42aeff"
     }
   ],
   "logs": {
@@ -6255,6 +6279,12 @@
       "gzip_bytes": 6808136,
       "url": null
     },
+    "a6b8a138943cff7cca14d11405cb62eeaa806336cf251c59ca277b26f67c5ba1": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "a6f121a8ec1d6da755421ccf4419d1c2456171a3f59857341b20291764294294": {
       "bytes": 38516428,
       "lines": 17264,
@@ -6415,6 +6445,12 @@
       "bytes": 38584735,
       "lines": 17343,
       "gzip_bytes": 7498702,
+      "url": null
+    },
+    "c3d5b13f6c381d13a279c11d2f8f7f68442ba4ed060f59b6f88f3355ce42aeff": {
+      "bytes": 44754301,
+      "lines": 19881,
+      "gzip_bytes": 8644719,
       "url": null
     },
     "c3fca5c09e7f8b8a679f655b409958746b7116cef25b0e039a423869bea42a6c": {

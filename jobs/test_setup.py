@@ -498,6 +498,20 @@ class WhatThePinJobFinds(Fixture):
         # What the revision's own wrapper would download, and which entry of the lock pins that file: both sides name the same one.
         self.assertEqual(fix["wrapper"], {"distributionUrl": self.url + "dist/tool-3.tar.gz", "buildPins": False, "pinnedAs": "tool:wrapper"})
         self.assertEqual(self.entry(pins, f"revision:made-up@{self.parent}")["wrapper"]["pinnedAs"], "tool:wrapper")
+        # Two Maven tools name the same URL, like Flink and Ratis. Each case's pin names its own tool.
+        maven_url = self.url + "dist/tool-3.tar.gz"
+        self.write(".mvn/wrapper/maven-wrapper.properties", f"distributionUrl={maven_url}\n")
+        plain = self.commit("wrapper without a checksum")
+        self.write(".mvn/wrapper/maven-wrapper.properties", f"distributionUrl={maven_url}\ndistributionSha256Sum={hashlib.sha256(self.tool).hexdigest()}\n")
+        checked = self.commit("wrapper with a checksum")
+        self.git("fetch", "-q", str(self.upstream), "main:main", cwd=self.mirror)
+        maven = self.request(tools=[{"id": name, "kind": "maven-distribution", "wrapperOf": {"source": "made-up", "revision": rev},
+                                    "as": f"downloads/{name}"} for name, rev in (("build-pins", checked), ("publisher-pins", plain))])
+        maven["cases"] = [{**maven["cases"][0], "case": name, "tools": [name], "revisions": {"fix": rev}}
+                          for name, rev in (("build-pins", checked), ("publisher-pins", plain))]
+        entries = self.pin(maven)
+        for name, rev in (("publisher-pins", plain), ("build-pins", checked)):
+            self.assertEqual(self.entry(entries, f"revision:made-up@{rev}")["mavenWrapper"]["pinnedAs"], "tool:" + name)
         # A request that names no such tool leaves the wrapper to download what it is given: the lock says nothing pins it, and so does the record.
         bare = self.pin(self.request())
         self.assertEqual(self.entry(bare, f"revision:made-up@{self.fix}")["wrapper"], {"distributionUrl": self.url + "dist/tool-3.tar.gz", "buildPins": False, "pinnedAs": None})
