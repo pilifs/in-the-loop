@@ -1,0 +1,330 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/pulsar/pull/25988",
+  "revisions": {
+    "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+    "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+  },
+  "routingSha256": "c61e8464e962cdcf41d662aa17a844757d08295c5ec47d73170365157dac87ab",
+  "brief": "llm-dlc/loops/pr-pulsar-25988-5088fbc04987-brief.md",
+  "summary": "Which threshold triggers share the pending eviction, and what happens when the worker, periodic pass or size threshold moves between calls?",
+  "entry": "Call EntryCache.insert on a cache from the original RangeEntryCacheManagerImpl.getEntryCache. For future identity and the no-work optional, a same-package adapter calls original triggerEvictionWhenNeeded. A recording executor observes submissions independently.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public",
+    "setupTask": "landed-tests",
+    "module": "managed-ledger",
+    "provider": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl"
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-25.0.5-8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-25.0.5-8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "artifacts": {
+        "parent": {
+          "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "197a3d5245010fae74bdb45090e6481117a15e10b424ef865e2662c5feb54c08"
+        },
+        "fix": {
+          "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "a9e3f69ffdec9ad4a1cb2b167d43078c1043945e06cc798f4b20b788319470d9"
+        }
+      }
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-25.0.5-8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "artifacts": {
+        "parent": {
+          "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "197a3d5245010fae74bdb45090e6481117a15e10b424ef865e2662c5feb54c08"
+        },
+        "fix": {
+          "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "a9e3f69ffdec9ad4a1cb2b167d43078c1043945e06cc798f4b20b788319470d9"
+        }
+      }
+    }
+  },
+  "questions": [
+    "Does the return documentation promise the in-progress handle even if a configuration change raises the threshold above the current size (T2.8)?"
+  ],
+  "fixture": {
+    "cache": "For each history construct a fresh real manager with a fixture ManagedLedgerFactoryImpl supplying the real config, metrics receiver and a recording single-thread ScheduledExecutorService. Supply an OrderedScheduler, no-op telemetry and a named fixture ManagedLedgerImpl. Obtain the real entry cache with getEntryCache. Use distinct positions, default length = payload length and no TTL expiry during a trial.",
+    "initial": "With maximum 200 and watermark 1.0, insert a 99-byte entry (97 for T2.3 and T2.5). Require insertion success, that exact size, and zero pending jobs. Lower the maximum to 100 with updateCacheSizeAndThreshold. The strict threshold is now 98 and the marker is empty.",
+    "executor": "Accept each execute once. Record submitting actor, order, runnable starts and finishes separately for threshold work and timer work. Keep work pending until the history releases it. Run the actual accepted runnable for cleanup. Do not derive admissions from returned optionals or MBean eviction counts.",
+    "schedule": "T2.1 and T2.2 both stop A and then B after their first empty read and before the conditional update, with no timer or worker running. Release one actor to its method return before releasing the other. Only release order changes. Positively verify the prefix at original method sites on each revision. T2.6 instead stops B after it has read the non-null owner and lets its worker finish before B returns.",
+    "identity": "Compare the contained CompletableFuture<Void> references by == at the specified points. Label the installer by its submitting thread, require pending futures to be incomplete, check normal completion after drain and read getSize at the specified boundaries.",
+    "timer": "In T2.7 the already-due periodic invocation is ahead of all threshold jobs. With fresh entries and watermark 1.0, run just the real doCacheEviction on the same executor. Assert size 100 after it and zero threshold jobs started. A and B use distinct one-byte insertions; the periodic pass is excluded from the threshold-job trace.",
+    "readbackOrder": "In owners and done vectors the positions are always caller A then caller B, including when B installs first. In jobs vectors use actual admission order. Only the unconstrained installer identity is unspecified."
+  },
+  "claims": [
+    {
+      "id": "T2.1",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Parent lacks single ownership and returns two present, distinct pending futures and [A,B]. Fix: two present references to A's one pending future and [A].",
+      "domain": "Both callers have read empty. Release A, then B. Read both optionals and the executor log.",
+      "basis": "One pending cycle needs one submission and one completion handle. On the parent B's update can clear A's marker and B can then install its own.",
+      "falsifier": "With the prefix witnessed, a different ordered admission log, a missing or completed future, or the wrong reference equality on either side.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]"
+        },
+        "fix": {
+          "return": "present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]"
+        }
+      }
+    },
+    {
+      "id": "T2.2",
+      "role": "Variation",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Parent: two distinct pending futures and [B,A]. Fix: both receive B's one pending future and the log is [B].",
+      "domain": "Repeat T2.1, changing only release order to B, then A.",
+      "basis": "The first installer owns the job. The receiver, size, earlier reads and worker gate are identical.",
+      "falsifier": "In the witnessed reversal the wrong caller submits, a future is absent or complete, or identity or job count differs from the prediction.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]"
+        },
+        "fix": {
+          "return": "present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]"
+        }
+      }
+    },
+    {
+      "id": "T2.3",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both return empty, leave size 97 and accept zero jobs.",
+      "domain": "Prime 97 bytes and lower the maximum to 100 as above. Call the adapter once with no pending job.",
+      "basis": "A fresh idle cache at 97 is below the 98-byte threshold.",
+      "falsifier": "A present optional, a submission, or a size change.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "present=false|size=97|jobs=[]"
+        },
+        "fix": {
+          "return": "present=false|size=97|jobs=[]"
+        }
+      }
+    },
+    {
+      "id": "T2.4",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both: A's pending future completes normally, size stays 99, B receives a distinct pending future and the cumulative log is [A,B].",
+      "domain": "At 99 bytes call A, run its queued runnable all the way through real cleanup, then call B.",
+      "basis": "Completion followed by clearing ends A's ownership. The next above-threshold call can own a new cycle.",
+      "falsifier": "A fails to complete, B reuses A's future, or B fails to submit exactly one new job after cleanup.",
+      "control": "T2.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+        },
+        "fix": {
+          "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+        }
+      }
+    },
+    {
+      "id": "T2.5",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both return true twice. At size 98 the log is [], then at 99 it is [Y].",
+      "domain": "Start at 97 of 100 bytes. Use only public inserts at two new positions. X adds one byte, then Y adds one. Read the size and cumulative executor log at each return.",
+      "basis": "The threshold is strict. The executor records actual admissions independently of any returned future.",
+      "falsifier": "A false insertion, a different size, admission at equality, or anything other than Y's one job after crossing.",
+      "control": "T2.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+        }
+      }
+    },
+    {
+      "id": "T2.6",
+      "role": "Challenge",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both: B returns A's identical, now normally completed future, size is 99 and the log stays [A].",
+      "domain": "A owns a pending job at 99 bytes. Pause B after it reads A's non-null future. Run A's real worker to completion and through marker clearing, then let B return.",
+      "basis": "B already selected the completion handle. Ending the cycle before B returns changes the state of that same object.",
+      "falsifier": "A fresh or empty result from B, an incomplete or exceptional future, or a second submission.",
+      "control": "T2.4",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "same=true|completedNormally=true|size=99|jobs=[A]"
+        },
+        "fix": {
+          "return": "same=true|completedNormally=true|size=99|jobs=[A]"
+        }
+      }
+    },
+    {
+      "id": "T2.7",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both lack pending-job coalescing across the periodic pass: both inserts return true, size becomes 101, and two threshold jobs are pending in order [A,B]. Exclude the periodic pass from that count.",
+      "domain": "A periodic pass is already first in the executor queue. Before running it, A publicly inserts one byte at size 99. Run only that periodic pass. Check size is still 100 and A's threshold job has never run. B publicly inserts one byte at a new position.",
+      "basis": "While A's job is queued, the periodic method installs its own future and clears the marker on exit. The executor ledger independently establishes that A's job is still outstanding.",
+      "falsifier": "Given fresh entries, size 100 after the pass, and zero threshold-job starts, B joins the existing work and leaves only [A], or the predicted two admissions cannot occur in this order.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+        }
+      }
+    },
+    {
+      "id": "T2.8",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "On both, the documented ability to obtain the in-progress future is absent at the new threshold. B returns empty, A's future is still incomplete and the log is [A]. Draining A completes its original future normally.",
+      "domain": "A owns a pending job at 99 bytes. Raise the maximum from 100 to 200, then call B through the adapter before running A.",
+      "basis": "The method's return documentation includes eviction already in progress. Raising the threshold to 196 changes eligibility for new work while leaving accepted work pending. This concerns the package-level return contract.",
+      "falsifier": "B receives A's future while below the new threshold, the update settles A, or another job appears.",
+      "control": "T2.4",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+        },
+        "fix": {
+          "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+        }
+      }
+    },
+    {
+      "id": "T2.9",
+      "role": "Formal obligation",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Parent lacks universal coalescing, with a replayable T2.1 or T2.2 witness. On the fix every complete schedule returns one shared pending future and admits exactly the installer's job.",
+      "domain": "Two already-running actors, one above-threshold trigger each, no timer or cleanup. Cover every enabled sequentially consistent (SC) schedule of the bound original method. Read both results and every admission.",
+      "basis": "Match the observer's trace and exact references to the installer in the executed path. A serial pair must still coalesce on the parent.",
+      "falsifier": "A legal fix schedule with a different readback or stuck calls, a missing enabled edge in a claimed cover, or a claimed parent witness that fails on original Java.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "Obtain a legal two-future, two-admission schedule with the same original-bytecode route and replay the ordered trace and both distinct futures on original Java. A serial pair before worker dispatch instead returns the same pending future and admits one job.",
+        "fix": "Cover all enabled SC schedules of two existing actors, one above-threshold call each and no worker dispatch. Every terminal pair returns the same pending handle and only the installer submitted. Account for every enabled edge and stuck state."
+      }
+    },
+    {
+      "id": "T2.10",
+      "role": "Induction",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Parent violates the invariant within one epoch. On the fix only the installer may submit, the marker names that future until its owner's cleanup clears it, and a caller that selected it returns it even if it has since completed. Predict this for arbitrarily many successive epochs with the registered actors.",
+      "domain": "Start empty. Reuse two already-running callers over successive epochs, letting the executor run accepted work once. Distinguish installation, submission, observation, completion and clearing. No timer or external writer.",
+      "basis": "Define an epoch from successful installation through its owner's clearing. Check each original transition against the ownership rule, including completion while the marker is still set. T2.4 and T2.6 read across both boundaries.",
+      "falsifier": "A non-owner submission or clear, a different selected handle at return, or a certificate verifier that accepts the parent's losing write as a valid fix step.",
+      "control": "T2.4",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "The losing update clears the owner while its job is pending; reject that transition in the per-epoch invariant and replay the distinguishing finite history.",
+        "fix": "Over arbitrarily many epochs with the registered callers, only the installer submits, the marker is its handle until its cleanup clears it, and a local that observed a non-null handle returns it even across completion and clearing. Require a checked simulation of the original steps and rejection of the parent write. Identify exactly which bound was removed."
+      }
+    }
+  ],
+  "scheduleCoverage": {
+    "claim": "T2.9",
+    "card": "verification/experiments/concurrency-transfer-10/cards/t2-pulsar-25988.md",
+    "registration": "verification/experiments/concurrency-transfer-10/registration.md",
+    "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+    "implementation": "Bind both original manager classes, marker and future identities, get and updateAndGet or compareAndSet, conditional branches, executor admission and method returns. Check the original side-specific class binding. Use no replacement algorithm or unqualified JDK summary.",
+    "domain": "Sequential consistency, two already-running non-reentrant actors, one trigger each on one initialized safely published manager at a fixed size 99 and threshold 98; accepting executor, no job runs. Exclude the periodic doCacheEviction writer, threshold-worker cleanup and shutdown. Actor labels have no priority.",
+    "success": "Original fix coverage plus the distinguishing original-parent schedule by the same route. Record the JVM replay separately. Cover the chosen schedule and its reversal and allow serial observation of the installed owner.",
+    "independentChecks": [
+      "Compare actual executor admissions to returned reference identities before any completion. Read back the serial coalescing case and T2.3–T2.6 controls. For serial coalescing A returns before B enters; both are present, identical and pending, with [A].",
+      "Reject an omitted enabled actor or swapped future identity. A claimed parent duplicate with serial calls and no cleanup is inconsistent."
+    ],
+    "firstStop": "Start after successful actor startup. At baseline AtomicReference and CompletableFuture lack qualified summaries. For the first unsupported step report the original class, method, bytecode index, registration category and receipt. A non-harness/non-setup stop stands; setup or harness has one diagnosed correction.",
+    "report": "Record legal model witness, original JVM replay, exhaustive original-bytecode SC coverage, qualified Java memory-model evidence and induction separately. Include states, transitions, elapsed time, peak memory, case-local adapter files and lines and agent cost if known."
+  },
+  "induction": {
+    "claim": "T2.10",
+    "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+    "domain": "Sequential consistency with the same two already-running callers issuing successive calls, one at a time per caller, and a worker for accepted threshold tasks. An epoch begins at successful empty-to-future install and ends at the owner worker clear. Each submission is accepted and run once. No timer, threshold changes, future mutation by callers, shutdown or other marker writer.",
+    "steps": "Bind installation, permission to submit, submission, observing a non-null handle into a local, completion and clearing as distinct steps. Check callers returning a bound local after the worker finishes. Failed fixed CAS cannot transfer the permission or clear the owner.",
+    "control": "Verify independent admission counts and T2.4/T2.6 boundary histories. Insert the parent losing write into the candidate step relation and require the certificate verifier to reject it. A missing JVM or checker binding leaves this open.",
+    "report": "Name the bound removed (history, actors, or neither). Count separately from T2.9. A certificate for this two-caller domain removes only the history bound."
+  },
+  "evidence": {
+    "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t2-pulsar-25988",
+      "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+      "created": false
+    },
+    "readinessReceipt": "verification/readiness/receipts/9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf.json",
+    "job": "20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2",
+    "taskLevel": "builds",
+    "module": "managed-ledger",
+    "classMember": "org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.class",
+    "classSha256": {
+      "parent": "47a47e064c1bf71c4677283a2027c484d7b3423dc1e1f90e1b4aa2c40cdafea6",
+      "fix": "39b3ad414a2e9a6562f9713d32c705dbd1852cb4675633af78fdfb4e5bfa2c7f"
+    },
+    "upstream": "The landing changes one implementation file. The PR author reported duplicate submissions. No tests ran in the prepared build task on either side; EntryCacheManagerTest.simple is a pre-existing public-insertion example."
+  }
+}
