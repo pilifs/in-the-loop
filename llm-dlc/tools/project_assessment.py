@@ -545,7 +545,11 @@ def subject_evidence(directory, routing, review):
                     and transfer.get("publicEntry") == q["publicEntry"]
                     and transfer.get("receipt") and transfer["receipt"] == q["sides"].get("fix", {}).get("receipt")):
                 if transfer.get("byClaim"):
-                    from project_callback_entry import coverage_for_question
+                    from project_frame_transfer import PUBLIC_RELEASE_PROFILE
+                    if transfer.get("profile") == PUBLIC_RELEASE_PROFILE:
+                        from project_exchange_entry import coverage_for_question
+                    else:
+                        from project_callback_entry import coverage_for_question
                     counts = coverage_for_question(transfer, q)
                 elif transfer.get("claim") == q["id"] and transfer.get("scope") == q["conditionalScope"]:
                     counts = transfer.get("coverage")

@@ -19,6 +19,7 @@ SCOPE = "two compiled steps from the registered post-exchange entry, sequentiall
 EXCHANGE_PROFILE = "compiled-pool-link-transfer/v2"
 EXCHANGE_SCOPE = "three compiled steps from the two registered atomic call sites, sequentially consistent"
 CALLBACK_PROFILE = "compiled-double-release-entry/v1"
+PUBLIC_RELEASE_PROFILE = "compiled-public-release-entry/v1"
 
 
 def require(condition, reason):
@@ -456,10 +457,13 @@ def attach(root, pair, review, view):
     if not config:
         return
     question = load(within(directory, config))
-    if question.get("schema") == CALLBACK_PROFILE:
-        from project_callback_entry import attach as attach_callback
+    if question.get("schema") in (CALLBACK_PROFILE, PUBLIC_RELEASE_PROFILE):
+        if question["schema"] == PUBLIC_RELEASE_PROFILE:
+            from project_exchange_entry import attach as attach_two_releases
+        else:
+            from project_callback_entry import attach as attach_two_releases
         try:
-            attach_callback(root, pair, review, view, question, within(directory, config))
+            attach_two_releases(root, pair, review, view, question, within(directory, config))
         except (KeyError, IndexError, TypeError, StopIteration, BadZipFile, OSError) as exc:
             raise Problem(f"incomplete collected callback-entry proof: {exc}") from exc
         return
@@ -500,6 +504,9 @@ def attach(root, pair, review, view):
 def render(result):
     if not result:
         return []
+    if result.get("profile") == PUBLIC_RELEASE_PROFILE:
+        from project_exchange_entry import render as render_public_release
+        return render_public_release(result)
     if result.get("profile") == CALLBACK_PROFILE:
         from project_callback_entry import render as render_callback
         return render_callback(result)
