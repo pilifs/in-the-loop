@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/lucene/pull/15590",
+  "revisions": {
+    "parent": "f523b6f890f7143895eaa9b106c4863c5d4a2cc6",
+    "fix": "3b8a0cdbcc6edacfd3ce1305f74c6540183d1ea8"
+  },
+  "trees": {
+    "parent": "9d1f8d49b9c79814fe041b450e358a6f8b04a8e1",
+    "fix": "7aba45afb3d71e29533c4003427045ec1521acaf"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "rationale": [
+        "The changed document is read as project documentation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "lucene/CHANGES.txt",
+          "blob": "4cf189855e0332a15bc53ec2e0cafbd0ab1b9a77",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "lucene/CHANGES.txt",
+          "blob": "272dd0210c6c47838b35a238f4ae5853e48b0162",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "controlled-schedule",
+      "decision": "build-proof",
+      "minimumInput": "original implementation and a registered concurrency invariant",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "lucene/core/src/java/org/apache/lucene/util/hnsw/OnHeapHnswGraph.java",
+          "blob": "f2ceda091bed5957731105cb4cd449e499475d8b",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "lucene/core/src/java/org/apache/lucene/util/hnsw/OnHeapHnswGraph.java",
+          "blob": "c8d737237464c61cca317a111f531b2aecc273d3",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
