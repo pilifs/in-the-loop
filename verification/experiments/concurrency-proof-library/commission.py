@@ -391,8 +391,8 @@ def read_exchange():
             "usage": receipt["usage"], **exchange_fixture(folder, replay=True)}
 
 
-def read_compiled_fixture(index, record_dir, class_file, checker):
-    """Authenticate both collector steps and the original class, JVM and checked result before replay."""
+def read_compiled_fixture(index, record_dir, evidence_files, checker):
+    """Authenticate both collector steps and the full retained evidence set before invoking its replay."""
     receipt, files = verified_collection(read(HERE / index))
     example = ROOT / "examples/650-reference-array-atomics"
     folder = example / "records" / record_dir / receipt["id"]
@@ -400,11 +400,11 @@ def read_compiled_fixture(index, record_dir, class_file, checker):
     output = str(folder.parent.relative_to(ROOT) / "$VERIFY_JOB_ID")
     command = ["python3", str(script.relative_to(ROOT))]
     steps = [shlex.split(s["run"]) for s in receipt["job"]["spec"]["steps"] if s.get("phase") == "proof"]
-    if (set(files.values()) != {folder / n for n in (class_file, "jvm.txt", "result.json")}
+    if (set(files.values()) != {folder / n for n in (*evidence_files, "result.json")}
             or receipt["status"] != "passed" or receipt["fulfillment"]["state"] != "fulfilled"
             or [s["status"] for s in receipt["steps"]] != ["passed", "passed"]
             or steps != [[*command, output], [*command, "--replay", output]]):
-        raise ValueError("the compiled fixture needs its registered JVM and retained-class replay steps")
+        raise ValueError("the compiled fixture needs its registered proof and retained-evidence replay steps")
     sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
     import case_helpers
 
@@ -413,11 +413,83 @@ def read_compiled_fixture(index, record_dir, class_file, checker):
 
 
 def read_guarded_delivery():
-    return read_compiled_fixture("round-6/callback-job.json", "guarded-delivery", "classes.zip", "check_guarded_delivery.py")
+    return read_compiled_fixture("round-6/callback-job.json", "guarded-delivery", ("classes.zip", "jvm.txt"), "check_guarded_delivery.py")
 
 
 def read_exchange_entry():
-    return read_compiled_fixture("round-7/entry-job.json", "exchange-entry", "ExchangeEntry.class.gz", "check_exchange_entry.py")
+    return read_compiled_fixture("round-7/entry-job.json", "exchange-entry", ("ExchangeEntry.class.gz", "jvm.txt"), "check_exchange_entry.py")
+
+
+def read_mailbox_history():
+    """Authenticate and reproduce the cyclic mailbox graph from the two original commissioning receipts."""
+    result = read_compiled_fixture("round-8/mailbox-job.json", "mailbox-history", ("reachable.json.gz",), "check_mailbox_history.py")
+    graph = ROOT / "examples/650-reference-array-atomics/records/mailbox-history" / result["job"] / "reachable.json.gz"
+    rows = json.loads(gzip.decompress(graph.read_bytes()))
+    idle = ["idle", 0]
+    initial, = (i for i, (s, _) in enumerate(rows) if s == [0, idle, idle, False, 0])
+
+    def walk(node, actor, *choices):
+        path = [node]
+        for choice in choices:
+            node, = (target for who, move, target, _ in rows[node][1] if who == actor and move == choice)
+            path.append(node)
+        return path
+
+    cycle = walk(initial, 0, "offer A", "step", "step", "take", "step", "step", "step", "step")
+    if cycle[-1] != initial:
+        raise ValueError("the retained successful offer and take do not return to the same invocation boundary")
+
+    _, fixture = verified_collection(read(HERE / "round-5/exchange-job.json"))
+    jvm, = (p for p in fixture.values() if p.name == "jvm.txt")
+    measured = jvm.read_text().splitlines()[1:-1]
+
+    def serial(releaser):
+        observations = []
+        names = {0: "-", 1: "A", 2: "B"}
+        offering = 1 - releaser
+        for occupied in (False, True):
+            start = walk(initial, 0, "offer A", "step", "step")[-1] if occupied else initial
+            for pool in ("A", "B"):
+                for offer_first in (False, True):
+                    node = start
+                    for actor in ((offering, releaser) if offer_first else (releaser, offering)):
+                        if actor == releaser:
+                            path = walk(node, actor, "take", "step", "step", "step", "step")
+                            site, returned = rows[path[-2]][0][actor+1]
+                            if site != "reference-return":
+                                raise ValueError("missing original areturn on the serial path")
+                        else:
+                            path = walk(node, actor, "offer " + pool, "step", "step")
+                            site, accepted = rows[path[-2]][0][actor+1]
+                            if site != "boolean-return":
+                                raise ValueError("missing original ireturn on the serial path")
+                        node = path[-1]
+                    observations.append([str(occupied).lower(), pool, str(offer_first).lower(), names[returned],
+                                         str(bool(accepted)).lower(), names[rows[node][0][0]]])
+        return observations
+
+    # The last JVM column records unchanged guard elements, which the frame executor checks at each atomic step.
+    expected = [line.split() for line in measured]
+    if (len(expected) != 8 or any(len(row) != 7 or row[-1] != "true" for row in expected)
+            or any(serial(actor) != [row[:-1] for row in expected] for actor in (0, 1))):
+        raise ValueError("the cyclic graph's serial returns, offer results or final cell differ from the original JVM")
+    witnesses = []
+    for select_earlier in (True, False):
+        first = walk(initial, 0, "offer A", "select" if select_earlier else "step", "step", "take", "step")[-1]
+        for pool, value in (("A", 1), ("B", 2)):
+            installed = walk(first, 1, "offer " + pool, "step" if select_earlier else "select", "step")[-1]
+            at_return = walk(installed, 0, "step", "step")[-1]
+            after_left = walk(at_return, 0, "step")[-1]
+            after_right = walk(after_left, 1, "take", "step", "step", "step", "step")[-1]
+            cell = value if select_earlier else -value
+            if (rows[at_return][0] != [cell, ["reference-return", -1 if select_earlier else 1], idle, True, 0]
+                    or rows[after_left][0] != [cell, idle, idle, True, int(select_earlier)]
+                    or rows[after_right][0] != [0, idle, idle, True, 1]):
+                raise ValueError("the retained old and new return identities disagree at the relink")
+            witnesses.append({"reinstalledPool": pool, "selected": "earlier" if select_earlier else "later",
+                              "beforeEarlierReturn": at_return, "afterEarlierReturn": after_left,
+                              "afterLaterReturn": after_right, "selectedReturnsAfterEach": [rows[i][0][4] for i in (after_left, after_right)]})
+    return {**result, "repeatableCycle": cycle, "relinkWitnesses": witnesses, "serialJvmRows": measured}
 
 
 def sealed_project_attempt(report):
@@ -942,6 +1014,9 @@ def replay_atomics():
 
 
 def main():
+    if sys.argv[1:] == ["--read-mailbox-history"]:
+        print(json.dumps(read_mailbox_history(), indent=2))
+        return
     if sys.argv[1:] == ["--read-round-7"]:
         print(json.dumps(read_round_seven(), indent=2))
         return
