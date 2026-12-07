@@ -36300,6 +36300,22 @@
       "summary": "Change the settings of in-the-loop-storage-hardening on the brief queue",
       "body": "`brief_queue.py set in-the-loop-storage-hardening`: {\"session\": \"new\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "0cdd4a8a74609677c73a2d54938436bdd666e9821c4636f89e4af3fb9f8a2531"
+    },
+    {
+      "change_id": "mslwlqppwsztqomkzruqpwqztwpvlrtu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Drop the shared-session wording from promotion-log-throughput's storage gate",
+      "body": "The user moved in-the-loop-proof-storage-current-drive to Codex Astra 6.2 xhigh (2026-12-07), so it no longer runs in the Opus session this brief will use. Section 0's staging item no longer says the storage brief runs in the same session; the rest, staging under its data root and counting against its budgets, is unchanged.",
+      "log_sha256": "0cdd4a8a74609677c73a2d54938436bdd666e9821c4636f89e4af3fb9f8a2531"
+    },
+    {
+      "change_id": "muswvwzqmqmtvnklymytpowrokxttpow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the promotion-log brief's correction: the storage brief no longer shares its session",
+      "body": "Brings change mslwlqppwszt (6574c59d813a) onto the default line: one line in section 0 of llm-dlc/loops/in-the-loop-promotion-log-throughput-brief.md no longer says the storage brief runs in the same session, since the user moved in-the-loop-proof-storage-current-drive to Codex Astra xhigh in a fresh session (2026-12-07 ~14:25Z). Written by the advisor at the user's word. The advisor's trace manifest was taken from its side and the generated trace files regenerated.",
+      "log_sha256": "0cdd4a8a74609677c73a2d54938436bdd666e9821c4636f89e4af3fb9f8a2531"
     }
   ],
   "logs": {
