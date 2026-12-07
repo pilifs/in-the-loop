@@ -277,16 +277,28 @@ def run_name(record):
 
 
 def setup_request(root, record):
-    """Reuse a prepared case only at the exact pair. Otherwise give setup both immutable revisions."""
+    """Reuse a prepared case only at the exact pair. Otherwise give setup both immutable revisions.
+
+    Where several setups asked for the pair, one in which the task that was asked is itself ready is taken before
+    one that has only another task of the case ready, and the first by name among equals. Ratis #1617 was asked for
+    twice (2026-12-07): the batch that sorts first held its build withheld beside the parent's released jars, and
+    the second setup held both revisions built. A setup with only such a fallback ready is still reused when no
+    other asked for the pair."""
     revisions = {"parent": record["before"], "fix": record["after"]}
     setups = root / "verification/setups"
+    found = []
     for path in sorted(setups.glob("*/setup-record.json")):
         ready = json.loads(path.read_text())
         for asked in ready.get("asked", []):
-            if (str(asked.get("pullRequest", "")).lower() == record["url"] and asked.get("revisions") == revisions
-                    and any(row["case"] == asked["case"] for row in ready.get("ready", []))):
-                return {"request": str(path.with_name("request.json").relative_to(root)), "case": asked["case"],
-                        "record": str(path.relative_to(root)), "created": False}
+            if str(asked.get("pullRequest", "")).lower() != record["url"] or asked.get("revisions") != revisions:
+                continue
+            rows = [row for row in ready.get("ready", []) if row["case"] == asked["case"]]
+            if rows:
+                found.append((not any(row.get("task") == asked.get("task") for row in rows), path, asked["case"]))
+    if found:
+        _, path, case = min(found, key=lambda hit: hit[0])       # the first found among equals
+        return {"request": str(path.with_name("request.json").relative_to(root)), "case": case,
+                "record": str(path.relative_to(root)), "created": False}
     owner, repo, number = identity(record["url"])
     name = record["entry"]
     request = {"schema": "itl-setup-request/v1", "batch": name, "created": record["submittedAt"],

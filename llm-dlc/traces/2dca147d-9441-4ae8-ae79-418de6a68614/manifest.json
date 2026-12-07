@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "2dca147d-9441-4ae8-ae79-418de6a68614",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement ~/code/scripts/analysis/in-the-loop-promotion-design-proposal.md. This capability is critical to remove a major process bottleneck that will enable us to accelerate future product",
   "client": {
@@ -12,30 +12,30 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-06T15:31:41.016Z",
-  "duration_seconds": 357970,
+  "ended": "2026-12-07T22:16:11.132Z",
+  "duration_seconds": 468640,
   "stats": {
-    "turns": 221,
-    "api_calls": 4139,
-    "tool_calls": 4423,
-    "tool_errors": 51,
-    "compactions": 34,
+    "turns": 228,
+    "api_calls": 4252,
+    "tool_calls": 4561,
+    "tool_errors": 52,
+    "compactions": 35,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 259499,
-      "output_tokens": 5738926,
-      "cache_read_input_tokens": 1194425387,
-      "cache_creation_input_tokens": 15773421
+      "input_tokens": 259727,
+      "output_tokens": 5888771,
+      "cache_read_input_tokens": 1221410496,
+      "cache_creation_input_tokens": 16400997
     }
   },
   "tools": {
-    "Bash": 3703,
-    "Read": 334,
-    "Write": 146,
-    "Edit": 125,
-    "Agent": 59,
-    "SendMessage": 27,
-    "ToolSearch": 16,
+    "Bash": 3813,
+    "Read": 351,
+    "Write": 150,
+    "Edit": 128,
+    "Agent": 60,
+    "SendMessage": 28,
+    "ToolSearch": 18,
     "ListAgents": 7,
     "TaskStop": 6
   },
@@ -59,16 +59,19 @@
     "jobs/test_template.py",
     "jobs/test_view.py",
     "llm-dlc/README.md",
+    "llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md",
     "llm-dlc/loops/in-the-loop-promotion-design-proposal-results.md",
     "llm-dlc/loops/in-the-loop-proof-workflow-operations-brief-results.md",
     "llm-dlc/loops/in-the-loop-redact-by-default-brief-results.md",
     "llm-dlc/loops/in-the-loop-review-defect-register-brief-results.md",
     "llm-dlc/operating-notes.md",
+    "llm-dlc/project-proof.md",
     "llm-dlc/specification.md",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/dead_letter.py",
     "llm-dlc/tools/detections.py",
     "llm-dlc/tools/families.py",
+    "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/promotion.py",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/queue_lock.py",
@@ -85,6 +88,7 @@
     "llm-dlc/tools/test_forked_proving.py",
     "llm-dlc/tools/test_performance.py",
     "llm-dlc/tools/test_project_classpath.py",
+    "llm-dlc/tools/test_project_pr.py",
     "llm-dlc/tools/test_promotion.py",
     "llm-dlc/tools/test_redact_by_default.py",
     "llm-dlc/tools/test_rehearsal.py",
@@ -97,10 +101,12 @@
     "llm-dlc/tools/test_worker_view.py",
     "llm-dlc/tools/test_workspaces.py",
     "llm-dlc/tools/transfers.py",
+    "verification/experiments/concurrency-transfer-10/registration.md",
     "verification/experiments/proof-workflow-operations/replay.py",
     "verification/experiments/redact-by-default/replay.py",
     "verification/experiments/review-defect-register/replay.py",
     "verification/findings.md",
+    "~/.cache/in-the-loop/concurrency-transfer-10/commits/slice1.sh",
     "~/.cache/in-the-loop/forked-proving-sessions/scratch/client-fixes.md",
     "~/.cache/in-the-loop/forked-proving-sessions/scratch/docs-draft.md",
     "~/.cache/in-the-loop/forked-proving-sessions/scratch/record-fixes.md",
@@ -193,6 +199,7 @@
     "~/.cache/in-the-loop/workflow-integrity/replay-uploader.sh",
     "~/.cache/in-the-loop/workflow-integrity/results-page.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/MEMORY.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/concurrency-transfer-10-run.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/forked-proving-sessions-run.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/parent-child-assembly-run.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/promotion-design-run.md",
@@ -681,24 +688,38 @@
     {
       "index": 34,
       "started": "2026-12-06T15:30:23.466Z",
-      "ended": "2026-12-06T15:31:41.016Z",
-      "turns": 4,
-      "api_calls": 4,
+      "ended": "2026-12-07T21:26:20.723Z",
+      "turns": 6,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 8,
-        "output_tokens": 5542,
-        "cache_read_input_tokens": 198865,
-        "cache_creation_input_tokens": 52197
+        "input_tokens": 134,
+        "output_tokens": 91246,
+        "cache_read_input_tokens": 17983906,
+        "cache_creation_input_tokens": 440936
       },
-      "peak_context_tokens": 67435
+      "peak_context_tokens": 400578
+    },
+    {
+      "index": 35,
+      "started": "2026-12-07T21:28:42.744Z",
+      "ended": "2026-12-07T22:16:11.132Z",
+      "turns": 5,
+      "api_calls": 50,
+      "usage": {
+        "input_tokens": 102,
+        "output_tokens": 64141,
+        "cache_read_input_tokens": 9200068,
+        "cache_creation_input_tokens": 238837
+      },
+      "peak_context_tokens": 254075
     }
   ],
   "log": {
-    "sha256": "b4136b60a1f174f652c59981584d0d70222a331083e3b7e3ec230d46368e2ae2",
-    "bytes": 128696618,
-    "lines": 46465,
-    "gzip_bytes": 22996220,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/b4136b60a1f174f652c59981584d0d70222a331083e3b7e3ec230d46368e2ae2.jsonl.gz"
+    "sha256": "6a7621c1d17c5e7eb6e375b6e32e7381ee37b55833481a4553b2aafb4a66237f",
+    "bytes": 133353611,
+    "lines": 47928,
+    "gzip_bytes": 23985965,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/6a7621c1d17c5e7eb6e375b6e32e7381ee37b55833481a4553b2aafb4a66237f.jsonl.gz"
   },
   "subagents": [
     {
@@ -1779,6 +1800,33 @@
         "lines": 217,
         "gzip_bytes": 154036,
         "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/53d3127c7ce393583846ee1ebee4cc243fcb189e7ddabf4004c8772af1d1dc7f.jsonl.gz"
+      }
+    },
+    {
+      "agent": "agent-ab819c6b67344cee4",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 57,
+        "tool_calls": 68,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 336736,
+        "usage": {
+          "input_tokens": 116,
+          "output_tokens": 108868,
+          "cache_read_input_tokens": 11697113,
+          "cache_creation_input_tokens": 336734
+        }
+      },
+      "log": {
+        "sha256": "e45047820be7354edc63fb754a0760083ec3da70e8253cc9055780e2268f8357",
+        "bytes": 1718304,
+        "lines": 363,
+        "gzip_bytes": 356881,
+        "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/e45047820be7354edc63fb754a0760083ec3da70e8253cc9055780e2268f8357.jsonl.gz"
       }
     },
     {
@@ -3007,6 +3055,14 @@
       "summary": "Report the forked proving sessions: tests, a replay, what waits",
       "body": "The results page of llm-dlc/loops/in-the-loop-forked-proving-sessions-brief.md (llm-dlc/loops/in-the-loop-forked-proving-sessions-brief-results.md) and its finding, VF-NEW-forked-proving-sessions in verification/findings.md, which the line numbers at the landing. VF-122 gains a paragraph on what changed in what a proving session is: it need not start knowing nothing.\n\nThe page says where the work stops (all eight items built and tested on stand-in clients, the replay run read-only, nothing run live and no family's settings changed), what each brief on the queue resolves to (its client, model, effort and session, and what its first case would fork: the concurrency library's cases would fork Codex session c3caedf3 and its thread, a Fable family's session 2dca147d), where each of the brief's twelve acceptance points is shown, what three independent reviewers found (30 defects, all fixed, each fix failing a test when taken out) and the two changes the review brought, the decisions taken in the build for the user to confirm or overturn, what is left as it is and what is not verified, and what waits for the watcher (the settings to apply after the landing, and what the first live fork is read for) and for the user.\n\nproof-follow-ups is reported with the Astra parents: the brief listed it among the Fable parents, the queue has it on Codex at max continuing c3caedf3, and the user confirmed on 2026-12-06 that the queue is right. Nothing on the queue was changed.\n\nVerified: the replay was run again on the committed code (the same table, and a refresh of the seeded record with the live queue's data changes no byte); finding_numbers.py check and retired.py check report no problem; the page names no path under the home directory.",
       "log_sha256": "e0061b43e6471ee1a1142d565c9e31a18f81a8e653ee5babcba8ab8aad43a33d"
+    },
+    {
+      "change_id": "kwkvmrkrpsyltxnyuvnmknkovsnwxlvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the concurrency transfer study and stage its round 1",
+      "body": "The brief asks how many of six concurrency properties from six unfamiliar Java projects the concurrency library, frozen as this campaign found it, establishes on the merged bytecode, with four further cases to show where it ends. This commit fixes what the answer is measured against, before any case has a plan, a job or a result, and declares the round that makes the ten first attempts. Nothing ran.\n\nverification/experiments/concurrency-transfer-10/registration.md freezes the library at commit 4df18de2034a (three folders by their git trees, six publishers by their digests, repeated as data in frozen-baseline.json with a check that is empty today), lists the seven routes with their bounds and what the library left open against the cards each gap touches, and sets how a result is counted: a core transfer needs exhaustive coverage of the original merged bytecode and a control that shows the wrong answer; parent witnesses, stretch results, the Pulsar induction and the Vert.x memory-model row are counted apart; the bar is 4 of 6 core, one stretch property and one replayed parent counterexample. It also says when a case stops and that a case writes only its own folder. cards/ holds one hint a case: pins, what is prepared and by which receipt, the property on each revision with the call that observes it, the controls and what counts. All ten pass case_material.py check.\n\nRound 1 (llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/declaration.json, plan bf09d2bb5e39) is ten positions, one a pull request, pinned to the brief's commits, each under the line as it stands with its card and the registration as hints. No shared write is declared: a shared repair is chosen only after the seal. rounds.py check validates it and brief_queue.py delegate staged it.\n\nOne change to shared workflow code, none to proof semantics: setup_request in llm-dlc/tools/project_pr.py now takes, among the setups that asked for a pull request's exact pair, one in which the asked task is itself ready before one that has only another task of the case ready. Ratis #1617 had been asked for twice: the first setup by name held its build withheld beside the parent's released jars, and the second (VF-128, merged at 818fc53597) built both pins on the Maven its wrapper names, so the case would have started on a setup with nothing built. Verified by a new unit test of the three orders, and on the real records: Ratis and Flink take vf128-wrapper-readiness and the other eight keep concurrency-transfer-10. test_costs.py run --changed: 66 of 66 test files passed.\n\nA decision the user may overturn before the round is released: Flink and Ratis are in round 1 with the other eight, on that second setup. The watcher's record of the earlier stop (D001) left open whether they return to this brief. They are included because their setup was ready before the round was declared and a first attempt made after a shared repair would no longer be against the frozen library. An earlier turn's own Maven-wrapper change duplicated VF-128 and was never committed.\n\nRound 1 now waits for the watcher's word await-round. The results page (llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md) says no case has a result yet.",
+      "log_sha256": "6a7621c1d17c5e7eb6e375b6e32e7381ee37b55833481a4553b2aafb4a66237f"
     }
   ],
   "logs": {
@@ -3364,6 +3420,12 @@
       "gzip_bytes": 323154,
       "url": "https://terminalvalue.net/raw-traces/2dca147d-9441-4ae8-ae79-418de6a68614/68f32536fcb98ca830575f1b67a4b041efd523aec32f4364293c461a519560c0.jsonl.gz"
     },
+    "6a7621c1d17c5e7eb6e375b6e32e7381ee37b55833481a4553b2aafb4a66237f": {
+      "bytes": 133353611,
+      "lines": 47928,
+      "gzip_bytes": 23985965,
+      "url": null
+    },
     "6c0c43824f24f4915457ec88193fd8da53e6e628fa2b778d34e7148be6b8d40d": {
       "bytes": 61300854,
       "lines": 22783,
@@ -3628,12 +3690,6 @@
       "gzip_bytes": 507671,
       "url": null
     },
-    "b4136b60a1f174f652c59981584d0d70222a331083e3b7e3ec230d46368e2ae2": {
-      "bytes": 128696618,
-      "lines": 46465,
-      "gzip_bytes": 22996220,
-      "url": null
-    },
     "b4b5c04053accab0bdd2740d115de84cc131f1bfe5c6bbe34aea1e25943d3204": {
       "bytes": 2569370,
       "lines": 472,
@@ -3788,6 +3844,12 @@
       "bytes": 2615124,
       "lines": 541,
       "gzip_bytes": 543079,
+      "url": null
+    },
+    "e45047820be7354edc63fb754a0760083ec3da70e8253cc9055780e2268f8357": {
+      "bytes": 1718304,
+      "lines": 363,
+      "gzip_bytes": 356881,
       "url": null
     },
     "e5a68b331edfe3855acf2a6468b55ba92e83c55ad6e588bc1b3fe88e7a786a33": {
