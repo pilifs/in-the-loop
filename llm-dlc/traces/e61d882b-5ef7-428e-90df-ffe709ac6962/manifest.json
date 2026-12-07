@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,28 +12,28 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T20:26:13.848Z",
-  "duration_seconds": 1756110,
+  "ended": "2026-12-07T20:45:50.037Z",
+  "duration_seconds": 1757287,
   "stats": {
-    "turns": 655,
-    "api_calls": 7179,
-    "tool_calls": 6282,
+    "turns": 658,
+    "api_calls": 7187,
+    "tool_calls": 6288,
     "tool_errors": 52,
     "compactions": 24,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116773,
-      "output_tokens": 4743123,
-      "cache_read_input_tokens": 2401017543,
-      "cache_creation_input_tokens": 14166985
+      "input_tokens": 116795,
+      "output_tokens": 4767767,
+      "cache_read_input_tokens": 2403791042,
+      "cache_creation_input_tokens": 14201610
     }
   },
   "tools": {
-    "Bash": 5599,
+    "Bash": 5602,
     "SendMessage": 260,
-    "Edit": 114,
-    "Write": 85,
-    "Read": 84,
+    "Edit": 115,
+    "Write": 86,
+    "Read": 85,
     "ToolSearch": 41,
     "AskUserQuestion": 25,
     "ListAgents": 19,
@@ -500,24 +500,24 @@
     {
       "index": 24,
       "started": "2026-12-07T17:40:51.040Z",
-      "ended": "2026-12-07T20:26:13.848Z",
-      "turns": 8,
-      "api_calls": 109,
+      "ended": "2026-12-07T20:45:50.037Z",
+      "turns": 11,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 246,
-        "output_tokens": 119803,
-        "cache_read_input_tokens": 25062255,
-        "cache_creation_input_tokens": 321417
+        "input_tokens": 268,
+        "output_tokens": 144447,
+        "cache_read_input_tokens": 27835754,
+        "cache_creation_input_tokens": 356042
       },
-      "peak_context_tokens": 337045
+      "peak_context_tokens": 371672
     }
   ],
   "log": {
-    "sha256": "a407ddd6df2b55c9be7a7fed6df075cfccf9ed024291ee02b2896e4566a23451",
-    "bytes": 127554490,
-    "lines": 61704,
-    "gzip_bytes": 21699374,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/a407ddd6df2b55c9be7a7fed6df075cfccf9ed024291ee02b2896e4566a23451.jsonl.gz"
+    "sha256": "24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6",
+    "bytes": 127892321,
+    "lines": 61814,
+    "gzip_bytes": 21752945,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6.jsonl.gz"
   },
   "subagents": [
     {
@@ -32953,6 +32953,22 @@
       "summary": "Complete concurrency-transfer-10's setup: Ratis's parent as the released 3.3.1",
       "body": "The sixth pin job (20261206-023956-concurrency-transfer-pin-027311b9) and the released-input job (20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276) both passed. The input lock was composed again from them (48 entries, no problems); setup.py tasks wrote no new operation, since every task's key is unchanged, so the nine receipts stand. The released-input job matched Ratis 3.3.1 and 3.3.0: their sources jars on Maven Central hold the parent's SegmentedRaftLog.java by git blob id, each file held to the repository's .sha1.\n\nJudgment J19 takes 3.3.1 as X3's parent side only: AwaitToRun.java is the same blob at the parent, the fix and both release tags (read from the local mirror), and 3.3.1 differs from the parent in 13 main files of ratis-server and ratis-common, none on the close, eviction or write-lock path (3.3.0 in 21). The jars' signatures were not checked (key 3936B4CE0788DB07 is not held). The setup record now counts 12 asked, 11 ready (nine tasks and the two matched releases), 2 withheld (Flink, and Ratis's build, which need Maven 3.9.16), 19 judgments. Setup is complete.",
       "log_sha256": "a407ddd6df2b55c9be7a7fed6df075cfccf9ed024291ee02b2896e4566a23451"
+    },
+    {
+      "change_id": "wrqwwrtppkuqsvowykuklkyqvvuoxzuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6"
+    },
+    {
+      "change_id": "rkqzmunlxswwpmkonvsmuwmyyvpzstro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6"
     }
   ],
   "logs": {
@@ -33634,6 +33650,12 @@
       "lines": 43444,
       "gzip_bytes": 14979234,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/23d6f8a89f26a601add6eb12eb463eadae9178ed88aa8100c10ee6814969cdfc.jsonl.gz"
+    },
+    "24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6": {
+      "bytes": 127892321,
+      "lines": 61814,
+      "gzip_bytes": 21752945,
+      "url": null
     },
     "251174022ff87ab51bb2a69ac9057b02a36d83b86a8f58de324bffa4cb464ba0": {
       "bytes": 91280830,
