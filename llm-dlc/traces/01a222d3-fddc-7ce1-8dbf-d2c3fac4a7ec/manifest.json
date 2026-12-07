@@ -12,33 +12,31 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T13:16:37.458Z",
-  "duration_seconds": 768647,
+  "ended": "2026-12-07T13:35:20.069Z",
+  "duration_seconds": 769770,
   "stats": {
     "turns": 66,
-    "api_calls": 1564,
-    "tool_calls": 3185,
-    "tool_errors": 79,
+    "api_calls": 1643,
+    "tool_calls": 3350,
+    "tool_errors": 88,
     "compactions": 4,
     "peak_context_tokens": 550529,
     "usage": {
-      "input_tokens": 6581757,
-      "output_tokens": 676592,
-      "cache_read_input_tokens": 447787776,
+      "input_tokens": 6668187,
+      "output_tokens": 714375,
+      "cache_read_input_tokens": 480671872,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1657,
-    "exec": 1420,
+    "Bash": 1744,
+    "exec": 1498,
     "wait": 73,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
     "request_user_input_async": 1
   },
   "files_touched": [
-    "llm-dlc/tools/redaction_rules.py",
-    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -56,6 +54,8 @@
     "~/code/in-the-loop-vf095-evidence/llm-dlc/project-proof.md",
     "~/code/in-the-loop-vf095-evidence/llm-dlc/tools/project_review.py",
     "~/code/in-the-loop-vf095-evidence/llm-dlc/tools/test_project_pr.py",
+    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
+    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-lifecycle-brief.md",
@@ -122,24 +122,24 @@
     {
       "index": 4,
       "started": "2026-12-07T11:21:16.782Z",
-      "ended": "2026-12-07T13:16:37.458Z",
+      "ended": "2026-12-07T13:35:20.069Z",
       "turns": 7,
-      "api_calls": 267,
+      "api_calls": 346,
       "usage": {
-        "input_tokens": 289950,
-        "output_tokens": 85721,
-        "cache_read_input_tokens": 59999872,
+        "input_tokens": 376380,
+        "output_tokens": 123504,
+        "cache_read_input_tokens": 92883968,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 353248
+      "peak_context_tokens": 465612
     }
   ],
   "log": {
-    "sha256": "5d3bc85d5a91a7a87a51f615beb2f119c84121db117aea95a4916d8cd2b094ff",
-    "bytes": 27571491,
-    "lines": 11689,
-    "gzip_bytes": 5534961,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/5d3bc85d5a91a7a87a51f615beb2f119c84121db117aea95a4916d8cd2b094ff.jsonl.gz"
+    "sha256": "f53d4a7f71bcf9a3f040dfca0524a95ed3513419f17940110b9197d27ff1f601",
+    "bytes": 29066167,
+    "lines": 12252,
+    "gzip_bytes": 5819689,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/f53d4a7f71bcf9a3f040dfca0524a95ed3513419f17940110b9197d27ff1f601.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4454,6 +4454,70 @@
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-f5629b01bee8-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "5d3bc85d5a91a7a87a51f615beb2f119c84121db117aea95a4916d8cd2b094ff"
+    },
+    {
+      "change_id": "klnnyntuwzrsustzlztlyyrxmntlkumz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-proof-storage-current-drive on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-proof-storage-current-drive`: {\"client\": \"claude\", \"model\": \"claude-opus-5-5\", \"effort\": \"xhigh\", \"session\": \"new\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "fd500059a750b11b725f17d4c7fd5680ebf7061c66b1b9f8d916c7726806ee68"
+    },
+    {
+      "change_id": "krquskqspltlvpkywrlxsvxruonqwmtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-storage-hardening on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-storage-hardening`: {\"client\": \"claude\", \"model\": \"claude-opus-5-5\", \"effort\": \"xhigh\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "905fd87df0b026866e274a1a69717023c70d6c31a1029735d1389fbd02c9d144"
+    },
+    {
+      "change_id": "smtttzvwyllmyxzuxnzuzzmvkqvnmvrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of pr-first-attempt-evidence on the brief queue",
+      "body": "`brief_queue.py set pr-first-attempt-evidence`: {\"effort\": \"xhigh\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "98383efa6412181d6ca8fdcfe62f93c6602609ab0e757d6c768235df70dfe36f"
+    },
+    {
+      "change_id": "wvzusptokzpqrqromywottunpvvtlnvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-promotion-log-throughput on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-promotion-log-throughput`: {\"client\": \"claude\", \"model\": \"claude-opus-5-5\", \"effort\": \"xhigh\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "52332333e39f38fcb458a812becad67dcce4c95a5137b84ad86d1c8029640bda"
+    },
+    {
+      "change_id": "xtwvqrvywzxqkuztsnpwkntrukquqluk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-proof-storage-two-drives on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-proof-storage-two-drives`: {\"client\": \"claude\", \"model\": \"claude-opus-5-5\", \"effort\": \"xhigh\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0624e8436c0a2b20373a55d9b1fa3e24c36f9a1b2f0bd86a8b88c9169e072b2f"
+    },
+    {
+      "change_id": "nyttzqxmlnttrqnnvyuvkrmkuxuqxwzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Order the promotion-log-throughput brief: equivalence first, re-reading before parallelism",
+      "body": "At the user's word (2026-12-07), after the review of llm-dlc's complexity and the move of this brief to Opus 5.5 xhigh, a new section 0 binds the rest. The serial-equivalence comparison is built first and gates every later commit, with the 24 VF-088 withholds as a named control on the real record (none queued or uploaded, each withdrawal's source reported) and e61d882b/50a460f7fcb9 staying public. Re-reading sealed logs after a rules stamp comes before any process pool; only what is still bound is parallelised. The parallel publisher is a module of its own with a narrow interface, so that sync.py grows only at its call site. Staging uses the storage brief's data root. The 6 Gbps link is live (the user), so the fast-link target is validated on it. The source in ~/code/scripts/analysis/ has the same text.",
+      "log_sha256": "bda9ed20f5b70a8fd6d9783892d786a214204eed8c6c19e5971ba27d86d0f4a9"
+    },
+    {
+      "change_id": "nlnsqoowquklnmnlolmxtlpzrowqwlmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the user's revision of the promotion-log-throughput brief: section 0 binds the rest",
+      "body": "Brings change nyttzqxmlntt (03fbb644229a) onto the default line. It changes only llm-dlc/loops/in-the-loop-promotion-log-throughput-brief.md (the source in ~/code/scripts/analysis/ carries the same text): a new section 0 binds the rest of the brief. Serial equivalence comes first and gates every later commit, with the 24 VF-088 withholds as a named control; the logs are re-read after a rules stamp before any parallel pool is built; the publisher is its own module, so sync.py grows only at its call site; staging goes under the storage brief's data root; and the 6 Gbps link is live. Approved by the user, written by the advisor. The advisor's trace manifest was taken from its side and the generated trace files regenerated.",
+      "log_sha256": "bda9ed20f5b70a8fd6d9783892d786a214204eed8c6c19e5971ba27d86d0f4a9"
+    },
+    {
+      "change_id": "uqzoyyvwopstszlzwulmywwxtowtyvto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay recorded workflow commands in an isolated checkout",
+      "body": "Compare status, output streams, persisted queue state, events and writer requests against 85ea1051ae3a. Include a real staged declaration, admission, trace bindings, controlled runner lifecycle and sync refusals. The corpus uses projected records and stand-ins where a journal omits an input. A deliberately broken resume fails the state comparison.",
+      "log_sha256": "f53d4a7f71bcf9a3f040dfca0524a95ed3513419f17940110b9197d27ff1f601"
     }
   ],
   "logs": {
@@ -4468,6 +4532,12 @@
       "lines": 2311,
       "gzip_bytes": 890959,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/03131d2bc637fb8ff32c011357a3e2e341507df3b30e6b97ce46cbdeb3be7341.jsonl.gz"
+    },
+    "0624e8436c0a2b20373a55d9b1fa3e24c36f9a1b2f0bd86a8b88c9169e072b2f": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "090656531ccf44a5249388f6b9213b7abdae16613ee0d8297dbdcd4969807d3c": {
       "bytes": 21124087,
@@ -4624,6 +4694,12 @@
       "lines": 5212,
       "gzip_bytes": 1932115,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/516b03489c882b2f93a0c2cb07537263c56d5c2f4d7946b43e408ebaf1eb7c62.jsonl.gz"
+    },
+    "52332333e39f38fcb458a812becad67dcce4c95a5137b84ad86d1c8029640bda": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "53635f71890af0b91179e0f63a7c13cfad53763eb95f81b9d4ada93fdeb8c6f3": {
       "bytes": 13397111,
@@ -4883,6 +4959,12 @@
       "gzip_bytes": 5417524,
       "url": null
     },
+    "905fd87df0b026866e274a1a69717023c70d6c31a1029735d1389fbd02c9d144": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "913b51c281b83d4f5a40543ac59fb84c687533008f5550b789d3b022180f9a12": {
       "bytes": 23094580,
       "lines": 9368,
@@ -4900,6 +4982,12 @@
       "lines": 7473,
       "gzip_bytes": 2998394,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/96c9718950e1f16c62c0beb91409febf1427d26a20d75ca66ea2b5a2872940f2.jsonl.gz"
+    },
+    "98383efa6412181d6ca8fdcfe62f93c6602609ab0e757d6c768235df70dfe36f": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "99660ec96d4ad50a7594cb96c44ca6be08d67b4c6d469a8804e3ada759967da9": {
       "bytes": 25663082,
@@ -5014,6 +5102,12 @@
       "lines": 1269,
       "gzip_bytes": 516690,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/bd29520e2c1ed88bc30be66d83a0e307de79c8a214ce0a03d3257332996c3a7c.jsonl.gz"
+    },
+    "bda9ed20f5b70a8fd6d9783892d786a214204eed8c6c19e5971ba27d86d0f4a9": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "c0f49e67657102949a7c05b5640fe301524c3cdff263a2a881b9803c6edb038b": {
       "bytes": 10770415,
@@ -5261,6 +5355,12 @@
       "gzip_bytes": 2945525,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/f3f0db507ff3b7353a1f94a540ba1812acc5fa54c0810303b0d48793e6a62209.jsonl.gz"
     },
+    "f53d4a7f71bcf9a3f040dfca0524a95ed3513419f17940110b9197d27ff1f601": {
+      "bytes": 29066167,
+      "lines": 12252,
+      "gzip_bytes": 5819689,
+      "url": null
+    },
     "fa16ac25fcb0f4bc76035ef6adab79d127e1373b61395c48f0b67839abf21763": {
       "bytes": 7620611,
       "lines": 3692,
@@ -5284,6 +5384,12 @@
       "lines": 5341,
       "gzip_bytes": 1949138,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/fd4a605d5d4d0bf959243c633b3ed8c1638d15195539b14920c5eaae6750ff54.jsonl.gz"
+    },
+    "fd500059a750b11b725f17d4c7fd5680ebf7061c66b1b9f8d916c7726806ee68": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     }
   },
   "redaction_policy": 10,

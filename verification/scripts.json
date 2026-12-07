@@ -1018,15 +1018,18 @@
     "at": "90ac471baff1d7d37df0392d0e986315232702fa"
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "examples/650-reference-array-atomics/controls/check_mailbox_history.py"
+   ],
    "pages": [
     "examples/650-reference-array-atomics/README.md",
+    "lib/README.md",
     "verification/experiments/concurrency-proof-library/baseline-seat-repeat.manifest.json",
     "verification/experiments/concurrency-proof-library/baseline.manifest.json",
     "verification/experiments/concurrency-proof-library/frontier-repeat.manifest.json",
     "verification/experiments/concurrency-proof-library/frontier.manifest.json"
    ],
-   "pagesCount": 5,
+   "pagesCount": 6,
    "records": [
     "llm-dlc/loops/forks/in-the-loop-concurrency-proof-library.md",
     "llm-dlc/loops/in-the-loop-concurrency-proof-library-brief-results.md"
@@ -5546,6 +5549,33 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/replay/workflow.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "replay",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "examples/tools/targets/test_workflow.py"
+   },
+   "tests": [
+    "examples/tools/targets/test_workflow.py"
+   ],
+   "code": [
+    "examples/tools/build.py",
+    "examples/tools/targets/interfaces.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/example-targets.md"
+   ],
+   "recordsCount": 1
+  },
+  {
    "script": "verification/setups/formal-verification-opportunities/step.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
@@ -6392,6 +6422,29 @@
    "recordsCount": 10
   },
   {
+   "script": "verification/test_workflow_replay.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "the pipeline",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/test_workflow_replay.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "lib/tests/costs.json",
+    "verification/test-costs/observations/d6/d648a192b4089b06a9a24c3d2bcb71eb08125f1ff7e9dc0ed6955fc3c782f055.json"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/triage/stub-reachability.sh",
    "class": "historical-only tool",
    "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
@@ -6513,12 +6566,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 253,
+  "of": 255,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 8,
-   "supported campaign replay": 144,
+   "test": 9,
+   "supported campaign replay": 145,
    "historical-only tool": 72,
    "orphan candidate": 26
   }
