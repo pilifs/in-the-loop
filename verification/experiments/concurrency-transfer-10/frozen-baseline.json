@@ -1,0 +1,272 @@
+{
+ "schema": "concurrency-transfer-baseline/v1",
+ "brief": "llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+ "registration": "verification/experiments/concurrency-transfer-10/registration.md",
+ "frozenAt": {
+  "commit": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+  "change": "wntutpuklwtw",
+  "committed": "2026-12-07T21:01:22Z",
+  "why": "the commit this brief's first domain turn began on; the concurrency library's brief closed after its round 8"
+ },
+ "sharedSemantics": {
+  "trees": {
+   "lib/src": "abefb995bbfbec6a4b15707520933c9c30b1b98c",
+   "lib/python": "c0a01ebddf47d1472672f6734085069141aff2fb",
+   "examples/tools/targets": "99c074dc10cd8191927f416054158e45e12ff654"
+  },
+  "publishers": [
+   "llm-dlc/tools/project_callback_entry.py",
+   "llm-dlc/tools/project_exchange_entry.py",
+   "llm-dlc/tools/project_frame_transfer.py",
+   "llm-dlc/tools/project_permission_history.py",
+   "llm-dlc/tools/project_protocol.py",
+   "llm-dlc/tools/project_review.py"
+  ]
+ },
+ "frozenCheck": "git diff --stat 4df18de2034a842f2e8ffde2e9b51dc1af3f67e1 JOB_COMMIT -- lib/src lib/python examples/tools/targets llm-dlc/tools/project_callback_entry.py llm-dlc/tools/project_exchange_entry.py llm-dlc/tools/project_frame_transfer.py llm-dlc/tools/project_permission_history.py llm-dlc/tools/project_protocol.py llm-dlc/tools/project_review.py",
+ "notSharedSemantics": [
+  {
+   "what": "Maven by the pin's wrapper (VF-128)",
+   "where": [
+    "jobs/template.py",
+    "jobs/setup.py",
+    "jobs/case_task.py",
+    "jobs/readiness.py"
+   ],
+   "landed": "818fc53597",
+   "by": "the setup-enhancements line, not this brief",
+   "effect": "Flink and Ratis set up again at the same pins under verification/setups/vf128-wrapper-readiness; their first, withheld jobs stay on record"
+  },
+  {
+   "what": "which setup a case reuses",
+   "where": [
+    "llm-dlc/tools/project_pr.py"
+   ],
+   "by": "this brief, before round 1",
+   "effect": "a setup in which the asked task is itself ready is taken before one with only another task of the case ready, so Ratis takes the setup that built it"
+  }
+ ],
+ "files": {
+  "lib/python/proof_coverage.py": "7fd2cab205d611697847d4512f43ed2f4ddbb1c7ad0dbf169400e962522139df",
+  "lib/python/slot_permission.py": "6d3f60a6decf5103c340391f6e2c225268f47fe54d071c22e8f5089e628184b8",
+  "lib/python/slot_refinement.py": "b044e9bc45e47a9af6ceab3ec4467692e7b0f9871dd29f20538a826238778e7f",
+  "lib/src/bmc/reference_handles.rs": "5b2a22be56d0511b099ed0ebfdca4a0e6f26cddf49561015497412860a888b3e",
+  "examples/tools/targets/monitor_histories.py": "d600bfdffe7a44e32223c151225a89d81e238635fa08b5942c82e070d70b8252",
+  "examples/tools/targets/monitor_cover.py": "faa479488ba7e1ae1db10b9def88c26dc352e5628c807625aa5e277daa2430fd",
+  "examples/tools/targets/schedule_reduction.py": "c21b33a09447216ecb48132a0f062e6f2ba3103f5129f3afe2bc182ef8efb24b",
+  "examples/tools/targets/interval_cover.py": "c86feced86bfaff42b6e3551556e60c3a10cb0764027957434ee4cefa59b2846",
+  "examples/tools/targets/frame_transfer.py": "ed6d1dc22186ef5716507b3add30d1325a2fff9aa26dda020701386430946645",
+  "examples/tools/targets/exchange_entry.py": "5766071bf5901024970e2384702cd96b79bf39ce1e1f678b7d4503c9937347f2",
+  "examples/tools/targets/callback_entry.py": "581d051a65b4553b6d81124f7eb8d0dffbff0a0b979a3f2e463cfa80b01feaee",
+  "examples/tools/targets/field_order.py": "fdc499fd0ffc9edf7767dc77f880f75ed57314c694317b4fa6463eb529d638b6",
+  "examples/tools/targets/memory_order.py": "c6672a7f95852e65dc81c1ccb608f7ef1a7cf0af918041c8804cbf1dd0853161",
+  "llm-dlc/tools/project_frame_transfer.py": "ed5698115b28796ec5780915e8128ecd254299c2044a618ec89eb28d3be3cd5f",
+  "llm-dlc/tools/project_callback_entry.py": "ab027de8e990afeb65c17b46411de78ce97a8bb801ea3fbe3858eef854f05877",
+  "llm-dlc/tools/project_exchange_entry.py": "9d32ba6ff657d2a89d2c853a3125b6fe1416b77b63f89cc122ac4cc0825be056",
+  "llm-dlc/tools/project_permission_history.py": "9a1657c3b15053db80b3e34236f4953d8fa989c7588390c7191880420a0e807f",
+  "llm-dlc/tools/project_protocol.py": "7c992ca61711e6f571e9cf8c02fc32103978745b6fea9b1c6de6cd61a6a9cc41",
+  "llm-dlc/tools/project_review.py": "196aff1750b72938adbd8b8440b5c7286746820949f6422da456e033ccf9aed7",
+  "verification/experiments/concurrency-proof-library/commission.py": "8b01ecd96b0d14826b0fc4394c2da69abe501bede3e6446a63278e372b837fbf"
+ },
+ "predecessor": {
+  "results": "llm-dlc/loops/in-the-loop-concurrency-proof-library-brief-results.md",
+  "methods": "lib/README.md#bounded-schedule-coverage",
+  "lastSeal": "llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/8/results/e54d13f17a8b65fe74cb2abc6f079dc03c270311cdd9cbdd953f07d47181d339.json",
+  "reader": "python3 verification/experiments/concurrency-proof-library/commission.py --read-round-8"
+ },
+ "routes": [
+  {
+   "id": "monitor-histories",
+   "code": [
+    "examples/tools/targets/monitor_histories.py",
+    "examples/tools/targets/monitor_cover.py",
+    "lib/python/proof_coverage.py"
+   ],
+   "receipts": [
+    "examples/342-two-thread-tickets",
+    "examples/343-synchronized-map-reservations"
+   ],
+   "memory": "SC",
+   "bound": "two fixed workers, one call each, after successful startup",
+   "admits": [
+    "a receiver's monitor",
+    "the bound JDK wrapper mutex",
+    "integer field reads and writes",
+    "normal return"
+   ]
+  },
+  {
+   "id": "schedule-reduction",
+   "code": [
+    "examples/tools/targets/schedule_reduction.py"
+   ],
+   "receipts": [
+    "examples/344-seat-schedule-reduction"
+   ],
+   "memory": "SC",
+   "bound": "two workers with two calls, three workers with one call"
+  },
+  {
+   "id": "reference-array-cell",
+   "code": [
+    "lib/src/bmc/reference_handles.rs"
+   ],
+   "receipts": [
+    "examples/650-reference-array-atomics"
+   ],
+   "memory": "one executing thread",
+   "bound": "unwind 32, array length 96, Temurin 21.0.13+9",
+   "admits": [
+    "strong compareAndSet by identity",
+    "getAndSet",
+    "volatile get",
+    "on an exact Object[] through arrayElementVarHandle"
+   ]
+  },
+  {
+   "id": "compiled-intervals",
+   "code": [
+    "examples/tools/targets/frame_transfer.py",
+    "examples/tools/targets/exchange_entry.py",
+    "examples/tools/targets/callback_entry.py"
+   ],
+   "memory": "SC",
+   "bound": "two existing non-reentrant actors on one safely published receiver"
+  },
+  {
+   "id": "permission-per-installation",
+   "code": [
+    "lib/python/slot_permission.py",
+    "lib/python/slot_refinement.py",
+    "llm-dlc/tools/project_permission_history.py",
+    "llm-dlc/tools/project_protocol.py"
+   ],
+   "memory": "SC",
+   "bound": "arbitrary histories; one slot, two actors, two pool identities"
+  },
+  {
+   "id": "field-order",
+   "code": [
+    "examples/tools/targets/field_order.py",
+    "examples/tools/targets/memory_order.py"
+   ],
+   "receipts": [
+    "examples/651-volatile-publication"
+   ],
+   "memory": "Java memory model for the three admitted shapes",
+   "bound": "two already-started actors, one call each"
+  },
+  {
+   "id": "public-comparison",
+   "memory": "the original JVM",
+   "bound": "the finite histories registered"
+  }
+ ],
+ "executionLimits": {
+  "probe": "one run, at most 5 minutes and 4 GB, one at a time",
+  "strictAttempt": {
+   "unwind": 32,
+   "arrayBound": 96
+  }
+ },
+ "openAtBaseline": [
+  {
+   "capability": "thread construction (Thread.<init>()V)",
+   "cards": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "X1",
+    "X2",
+    "X3",
+    "X4"
+   ]
+  },
+  {
+   "capability": "exception unwinding, opposite-order locks, reentrant monitors, a runnable third actor",
+   "cards": [
+    "T1",
+    "T6",
+    "X3",
+    "X4"
+   ]
+  },
+  {
+   "capability": "class monitors, static fields, array allocation in the monitor route",
+   "cards": [
+    "T4"
+   ]
+  },
+  {
+   "capability": "a blocked actor: wait-for edges, Thread.join, a FutureTask waiter",
+   "cards": [
+    "T6",
+    "X3"
+   ]
+  },
+  {
+   "capability": "qualified summaries of java.util.concurrent classes",
+   "cards": [
+    "T2",
+    "T3",
+    "T5",
+    "T6",
+    "X1",
+    "X2",
+    "X3",
+    "X4"
+   ]
+  },
+  {
+   "capability": "Java memory model for reference arrays, monitor, start and join ordering, race freedom of an upstream caller",
+   "cards": [
+    "T4",
+    "T5"
+   ]
+  },
+  {
+   "capability": "a paired parent witness for the induction",
+   "cards": [
+    "T2"
+   ]
+  },
+  {
+   "capability": "field instructions on an upstream caller",
+   "cards": [
+    "T3"
+   ]
+  }
+ ],
+ "bar": {
+  "core": "at least 4 of 6 without new shared semantics",
+  "stretch": "at least 1 of 4 established on original bytecode",
+  "parent": "one compiled-schedule counterexample replayed on an original parent"
+ },
+ "firstStopClasses": [
+  "startup",
+  "jdk-summary",
+  "operation",
+  "lock",
+  "wait",
+  "exception",
+  "actors",
+  "memory",
+  "setup",
+  "harness"
+ ],
+ "cards": {
+  "T1": "verification/experiments/concurrency-transfer-10/cards/t1-commons-pool-452.md",
+  "T2": "verification/experiments/concurrency-transfer-10/cards/t2-pulsar-25988.md",
+  "T3": "verification/experiments/concurrency-transfer-10/cards/t3-rxjava-8405.md",
+  "T4": "verification/experiments/concurrency-transfer-10/cards/t4-hadoop-8518.md",
+  "T5": "verification/experiments/concurrency-transfer-10/cards/t5-vertx-6112.md",
+  "T6": "verification/experiments/concurrency-transfer-10/cards/t6-junit-6261.md",
+  "X1": "verification/experiments/concurrency-transfer-10/cards/x1-flink-29386.md",
+  "X2": "verification/experiments/concurrency-transfer-10/cards/x2-lucene-15590.md",
+  "X3": "verification/experiments/concurrency-transfer-10/cards/x3-ratis-1617.md",
+  "X4": "verification/experiments/concurrency-transfer-10/cards/x4-resilience4j-2506.md"
+ }
+}

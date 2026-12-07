@@ -1,0 +1,2423 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 10,
+ "repositories": [
+  {
+   "repository": "apache/commons-pool",
+   "cases": [
+    {
+     "case": "apache/commons-pool#452",
+     "repository": "apache/commons-pool",
+     "number": 452,
+     "url": "https://github.com/apache/commons-pool/pull/452",
+     "before": "baa9891e9d05664481684c91ca087142c71bfa62",
+     "after": "e2c3d1f7eefb972c554138867b69e7b43295ae97",
+     "pinsFrom": "verification/setups/concurrency-transfer-10/request.json",
+     "mirror": "commons-pool.git",
+     "changed": {
+      "production": [
+       "src/main/java/org/apache/commons/pool2/impl/GenericObjectPool.java"
+      ],
+      "tests": [
+       "src/test/java/org/apache/commons/pool2/impl/TestGenericObjectPool.java"
+      ],
+      "other": 1
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "414",
+     "folder": "examples/414-commons-pool-idle-validation",
+     "title": "Commons Pool destroys an idle object when validation throws",
+     "symbol": "GenericObjectPool.evict",
+     "url": "https://github.com/apache/commons-pool/pull/85",
+     "revisions": {
+      "parent": "e405182e6eaabc7422dfd6f65511b7883443b1e9",
+      "fix": "1fe14bbb2ea23c98abcfac3019d1daf34568d5ea"
+     },
+     "tags": [
+      "exceptions",
+      "pull-request-review",
+      "resilience"
+     ],
+     "bearsOn": [
+      {
+       "case": "apache/commons-pool#452",
+       "why": "the case changes its symbol's source file, src/main/java/org/apache/commons/pool2/impl/GenericObjectPool.java"
+      }
+     ]
+    }
+   ],
+   "projects": [],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "t1-commons-pool-452",
+       "pullRequest": "apache/commons-pool#452",
+       "inInput": true,
+       "revisions": {
+        "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+        "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    }
+   ],
+   "profile": null,
+   "results": [
+    {
+     "page": "llm-dlc/loops/organic-java-merged-pr-links-brief-results.md",
+     "pullRequests": [
+      85
+     ],
+     "inInput": []
+    }
+   ],
+   "other": [],
+   "sharedFixtures": [
+    {
+     "strength": "same-file",
+     "earlierRecord": true,
+     "cases": [
+      "apache/commons-pool#452"
+     ],
+     "earlier": [
+      {
+       "kind": "example",
+       "example": "414",
+       "path": "examples/414-commons-pool-idle-validation",
+       "revisions": {
+        "parent": "e405182e6eaabc7422dfd6f65511b7883443b1e9",
+        "fix": "1fe14bbb2ea23c98abcfac3019d1daf34568d5ea"
+       },
+       "basis": "its symbol names the class (GenericObjectPool.evict)"
+      }
+     ],
+     "shared": {
+      "productionFiles": [
+       "src/main/java/org/apache/commons/pool2/impl/GenericObjectPool.java"
+      ]
+     },
+     "suggestion": "Start from the earlier record's fixture rather than a new one. Say in the case what it reuses, from which path and at which revision, and what it adds.",
+     "id": "EW-1"
+    }
+   ],
+   "found": true
+  },
+  {
+   "repository": "apache/pulsar",
+   "cases": [
+    {
+     "case": "apache/pulsar#25988",
+     "repository": "apache/pulsar",
+     "number": 25988,
+     "url": "https://github.com/apache/pulsar/pull/25988",
+     "before": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+     "after": "fbcfacf324ef02c7c6fe639056fc7aa779262767",
+     "pinsFrom": "verification/setups/concurrency-transfer-10/request.json",
+     "mirror": "pulsar.git",
+     "changed": {
+      "production": [
+       "managed-ledger/src/main/java/org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.java"
+      ],
+      "tests": [],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [],
+   "projects": [],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "t2-pulsar-25988",
+       "pullRequest": "apache/pulsar#25988",
+       "inInput": true,
+       "revisions": {
+        "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+        "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        7
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 3,
+       "what": "Five sources (pulsar, hadoop, vert.x, flink, ratis) have no mirror on this machine and the five that do are shallow and lack most pins: pinNetwork fetch lets the pin job clone or fetch each from its GitHub URL. github.com/eclipse-vertx is not on the machine's list; it is named anyway as Vert.x's ow\u2026",
+       "cases": []
+      },
+      {
+       "n": 6,
+       "what": "The pin job is estimated at 2 CPUs, 3G and 60 minutes (pinResources) instead of the default 1 CPU, 1G, 5 minutes.",
+       "cases": []
+      },
+      {
+       "n": 7,
+       "what": "Accept the template's builds level for Pulsar (landed-tests with no test class to run), and name no upstream test class in its place.",
+       "cases": [
+        "t2-pulsar-25988"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  },
+  {
+   "repository": "reactivex/rxjava",
+   "cases": [
+    {
+     "case": "ReactiveX/RxJava#8405",
+     "repository": "reactivex/rxjava",
+     "number": 8405,
+     "url": "https://github.com/ReactiveX/RxJava/pull/8405",
+     "before": "f5ba79bb54c689918fed2345d5ba865a46b07ed4",
+     "after": "18a771be5b165cd99535cba511d4296016171299",
+     "pinsFrom": "verification/setups/concurrency-transfer-10/request.json",
+     "mirror": "RxJava.git",
+     "changed": {
+      "production": [
+       "src/main/java/io/reactivex/rxjava4/internal/subscriptions/SubscriptionArbiter.java"
+      ],
+      "tests": [
+       "src/test/java/io/reactivex/rxjava4/internal/subscriptions/SubscriptionArbiterIsolatedTest.java"
+      ],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "415",
+     "folder": "examples/415-rxjava-stop-cancellation",
+     "title": "RxJava detaches the stop subscription on disposal",
+     "symbol": "Single.takeUntil",
+     "url": "https://github.com/ReactiveX/RxJava/pull/6019",
+     "revisions": {
+      "parent": "b9f5ef81237b16cb3d30d404740fb3ebf0511ed3",
+      "fix": "07e126f030a34d25b23c476fdb24384deb028c63"
+     },
+     "tags": [
+      "liveness",
+      "messaging",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "440",
+     "folder": "examples/440-rxjava-group-cancellation",
+     "title": "RxJava restores discarded group demand and respects the survivor\u2019s limit",
+     "symbol": "Flowable.groupBy",
+     "url": "https://github.com/ReactiveX/RxJava/pull/6895",
+     "revisions": {
+      "parent": "f1a795da0d4cdfb3133206ad8e3887bdb8ba948b",
+      "fix": "5f6aafcbaa97f330ad2007f4ad02c5e33db8914b"
+     },
+     "tags": [
+      "liveness",
+      "messaging",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "578",
+     "folder": "examples/578-rxjava-maybe-concat-cancel",
+     "title": "Cancelling Maybe concatenation prevents later subscription side effects",
+     "symbol": "Maybe.concatArray",
+     "url": "https://github.com/ReactiveX/RxJava/pull/5101",
+     "revisions": {
+      "parent": "5a8be22b6501feefe10fb00731c00ce1ad215b89",
+      "fix": "6daf59ebc19f5ef8914086fe466823f51ca628a9"
+     },
+     "tags": [
+      "messaging",
+      "pull-request-review",
+      "side-effecting-read"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "581",
+     "folder": "examples/581-rxjava-group-first-signal",
+     "title": "New reactive groups expose their first value or its selector error",
+     "symbol": "Observable.groupBy",
+     "url": "https://github.com/ReactiveX/RxJava/pull/6664",
+     "revisions": {
+      "parent": "c2dc134221ad6bd623f6160ec5338ad4496c5112",
+      "fix": "cb7ff83a2444731dd7eca4760e9410a6c2980b6d"
+     },
+     "tags": [
+      "dropped-case",
+      "messaging",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "t3-rxjava-8405",
+       "pullRequest": "reactivex/rxjava#8405",
+       "inInput": true,
+       "revisions": {
+        "parent": "f5ba79bb54c689918fed2345d5ba865a46b07ed4",
+        "fix": "18a771be5b165cd99535cba511d4296016171299"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/4e5175f25385ea502118170020026dbc88158d2e09ed107b26803c21c7a2716a.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        11,
+        16
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 11,
+       "what": "Add JDK 26 to RxJava's build profile (jobs/profiles/reactivex/rxjava.json, toolchains: [26]), so that the template gives the build the JDK its own toolchain selects; the Gradle daemon still runs on JDK 25.",
+       "cases": [
+        "t3-rxjava-8405"
+       ]
+      },
+      {
+       "n": 16,
+       "what": "t3-rxjava-8405: Accept receipt 4e5175f25385 at tests-run with one test executed at the fix, and a build-only parent side, as RxJava's readiness for the brief's T3.",
+       "cases": [
+        "t3-rxjava-8405"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": "jobs/profiles/reactivex/rxjava.json",
+   "results": [
+    {
+     "page": "llm-dlc/loops/organic-java-merged-pr-links-brief-results.md",
+     "pullRequests": [
+      6019
+     ],
+     "inInput": []
+    }
+   ],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  },
+  {
+   "repository": "apache/hadoop",
+   "cases": [
+    {
+     "case": "apache/hadoop#8518",
+     "repository": "apache/hadoop",
+     "number": 8518,
+     "url": "https://github.com/apache/hadoop/pull/8518",
+     "before": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+     "after": "e33eb713c842cd399140b6e9e9c935228f8ad194",
+     "pinsFrom": "verification/setups/concurrency-transfer-10/request.json",
+     "mirror": "hadoop.git",
+     "changed": {
+      "production": [
+       "hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/erasurecode/rawcoder/CoderUtil.java"
+      ],
+      "tests": [
+       "hadoop-common-project/hadoop-common/src/test/java/org/apache/hadoop/io/erasurecode/rawcoder/TestCoderUtil.java"
+      ],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [],
+   "projects": [],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "t4-hadoop-8518",
+       "pullRequest": "apache/hadoop#8518",
+       "inInput": true,
+       "revisions": {
+        "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+        "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": [
+      {
+       "n": 3,
+       "what": "Five sources (pulsar, hadoop, vert.x, flink, ratis) have no mirror on this machine and the five that do are shallow and lack most pins: pinNetwork fetch lets the pin job clone or fetch each from its GitHub URL. github.com/eclipse-vertx is not on the machine's list; it is named anyway as Vert.x's ow\u2026",
+       "cases": []
+      },
+      {
+       "n": 6,
+       "what": "The pin job is estimated at 2 CPUs, 3G and 60 minutes (pinResources) instead of the default 1 CPU, 1G, 5 minutes.",
+       "cases": []
+      }
+     ]
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  },
+  {
+   "repository": "eclipse-vertx/vert.x",
+   "cases": [
+    {
+     "case": "eclipse-vertx/vert.x#6112",
+     "repository": "eclipse-vertx/vert.x",
+     "number": 6112,
+     "url": "https://github.com/eclipse-vertx/vert.x/pull/6112",
+     "before": "bbcaea29509111af4e830d6f0635a40f24582312",
+     "after": "064ee057242bae94eb9268b26045055a7ad179de",
+     "pinsFrom": "verification/setups/concurrency-transfer-10/request.json",
+     "mirror": "vert.x.git",
+     "changed": {
+      "production": [
+       "vertx-core/src/main/java/io/vertx/core/json/jackson/HybridJacksonPool.java",
+       "vertx-core/src/main/java21/io/vertx/core/json/jackson/v3/HybridJacksonPool.java"
+      ],
+      "tests": [],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [],
+   "projects": [],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "t5-vertx-6112",
+       "pullRequest": "eclipse-vertx/vert.x#6112",
+       "inInput": true,
+       "revisions": {
+        "parent": "bbcaea29509111af4e830d6f0635a40f24582312",
+        "fix": "064ee057242bae94eb9268b26045055a7ad179de"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615.json"
+        },
+        {
+         "task": "rebuilt-inputs",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        3,
+        8,
+        12,
+        14,
+        15,
+        17
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 2,
+       "what": "Resolve from this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal, and Central's snapshot repository, behind each case's build-tool door.",
+       "cases": []
+      },
+      {
+       "n": 3,
+       "what": "Five sources (pulsar, hadoop, vert.x, flink, ratis) have no mirror on this machine and the five that do are shallow and lack most pins: pinNetwork fetch lets the pin job clone or fetch each from its GitHub URL. github.com/eclipse-vertx is not on the machine's list; it is named anyway as Vert.x's ow\u2026",
+       "cases": [
+        "t5-vertx-6112"
+       ]
+      },
+      {
+       "n": 8,
+       "what": "Accept the template's builds level for Vert.x (the landing changed no test class), and name no upstream test class in its place.",
+       "cases": [
+        "t5-vertx-6112"
+       ]
+      },
+      {
+       "n": 12,
+       "what": "Rebuild Vert.x's unreleased 5.1.0-SNAPSHOT inputs from their own repositories on the branch master, in this order: io.vertx:vertx-dependencies (eclipse-vertx/vertx-dependencies), then vertx-codegen (vertx-codegen, -api, -json, the processor) and then vertx-docgen (-api, -processor), each at the rev\u2026",
+       "cases": [
+        "t5-vertx-6112"
+       ]
+      },
+      {
+       "n": 14,
+       "what": "Corrected the repositories of two rebuilt Vert.x inputs: vertx-dependencies and vertx-docgen are taken from https://github.com/vert-x3/ (not eclipse-vertx/), vertx-codegen stays at https://github.com/eclipse-vertx/vertx-codegen.git.",
+       "cases": [
+        "t5-vertx-6112"
+       ]
+      },
+      {
+       "n": 15,
+       "what": "vertx-docgen is no longer rebuilt, and its source is removed from the request: Vert.x's rebuilt inputs are vertx-dependencies and vertx-codegen at 5.1.0-SNAPSHOT, and vertx-docgen-api and vertx-docgen-processor are resolved as the release 0.9.9 the BOM manages. This narrows J12's rebuild and J14's\u2026",
+       "cases": [
+        "t5-vertx-6112"
+       ]
+      },
+      {
+       "n": 17,
+       "what": "Accept receipt 456cc9f17411 for Vert.x's landed-tests at builds, on the rebuilt inputs, as what T5 needs from setup: both pins built offline against the reconstructed tree 6ad8b2673e7d, with vertx-core's runtime closure kept (38 entries) and both HybridJacksonPool variants in the kept jar (io/vertx\u2026",
+       "cases": [
+        "t5-vertx-6112"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  },
+  {
+   "repository": "junit-team/junit-framework",
+   "cases": [
+    {
+     "case": "junit-team/junit-framework#6261",
+     "repository": "junit-team/junit-framework",
+     "number": 6261,
+     "url": "https://github.com/junit-team/junit-framework/pull/6261",
+     "before": "12f007f531867169baefe4483b7d7e5dd15acc77",
+     "after": "2805ce8946de27fb24add53fd842efcd9efd2940",
+     "pinsFrom": "verification/setups/concurrency-transfer-10/request.json",
+     "mirror": "junit-framework.git",
+     "changed": {
+      "production": [
+       "junit-platform-engine/src/main/java/org/junit/platform/engine/support/store/NamespacedHierarchicalStore.java"
+      ],
+      "tests": [
+       "platform-tests/src/test/java/org/junit/platform/engine/support/store/NamespacedHierarchicalStoreTests.java"
+      ],
+      "other": 1
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "421",
+     "folder": "examples/421-junit-nested-display-names",
+     "title": "JUnit discovers nested indicative display names",
+     "symbol": "Launcher.discover",
+     "url": "https://github.com/junit-team/junit-framework/pull/2646",
+     "revisions": {
+      "parent": "882bf488e228b1f55ed3b636838825dec31ec20d",
+      "fix": "694efb6dbd8506d623d5c117d1df39f9260f72df"
+     },
+     "tags": [
+      "configuration-drift",
+      "open-source-libraries",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "427",
+     "folder": "examples/427-jupiter-nested-reselection",
+     "title": "Jupiter reselects inherited nested tests by unique ID",
+     "symbol": "Launcher.execute",
+     "url": "https://github.com/junit-team/junit-framework/pull/6104",
+     "revisions": {
+      "parent": "bbeb7900fa76b6fc00e36e0bea05747066b4a2ec",
+      "fix": "2b484caa962ad9b0d9a6af5d2c25100b6a8f4ef6"
+     },
+     "tags": [
+      "dropped-case",
+      "jvm-internals",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "586",
+     "folder": "examples/586-junit-dynamic-suite-leaves",
+     "title": "Report the suite outcome when all tests are registered dynamically",
+     "symbol": "Launcher.execute",
+     "url": "https://github.com/junit-team/junit-framework/pull/5839",
+     "revisions": {
+      "parent": "f8686f1e6482e41bd40548fd08c5340f414b968f",
+      "fix": "7e7183fe2989400b98c8ef06981ab0ae3e62d6d8"
+     },
+     "tags": [
+      "dropped-case",
+      "open-source-libraries",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "587",
+     "folder": "examples/587-junit-tempdir-ownership",
+     "title": "Temporary-directory retention follows the owning Jupiter test\u2019s outcome",
+     "symbol": "Launcher.execute",
+     "url": "https://github.com/junit-team/junit-framework/pull/4466",
+     "revisions": {
+      "parent": "96d0c6dae456021a664a2283ab30fca28c4fbae2",
+      "fix": "48276fd094821f79afb3cd384b8c70946d73350b"
+     },
+     "tags": [
+      "pull-request-review",
+      "resource-serving",
+      "stale-messages"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "junit-team/junit-framework#5839",
+     "number": 5839,
+     "folder": "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8",
+     "title": "Fix NoTestsDiscoveredException for suites containing only dynamic tests",
+     "before": "f8686f1e6482e41bd40548fd08c5340f414b968f",
+     "after": "7e7183fe2989400b98c8ef06981ab0ae3e62d6d8",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-proof-workflow/request.json",
+      "case": "junit-5839",
+      "record": "verification/setups/pr-proof-workflow/setup-record.json"
+     },
+     "entry": "Launcher.execute",
+     "asset": "examples/586-junit-dynamic-suite-leaves",
+     "runs": [
+      "20261130-001446-pr-junit-framework-5-review-256113fe",
+      "20261130-001446-pr-junit-framework-5-review-2f7f4665"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#5852",
+     "number": 5852,
+     "folder": "verification/projects/junit-team/junit-framework/5852/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f-9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+     "title": "Keep CSV quoting within each annotation value",
+     "before": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f",
+     "after": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/5852/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f-9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "junit-framework-5852",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Use a Jupiter `@ParameterizedTest` whose sole parameter is `ArgumentsAccessor`. Record `size()` and every `getString(i)` in order for each invocation. Execute just this method with an in-process public Platform `Launcher` request and Jupiter\u2019s engine, with parallel execution disabled. `@CsvSource` uses its default comma delimiter and single-quote quoting. In the expectations, `\\n` denotes one LF.",
+     "asset": "verification/projects/junit-team/junit-framework/5852/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f-9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-junit-framework-5852-2b2f86f5"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#6046",
+     "number": 6046,
+     "folder": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+     "title": "Expand output-directory placeholders in left-to-right order",
+     "before": "2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08",
+     "after": "17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "junit-framework-6046",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Use `LauncherDiscoveryRequestBuilder.request().configurationParameter(LauncherConstants.OUTPUT_DIR_PROPERTY_NAME, path).build().getOutputDirectoryCreator().getRootDirectory()`. Pass an absolute path under a fresh temporary root, with the relative suffix `left-{uniqueNumber}/right-{uniqueNumber}-$literal`. For a reproducible order check make the default `SecureRandom` supply successive known longs `17,29` for the expansion, resetting the sequence between observations. Read the returned path and the directories that exist.",
+     "asset": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-junit-framework-6046-7dbee9f6",
+      "20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#6111",
+     "number": 6111,
+     "folder": "verification/projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7",
+     "title": "Report the rejected maximum-pool factor in JUnit\u2019s diagnostic",
+     "before": "6c686ef812a7830217bbd8b75e9213aa78880352",
+     "after": "eb84c3c12895b8346f6a9f2faa0f703720e199d7",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "junit-framework-6111",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Call `DefaultParallelExecutionConfigurationStrategy.DYNAMIC.createConfiguration(parameters)` with an in-memory ConfigurationParameters mapping containing `dynamic.factor=2` and `dynamic.max-pool-size-factor=0.5`. Inspect the exception type and message at the strategy boundary.",
+     "asset": "verification/projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-junit-framework-6111-4d0a1af6"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#6180",
+     "number": 6180,
+     "folder": "verification/projects/junit-team/junit-framework/6180/07663f0ccae40bfed632b42470c7a8456d62df30-df9857ddc678e459e9220c19779ed1ac3c76013b",
+     "title": "Restore all three JVM locale defaults after a Jupiter test",
+     "before": "07663f0ccae40bfed632b42470c7a8456d62df30",
+     "after": "df9857ddc678e459e9220c19779ed1ac3c76013b",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/6180/07663f0ccae40bfed632b42470c7a8456d62df30-df9857ddc678e459e9220c19779ed1ac3c76013b/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "junit-framework-6180",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "In an exclusive in-process Jupiter launch, save the ordinary, DISPLAY and FORMAT defaults. Establish the baseline by calling Locale.setDefault(US), setDefault(DISPLAY,FRANCE), then setDefault(FORMAT,JAPAN). Execute a public test fixture annotated @DefaultLocale(\"de-DE\") through the JUnit Platform launcher. Sample the three locales in the test and immediately after execute returns. Always restore the three original defaults in that order, ordinary default first.",
+     "asset": "verification/projects/junit-team/junit-framework/6180/07663f0ccae40bfed632b42470c7a8456d62df30-df9857ddc678e459e9220c19779ed1ac3c76013b/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#6281",
+     "number": 6281,
+     "folder": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d",
+     "title": "Stop Jupiter setup after cancellation and still run cleanup",
+     "before": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
+     "after": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/review.md",
+     "hints": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/hints.md",
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "junit-framework-6281",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Use a synchronous Jupiter launcher selecting exactly one fixture method. Supply a fresh CancellationToken on the public LauncherExecutionRequest. Register two BeforeEachCallback extensions with @ExtendWith({A.class,B.class}). A appends A-in, calls token.cancel(), then appends A-out. B appends B. The test appends test and a single @AfterEach appends after. Keep a list for this execution only.",
+     "asset": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14",
+      "20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#6307",
+     "number": 6307,
+     "folder": "verification/projects/junit-team/junit-framework/6307/17486fc9e497c5781e90201faa33229f1416623f-81a6168f6687b9801f520953450afdaadfe23dd1",
+     "title": "Document sharing state with test class constructors",
+     "before": "17486fc9e497c5781e90201faa33229f1416623f",
+     "after": "81a6168f6687b9801f520953450afdaadfe23dd1",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/6307/17486fc9e497c5781e90201faa33229f1416623f-81a6168f6687b9801f520953450afdaadfe23dd1/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-junit-framework-6307-9d98b7524908/request.json",
+      "case": "pr-6307",
+      "record": "verification/setups/pr-junit-framework-6307-9d98b7524908/setup-record.json"
+     },
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [
+      "consumer-reroute-1",
+      "documentation-1"
+     ],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#6322",
+     "number": 6322,
+     "folder": "verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f",
+     "title": "Add testSourceUri() to TestTemplateInvocationContext",
+     "before": "06d45ac333d451c5e1f7a98dd5005b7224513684",
+     "after": "17486fc9e497c5781e90201faa33229f1416623f",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+      "case": "junit-framework-6322",
+      "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json"
+     },
+     "entry": null,
+     "asset": "verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f/public",
+     "runs": [
+      "20261203-121500-verification-intake-junit-framework-6322-0823db3f"
+     ],
+     "assessments": [],
+     "inInput": false
+    }
+   ],
+   "hints": [
+    "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/hints.md"
+   ],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "t6-junit-6261",
+       "pullRequest": "junit-team/junit-framework#6261",
+       "inInput": true,
+       "revisions": {
+        "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+        "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    },
+    {
+     "batch": "java-pr-fast-follow",
+     "request": "verification/setups/java-pr-fast-follow/request.json",
+     "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+     "title": "Setup for the Java fast-follow brief: 50 merged pull requests across 14 repositories, both pins of each, built with their landed tests run at the fix and at the parent",
+     "cases": [
+      {
+       "case": "junit-framework-6046",
+       "pullRequest": "junit-team/junit-framework#6046",
+       "inInput": false,
+       "revisions": {
+        "fix": "17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+        "parent": "2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/ac36aeaed5065ebad8227ccd2abf073fb7799b61b04b338ab484d21615901ff1.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/1e954b02dc92f2b26f0f6b422e6e38b6bf1aa969ee5151e4d58dda95b19f4c16.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "junit-framework-5852",
+       "pullRequest": "junit-team/junit-framework#5852",
+       "inInput": false,
+       "revisions": {
+        "fix": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+        "parent": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/5ef3f37799459b333aeb8f35206146230798afb596220cb44fe3910d32eb4a6e.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/bca94f21da3a0bf4cc56f61dc96d47f8b743e06baf281775aa2c56256ab59350.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        16,
+        17
+       ]
+      },
+      {
+       "case": "junit-framework-6180",
+       "pullRequest": "junit-team/junit-framework#6180",
+       "inInput": false,
+       "revisions": {
+        "fix": "df9857ddc678e459e9220c19779ed1ac3c76013b",
+        "parent": "07663f0ccae40bfed632b42470c7a8456d62df30"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/4781a0ff64d90da05951ceeee605a6eced28c912d8ea1cef5c762c0f74489e63.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/39c0aab23aa690c71452cf3d5227d8e94a9e97734e58fbeb7d322c895ca2a83e.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "junit-framework-6111",
+       "pullRequest": "junit-team/junit-framework#6111",
+       "inInput": false,
+       "revisions": {
+        "fix": "eb84c3c12895b8346f6a9f2faa0f703720e199d7",
+        "parent": "6c686ef812a7830217bbd8b75e9213aa78880352"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/b97fbdcaf02d94a798c2683a8ec59859a48976dc5647e2214762c6474afe3141.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/cef6c155fe9c6ed78f180c796df5166cb97bf6aaec09e62a505e063a0b9ab5ee.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "junit-framework-6281",
+       "pullRequest": "junit-team/junit-framework#6281",
+       "inInput": false,
+       "revisions": {
+        "fix": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
+        "parent": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/9fcd93dd7b5f5cf0971abfa7c2de0f9c843c26cc151c61509c47c9000342ac0b.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": [
+      {
+       "n": 16,
+       "what": "JUnit's Gradle builds are told to turn Isolated Projects off (-Dorg.gradle.isolated-projects=false) beside the configuration cache, which the task already turns off; the five JUnit cases (5852, 6046, 6111, 6180, 6281) are asked for again.",
+       "cases": [
+        "junit-framework-5852"
+       ]
+      },
+      {
+       "n": 17,
+       "what": "Each Gradle run of the task starts with an empty Gradle user home of its own (case_task.sh), and the Gradle cases asked for again say so (describes.gradleHome): JUnit's five and Spring #37593 and #37718. The Gradle cases already ready keep their receipts, made with a home kept between rounds.",
+       "cases": [
+        "junit-framework-5852"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "pr-junit-framework-6307-9d98b7524908",
+     "request": "verification/setups/pr-junit-framework-6307-9d98b7524908/request.json",
+     "record": null,
+     "title": "Document sharing state with test class constructors",
+     "cases": [
+      {
+       "case": "pr-6307",
+       "pullRequest": "junit-team/junit-framework#6307",
+       "inInput": false,
+       "revisions": {
+        "parent": "17486fc9e497c5781e90201faa33229f1416623f",
+        "fix": "81a6168f6687b9801f520953450afdaadfe23dd1"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    },
+    {
+     "batch": "pr-proof-workflow",
+     "request": "verification/setups/pr-proof-workflow/request.json",
+     "record": "verification/setups/pr-proof-workflow/setup-record.json",
+     "title": "Setup for the PR Proof Workflow brief: the two calibration pull requests it names (Commons IO #879, JUnit #5839), both pins built, with their landed tests run at the fix, at the parent, and laid over\u2026",
+     "cases": [
+      {
+       "case": "junit-5839",
+       "pullRequest": "junit-team/junit-framework#5839",
+       "inInput": false,
+       "revisions": {
+        "fix": "7e7183fe2989400b98c8ef06981ab0ae3e62d6d8",
+        "parent": "f8686f1e6482e41bd40548fd08c5340f414b968f"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        2
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 2,
+       "what": "Build configuration: Gradle 9.6.1 unpacked, on JDK 25 with toolchains 17, 21, 24 and 25 (JDK 24 the earlier setup's checked Temurin 24.0.2+12), no build cache, no retries, no predictive test selection, a standalone depth-1 clone of the mirror's refs/pins/SIDE-SHA",
+       "cases": [
+        "junit-5839"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "verification-intake-fast-follow-10",
+     "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+     "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+     "title": "Fast follow: ten merged Java PRs from nine projects, both sides of each pinned and built, the landed tests run",
+     "cases": [
+      {
+       "case": "junit-framework-6322",
+       "pullRequest": "junit-team/junit-framework#6322",
+       "inInput": false,
+       "revisions": {
+        "fix": "17486fc9e497c5781e90201faa33229f1416623f",
+        "parent": "06d45ac333d451c5e1f7a98dd5005b7224513684"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/c7aad4d7c9dc98667597dc753ec0e73cbb58ba588aba5ec3453d1dcaa99f6836.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        10,
+        11,
+        15
+       ]
+      },
+      {
+       "case": "junit-framework-6307",
+       "pullRequest": "junit-team/junit-framework#6307",
+       "inInput": false,
+       "revisions": {
+        "fix": "81a6168f6687b9801f520953450afdaadfe23dd1",
+        "parent": "17486fc9e497c5781e90201faa33229f1416623f"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": [
+        10,
+        11
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 10,
+       "what": "JUnit #6322 keeps the jars of junit-jupiter-api, junit-jupiter-engine, junit-platform-commons, junit-platform-engine and junit-platform-launcher",
+       "cases": [
+        "junit-framework-6322",
+        "junit-framework-6307"
+       ]
+      },
+      {
+       "n": 11,
+       "what": "JUnit #6307 is pinned on both sides with no build task",
+       "cases": [
+        "junit-framework-6322",
+        "junit-framework-6307"
+       ]
+      },
+      {
+       "n": 15,
+       "what": "Six cases are ready at tests-run by their receipts, and that level is what the brief's setup needs for each: commons-codec-455 (588d6661a380), tika-3473 (d297b983d0ae), junit-framework-6322 (c7aad4d7c9dc), netty-17610 (60357916f68e), gson-3157 (487076c1b3a7), logging-log4j2-4260 (5e62306436a1).",
+       "cases": [
+        "junit-framework-6322"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "vf097-replays",
+     "request": "verification/setups/vf097-replays/request.json",
+     "record": "verification/setups/vf097-replays/setup-record.json",
+     "title": "VF-097's original cases, replayed through the task template with no hand settings",
+     "cases": [
+      {
+       "case": "junit-framework-5852",
+       "pullRequest": "junit-team/junit-framework#5852",
+       "inInput": false,
+       "revisions": {
+        "fix": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+        "parent": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/4a00810ea1ecd799a50d59b9ecf13630d1aba612dc7d640eed18d4560429a8c0.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    }
+   ],
+   "profile": "jobs/profiles/junit-team/junit-framework.json",
+   "results": [
+    {
+     "page": "llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief-results.md",
+     "pullRequests": [
+      6307,
+      6322
+     ],
+     "inInput": []
+    },
+    {
+     "page": "llm-dlc/loops/java-pr-fast-follow-brief-results.md",
+     "pullRequests": [
+      5852,
+      6046,
+      6111,
+      6180,
+      6281
+     ],
+     "inInput": []
+    },
+    {
+     "page": "llm-dlc/loops/organic-java-merged-pr-links-brief-results.md",
+     "pullRequests": [
+      2646
+     ],
+     "inInput": []
+    }
+   ],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  },
+  {
+   "repository": "apache/flink",
+   "cases": [
+    {
+     "case": "apache/flink#29386",
+     "repository": "apache/flink",
+     "number": 29386,
+     "url": "https://github.com/apache/flink/pull/29386",
+     "before": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b",
+     "after": "f63fac7fed3ca011ee0c58958695a0af7697f832",
+     "pinsFrom": "verification/setups/concurrency-transfer-10/request.json",
+     "mirror": "flink.git",
+     "changed": {
+      "production": [
+       "flink-connectors/flink-connector-base/src/main/java/org/apache/flink/connector/base/source/reader/fetcher/SingleThreadFetcherManager.java"
+      ],
+      "tests": [
+       "flink-connectors/flink-connector-base/src/test/java/org/apache/flink/connector/base/source/reader/fetcher/SplitFetcherManagerTest.java"
+      ],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [],
+   "projects": [],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "x1-flink-29386",
+       "pullRequest": "apache/flink#29386",
+       "inInput": true,
+       "revisions": {
+        "parent": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b",
+        "fix": "f63fac7fed3ca011ee0c58958695a0af7697f832"
+       },
+       "ready": [],
+       "withheld": [
+        {
+         "task": "landed-tests",
+         "stage": "consumer",
+         "outcome": "undiagnosed",
+         "why": "step fix exited 1 offline and named nothing it lacks: copies of the landed test classes ran no test\", \"why\": \"ran-nothing\"}, \"profile\": [], \"runtime\": {}}, \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.apache.flink.connector.base.source.reader.fetcher.SplitFetcherManagerTest\"],\u2026"
+        }
+       ],
+       "judgments": [
+        13,
+        18
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 3,
+       "what": "Five sources (pulsar, hadoop, vert.x, flink, ratis) have no mirror on this machine and the five that do are shallow and lack most pins: pinNetwork fetch lets the pin job clone or fetch each from its GitHub URL. github.com/eclipse-vertx is not on the machine's list; it is named anyway as Vert.x's ow\u2026",
+       "cases": []
+      },
+      {
+       "n": 6,
+       "what": "The pin job is estimated at 2 CPUs, 3G and 60 minutes (pinResources) instead of the default 1 CPU, 1G, 5 minutes.",
+       "cases": []
+      },
+      {
+       "n": 13,
+       "what": "Leave Flink (x1-flink-29386) and Ratis (x3-ratis-1617) withheld, with no setting, no change to their build files and no fallback, and report that each needs the Maven its own wrapper names (3.9.16), which this machine does not hold.",
+       "cases": [
+        "x1-flink-29386"
+       ]
+      },
+      {
+       "n": 18,
+       "what": "Flink (x1-flink-29386) and Ratis (x3-ratis-1617) stay withheld as builds of their pins, for the reason J13 gave: Maven 3.10.0, this machine's only Maven and the one the template gives every Maven case, fails reading both projects (Flink: a duplicate maven-dependency-plugin declaration in flink-pyth\u2026",
+       "cases": [
+        "x1-flink-29386"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  },
+  {
+   "repository": "apache/lucene",
+   "cases": [
+    {
+     "case": "apache/lucene#15590",
+     "repository": "apache/lucene",
+     "number": 15590,
+     "url": "https://github.com/apache/lucene/pull/15590",
+     "before": "f523b6f890f7143895eaa9b106c4863c5d4a2cc6",
+     "after": "3b8a0cdbcc6edacfd3ce1305f74c6540183d1ea8",
+     "pinsFrom": "verification/setups/concurrency-transfer-10/request.json",
+     "mirror": "lucene.git",
+     "changed": {
+      "production": [
+       "lucene/core/src/java/org/apache/lucene/util/hnsw/OnHeapHnswGraph.java"
+      ],
+      "tests": [],
+      "other": 1
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "403",
+     "folder": "examples/403-lucene-sorted-range",
+     "title": "Lucene matches a numeric range on a sorted index",
+     "symbol": "IndexSortSortedNumericDocValuesRangeQuery",
+     "url": "https://github.com/apache/lucene/pull/14732",
+     "revisions": {
+      "parent": "36ddc378eac62f931e98da0ed5cd3edbbddc920e",
+      "fix": "5c886602a8e8146203deb1a9c3c0121a4241108c"
+     },
+     "tags": [
+      "exceptions",
+      "numeric-code",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "apache/lucene#16139",
+     "number": 16139,
+     "folder": "verification/projects/apache/lucene/16139/372b1db88a5614ba3f0a927ab05e858e5087782e-81b810d73f33367e466c8d2810ee19d6fb736d53",
+     "title": "Distinguish signed zero from a nonnegative SPL score",
+     "before": "372b1db88a5614ba3f0a927ab05e858e5087782e",
+     "after": "81b810d73f33367e466c8d2810ee19d6fb736d53",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/lucene/16139/372b1db88a5614ba3f0a927ab05e858e5087782e-81b810d73f33367e466c8d2810ee19d6fb736d53/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "lucene-16139",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Call new DistributionSPL().score(new BasicStats(\"f\",1.0),tfn,lambda) directly. Read Double.doubleToRawLongBits for zero and a numeric tolerance for positive values. All fixtures use positive tfn and lambda different from one.",
+     "asset": "verification/projects/apache/lucene/16139/372b1db88a5614ba3f0a927ab05e858e5087782e-81b810d73f33367e466c8d2810ee19d6fb736d53/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-lucene-16139-627dece1"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/lucene#16271",
+     "number": 16271,
+     "folder": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80",
+     "title": "Explain filtered and missing-vector documents without changing top-K hits",
+     "before": "8f47440d629058ae1ed85a033eeee702f2e83475",
+     "after": "4b982fffe24f06aed4228645e705afdb1a7b2c80",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "lucene-16271",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Create one small in-memory Lucene segment in a ByteBuffersDirectory with float vectors [j,j] in field f and an IntPoint tag j for docs 0..4. Doc 5 has tag 1 and no vector. Use Euclidean similarity, query vector [2,3], k=3 and a tag filter from 0 to 2 inclusive. Call IndexSearcher.explain(query,doc) for docs 3 and 5 on one unchanged reader.",
+     "asset": "verification/projects/apache/lucene/16271/8f47440d629058ae1ed85a033eeee702f2e83475-4b982fffe24f06aed4228645e705afdb1a7b2c80/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-lucene-16271-79933161"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/lucene#16382",
+     "number": 16382,
+     "folder": "verification/projects/apache/lucene/16382/263c3a4765f031c41eab7395473b7cf677eb4d67-0c64c02c63d70b6addbf14bdf201dc49d85cf200",
+     "title": "Keep escaped stars literal when consecutive wildcards collapse",
+     "before": "263c3a4765f031c41eab7395473b7cf677eb4d67",
+     "after": "0c64c02c63d70b6addbf14bdf201dc49d85cf200",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/lucene/16382/263c3a4765f031c41eab7395473b7cf677eb4d67-0c64c02c63d70b6addbf14bdf201dc49d85cf200/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "lucene-16382",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Pass the term text `a**` to `WildcardQuery.toAutomaton(new Term(\"f\", text))`. Use a public `CharacterRunAutomaton` over its determinized result. In order, test the empty string, `a`, `ab`, `ba` and `b`. Also compare raw state and transition counts to the corresponding one-star spelling. These tiny patterns exercise the query language entirely in memory.",
+     "asset": "verification/projects/apache/lucene/16382/263c3a4765f031c41eab7395473b7cf677eb4d67-0c64c02c63d70b6addbf14bdf201dc49d85cf200/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-lucene-16382-73b87443"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/lucene#16530",
+     "number": 16530,
+     "folder": "verification/projects/apache/lucene/16530/e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60-7fbd268187fbac24853291acb098f03e65233ba1",
+     "title": "Route directory copies through the destination wrapper's public output hook",
+     "before": "e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60",
+     "after": "7fbd268187fbac24853291acb098f03e65233ba1",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/lucene/16530/e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60-7fbd268187fbac24853291acb098f03e65233ba1/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "lucene-16530",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "In a ByteBuffersDirectory create files a and b containing bytes 11 and 22 respectively. Wrap a second ByteBuffersDirectory in a FilterDirectory whose createOutput appends each destination name to a list then delegates. Call the wrapper's copyFrom twice with IOContext.DEFAULT and fresh destination names x for a and y for b. Read copied data with IndexInput.",
+     "asset": "verification/projects/apache/lucene/16530/e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60-7fbd268187fbac24853291acb098f03e65233ba1/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-lucene-16530-c9db178d"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/lucene#16582",
+     "number": 16582,
+     "folder": "verification/projects/apache/lucene/16582/bc9adc96cc58d1e20761d961a2ab865eaede3962-a4d32c044e06430dd9ad452cc41ff4f6550073ef",
+     "title": "Collapse equivalent index and doc-values alternatives while preserving matches",
+     "before": "bc9adc96cc58d1e20761d961a2ab865eaede3962",
+     "after": "a4d32c044e06430dd9ad452cc41ff4f6550073ef",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/lucene/16582/bc9adc96cc58d1e20761d961a2ab865eaede3962-a4d32c044e06430dd9ad452cc41ff4f6550073ef/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "lucene-16582",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Create an IndexSearcher on an empty MultiReader and two distinct, equal TermQuery instances A and B for f:x. They each rewrite to themselves. Call new IndexOrDocValuesQuery(A,B).rewrite(searcher) once. Inspect the returned type and identity. Only the last claim needs documents.",
+     "asset": "verification/projects/apache/lucene/16582/bc9adc96cc58d1e20761d961a2ab865eaede3962-a4d32c044e06430dd9ad452cc41ff4f6550073ef/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-lucene-16582-cb69b04f"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/lucene#16593",
+     "number": 16593,
+     "folder": "verification/projects/apache/lucene/16593/8e3801b7655a01b4b47653e0e9c264a0f67cfeca-25c489a9babe1e08b76dd2a10b6d3609b0d34f39",
+     "title": "Preserve the candidate window when masking live documents in bulk",
+     "before": "8e3801b7655a01b4b47653e0e9c264a0f67cfeca",
+     "after": "25c489a9babe1e08b76dd2a10b6d3609b0d34f39",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/lucene/16593/8e3801b7655a01b4b47653e0e9c264a0f67cfeca-25c489a9babe1e08b76dd2a10b6d3609b0d34f39/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "lucene-16593",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Use DenseLiveDocs.builder(liveBits,68).build() twice. Set all 68 bits except 65 for mask A and except 66 for B. Start a four-bit FixedBitSet with all bits set. Apply each public Bits.applyMask(window,64) in turn and enumerate the remaining local indices in increasing order after each call.",
+     "asset": "verification/projects/apache/lucene/16593/8e3801b7655a01b4b47653e0e9c264a0f67cfeca-25c489a9babe1e08b76dd2a10b6d3609b0d34f39/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-lucene-16593-f804511d"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/lucene#16982",
+     "number": 16982,
+     "folder": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6",
+     "title": "Resume bulk scoring at the next document window",
+     "before": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+     "after": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-intake-2026-11-30/request.json",
+      "case": "lucene-16982",
+      "record": "verification/setups/java-pr-intake-2026-11-30/setup-record.json"
+     },
+     "entry": "Give a `ScorerSupplier` a `get(long)` that returns a `ConstantScoreScorer(1f, ScoreMode.COMPLETE, DocIdSetIterator.all(4))` and a `cost()` of 4. Use its inherited `bulkScorer()` once per history. On that same receiver call `score(collector, null, min, max)` for each window. A recording `LeafCollector` appends the doc ID from each `collect(int)`. Record the IDs delivered by each call and its integer return. In the table, END means `DocIdSetIterator.NO_MORE_DOCS`.",
+     "asset": "verification/projects/apache/lucene/16982/a20960887bdb3fd760e04e7d60da5ce18251ae9a-99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6/public",
+     "runs": [
+      "20261201-180000-java-pr-intake-2026-lucene-16982-71842406"
+     ],
+     "assessments": [
+      "cursor-audit-1",
+      "routing-1"
+     ],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/lucene#16989",
+     "number": 16989,
+     "folder": "verification/projects/apache/lucene/16989/fb76d84770a876284d8b722764e18620a1f01d6d-fa859ba65f605856c39991bbb37016cf37110448",
+     "title": "Publish a segment's field metadata only when the update is eligible",
+     "before": "fb76d84770a876284d8b722764e18620a1f01d6d",
+     "after": "fa859ba65f605856c39991bbb37016cf37110448",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/lucene/16989/fb76d84770a876284d8b722764e18620a1f01d6d-fa859ba65f605856c39991bbb37016cf37110448/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "lucene-16989",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Observe the FieldInfosFormat.write callbacks for the target segment in the pinned Lucene regression through a recording codec that delegates unchanged. Copy the segment name, suffix and FieldInfo names/types from each callback. The fixture has an existing numeric field num and a binary field tag which initially exists elsewhere. Select the metadata generation in which num=7 is eligible. Compare the two possible orders of that generation's publication and the new tag becoming eligible. This observation ends at the metadata callback. A separate ordinary completed-update case reads the actual values through DirectoryReader.",
+     "asset": "verification/projects/apache/lucene/16989/fb76d84770a876284d8b722764e18620a1f01d6d-fa859ba65f605856c39991bbb37016cf37110448/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-lucene-16989-4aaa1f1e",
+      "20261201-142000-java-pr-project-dept-lucene-16989-e2329b4f"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/lucene#17001",
+     "number": 17001,
+     "folder": "verification/projects/apache/lucene/17001/cebd99d6c9455d186023f1b6824028b69a355a51-a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+     "title": "Emit tokens and offsets for both branches of a nondeterministic expression",
+     "before": "cebd99d6c9455d186023f1b6824028b69a355a51",
+     "after": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/lucene/17001/cebd99d6c9455d186023f1b6824028b69a355a51-a20960887bdb3fd760e04e7d60da5ce18251ae9a/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "lucene-17001",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Construct `SimplePatternTokenizer(\"ab|ac\")`, attach a StringReader over `xab!ac?`, obtain CharTermAttribute and OffsetAttribute, call reset, snapshot both attributes on each successful incrementToken, then end and close. Repeat with the two input matches reversed, leaving separators and expression fixed. Offsets below are half-open UTF-16 offsets.",
+     "asset": "verification/projects/apache/lucene/17001/cebd99d6c9455d186023f1b6824028b69a355a51-a20960887bdb3fd760e04e7d60da5ce18251ae9a/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-lucene-17001-e2be55be"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/lucene#17045",
+     "number": 17045,
+     "folder": "verification/projects/apache/lucene/17045/1a59f96fc6de143c32ac0a8c610f3d470f62d407-b5a4546a59645cf1d4280f84d58d4845e668c458",
+     "title": "Preserve the complete unsigned ordering of clustered document IDs",
+     "before": "1a59f96fc6de143c32ac0a8c610f3d470f62d407",
+     "after": "b5a4546a59645cf1d4280f84d58d4845e668c458",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/lucene/17045/1a59f96fc6de143c32ac0a8c610f3d470f62d407-b5a4546a59645cf1d4280f84d58d4845e668c458/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "lucene-17045",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Give a fresh public `LSBRadixSorter` an array of 65 clustered, distinct document IDs followed by a sentinel. Write the IDs in descending order from 1,000,064 through 1,000,000 and put 17 in the last slot. Call `sort(20, a, 65)` and read every slot. Reverse only those 65 inputs for the second observation.",
+     "asset": "verification/projects/apache/lucene/17045/1a59f96fc6de143c32ac0a8c610f3d470f62d407-b5a4546a59645cf1d4280f84d58d4845e668c458/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-lucene-17045-7883fd88"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/lucene#17067",
+     "number": 17067,
+     "folder": "verification/projects/apache/lucene/17067/b1099362566b3c68bc7acb0d71f70ca75811566a-85db434b000b1a938f475e8eda353d532796688f",
+     "title": "Preserve vector score order and delegate bulk scoring as a single operation",
+     "before": "b1099362566b3c68bc7acb0d71f70ca75811566a",
+     "after": "85db434b000b1a938f475e8eda353d532796688f",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/lucene/17067/b1099362566b3c68bc7acb0d71f70ca75811566a-85db434b000b1a938f475e8eda353d532796688f/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "lucene-17067",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Build FloatVectorValues.fromFloats for two one-dimensional vectors, then wrap a recording implementation of FlatVectorsScorer in public PrefetchableFlatVectorScorer. Obtain the updatable scorer through getRandomVectorScorerSupplier(DOT_PRODUCT,values).scorer(). Have its delegate's scalar method return node+1; its bulk method writes those values to matching output positions, returns their maximum and logs the input prefix. Call setScoringOrdinal(0), clear the log, then invoke the public bulk method with a two-cell probe and a trailing untouched sentinel cell.",
+     "asset": "verification/projects/apache/lucene/17067/b1099362566b3c68bc7acb0d71f70ca75811566a-85db434b000b1a938f475e8eda353d532796688f/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-lucene-17067-cd2cf394"
+     ],
+     "assessments": [],
+     "inInput": false
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "x2-lucene-15590",
+       "pullRequest": "apache/lucene#15590",
+       "inInput": true,
+       "revisions": {
+        "parent": "f523b6f890f7143895eaa9b106c4863c5d4a2cc6",
+        "fix": "3b8a0cdbcc6edacfd3ce1305f74c6540183d1ea8"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/ec3cd824651f29f6f110a2ec6ac9b27eac94a4cdbf63f832e10d55887a28fcd7.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        9
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 9,
+       "what": "Accept the template's builds level for Lucene (no test added by the PR), and name no upstream test class in its place.",
+       "cases": [
+        "x2-lucene-15590"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "java-pr-intake-2026-11-30",
+     "request": "verification/setups/java-pr-intake-2026-11-30/request.json",
+     "record": "verification/setups/java-pr-intake-2026-11-30/setup-record.json",
+     "title": "Setup for the Java PR intake brief of 30 November 2026: 10 merged pull requests (Kafka, Lucene, Guava), both pins of each, built with their test classes run at the fix and at the parent (nine cases)",
+     "cases": [
+      {
+       "case": "lucene-16982",
+       "pullRequest": "apache/lucene#16982",
+       "inInput": false,
+       "revisions": {
+        "fix": "99cbcf1294cda8651e4eb3ebf611a3a9bdaa0eb6",
+        "parent": "a20960887bdb3fd760e04e7d60da5ce18251ae9a"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/875c3276b78f5d639f63794ef6068c5962406b1eecc70cde369442e9a0bbfd37.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        5,
+        13
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 2,
+       "what": "Fetch the 13 revisions not in this machine's mirrors from each project's own GitHub repository in the pin job, and set the batch up in two stages (pins, then tasks)",
+       "cases": []
+      },
+      {
+       "n": 5,
+       "what": "lucene-16982 at tests-run on two existing lucene/core classes, TestTimeLimitingBulkScorer and TestConstantScoreScorer, rather than at builds",
+       "cases": [
+        "lucene-16982"
+       ]
+      },
+      {
+       "n": 12,
+       "what": "JDKs: Kafka's two lines (3.9 with Gradle 8.10.2, trunk with Gradle 9.9.3) on Temurin 17.0.21+9; Lucene on 25.0.5+8 with 17, 21 and 25 as Gradle's toolchains; Guava's Maven on 25.0.5+8 with Surefire on 25 (17 for guava-8921)",
+       "cases": []
+      },
+      {
+       "n": 13,
+       "what": "Stop setup at tests-run for the nine buildable cases: each case's jars build and its named test classes run offline at both pins from the prepared bundle, and no further task is asked for",
+       "cases": [
+        "lucene-16982"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "java-pr-project-depth",
+     "request": "verification/setups/java-pr-project-depth/request.json",
+     "record": "verification/setups/java-pr-project-depth/setup-record.json",
+     "title": "Setup for the Java project-depth brief: 50 merged pull requests across 8 repositories, both pins of each, built with their landed tests run at the fix and at the parent",
+     "cases": [
+      {
+       "case": "lucene-16382",
+       "pullRequest": "apache/lucene#16382",
+       "inInput": false,
+       "revisions": {
+        "fix": "0c64c02c63d70b6addbf14bdf201dc49d85cf200",
+        "parent": "263c3a4765f031c41eab7395473b7cf677eb4d67"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/c4b2af6749fcaebfeee8b7f8acde57183e475913a8d93b771b6d050bed3108eb.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "lucene-17045",
+       "pullRequest": "apache/lucene#17045",
+       "inInput": false,
+       "revisions": {
+        "fix": "b5a4546a59645cf1d4280f84d58d4845e668c458",
+        "parent": "1a59f96fc6de143c32ac0a8c610f3d470f62d407"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/9310a956c8c31392eb8a83b2d299cae83a89faa125169a01d490d4edc005270f.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "lucene-16582",
+       "pullRequest": "apache/lucene#16582",
+       "inInput": false,
+       "revisions": {
+        "fix": "a4d32c044e06430dd9ad452cc41ff4f6550073ef",
+        "parent": "bc9adc96cc58d1e20761d961a2ab865eaede3962"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/4627640dae80fdae31027b2b134054f4328d6febcb15bf22c607957399da2c0e.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "lucene-16593",
+       "pullRequest": "apache/lucene#16593",
+       "inInput": false,
+       "revisions": {
+        "fix": "25c489a9babe1e08b76dd2a10b6d3609b0d34f39",
+        "parent": "8e3801b7655a01b4b47653e0e9c264a0f67cfeca"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/8b26a3abc9193555531258711cd150e94978dbe87e52433b7c9c043c0bd4fdb7.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "lucene-17001",
+       "pullRequest": "apache/lucene#17001",
+       "inInput": false,
+       "revisions": {
+        "fix": "a20960887bdb3fd760e04e7d60da5ce18251ae9a",
+        "parent": "cebd99d6c9455d186023f1b6824028b69a355a51"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/b6bdf4b8a6ea8c91bce7b10a47e469bc83715685df98442be249983f3bcf0391.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/0b207e4cfecfe326149701cfc4e7f81466757c656fe90aa09707258d4747e633.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        10
+       ]
+      },
+      {
+       "case": "lucene-16530",
+       "pullRequest": "apache/lucene#16530",
+       "inInput": false,
+       "revisions": {
+        "fix": "7fbd268187fbac24853291acb098f03e65233ba1",
+        "parent": "e40b4b188e1fdea79c32c4f3d27b6eb01cbc4d60"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/95dc1dc707a69171cf1db9bd3a78c3000557aad5061855a2435eda92664ba634.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "lucene-16139",
+       "pullRequest": "apache/lucene#16139",
+       "inInput": false,
+       "revisions": {
+        "fix": "81b810d73f33367e466c8d2810ee19d6fb736d53",
+        "parent": "372b1db88a5614ba3f0a927ab05e858e5087782e"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/414e24834fc0efdabc44343e449a7712ee1e8635d794a8b839636ca3d9a87e1b.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "lucene-16271",
+       "pullRequest": "apache/lucene#16271",
+       "inInput": false,
+       "revisions": {
+        "fix": "4b982fffe24f06aed4228645e705afdb1a7b2c80",
+        "parent": "8f47440d629058ae1ed85a033eeee702f2e83475"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/794433c2aef692c89c8877e7d41419ce31a5fcd4ae624728ee5d688dcfce10d5.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "lucene-17067",
+       "pullRequest": "apache/lucene#17067",
+       "inInput": false,
+       "revisions": {
+        "fix": "85db434b000b1a938f475e8eda353d532796688f",
+        "parent": "b1099362566b3c68bc7acb0d71f70ca75811566a"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/19db64a67fc56d5f7e08e640dd1b8ceb803f878920c31fbd830327f612b3e0bc.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "lucene-16989",
+       "pullRequest": "apache/lucene#16989",
+       "inInput": false,
+       "revisions": {
+        "fix": "fa859ba65f605856c39991bbb37016cf37110448",
+        "parent": "fb76d84770a876284d8b722764e18620a1f01d6d"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/34fd14cd6e6f705ccb2504c4baed90f95cc202e70b4fe7648d1b26714a6fcb48.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": [
+      {
+       "n": 3,
+       "what": "Set the batch up in two stages: the pins first, then the tasks, Gradle distributions and released candidates read from the pinned trees",
+       "cases": []
+      },
+      {
+       "n": 6,
+       "what": "Gradle builds (Lucene, Spring Framework) run each pin's own wrapper version (9.6.1 to 9.9.2, pinned and laid in the view) on JDK 25 with toolchains 17, 21 and 25, an emptied Gradle home each run, and up to 16 resolution rounds",
+       "cases": []
+      },
+      {
+       "n": 7,
+       "what": "For Lucene, write gradle.properties from gradle/template.gradle.properties with Lucene's own generator before the build, as its gradlew does",
+       "cases": []
+      },
+      {
+       "n": 10,
+       "what": "Give Lucene #17001's task 8G, 4 CPUs and 2 hours",
+       "cases": [
+        "lucene-17001"
+       ]
+      },
+      {
+       "n": 12,
+       "what": "Lucene's ten tasks make the tree's .gradle/tmp and give Gradle -Djava.io.tmpdir there (CASE_GRADLE_TMPDIR=project), as Lucene's gradlew does, and are asked again",
+       "cases": []
+      },
+      {
+       "n": 20,
+       "what": "Eleven project callers use additional same-revision runtime exports. Thirty use the original landed-test artifacts directly. The separate source projections keep upstream build stops attached.",
+       "cases": []
+      }
+     ]
+    },
+    {
+     "batch": "vf097-replays",
+     "request": "verification/setups/vf097-replays/request.json",
+     "record": "verification/setups/vf097-replays/setup-record.json",
+     "title": "VF-097's original cases, replayed through the task template with no hand settings",
+     "cases": [
+      {
+       "case": "lucene-16382",
+       "pullRequest": "apache/lucene#16382",
+       "inInput": false,
+       "revisions": {
+        "fix": "0c64c02c63d70b6addbf14bdf201dc49d85cf200",
+        "parent": "263c3a4765f031c41eab7395473b7cf677eb4d67"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/9a3b6ff990028d6564073ec0d1494d568deb760f50dd652445d40859c0084e8c.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    }
+   ],
+   "profile": "jobs/profiles/apache/lucene.json",
+   "results": [
+    {
+     "page": "llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief-results.md",
+     "pullRequests": [
+      16982
+     ],
+     "inInput": []
+    },
+    {
+     "page": "llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief-results.md",
+     "pullRequests": [
+      16982
+     ],
+     "inInput": []
+    },
+    {
+     "page": "llm-dlc/loops/java-pr-intake-2026-11-30-brief-results.md",
+     "pullRequests": [
+      16982
+     ],
+     "inInput": []
+    },
+    {
+     "page": "llm-dlc/loops/java-pr-project-depth-brief-results.md",
+     "pullRequests": [
+      16139,
+      16271,
+      16382,
+      16530,
+      16582,
+      16593,
+      16989,
+      17001,
+      17045,
+      17067
+     ],
+     "inInput": []
+    },
+    {
+     "page": "llm-dlc/loops/organic-java-merged-pr-links-brief-results.md",
+     "pullRequests": [
+      14732
+     ],
+     "inInput": []
+    }
+   ],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  },
+  {
+   "repository": "apache/ratis",
+   "cases": [
+    {
+     "case": "apache/ratis#1617",
+     "repository": "apache/ratis",
+     "number": 1617,
+     "url": "https://github.com/apache/ratis/pull/1617",
+     "before": "456f1ea49c39d2e0eda4358d50bec38b996b1e12",
+     "after": "68d21674cc35df1078467ad19fe0975baa55b8cd",
+     "pinsFrom": "verification/setups/concurrency-transfer-10/request.json",
+     "mirror": "ratis.git",
+     "changed": {
+      "production": [
+       "ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java"
+      ],
+      "tests": [],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [],
+   "projects": [],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "x3-ratis-1617",
+       "pullRequest": "apache/ratis#1617",
+       "inInput": true,
+       "revisions": {
+        "parent": "456f1ea49c39d2e0eda4358d50bec38b996b1e12",
+        "fix": "68d21674cc35df1078467ad19fe0975baa55b8cd"
+       },
+       "ready": [
+        {
+         "task": "released inputs",
+         "level": "released-input",
+         "receipt": null
+        },
+        {
+         "task": "released inputs",
+         "level": "released-input",
+         "receipt": null
+        }
+       ],
+       "withheld": [
+        {
+         "task": "landed-tests",
+         "stage": "consumer",
+         "outcome": "undiagnosed",
+         "why": "step fix exited 1 offline and named nothing it lacks: {\"mode\": \"build-only\", \"said\": \"the landing changed no test class\", \"why\": \"absent\"}, \"profile\": [], \"runtime\": {}}, \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [], \"reports\": 0, \"revision\": \"456f1ea49c39d2e0eda4358d50bec38b996b1\u2026"
+        }
+       ],
+       "judgments": [
+        10,
+        13,
+        18,
+        19
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 3,
+       "what": "Five sources (pulsar, hadoop, vert.x, flink, ratis) have no mirror on this machine and the five that do are shallow and lack most pins: pinNetwork fetch lets the pin job clone or fetch each from its GitHub URL. github.com/eclipse-vertx is not on the machine's list; it is named anyway as Vert.x's ow\u2026",
+       "cases": []
+      },
+      {
+       "n": 10,
+       "what": "Accept the template's builds level for Ratis (one production file changed, no test class), and name no upstream test class in its place.",
+       "cases": [
+        "x3-ratis-1617"
+       ]
+      },
+      {
+       "n": 13,
+       "what": "Leave Flink (x1-flink-29386) and Ratis (x3-ratis-1617) withheld, with no setting, no change to their build files and no fallback, and report that each needs the Maven its own wrapper names (3.9.16), which this machine does not hold.",
+       "cases": [
+        "x3-ratis-1617"
+       ]
+      },
+      {
+       "n": 18,
+       "what": "Flink (x1-flink-29386) and Ratis (x3-ratis-1617) stay withheld as builds of their pins, for the reason J13 gave: Maven 3.10.0, this machine's only Maven and the one the template gives every Maven case, fails reading both projects (Flink: a duplicate maven-dependency-plugin declaration in flink-pyth\u2026",
+       "cases": [
+        "x3-ratis-1617"
+       ]
+      },
+      {
+       "n": 19,
+       "what": "x3-ratis-1617: Accept the released input org.apache.ratis:ratis-server,ratis-common:3.3.1 (job 20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276, matched) as the parent side of X3 only, with 3.3.0 (also matched) as the second choice. It is a released input, not a build of parent 45\u2026",
+       "cases": [
+        "x3-ratis-1617"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  },
+  {
+   "repository": "resilience4j/resilience4j",
+   "cases": [
+    {
+     "case": "resilience4j/resilience4j#2506",
+     "repository": "resilience4j/resilience4j",
+     "number": 2506,
+     "url": "https://github.com/resilience4j/resilience4j/pull/2506",
+     "before": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+     "after": "7e3ab5252ed380b596e25240f19376a4435570b8",
+     "pinsFrom": "verification/setups/concurrency-transfer-10/request.json",
+     "mirror": "resilience4j.git",
+     "changed": {
+      "production": [
+       "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/Bulkhead.java",
+       "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/BulkheadConfig.java",
+       "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/internal/SchedulerFactory.java",
+       "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.java",
+       "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/BulkheadOperator.java",
+       "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/FluxBulkhead.java",
+       "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/MonoBulkhead.java",
+       "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/PermissionAwaitingSubscription.java"
+      ],
+      "tests": [
+       "resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/BulkheadTest.java",
+       "resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/internal/SemaphoreBulkheadTest.java",
+       "resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/BulkheadOperatorQueueingTest.java",
+       "resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/FluxBulkheadTest.java",
+       "resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/MonoBulkheadTest.java"
+      ],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "582",
+     "folder": "examples/582-resilience-async-stop-event",
+     "title": "A retry interval of zero and a negative stopping interval have different outcomes",
+     "symbol": "Retry.decorateCompletionStage",
+     "url": "https://github.com/resilience4j/resilience4j/pull/2067",
+     "revisions": {
+      "parent": "12f66a31d7b4619ed0ffd1fddee9da683c41b9b7",
+      "fix": "a1a4acb85c83dbd1b1a67cd97dac994fb8bb034c"
+     },
+     "tags": [
+      "pull-request-review",
+      "resilience",
+      "stale-messages"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "583",
+     "folder": "examples/583-feign-lambda-fallback",
+     "title": "Invoke a lambda fallback supplied by a Feign fallback factory",
+     "symbol": "Resilience4jFeign.builder",
+     "url": "https://github.com/resilience4j/resilience4j/pull/1999",
+     "revisions": {
+      "parent": "e328decc50954d70420359acea78491fce539d20",
+      "fix": "17dc97b1c8e472e1c295f112b8b761298cd1321a"
+     },
+     "tags": [
+      "exceptions",
+      "pull-request-review",
+      "resilience"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "resilience4j/resilience4j#2507",
+     "number": 2507,
+     "folder": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779",
+     "title": "Fix ThreadPoolBulkheadConfig.from() mutating base config",
+     "before": "158b64c235ecec44791923e4155d7e74e1217c30",
+     "after": "cec580d01b3fc33dcb501043463f18ca881b9779",
+     "stoppedAt": null,
+     "review": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-resilience4j-2507-4668470137f7/request.json",
+      "case": "pr-2507",
+      "record": "verification/setups/pr-resilience4j-2507-4668470137f7/setup-record.json"
+     },
+     "entry": "Give each history a fresh base made with ThreadPoolBulkheadConfig.custom().maxThreadPoolSize(4).coreThreadPoolSize(2).queueCapacity(10).keepAliveDuration(Duration.ofSeconds(30)).writableStackTraceEnabled(false).rejectedExecutionHandler(H).contextPropagator(A).build(). H is one caller-owned ThreadPoolExecutor.DiscardPolicy. A, B, C and D are four distinct caller-owned no-op ContextPropagator<Object> instances. Use the instance varargs overload throughout. Retain H and the four references across all calls within the history. 10[ABC] means getQueueCapacity() == 10 and getContextPropagator() contains exactly the objects A, B, C in that index order, compared by ==. Take value snapshots at each read. For every readable config also require getMaxThreadPoolSize() == 4, getCoreThreadPoolSize() == 2 (except for the explicitly recorded invalid state), getKeepAliveDuration().equals(Duration.ofSeconds(30)), !isWritableStackTraceEnabled(), and getRejectedExecutionHandler() == H. same compares base and child with ==. distinct compares the second result to the base in the failed-derivation history. IAE means java.lang.IllegalArgumentException at build().",
+     "asset": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/public",
+     "runs": [
+      "20261203-224308-pr-resilience4j-2507-review-8bedd101"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "resilience4j/resilience4j#2510",
+     "number": 2510,
+     "folder": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30",
+     "title": "Issue #2299: Fixed missing Timer metrics in Prometheus",
+     "before": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+     "after": "158b64c235ecec44791923e4155d7e74e1217c30",
+     "stoppedAt": null,
+     "review": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-resilience4j-2510-508c5babb80c/request.json",
+      "case": "pr-2510",
+      "record": "verification/setups/pr-resilience4j-2510-508c5babb80c/setup-record.json"
+     },
+     "entry": "For each runtime history use a fresh PrometheusMeterRegistry(PrometheusConfig.DEFAULT) with a nonthrowing registration-failure recorder. Timer.of(\"backendA\", registry) times S = executeSupplier(() -> token) and F = executeSupplier(() -> { throw failure; }), with one retained Object and one retained IllegalStateException. Check identity before scraping after every completion. Read every resilience4j_timer_calls_seconds_count for backendA. Brackets in expected returns list all count lines in successful, failed reporting slots, independent of text line positions. Check label keys in the emitted order (kind,name or failure,kind,name), name=backendA and exact kind, failure value and count. Keep absence of a series distinct from a zero count, and absence of the failure key distinct from an empty value. Record callback ID and reason, normalized to kind and key mismatch. Close the registry at the end of each history. For q4 register onStart, onSuccess and onFailure listeners and compare the ordered event prefixes and the counts captured inside each terminal callback to the snapshots immediately after the corresponding calls.",
+     "asset": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/public",
+     "runs": [],
+     "assessments": [],
+     "inInput": false
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "x4-resilience4j-2506",
+       "pullRequest": "resilience4j/resilience4j#2506",
+       "inInput": true,
+       "revisions": {
+        "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+        "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        4
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 3,
+       "what": "Five sources (pulsar, hadoop, vert.x, flink, ratis) have no mirror on this machine and the five that do are shallow and lack most pins: pinNetwork fetch lets the pin job clone or fetch each from its GitHub URL. github.com/eclipse-vertx is not on the machine's list; it is named anyway as Vert.x's ow\u2026",
+       "cases": []
+      },
+      {
+       "n": 4,
+       "what": "Run the landed-tests build on JDK 21 (template option jdk: 21) rather than the template's Gradle default of 25.",
+       "cases": [
+        "x4-resilience4j-2506"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "pr-resilience4j-2507-4668470137f7",
+     "request": "verification/setups/pr-resilience4j-2507-4668470137f7/request.json",
+     "record": "verification/setups/pr-resilience4j-2507-4668470137f7/setup-record.json",
+     "title": "Fix ThreadPoolBulkheadConfig.from() mutating base config",
+     "cases": [
+      {
+       "case": "pr-2507",
+       "pullRequest": "resilience4j/resilience4j#2507",
+       "inInput": false,
+       "revisions": {
+        "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+        "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "The request's mirror path corrected to the bare mirror this machine holds, ~/.cache/in-the-loop/git-mirrors/resilience4j.git; the pin job brings both pins into it from github.com/resilience4j (an allowed source)",
+       "cases": [
+        "pr-2507"
+       ]
+      },
+      {
+       "n": 2,
+       "what": "One task from the template landed-tests with runtime: true, at tests-run, for the routing subject subject-af0190bfc1b8 (shipped-runtime); the scope row subject-c40c0dab7f39 (repository test, pinned source) gets no task",
+       "cases": [
+        "pr-2507"
+       ]
+      },
+      {
+       "n": 3,
+       "what": "Resolve from this machine's S-batch mirror first, then Maven Central and the Gradle plugin portal, behind a Gradle door",
+       "cases": [
+        "pr-2507"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "Run the landed-tests build on JDK 21 (template option jdk: 21) instead of the template's Gradle default of 25.",
+       "cases": [
+        "pr-2507"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "The landed-tests receipt 426c29e0afc4 at tests-run is enough setup for claims .1-.7: the domain agent's Java 21 observer takes each pin's class path from the receipt (python3 jobs/classpath.py write 426c29e0afc4 --module resilience4j-bulkhead), which holds the pin's own resilience4j-bulkhead jar, i\u2026",
+       "cases": [
+        "pr-2507"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "pr-resilience4j-2510-508c5babb80c",
+     "request": "verification/setups/pr-resilience4j-2510-508c5babb80c/request.json",
+     "record": "verification/setups/pr-resilience4j-2510-508c5babb80c/setup-record.json",
+     "title": "Issue #2299: Fixed missing Timer metrics in Prometheus",
+     "cases": [
+      {
+       "case": "pr-2510",
+       "pullRequest": "resilience4j/resilience4j#2510",
+       "inInput": false,
+       "revisions": {
+        "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+        "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467.json"
+        },
+        {
+         "task": "micrometer-configurations",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "The build runs on JDK 21 (template option jdk: 21), not the template's default JDK 25 for a Gradle build that names no daemon JVM or toolchain.",
+       "cases": [
+        "pr-2510"
+       ]
+      },
+      {
+       "n": 2,
+       "what": "Beside the template's landed-tests task (with the runtime closure of resilience4j-micrometer), a hand-written task micrometer-configurations (level builds; configurations.py and configurations.gradle in this folder) records, per pin, the ordered artifacts of :resilience4j-micrometer's unmodified te\u2026",
+       "cases": [
+        "pr-2510"
+       ]
+      },
+      {
+       "n": 3,
+       "what": "The template case takes parentFailures: allowed. At the parent, the landed-tests step records its own copies of the three changed config tests failing (CircuitBreakerConfigTest.testToString, HedgeConfigTest.configToString and shouldInitializeFromOtherConfig, TimeLimiterConfigTest.configToString: 16\u2026",
+       "cases": [
+        "pr-2510"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "The template case skips the three changed config test classes (skipTests: CircuitBreakerConfigTest, HedgeConfigTest, TimeLimiterConfigTest) and no longer takes parentFailures. The fix runs TimerPrometheusTest, the one landed test class a row of the brief rests on; the parent, which holds no TimerPr\u2026",
+       "cases": [
+        "pr-2510"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "The two ready receipts are enough for the brief's seven rows: landed-tests (765c7612, tests-run) for rows 1-5, micrometer-configurations (e8fb55f9, builds) for rows 6-7; no further task is asked. The repository-test subject is a pinned-source read and needs no task.",
+       "cases": [
+        "pr-2510"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}

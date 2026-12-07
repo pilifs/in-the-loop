@@ -73,6 +73,38 @@ class ProjectComparison(unittest.TestCase):
                 self.assertEqual(runtime_jdk.home("21"), tmp)
                 self.assertIsNone(runtime_jdk.home("17"))
 
+    def test_a_setup_whose_asked_task_is_ready_is_reused_before_one_with_only_a_fallback(self):
+        pair = {"url": URL.lower(), "before": A, "after": B}
+        asked = {"case": "library-17", "pullRequest": URL, "revisions": {"parent": A, "fix": B}, "task": "landed-tests"}
+        fallback = {"case": "library-17", "task": "released inputs", "level": "released-input"}
+        built = {"case": "library-17", "task": "landed-tests", "level": "builds"}
+
+        def chosen(records):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                for name, ready in records.items():
+                    project_evidence.write(root / "verification/setups" / name / "setup-record.json",
+                                           {"asked": [asked, {**asked, "task": "released inputs", "pullRequest": None}],
+                                            "ready": ready})
+                got = project_pr.setup_request(root, pair)
+                return Path(got["request"]).parent.name, got["case"], got["created"]
+
+        # The batch that sorts first has the build withheld and a released input ready; the later setup built it.
+        self.assertEqual(chosen({"a-batch": [fallback], "b-again": [built]}), ("b-again", "library-17", False))
+        # With nothing better on record, the setup that has only the fallback is reused as before.
+        self.assertEqual(chosen({"a-batch": [fallback]}), ("a-batch", "library-17", False))
+        # Among setups that each built the asked task, the first by name.
+        self.assertEqual(chosen({"a-batch": [fallback, built], "b-again": [built]}), ("a-batch", "library-17", False))
+        # Another case's ready row is no reason to reuse a setup.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project_evidence.write(root / "verification/setups/a-batch/setup-record.json",
+                                   {"asked": [asked], "ready": [{**built, "case": "library-18"}]})
+            got = project_pr.setup_request(root, {**pair, "entry": "pr-library-17-0001", "title": "t",
+                                                  "submittedAt": "2026-12-07T22:00:00+00:00"})
+            self.assertTrue(got["created"])
+            self.assertEqual(got["request"], "verification/setups/pr-library-17-0001/request.json")
+
     def test_supplemental_setup_checks_both_revision_locks(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

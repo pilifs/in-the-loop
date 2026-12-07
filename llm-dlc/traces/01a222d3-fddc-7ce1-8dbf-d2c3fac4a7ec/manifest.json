@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T22:23:13.503Z",
-  "duration_seconds": 801443,
+  "ended": "2026-12-07T22:24:56.689Z",
+  "duration_seconds": 801547,
   "stats": {
     "turns": 76,
-    "api_calls": 2936,
-    "tool_calls": 5958,
+    "api_calls": 2945,
+    "tool_calls": 5981,
     "tool_errors": 163,
     "compactions": 8,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7989337,
-      "output_tokens": 1332798,
-      "cache_read_input_tokens": 895388928,
+      "input_tokens": 7993653,
+      "output_tokens": 1335138,
+      "cache_read_input_tokens": 896753024,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3073,
-    "exec": 2709,
-    "wait": 111,
+    "Bash": 3086,
+    "exec": 2718,
+    "wait": 112,
     "apply_patch": 41,
     "sleep": 10,
     "followup_task": 4,
@@ -188,24 +188,24 @@
     {
       "index": 8,
       "started": "2026-12-07T22:15:00.241Z",
-      "ended": "2026-12-07T22:23:13.503Z",
+      "ended": "2026-12-07T22:24:56.689Z",
       "turns": 0,
-      "api_calls": 58,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 105692,
-        "output_tokens": 18274,
-        "cache_read_input_tokens": 5762176,
+        "input_tokens": 110008,
+        "output_tokens": 20614,
+        "cache_read_input_tokens": 7126272,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 133503
+      "peak_context_tokens": 139400
     }
   ],
   "log": {
-    "sha256": "000516a420be4ad7dbbe31b88bf953e717715c452878077fc48063bd7525f778",
-    "bytes": 49131105,
-    "lines": 22210,
-    "gzip_bytes": 9439618,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/000516a420be4ad7dbbe31b88bf953e717715c452878077fc48063bd7525f778.jsonl.gz"
+    "sha256": "9aa7c496a7c1d90f2aa9d05b349a871b121045f85639998e157d88c450e06059",
+    "bytes": 49209317,
+    "lines": 22285,
+    "gzip_bytes": 9451155,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/9aa7c496a7c1d90f2aa9d05b349a871b121045f85639998e157d88c450e06059.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5672,6 +5672,30 @@
       "summary": "Record the watcher's await-round on transfer-10's round 1",
       "body": "Commits D002 of single-in-the-loop-concurrency-transfer-10: the watcher's await-round at 22:19Z, when the parent had staged and committed round 1 (kwkvmrkr, plan bf09d2bb5e39): ten first attempts under the library frozen at 4df18de2034a, Flink and Ratis included by the user's word on the VF-128 setup.",
       "log_sha256": "000516a420be4ad7dbbe31b88bf953e717715c452878077fc48063bd7525f778"
+    },
+    {
+      "change_id": "tymlxqzwvlvpsrvqzluuwnsqwlmwpmrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate trace publishing and guarded CDN transport from sync",
+      "body": "Trace rendering, the publication gate and regeneration now share one publisher. The uploader owns immutable writes, read-back verification, withdrawals and transport credentials. The redactor still reads its protected literals independently. The promotion fixture blocks network requests and exercises the same transport binding as a live command.\n\nThe 25 workflow replays and the full scan previews of six sessions matched the previous output byte for byte. All 65 selected suites passed, including the corrected withdrawal fixture, and a separate run of the promotion and rehearsal tests passed all 46. The earlier writer's retirement is indexed and CLAUDE.md directs readers to release show.",
+      "log_sha256": "d16564e76b9b0879ad00d98c93fa2277958eff4b20e6bcc7bb8c26ac360553f4"
+    },
+    {
+      "change_id": "kwkvmrkrpsyltxnyuvnmknkovsnwxlvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the concurrency transfer study and stage its round 1",
+      "body": "The brief asks how many of six concurrency properties from six unfamiliar Java projects the concurrency library, frozen as this campaign found it, establishes on the merged bytecode, with four further cases to show where it ends. This commit fixes what the answer is measured against, before any case has a plan, a job or a result, and declares the round that makes the ten first attempts. Nothing ran.\n\nverification/experiments/concurrency-transfer-10/registration.md freezes the library at commit 4df18de2034a (three folders by their git trees, six publishers by their digests, repeated as data in frozen-baseline.json with a check that is empty today), lists the seven routes with their bounds and what the library left open against the cards each gap touches, and sets how a result is counted: a core transfer needs exhaustive coverage of the original merged bytecode and a control that shows the wrong answer; parent witnesses, stretch results, the Pulsar induction and the Vert.x memory-model row are counted apart; the bar is 4 of 6 core, one stretch property and one replayed parent counterexample. It also says when a case stops and that a case writes only its own folder. cards/ holds one hint a case: pins, what is prepared and by which receipt, the property on each revision with the call that observes it, the controls and what counts. All ten pass case_material.py check.\n\nRound 1 (llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/declaration.json, plan bf09d2bb5e39) is ten positions, one a pull request, pinned to the brief's commits, each under the line as it stands with its card and the registration as hints. No shared write is declared: a shared repair is chosen only after the seal. rounds.py check validates it and brief_queue.py delegate staged it.\n\nOne change to shared workflow code, none to proof semantics: setup_request in llm-dlc/tools/project_pr.py now takes, among the setups that asked for a pull request's exact pair, one in which the asked task is itself ready before one that has only another task of the case ready. Ratis #1617 had been asked for twice: the first setup by name held its build withheld beside the parent's released jars, and the second (VF-128, merged at 818fc53597) built both pins on the Maven its wrapper names, so the case would have started on a setup with nothing built. Verified by a new unit test of the three orders, and on the real records: Ratis and Flink take vf128-wrapper-readiness and the other eight keep concurrency-transfer-10. test_costs.py run --changed: 66 of 66 test files passed.\n\nA decision the user may overturn before the round is released: Flink and Ratis are in round 1 with the other eight, on that second setup. The watcher's record of the earlier stop (D001) left open whether they return to this brief. They are included because their setup was ready before the round was declared and a first attempt made after a shared repair would no longer be against the frozen library. An earlier turn's own Maven-wrapper change duplicated VF-128 and was never committed.\n\nRound 1 now waits for the watcher's word await-round. The results page (llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md) says no case has a result yet.",
+      "log_sha256": "9aa7c496a7c1d90f2aa9d05b349a871b121045f85639998e157d88c450e06059"
+    },
+    {
+      "change_id": "rsvptvuqmytmwouytrvqvpkswklwzvov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10 into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10 (session 2dca147d-9441-4ae8-ae79-418de6a68614) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "9aa7c496a7c1d90f2aa9d05b349a871b121045f85639998e157d88c450e06059"
     }
   ],
   "logs": {
@@ -6485,6 +6509,12 @@
       "gzip_bytes": 5223790,
       "url": null
     },
+    "9aa7c496a7c1d90f2aa9d05b349a871b121045f85639998e157d88c450e06059": {
+      "bytes": 49209317,
+      "lines": 22285,
+      "gzip_bytes": 9451155,
+      "url": null
+    },
     "9b1c3dfa998720427cdf3c86dd4a12c8225132b311c53d87b1028267567461ca": {
       "bytes": 45811018,
       "lines": 20938,
@@ -6837,6 +6867,12 @@
       "bytes": 26798617,
       "lines": 11187,
       "gzip_bytes": 5409805,
+      "url": null
+    },
+    "d16564e76b9b0879ad00d98c93fa2277958eff4b20e6bcc7bb8c26ac360553f4": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "d1fe125e9fcf3278611f6c7cfff51f8e34955f2d8b38f1dcff5adb3282ca092e": {
