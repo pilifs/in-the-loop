@@ -52,7 +52,14 @@
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/chrome-for-testing.apparmor",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/mcp_smoke.py",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/spring-setup-watch.md",
+    "llm-dlc/loops/domain-prompt-aspirational-product.md",
+    "llm-dlc/loops/domain-prompt-promotion-design.md",
+    "llm-dlc/loops/guided-java-pr-calibration-10-brief.md",
+    "llm-dlc/loops/product-planning-handoff.md",
+    "llm-dlc/loops/product-planning-template.md",
+    "llm-dlc/loops/verification-intake-fast-follow-10-brief.md",
     "verification/findings.md",
+    "verification/vf-061/README.md",
     "~/.cache/in-the-loop/advisor/agent-started-runs-writeup.md",
     "~/.cache/in-the-loop/advisor/brief-generation-quality-takeaway.md",
     "~/.cache/in-the-loop/advisor/domain-prompt-scaffold-first.md",
@@ -111,14 +118,6 @@
     "~/code/in-the-loop-adopt-logs-sandbox/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-adopt-logs-sandbox/llm-dlc/tools/agent_client.py",
     "~/code/in-the-loop-adopt-logs-sandbox/llm-dlc/tools/sync.py",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/domain-prompt-aspirational-product.md",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/domain-prompt-promotion-design.md",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/guided-java-pr-calibration-10-brief.md",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/product-planning-handoff.md",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/product-planning-template.md",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/verification-intake-fast-follow-10-brief.md",
-    "~/code/in-the-loop-advisor-notes/verification/findings.md",
-    "~/code/in-the-loop-advisor-notes/verification/vf-061/README.md",
     "~/code/in-the-loop-brief-generation/llm-dlc/loops/brief-generation-template.md",
     "~/code/in-the-loop-brief-queue/.claude/skills/single-agent-run/SKILL.md",
     "~/code/in-the-loop-brief-queue/lib/README.md",
@@ -138,6 +137,7 @@
     "~/code/in-the-loop-codex-apps/llm-dlc/tools/agent_client.py",
     "~/code/in-the-loop-project-structure/examples/tools/targets/README.md",
     "~/code/in-the-loop-setup-phase/llm-dlc/loops/setup-agent-template.md",
+    "~/code/in-the-loop/verification/findings.md",
     "~/code/scripts/analysis/guided-java-pr-calibration-10-brief.md",
     "~/code/scripts/analysis/in-the-loop-forked-proving-sessions-brief.md",
     "~/code/scripts/analysis/in-the-loop-merge-intake-fast-follow-brief.md",
@@ -32480,30 +32480,6 @@
       "summary": "Point promotion-log-throughput at the services refactor step 3 extracted",
       "body": "At the user's word (2026-12-07), section 0 of in-the-loop-promotion-log-throughput gains one item. The parallel publisher builds on served_logs.py (served-log fetching and digest verification), git_objects.py (the batched Git object reader) and trace_store.py (manifests and upload receipts), and extends them rather than writing a second implementation. The uploader is moved out of sync.py first, as a pure move gated by the replays, if the publisher needs it. Dependencies are bound as sync_interfaces.py does: a declared Protocol and a builder tested against it, never the sync module. The source in ~/code/scripts/analysis/ has the same text.",
       "log_sha256": "6f0e041a33ec1a9b3c9bb1c7d2332c7884222665dac73488a919030be6058472"
-    },
-    {
-      "change_id": "uulqklruptkwpkvomzzqqyvnztkkmnor",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Number the findings the landing brought",
-      "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-concurrency-library-resume is VF-127. The ids were rewritten in 1 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
-      "log_sha256": "6f0e041a33ec1a9b3c9bb1c7d2332c7884222665dac73488a919030be6058472"
-    },
-    {
-      "change_id": "vtlpxlknmpvxqpmnvtpztnuptozylmrn",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the brief queue's handover",
-      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
-      "log_sha256": "6f0e041a33ec1a9b3c9bb1c7d2332c7884222665dac73488a919030be6058472"
-    },
-    {
-      "change_id": "qttqskstqulxwkmsoryyymrrqnntznxq",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record verification results for 1 job(s)",
-      "body": "Outputs applied for 1 of the 1 job(s). 20261206-023956-concurrency-transfer-pin-0bb26033: passed: 1 passed step(s) in 3.6s, peak 1.4 GiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
-      "log_sha256": "6f0e041a33ec1a9b3c9bb1c7d2332c7884222665dac73488a919030be6058472"
     }
   ],
   "logs": {
@@ -33145,9 +33121,9 @@
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/22e5fae288e8c630939384d70f5de9dc4bf0686fbdf0778ffb5938eff1fbb4f1.jsonl.gz"
     },
     "22f617781ad141ee2f200793e93baae466a910cf18eddbc8a1df18f5c413122a": {
-      "bytes": 123809509,
-      "lines": 60137,
-      "gzip_bytes": 21014099,
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "230b3de5107c5d31b77e4c002f060263998b95ee987a7439d328573dd1cc560a": {
