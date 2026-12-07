@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T08:06:41.095Z",
-  "duration_seconds": 1711738,
+  "ended": "2026-12-07T08:25:48.452Z",
+  "duration_seconds": 1712885,
   "stats": {
     "turns": 626,
-    "api_calls": 6816,
-    "tool_calls": 5943,
+    "api_calls": 6819,
+    "tool_calls": 5945,
     "tool_errors": 49,
     "compactions": 22,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 115923,
-      "output_tokens": 4415458,
-      "cache_read_input_tokens": 2300603764,
-      "cache_creation_input_tokens": 13362434
+      "input_tokens": 115931,
+      "output_tokens": 4416653,
+      "cache_read_input_tokens": 2301894555,
+      "cache_creation_input_tokens": 13365665
     }
   },
   "tools": {
-    "Bash": 5290,
+    "Bash": 5292,
     "SendMessage": 247,
     "Edit": 114,
     "Read": 79,
@@ -466,24 +466,24 @@
     {
       "index": 22,
       "started": "2026-12-06T12:27:25.093Z",
-      "ended": "2026-12-07T08:06:41.095Z",
+      "ended": "2026-12-07T08:25:48.452Z",
       "turns": 15,
-      "api_calls": 261,
+      "api_calls": 264,
       "usage": {
-        "input_tokens": 670,
-        "output_tokens": 175775,
-        "cache_read_input_tokens": 78408525,
-        "cache_creation_input_tokens": 411478
+        "input_tokens": 678,
+        "output_tokens": 176970,
+        "cache_read_input_tokens": 79699316,
+        "cache_creation_input_tokens": 414709
       },
-      "peak_context_tokens": 429232
+      "peak_context_tokens": 432463
     }
   ],
   "log": {
-    "sha256": "cf708d248389b3ef63fe76e551c1355847261636e3940392ba52216831639ec6",
-    "bytes": 119449017,
-    "lines": 58076,
-    "gzip_bytes": 20221468,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/cf708d248389b3ef63fe76e551c1355847261636e3940392ba52216831639ec6.jsonl.gz"
+    "sha256": "c76d1401864d2c8138962003a097ba988b1df1bef0f50318678e1bdaa2dfeea0",
+    "bytes": 119481544,
+    "lines": 58093,
+    "gzip_bytes": 20226102,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/c76d1401864d2c8138962003a097ba988b1df1bef0f50318678e1bdaa2dfeea0.jsonl.gz"
   },
   "subagents": [
     {
@@ -31473,6 +31473,14 @@
       "log_sha256": "3958461fa01b3a10aa97f642c930f27ee388630450ebd81180c4f6dcac2250f5"
     },
     {
+      "change_id": "ntoooswkrxqyouptzuzqkqlqllprvqpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up pr-jackson-core-1825-e08e8f2d47ce-brief from the existing project request",
+      "body": "The setup phase of the Jackson Core #1825 two-release brief (assessment pool-link-coverage-6) reuses the project setup request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json, case pr-1825, and its offline receipts, as the brief and its comparison (setup.created: false) name. No job was submitted and nothing in the request's folder changed. check accepts the request; expand reads it for pool-link-coverage-6, changes nothing and finds no plan task missing; the brief's routing file is byte-identical (476bf4a1) to the one the request records. The caller-runtime receipt still names both original JARs (parent 81dd264f, fix f24ef139) and the pinned Temurin 21.0.13+9 tree, and readiness.py entries checks all three receipts' lists on this machine. setup.py record --into wrote the page's Setup record: 3 tasks asked, 3 ready (caller-runtime at builds, landed-tests at tests-run with 24 tests, rebuilt-inputs at builds), none withheld, plan complete, exit 0.",
+      "log_sha256": "c76d1401864d2c8138962003a097ba988b1df1bef0f50318678e1bdaa2dfeea0"
+    },
+    {
       "change_id": "xqrmpvpyvplvtklrvkvwsrlmluzwxkzp",
       "commit_id": null,
       "immutable": false,
@@ -31487,6 +31495,30 @@
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1825-e08e8f2d47ce-brief-setup finished its pinned setup phase.",
       "log_sha256": "cf708d248389b3ef63fe76e551c1355847261636e3940392ba52216831639ec6"
+    },
+    {
+      "change_id": "srkvsmyyxrwkwlwrourtmxsnknwtylzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-jackson-core-1825-e08e8f2d47ce-brief into its brief",
+      "body": "The setup run pr-jackson-core-1825-e08e8f2d47ce-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/pr-jackson-core-1825-e08e8f2d47ce-brief.md and ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/pr-jackson-core-1825-e08e8f2d47ce-brief.md, for the domain agent.",
+      "log_sha256": "c76d1401864d2c8138962003a097ba988b1df1bef0f50318678e1bdaa2dfeea0"
+    },
+    {
+      "change_id": "mqptmqtwpzmpoxmmxpltvwlktrvqszzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-e08e8f2d47ce-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "c76d1401864d2c8138962003a097ba988b1df1bef0f50318678e1bdaa2dfeea0"
+    },
+    {
+      "change_id": "kspmqrowquvsxwwmpuusomnstvowmurv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-065001-pr-jackson-core-1825-review-ca2f0c2f: passed: 1 passed step(s) in 1m13s, peak 974.1 MiB (estimated 3m00s, 3.0 GiB); 15 output file(s) changed Applied 15 output(s). Collected by the watcher of the pr-jackson-core-1825-e08e8f2d47ce-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "c76d1401864d2c8138962003a097ba988b1df1bef0f50318678e1bdaa2dfeea0"
     }
   ],
   "logs": {
@@ -35866,6 +35898,12 @@
       "lines": 22991,
       "gzip_bytes": 8308692,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/c723d46a8d42e05c0aaef76e4d37a6cd4079b25531158f5f27653f4e96bd31b6.jsonl.gz"
+    },
+    "c76d1401864d2c8138962003a097ba988b1df1bef0f50318678e1bdaa2dfeea0": {
+      "bytes": 119481544,
+      "lines": 58093,
+      "gzip_bytes": 20226102,
+      "url": null
     },
     "c7a6e7cc33275e7e101487d5e74b97ac6a6027e3bf8a3238696f56098a97f5a6": {
       "bytes": 90621892,
