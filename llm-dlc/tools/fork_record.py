@@ -70,6 +70,8 @@ Paths in a record are relative to the repository. Standard library and this fold
 """
 from __future__ import annotations
 
+import run_record
+
 import argparse
 import contextlib
 import fcntl
@@ -456,9 +458,8 @@ class _Records:
         if not name:
             return {}
         if name not in self._runs:
-            import single_run
             try:
-                self._runs[name] = single_run.Run(self.home, name).read()
+                self._runs[name] = run_record.Run(self.home, name).read()
             except Exception:  # noqa: BLE001: a run with no record here has none
                 self._runs[name] = {}
         return self._runs[name]

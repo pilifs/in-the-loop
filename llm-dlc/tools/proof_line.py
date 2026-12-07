@@ -1,6 +1,8 @@
 """Bounded dispatch for the contiguous Proof Workflow entries at the head of the watcher's queue."""
 from __future__ import annotations
 
+import run_record
+
 import contextlib
 import hashlib
 import json
@@ -1270,8 +1272,7 @@ def run_spent(root, run):
     "turns", "unknownTurns"}, or None while no turn of it is on record. A run from before that record has its
     cycles' costs alone, where the watcher was asked about a cycle."""
     import session_costs
-    import single_run
-    state = single_run.Run(Path(root), run)
+    state = run_record.Run(Path(root), run)
     said = session_costs.spent(state.dir)
     if said:
         return {"cents": said["cents"], "turns": said["turns"], "unknownTurns": said["unknownTurns"], "basis": "the run's turns",
@@ -1313,8 +1314,7 @@ class HostBudget:
         return run_spent(self.root, run)
 
     def legs(self, run):
-        import single_run
-        return len(single_run.Run(self.root, run).read().get("legs", []))
+        return len(run_record.Run(self.root, run).read().get("legs", []))
 
     # The states of a job (jobs/lifecycle.py) that still move by themselves: the phase that submitted it waits.
     # A job that is blocked, held, unschedulable or invalid will not start as things are, and one that is collected
@@ -1354,9 +1354,8 @@ class HostBudget:
     def workspace_head(self, run):
         """The commit the run's workspace stands on, where its jobs are committed; None when the run names no
         workspace or the workspace is gone (a landed run's). Raises when jj cannot say."""
-        import single_run
         import subprocess
-        workspace = single_run.Run(self.root, run).read().get("workspace")
+        workspace = run_record.Run(self.root, run).read().get("workspace")
         if not workspace or not (self.root / ".jj").exists():
             return None
         known = subprocess.run(["jj", "--ignore-working-copy", "workspace", "list", "-T", 'name ++ "\n"'], cwd=self.root,

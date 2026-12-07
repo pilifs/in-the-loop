@@ -90,6 +90,8 @@ Standard library only.
 """
 from __future__ import annotations
 
+import run_record
+
 import argparse
 import hashlib
 import json
@@ -321,13 +323,12 @@ def hidden(root: Path, entry: dict) -> dict | None:
 def own_sessions(root: Path, runs: set[str]) -> set[str]:
     """The sessions of these runs, as their records name them (a run that has not started has none yet), and for a
     Codex run the thread its session is bound to, which is what its trace folder is named for."""
-    import single_run
     out = set()
     for run in runs:
         try:
-            record = single_run.Run(root, run).read()
-            out.update(s for s in (record.get("session"), single_run.thread_named(record)) if s)
-        except (single_run.Problem, OSError, ValueError, TypeError, AttributeError):
+            record = run_record.Run(root, run).read()
+            out.update(s for s in (record.get("session"), run_record.thread_named(record)) if s)
+        except (run_record.Problem, OSError, ValueError, TypeError, AttributeError):
             continue
     return out
 
