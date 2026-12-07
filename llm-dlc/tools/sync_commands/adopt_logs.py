@@ -6,8 +6,6 @@ import json
 
 
 def run(sync, args: list[str]) -> int:
-    """`sync.py adopt-logs [--json]`: exit 0 when every log a manifest names has a checked answer and every unpublished
-    trace line is bound, here or in a workspace it names; 1 when bytes or a binding are missing, each said."""
     if set(args) - {"--json", "--local"}:
         print("usage: sync.py adopt-logs [--json] [--local]", file=sys.stderr)
         return 2

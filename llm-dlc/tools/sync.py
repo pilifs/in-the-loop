@@ -338,6 +338,7 @@ def save_perf(command: str) -> dict:
 
 
 def cmd_perf(args: list[str]) -> int:
+    """The last N command records (default 5), or those of one command: `perf [N] [COMMAND]`."""
     from sync_commands.perf import run as command
     return command(sys.modules[__name__], args)
 
@@ -1131,6 +1132,7 @@ def standing_sessions() -> dict[str, dict]:
 
 
 def cmd_standing(args: list[str]) -> int:
+    """`sync.py standing [SESSION ROLE... | --end SESSION]`: list, record or end a standing session."""
     from sync_commands.standing import run as command
     return command(sys.modules[__name__], args)
 
@@ -1452,6 +1454,9 @@ def set_trailer(desc: str, sid: str, sha: str) -> str:
 
 
 def cmd_trace(args: list[str]) -> int:
+    """`sync.py trace [REV]`: what the LLM-Trace lines of a commit (default @-) resolve to in this checkout now.
+    For each: the session and its summary, and the log: public at its URL, withdrawn and why, or pending, with
+    where it is stored meanwhile. Reads no working copy and contacts nothing."""
     from sync_commands.trace import run as command
     return command(sys.modules[__name__], args)
 
@@ -2797,6 +2802,8 @@ def upload_log(sid: str, sha: str, redact: Redactor) -> str:
 
 
 def cmd_upload(include_at: bool = False, full: bool = False) -> int:
+    """Upload every log a commit points at (and subagent logs), then record the URLs: each in its
+    manifest as soon as the CDN serves it, so an interrupted push keeps what it verified."""
     from sync_commands.upload import run as command
     return command(sys.modules[__name__], include_at, full)
 
@@ -2848,6 +2855,9 @@ def withdrawal_occurrence(sid: str, sha: str) -> str:
 
 
 def cmd_unpublish(args: list[str]) -> int:
+    """Take one log off the CDN: delete the R2 object, purge the edge caches, forget the URL.
+    With --reason, require a verified restore first and record the reason and occurrence in the manifest.
+    The local snapshot stays in place."""
     from sync_commands.unpublish import run as command
     return command(sys.modules[__name__], args)
 
@@ -3208,6 +3218,10 @@ def langfuse_send(sid: str, live: bool | None = None) -> None:
 
 
 def cmd_langfuse(args: list[str]) -> int:
+    """Send these sessions' finished turns to Langfuse by hand, redacted as the Stop hook does them:
+    for sessions whose hook ran while Langfuse was down or failed (langfuse_send). Commit and sync never contact
+    Langfuse. The first failure stops it, and only sent turns are recorded, so a rerun resumes.
+    --pending lists the sessions that may have turns to send; --all sends for all of them."""
     from sync_commands.langfuse import run as command
     return command(sys.modules[__name__], args)
 
@@ -3291,6 +3305,10 @@ def hook_export(transcript: Path, redact: Redactor, live: bool = False) -> int:
 
 
 def cmd_hook() -> None:
+    """Stop and SessionEnd: send finished turns to Langfuse, and leave the repo alone. A transcript
+    is kept on disk until a commit or a push records it, so nothing depends on this running. Codex's Stop hook
+    gives the same payload (`transcript_path` is the session's rollout), and so does agent_client.py after a
+    turn it ran."""
     from sync_commands.hook import run as command
     return command(sys.modules[__name__])
 
@@ -3306,6 +3324,9 @@ PLAIN_COMMIT = re.compile(r"\b(?:jj\s+(?:commit|ci|new)|git\s+commit)\b")
 
 
 def cmd_hook_commit() -> None:
+    """PostToolUse on Bash: a commit made without `sync.py commit` gets the same treatment, so it
+    carries this session's trailer and its manifest whichever way it was made. It reopens the new
+    commit as @, syncs into it exactly as `sync.py commit` does, and returns to the working copy."""
     from sync_commands.hook_commit import run as command
     return command(sys.modules[__name__])
 
@@ -3337,6 +3358,12 @@ def hook_commit(transcript: Path, at: dict, parent: dict) -> None:
 
 
 def cmd_sync(args: list[str], publishing: bool = False, redact: "Redactor | None" = None, render: bool = True) -> "Redactor":
+    """Sync the sessions named, or else every session whose state (session_state) differs from the
+    one recorded after it was last synced: one whose transcript grew, whose commits were described,
+    rewritten or became immutable, whose note or generated files changed, or that went from open to
+    ended. --all and --full sync every session, and so does a publish. With `render` off, as a commit
+    calls it, only the manifests are written (see RENDERING); a session synced that way is rendered by
+    the next sync that renders, whether or not it changed since."""
     from sync_commands.sync import run as command
     return command(sys.modules[__name__], args, publishing, redact, render)
 
@@ -3555,6 +3582,12 @@ def bound_metrics() -> int:
 
 
 def cmd_events(args: list[str]) -> int:
+    """`sync.py events SESSION [--to FILE]`: the row for each model call and each tool call of a session, which its
+    metrics.json names by digest and does not hold. Built from the session's current log, its manifest and the
+    price list, as the file was: the log is read from this workspace, or from its public URL when it is not stored
+    here, and is checked against its name either way. Says whether the text is the one the file names (it is at the
+    revision that rendered the file; a later price list or metrics.py can give another). Changes nothing in the
+    checkout."""
     from sync_commands.events import run as command
     return command(sys.modules[__name__], args)
 
@@ -3617,6 +3650,11 @@ def save_previewed(scans: ScanCache, checks: CheckCache) -> None:
 
 
 def cmd_scan(args: list[str]) -> int:
+    """Preview a publish without writing anything: redact each transcript in memory, then report
+    what the redactor changed, what it would still change (an error: a rule that is not
+    idempotent) and what it leaves for a person to judge. Output is masked, because it lands in
+    the transcript of the session that runs it. Only what a transcript gained since its last
+    `sync` is redacted, and a log `check` scanned is not scanned again; --full does it all."""
     from sync_commands.scan import run as command
     return command(sys.modules[__name__], args)
 
@@ -3984,6 +4022,8 @@ def unrecorded_decisions(rev: str | None = None) -> dict[str, dict[str, dict]]:
 
 
 def cmd_decisions(args: list[str]) -> int:
+    """`sync.py decisions [--at REV]`: the decisions no person is recorded as having taken, in this working copy or
+    in a commit. Status 1 when there is one: landing.py's `land` asks it of a workspace's line before merging."""
     from sync_commands.decisions import run as command
     return command(sys.modules[__name__], args)
 
@@ -4064,6 +4104,12 @@ def show_finding(prefix: str, limit: int = 4) -> int:
 
 
 def cmd_stamp(args: list[str]) -> int:
+    """After a change to the rules: apply them to everything, then record that, so that the files
+    of this moment aren't scanned again. Findings in those files stop being reported at that point.
+    An open error refuses the stamp, since it must be fixed or settled first. An open warning does
+    not: it goes on the allow list as a proposal, unless it is there already, and `check` warns
+    about the proposal until a person approves or drops it. With --equivalent, the rules keep the
+    date of their last stamp instead, if they give the same results as the stamped ones."""
     from sync_commands.stamp import run as command
     return command(sys.modules[__name__], args)
 
@@ -4214,6 +4260,11 @@ def stamp_equivalent(rev: str = "@-") -> int:
 
 
 def cmd_review(args: list[str]) -> int:
+    """List open findings, masked, or record some as false positives. Listing is open to anyone.
+    Accepting is a person's decision, so it shows the real value and asks for it to be confirmed
+    at a terminal; an agent is sent back to ask. With `--checkpoint REV` the findings are those a checkpoint of REV
+    is refused for (checkpoint.reviewable): only values new to the remote's develop and main, worked out again for
+    an acceptance, never one of a kind that is never waived, and never a refusal of another sort."""
     from sync_commands.review import run as command
     return command(sys.modules[__name__], args)
 
@@ -4338,6 +4389,9 @@ def _value_problem(kind: str, value: str, redact: Redactor) -> str | None:
 
 
 def cmd_allow(args: list[str]) -> int:
+    """The allow list. Listing, proposing and dropping are open to anyone. Approving and adding
+    are a person's decision, made at a terminal where they see the real value. None of these
+    scans the logs unless a value is not known from the last scan."""
     from sync_commands.allow import run as command
     return command(sys.modules[__name__], args)
 
@@ -4785,6 +4839,12 @@ def adopt_outside_view() -> None:
 
 
 def cmd_commit(args: list[str]) -> int:
+    """Finish @ with a message whose trailers match the manifest in its tree, then start a new change. With
+    `--only PATH ...` before the message, the commit takes those files and folders alone and is made beside the
+    working copy (beside): whatever else is changed there stays uncommitted where it is, a merge in progress
+    included, and the command says of each path whether the commit holds it (only_report). It exits 1 when a
+    named path had a change that the commit does not hold, and when no named path has a change, in which case no
+    commit is made: until 2026-12-04 that made a commit of the trace manifests alone under the message given."""
     from sync_commands.commit import run as command
     return command(sys.modules[__name__], args)
 
@@ -4799,6 +4859,8 @@ RECORD_MESSAGE = ("Record session traces\n\nBrings the published traces up to th
 
 
 def cmd_push(args: list[str]) -> int:
+    """Publish everything and leave the repo clean. Whatever the trace tools have to say goes into
+    one last commit, which needs no follow-up: nothing is written after the push."""
     from sync_commands.push import run as command
     return command(sys.modules[__name__], args)
 
@@ -5493,6 +5555,8 @@ def adopt_logs() -> list[str]:
 
 
 def cmd_adopt_logs(args: list[str]) -> int:
+    """`sync.py adopt-logs [--json]`: exit 0 when every log a manifest names has a checked answer and every unpublished
+    trace line is bound, here or in a workspace it names; 1 when bytes or a binding are missing, each said."""
     from sync_commands.adopt_logs import run as command
     return command(sys.modules[__name__], args)
 
@@ -5542,6 +5606,20 @@ def rendered_again(inputs: list[str]) -> tuple[list[str], list[str]]:
 
 
 def cmd_regenerate(args: list[str]) -> int:
+    """After a merge: rewrite the files generated from the per-session files (index.json,
+    traces/README.md, traces/metrics.json, traces/loops.json, traces/loops.md, and README.md's
+    index table), whether or not they conflict. Two lines that each committed a session conflict in
+    the first four, and in the loops' two when either ran a loop, and a clean textual
+    merge of them can still be wrong; every input (a session's manifest and metrics.json) is in a
+    directory of its own, so it merges cleanly and regenerating is always the right resolution.
+    The decision views (llm-dlc/decisions/*.md) are rewritten from their records the same way.
+    One session that both lines committed for is one session still: its manifest is the union of the two
+    (trace_publication.union), and its summary.md and metrics.json, which each line rendered from its own snapshot
+    when both met the session after they parted, are rendered again from that manifest (rendered_again).
+    A conflict anywhere else is left for a person or an agent and listed, and so is one in
+    README.md outside its index table: nothing is regenerated then if a session file conflicts,
+    since its outputs would be read from conflict markers. A decision record in conflict keeps its
+    view as it is, and both are listed. Exits 0 when no conflict is left."""
     from sync_commands.regenerate import run as command
     return command(sys.modules[__name__], args)
 
@@ -5857,6 +5935,10 @@ def records_budget() -> tuple[list[str], list[str]]:
 
 
 def cmd_check(args: list[str] = (), redact: Redactor | None = None, notes_listed: bool = True) -> int:
+    """Everything published or about to be, checked. Logs already scanned with these rules and
+    tools are not scanned again (ScanCache), and .gz bytes already verified are not decompressed
+    again (CheckCache); --full does all of it again, trusting no earlier result. `commit` runs it
+    with notes_listed off: the notes are only counted, since they need no action."""
     from sync_commands.check import run as command
     return command(sys.modules[__name__], args, redact, notes_listed)
 

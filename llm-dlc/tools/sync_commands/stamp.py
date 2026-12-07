@@ -5,12 +5,6 @@ import sys
 
 
 def run(sync, args: list[str]) -> int:
-    """After a change to the rules: apply them to everything, then record that, so that the files
-    of this moment aren't scanned again. Findings in those files stop being reported at that point.
-    An open error refuses the stamp, since it must be fixed or settled first. An open warning does
-    not: it goes on the allow list as a proposal, unless it is there already, and `check` warns
-    about the proposal until a person approves or drops it. With --equivalent, the rules keep the
-    date of their last stamp instead, if they give the same results as the stamped ones."""
     if args == ["--equivalent"]:
         return sync.stamp_equivalent()
     if args not in ([], ["--full"]):

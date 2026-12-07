@@ -6,11 +6,6 @@ import time
 
 
 def run(sync, args: list[str]) -> int:
-    """List open findings, masked, or record some as false positives. Listing is open to anyone.
-    Accepting is a person's decision, so it shows the real value and asks for it to be confirmed
-    at a terminal; an agent is sent back to ask. With `--checkpoint REV` the findings are those a checkpoint of REV
-    is refused for (checkpoint.reviewable): only values new to the remote's develop and main, worked out again for
-    an acceptance, never one of a kind that is never waived, and never a refusal of another sort."""
     rev = None
     head = args[:args.index("--reason")] if "--reason" in args else args
     if "--checkpoint" in head:

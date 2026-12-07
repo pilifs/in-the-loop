@@ -6,20 +6,6 @@ import json
 
 
 def run(sync, args: list[str]) -> int:
-    """After a merge: rewrite the files generated from the per-session files (index.json,
-    traces/README.md, traces/metrics.json, traces/loops.json, traces/loops.md, and README.md's
-    index table), whether or not they conflict. Two lines that each committed a session conflict in
-    the first four, and in the loops' two when either ran a loop, and a clean textual
-    merge of them can still be wrong; every input (a session's manifest and metrics.json) is in a
-    directory of its own, so it merges cleanly and regenerating is always the right resolution.
-    The decision views (llm-dlc/decisions/*.md) are rewritten from their records the same way.
-    One session that both lines committed for is one session still: its manifest is the union of the two
-    (trace_publication.union), and its summary.md and metrics.json, which each line rendered from its own snapshot
-    when both met the session after they parted, are rendered again from that manifest (rendered_again).
-    A conflict anywhere else is left for a person or an agent and listed, and so is one in
-    README.md outside its index table: nothing is regenerated then if a session file conflicts,
-    since its outputs would be read from conflict markers. A decision record in conflict keeps its
-    view as it is, and both are listed. Exits 0 when no conflict is left."""
     if args:
         print("usage: sync.py regenerate", file=sys.stderr)
         return 2

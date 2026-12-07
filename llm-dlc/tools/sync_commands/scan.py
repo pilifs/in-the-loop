@@ -6,11 +6,6 @@ from collections import Counter
 
 
 def run(sync, args: list[str]) -> int:
-    """Preview a publish without writing anything: redact each transcript in memory, then report
-    what the redactor changed, what it would still change (an error: a rule that is not
-    idempotent) and what it leaves for a person to judge. Output is masked, because it lands in
-    the transcript of the session that runs it. Only what a transcript gained since its last
-    `sync` is redacted, and a log `check` scanned is not scanned again; --full does it all."""
     src, full = sync.claude_project_dir(), sync.full_audit(args)
     args = [a for a in args if a != "--full"]
     named = args not in ([], ["--all"])

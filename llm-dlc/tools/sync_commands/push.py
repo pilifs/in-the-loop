@@ -5,8 +5,6 @@ import sys
 
 
 def run(sync, args: list[str]) -> int:
-    """Publish everything and leave the repo clean. Whatever the trace tools have to say goes into
-    one last commit, which needs no follow-up: nothing is written after the push."""
     if work := sync.uncommitted_work():
         print("uncommitted work in @; commit it first with `sync.py commit`:\n  " + "\n  ".join(work), file=sys.stderr)
         return 1

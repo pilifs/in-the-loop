@@ -5,12 +5,6 @@ import sys
 
 
 def run(sync, args: list[str]) -> int:
-    """Finish @ with a message whose trailers match the manifest in its tree, then start a new change. With
-    `--only PATH ...` before the message, the commit takes those files and folders alone and is made beside the
-    working copy (beside): whatever else is changed there stays uncommitted where it is, a merge in progress
-    included, and the command says of each path whether the commit holds it (only_report). It exits 1 when a
-    named path had a change that the commit does not hold, and when no named path has a change, in which case no
-    commit is made: until 2026-12-04 that made a commit of the trace manifests alone under the message given."""
     try:
         only, args = sync.only_paths(args)
     except sync.Ambiguous as unclear:

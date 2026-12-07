@@ -5,8 +5,6 @@ import sys
 
 
 def run(sync, include_at: bool = False, full: bool = False) -> int:
-    """Upload every log a commit points at (and subagent logs), then record the URLs: each in its
-    manifest as soon as the CDN serves it, so an interrupted push keeps what it verified."""
     try:
         sync.real_cdn("sync.py upload")  # a rehearsal publishes through its writer alone: an upload here would write URLs into manifests
     except RuntimeError as e:

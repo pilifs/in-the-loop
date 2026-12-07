@@ -6,9 +6,6 @@ import re
 
 
 def run(sync, args: list[str]) -> int:
-    """Take one log off the CDN: delete the R2 object, purge the edge caches, forget the URL.
-    With --reason, require a verified restore first and record the reason and occurrence in the manifest.
-    The local snapshot stays in place."""
     reason = None
     if len(args) == 4 and args[2] == "--reason" and args[3].strip():
         args, reason = args[:2], args[3].strip()

@@ -3,10 +3,6 @@ from __future__ import annotations
 
 
 def run(sync, args: list[str] = (), redact=None, notes_listed: bool = True) -> int:
-    """Everything published or about to be, checked. Logs already scanned with these rules and
-    tools are not scanned again (ScanCache), and .gz bytes already verified are not decompressed
-    again (CheckCache); --full does all of it again, trusting no earlier result. `commit` runs it
-    with notes_listed off: the notes are only counted, since they need no action."""
     remote, full, rendered = "--remote" in args, sync.full_audit(args), "--rendered" in args
     redact, errors, notes, warnings = redact or sync.Redactor(), [], [], []
     scans, checks = sync.ScanCache(redact, trusted=not full), sync.CheckCache(redact, trusted=not full)

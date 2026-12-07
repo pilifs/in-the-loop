@@ -6,12 +6,6 @@ import json
 
 
 def run(sync, args: list[str]) -> int:
-    """`sync.py events SESSION [--to FILE]`: the row for each model call and each tool call of a session, which its
-    metrics.json names by digest and does not hold. Built from the session's current log, its manifest and the
-    price list, as the file was: the log is read from this workspace, or from its public URL when it is not stored
-    here, and is checked against its name either way. Says whether the text is the one the file names (it is at the
-    revision that rendered the file; a later price list or metrics.py can give another). Changes nothing in the
-    checkout."""
     to = None
     if "--to" in args:
         at = args.index("--to")

@@ -6,9 +6,6 @@ import time
 
 
 def run(sync, args: list[str]) -> int:
-    """The allow list. Listing, proposing and dropping are open to anyone. Approving and adding
-    are a person's decision, made at a terminal where they see the real value. None of these
-    scans the logs unless a value is not known from the last scan."""
     entries = sync.load_allowlist()
     if not args:
         for fid, e in sorted(entries.items(), key=lambda kv: (kv[1]["status"], kv[1]["kind"])):

@@ -5,12 +5,6 @@ import time
 
 
 def run(sync, args: list[str], publishing: bool = False, redact=None, render: bool = True):
-    """Sync the sessions named, or else every session whose state (session_state) differs from the
-    one recorded after it was last synced: one whose transcript grew, whose commits were described,
-    rewritten or became immutable, whose note or generated files changed, or that went from open to
-    ended. --all and --full sync every session, and so does a publish. With `render` off, as a commit
-    calls it, only the manifests are written (see RENDERING); a session synced that way is rendered by
-    the next sync that renders, whether or not it changed since."""
     src, full = sync.claude_project_dir(), sync.full_audit(args)
     named = [a for a in args if a not in ("--full", "--all")]
     every = full or publishing or "--all" in args

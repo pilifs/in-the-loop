@@ -5,7 +5,6 @@ import json
 
 
 def run(sync, args: list[str]) -> int:
-    """The last N command records (default 5), or those of one command: `perf [N] [COMMAND]`."""
     n = int(args[0]) if args and args[0].isdigit() else 5
     command = next((a for a in args if not a.isdigit()), None)
     try:

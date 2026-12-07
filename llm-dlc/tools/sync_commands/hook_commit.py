@@ -6,9 +6,6 @@ import json
 
 
 def run(sync) -> None:
-    """PostToolUse on Bash: a commit made without `sync.py commit` gets the same treatment, so it
-    carries this session's trailer and its manifest whichever way it was made. It reopens the new
-    commit as @, syncs into it exactly as `sync.py commit` does, and returns to the working copy."""
     try:
         payload = json.load(sys.stdin)
         transcript = sync.Path(payload["transcript_path"])

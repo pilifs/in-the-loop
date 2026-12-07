@@ -7,7 +7,6 @@ import json
 
 
 def run(sync, args: list[str]) -> int:
-    """`sync.py standing [SESSION ROLE... | --end SESSION]`: list, record or end a standing session."""
     entries = sync.standing_sessions()
     if args[:1] == ["--end"] and len(args) == 2:
         sid = args[1]

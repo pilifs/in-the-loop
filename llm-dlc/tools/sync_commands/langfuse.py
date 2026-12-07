@@ -3,10 +3,6 @@ from __future__ import annotations
 
 
 def run(sync, args: list[str]) -> int:
-    """Send these sessions' finished turns to Langfuse by hand, redacted as the Stop hook does them:
-    for sessions whose hook ran while Langfuse was down or failed (langfuse_send). Commit and sync never contact
-    Langfuse. The first failure stops it, and only sent turns are recorded, so a rerun resumes.
-    --pending lists the sessions that may have turns to send; --all sends for all of them."""
     if args == ["--pending"]:
         for sid in sync.langfuse_todo():
             print(sid)

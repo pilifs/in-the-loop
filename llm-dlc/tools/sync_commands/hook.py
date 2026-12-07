@@ -6,10 +6,6 @@ import json
 
 
 def run(sync) -> None:
-    """Stop and SessionEnd: send finished turns to Langfuse, and leave the repo alone. A transcript
-    is kept on disk until a commit or a push records it, so nothing depends on this running. Codex's Stop hook
-    gives the same payload (`transcript_path` is the session's rollout), and so does agent_client.py after a
-    turn it ran."""
     try:
         payload = json.load(sys.stdin)
         if sync.langfuse_config() is None:  # before reading and redacting the whole transcript

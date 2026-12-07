@@ -6,9 +6,6 @@ import json
 
 
 def run(sync, args: list[str]) -> int:
-    """`sync.py trace [REV]`: what the LLM-Trace lines of a commit (default @-) resolve to in this checkout now.
-    For each: the session and its summary, and the log: public at its URL, withdrawn and why, or pending, with
-    where it is stored meanwhile. Reads no working copy and contacts nothing."""
     if len(args) > 1:
         print("usage: sync.py trace [REV]", file=sys.stderr)
         return 2
