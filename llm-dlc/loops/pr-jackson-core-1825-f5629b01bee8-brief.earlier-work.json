@@ -1,0 +1,1118 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "fasterxml/jackson-core",
+   "cases": [
+    {
+     "case": "fasterxml/jackson-core#1825",
+     "repository": "fasterxml/jackson-core",
+     "number": 1825,
+     "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+     "before": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+     "after": "c89e614a44f956ca870b391eadf5072185860074",
+     "pinsFrom": "given",
+     "mirror": "jackson-core.git",
+     "changed": {
+      "production": [
+       "src/main/java/tools/jackson/core/util/BufferRecycler.java"
+      ],
+      "tests": [
+       "src/test/java/tools/jackson/core/unittest/util/BufferRecyclerTest.java"
+      ],
+      "other": 2
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "108",
+     "folder": "examples/108-jackson-core-1203-division-by-1000-as-multiply-and-shift",
+     "title": "FasterXML/jackson-core#1203: division by 1000 as multiply-and-shift, nothing proved",
+     "symbol": "com.fasterxml.jackson.core.io.NumberOutput#divBy1000",
+     "url": "https://github.com/FasterXML/jackson-core/pull/1203",
+     "revisions": null,
+     "tags": [
+      "numeric-code",
+      "open-source-libraries",
+      "pull-request-review",
+      "solver-limits"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "365",
+     "folder": "examples/365-jackson-async-token-offsets",
+     "title": "Logical token locations across nonblocking array feeds",
+     "symbol": "com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase#nextToken()Lcom/fasterxml/jackson/core/JsonToken;",
+     "url": "https://github.com/FasterXML/jackson-core/pull/1415",
+     "revisions": null,
+     "tags": [
+      "deserialization",
+      "external-target",
+      "off-by-one",
+      "own-checker"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "555",
+     "folder": "examples/555-jackson-utf32-refill",
+     "title": "A UTF-32 supplementary character survives a parser refill",
+     "symbol": "JsonFactory.createParser",
+     "url": "https://github.com/FasterXML/jackson-core/pull/1716",
+     "revisions": {
+      "parent": "2a0ea7beeb9eb0a16f04c14e07b5d0804c64433d",
+      "fix": "15591d013c44ef3b2a84bb639df396149a5917f5"
+     },
+     "tags": [
+      "buffer-bounds",
+      "pull-request-review",
+      "text-encoding"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "564",
+     "folder": "examples/564-jackson-numeric-access-order",
+     "title": "Numeric accessors return the current token at its requested precision",
+     "symbol": "JsonParser.getBigIntegerValue",
+     "url": "https://github.com/FasterXML/jackson-core/pull/1816",
+     "revisions": {
+      "parent": "682b4062b60d8317956ca80a28c3c92cf46d93ce",
+      "fix": "b251524f3a857fd5960548ea12d4ba2dc92f8c43"
+     },
+     "tags": [
+      "numeric-code",
+      "pull-request-review",
+      "rounding"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "fasterxml/jackson-core#1619",
+     "number": 1619,
+     "folder": "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032",
+     "title": "Route tree and typed reads through every parser in a sequence",
+     "before": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca",
+     "after": "479765ba7abd52c283e81ed7a47aee0f09ba3032",
+     "stoppedAt": null,
+     "review": "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "jackson-core-1619",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Give two JsonFactory parsers the same public ObjectReadContext.Base subclass. Its readTree(JsonParser) callback drains the supplied parser with nextToken, recording each integer through getIntValue, and returns null. Join parsers A over \"1 2\" and B over \"3\" with JsonParserSequence.createFlattened(false,A,B), then call readValueAsTree(). Repeat each observation with fresh parsers.",
+     "asset": "verification/projects/fasterxml/jackson-core/1619/0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca-479765ba7abd52c283e81ed7a47aee0f09ba3032/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-jackson-core-1619-4bd7d7c2"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "fasterxml/jackson-core#1636",
+     "number": 1636,
+     "folder": "verification/projects/fasterxml/jackson-core/1636/a599dc31b38fb1d7764661df2b36459244e96c64-a983197a26f9279f64bbafcc6d26799ff5a008b3",
+     "title": "Compare decoded JSON Pointer prefixes in their direction of travel",
+     "before": "a599dc31b38fb1d7764661df2b36459244e96c64",
+     "after": "a983197a26f9279f64bbafcc6d26799ff5a008b3",
+     "stoppedAt": null,
+     "review": "verification/projects/fasterxml/jackson-core/1636/a599dc31b38fb1d7764661df2b36459244e96c64-a983197a26f9279f64bbafcc6d26799ff5a008b3/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "jackson-core-1636",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Use JsonPointer.compile on \"/a~1b/0\" and \"/a~1b\". Check availability of the public startsWith(JsonPointer) member by Class.getMethod on each library, then invoke it when present. As an independent before-and-after oracle, traverse the pointers with getMatchingProperty and tail and compare complete decoded segments.",
+     "asset": "verification/projects/fasterxml/jackson-core/1636/a599dc31b38fb1d7764661df2b36459244e96c64-a983197a26f9279f64bbafcc6d26799ff5a008b3/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-jackson-core-1636-44a99900"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "fasterxml/jackson-core#1674",
+     "number": 1674,
+     "folder": "verification/projects/fasterxml/jackson-core/1674/1c360ab05ec5bd851961419e7b69cd87a47ec660-b3dcdf6352b5955b46f9df743d76182a9cf1b407",
+     "title": "Preserve Base64 text, padding and separator position at a line boundary",
+     "before": "1c360ab05ec5bd851961419e7b69cd87a47ec660",
+     "after": "b3dcdf6352b5955b46f9df743d76182a9cf1b407",
+     "stoppedAt": null,
+     "review": "verification/projects/fasterxml/jackson-core/1674/1c360ab05ec5bd851961419e7b69cd87a47ec660-b3dcdf6352b5955b46f9df743d76182a9cf1b407/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "jackson-core-1674",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Construct a padded Base64Variant from the MIME alphabet with maximum line length four. Call the quoted encode overload with separator U+007E with bytes 01 02 03. Record the entire returned Java String including outer double quotes.",
+     "asset": "verification/projects/fasterxml/jackson-core/1674/1c360ab05ec5bd851961419e7b69cd87a47ec660-b3dcdf6352b5955b46f9df743d76182a9cf1b407/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-jackson-core-1674-6f431fd2"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "fasterxml/jackson-core#1693",
+     "number": 1693,
+     "folder": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46",
+     "title": "Close streams opened for File/Path sources when parser construction fails",
+     "before": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+     "after": "67f2d5fea86c02ef951f1513e29c1c579419de46",
+     "stoppedAt": null,
+     "review": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/request.json",
+      "case": "pr-1693",
+      "record": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/setup-record.json"
+     },
+     "entry": "Use the public createParser(ObjectReadContext, File/Path/InputStream/byte[]) overloads. Q1\u2013Q2 use the same stock JsonFactory and one regular file containing the UTF-8 bytes of [\"x\"], first File then Path and then the reverse in a fresh row. The decorator captures the actual handle before throwing. Probe it immediately at catch, then clean it up. Q3\u2013Q10 use the independent control, decorator, stream and recycler behaviors defined in the brief. Q6 calls the inherited method of the shipped BinaryTSFactory with a rejecting toy backend. In expected outputs E[], E[C] and E[C,R] denote reference identity and the complete ordered suppressed array. For Q1\u2013Q2 require exactly one callback per invocation, and normalize only a read throwing IOException to closed.",
+     "asset": "verification/projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/public",
+     "runs": [
+      "20261203-223929-pr-jackson-core-1693-review-b5e939ed"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "fasterxml/jackson-core#1695",
+     "number": 1695,
+     "folder": "verification/projects/fasterxml/jackson-core/1695/bed91e176ec56a132c08bf55e8377954fdd79670-05ad83b681e60f5724c1a72094065d28a2069f74",
+     "title": "Close the underlying UTF-8 stream even when pending bytes cannot be written",
+     "before": "bed91e176ec56a132c08bf55e8377954fdd79670",
+     "after": "05ad83b681e60f5724c1a72094065d28a2069f74",
+     "stoppedAt": null,
+     "review": "verification/projects/fasterxml/jackson-core/1695/bed91e176ec56a132c08bf55e8377954fdd79670-05ad83b681e60f5724c1a72094065d28a2069f74/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "jackson-core-1695",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Construct UTF8Writer with the regression's public IOContext, UTF8 encoding and a recording BufferRecycler. Use a local OutputStream whose bulk write records its bytes then throws the same IOException W on every call. Its close records C and succeeds. Write ASCII a followed by b, then invoke close() twice, recording each result and the encoding-buffer release.",
+     "asset": "verification/projects/fasterxml/jackson-core/1695/bed91e176ec56a132c08bf55e8377954fdd79670-05ad83b681e60f5724c1a72094065d28a2069f74/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-jackson-core-1695-8f0d8e91"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "fasterxml/jackson-core#1698",
+     "number": 1698,
+     "folder": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+     "title": "Honor `maxErrorTokenLength` in `UTF8DataInputJsonParser` [CVE-2026-89425]",
+     "before": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+     "after": "211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+     "stoppedAt": null,
+     "review": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/request.json",
+      "case": "pr-1698",
+      "record": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/setup-record.json"
+     },
+     "entry": "Use a fresh JsonFactoryBuilder with maxErrorTokenLength(256) and default JSON features. For a DataInput observation, pass a DataInputStream over the literal UTF-8 bytes as a DataInput to JsonFactory.createParser. For each error record the ordered nextToken results, the throwing call, the exception class and the complete quoted token from getOriginalMessage(). Q3 reuses example 365's ByteArrayFeeder on [true], drains [tr through NOT_AVAILABLE, feeds ue], signals endOfInput(), then drains through null. Q7 uses a single byte-array feed with endOfInput() and a separate StringReader. See the brief for the input, fixed controls and output normalization of each row.",
+     "asset": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/public",
+     "runs": [
+      "20261203-223850-pr-jackson-core-1698-review-f36767d2"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "fasterxml/jackson-core#1818",
+     "number": 1818,
+     "folder": "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789",
+     "title": "Read a floating token at both precisions without inheriting the first rounding",
+     "before": "fe1625a9d56849b459501488c484343e767ac2ab",
+     "after": "dfd3a5f6f09810759836313530d3fcf2d36e0789",
+     "stoppedAt": null,
+     "review": "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "jackson-core-1818",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Create a fresh parser with new JsonFactory().createParser(\"0.1\"), advance once to VALUE_NUMBER_FLOAT and call the two getters on that same token. Do not call getNumberType() first. Compare the raw IEEE 754 bits to Float.parseFloat(\"0.1\") and Double.parseDouble(\"0.1\") independently.",
+     "asset": "verification/projects/fasterxml/jackson-core/1818/fe1625a9d56849b459501488c484343e767ac2ab-dfd3a5f6f09810759836313530d3fcf2d36e0789/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-jackson-core-1818-2e09993a"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "fasterxml/jackson-core#1821",
+     "number": 1821,
+     "folder": "verification/projects/fasterxml/jackson-core/1821/9b1561f7d1eae3c85cce0f39d1b2903e0d510323-895a149e0da49568e367ac221ed3f078ddc0acbf",
+     "title": "Keep non-finite classification attached to its own numeric token",
+     "before": "9b1561f7d1eae3c85cce0f39d1b2903e0d510323",
+     "after": "895a149e0da49568e367ac221ed3f078ddc0acbf",
+     "stoppedAt": null,
+     "review": "verification/projects/fasterxml/jackson-core/1821/9b1561f7d1eae3c85cce0f39d1b2903e0d510323-895a149e0da49568e367ac221ed3f078ddc0acbf/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-project-depth/request.json",
+      "case": "jackson-core-1821",
+      "record": "verification/setups/java-pr-project-depth/setup-record.json"
+     },
+     "entry": "Build tools.jackson.core.json.JsonFactory enabling JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS. Call createNonBlockingByteArrayParser(ObjectReadContext.empty()). Obtain the ByteArrayFeeder from parser.nonBlockingInputFeeder(), feed the complete UTF-8 document, signal endOfInput(), and drain nextToken() through END_ARRAY and stream end. On each numeric token record its kind, isNaN() and getDoubleValue() in order.",
+     "asset": "verification/projects/fasterxml/jackson-core/1821/9b1561f7d1eae3c85cce0f39d1b2903e0d510323-895a149e0da49568e367ac221ed3f078ddc0acbf/public",
+     "runs": [
+      "20261201-142000-java-pr-project-dept-jackson-core-1821-c101581f"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "fasterxml/jackson-core#1825",
+     "number": 1825,
+     "folder": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074",
+     "title": "Fixes #1824: concurrent `BufferRecycler` pool-link lifecycle races",
+     "before": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+     "after": "c89e614a44f956ca870b391eadf5072185860074",
+     "stoppedAt": null,
+     "review": null,
+     "hints": null,
+     "setup": null,
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [
+      "pool-link-coverage-1",
+      "pool-link-coverage-2",
+      "pool-link-coverage-3",
+      "pool-link-coverage-4",
+      "pool-link-coverage-5",
+      "pool-link-coverage-6",
+      "pool-link-coverage-7",
+      "pool-link-coverage-8"
+     ],
+     "inInput": true
+    },
+    {
+     "pullRequest": "fasterxml/jackson-core#1838",
+     "number": 1838,
+     "folder": "verification/projects/fasterxml/jackson-core/1838/d5111cba1d2869cd1add583da3ddee1c83617d0c-2d37cb842e1dd2d02c76b8ed2f2266874891d1fb",
+     "title": "Honor the configured quote convention when writing a pre-serialized string",
+     "before": "d5111cba1d2869cd1add583da3ddee1c83617d0c",
+     "after": "2d37cb842e1dd2d02c76b8ed2f2266874891d1fb",
+     "stoppedAt": null,
+     "review": "verification/projects/fasterxml/jackson-core/1838/d5111cba1d2869cd1add583da3ddee1c83617d0c-2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "jackson-core-1838",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Use Jackson 3 JsonFactory with a single-quote delimiter and a generator over StringWriter. For the benign scalar `green`, supply a recording SerializableString that delegates every method and return value to a normal SerializedString. Record whether the generator obtains raw text or asks the caller for an already quoted representation. Compare final output with writeString(\"green\") from the same factory.",
+     "asset": "verification/projects/fasterxml/jackson-core/1838/d5111cba1d2869cd1add583da3ddee1c83617d0c-2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-jackson-core-1838-424af692",
+      "20261201-074000-java-pr-fast-follow-jackson-core-1838-4a8d0de8"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "fasterxml/jackson-core#1839",
+     "number": 1839,
+     "folder": "verification/projects/fasterxml/jackson-core/1839/3665a997cb889329f6c263013b24344ce4f8f902-2c6141a9916040d9013e0490d0d7859b63c11f76",
+     "title": "Give each empty array element the filter selected for its position",
+     "before": "3665a997cb889329f6c263013b24344ce4f8f902",
+     "after": "2c6141a9916040d9013e0490d0d7859b63c11f76",
+     "stoppedAt": null,
+     "review": "verification/projects/fasterxml/jackson-core/1839/3665a997cb889329f6c263013b24344ce4f8f902-2c6141a9916040d9013e0490d0d7859b63c11f76/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "jackson-core-1839",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Use a Jackson 3 FilteringGeneratorDelegate over an in-memory JsonFactory generator, JsonPointerBasedFilter(\"/1\"), INCLUDE_ALL_AND_PATH and multiple matches enabled. Write an array of two empty objects. Supply a distinct caller-owned marker A or B through writeStartObject(marker) and record the label and active filter immediately after entry using ((TokenFilterContext) gen.getFilterContext()).getFilter(). Close each object before opening its sibling. The fixture contains no object properties.",
+     "asset": "verification/projects/fasterxml/jackson-core/1839/3665a997cb889329f6c263013b24344ce4f8f902-2c6141a9916040d9013e0490d0d7859b63c11f76/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-jackson-core-1839-ccee6251"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "fasterxml/jackson-core#1846",
+     "number": 1846,
+     "folder": "verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006",
+     "title": "Emit the allowed property name before its scalar value",
+     "before": "2c6141a9916040d9013e0490d0d7859b63c11f76",
+     "after": "7083c4c1f292bd285a083f493739ee3f4e42a006",
+     "stoppedAt": null,
+     "review": "verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "jackson-core-1846",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Use `JsonFactory` to read a JSON string and wrap the parser in `FilteringParserDelegate` with `Inclusion.INCLUDE_NON_NULL` and multiple matches allowed. Supply a `TokenFilter` whose `includeProperty(name)` returns `INCLUDE_ALL` for `b` and `null` otherwise. Read successive `nextToken()` results with their `currentName()` or `getIntValue()` payloads through end of input.",
+     "asset": "verification/projects/fasterxml/jackson-core/1846/2c6141a9916040d9013e0490d0d7859b63c11f76-7083c4c1f292bd285a083f493739ee3f4e42a006/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-jackson-core-1846-2a6cfa23"
+     ],
+     "assessments": [],
+     "inInput": false
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "java-pr-fast-follow",
+     "request": "verification/setups/java-pr-fast-follow/request.json",
+     "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+     "title": "Setup for the Java fast-follow brief: 50 merged pull requests across 14 repositories, both pins of each, built with their landed tests run at the fix and at the parent",
+     "cases": [
+      {
+       "case": "jackson-core-1818",
+       "pullRequest": "fasterxml/jackson-core#1818",
+       "inInput": false,
+       "revisions": {
+        "fix": "dfd3a5f6f09810759836313530d3fcf2d36e0789",
+        "parent": "fe1625a9d56849b459501488c484343e767ac2ab"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/dd447998c3559577b06f3398507f5745c6acc4d6a50de7576b7ed357bccf3d29.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        14
+       ]
+      },
+      {
+       "case": "jackson-core-1846",
+       "pullRequest": "fasterxml/jackson-core#1846",
+       "inInput": false,
+       "revisions": {
+        "fix": "7083c4c1f292bd285a083f493739ee3f4e42a006",
+        "parent": "2c6141a9916040d9013e0490d0d7859b63c11f76"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/ac58c27b2d1d5e0f423eeea36d721ac0688749f3fe4d1b83a2e4f25a75eccee1.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "jackson-core-1838",
+       "pullRequest": "fasterxml/jackson-core#1838",
+       "inInput": false,
+       "revisions": {
+        "fix": "2d37cb842e1dd2d02c76b8ed2f2266874891d1fb",
+        "parent": "d5111cba1d2869cd1add583da3ddee1c83617d0c"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/106692fc5d46ae450b15375b872a0b434c22c2f2ff040be52102a8b91ad74559.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "jackson-core-1839",
+       "pullRequest": "fasterxml/jackson-core#1839",
+       "inInput": false,
+       "revisions": {
+        "fix": "2c6141a9916040d9013e0490d0d7859b63c11f76",
+        "parent": "3665a997cb889329f6c263013b24344ce4f8f902"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/406cbb1a444650da63be1a371627d0e7ae8815cfe77519979572cbfd6a7aae2f.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": [
+      {
+       "n": 4,
+       "what": "Maven builds run on Maven 3.10.0 on JDK 21 (Commons IO, Codec, Collections, Lang; Gson; jsoup; Jackson Core and Databind; Vavr; Logback) and on JDK 25 for AssertJ, in place of the Maven wrappers some revisions name (3.9.11 to 3.10.0)",
+       "cases": []
+      },
+      {
+       "n": 7,
+       "what": "Jackson builds resolve their SNAPSHOT parents (jackson-base 2.23.0, 3.1.9, 3.1.10, 3.4.0) and Databind's jackson-core SNAPSHOT through the door from Sonatype's Central snapshot repository, the one the projects' own poms declare; it is not on the machine's list of sources, so those fetches are warne\u2026",
+       "cases": []
+      },
+      {
+       "n": 14,
+       "what": "Each task lays a side's tree by fetching the pin by its id from the bare mirror into a repository of the step's own (depth 1; the mirror's upload-pack told to serve any id) instead of a shared clone (git clone --shared, then checkout). All 47 tasks are asked again with that recorded in their descri\u2026",
+       "cases": [
+        "jackson-core-1818"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "java-pr-project-depth",
+     "request": "verification/setups/java-pr-project-depth/request.json",
+     "record": "verification/setups/java-pr-project-depth/setup-record.json",
+     "title": "Setup for the Java project-depth brief: 50 merged pull requests across 8 repositories, both pins of each, built with their landed tests run at the fix and at the parent",
+     "cases": [
+      {
+       "case": "jackson-core-1674",
+       "pullRequest": "fasterxml/jackson-core#1674",
+       "inInput": false,
+       "revisions": {
+        "fix": "b3dcdf6352b5955b46f9df743d76182a9cf1b407",
+        "parent": "1c360ab05ec5bd851961419e7b69cd87a47ec660"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/35246afe00a4ff49201983ca3be413b909a99959792f8e21fad0016af38649cc.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "jackson-core-1636",
+       "pullRequest": "fasterxml/jackson-core#1636",
+       "inInput": false,
+       "revisions": {
+        "fix": "a983197a26f9279f64bbafcc6d26799ff5a008b3",
+        "parent": "a599dc31b38fb1d7764661df2b36459244e96c64"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/757c731196e40499552fdcac5763f3cbe6643a14cd69512d6addb9554accd82d.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        15
+       ]
+      },
+      {
+       "case": "jackson-core-1695",
+       "pullRequest": "fasterxml/jackson-core#1695",
+       "inInput": false,
+       "revisions": {
+        "fix": "05ad83b681e60f5724c1a72094065d28a2069f74",
+        "parent": "bed91e176ec56a132c08bf55e8377954fdd79670"
+       },
+       "ready": [
+        {
+         "task": "released inputs",
+         "level": "released-input",
+         "receipt": null
+        },
+        {
+         "task": "released inputs",
+         "level": "released-input",
+         "receipt": null
+        }
+       ],
+       "withheld": [
+        {
+         "task": "landed-tests",
+         "stage": "fetch",
+         "outcome": "absent",
+         "why": "tools.jackson:jackson-base:3.1.7-SNAPSHOT: file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.pom: no such file; https://repo.maven.apache.org/maven2/tools/jackson/jackson-base/3.1.7-SNAPSHOT/jackson-base-3.1.7-SNAPSHOT.po\u2026"
+        }
+       ],
+       "judgments": []
+      },
+      {
+       "case": "jackson-core-1695-parent-release",
+       "pullRequest": "fasterxml/jackson-core#1695",
+       "inInput": false,
+       "revisions": {
+        "fix": "05ad83b681e60f5724c1a72094065d28a2069f74",
+        "parent": "bed91e176ec56a132c08bf55e8377954fdd79670"
+       },
+       "ready": [
+        {
+         "task": "released inputs",
+         "level": "released-input",
+         "receipt": null
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "jackson-core-1619",
+       "pullRequest": "fasterxml/jackson-core#1619",
+       "inInput": false,
+       "revisions": {
+        "fix": "479765ba7abd52c283e81ed7a47aee0f09ba3032",
+        "parent": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca"
+       },
+       "ready": [
+        {
+         "task": "released inputs",
+         "level": "released-input",
+         "receipt": null
+        },
+        {
+         "task": "released inputs",
+         "level": "released-input",
+         "receipt": null
+        }
+       ],
+       "withheld": [
+        {
+         "task": "landed-tests",
+         "stage": "fetch",
+         "outcome": "absent",
+         "why": "tools.jackson:jackson-base:3.1.5-SNAPSHOT: file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/tools/jackson/jackson-base/3.1.5-SNAPSHOT/jackson-base-3.1.5-SNAPSHOT.pom: no such file; https://repo.maven.apache.org/maven2/tools/jackson/jackson-base/3.1.5-SNAPSHOT/jackson-base-3.1.5-SNAPSHOT.po\u2026"
+        }
+       ],
+       "judgments": []
+      },
+      {
+       "case": "jackson-core-1619-parent-release",
+       "pullRequest": "fasterxml/jackson-core#1619",
+       "inInput": false,
+       "revisions": {
+        "fix": "479765ba7abd52c283e81ed7a47aee0f09ba3032",
+        "parent": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca"
+       },
+       "ready": [
+        {
+         "task": "released inputs",
+         "level": "released-input",
+         "receipt": null
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "jackson-core-1821",
+       "pullRequest": "fasterxml/jackson-core#1821",
+       "inInput": false,
+       "revisions": {
+        "fix": "895a149e0da49568e367ac221ed3f078ddc0acbf",
+        "parent": "9b1561f7d1eae3c85cce0f39d1b2903e0d510323"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/c75dbdb967d1273ff21183a10a58e53d77ef1bccedd085e92e3fdbddd4d9c3e9.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": [
+      {
+       "n": 5,
+       "what": "Maven builds (Commons IO, Jackson Core and Databind 2.x and 3.x, Avro, Log4j 2) run Maven 3.10.0 on JDK 21 with style, licence, API-baseline (bnd), signing and report plugins skipped; Avro's steps name JDK toolchains 11, 17 and 21 in a toolchains file of the step's own",
+       "cases": []
+      },
+      {
+       "n": 15,
+       "what": "For jackson-core #1636 and Avro #3822 the parent step builds the jars alone and runs no landed class (CASE_PARENT_TESTS=none); both tasks are asked again",
+       "cases": [
+        "jackson-core-1636"
+       ]
+      },
+      {
+       "n": 16,
+       "what": "jackson-core #1619 and #1695 and jackson-databind #6048 are set up from released inputs as well, each side against three releases by git blob id (jackson-core 3.1.4 to 3.1.6 for #1619, 3.1.6 to 3.1.8 for #1695; jackson-databind 3.1.4 to 3.1.6 for #6048); their landed-tests tasks stay withheld and a\u2026",
+       "cases": []
+      }
+     ]
+    },
+    {
+     "batch": "java-pr-project-depth-sources",
+     "request": "verification/setups/java-pr-project-depth-sources/request.json",
+     "record": "verification/setups/java-pr-project-depth-sources/setup-record.json",
+     "title": "Prepare exact project sources for the bounded callers whose original multi-module build stopped",
+     "cases": [
+      {
+       "case": "jackson-core-1695",
+       "pullRequest": "fasterxml/jackson-core#1695",
+       "inInput": false,
+       "revisions": {
+        "fix": "05ad83b681e60f5724c1a72094065d28a2069f74",
+        "parent": "bed91e176ec56a132c08bf55e8377954fdd79670"
+       },
+       "ready": [
+        {
+         "task": "source-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/c7ab4c39f8faa4585c98ecdae1b06a7d43b07c61824ec989f7e9eea741c1dca0.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1
+       ]
+      },
+      {
+       "case": "jackson-core-1619",
+       "pullRequest": "fasterxml/jackson-core#1619",
+       "inInput": false,
+       "revisions": {
+        "fix": "479765ba7abd52c283e81ed7a47aee0f09ba3032",
+        "parent": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca"
+       },
+       "ready": [
+        {
+         "task": "source-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/48dfc55d4f03bec2ce3392bea997f5a79e4094552ae641e8d52c46d76980b263.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "Parquet #3870 uses the JDK-only dependency closure of its two pinned source trees. Jackson Core #1619 and #1695 compile every non-modular Java unit and resource, generate PackageVersion from the original template and POM, and use the FastDoubleParser version named by both pins.",
+       "cases": [
+        "jackson-core-1695",
+        "jackson-core-1619"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "pr-jackson-core-1693-3242c3e4a84d",
+     "request": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/request.json",
+     "record": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/setup-record.json",
+     "title": "Close streams opened for File/Path sources when parser construction fails",
+     "cases": [
+      {
+       "case": "pr-1693",
+       "pullRequest": "fasterxml/jackson-core#1693",
+       "inInput": false,
+       "revisions": {
+        "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+        "fix": "67f2d5fea86c02ef951f1513e29c1c579419de46"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b.json"
+        },
+        {
+         "task": "rebuilt-inputs",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/dc1073f2d6916d98869fa3ea0278bc99850dce42030dabd33bdc7154610d7a93.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/ff3dd36589f0ca84bc437c4df206f69976536c8fc62f538f3eb99c44ec752823.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "Kept the Proof Workflow's request and immutable pair (parent 0bbc66d7d41a0f92f59316b4367fce3b94dca398, fix 67f2d5fea86c02ef951f1513e29c1c579419de46), with two corrections: the source's mirror is this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/jackson-core.git (the named fasterx\u2026",
+       "cases": [
+        "pr-1693"
+       ]
+      },
+      {
+       "n": 2,
+       "what": "Build configuration: the task template (landed-tests) with the runtime closure kept, Maven 3.10.0 on this machine's JDK 21.0.13+9 (the build profile's JDK and the plan's observation version 21), resolving from the local S mirror, Maven Central, then Central's snapshot repository (the Jackson profil\u2026",
+       "cases": [
+        "pr-1693"
+       ]
+      },
+      {
+       "n": 3,
+       "what": "Rebuild the parent tools.jackson:jackson-base (with tools.jackson:jackson-bom) at 3.1.7-SNAPSHOT from FasterXML/jackson-bom, branch 3.1, by the one rule (skill step 4), from the start rather than after a first withheld resolution; the source jackson-bom is added with this machine's mirror, and pinN\u2026",
+       "cases": [
+        "pr-1693"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "Three tasks: landed-tests at tests-run (the landed FailedParserConstructionCloseTest at the fix, and the parent side as the template decides), rebuilt-inputs at builds (the parent POMs), and caller-runtime at builds, the same template step on the same spec under the name the registered plan's route\u2026",
+       "cases": [
+        "pr-1693"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "routingIndex names llm-dlc/loops/pr-jackson-core-1693-3242c3e4a84d-brief.routing.json by its SHA-256; no routingSubject",
+       "cases": [
+        "pr-1693"
+       ]
+      },
+      {
+       "n": 6,
+       "what": "No earlier receipt reused; EW-1 (examples/555-jackson-utf32-refill/caller/PublicCaller.java at 1c5d83f5) and the #1695 writer caller need no setup",
+       "cases": [
+        "pr-1693"
+       ]
+      },
+      {
+       "n": 7,
+       "what": "Took landed-tests at tests-run (readiness ce697eca8d95) and caller-runtime at builds (readiness ff3dd36589f0) as enough for the brief's claims Q1-Q10, and asked for no further task.",
+       "cases": [
+        "pr-1693"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "pr-jackson-core-1698-e733eae1f0cd",
+     "request": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/request.json",
+     "record": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/setup-record.json",
+     "title": "Honor `maxErrorTokenLength` in `UTF8DataInputJsonParser` [CVE-2026-89425]",
+     "cases": [
+      {
+       "case": "pr-1698",
+       "pullRequest": "fasterxml/jackson-core#1698",
+       "inInput": false,
+       "revisions": {
+        "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+        "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328.json"
+        },
+        {
+         "task": "rebuilt-inputs",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/6092cf345d1c72921edf72bc4c1d049f3d9446e73c9456338816e88a31c6d515.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "Kept the Proof Workflow's request and immutable pair, with two corrections: the source's mirror is this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/jackson-core.git (the named fasterxml/jackson-core.git does not exist), and its url uses the FasterXML organisation as the runner's\u2026",
+       "cases": [
+        "pr-1698"
+       ]
+      },
+      {
+       "n": 2,
+       "what": "Build configuration: the task template (landed-tests) with the runtime closure kept, Maven 3.10.0 on this machine's JDK 21.0.13+9 (the build profile's JDK and the plan's observation version), resolving from the local S mirror, Maven Central, then Central's snapshot repository (the profile's) for ja\u2026",
+       "cases": [
+        "pr-1698"
+       ]
+      },
+      {
+       "n": 3,
+       "what": "Two tasks: landed-tests at tests-run (the landed ErrorReportConfigurationTest and ParserErrorHandlingTest run at the fix, and at the parent where it has them) and caller-runtime at builds, the same template step on the same spec under the name the registered plan's route uses (setupTask caller-runt\u2026",
+       "cases": [
+        "pr-1698"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "routingIndex names llm-dlc/loops/pr-jackson-core-1698-e733eae1f0cd-brief.routing.json by its SHA-256; no routingSubject",
+       "cases": [
+        "pr-1698"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "No earlier receipt reused; EW-1 (examples/365-jackson-async-token-offsets/adapter/campaign/AsyncTokens.java) needs no setup",
+       "cases": [
+        "pr-1698"
+       ]
+      },
+      {
+       "n": 6,
+       "what": "Rebuild the parent com.fasterxml.jackson:jackson-base (with jackson-bom) at 2.18.11-SNAPSHOT from FasterXML/jackson-bom, branch 2.18, by the one rule (skill step 4), before any fallback; the source jackson-bom is added to the request with this machine's mirror, and pinNetwork stays fetch so that th\u2026",
+       "cases": [
+        "pr-1698"
+       ]
+      },
+      {
+       "n": 7,
+       "what": "The two receipts are enough for the brief: landed-tests (readiness dfb77acf7b3f, tests-run) for the named landed-revision test result it asks for, and caller-runtime (readiness 1945dec9ba36, builds) for the per-pin JARs and runtime closure the seven public-API observations Q1-Q7 run on, on JDK 21.0\u2026",
+       "cases": [
+        "pr-1698"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "pr-jackson-core-1825-c5af6af50249",
+     "request": "verification/setups/pr-jackson-core-1825-c5af6af50249/request.json",
+     "record": "verification/setups/pr-jackson-core-1825-c5af6af50249/setup-record.json",
+     "title": "Fixes #1824: concurrent `BufferRecycler` pool-link lifecycle races",
+     "cases": [
+      {
+       "case": "pr-1825",
+       "pullRequest": "fasterxml/jackson-core#1825",
+       "inInput": true,
+       "revisions": {
+        "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+        "fix": "c89e614a44f956ca870b391eadf5072185860074"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/90334fd130f24888a9bd707ac67665ae86308e939631820e15916f162c6f3412.json"
+        },
+        {
+         "task": "rebuilt-inputs",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/13771c05f14b1f1d4d16748c17c3f16fadd9fd8ed893c81b0beba98300683da1.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "Kept the Proof Workflow's request and immutable pair (parent a32eb36d3241d012afadad84e6dc083d2a92549f, fix c89e614a44f956ca870b391eadf5072185860074), with two corrections: the source's mirror is this machine's existing bare mirror ~/.cache/in-the-loop/git-mirrors/jackson-core.git (the named fasterx\u2026",
+       "cases": [
+        "pr-1825"
+       ]
+      },
+      {
+       "n": 2,
+       "what": "Build configuration: the task template (landed-tests) with the runtime closure kept, Maven 3.10.0 on this machine's JDK 21.0.13+9 (the build profile's JDK and the plan's version 21 for every role), resolving from the local S mirror, Maven Central, then Central's snapshot repository (the Jackson pro\u2026",
+       "cases": [
+        "pr-1825"
+       ]
+      },
+      {
+       "n": 3,
+       "what": "Rebuild the parent tools.jackson:jackson-base (with tools.jackson:jackson-bom) at 3.3.1-SNAPSHOT from FasterXML/jackson-bom, branch 3.3, by the one rule (skill step 4), from the start rather than fetching whatever Central's snapshot repository serves under that version; pinNetwork stays fetch so th\u2026",
+       "cases": [
+        "pr-1825"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "Three tasks: landed-tests at tests-run (the landed BufferRecyclerTest at the fix, and the parent's own copy of that class as the template decides), rebuilt-inputs at builds (the parent POMs), and caller-runtime at builds with the runtime closure, written by expand under the name the registered plan\u2026",
+       "cases": [
+        "pr-1825"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "routingIndex names llm-dlc/loops/pr-jackson-core-1825-c5af6af50249-brief.routing.json by its SHA-256; no routingSubject",
+       "cases": [
+        "pr-1825"
+       ]
+      },
+      {
+       "n": 6,
+       "what": "No earlier receipt reused; the EW-1 fixtures (the #1695 and #1693 PublicCaller.java files) need no setup",
+       "cases": [
+        "pr-1825"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "vf097-replays",
+     "request": "verification/setups/vf097-replays/request.json",
+     "record": "verification/setups/vf097-replays/setup-record.json",
+     "title": "VF-097's original cases, replayed through the task template with no hand settings",
+     "cases": [
+      {
+       "case": "jackson-core-1636",
+       "pullRequest": "fasterxml/jackson-core#1636",
+       "inInput": false,
+       "revisions": {
+        "fix": "a983197a26f9279f64bbafcc6d26799ff5a008b3",
+        "parent": "a599dc31b38fb1d7764661df2b36459244e96c64"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/6268a6e378388ad1da1d91f7012ebb508dfde4bb365927e9f847bb383fa56c78.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "jackson-core-1619",
+       "pullRequest": "fasterxml/jackson-core#1619",
+       "inInput": false,
+       "revisions": {
+        "fix": "479765ba7abd52c283e81ed7a47aee0f09ba3032",
+        "parent": "0d6c4707e4e9b3c24675af93ebc2ef1d0dbcc1ca"
+       },
+       "ready": [
+        {
+         "task": "exact-sources",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/cccf3b06a58ee860fe471b42cf00a1e0150e241c0d58316fc9bb202b14a9ed2c.json"
+        }
+       ],
+       "withheld": [
+        {
+         "task": "landed-tests",
+         "stage": "fetch",
+         "outcome": "absent",
+         "why": "tools.jackson:jackson-base:3.1.5-SNAPSHOT: file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/tools/jackson/jackson-base/3.1.5-SNAPSHOT/jackson-base-3.1.5-SNAPSHOT.pom: no such file; https://repo.maven.apache.org/maven2/tools/jackson/jackson-base/3.1.5-SNAPSHOT/jackson-base-3.1.5-SNAPSHOT.po\u2026"
+        }
+       ],
+       "judgments": [
+        1
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "jackson-core-1619 is built from its exact pinned sources (the task exact-sources), since its build cannot be configured: evidence about the module's own classes as javac compiles them, not about the project's build, its plugins or the artifact it publishes",
+       "cases": [
+        "jackson-core-1619"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": "jobs/profiles/fasterxml/jackson-core.json",
+   "results": [
+    {
+     "page": "llm-dlc/loops/java-pr-fast-follow-brief-results.md",
+     "pullRequests": [
+      1818,
+      1838,
+      1839,
+      1846
+     ],
+     "inInput": []
+    },
+    {
+     "page": "llm-dlc/loops/java-pr-project-depth-brief-results.md",
+     "pullRequests": [
+      1619,
+      1636,
+      1674,
+      1695,
+      1821
+     ],
+     "inInput": []
+    }
+   ],
+   "other": [],
+   "sharedFixtures": [
+    {
+     "strength": "same-file",
+     "earlierRecord": true,
+     "cases": [
+      "fasterxml/jackson-core#1825"
+     ],
+     "earlier": [
+      {
+       "kind": "project",
+       "pullRequest": "fasterxml/jackson-core#1695",
+       "path": "verification/projects/fasterxml/jackson-core/1695/bed91e176ec56a132c08bf55e8377954fdd79670-05ad83b681e60f5724c1a72094065d28a2069f74",
+       "revisions": {
+        "parent": "bed91e176ec56a132c08bf55e8377954fdd79670",
+        "fix": "05ad83b681e60f5724c1a72094065d28a2069f74"
+       },
+       "basis": "its plan's entry names the class (Construct UTF8Writer with the regression's public IOContext, UTF8 encoding and a recording BufferRecycler. Use a local OutputStream whose bulk write records its bytes then throws the same IOException W on every call. Its close records C and succeeds. Write ASCII a followed by b, then invoke close() twice, recording each result and the encoding-buffer release.)"
+      }
+     ],
+     "shared": {
+      "productionFiles": [
+       "src/main/java/tools/jackson/core/util/BufferRecycler.java"
+      ]
+     },
+     "suggestion": "Start from the earlier record's fixture rather than a new one. Say in the case what it reuses, from which path and at which revision, and what it adds.",
+     "id": "EW-1"
+    }
+   ],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
