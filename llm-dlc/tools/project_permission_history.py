@@ -266,6 +266,24 @@ def qualify(root, directory, question, plan, claim, attempt, collected):
     return packet
 
 
+def attach_cover_claims(rows, registration, proof, output):
+    """Attribute a second collector's reconstruction to exactly the claims it registered."""
+    claims = registration["claims"]
+    require(bool(claims) and claims.keys() == proof["claims"].keys() and claims.keys() <= rows.keys(),
+            "independent cover differs from its registered claim set")
+    for name, ref in claims.items():
+        row = rows[name]
+        require(row["status"] == "established"
+                and row["job"] == proof["originalJob"] == registration["originalJob"]
+                and row["sourceCommit"] == registration["originalSource"]
+                and row["collectorSha256"] == proof["originalReceiptSha256"] == registration["originalReceiptSha256"]
+                and row["receiptSha256"] == ref["result"]["sha256"]
+                and proof["claims"][name] == {"coverage": row["coverage"], "reachableSha256": row["graphSha256"]},
+                "independent cover differs from the first proof for " + name)
+    for name in claims:
+        rows[name]["independentCover"] = str(output)
+
+
 def attach(root, pair, review, view):
     directory = root / folder(pair)
     plan = load(directory / "plan.json")
@@ -335,23 +353,19 @@ def attach(root, pair, review, view):
         raw = collected.output(str(folder(pair)/output))
         proof = json.loads(raw)
         require(register["receiptSha256"] == digest(collected.raw) and register["outputSha256"] == digest(raw)
+                and register["sourceCommit"] == receipt["sourceCommit"]
+                and register["originalReceiptSha256"] == frozen["originalReceiptSha256"]
                 and receipt["status"] == "passed" and receipt["fulfillment"]["state"] == "fulfilled"
                 and receipt["job"]["spec"]["case"] == pair["entry"] and len(receipt["job"]["spec"]["steps"]) == 1
                 and receipt["job"]["spec"]["steps"][0]["run"].split() == ["python3",checker]
                 and proof["job"] == job and proof["sourceCommit"] == receipt["sourceCommit"]
-                and proof["schema"] == "public-history-cover-readback/v1" and proof["claims"].keys() == result.keys()
+                and proof["schema"] == "public-history-cover-readback/v1"
                 and job_setup.shown(receipt["sourceCommit"],str(question.relative_to(root))) == question.read_bytes()
                 and proof["registrationSha256"] == digest(question.read_bytes())
                 and frozen["checkerSha256"] == digest(job_setup.shown(receipt["sourceCommit"],checker))
                 and frozen["revisions"] == q["revisions"], "independent cover readback belongs to another source or job")
         require((directory/output).read_bytes() == raw, "retained cover readback differs from its collector")
-        for name, row in result.items():
-            require(row["status"] == "established" and row["job"] == proof["originalJob"] == frozen["originalJob"]
-                    and row["collectorSha256"] == proof["originalReceiptSha256"] == frozen["originalReceiptSha256"]
-                    and row["receiptSha256"] == frozen["claims"][name]["result"]["sha256"]
-                    and proof["claims"][name] == {"coverage":row["coverage"], "reachableSha256":row["graphSha256"]},
-                    "independent cover differs from the first proof")
-            row["independentCover"] = str(output)
+        attach_cover_claims(result, frozen, proof, output)
     review["evidenceClasses"] = dict(Counter(c["evidenceClass"] for c in questions.values()))
     review["metrics"]["sideConclusions"] = dict(Counter(s["kind"] for c in claims.values() for s in c["sides"].values()))
     if result:
@@ -364,16 +378,22 @@ def attach(root, pair, review, view):
 
 def render(histories):
     lines = ["## Repeated public links and releases", "",
-             "| Repaired claim | Result | Reachable states | Labelled edges | Independent JVM control |",
-             "|---|---|---:|---:|---|"]
+             "| Repaired claim | Result | Reachable states | Labelled edges | Coverage evidence | Independent JVM control |",
+             "|---|---|---:|---:|---|---|"]
+    stops = []
     for name, row in histories["claims"].items():
         cover = row.get("coverage", {})
         states = f"{cover['concreteStates']:,}" if cover else "—"
         edges = f"{cover['concreteEdges']:,}" if cover else "—"
-        lines.append(f"| [{name.upper()}]({row['receipt']}) | {row['status']} | {states} | {edges} "
+        evidence = [f"[{label}]({row[key]})" for key, label in
+                    (("localFrames", "Private frames"), ("independentCover", "Independent reconstruction")) if row.get(key)]
+        if row["status"] == "open":
+            stops.extend(["", f"{name.upper()} stopped at {row['firstOperation']}. {row['diagnostic']} "
+                              f"[Original attempt]({row['receipt']})"])
+        lines.append(f"| [{name.upper()}]({row['receipt']}) | {row['status']} | {states} | {edges} | {' · '.join(evidence) or '—'} "
                      f"| [{row['control'].upper()}]({row['observer']}) |")
     stop = histories["wholeCaller"]
-    return [*lines, "", "The proof starts with two existing actors and one safely published recycler. Both the strong CAS "
+    return [*lines, *stops, "", "The proof starts with two existing actors and one safely published recycler. Both the strong CAS "
             "and clearing exchange use sequential consistency. Callbacks use the exact returning leaf. "
             f"The first unsupported operation in the full driver is the platform thread constructor. "
             f"[Original strict-checker receipt]({stop['receipt']})", ""]

@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-07T12:02:38.292Z",
-  "duration_seconds": 1144307,
+  "ended": "2026-12-07T14:58:07.202Z",
+  "duration_seconds": 1154836,
   "stats": {
-    "turns": 94,
-    "api_calls": 14329,
-    "tool_calls": 34142,
-    "tool_errors": 719,
-    "compactions": 61,
+    "turns": 96,
+    "api_calls": 14435,
+    "tool_calls": 34407,
+    "tool_errors": 724,
+    "compactions": 62,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 20286394,
-      "output_tokens": 8319148,
-      "cache_read_input_tokens": 3969506560,
+      "input_tokens": 20565466,
+      "output_tokens": 8394373,
+      "cache_read_input_tokens": 3987569536,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 18183,
-    "exec": 13565,
-    "apply_patch": 1847,
-    "wait": 357,
+    "Bash": 18335,
+    "exec": 13664,
+    "apply_patch": 1858,
+    "wait": 360,
     "sleep": 126,
     "send_message": 43,
     "send_message_to_user_async": 8,
@@ -514,6 +514,7 @@
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_frame_transfer.py",
     "llm-dlc/tools/project_observations.py",
+    "llm-dlc/tools/project_permission_history.py",
     "llm-dlc/tools/project_pr.py",
     "llm-dlc/tools/project_protocol.py",
     "llm-dlc/tools/project_remote_source.py",
@@ -528,6 +529,7 @@
     "llm-dlc/tools/test_fork_record.py",
     "llm-dlc/tools/test_project_consumer.py",
     "llm-dlc/tools/test_project_frame_transfer.py",
+    "llm-dlc/tools/test_project_permission_history.py",
     "llm-dlc/tools/test_project_plan.py",
     "llm-dlc/tools/test_project_pr.py",
     "llm-dlc/tools/test_project_protocol.py",
@@ -1906,24 +1908,38 @@
     {
       "index": 61,
       "started": "2026-12-07T09:43:17.628Z",
-      "ended": "2026-12-07T12:02:38.292Z",
+      "ended": "2026-12-07T12:06:51.831Z",
       "turns": 2,
-      "api_calls": 158,
+      "api_calls": 166,
       "usage": {
-        "input_tokens": 199942,
-        "output_tokens": 95475,
-        "cache_read_input_tokens": 35934336,
+        "input_tokens": 201821,
+        "output_tokens": 101514,
+        "cache_read_input_tokens": 38316928,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 296387
+      "peak_context_tokens": 299687
+    },
+    {
+      "index": 62,
+      "started": "2026-12-07T12:06:51.839Z",
+      "ended": "2026-12-07T14:58:07.202Z",
+      "turns": 2,
+      "api_calls": 98,
+      "usage": {
+        "input_tokens": 277193,
+        "output_tokens": 69186,
+        "cache_read_input_tokens": 15680384,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 261885
     }
   ],
   "log": {
-    "sha256": "83bc7596cce1cea1338adbb6c1823330295a4ddf3a0ec06b86938b61048ce4e8",
-    "bytes": 236792644,
-    "lines": 112702,
-    "gzip_bytes": 43602093,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/83bc7596cce1cea1338adbb6c1823330295a4ddf3a0ec06b86938b61048ce4e8.jsonl.gz"
+    "sha256": "430b5a37a2305d544e64cf6fe1496d54d2cb3cf924a011a23f1b71eb336a4bb7",
+    "bytes": 239361295,
+    "lines": 113671,
+    "gzip_bytes": 44166562,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/430b5a37a2305d544e64cf6fe1496d54d2cb3cf924a011a23f1b71eb336a4bb7.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8747,60 +8763,92 @@
       "log_sha256": "c51a277a3ffa983c891576fd2898f7c0097bbcb5cbc19a60a15d0d6b0480b5ab"
     },
     {
-      "change_id": "zztnlzpxztkmrmovssvpqvpwqkttyvsr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Curate the two public Jackson release entries",
-      "body": "Record the winning actor, installation and recycler on the repaired class, the silent empty case, and the boundaries at thread construction and typed entry. All eight fork entries are curated.\n\nVerified the seal, original landed review and story digests, all 11 collector outputs, the watcher log and events, and the two named redacted snapshots. All 36 local record links resolve. The changed-test selector found no applicable tests.",
-      "log_sha256": "77669ef5c2bb41420d5628fdd9f7848117b708f5a14add11dc21f174b9b9b268"
-    },
-    {
-      "change_id": "nlpkqrmrwtzotyzuttumukoqmzupsuvz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Reopen the two Jackson claims from public release entry",
-      "body": "Rebuild the normal review and per-claim subject rows from the sealed round 7 collector and its complete round 6 predecessor. The first exchanger alone reaches the installed pool on every completed occupied order. Both actors return on empty. Record the two current and three inherited finite controls, exact endpoint, and independent driver stop.\n\nVerified 11 original outputs and the three domains covering 74,572,680 complete orders and 291,844,641 prefixes. Replayed all six altered inputs, both earlier commissioning readers, and checked 658 local links. The 20 affected suites and tier lint passed.",
-      "log_sha256": "2289f1ef33b20035758e57b3dddf613efe3ad43fe08afa0294f759cf6df5c6ba"
-    },
-    {
-      "change_id": "zxlnytkonpvkxkznsqztmylrwyssprzw",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Check cyclic slot-permission refinement (verification pending)",
-      "body": "Check initialization and all concrete choices and labelled model steps, including self-loops and return to an idle actor. The mailbox selects any successful installation, keeps both actors enabled and distinguishes the earlier and later installation of the same String at the actual reference return.\n\nJob 20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f checks the registered intervals, original JVM controls and arbitrary finite prefixes, then reopens its compressed graph. All 49 affected suites, three focused unit tests, tier lint, example 650 validation and four task plans passed before submission.",
-      "log_sha256": "58ca7514b82bd1477b790182a8da7e1262f1e738b822187cce77141c492d15c8"
-    },
-    {
-      "change_id": "umskyyrvklyrxtlnlrrzwmklrquzksmw",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Retain the cyclic mailbox proof and its installation witnesses",
-      "body": "Across arbitrary sequences of prepared calls, at most one take returns the reference from each successful offer. The original compiled intervals reached 1,630 states and all 3,872 edges. The reader recovers the closed call cycle, both choices of selected installation in four relinks, and all eight serial JVM rows for either taking actor. The next Jackson scope keeps arbitrary overlap and repeated quiescent waves separate.\n\nCollector 9325a0e1a8dc passed both steps in 0.6 seconds at 34.9 MiB peak. Verified 13 original inputs and both outputs, all six registered fault trials, three altered output readbacks, and a 55-file export with an empty executable search path. All 111 affected suites, example 650 and the earlier release and fixture readbacks passed.",
-      "log_sha256": "1b2fda806011ccdda251f2b069c99b6e92af3dbbfedf53993099eaf951f0cdf4"
-    },
-    {
       "change_id": "zoqlvprmmlqlyvlmtoxvzrklpnzlurps",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "453eb1d0ff51783de400bfe435db3b2d9b38e17e",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f: passed: 2 passed step(s) in 0.6s, peak 34.9 MiB (estimated 15.0s, 256.0 MiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
       "log_sha256": "49821b802a785ac097b5e8aebee0f1b58839a61d9474a9f287608ae24f1f0652"
     },
     {
       "change_id": "snsvoxzzlsmywwpkpstpnrmzrvqwpslu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ece76fb2215a29335ae54e45470def7284895247",
+      "immutable": true,
       "summary": "Stage round 8 of in-the-loop-concurrency-proof-library",
       "body": "The brief in-the-loop-concurrency-proof-library declared its round 8 (1 position(s), 1 membership(s), plan ec3d59d5f16f). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "49821b802a785ac097b5e8aebee0f1b58839a61d9474a9f287608ae24f1f0652"
     },
     {
+      "change_id": "zztnlzpxztkmrmovssvpqvpwqkttyvsr",
+      "commit_id": "123086bf5007a31119005f5538657f1eb711e2bd",
+      "immutable": true,
+      "summary": "Curate the two public Jackson release entries",
+      "body": "Record the winning actor, installation and recycler on the repaired class, the silent empty case, and the boundaries at thread construction and typed entry. All eight fork entries are curated.\n\nVerified the seal, original landed review and story digests, all 11 collector outputs, the watcher log and events, and the two named redacted snapshots. All 36 local record links resolve. The changed-test selector found no applicable tests.",
+      "log_sha256": "77669ef5c2bb41420d5628fdd9f7848117b708f5a14add11dc21f174b9b9b268"
+    },
+    {
+      "change_id": "nlpkqrmrwtzotyzuttumukoqmzupsuvz",
+      "commit_id": "858f50459dd3e31d4ade4e0ae2a4fc17c291eaab",
+      "immutable": true,
+      "summary": "Reopen the two Jackson claims from public release entry",
+      "body": "Rebuild the normal review and per-claim subject rows from the sealed round 7 collector and its complete round 6 predecessor. The first exchanger alone reaches the installed pool on every completed occupied order. Both actors return on empty. Record the two current and three inherited finite controls, exact endpoint, and independent driver stop.\n\nVerified 11 original outputs and the three domains covering 74,572,680 complete orders and 291,844,641 prefixes. Replayed all six altered inputs, both earlier commissioning readers, and checked 658 local links. The 20 affected suites and tier lint passed.",
+      "log_sha256": "2289f1ef33b20035758e57b3dddf613efe3ad43fe08afa0294f759cf6df5c6ba"
+    },
+    {
+      "change_id": "zxlnytkonpvkxkznsqztmylrwyssprzw",
+      "commit_id": "8d81450644c54780c9cc47d3a58e7a7427d2477c",
+      "immutable": true,
+      "summary": "Check cyclic slot-permission refinement (verification pending)",
+      "body": "Check initialization and all concrete choices and labelled model steps, including self-loops and return to an idle actor. The mailbox selects any successful installation, keeps both actors enabled and distinguishes the earlier and later installation of the same String at the actual reference return.\n\nJob 20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f checks the registered intervals, original JVM controls and arbitrary finite prefixes, then reopens its compressed graph. All 49 affected suites, three focused unit tests, tier lint, example 650 validation and four task plans passed before submission.",
+      "log_sha256": "58ca7514b82bd1477b790182a8da7e1262f1e738b822187cce77141c492d15c8"
+    },
+    {
+      "change_id": "umskyyrvklyrxtlnlrrzwmklrquzksmw",
+      "commit_id": "cd0e90a0b54851f017fe766665f22cd8e23ab9e4",
+      "immutable": true,
+      "summary": "Retain the cyclic mailbox proof and its installation witnesses",
+      "body": "Across arbitrary sequences of prepared calls, at most one take returns the reference from each successful offer. The original compiled intervals reached 1,630 states and all 3,872 edges. The reader recovers the closed call cycle, both choices of selected installation in four relinks, and all eight serial JVM rows for either taking actor. The next Jackson scope keeps arbitrary overlap and repeated quiescent waves separate.\n\nCollector 9325a0e1a8dc passed both steps in 0.6 seconds at 34.9 MiB peak. Verified 13 original inputs and both outputs, all six registered fault trials, three altered output readbacks, and a 55-file export with an empty executable search path. All 111 affected suites, example 650 and the earlier release and fixture readbacks passed.",
+      "log_sha256": "1b2fda806011ccdda251f2b069c99b6e92af3dbbfedf53993099eaf951f0cdf4"
+    },
+    {
       "change_id": "qozzmwkyksrmvouqwvsuuttpkmurornn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "aaf5246cca7fd78b4b8442264cd9bd6f35b546ec",
+      "immutable": true,
       "summary": "Stage the Jackson repeated-call proof in round eight",
       "body": "Reassess the sealed two-release result on the original repaired classes. Register arbitrary overlapping public calls and repeated waves with their own claims, independent controls and exits. Bind the successful installation, callback entry and next invocation to a closed graph, or retain the first unmatched original instruction for that domain.\n\nThe official queue staged one reassessment of round seven with plan ec3d59d5f16f. Verified all 16 assets against committed bytes, checked the normalized declaration and all 97 results-page links, and passed all four selected queue suites. All eight fork entries are curated. Round eight waits for the watcher handoff await-round.",
       "log_sha256": "83bc7596cce1cea1338adbb6c1823330295a4ddf3a0ec06b86938b61048ce4e8"
+    },
+    {
+      "change_id": "rllpwupqzqrnxzuwlvwnuwykqvmurssk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Curate the two Jackson public-call inductions",
+      "body": "Record what the overlap and completed-wave claims establish on the repaired class, which JVM controls belong to each fixture, and which startup and two-revision observations remain open. All nine fork entries are curated.\n\nChecked the sealed review, story and subject index at their landed revision, all 17 outputs from the two original collectors, the watcher log and events, and both named redacted snapshots. All 37 local links resolve. The changed-test selector found no applicable suite.",
+      "log_sha256": "62f0443af3f7df4729ece480687836ef3a507055ea3f9789f0d776f79d542473"
+    },
+    {
+      "change_id": "rzrtllulpkuusystxroporykknxuzyxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish independent concurrency evidence per registered claim",
+      "body": "A separate collector can certify the completed-wave graph while the overlapping-call claim retains its first open instruction. Bind each reconstruction to its own registration, source, original collector, coverage and graph digest. The public review now links private frames and the independent reconstruction and prints a stopped claim’s diagnostic.\n\nA regression first reproduced the missing diagnostic. Two new unit tests cover mixed verdicts, missing and extra claims and substituted sources or graphs. Both authentic Jackson rows requalified from the sealed jobs in a scratch review. All 61 affected suites and tier lint passed.",
+      "log_sha256": "1831d4e8f1473bb5d3e8f751be296a45d828ee88baec1c1a64fba3077d62e127"
+    },
+    {
+      "change_id": "nruynokkrtxzqutpklxotmwzpqnvnwzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close the concurrency brief on the repaired Jackson induction",
+      "body": "Round eight establishes at most one typed callback per installation across arbitrary overlapping public calls on the repaired recycler and exactly one per completed wave. Publish both domains, the operations and assumptions that make them hold, each gate and its remaining evidence. The matched parent witness, original driver startup and broader memory and callback claims stay open. Round eight is the final round.\n\nThe reader authenticated both original collectors, 17 outputs and both reconstructed graphs with 184,444 and 4,932 labelled edges. With the pinned JDK it reopened nine classes and replayed all 1,136 retained local transitions. Altered values, a changed class and a missing transition were refused. Five earlier receipt readers, all four affected suites and 733 local file links passed.",
+      "log_sha256": "7ff1de8e0104a30fa3096ec7efb790e8b04ce57c14260dda9a80741ad1104bc3"
+    },
+    {
+      "change_id": "mxvruvotqqqnzusmxuouxqwywsxuktru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link each replayed Jackson claim to its original evidence",
+      "body": "The readback returns each registered domain and four paths relative to the case. A reader can open the original verdict, private frames, independent graph reconstruction and corresponding JVM control directly from either claim.\n\nChecked both modes of the reader, all eight claim-to-receipt links, the independent graph digests and the actual JVM control names against the registered plan. All four affected suites passed.",
+      "log_sha256": "430b5a37a2305d544e64cf6fe1496d54d2cb3cf924a011a23f1b71eb336a4bb7"
     }
   ],
   "logs": {
@@ -8971,6 +9019,12 @@
       "lines": 92091,
       "gzip_bytes": 35905506,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/1808756f65b36b159fcb3a692e7e73da9044fe6ea9a994eebf314df9e6771006.jsonl.gz"
+    },
+    "1831d4e8f1473bb5d3e8f751be296a45d828ee88baec1c1a64fba3077d62e127": {
+      "bytes": 239001665,
+      "lines": 113444,
+      "gzip_bytes": 44094770,
+      "url": null
     },
     "18396ef8559e719c4e0294fc242334c444cfb2aa3b8a6f4f7974007c88fb12f8": {
       "bytes": 89581675,
@@ -9416,6 +9470,12 @@
       "gzip_bytes": 20478538,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/42d154c53a14bdc960be7d37ee372fe82d8ae4af8a633ec251d7bfcadd11aff9.jsonl.gz"
     },
+    "430b5a37a2305d544e64cf6fe1496d54d2cb3cf924a011a23f1b71eb336a4bb7": {
+      "bytes": 239361295,
+      "lines": 113671,
+      "gzip_bytes": 44166562,
+      "url": null
+    },
     "44ddc5a74b25e66cf97de34e4fee32a0d55e90cb68158384b21a2b4b08398a15": {
       "bytes": 11722768,
       "lines": 6299,
@@ -9722,6 +9782,12 @@
       "gzip_bytes": 35102734,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/62d51619bf2c1e26e9f523556bcdfc6b9f2ea3920eb46d495da8d09d94158c46.jsonl.gz"
     },
+    "62f0443af3f7df4729ece480687836ef3a507055ea3f9789f0d776f79d542473": {
+      "bytes": 238575723,
+      "lines": 113252,
+      "gzip_bytes": 44005812,
+      "url": null
+    },
     "632b7580c6ce508105cbfd27a55a8dd29d2850e801aeff5c3d7e05c58a6d043e": {
       "bytes": 105595484,
       "lines": 52090,
@@ -9997,6 +10063,12 @@
       "lines": 908,
       "gzip_bytes": 575374,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/7f98fa8256fb85b3d92503dab626a3c518dcde62b652498d697280ba5bd50da8.jsonl.gz"
+    },
+    "7ff1de8e0104a30fa3096ec7efb790e8b04ce57c14260dda9a80741ad1104bc3": {
+      "bytes": 239285132,
+      "lines": 113586,
+      "gzip_bytes": 44156453,
+      "url": null
     },
     "804fdaf1c9e4c8603abca1ea20eaa0dc247ab2c51bba03babf78c19a46bf6609": {
       "bytes": 136459356,

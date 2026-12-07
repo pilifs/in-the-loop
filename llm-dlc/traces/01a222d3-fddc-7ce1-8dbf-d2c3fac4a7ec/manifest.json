@@ -12,28 +12,28 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T15:16:59.709Z",
-  "duration_seconds": 775870,
+  "ended": "2026-12-07T15:31:29.273Z",
+  "duration_seconds": 776739,
   "stats": {
     "turns": 68,
-    "api_calls": 1897,
-    "tool_calls": 3906,
+    "api_calls": 1951,
+    "tool_calls": 4018,
     "tool_errors": 107,
     "compactions": 5,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 6886705,
-      "output_tokens": 828749,
-      "cache_read_input_tokens": 559695488,
+      "input_tokens": 6913080,
+      "output_tokens": 857171,
+      "cache_read_input_tokens": 573656064,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2045,
-    "exec": 1745,
+    "Bash": 2103,
+    "exec": 1797,
     "wait": 73,
     "apply_patch": 34,
-    "sleep": 5,
+    "sleep": 7,
     "send_message_to_user_async": 3,
     "request_user_input_async": 1
   },
@@ -141,24 +141,24 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T15:16:59.709Z",
+      "ended": "2026-12-07T15:31:29.273Z",
       "turns": 2,
-      "api_calls": 137,
+      "api_calls": 191,
       "usage": {
-        "input_tokens": 175632,
-        "output_tokens": 52575,
-        "cache_read_input_tokens": 18736000,
+        "input_tokens": 202007,
+        "output_tokens": 80997,
+        "cache_read_input_tokens": 32696576,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 231901
+      "peak_context_tokens": 282755
     }
   ],
   "log": {
-    "sha256": "125657ad21e76a8f7ce85f1d9933ab52f2f5c46f9f1664125dde25dc644a8e7b",
-    "bytes": 32433012,
-    "lines": 14230,
-    "gzip_bytes": 6442543,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/125657ad21e76a8f7ce85f1d9933ab52f2f5c46f9f1664125dde25dc644a8e7b.jsonl.gz"
+    "sha256": "184e932ea41386f19c19a095deadbaeb8139cede37867c68bb51c4b24d87c469",
+    "bytes": 32978997,
+    "lines": 14703,
+    "gzip_bytes": 6516299,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/184e932ea41386f19c19a095deadbaeb8139cede37867c68bb51c4b24d87c469.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4761,6 +4761,62 @@
       "summary": "Record the watcher's decisions on in-the-loop-concurrency-proof-library",
       "body": "The watcher's verdicts on the single-agent run in-the-loop-concurrency-proof-library (llm-dlc/decisions/single-in-the-loop-concurrency-proof-library.jsonl), committed before the run lands, with the brief queue's log.",
       "log_sha256": "125657ad21e76a8f7ce85f1d9933ab52f2f5c46f9f1664125dde25dc644a8e7b"
+    },
+    {
+      "change_id": "wnuzlvmwyulqprolsxrmxvoyotzoksqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Extract trace manifests and durable upload receipts",
+      "body": "The trace store owns snapshot paths, manifest overlays and upload receipts. Publication facts and atomic writes enter as explicit dependencies, preserving lazy reads, withdrawals and resealed mappings. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
+      "log_sha256": "8abcbb99bb6ce02a16d3e21b362dfbbfacba1cadf3af7624770a7ac86a552157"
+    },
+    {
+      "change_id": "ltvyrrnqltoomqxqnwnsxszrzxttzvkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Extract the review decision store and terminal checks",
+      "body": "Decision storage, identity and masking, evidence checks, finding aggregation and allow-list commit routing have named inputs. The CLI retains its authorization checks and the existing versioned decision document formats. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
+      "log_sha256": "8d2034058dad4af7b8bf0823d6d5e5ceb3072f0d0dd188e68d050f6d07c3d129"
+    },
+    {
+      "change_id": "rllpwupqzqrnxzuwlvwnuwykqvmurssk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Curate the two Jackson public-call inductions",
+      "body": "Record what the overlap and completed-wave claims establish on the repaired class, which JVM controls belong to each fixture, and which startup and two-revision observations remain open. All nine fork entries are curated.\n\nChecked the sealed review, story and subject index at their landed revision, all 17 outputs from the two original collectors, the watcher log and events, and both named redacted snapshots. All 37 local links resolve. The changed-test selector found no applicable suite.",
+      "log_sha256": "184e932ea41386f19c19a095deadbaeb8139cede37867c68bb51c4b24d87c469"
+    },
+    {
+      "change_id": "rzrtllulpkuusystxroporykknxuzyxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish independent concurrency evidence per registered claim",
+      "body": "A separate collector can certify the completed-wave graph while the overlapping-call claim retains its first open instruction. Bind each reconstruction to its own registration, source, original collector, coverage and graph digest. The public review now links private frames and the independent reconstruction and prints a stopped claim’s diagnostic.\n\nA regression first reproduced the missing diagnostic. Two new unit tests cover mixed verdicts, missing and extra claims and substituted sources or graphs. Both authentic Jackson rows requalified from the sealed jobs in a scratch review. All 61 affected suites and tier lint passed.",
+      "log_sha256": "184e932ea41386f19c19a095deadbaeb8139cede37867c68bb51c4b24d87c469"
+    },
+    {
+      "change_id": "nruynokkrtxzqutpklxotmwzpqnvnwzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close the concurrency brief on the repaired Jackson induction",
+      "body": "Round eight establishes at most one typed callback per installation across arbitrary overlapping public calls on the repaired recycler and exactly one per completed wave. Publish both domains, the operations and assumptions that make them hold, each gate and its remaining evidence. The matched parent witness, original driver startup and broader memory and callback claims stay open. Round eight is the final round.\n\nThe reader authenticated both original collectors, 17 outputs and both reconstructed graphs with 184,444 and 4,932 labelled edges. With the pinned JDK it reopened nine classes and replayed all 1,136 retained local transitions. Altered values, a changed class and a missing transition were refused. Five earlier receipt readers, all four affected suites and 733 local file links passed.",
+      "log_sha256": "184e932ea41386f19c19a095deadbaeb8139cede37867c68bb51c4b24d87c469"
+    },
+    {
+      "change_id": "mxvruvotqqqnzusmxuouxqwywsxuktru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link each replayed Jackson claim to its original evidence",
+      "body": "The readback returns each registered domain and four paths relative to the case. A reader can open the original verdict, private frames, independent graph reconstruction and corresponding JVM control directly from either claim.\n\nChecked both modes of the reader, all eight claim-to-receipt links, the independent graph digests and the actual JVM control names against the registered plan. All four affected suites passed.",
+      "log_sha256": "184e932ea41386f19c19a095deadbaeb8139cede37867c68bb51c4b24d87c469"
+    },
+    {
+      "change_id": "pzmopyzkvqsxkzyzpxmkrrpyyyzyxxus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-proof-library into the line",
+      "body": "The single-agent run in-the-loop-concurrency-proof-library (session c3caedf3-7925-4cdf-aaa2-f3c5885dabb1) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "184e932ea41386f19c19a095deadbaeb8139cede37867c68bb51c4b24d87c469"
     }
   ],
   "logs": {
@@ -4842,6 +4898,12 @@
       "gzip_bytes": 4358457,
       "url": null
     },
+    "184e932ea41386f19c19a095deadbaeb8139cede37867c68bb51c4b24d87c469": {
+      "bytes": 32978997,
+      "lines": 14703,
+      "gzip_bytes": 6516299,
+      "url": null
+    },
     "187949a3e7c6d99526d173cc03a6610bc07e4239d9659cec7bab70983e2c6f00": {
       "bytes": 29158932,
       "lines": 12331,
@@ -4885,9 +4947,9 @@
       "url": null
     },
     "291f5e7ea1bf023e0be9e10ac53ce72cc7471a05ec2b3b066d751500588c5f3b": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 32418958,
+      "lines": 14220,
+      "gzip_bytes": 6440640,
       "url": null
     },
     "2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503": {
@@ -5215,9 +5277,9 @@
       "url": null
     },
     "8251e2abc3e9db59500186ebc0cd24cae1001e29d8aac4bb63daf301efe4fdbc": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 31346142,
+      "lines": 13722,
+      "gzip_bytes": 6244440,
       "url": null
     },
     "8359b9e829106433a8b82939d64ea87779d69b2cd34f6b5eee86333d690d58ba": {
@@ -5245,15 +5307,27 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935.jsonl.gz"
     },
     "8797abd6186cdb4f61617591099a5aec2a34f7b9bd57208a210df31558f6d206": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 32305370,
+      "lines": 14139,
+      "gzip_bytes": 6423005,
       "url": null
     },
     "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57": {
       "bytes": 27544157,
       "lines": 11682,
       "gzip_bytes": 5530973,
+      "url": null
+    },
+    "8abcbb99bb6ce02a16d3e21b362dfbbfacba1cadf3af7624770a7ac86a552157": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "8d2034058dad4af7b8bf0823d6d5e5ceb3072f0d0dd188e68d050f6d07c3d129": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d": {
@@ -5437,9 +5511,9 @@
       "url": null
     },
     "bfffda2c3403ead97f68f2096eefe453affee6efae9327128ae7ab55ae9a0e12": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 32402772,
+      "lines": 14206,
+      "gzip_bytes": 6438375,
       "url": null
     },
     "c0f49e67657102949a7c05b5640fe301524c3cdff263a2a881b9803c6edb038b": {
