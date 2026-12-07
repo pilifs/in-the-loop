@@ -1,0 +1,25 @@
+# Jackson Core #1825 · two calls from public release entry
+
+Round 6 established the typed entry count for the repaired class from two already prepared exchanges. Can the same property be checked from instruction zero of two public `releaseToPool()` invocations on a safely published, initialized exact default recycler? The actors already exist. A caller that constructs the threads still has its own earlier boundary. [Sealed predecessor](../../../projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/review.md) · [Original controls and limits](../../../projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-6/evidence-notes.md)
+
+## Registration
+
+- Register empty and occupied cells separately. Use the original repaired deployment, exact recording pools A and B, one installation mark, two non-reentrant invocations, empty operand stacks and local zero bound to the same receiver. Take the initial arrays, field and handle identities from the actual initialized object and its defining loader. Identify which facts follow from caller construction and which are supplied as premises. Check an unchanged control on a distinct recycler and one for an adjacent cell.
+- For every admitted prefix expect at most one typed entry per installation. At both endpoints combined expect one entry for the occupied case, by the first exchanger on the installed pool with the original recycler, and zero for the empty case. One invocation may park at typed entry while its peer continues. An arbitrarily delayed invocation can remain pending.
+- Recover the declared fields in the original class, the class and runtime access mode of the handle, the resolved array identity, length and index. Bind each operand from the public receiver before the atomic invocation. The spare local has no Java value before its first store. Identify any unsupported load, resolution or exceptional path by its first original instruction and receipt.
+- Join the original checked suffix to each actor as soon as that actor has its operands. The peer may still be at method entry, between any of its own field reads, or at its endpoint. Establish that the field values stay stable under each admitted peer step, including a clearing write to an array element. A barrier before both exchanges loses valid orders. A purely lexical count that ignores the winner, receiver or endpoint order leaves the original claim open.
+
+## Evidence
+
+The sealed suffix took 11 instructions for an occupied winner and five for a silent release. If the public prefix on each actor is the six stable loads above, the following are predictions to register before measurement.
+
+| Initial cell | Completed orders | Prefixes including the initial state | Last endpoint with the first exchanger fixed |
+|---|---:|---:|---|
+| One installation of A or of B, per pool | 36,933,624 | 144,570,243 | 7,684,248 end with the peer’s return and 10,782,564 end with typed entry. |
+| Empty | 705,432 | 2,704,155 | Both endpoints are silent returns. |
+
+For an occupied start, condition on the first exchanger and on how many of the peer’s six loads have run at that instant. With `k` peer loads before the exchange there are `C(6+k,k)` preceding orders. Afterward the winner has ten steps left and the peer has `11-k`. Count both possible last actors. For prefixes, also count the orders in which neither actor has exchanged. The empty case has two chains of eleven original instructions. Check the registered arithmetic against the compiled frames and a separately derived successor relation.
+
+Use the registered public prefix, original classes, model and class-loader observations, the round 6 graph and the ordinary change-plan publication. Keep the public-prefix semantics, the two frozen earlier executors and the round 6 successor equations available by digest. Verify the complete original suffix before lifting its schedules. Independently derive path and prefix multiplicities, including the first exchanger and whether the peer returns before or after typed entry. Retain both per-claim domains and at least one prefix where the peer is still loading at the first exchange. Test a missing such order, the other receiver’s array, a neighboring index and a changed endpoint event, including substitutions that keep overall counts. [Public prefix checker](../../../../examples/tools/targets/exchange_entry.py) · [Fixture registration](../../../../examples/650-reference-array-atomics/controls/exchange-entry.json)
+
+Reuse only the sealed paired histories their receipts support. Preserve Q10–Q12 at their original observation points. If needed, use a small fixed-side public caller and freshly collected original-JVM field observations. The entire driver’s thread construction, callback-body interference, reentry, additional writers, Java-wide memory ordering and unbounded operation histories keep separate obligations. Publish the first attempt and the first failing operation for each open claim.

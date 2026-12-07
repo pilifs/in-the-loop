@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-07T09:11:57.202Z",
-  "duration_seconds": 1134066,
+  "ended": "2026-12-07T09:22:48.211Z",
+  "duration_seconds": 1134717,
   "stats": {
     "turns": 92,
-    "api_calls": 14065,
-    "tool_calls": 33519,
+    "api_calls": 14103,
+    "tool_calls": 33629,
     "tool_errors": 714,
     "compactions": 60,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 20032444,
-      "output_tokens": 8170384,
-      "cache_read_input_tokens": 3905788416,
+      "input_tokens": 20061749,
+      "output_tokens": 8194363,
+      "cache_read_input_tokens": 3914543104,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 17847,
-    "exec": 13328,
-    "apply_patch": 1821,
+    "Bash": 17912,
+    "exec": 13366,
+    "apply_patch": 1828,
     "wait": 333,
     "sleep": 126,
     "send_message": 43,
@@ -175,6 +175,7 @@
     "examples/650-reference-array-atomics/controls/ExchangeEntry.java",
     "examples/650-reference-array-atomics/controls/ExchangeMailbox.java",
     "examples/650-reference-array-atomics/controls/GuardedDelivery.java",
+    "examples/650-reference-array-atomics/controls/check_exchange_entry.py",
     "examples/650-reference-array-atomics/controls/check_guarded_delivery.py",
     "examples/650-reference-array-atomics/controls/exchange-entry.json",
     "examples/650-reference-array-atomics/controls/exchange-frames.json",
@@ -260,6 +261,7 @@
     "examples/tools/targets/test_acceptance.py",
     "examples/tools/targets/test_callback_entry.py",
     "examples/tools/targets/test_change_plan.py",
+    "examples/tools/targets/test_exchange_entry.py",
     "examples/tools/targets/test_field_order.py",
     "examples/tools/targets/test_frame_transfer.py",
     "examples/tools/targets/test_monitor_coverage.py",
@@ -562,6 +564,7 @@
     "verification/experiments/concurrency-proof-library/round-5/exchange-first.json",
     "verification/experiments/concurrency-proof-library/round-5/jackson.md",
     "verification/experiments/concurrency-proof-library/round-6/jackson.md",
+    "verification/experiments/concurrency-proof-library/round-7/jackson.md",
     "verification/experiments/concurrency-proof-library/utf8_cover.py",
     "verification/experiments/guided-java-pr-calibration-10/evaluate.py",
     "verification/experiments/guided-java-pr-calibration-10/measure.py",
@@ -1885,24 +1888,24 @@
     {
       "index": 60,
       "started": "2026-12-07T06:34:26.748Z",
-      "ended": "2026-12-07T09:11:57.202Z",
+      "ended": "2026-12-07T09:22:48.211Z",
       "turns": 2,
-      "api_calls": 43,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 222345,
-        "output_tokens": 34729,
-        "cache_read_input_tokens": 6001152,
+        "input_tokens": 251650,
+        "output_tokens": 58708,
+        "cache_read_input_tokens": 14755840,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 202458
+      "peak_context_tokens": 252795
     }
   ],
   "log": {
-    "sha256": "81734b7bf0c3dea34800e1f0db4951c162a9887e234042c980e1029cebea5c0e",
-    "bytes": 232827212,
-    "lines": 110441,
-    "gzip_bytes": 42858797,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/81734b7bf0c3dea34800e1f0db4951c162a9887e234042c980e1029cebea5c0e.jsonl.gz"
+    "sha256": "b016b96ba8ce90413aaf3ffff99c60be733341ae3f20573fb5bd3951c73a7376",
+    "bytes": 233363120,
+    "lines": 110774,
+    "gzip_bytes": 42949965,
+    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/b016b96ba8ce90413aaf3ffff99c60be733341ae3f20573fb5bd3951c73a7376.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -8684,6 +8687,14 @@
       "summary": "Publish and replay both Jackson callback domains",
       "body": "Bind each subject row to its own initial cells, independent control, receipt, and public-entry boundary. Rebuild the ordinary review from the sealed first attempt and all 15 collected outputs. Occupied starts reached the exact typed pool once on 12,012 completed orders. The empty start returned silently on 252. Five paired JVM questions keep their results and three earlier histories remain open.\n\nThe round-six replay checked all 50,425 prefixes, the twelve rejected controls, the two exact bytecode refusals and both indexed rows. Round four and five readbacks, 61 affected suites, tier lint and 638 local links passed. The original sealed reviews are available for comparison.",
       "log_sha256": "81734b7bf0c3dea34800e1f0db4951c162a9887e234042c980e1029cebea5c0e"
+    },
+    {
+      "change_id": "pynwwwsumyzzxxzksmnpppttowxkpkws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind exchange operands at public method entry (verification pending)",
+      "body": "Check the exact final handle, receiver array and index fields, reconstruct the private stack before each original instruction, and count interleavings with an already qualified suffix. The peer can exchange while this actor is still loading its operands. The registered neutral mailbox compares exhaustive instruction words with the compressed graph, checks the neighboring cell and another receiver, and tests three field substitutions.\n\nAll 49 affected suites, example 650 validation and its four task plans, and tier lint passed. The small independent interleaving test also covers unequal prefix lengths, a missing endpoint, cycles and unreachable states. Job 20261207-091524-check-java-field-reads-from-public-entry-f2eed48c6378 commissions the bytecode and JVM observations and reopens its three retained outputs. The Jackson successor hint freezes the separate count predictions before its assessment.",
+      "log_sha256": "b016b96ba8ce90413aaf3ffff99c60be733341ae3f20573fb5bd3951c73a7376"
     }
   ],
   "logs": {
@@ -10348,6 +10359,12 @@
       "lines": 98823,
       "gzip_bytes": 38073402,
       "url": "https://terminalvalue.net/raw-traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/afaa57bded888e20b1db7575200dba9f6801c86d4ef85ef12438bab0b7f03e02.jsonl.gz"
+    },
+    "b016b96ba8ce90413aaf3ffff99c60be733341ae3f20573fb5bd3951c73a7376": {
+      "bytes": 233363120,
+      "lines": 110774,
+      "gzip_bytes": 42949965,
+      "url": null
     },
     "b09cdd2151e95c6b226a31cb266b4e5b270841590fe2e66439684dffd7d59cb4": {
       "bytes": 211976218,
