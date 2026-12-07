@@ -53,7 +53,7 @@ Six of the ten came back ready, each with its case job passed: Commons Pool, Had
   checksum (J11).
 - **Vert.x** (readiness `646f660b6c32`, fetch stage, absent): the fix imports `io.vertx:vertx-dependencies` at
   `5.1.0-SNAPSHOT`, which no repository serves. That BOM, `vertx-codegen` and `vertx-docgen` are rebuilt from
-  their own repositories (`eclipse-vertx`, branch `master`, by the pin job's rule), as the task `rebuilt-inputs`
+  their own repositories (branch `master`, by the pin job's rule), as the task `rebuilt-inputs`
   (J12). They are reconstructions, not the snapshots Vert.x published.
 - **Flink** (readiness `cbd4a2699cf0`) and **Ratis** (readiness `9e0bd7cbd53e`), both at the consumer stage: Maven
   3.10.0, the only Maven on this machine, refuses Flink's `flink-python/pom.xml` (a duplicate plugin
@@ -62,7 +62,11 @@ Six of the ten came back ready, each with its case job passed: Commons Pool, Had
   the template cannot be given another Maven. So they stay withheld until this machine holds Maven 3.9.16, or the
   template honours a Maven wrapper (J13).
 
-A third pin job pins JDK 26 and the three Vert.x repositories; the lock, the tasks and the record follow it.
+A third pin job (`20261206-023956-concurrency-transfer-pin-08a98dcf`) pinned Temurin 26 and cloned
+`vertx-codegen` from `eclipse-vertx`, but failed on the other two: `eclipse-vertx/vertx-dependencies` and
+`eclipse-vertx/vertx-docgen` are not there (GitHub asked for a user name, its answer for a repository it does not
+have). Those two are taken from `vert-x3` instead (J14), and a fourth pin job
+(`20261206-023956-concurrency-transfer-pin-f202ac36`) pins them; the lock, the tasks and the record follow it.
 
 ## Setup record
 
@@ -90,7 +94,7 @@ Nothing.
 
 ### What was withheld, and why
 
-- the pin: the pin job 20261206-023956-concurrency-transfer-pin-08a98dcf has written no verification/setups/concurrency-transfer-10/pins.json yet (it is queued): wait for it (`pipeline.py wait --batch concurrency-transfer-10-pin`)
+- the pin: the pin job 20261206-023956-concurrency-transfer-pin-f202ac36 has written no verification/setups/concurrency-transfer-10/pins.json yet (it is uncommitted: its file is in the working copy and in no commit of the queue: commit it to queue it): wait for it (`pipeline.py wait --batch concurrency-transfer-10-pin`)
 
 ### The judgment calls, and by whom
 
@@ -107,6 +111,7 @@ Nothing.
 - J11. t3-rxjava-8405: Add JDK 26 to RxJava's build profile (jobs/profiles/reactivex/rxjava.json, toolchains: [26]), so that the template gives the build the JDK its own toolchain selects; the Gradle daemon still runs on JDK 25. By setup agent (Claude Opus 5.5): Resolution 20261207-173201-resolve-115f3a491c55 (readiness 115f3a491c55) was withheld at the consumer stage: both sides stopped at ':compileJava' with 'Cannot find a Java installation ... matching {languageVersion=26}'. RxJava's build.gradle sets 'def toolchainJdk = "26"' and JavaLanguageVersion.of(toolchainJdk), with source and target VERSION_26, at both pins (18a771be5b16 and f5ba79bb54c6); the template reads a literal JavaLanguageVersion.of(N) only in buildSrc and included builds, so it did not see it. This machine holds no JDK 26, so the template asks for Temurin 26 by its publisher's checksum.
 - J12. t5-vertx-6112: Rebuild Vert.x's unreleased 5.1.0-SNAPSHOT inputs from their own repositories on the branch master, in this order: io.vertx:vertx-dependencies (eclipse-vertx/vertx-dependencies), then vertx-codegen (vertx-codegen, -api, -json, the processor) and then vertx-docgen (-api, -processor), each at the revision the pin job's rule chooses. The case's build then reads these reconstructions, which are not the snapshots Vert.x's CI published. By setup agent (Claude Opus 5.5): Resolution 20261207-173201-resolve-646f660b6c32 (readiness 646f660b6c32) was withheld at the fetch stage (absent): io.vertx:vertx-dependencies:5.1.0-SNAPSHOT, which the fix's root POM imports as its BOM at ${project.version}, is in no repository the request names. vertx-core at 064ee057242b also takes vertx-codegen-api, vertx-codegen-json, vertx-docgen-api and the vertx-codegen and vertx-docgen-processor annotation processors at the versions that BOM manages, so the next resolution would ask for those as well. The skill rebuilds such inputs before any other fallback (step 4). The user allowed https://github.com/eclipse-vertx/ on 2026-12-07 for this. A later rebuild receipt may name a further input, as Jackson's did.
 - J13. Leave Flink (x1-flink-29386) and Ratis (x3-ratis-1617) withheld, with no setting, no change to their build files and no fallback, and report that each needs the Maven its own wrapper names (3.9.16), which this machine does not hold. By setup agent (Claude Opus 5.5): Both resolutions stopped while Maven 3.10.0, this machine's only Maven tree and so the one the template gives every Maven case, read the projects, before anything was compiled. Flink (resolution cbd4a2699cf0): 'build.plugins.plugin.(groupId:artifactId) must be unique but found duplicate declaration of plugin maven-dependency-plugin' in flink-python/pom.xml at both pins, which the -pl/-am build still reads. Ratis (resolution 9e0bd7cbd53e): its .mvn/extensions.xml loads the Develocity Maven extension 2.5.0, which fails in afterProjectsRead (a Guice NullInjectedIntoNonNullable on pluginDescriptorCache, beside UnknownHostException develocity.apache.org). Both trees name apache-maven-3.9.16 in .mvn/wrapper/maven-wrapper.properties (Flink's with distributionSha256Sum 5af3b743dd8b...). Editing flink-python/pom.xml or removing Ratis's extensions would change files of the pin to get the build through, which the skill rules out; neither is a SNAPSHOT-gone case, so the ladder (setup.py fallback) does not apply; no released input is on this machine. Neither the template nor a profile can choose another Maven version; a Maven 3.9.16 tree on this machine, or a template that honours a Maven wrapper as it does Gradle's, is the way through, and both are outside setup.
+- J14. t5-vertx-6112: Corrected the repositories of two rebuilt Vert.x inputs: vertx-dependencies and vertx-docgen are taken from https://github.com/vert-x3/ (not eclipse-vertx/), vertx-codegen stays at https://github.com/eclipse-vertx/vertx-codegen.git. By setup agent (Opus 5.5): Pin job 20261206-023956-concurrency-transfer-pin-08a98dcf could not clone https://github.com/eclipse-vertx/vertx-dependencies.git or .../vertx-docgen.git ('could not read Username', GitHub's answer for a repository that is not there), while vertx-codegen cloned from eclipse-vertx (its own POM's scm names eclipse-vertx/vertx-codegen). The other two have stayed in the vert-x3 organisation; the new pin job confirms it or reports it, since nothing was fetched inline. Corrects the sources J12 named; J12's decision to rebuild stands.
 
 ### What a domain agent may and may not rely on
 

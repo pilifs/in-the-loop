@@ -32623,6 +32623,22 @@
       "summary": "Record the watcher's fifth decision on transfer-10's setup run",
       "body": "Commits D005 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 18:58Z, when the cycle's only open job (the fourth pin job, 20261206-023956-concurrency-transfer-pin-f202ac36) had already failed on vertx-docgen's version and been collected on the line, so that landing and continuing the run lets the agent see it.",
       "log_sha256": "990644fbcaf837f85af959e4a7ef905877b2042e88fd5f10db7334f9c3d8bdf4"
+    },
+    {
+      "change_id": "wxoxukyssluozkvowsklorylqlxkksmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the Vert.x inputs again from vert-x3 for concurrency-transfer-10 (verification pending)",
+      "body": "Pin job 20261206-023956-concurrency-transfer-pin-08a98dcf pinned Temurin 26 for RxJava and cloned vertx-codegen, but could not clone vertx-dependencies or vertx-docgen from eclipse-vertx: GitHub has no repository there. The request now takes both from https://github.com/vert-x3/ (judgment J14, which corrects the sources J12 named; the decision to rebuild them stands). The blocked input lock that job gave is committed as composed by setup.py lock, and a new pin job, 20261206-023956-concurrency-transfer-pin-f202ac36 (batch concurrency-transfer-10-pin), pins the corrected sources. The setup page says so, and its setup record was written again by setup.py record; it lists nothing as ready until the new pin job's lock exists. setup.py check accepts the request; nothing was fetched inline.",
+      "log_sha256": "990644fbcaf837f85af959e4a7ef905877b2042e88fd5f10db7334f9c3d8bdf4"
+    },
+    {
+      "change_id": "lqmokkoyolrxruztlryvyrkzmmrxvpkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "990644fbcaf837f85af959e4a7ef905877b2042e88fd5f10db7334f9c3d8bdf4"
     }
   ],
   "logs": {

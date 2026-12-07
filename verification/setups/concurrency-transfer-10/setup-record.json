@@ -142,7 +142,7 @@
   "withheld": [
     {
       "what": "the pin",
-      "why": "the pin job 20261206-023956-concurrency-transfer-pin-08a98dcf has written no verification/setups/concurrency-transfer-10/pins.json yet (it is queued): wait for it (`pipeline.py wait --batch concurrency-transfer-10-pin`)"
+      "why": "the pin job 20261206-023956-concurrency-transfer-pin-f202ac36 has written no verification/setups/concurrency-transfer-10/pins.json yet (it is uncommitted: its file is in the working copy and in no commit of the queue: commit it to queue it): wait for it (`pipeline.py wait --batch concurrency-transfer-10-pin`)"
     }
   ],
   "judgments": [
@@ -248,6 +248,14 @@
       "why": "Both resolutions stopped while Maven 3.10.0, this machine's only Maven tree and so the one the template gives every Maven case, read the projects, before anything was compiled. Flink (resolution cbd4a2699cf0): 'build.plugins.plugin.(groupId:artifactId) must be unique but found duplicate declaration of plugin maven-dependency-plugin' in flink-python/pom.xml at both pins, which the -pl/-am build still reads. Ratis (resolution 9e0bd7cbd53e): its .mvn/extensions.xml loads the Develocity Maven extension 2.5.0, which fails in afterProjectsRead (a Guice NullInjectedIntoNonNullable on pluginDescriptorCache, beside UnknownHostException develocity.apache.org). Both trees name apache-maven-3.9.16 in .mvn/wrapper/maven-wrapper.properties (Flink's with distributionSha256Sum 5af3b743dd8b...). Editing flink-python/pom.xml or removing Ratis's extensions would change files of the pin to get the build through, which the skill rules out; neither is a SNAPSHOT-gone case, so the ladder (setup.py fallback) does not apply; no released input is on this machine. Neither the template nor a profile can choose another Maven version; a Maven 3.9.16 tree on this machine, or a template that honours a Maven wrapper as it does Gradle's, is the way through, and both are outside setup.",
       "at": "2026-12-07T18:37:57+00:00",
       "n": 13
+    },
+    {
+      "by": "setup agent (Opus 5.5)",
+      "what": "Corrected the repositories of two rebuilt Vert.x inputs: vertx-dependencies and vertx-docgen are taken from https://github.com/vert-x3/ (not eclipse-vertx/), vertx-codegen stays at https://github.com/eclipse-vertx/vertx-codegen.git.",
+      "why": "Pin job 20261206-023956-concurrency-transfer-pin-08a98dcf could not clone https://github.com/eclipse-vertx/vertx-dependencies.git or .../vertx-docgen.git ('could not read Username', GitHub's answer for a repository that is not there), while vertx-codegen cloned from eclipse-vertx (its own POM's scm names eclipse-vertx/vertx-codegen). The other two have stayed in the vert-x3 organisation; the new pin job confirms it or reports it, since nothing was fetched inline. Corrects the sources J12 named; J12's decision to rebuild stands.",
+      "case": "t5-vertx-6112",
+      "at": "2026-12-07T18:55:47+00:00",
+      "n": 14
     }
   ],
   "rely": {
