@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T14:26:01.358Z",
-  "duration_seconds": 1734498,
+  "ended": "2026-12-07T15:01:21.409Z",
+  "duration_seconds": 1736618,
   "stats": {
-    "turns": 641,
-    "api_calls": 6969,
-    "tool_calls": 6080,
+    "turns": 642,
+    "api_calls": 6986,
+    "tool_calls": 6094,
     "tool_errors": 50,
     "compactions": 23,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116293,
-      "output_tokens": 4537027,
-      "cache_read_input_tokens": 2338227985,
-      "cache_creation_input_tokens": 13682752
+      "input_tokens": 116333,
+      "output_tokens": 4550662,
+      "cache_read_input_tokens": 2343545267,
+      "cache_creation_input_tokens": 13709047
     }
   },
   "tools": {
-    "Bash": 5408,
+    "Bash": 5422,
     "SendMessage": 257,
     "Edit": 114,
     "Read": 84,
@@ -482,24 +482,24 @@
     {
       "index": 23,
       "started": "2026-12-07T10:25:21.207Z",
-      "ended": "2026-12-07T14:26:01.358Z",
-      "turns": 13,
-      "api_calls": 126,
+      "ended": "2026-12-07T15:01:21.409Z",
+      "turns": 14,
+      "api_calls": 143,
       "usage": {
-        "input_tokens": 300,
-        "output_tokens": 100316,
-        "cache_read_input_tokens": 25624576,
-        "cache_creation_input_tokens": 284099
+        "input_tokens": 340,
+        "output_tokens": 113951,
+        "cache_read_input_tokens": 30941858,
+        "cache_creation_input_tokens": 310394
       },
-      "peak_context_tokens": 300664
+      "peak_context_tokens": 327141
     }
   ],
   "log": {
-    "sha256": "7c3a9843bc21a307cc5ce9bea8c7716fe986917a75b34ffd95908acc30990b97",
-    "bytes": 122983718,
-    "lines": 59630,
-    "gzip_bytes": 20898811,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7c3a9843bc21a307cc5ce9bea8c7716fe986917a75b34ffd95908acc30990b97.jsonl.gz"
+    "sha256": "ccc57e39c10cd089c5f8dabdbf18fa463ddc613235d448625317bc592f8f7d34",
+    "bytes": 123233248,
+    "lines": 59780,
+    "gzip_bytes": 20933863,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/ccc57e39c10cd089c5f8dabdbf18fa463ddc613235d448625317bc592f8f7d34.jsonl.gz"
   },
   "subagents": [
     {
@@ -32346,51 +32346,59 @@
     },
     {
       "change_id": "lkovqvtsmzwouzlozoyokszouwswqkvv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3c22e0b7ca313196cf1593553b64e0a83a9917f4",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "7c3a9843bc21a307cc5ce9bea8c7716fe986917a75b34ffd95908acc30990b97"
     },
     {
       "change_id": "yokvxrzvwynzruylyyywrwovzmsukwwv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7b1b6479031c7c2a42ca1303d9e0fa42cbe3297a",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-proof-storage-current-drive on the brief queue",
       "body": "`brief_queue.py set in-the-loop-proof-storage-current-drive`: {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"xhigh\", \"session\": \"new\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "7c3a9843bc21a307cc5ce9bea8c7716fe986917a75b34ffd95908acc30990b97"
     },
     {
       "change_id": "mslwlqppwsztqomkzruqpwqztwpvlrtu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c30d2fb3e3fcafce5d7959163c55d60bcaac3080",
+      "immutable": true,
       "summary": "Drop the shared-session wording from promotion-log-throughput's storage gate",
       "body": "The user moved in-the-loop-proof-storage-current-drive to Codex Astra 6.2 xhigh (2026-12-07), so it no longer runs in the Opus session this brief will use. Section 0's staging item no longer says the storage brief runs in the same session; the rest, staging under its data root and counting against its budgets, is unchanged.",
       "log_sha256": "4430f5ccbcc56debeb8ccb215b669f394d793859b3da0b7704bf0f7b0e4781a2"
     },
     {
       "change_id": "muswvwzqmqmtvnklymytpowrokxttpow",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "68a17e209105029c0a5c3cc34d7b3cd58730adc8",
+      "immutable": true,
       "summary": "Merge the promotion-log brief's correction: the storage brief no longer shares its session",
       "body": "Brings change mslwlqppwszt (6574c59d813a) onto the default line: one line in section 0 of llm-dlc/loops/in-the-loop-promotion-log-throughput-brief.md no longer says the storage brief runs in the same session, since the user moved in-the-loop-proof-storage-current-drive to Codex Astra xhigh in a fresh session (2026-12-07 ~14:25Z). Written by the advisor at the user's word. The advisor's trace manifest was taken from its side and the generated trace files regenerated.",
       "log_sha256": "7c3a9843bc21a307cc5ce9bea8c7716fe986917a75b34ffd95908acc30990b97"
     },
     {
       "change_id": "ztoymowvtryrquruyznlttwmrukqplwm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9536dc8ebf8e031f90c358c00c8ce80f75ceeef8",
+      "immutable": true,
       "summary": "Ask for the next turn for the family in-the-loop-concurrency-proof-libra",
       "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
       "log_sha256": "7c3a9843bc21a307cc5ce9bea8c7716fe986917a75b34ffd95908acc30990b97"
     },
     {
       "change_id": "vzssmmoxtxpkwkkyyrxqzmpnonlrvllm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5d91917baf5a81fa0899f496ad48d3c179a6821f",
+      "immutable": true,
       "summary": "Seal round 8 of in-the-loop-concurrency-proof-library",
       "body": "Every membership of round 8 of the brief in-the-loop-concurrency-proof-library has a landed report or a recorded disposition (1 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/8/results/e54d13f17a8b65fe74cb2abc6f079dc03c270311cdd9cbdd953f07d47181d339.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/8/results/e54d13f17a8b65fe74cb2abc6f079dc03c270311cdd9cbdd953f07d47181d339.md is what the brief's next phase is given.",
       "log_sha256": "7c3a9843bc21a307cc5ce9bea8c7716fe986917a75b34ffd95908acc30990b97"
+    },
+    {
+      "change_id": "kprvxmtosuynssymlzunnmwnklwkmnku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher's decisions on in-the-loop-concurrency-proof-library",
+      "body": "The watcher's verdicts on the single-agent run in-the-loop-concurrency-proof-library (llm-dlc/decisions/single-in-the-loop-concurrency-proof-library.jsonl), committed before the run lands, with the brief queue's log.",
+      "log_sha256": "ccc57e39c10cd089c5f8dabdbf18fa463ddc613235d448625317bc592f8f7d34"
     }
   ],
   "logs": {
@@ -37082,6 +37090,12 @@
       "lines": 22869,
       "gzip_bytes": 8284389,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/ccc5316fd866cc906b63b9fb3a887d792a771b287496add507aa348362a03816.jsonl.gz"
+    },
+    "ccc57e39c10cd089c5f8dabdbf18fa463ddc613235d448625317bc592f8f7d34": {
+      "bytes": 123233248,
+      "lines": 59780,
+      "gzip_bytes": 20933863,
+      "url": null
     },
     "ccde4b58df258b12c69c38e89000adeceb4b9c3c2522b2464ed1e55817514775": {
       "bytes": 91070966,
