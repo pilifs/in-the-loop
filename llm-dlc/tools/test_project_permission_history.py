@@ -58,6 +58,35 @@ class PublicHistories(unittest.TestCase):
         with self.assertRaises(ValueError):
             history.checked_walks(history.WAVES, walks)
 
+    def test_independent_cover_applies_only_to_its_registered_claims(self):
+        wave = {"status": "established", "job": "primary", "sourceCommit": "source", "collectorSha256": "collector",
+                "receiptSha256": "wave-receipt", "coverage": {"concreteEdges": 5}, "graphSha256": "wave-graph"}
+        rows = {"q17": {"status": "open"}, "q18": wave}
+        registration = {"originalJob": "primary", "originalSource": "source", "originalReceiptSha256": "collector",
+                        "claims": {"q18": {"result": {"sha256": "wave-receipt"}}}}
+        proof = {"originalJob": "primary", "originalReceiptSha256": "collector",
+                 "claims": {"q18": {"coverage": {"concreteEdges": 5}, "reachableSha256": "wave-graph"}}}
+        history.attach_cover_claims(rows, registration, proof, "independent.json")
+        self.assertEqual(rows["q18"]["independentCover"], "independent.json")
+        self.assertEqual(rows["q17"], {"status": "open"})
+        for claims in ({}, {"q17": proof["claims"]["q18"]}, {**proof["claims"], "q17": proof["claims"]["q18"]}):
+            with self.subTest(claims=list(claims)), self.assertRaises(ValueError):
+                history.attach_cover_claims(rows, registration, {**proof, "claims": claims}, "other.json")
+        for change in ({"status": "open"}, {"graphSha256": "another-graph"}, {"sourceCommit": "another-source"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                history.attach_cover_claims({**rows, "q18": {**wave, **change}}, registration, proof, "other.json")
+
+    def test_render_shows_the_open_instruction_and_the_siblings_checked_cover(self):
+        common = {"observer": "jvm.json", "receipt": "open.json", "control": "q19"}
+        rows = {"q17": {**common, "status": "open", "firstOperation": "callback exit", "diagnostic": "unbound target"},
+                "q18": {**common, "status": "established", "receipt": "wave.json", "control": "q20",
+                        "coverage": {"concreteStates": 3, "concreteEdges": 5},
+                        "localFrames": "wave-frames.json.gz", "independentCover": "independent.json"}}
+        report = "\n".join(history.render({"claims": rows, "wholeCaller": {"receipt": "startup.json"}}))
+        for text in ("callback exit", "unbound target", "(open.json)", "(wave-frames.json.gz)", "(independent.json)"):
+            self.assertIn(text, report)
+        self.assertFalse(any("independent.json" in line for line in report.splitlines() if "[Q17]" in line))
+
 
 if __name__ == "__main__":
     unittest.main()
